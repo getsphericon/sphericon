@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 )
 
@@ -47,5 +48,14 @@ func (EmailTemplate) Fields() []ent.Field {
 		field.String("editor_version").
 			Optional().
 			Nillable(),
+	}
+}
+
+func (EmailTemplate) Edges() []ent.Edge {
+	return []ent.Edge{
+		// The Latch of a Transactional send's reference (ADR 0132) dies with it.
+		edge.To("transactional_use", EmailTemplateTransactionalUse.Type).
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

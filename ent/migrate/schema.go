@@ -1594,6 +1594,41 @@ var (
 			},
 		},
 	}
+	// EmailTemplateTransactionalUsesColumns holds the columns for the "email_template_transactional_uses" table.
+	EmailTemplateTransactionalUsesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "template_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// EmailTemplateTransactionalUsesTable holds the schema information for the "email_template_transactional_uses" table.
+	EmailTemplateTransactionalUsesTable = &schema.Table{
+		Name:       "email_template_transactional_uses",
+		Columns:    EmailTemplateTransactionalUsesColumns,
+		PrimaryKey: []*schema.Column{EmailTemplateTransactionalUsesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "email_template_transactional_uses_email_templates_transactional_use",
+				Columns:    []*schema.Column{EmailTemplateTransactionalUsesColumns[3]},
+				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "email_template_transactional_uses_workspaces_email_template_transactional_uses",
+				Columns:    []*schema.Column{EmailTemplateTransactionalUsesColumns[4]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailtemplatetransactionaluse_workspace_id_template_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailTemplateTransactionalUsesColumns[4], EmailTemplateTransactionalUsesColumns[3]},
+			},
+		},
+	}
 	// EngagementTrackingConsentsColumns holds the columns for the "engagement_tracking_consents" table.
 	EngagementTrackingConsentsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4177,6 +4212,7 @@ var (
 		DefaultSendCapTable,
 		DownloadLinksTable,
 		EmailTemplatesTable,
+		EmailTemplateTransactionalUsesTable,
 		EngagementTrackingConsentsTable,
 		ErasuresTable,
 		EventsTable,
@@ -4524,6 +4560,11 @@ func init() {
 	EmailTemplatesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EmailTemplatesTable.Annotation = &entsql.Annotation{
 		Table: "email_templates",
+	}
+	EmailTemplateTransactionalUsesTable.ForeignKeys[0].RefTable = EmailTemplatesTable
+	EmailTemplateTransactionalUsesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	EmailTemplateTransactionalUsesTable.Annotation = &entsql.Annotation{
+		Table: "email_template_transactional_uses",
 	}
 	EngagementTrackingConsentsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EngagementTrackingConsentsTable.Annotation = &entsql.Annotation{

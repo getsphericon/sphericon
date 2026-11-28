@@ -127,16 +127,32 @@ func (env *TestEnv) ConnectionBearer(t *testing.T, email string, scopes ...apito
 // fixture Workspace.
 func (env *TestEnv) ConnectionBearerIn(t *testing.T, workspaceID int64, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
+	client := int64(fixtureOAuthClientID)
+	return env.membershipBearer(t, workspaceID, email, "Fixture Connector", &client, scopes)
+}
+
+// PersonalBearer returns the raw bearer value of a fresh Personal token (ADR 0061): a token of the
+// Acme Membership of the User with email that no OAuth client was issued, with exactly the given
+// scopes.
+func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
+	t.Helper()
+	return env.membershipBearer(t, fixtures.AcmeID, email, "personal script", nil, scopes)
+}
+
+// membershipBearer is a token of the Membership of the User with email in the Workspace, issued to
+// the OAuth client (a Connection) or to none (a Personal token).
+func (env *TestEnv) membershipBearer(t *testing.T, workspaceID int64, email, name string, client *int64, scopes []apitokens.Scope) string {
+	t.Helper()
 	m, err := env.DB.Membership.Query().
 		Where(membership.WorkspaceID(workspaceID), membership.HasUserWith(user.EmailEqualFold(email))).
 		Only(t.Context())
 	require.NoError(t, err)
 	prefix := credentials.GenerateTokenPrefix()
 	secret := credentials.GenerateTokenSecret()
-	// test writes: as ScopedBearerFor, a Connection of exactly the scopes the caller names.
+	// test writes: as ScopedBearerFor, a User's token of exactly the scopes the caller names.
 	_, err = env.DB.ApiToken.Create().
-		SetName("Fixture Connector").SetPrefix(prefix).SetSecretHash(credentials.HashSecret(secret)).SetScopes(scopeStrings(scopes)).
-		SetWorkspaceID(workspaceID).SetMembershipID(m.ID).SetOauthClientID(fixtureOAuthClientID).
+		SetName(name).SetPrefix(prefix).SetSecretHash(credentials.HashSecret(secret)).SetScopes(scopeStrings(scopes)).
+		SetWorkspaceID(workspaceID).SetMembershipID(m.ID).SetNillableOauthClientID(client).
 		Save(t.Context())
 	require.NoError(t, err)
 	return credentials.TokenValue(prefix, secret)

@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -1019,6 +1020,21 @@ func init() {
 	emailtemplateDescBody := emailtemplateFields[3].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
+	emailtemplatetransactionaluseMixin := schema.EmailTemplateTransactionalUse{}.Mixin()
+	emailtemplatetransactionaluseMixinFields0 := emailtemplatetransactionaluseMixin[0].Fields()
+	_ = emailtemplatetransactionaluseMixinFields0
+	emailtemplatetransactionaluseFields := schema.EmailTemplateTransactionalUse{}.Fields()
+	_ = emailtemplatetransactionaluseFields
+	// emailtemplatetransactionaluseDescCreatedAt is the schema descriptor for created_at field.
+	emailtemplatetransactionaluseDescCreatedAt := emailtemplatetransactionaluseMixinFields0[0].Descriptor()
+	// emailtemplatetransactionaluse.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailtemplatetransactionaluse.DefaultCreatedAt = emailtemplatetransactionaluseDescCreatedAt.Default.(func() time.Time)
+	// emailtemplatetransactionaluseDescUpdatedAt is the schema descriptor for updated_at field.
+	emailtemplatetransactionaluseDescUpdatedAt := emailtemplatetransactionaluseMixinFields0[1].Descriptor()
+	// emailtemplatetransactionaluse.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailtemplatetransactionaluse.DefaultUpdatedAt = emailtemplatetransactionaluseDescUpdatedAt.Default.(func() time.Time)
+	// emailtemplatetransactionaluse.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailtemplatetransactionaluse.UpdateDefaultUpdatedAt = emailtemplatetransactionaluseDescUpdatedAt.UpdateDefault.(func() time.Time)
 	engagementtrackingconsentMixin := schema.EngagementTrackingConsent{}.Mixin()
 	engagementtrackingconsentMixinFields0 := engagementtrackingconsentMixin[0].Fields()
 	_ = engagementtrackingconsentMixinFields0

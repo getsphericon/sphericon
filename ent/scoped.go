@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -594,6 +595,22 @@ func (s *Scoped) verifyEmailTemplate(ctx context.Context, ids []int64) error {
 	}
 	if n != len(ids) {
 		return fmt.Errorf("EmailTemplate: %w", ErrNotInWorkspace)
+	}
+	return nil
+}
+
+// verifyEmailTemplateTransactionalUse fails with ErrNotInWorkspace unless every id is a EmailTemplateTransactionalUse of the Workspace.
+func (s *Scoped) verifyEmailTemplateTransactionalUse(ctx context.Context, ids []int64) error {
+	ids = uniqueIDs(ids)
+	if len(ids) == 0 {
+		return nil
+	}
+	n, err := s.c.EmailTemplateTransactionalUse.Query().Where(s.inEmailTemplateTransactionalUse(emailtemplatetransactionaluse.IDIn(ids...))...).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if n != len(ids) {
+		return fmt.Errorf("EmailTemplateTransactionalUse: %w", ErrNotInWorkspace)
 	}
 	return nil
 }
@@ -37268,6 +37285,15 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 // checkEmailTemplate verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkEmailTemplate(ctx context.Context, ms ...*EmailTemplateMutation) error {
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.TransactionalUseIDs()...)
+		}
+		if err := s.verifyEmailTemplateTransactionalUse(ctx, ids); err != nil {
+			return fmt.Errorf("transactional_use: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -37496,6 +37522,32 @@ func (x *EmailTemplateScopedCreate) SetNillableEditorVersion(v *string) *EmailTe
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetNillableEditorVersion = RoleStep
+
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedCreate) SetTransactionalUseID(id int64) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedCreate) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedCreate {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedCreate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetTransactionalUse = RoleStep
 
 const (
 	TypeOf_EmailTemplateScopedCreate                        = TypeScopedCreate
@@ -38162,6 +38214,40 @@ func (x *EmailTemplateScopedUpdateOne) ClearEditorVersion() *EmailTemplateScoped
 
 const RoleOf_EmailTemplateScopedUpdateOne_ClearEditorVersion = RoleStep
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedUpdateOne) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedUpdateOne {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdateOne) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetTransactionalUse = RoleStep
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdateOne) ClearTransactionalUse() *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.ClearTransactionalUse() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_ClearTransactionalUse = RoleStep
+
 // Save verifies the references against the Workspace, then updates the EmailTemplate.
 func (x *EmailTemplateScopedUpdateOne) Save(ctx context.Context) (*EmailTemplate, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -38366,6 +38452,40 @@ func (x *EmailTemplateScopedUpdate) ClearEditorVersion() *EmailTemplateScopedUpd
 
 const RoleOf_EmailTemplateScopedUpdate_ClearEditorVersion = RoleStep
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedUpdate) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedUpdate) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedUpdate {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetTransactionalUse = RoleStep
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdate) ClearTransactionalUse() *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.ClearTransactionalUse() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_ClearTransactionalUse = RoleStep
+
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *EmailTemplateScopedUpdate) build(ctx context.Context, s *Scoped) (*EmailTemplateUpdate, error) {
 	b := s.c.EmailTemplate.Update().Where(s.inEmailTemplate(x.where...)...)
@@ -38407,6 +38527,696 @@ const (
 	RoleOf_EmailTemplateScopedUpdate_Modify = RoleStep
 	RoleOf_EmailTemplateScopedUpdate_Save   = RoleStep
 	RoleOf_EmailTemplateScopedUpdate_Exec   = RoleStep
+)
+
+// EmailTemplateTransactionalUseScoped reaches EmailTemplateTransactionalUse entities of one Workspace.
+type EmailTemplateTransactionalUseScoped struct{ s *Scoped }
+
+// EmailTemplateTransactionalUse returns the EmailTemplateTransactionalUse entities of the Workspace.
+func (s *Scoped) EmailTemplateTransactionalUse() *EmailTemplateTransactionalUseScoped {
+	return &EmailTemplateTransactionalUseScoped{s: s}
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScoped             = TypeWrapper
+	EntityOf_EmailTemplateTransactionalUseScoped           = "EmailTemplateTransactionalUse"
+	RoleOf_Scoped_EmailTemplateTransactionalUse            = RoleNone
+	RoleOf_EmailTemplateTransactionalUseScoped_Query       = RoleRead
+	RoleOf_EmailTemplateTransactionalUseScoped_Get         = RoleRead
+	RoleOf_EmailTemplateTransactionalUseScoped_DeleteOneID = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_UpdateOneID = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Delete      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Create      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_CreateBulk  = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Update      = RoleStart
+)
+
+// inEmailTemplateTransactionalUse confines predicates of EmailTemplateTransactionalUse rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inEmailTemplateTransactionalUse(ps ...predicate.EmailTemplateTransactionalUse) []predicate.EmailTemplateTransactionalUse {
+	return append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a EmailTemplateTransactionalUse query already confined to the Workspace.
+func (t *EmailTemplateTransactionalUseScoped) Query() *EmailTemplateTransactionalUseQuery {
+	return t.s.c.EmailTemplateTransactionalUse.Query().Where(t.s.inEmailTemplateTransactionalUse()...)
+}
+
+// Get returns the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) Get(ctx context.Context, id int64) (*EmailTemplateTransactionalUse, error) {
+	return t.Query().Where(emailtemplatetransactionaluse.ID(id)).Only(ctx)
+}
+
+// writeEmailTemplateTransactionalUse runs a write of EmailTemplateTransactionalUse rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeEmailTemplateTransactionalUse(ctx context.Context, verb string, where []predicate.EmailTemplateTransactionalUse, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+	_, _, _ = verb, where, unchanged
+	_, err := run(s)
+	return err
+}
+
+// checkEmailTemplateTransactionalUse verifies every reference the mutations set against the Workspace of s, one query per
+// reference for all of them.
+func (s *Scoped) checkEmailTemplateTransactionalUse(ctx context.Context, ms ...*EmailTemplateTransactionalUseMutation) error {
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.TemplateIDs()...)
+		}
+		if err := s.verifyEmailTemplate(ctx, ids); err != nil {
+			return fmt.Errorf("template: %w", err)
+		}
+	}
+	return nil
+}
+
+// EmailTemplateTransactionalUseScopedDeleteOne deletes one EmailTemplateTransactionalUse: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type EmailTemplateTransactionalUseScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateTransactionalUse
+}
+
+// DeleteOneID deletes the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) DeleteOneID(id int64) *EmailTemplateTransactionalUseScopedDeleteOne {
+	return &EmailTemplateTransactionalUseScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateTransactionalUseScopedDeleteOne) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedDeleteOne       = TypeScopedDelete
+	EntityOf_EmailTemplateTransactionalUseScopedDeleteOne     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedDeleteOne_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *EmailTemplateTransactionalUseScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	return x.s.writeEmailTemplateTransactionalUse(ctx, "delete", append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
+		return nil, s.c.EmailTemplateTransactionalUse.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// EmailTemplateTransactionalUseScopedDelete deletes the EmailTemplateTransactionalUse rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type EmailTemplateTransactionalUseScopedDelete struct {
+	s     *Scoped
+	where []predicate.EmailTemplateTransactionalUse
+}
+
+// Delete deletes the EmailTemplateTransactionalUse entities of the Workspace that match the predicates.
+func (t *EmailTemplateTransactionalUseScoped) Delete() *EmailTemplateTransactionalUseScopedDelete {
+	return &EmailTemplateTransactionalUseScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateTransactionalUseScopedDelete) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedDelete       = TypeScopedDelete
+	EntityOf_EmailTemplateTransactionalUseScopedDelete     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedDelete_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *EmailTemplateTransactionalUseScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		var err error
+		n, err = s.c.EmailTemplateTransactionalUse.Delete().Where(where...).Exec(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// EmailTemplateTransactionalUseScopedCreate creates a EmailTemplateTransactionalUse of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type EmailTemplateTransactionalUseScopedCreate struct {
+	s   *Scoped
+	set []func(*EmailTemplateTransactionalUseCreate)
+}
+
+// Create starts a EmailTemplateTransactionalUse in the Workspace.
+func (t *EmailTemplateTransactionalUseScoped) Create() *EmailTemplateTransactionalUseScopedCreate {
+	return &EmailTemplateTransactionalUseScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *EmailTemplateTransactionalUseScopedCreate) raw(s *Scoped) *EmailTemplateTransactionalUseCreate {
+	b := s.c.EmailTemplateTransactionalUse.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *EmailTemplateTransactionalUseScopedCreate) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetCreatedAt(v time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetTemplateID sets the "template_id" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetTemplateID(v int64) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetTemplateID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetTemplateID = RoleStep
+
+// SetTemplate sets the "template" edge to the EmailTemplate entity.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetTemplate(v *EmailTemplate) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetTemplate(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetTemplate = RoleStep
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedCreate                        = TypeScopedCreate
+	EntityOf_EmailTemplateTransactionalUseScopedCreate                      = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_Save                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_Exec                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the EmailTemplateTransactionalUse.
+func (x *EmailTemplateTransactionalUseScopedCreate) Save(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
+	var created *EmailTemplateTransactionalUse
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateTransactionalUseScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// EmailTemplateTransactionalUseScopedCreateBulk creates several EmailTemplateTransactionalUse entities of one Workspace at once.
+type EmailTemplateTransactionalUseScopedCreateBulk struct {
+	s  *Scoped
+	xs []*EmailTemplateTransactionalUseScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *EmailTemplateTransactionalUseScoped) CreateBulk(xs ...*EmailTemplateTransactionalUseScopedCreate) *EmailTemplateTransactionalUseScopedCreateBulk {
+	return &EmailTemplateTransactionalUseScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("EmailTemplateTransactionalUse: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseCreateBulk, error) {
+	builders := make([]*EmailTemplateTransactionalUseCreate, len(b.xs))
+	ms := make([]*EmailTemplateTransactionalUseMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkEmailTemplateTransactionalUse(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.EmailTemplateTransactionalUse.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the EmailTemplateTransactionalUse entities.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) Save(ctx context.Context) ([]*EmailTemplateTransactionalUse, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*EmailTemplateTransactionalUse
+	err := b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_EmailTemplateTransactionalUseScopedCreateBulk                 = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Save              = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Exec              = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// EmailTemplateTransactionalUseScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type EmailTemplateTransactionalUseScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsert   = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsert = "EmailTemplateTransactionalUse"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EmailTemplateTransactionalUseScopedUpsert) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpsert {
+	u.u.Set(emailtemplatetransactionaluse.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EmailTemplateTransactionalUseScopedUpsert) UpdateUpdatedAt() *EmailTemplateTransactionalUseScopedUpsert {
+	u.u.SetExcluded(emailtemplatetransactionaluse.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// conflictOptions confines the DO UPDATE part to rows of the Workspace.
+// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
+func (t *EmailTemplateTransactionalUseScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
+	opts := []sql.ConflictOption{
+		sql.ConflictColumns(columns...),
+		sql.UpdateWhere(sql.EQ(emailtemplatetransactionaluse.FieldWorkspaceID, t.s.ws)),
+	}
+	if target != nil {
+		opts = append(opts, sql.ConflictWhere(target))
+	}
+	return opts
+}
+
+// EmailTemplateTransactionalUseScopedUpsertOne is the "upsert" of one EmailTemplateTransactionalUse: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type EmailTemplateTransactionalUseScopedUpsertOne struct {
+	x        *EmailTemplateTransactionalUseScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateTransactionalUseUpsertOne)
+	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
+	doNothing bool
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsertOne               = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Update          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Exec            = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *EmailTemplateTransactionalUseScopedCreate) OnConflictColumns(columns ...string) *EmailTemplateTransactionalUseScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *EmailTemplateTransactionalUseScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateTransactionalUseScopedUpsertOne {
+	return &EmailTemplateTransactionalUseScopedUpsertOne{x: x, conflict: (&EmailTemplateTransactionalUseScoped{s: x.s}).conflictOptions(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) UpdateNewValues() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Ignore() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) DoNothing() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.DoNothing() })
+	u.doNothing = true
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Update(set func(*EmailTemplateTransactionalUseScopedUpsert)) *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) {
+		r.Update(func(s *EmailTemplateTransactionalUseUpsert) {
+			set(&EmailTemplateTransactionalUseScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return nil, err
+		}
+		return []int64{id}, nil
+	})
+	return written(id, err)
+}
+
+// EmailTemplateTransactionalUseScopedUpsertBulk is the "upsert" of several EmailTemplateTransactionalUse entities.
+type EmailTemplateTransactionalUseScopedUpsertBulk struct {
+	b       *EmailTemplateTransactionalUseScopedCreateBulk
+	t       *EmailTemplateTransactionalUseScoped
+	columns []string
+	set     []func(*EmailTemplateTransactionalUseUpsertBulk)
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsertBulk               = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Update          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateTransactionalUseScopedUpsertBulk {
+	return &EmailTemplateTransactionalUseScopedUpsertBulk{b: b, t: &EmailTemplateTransactionalUseScoped{s: b.s}, columns: columns}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) UpdateNewValues() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Ignore() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) DoNothing() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Update(set func(*EmailTemplateTransactionalUseScopedUpsert)) *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) {
+		r.Update(func(s *EmailTemplateTransactionalUseUpsert) {
+			set(&EmailTemplateTransactionalUseScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return nil, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// EmailTemplateTransactionalUseScopedUpdateOne updates one EmailTemplateTransactionalUse. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type EmailTemplateTransactionalUseScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateTransactionalUse
+	set   []func(*EmailTemplateTransactionalUseUpdateOne)
+}
+
+// UpdateOneID updates the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) UpdateOneID(id int64) *EmailTemplateTransactionalUseScopedUpdateOne {
+	return &EmailTemplateTransactionalUseScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the EmailTemplateTransactionalUse.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Save(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpdateOne, error) {
+	b := s.c.EmailTemplateTransactionalUse.UpdateOneID(x.id).Where(s.inEmailTemplateTransactionalUse(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EmailTemplateTransactionalUse, error) {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var updated *EmailTemplateTransactionalUse
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, verb, append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		updated, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_EmailTemplateTransactionalUseScopedUpdateOne     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Save  = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Exec  = RoleStep
+)
+
+// EmailTemplateTransactionalUseScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type EmailTemplateTransactionalUseScopedUpdate struct {
+	s     *Scoped
+	where []predicate.EmailTemplateTransactionalUse
+	set   []func(*EmailTemplateTransactionalUseUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the EmailTemplateTransactionalUse entities of the Workspace that match the predicates.
+func (t *EmailTemplateTransactionalUseScoped) Update() *EmailTemplateTransactionalUseScopedUpdate {
+	return &EmailTemplateTransactionalUseScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *EmailTemplateTransactionalUseScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(emailtemplatetransactionaluse.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedUpdate) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateTransactionalUseScopedUpdate) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpdate, error) {
+	b := s.c.EmailTemplateTransactionalUse.Update().Where(s.inEmailTemplateTransactionalUse(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		n, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpdate        = TypeScopedUpdate
+	EntityOf_EmailTemplateTransactionalUseScopedUpdate      = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Where  = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Modify = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Save   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Exec   = RoleStep
 )
 
 // EngagementTrackingConsentScoped reaches EngagementTrackingConsent entities of one Workspace.

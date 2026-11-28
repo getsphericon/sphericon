@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -176,6 +177,8 @@ type Client struct {
 	DownloadLink *DownloadLinkClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
+	// EmailTemplateTransactionalUse is the client for interacting with the EmailTemplateTransactionalUse builders.
+	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
 	// Erasure is the client for interacting with the Erasure builders.
@@ -341,6 +344,7 @@ func (c *Client) init() {
 	c.DefaultSendCap = NewDefaultSendCapClient(c.config)
 	c.DownloadLink = NewDownloadLinkClient(c.config)
 	c.EmailTemplate = NewEmailTemplateClient(c.config)
+	c.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(c.config)
 	c.EngagementTrackingConsent = NewEngagementTrackingConsentClient(c.config)
 	c.Erasure = NewErasureClient(c.config)
 	c.Event = NewEventClient(c.config)
@@ -493,100 +497,101 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                        ctx,
-		config:                     cfg,
-		ApiToken:                   NewApiTokenClient(cfg),
-		AuditEntry:                 NewAuditEntryClient(cfg),
-		AuthAttempt:                NewAuthAttemptClient(cfg),
-		Automation:                 NewAutomationClient(cfg),
-		AutomationFigure:           NewAutomationFigureClient(cfg),
-		AutomationOccurrenceCursor: NewAutomationOccurrenceCursorClient(cfg),
-		AutomationRun:              NewAutomationRunClient(cfg),
-		AutomationSkippedEntry:     NewAutomationSkippedEntryClient(cfg),
-		AutomationStepRecord:       NewAutomationStepRecordClient(cfg),
-		AutomationVersion:          NewAutomationVersionClient(cfg),
-		Binding:                    NewBindingClient(cfg),
-		BrandKit:                   NewBrandKitClient(cfg),
-		Broadcast:                  NewBroadcastClient(cfg),
-		BroadcastFigure:            NewBroadcastFigureClient(cfg),
-		BroadcastRecipient:         NewBroadcastRecipientClient(cfg),
-		CapturedMessage:            NewCapturedMessageClient(cfg),
-		Confirmation:               NewConfirmationClient(cfg),
-		ConsentRecord:              NewConsentRecordClient(cfg),
-		ConsentStamp:               NewConsentStampClient(cfg),
-		Contact:                    NewContactClient(cfg),
-		ContactDate:                NewContactDateClient(cfg),
-		ContactImport:              NewContactImportClient(cfg),
-		ContactImportChunk:         NewContactImportChunkClient(cfg),
-		ContactImportReportRow:     NewContactImportReportRowClient(cfg),
-		ContactTag:                 NewContactTagClient(cfg),
-		ControlGroupPeriod:         NewControlGroupPeriodClient(cfg),
-		CustomField:                NewCustomFieldClient(cfg),
-		DefaultSendCap:             NewDefaultSendCapClient(cfg),
-		DownloadLink:               NewDownloadLinkClient(cfg),
-		EmailTemplate:              NewEmailTemplateClient(cfg),
-		EngagementTrackingConsent:  NewEngagementTrackingConsentClient(cfg),
-		Erasure:                    NewErasureClient(cfg),
-		Event:                      NewEventClient(cfg),
-		EventJournalEntry:          NewEventJournalEntryClient(cfg),
-		EventReceipt:               NewEventReceiptClient(cfg),
-		FrequencyCap:               NewFrequencyCapClient(cfg),
-		FrequencyCount:             NewFrequencyCountClient(cfg),
-		HeldOrderEvent:             NewHeldOrderEventClient(cfg),
-		Hold:                       NewHoldClient(cfg),
-		IdentitySecret:             NewIdentitySecretClient(cfg),
-		InstanceAuditEntry:         NewInstanceAuditEntryClient(cfg),
-		InstanceState:              NewInstanceStateClient(cfg),
-		Integration:                NewIntegrationClient(cfg),
-		IntegrationProviderState:   NewIntegrationProviderStateClient(cfg),
-		Invitation:                 NewInvitationClient(cfg),
-		JoinDomain:                 NewJoinDomainClient(cfg),
-		LegalDocumentDraft:         NewLegalDocumentDraftClient(cfg),
-		LegalDocumentVersion:       NewLegalDocumentVersionClient(cfg),
-		Membership:                 NewMembershipClient(cfg),
-		OAuthClient:                NewOAuthClientClient(cfg),
-		OAuthCode:                  NewOAuthCodeClient(cfg),
-		OAuthRefreshToken:          NewOAuthRefreshTokenClient(cfg),
-		Order:                      NewOrderClient(cfg),
-		OrderMovement:              NewOrderMovementClient(cfg),
-		OutboundMessage:            NewOutboundMessageClient(cfg),
-		Passkey:                    NewPasskeyClient(cfg),
-		PasskeyChallenge:           NewPasskeyChallengeClient(cfg),
-		PendingSignup:              NewPendingSignupClient(cfg),
-		PrivateRelayRange:          NewPrivateRelayRangeClient(cfg),
-		ProviderLimiter:            NewProviderLimiterClient(cfg),
-		RecoveryCode:               NewRecoveryCodeClient(cfg),
-		Rule:                       NewRuleClient(cfg),
-		RuleFiring:                 NewRuleFiringClient(cfg),
-		RuleVersion:                NewRuleVersionClient(cfg),
-		RuleVersionTrigger:         NewRuleVersionTriggerClient(cfg),
-		SchemaState:                NewSchemaStateClient(cfg),
-		SecondFactor:               NewSecondFactorClient(cfg),
-		Segment:                    NewSegmentClient(cfg),
-		SendCapLimiter:             NewSendCapLimiterClient(cfg),
-		SendingDomain:              NewSendingDomainClient(cfg),
-		SendingDomainEnvelope:      NewSendingDomainEnvelopeClient(cfg),
-		SendingWindow:              NewSendingWindowClient(cfg),
-		ServiceCredential:          NewServiceCredentialClient(cfg),
-		SignupItem:                 NewSignupItemClient(cfg),
-		SignupSurveyResponse:       NewSignupSurveyResponseClient(cfg),
-		StaffMember:                NewStaffMemberClient(cfg),
-		StartToken:                 NewStartTokenClient(cfg),
-		Suppression:                NewSuppressionClient(cfg),
-		Tag:                        NewTagClient(cfg),
-		TrackedLink:                NewTrackedLinkClient(cfg),
-		TrackingDomain:             NewTrackingDomainClient(cfg),
-		TrackingHostChange:         NewTrackingHostChangeClient(cfg),
-		Unsubscribe:                NewUnsubscribeClient(cfg),
-		Usage:                      NewUsageClient(cfg),
-		User:                       NewUserClient(cfg),
-		UserIdentity:               NewUserIdentityClient(cfg),
-		UserTombstone:              NewUserTombstoneClient(cfg),
-		Visitor:                    NewVisitorClient(cfg),
-		WebhookEndpoint:            NewWebhookEndpointClient(cfg),
-		WebhookEndpointHealth:      NewWebhookEndpointHealthClient(cfg),
-		Workspace:                  NewWorkspaceClient(cfg),
-		WorkspaceStanding:          NewWorkspaceStandingClient(cfg),
+		ctx:                           ctx,
+		config:                        cfg,
+		ApiToken:                      NewApiTokenClient(cfg),
+		AuditEntry:                    NewAuditEntryClient(cfg),
+		AuthAttempt:                   NewAuthAttemptClient(cfg),
+		Automation:                    NewAutomationClient(cfg),
+		AutomationFigure:              NewAutomationFigureClient(cfg),
+		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
+		AutomationRun:                 NewAutomationRunClient(cfg),
+		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
+		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
+		AutomationVersion:             NewAutomationVersionClient(cfg),
+		Binding:                       NewBindingClient(cfg),
+		BrandKit:                      NewBrandKitClient(cfg),
+		Broadcast:                     NewBroadcastClient(cfg),
+		BroadcastFigure:               NewBroadcastFigureClient(cfg),
+		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		CapturedMessage:               NewCapturedMessageClient(cfg),
+		Confirmation:                  NewConfirmationClient(cfg),
+		ConsentRecord:                 NewConsentRecordClient(cfg),
+		ConsentStamp:                  NewConsentStampClient(cfg),
+		Contact:                       NewContactClient(cfg),
+		ContactDate:                   NewContactDateClient(cfg),
+		ContactImport:                 NewContactImportClient(cfg),
+		ContactImportChunk:            NewContactImportChunkClient(cfg),
+		ContactImportReportRow:        NewContactImportReportRowClient(cfg),
+		ContactTag:                    NewContactTagClient(cfg),
+		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
+		CustomField:                   NewCustomFieldClient(cfg),
+		DefaultSendCap:                NewDefaultSendCapClient(cfg),
+		DownloadLink:                  NewDownloadLinkClient(cfg),
+		EmailTemplate:                 NewEmailTemplateClient(cfg),
+		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
+		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
+		Erasure:                       NewErasureClient(cfg),
+		Event:                         NewEventClient(cfg),
+		EventJournalEntry:             NewEventJournalEntryClient(cfg),
+		EventReceipt:                  NewEventReceiptClient(cfg),
+		FrequencyCap:                  NewFrequencyCapClient(cfg),
+		FrequencyCount:                NewFrequencyCountClient(cfg),
+		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
+		Hold:                          NewHoldClient(cfg),
+		IdentitySecret:                NewIdentitySecretClient(cfg),
+		InstanceAuditEntry:            NewInstanceAuditEntryClient(cfg),
+		InstanceState:                 NewInstanceStateClient(cfg),
+		Integration:                   NewIntegrationClient(cfg),
+		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
+		Invitation:                    NewInvitationClient(cfg),
+		JoinDomain:                    NewJoinDomainClient(cfg),
+		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
+		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
+		Membership:                    NewMembershipClient(cfg),
+		OAuthClient:                   NewOAuthClientClient(cfg),
+		OAuthCode:                     NewOAuthCodeClient(cfg),
+		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
+		Order:                         NewOrderClient(cfg),
+		OrderMovement:                 NewOrderMovementClient(cfg),
+		OutboundMessage:               NewOutboundMessageClient(cfg),
+		Passkey:                       NewPasskeyClient(cfg),
+		PasskeyChallenge:              NewPasskeyChallengeClient(cfg),
+		PendingSignup:                 NewPendingSignupClient(cfg),
+		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
+		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		RecoveryCode:                  NewRecoveryCodeClient(cfg),
+		Rule:                          NewRuleClient(cfg),
+		RuleFiring:                    NewRuleFiringClient(cfg),
+		RuleVersion:                   NewRuleVersionClient(cfg),
+		RuleVersionTrigger:            NewRuleVersionTriggerClient(cfg),
+		SchemaState:                   NewSchemaStateClient(cfg),
+		SecondFactor:                  NewSecondFactorClient(cfg),
+		Segment:                       NewSegmentClient(cfg),
+		SendCapLimiter:                NewSendCapLimiterClient(cfg),
+		SendingDomain:                 NewSendingDomainClient(cfg),
+		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
+		SendingWindow:                 NewSendingWindowClient(cfg),
+		ServiceCredential:             NewServiceCredentialClient(cfg),
+		SignupItem:                    NewSignupItemClient(cfg),
+		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
+		StaffMember:                   NewStaffMemberClient(cfg),
+		StartToken:                    NewStartTokenClient(cfg),
+		Suppression:                   NewSuppressionClient(cfg),
+		Tag:                           NewTagClient(cfg),
+		TrackedLink:                   NewTrackedLinkClient(cfg),
+		TrackingDomain:                NewTrackingDomainClient(cfg),
+		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
+		Unsubscribe:                   NewUnsubscribeClient(cfg),
+		Usage:                         NewUsageClient(cfg),
+		User:                          NewUserClient(cfg),
+		UserIdentity:                  NewUserIdentityClient(cfg),
+		UserTombstone:                 NewUserTombstoneClient(cfg),
+		Visitor:                       NewVisitorClient(cfg),
+		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		Workspace:                     NewWorkspaceClient(cfg),
+		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
 }
 
@@ -604,100 +609,101 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                        ctx,
-		config:                     cfg,
-		ApiToken:                   NewApiTokenClient(cfg),
-		AuditEntry:                 NewAuditEntryClient(cfg),
-		AuthAttempt:                NewAuthAttemptClient(cfg),
-		Automation:                 NewAutomationClient(cfg),
-		AutomationFigure:           NewAutomationFigureClient(cfg),
-		AutomationOccurrenceCursor: NewAutomationOccurrenceCursorClient(cfg),
-		AutomationRun:              NewAutomationRunClient(cfg),
-		AutomationSkippedEntry:     NewAutomationSkippedEntryClient(cfg),
-		AutomationStepRecord:       NewAutomationStepRecordClient(cfg),
-		AutomationVersion:          NewAutomationVersionClient(cfg),
-		Binding:                    NewBindingClient(cfg),
-		BrandKit:                   NewBrandKitClient(cfg),
-		Broadcast:                  NewBroadcastClient(cfg),
-		BroadcastFigure:            NewBroadcastFigureClient(cfg),
-		BroadcastRecipient:         NewBroadcastRecipientClient(cfg),
-		CapturedMessage:            NewCapturedMessageClient(cfg),
-		Confirmation:               NewConfirmationClient(cfg),
-		ConsentRecord:              NewConsentRecordClient(cfg),
-		ConsentStamp:               NewConsentStampClient(cfg),
-		Contact:                    NewContactClient(cfg),
-		ContactDate:                NewContactDateClient(cfg),
-		ContactImport:              NewContactImportClient(cfg),
-		ContactImportChunk:         NewContactImportChunkClient(cfg),
-		ContactImportReportRow:     NewContactImportReportRowClient(cfg),
-		ContactTag:                 NewContactTagClient(cfg),
-		ControlGroupPeriod:         NewControlGroupPeriodClient(cfg),
-		CustomField:                NewCustomFieldClient(cfg),
-		DefaultSendCap:             NewDefaultSendCapClient(cfg),
-		DownloadLink:               NewDownloadLinkClient(cfg),
-		EmailTemplate:              NewEmailTemplateClient(cfg),
-		EngagementTrackingConsent:  NewEngagementTrackingConsentClient(cfg),
-		Erasure:                    NewErasureClient(cfg),
-		Event:                      NewEventClient(cfg),
-		EventJournalEntry:          NewEventJournalEntryClient(cfg),
-		EventReceipt:               NewEventReceiptClient(cfg),
-		FrequencyCap:               NewFrequencyCapClient(cfg),
-		FrequencyCount:             NewFrequencyCountClient(cfg),
-		HeldOrderEvent:             NewHeldOrderEventClient(cfg),
-		Hold:                       NewHoldClient(cfg),
-		IdentitySecret:             NewIdentitySecretClient(cfg),
-		InstanceAuditEntry:         NewInstanceAuditEntryClient(cfg),
-		InstanceState:              NewInstanceStateClient(cfg),
-		Integration:                NewIntegrationClient(cfg),
-		IntegrationProviderState:   NewIntegrationProviderStateClient(cfg),
-		Invitation:                 NewInvitationClient(cfg),
-		JoinDomain:                 NewJoinDomainClient(cfg),
-		LegalDocumentDraft:         NewLegalDocumentDraftClient(cfg),
-		LegalDocumentVersion:       NewLegalDocumentVersionClient(cfg),
-		Membership:                 NewMembershipClient(cfg),
-		OAuthClient:                NewOAuthClientClient(cfg),
-		OAuthCode:                  NewOAuthCodeClient(cfg),
-		OAuthRefreshToken:          NewOAuthRefreshTokenClient(cfg),
-		Order:                      NewOrderClient(cfg),
-		OrderMovement:              NewOrderMovementClient(cfg),
-		OutboundMessage:            NewOutboundMessageClient(cfg),
-		Passkey:                    NewPasskeyClient(cfg),
-		PasskeyChallenge:           NewPasskeyChallengeClient(cfg),
-		PendingSignup:              NewPendingSignupClient(cfg),
-		PrivateRelayRange:          NewPrivateRelayRangeClient(cfg),
-		ProviderLimiter:            NewProviderLimiterClient(cfg),
-		RecoveryCode:               NewRecoveryCodeClient(cfg),
-		Rule:                       NewRuleClient(cfg),
-		RuleFiring:                 NewRuleFiringClient(cfg),
-		RuleVersion:                NewRuleVersionClient(cfg),
-		RuleVersionTrigger:         NewRuleVersionTriggerClient(cfg),
-		SchemaState:                NewSchemaStateClient(cfg),
-		SecondFactor:               NewSecondFactorClient(cfg),
-		Segment:                    NewSegmentClient(cfg),
-		SendCapLimiter:             NewSendCapLimiterClient(cfg),
-		SendingDomain:              NewSendingDomainClient(cfg),
-		SendingDomainEnvelope:      NewSendingDomainEnvelopeClient(cfg),
-		SendingWindow:              NewSendingWindowClient(cfg),
-		ServiceCredential:          NewServiceCredentialClient(cfg),
-		SignupItem:                 NewSignupItemClient(cfg),
-		SignupSurveyResponse:       NewSignupSurveyResponseClient(cfg),
-		StaffMember:                NewStaffMemberClient(cfg),
-		StartToken:                 NewStartTokenClient(cfg),
-		Suppression:                NewSuppressionClient(cfg),
-		Tag:                        NewTagClient(cfg),
-		TrackedLink:                NewTrackedLinkClient(cfg),
-		TrackingDomain:             NewTrackingDomainClient(cfg),
-		TrackingHostChange:         NewTrackingHostChangeClient(cfg),
-		Unsubscribe:                NewUnsubscribeClient(cfg),
-		Usage:                      NewUsageClient(cfg),
-		User:                       NewUserClient(cfg),
-		UserIdentity:               NewUserIdentityClient(cfg),
-		UserTombstone:              NewUserTombstoneClient(cfg),
-		Visitor:                    NewVisitorClient(cfg),
-		WebhookEndpoint:            NewWebhookEndpointClient(cfg),
-		WebhookEndpointHealth:      NewWebhookEndpointHealthClient(cfg),
-		Workspace:                  NewWorkspaceClient(cfg),
-		WorkspaceStanding:          NewWorkspaceStandingClient(cfg),
+		ctx:                           ctx,
+		config:                        cfg,
+		ApiToken:                      NewApiTokenClient(cfg),
+		AuditEntry:                    NewAuditEntryClient(cfg),
+		AuthAttempt:                   NewAuthAttemptClient(cfg),
+		Automation:                    NewAutomationClient(cfg),
+		AutomationFigure:              NewAutomationFigureClient(cfg),
+		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
+		AutomationRun:                 NewAutomationRunClient(cfg),
+		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
+		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
+		AutomationVersion:             NewAutomationVersionClient(cfg),
+		Binding:                       NewBindingClient(cfg),
+		BrandKit:                      NewBrandKitClient(cfg),
+		Broadcast:                     NewBroadcastClient(cfg),
+		BroadcastFigure:               NewBroadcastFigureClient(cfg),
+		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		CapturedMessage:               NewCapturedMessageClient(cfg),
+		Confirmation:                  NewConfirmationClient(cfg),
+		ConsentRecord:                 NewConsentRecordClient(cfg),
+		ConsentStamp:                  NewConsentStampClient(cfg),
+		Contact:                       NewContactClient(cfg),
+		ContactDate:                   NewContactDateClient(cfg),
+		ContactImport:                 NewContactImportClient(cfg),
+		ContactImportChunk:            NewContactImportChunkClient(cfg),
+		ContactImportReportRow:        NewContactImportReportRowClient(cfg),
+		ContactTag:                    NewContactTagClient(cfg),
+		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
+		CustomField:                   NewCustomFieldClient(cfg),
+		DefaultSendCap:                NewDefaultSendCapClient(cfg),
+		DownloadLink:                  NewDownloadLinkClient(cfg),
+		EmailTemplate:                 NewEmailTemplateClient(cfg),
+		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
+		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
+		Erasure:                       NewErasureClient(cfg),
+		Event:                         NewEventClient(cfg),
+		EventJournalEntry:             NewEventJournalEntryClient(cfg),
+		EventReceipt:                  NewEventReceiptClient(cfg),
+		FrequencyCap:                  NewFrequencyCapClient(cfg),
+		FrequencyCount:                NewFrequencyCountClient(cfg),
+		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
+		Hold:                          NewHoldClient(cfg),
+		IdentitySecret:                NewIdentitySecretClient(cfg),
+		InstanceAuditEntry:            NewInstanceAuditEntryClient(cfg),
+		InstanceState:                 NewInstanceStateClient(cfg),
+		Integration:                   NewIntegrationClient(cfg),
+		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
+		Invitation:                    NewInvitationClient(cfg),
+		JoinDomain:                    NewJoinDomainClient(cfg),
+		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
+		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
+		Membership:                    NewMembershipClient(cfg),
+		OAuthClient:                   NewOAuthClientClient(cfg),
+		OAuthCode:                     NewOAuthCodeClient(cfg),
+		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
+		Order:                         NewOrderClient(cfg),
+		OrderMovement:                 NewOrderMovementClient(cfg),
+		OutboundMessage:               NewOutboundMessageClient(cfg),
+		Passkey:                       NewPasskeyClient(cfg),
+		PasskeyChallenge:              NewPasskeyChallengeClient(cfg),
+		PendingSignup:                 NewPendingSignupClient(cfg),
+		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
+		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		RecoveryCode:                  NewRecoveryCodeClient(cfg),
+		Rule:                          NewRuleClient(cfg),
+		RuleFiring:                    NewRuleFiringClient(cfg),
+		RuleVersion:                   NewRuleVersionClient(cfg),
+		RuleVersionTrigger:            NewRuleVersionTriggerClient(cfg),
+		SchemaState:                   NewSchemaStateClient(cfg),
+		SecondFactor:                  NewSecondFactorClient(cfg),
+		Segment:                       NewSegmentClient(cfg),
+		SendCapLimiter:                NewSendCapLimiterClient(cfg),
+		SendingDomain:                 NewSendingDomainClient(cfg),
+		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
+		SendingWindow:                 NewSendingWindowClient(cfg),
+		ServiceCredential:             NewServiceCredentialClient(cfg),
+		SignupItem:                    NewSignupItemClient(cfg),
+		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
+		StaffMember:                   NewStaffMemberClient(cfg),
+		StartToken:                    NewStartTokenClient(cfg),
+		Suppression:                   NewSuppressionClient(cfg),
+		Tag:                           NewTagClient(cfg),
+		TrackedLink:                   NewTrackedLinkClient(cfg),
+		TrackingDomain:                NewTrackingDomainClient(cfg),
+		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
+		Unsubscribe:                   NewUnsubscribeClient(cfg),
+		Usage:                         NewUsageClient(cfg),
+		User:                          NewUserClient(cfg),
+		UserIdentity:                  NewUserIdentityClient(cfg),
+		UserTombstone:                 NewUserTombstoneClient(cfg),
+		Visitor:                       NewVisitorClient(cfg),
+		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		Workspace:                     NewWorkspaceClient(cfg),
+		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
 }
 
@@ -734,21 +740,21 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
 		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailTemplate, c.EngagementTrackingConsent, c.Erasure, c.Event,
-		c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
-		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
-		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
-		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.Workspace, c.WorkspaceStanding,
+		c.EmailTemplate, c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent,
+		c.Erasure, c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap,
+		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdentitySecret,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
+		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -765,21 +771,21 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
 		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailTemplate, c.EngagementTrackingConsent, c.Erasure, c.Event,
-		c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
-		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
-		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
-		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.Workspace, c.WorkspaceStanding,
+		c.EmailTemplate, c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent,
+		c.Erasure, c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap,
+		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdentitySecret,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
+		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -848,6 +854,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DownloadLink.mutate(ctx, m)
 	case *EmailTemplateMutation:
 		return c.EmailTemplate.mutate(ctx, m)
+	case *EmailTemplateTransactionalUseMutation:
+		return c.EmailTemplateTransactionalUse.mutate(ctx, m)
 	case *EngagementTrackingConsentMutation:
 		return c.EngagementTrackingConsent.mutate(ctx, m)
 	case *ErasureMutation:
@@ -6148,6 +6156,22 @@ func (c *EmailTemplateClient) QueryWorkspace(_m *EmailTemplate) *WorkspaceQuery 
 	return query
 }
 
+// QueryTransactionalUse queries the transactional_use edge of a EmailTemplate.
+func (c *EmailTemplateClient) QueryTransactionalUse(_m *EmailTemplate) *EmailTemplateTransactionalUseQuery {
+	query := (&EmailTemplateTransactionalUseClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplate.Table, emailtemplate.FieldID, id),
+			sqlgraph.To(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, emailtemplate.TransactionalUseTable, emailtemplate.TransactionalUseColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *EmailTemplateClient) Hooks() []Hook {
 	return c.hooks.EmailTemplate
@@ -6170,6 +6194,171 @@ func (c *EmailTemplateClient) mutate(ctx context.Context, m *EmailTemplateMutati
 		return (&EmailTemplateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown EmailTemplate mutation op: %q", m.Op())
+	}
+}
+
+// EmailTemplateTransactionalUseClient is a client for the EmailTemplateTransactionalUse schema.
+type EmailTemplateTransactionalUseClient struct {
+	config
+}
+
+// NewEmailTemplateTransactionalUseClient returns a client for the EmailTemplateTransactionalUse from the given config.
+func NewEmailTemplateTransactionalUseClient(c config) *EmailTemplateTransactionalUseClient {
+	return &EmailTemplateTransactionalUseClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `emailtemplatetransactionaluse.Hooks(f(g(h())))`.
+func (c *EmailTemplateTransactionalUseClient) Use(hooks ...Hook) {
+	c.hooks.EmailTemplateTransactionalUse = append(c.hooks.EmailTemplateTransactionalUse, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `emailtemplatetransactionaluse.Intercept(f(g(h())))`.
+func (c *EmailTemplateTransactionalUseClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EmailTemplateTransactionalUse = append(c.inters.EmailTemplateTransactionalUse, interceptors...)
+}
+
+// Create returns a builder for creating a EmailTemplateTransactionalUse entity.
+func (c *EmailTemplateTransactionalUseClient) Create() *EmailTemplateTransactionalUseCreate {
+	mutation := newEmailTemplateTransactionalUseMutation(c.config, OpCreate)
+	return &EmailTemplateTransactionalUseCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EmailTemplateTransactionalUse entities.
+func (c *EmailTemplateTransactionalUseClient) CreateBulk(builders ...*EmailTemplateTransactionalUseCreate) *EmailTemplateTransactionalUseCreateBulk {
+	return &EmailTemplateTransactionalUseCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EmailTemplateTransactionalUseClient) MapCreateBulk(slice any, setFunc func(*EmailTemplateTransactionalUseCreate, int)) *EmailTemplateTransactionalUseCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EmailTemplateTransactionalUseCreateBulk{err: fmt.Errorf("calling to EmailTemplateTransactionalUseClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EmailTemplateTransactionalUseCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EmailTemplateTransactionalUseCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EmailTemplateTransactionalUse.
+func (c *EmailTemplateTransactionalUseClient) Update() *EmailTemplateTransactionalUseUpdate {
+	mutation := newEmailTemplateTransactionalUseMutation(c.config, OpUpdate)
+	return &EmailTemplateTransactionalUseUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EmailTemplateTransactionalUseClient) UpdateOne(_m *EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseUpdateOne {
+	mutation := newEmailTemplateTransactionalUseMutation(c.config, OpUpdateOne, withEmailTemplateTransactionalUse(_m))
+	return &EmailTemplateTransactionalUseUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EmailTemplateTransactionalUseClient) UpdateOneID(id int64) *EmailTemplateTransactionalUseUpdateOne {
+	mutation := newEmailTemplateTransactionalUseMutation(c.config, OpUpdateOne, withEmailTemplateTransactionalUseID(id))
+	return &EmailTemplateTransactionalUseUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EmailTemplateTransactionalUse.
+func (c *EmailTemplateTransactionalUseClient) Delete() *EmailTemplateTransactionalUseDelete {
+	mutation := newEmailTemplateTransactionalUseMutation(c.config, OpDelete)
+	return &EmailTemplateTransactionalUseDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EmailTemplateTransactionalUseClient) DeleteOne(_m *EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EmailTemplateTransactionalUseClient) DeleteOneID(id int64) *EmailTemplateTransactionalUseDeleteOne {
+	builder := c.Delete().Where(emailtemplatetransactionaluse.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EmailTemplateTransactionalUseDeleteOne{builder}
+}
+
+// Query returns a query builder for EmailTemplateTransactionalUse.
+func (c *EmailTemplateTransactionalUseClient) Query() *EmailTemplateTransactionalUseQuery {
+	return &EmailTemplateTransactionalUseQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEmailTemplateTransactionalUse},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EmailTemplateTransactionalUse entity by its id.
+func (c *EmailTemplateTransactionalUseClient) Get(ctx context.Context, id int64) (*EmailTemplateTransactionalUse, error) {
+	return c.Query().Where(emailtemplatetransactionaluse.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EmailTemplateTransactionalUseClient) GetX(ctx context.Context, id int64) *EmailTemplateTransactionalUse {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a EmailTemplateTransactionalUse.
+func (c *EmailTemplateTransactionalUseClient) QueryWorkspace(_m *EmailTemplateTransactionalUse) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, emailtemplatetransactionaluse.WorkspaceTable, emailtemplatetransactionaluse.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTemplate queries the template edge of a EmailTemplateTransactionalUse.
+func (c *EmailTemplateTransactionalUseClient) QueryTemplate(_m *EmailTemplateTransactionalUse) *EmailTemplateQuery {
+	query := (&EmailTemplateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.FieldID, id),
+			sqlgraph.To(emailtemplate.Table, emailtemplate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, emailtemplatetransactionaluse.TemplateTable, emailtemplatetransactionaluse.TemplateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *EmailTemplateTransactionalUseClient) Hooks() []Hook {
+	return c.hooks.EmailTemplateTransactionalUse
+}
+
+// Interceptors returns the client interceptors.
+func (c *EmailTemplateTransactionalUseClient) Interceptors() []Interceptor {
+	return c.inters.EmailTemplateTransactionalUse
+}
+
+func (c *EmailTemplateTransactionalUseClient) mutate(ctx context.Context, m *EmailTemplateTransactionalUseMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EmailTemplateTransactionalUseCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EmailTemplateTransactionalUseUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EmailTemplateTransactionalUseUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EmailTemplateTransactionalUseDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown EmailTemplateTransactionalUse mutation op: %q", m.Op())
 	}
 }
 
@@ -16885,6 +17074,22 @@ func (c *WorkspaceClient) QueryEmailTemplates(_m *Workspace) *EmailTemplateQuery
 	return query
 }
 
+// QueryEmailTemplateTransactionalUses queries the email_template_transactional_uses edge of a Workspace.
+func (c *WorkspaceClient) QueryEmailTemplateTransactionalUses(_m *Workspace) *EmailTemplateTransactionalUseQuery {
+	query := (&EmailTemplateTransactionalUseClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EmailTemplateTransactionalUsesTable, workspace.EmailTemplateTransactionalUsesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBrandKits queries the brand_kits edge of a Workspace.
 func (c *WorkspaceClient) QueryBrandKits(_m *Workspace) *BrandKitQuery {
 	query := (&BrandKitClient{config: c.config}).Query()
@@ -17517,19 +17722,19 @@ type (
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
-		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
-		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
-		Invitation, JoinDomain, LegalDocumentDraft, LegalDocumentVersion, Membership,
-		OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecoveryCode, Rule, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Hook
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
+		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
+		IntegrationProviderState, Invitation, JoinDomain, LegalDocumentDraft,
+		LegalDocumentVersion, Membership, OAuthClient, OAuthCode, OAuthRefreshToken,
+		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
+		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationFigure,
@@ -17539,19 +17744,19 @@ type (
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
-		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
-		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
-		Invitation, JoinDomain, LegalDocumentDraft, LegalDocumentVersion, Membership,
-		OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecoveryCode, Rule, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Interceptor
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
+		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
+		IntegrationProviderState, Invitation, JoinDomain, LegalDocumentDraft,
+		LegalDocumentVersion, Membership, OAuthClient, OAuthCode, OAuthRefreshToken,
+		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
+		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

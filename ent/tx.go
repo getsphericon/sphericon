@@ -74,6 +74,8 @@ type Tx struct {
 	DownloadLink *DownloadLinkClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
+	// EmailTemplateTransactionalUse is the client for interacting with the EmailTemplateTransactionalUse builders.
+	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
 	// Erasure is the client for interacting with the Erasure builders.
@@ -359,6 +361,7 @@ func (tx *Tx) init() {
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
+	tx.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(tx.config)
 	tx.EngagementTrackingConsent = NewEngagementTrackingConsentClient(tx.config)
 	tx.Erasure = NewErasureClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
