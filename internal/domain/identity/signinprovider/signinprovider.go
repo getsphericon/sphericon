@@ -24,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -217,7 +217,7 @@ func (p *Providers) OpenFlow(raw, provider string) (Flow, error) { return p.flow
 // callback operation under the public app URL. It is what an operator registers with the
 // provider.
 func RedirectURL(appURL origin.Origin, name string) string {
-	return appURL.String() + paths.Site + "/auth/signin/" + name + "/callback"
+	return sitelinks.AuthSigninCallback(name).On(appURL)
 }
 
 // Enabled lists the enabled providers in catalog order.

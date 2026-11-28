@@ -55,7 +55,7 @@ func (m *Module) HookURL(row *ent.Integration) string { return m.hookURL(row.Ing
 
 // hookURL is the hook URL of an ingest key.
 func (m *Module) hookURL(key string) string {
-	return m.appURL.String() + paths.Hooks + key
+	return paths.HookEndpoint.Link(key).On(m.appURL)
 }
 
 // RawOf renders params as the opaque object of a response.

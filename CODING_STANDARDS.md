@@ -22,6 +22,12 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   need a wrap at every source (ent, pgx, river) to help. A caller that branches takes a sentinel
   (it only matches a condition) or a typed error (it needs the data), such as
   `validation.FieldsError` for a form a domain module refused.
+- **A link the Instance hands out is built from the route it leads to, never joined from strings.**
+  A page of the app is an `applink.Page` (`internal/kernel/applink`), held to `src/routeTree.gen.ts`
+  by its test; an operation of `/site` is the generated function of `internal/kernel/sitelinks`; a
+  route the server registers on a `ServeMux` is an `applink.Endpoint`, whose `Pattern` registers the
+  handler and whose `Link` builds the link (the link surface and the hooks are in `paths`).
+  `Link.On` makes a link absolute on an `origin.Origin`, which the configuration parses once.
 - **Narrowing an integer to the contract's `int32` goes through `narrow.Int32`**
   (`internal/kernel/narrow`), which caps at the bounds instead of wrapping.
 - **A change to a field in an Audit entry's diff is `events.Change(from, to)` or

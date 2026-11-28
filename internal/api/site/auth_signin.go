@@ -12,14 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-)
-
-// The pages the callback sends the browser to. The SPA owns both routes.
-const (
-	signinHomePath  = "/"
-	signinLoginPath = "/login"
-	// signinInvitationPath is the SPA's page of an Invitation link, followed by its token.
-	signinInvitationPath = "/invitations/"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 )
 
 // SiteAuthSigninProviders lists the Sign-in providers the Instance enabled, for the buttons
@@ -105,7 +98,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 			next.Set("redirect", flow.ReturnTo)
 		}
 		return &siteapi.SiteAuthSigninCallbackFound{
-			Location:  signinLoginPath + "?" + next.Encode(),
+			Location:  applink.Login.Link().With(next).String(),
 			SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
 		}, nil
 	case signup.IdentityLinked:
@@ -133,23 +126,23 @@ func (h *Handlers) signinLanded(flow signinprovider.Flow, sess auth.Session, res
 		return nil, err
 	}
 	return &siteapi.SiteAuthSigninCallbackFound{
-		Location:  cmp.Or(flow.ReturnTo, flowPage(flow, signinHomePath)),
+		Location:  cmp.Or(flow.ReturnTo, flowPage(flow, applink.Home).String()),
 		SetCookie: siteapi.NewOptString(cookie.String()),
 	}, nil
 }
 
 // flowPage is the page a flow lands on by default: the settings page for a link, home for
 // a sign-in.
-func flowPage(flow signinprovider.Flow, home string) string {
+func flowPage(flow signinprovider.Flow, home applink.Page) applink.Link {
 	switch {
 	case flow.LinkUserID != 0:
-		return signinSettingsPath
-	case flow.Invitation != "" && home == signinLoginPath:
+		return applink.AccountSecurity.Link()
+	case flow.Invitation != "" && home == applink.Login:
 		// A refusal of a flow that began on an Invitation lands back on it, which tells the
 		// person which address it is for.
-		return signinInvitationPath + url.PathEscape(flow.Invitation)
+		return applink.Invitation.Link(flow.Invitation)
 	}
-	return home
+	return home.Link()
 }
 
 // signinRefused is the redirect of a flow that did not succeed: the login page with the
@@ -157,7 +150,7 @@ func flowPage(flow signinprovider.Flow, home string) string {
 // leaves nothing behind. A refusal before any flow was opened passes the zero Flow.
 func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinprovider.Reason) *siteapi.SiteAuthSigninCallbackFound {
 	return &siteapi.SiteAuthSigninCallbackFound{
-		Location:  flowPage(flow, signinLoginPath) + "?" + url.Values{"error": {string(reason)}}.Encode(),
+		Location:  flowPage(flow, applink.Login).With(url.Values{"error": {string(reason)}}).String(),
 		SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
 	}
 }
