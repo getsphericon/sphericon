@@ -7,7 +7,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 )
 
 // signinHeld is the redirect of a provider sign-up held for the Sign-up items (ADR 0062): to the
@@ -19,7 +19,7 @@ func (h *Handlers) signinHeld(flow signinprovider.Flow, token string) *siteapi.S
 		next.Set("redirect", flow.ReturnTo)
 	}
 	return &siteapi.SiteAuthSigninCallbackFound{
-		Location:  applink.SigninPending.Link().With(next).String(),
+		Location:  pagelinks.SigninPending().With(next).String(),
 		SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
 	}
 }

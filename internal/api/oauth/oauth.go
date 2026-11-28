@@ -23,12 +23,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // The endpoints the Go binary serves, each registered and linked to from the one value. The
-// consent screen is the SPA's page applink.OAuthConsent.
+// consent screen is the SPA's page pagelinks.OauthConsent.
 var (
 	resourceMetadataEndpoint = applink.NewEndpoint("/.well-known/oauth-protected-resource")
 	// mcpResourceMetadataEndpoint is the protected resource metadata of /mcp: RFC 9728 inserts the
@@ -170,7 +171,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, target, http.StatusFound)
 		return
 	}
-	http.Redirect(w, r, applink.OAuthConsent.Link().With(q).On(s.issuer), http.StatusFound)
+	http.Redirect(w, r, pagelinks.OauthConsent().With(q).On(s.issuer), http.StatusFound)
 }
 
 // checkAuthorizeParams returns the OAuth error code and description for an
