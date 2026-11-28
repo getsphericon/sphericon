@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
+	apisurface "github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/api/tlsask"
 	apitracking "github.com/getsphericon/sphericon/internal/api/tracking"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
@@ -112,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -165,15 +167,16 @@ import (
 // are a design to change, not a lookup to defer.
 func Container(cfg *config.Config) *do.RootScope {
 	injector := do.New(
-		storagePackage,
-		messagingPackage,
-		staffPackage,
+		infraPackage,
 		editionPackage,
-		jobsPackage,
-		deliveryPackage,
 		identityPackage,
-		audiencePackage,
+		contactsPackage,
 		contentPackage,
+		sendingPackage,
+		orchestrationPackage,
+		insightsPackage,
+		instancePackage,
+		usecasePackage,
 		surfacesPackage,
 	)
 	do.ProvideValue(injector, cfg)
@@ -219,7 +222,8 @@ func (d Database) Shutdown() error {
 }
 
 // SystemSender is sphericon's own (platform) transactional email sender, built from config
-// via the messaging catalog. Distinct from a Workspace's customer sender.
+// via the messaging catalog; its EmailSender is nil on an Instance with no outbound mail. Distinct
+// from a Workspace's customer sender.
 type SystemSender struct {
 	messaging.EmailSender
 }
@@ -273,13 +277,34 @@ func (j *jobsClient) Shutdown() error {
 	return j.Stop(ctx)
 }
 
-// queueDepthGauge is the operational gauge of the job queue read on scrape (queue depth and lag);
-// Shutdown takes its callback off the global meter before the pool it reads closes.
-type queueDepthGauge struct {
-	unregister func() error
+// gauges are callbacks registered on the global meter, read on scrape; Shutdown takes them off it
+// before what they read closes.
+type gauges []func() error
+
+func (g gauges) Shutdown() error {
+	errs := make([]error, 0, len(g))
+	for _, unregister := range g {
+		errs = append(errs, unregister())
+	}
+	return errors.Join(errs...)
 }
 
-func (g *queueDepthGauge) Shutdown() error { return g.unregister() }
+// queueDepthGauge is the job queue's operational gauge (queue depth and lag), over its pool.
+type queueDepthGauge struct{ gauges }
+
+// instanceGauges are the Instance's: the newer release the Release check cached, and whether the
+// License has lapsed.
+type instanceGauges struct{ gauges }
+
+// consentBus is the domain-event bus with the consent modules the Channel stops react in, built
+// together: the reaction subscribes on the bus and publishes through it, so neither can be built
+// before the other.
+type consentBus struct {
+	bus           *events.Bus
+	unsubscribes  *unsubscribes.Module
+	confirmations *confirmations.Module
+	stops         *channelstop.Module
+}
 
 // deliveryClient is the outbound HTTP client of a Rule's HTTP action and an Automation's HTTP
 // step: one, so both reuse the same connections to a host.
@@ -287,9 +312,6 @@ type deliveryClient struct{ webhook.Doer }
 
 // externalAPI is the external (/api) ogen server; the MCP surface dispatches through it.
 type externalAPI struct{ http.Handler }
-
-// mcpHandler is the /mcp surface (ADR 0016), projected from the external contract.
-type mcpHandler struct{ http.Handler }
 
 // JobsUI is the job queue's UI (River UI) the Staff console links to; Shutdown stops its
 // background queries.
@@ -305,38 +327,10 @@ func (u *JobsUI) Shutdown() {
 	}
 }
 
-// staffHandler is the /staff surface (ADR 0026, ADR 0063); nil inside while the Staff sign-in
-// is off, which server.New mounts as a 404.
-type staffHandler struct{ http.Handler }
-
-// linksHandler serves the tracked links of the messages sent (`/e/`, `/c/`, internal/api/tracking).
-type linksHandler struct{ http.Handler }
-
-// hooksHandler is the Ingest hook (`/hooks/`, ADR 0037, internal/api/hooks).
-type hooksHandler struct{ http.Handler }
-
-// tlsAskHandler answers the edge's on-demand TLS question on the internal listener (ADR 0038,
-// internal/api/tlsask).
-type tlsAskHandler struct{ http.Handler }
-
-// storagePackage provides the Presets, the database and the ent client.
-var storagePackage = do.Package(
-	// The Presets of the Instance: the built-in ones and the Self-hoster's directory.
-	do.Lazy(func(i do.Injector) (*preset.Registry, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		if cfg.PresetsDir == "" {
-			return preset.Load(nil)
-		}
-		if _, err := os.Stat(cfg.PresetsDir); err != nil {
-			return nil, fmt.Errorf("SPHERICON_PRESETS_DIR: %w", err)
-		}
-		return preset.Load(os.DirFS(cfg.PresetsDir))
-	}),
-	// The engine a request to an Integration's hook runs through its Preset with, over the
-	// certificates an `sns` signature is checked against.
-	do.Lazy(func(i do.Injector) (*preset.Engine, error) {
-		return preset.New(do.MustInvoke[preset.Certificates](i), do.MustInvoke[Clock](i)), nil
-	}),
+// infraPackage provides the infrastructure every module runs on: the database and its ent clients, the
+// email providers, the cipher and the senders, the domain-event bus, the job queue and its gauges, the
+// request budgets and the shared clients.
+var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (Database, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		database, err := sql.Open("pgx", cfg.DatabaseURL)
@@ -351,7 +345,7 @@ var storagePackage = do.Package(
 	// harness's clients are all built through it. It needs only the License and the clock, so
 	// the bus, which the Edition is built over, can take it.
 	do.Lazy(func(i do.Injector) (entclient.Clients, error) {
-		return entclient.WithEdition(ee.Hooks(do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i))), nil
+		return entclient.WithEdition(ee.Hooks(do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i)))
 	}),
 	// Closing the long-lived client would close the pool under Database, which shuts down after
 	// it, so it needs no Shutdown of its own.
@@ -363,10 +357,6 @@ var storagePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*db.SchemaWatch, error) {
 		return db.NewSchemaWatch(do.MustInvoke[Database](i).DB, do.MustInvoke[Clock](i)), nil
 	}),
-)
-
-// messagingPackage provides the email providers, the credential cipher and the senders.
-var messagingPackage = do.Package(
 	// The provider catalog (registry of email providers).
 	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -376,24 +366,10 @@ var messagingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
-	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
-	// Integration, and the site API reads it.
-	do.Lazy(func(i do.Injector) (*capturedmessages.Module, error) {
-		return capturedmessages.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*config.Config](i).TestInboxMaxMessages, do.MustInvoke[Clock](i)), nil
-	}),
-	// The count of the Link clicks the Broadcast and Automation reports and the Clicks by link
-	// report share.
-	do.Lazy(func(do.Injector) (*linkclick.Module, error) {
-		return linkclick.New(), nil
-	}),
 	// The workspace→sender resolver.
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), messaging.WithCapturers(captured.Capturer)), nil
-	}),
-	// What Outbound send sends a Workspace's mail through.
-	do.Lazy(func(i do.Injector) (outboundmessages.Senders, error) {
-		return do.MustInvoke[*messaging.Resolver](i), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		// The platform's own SMTP relay is self-hoster-configured, not tenant input, so it may
@@ -417,48 +393,165 @@ var messagingPackage = do.Package(
 	do.Lazy(func(do.Injector) (addresscheck.Resolver, error) {
 		return net.DefaultResolver, nil
 	}),
-)
-
-// staffPackage provides the Staff member module, the Sign-up items and the Consent records.
-var staffPackage = do.Package(
-	// The Staff member (ADR 0026, ADR 0063): its store, sign-in and sessions, on every
-	// Instance; the sign-in is off without SPHERICON_STAFF_JWT_SECRET.
-	do.Lazy(func(i do.Injector) (*staffmembers.Module, error) {
+	// The domain-event bus over the main pool: a publish stores the Event and queues its jobs. The
+	// Channel stops react over this bus, so the consent modules their reaction runs in are built with
+	// it, here, and the container hands out these same ones.
+	do.Lazy(func(i do.Injector) (*consentBus, error) {
+		database := do.MustInvoke[Database](i)
+		clock := do.MustInvoke[Clock](i)
+		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
+		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
+		unsubs := unsubscribes.New()
+		confs := confirmations.New(bus, unsubs, clock)
+		stops := channelstop.New(bus, confs, unsubs, clock)
+		bus.UseSubscribers(stops.Subscribers()...)
+		bus.UseSubscribers(suppressions.Subscribers()...)
+		// The consumers of the domain events: a publish inserts a job for each that wants it.
+		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
+		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
+		bus.OnStored(jobs.RecordSendOutcome)
+		return &consentBus{bus: bus, unsubscribes: unsubs, confirmations: confs, stops: stops}, nil
+	}),
+	do.Lazy(func(i do.Injector) (*events.Bus, error) { return do.MustInvoke[*consentBus](i).bus, nil }),
+	do.Lazy(func(i do.Injector) (*riverPool, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		members := staffmembers.Config{
-			Secret: cfg.StaffJWTSecret, SessionTTL: cfg.StaffSessionTTL, SecureCookies: cfg.SecureCookies(), Clock: do.MustInvoke[Clock](i),
-			Attempts: do.MustInvoke[*throttle.Attempts](i), Passwords: do.MustInvoke[*credentials.Hasher](i),
-		}
-		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
+		database := do.MustInvoke[Database](i)
+		pool, err := db.OpenRiverDB(cfg.DatabaseURL, cfg.DBPool)
+		if err != nil {
 			return nil, err
 		}
-		return staffmembers.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*secrets.Cipher](i), members), nil
+		listener, err := db.OpenRiverListener(context.Background(), cfg.DatabaseURL)
+		if err != nil {
+			cleanup.Close(pool, "the job queue pool")
+			return nil, err
+		}
+		unregisterMetrics, err := db.RegisterPoolMetrics(database.DB, pool)
+		if err != nil {
+			listener.Close()
+			cleanup.Close(pool, "the job queue pool")
+			return nil, err
+		}
+		return &riverPool{DB: pool, listener: listener, unregisterMetrics: unregisterMetrics}, nil
 	}),
-	// The Instance audit log (ADR 0070), over the raw client: the Staff member's changes of the
-	// Instance's own settings and of the Sign-up items.
-	do.Lazy(func(i do.Injector) (*instanceauditentries.Log, error) {
-		return instanceauditentries.New(do.MustInvoke[*ent.Client](i)), nil
+	// The queue depth gauge reads on scrape through the job queue's pool.
+	do.Lazy(func(i do.Injector) (*queueDepthGauge, error) {
+		unregister, err := jobs.RegisterQueueMetrics(do.MustInvoke[*riverPool](i).DB)
+		if err != nil {
+			return nil, err
+		}
+		return &queueDepthGauge{gauges{unregister}}, nil
 	}),
-	// The Sign-up items and their Legal documents (ADR 0062), on every Instance.
-	do.Lazy(func(i do.Injector) (*signupitems.Module, error) {
-		return signupitems.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*instanceauditentries.Log](i).RecordSignupItem), nil
+	do.Lazy(func(i do.Injector) (*instanceGauges, error) {
+		release, err := telemetry.ObserveReleaseAvailable(do.MustInvoke[*instancestates.Module](i).LatestRelease)
+		if err != nil {
+			return nil, err
+		}
+		// A License lapses only at load, so whether it has is read once.
+		_, lapsed := do.MustInvoke[*licensekey.License](i).LapsedAt()
+		license, err := telemetry.ObserveLicenseExpired(func() bool { return lapsed })
+		if err != nil {
+			cleanup.Report("unregister the release gauge", release())
+			return nil, err
+		}
+		return &instanceGauges{gauges{release, license}}, nil
 	}),
-	// The Users' Consent records on those items (ADR 0062).
-	do.Lazy(func(i do.Injector) (*consentrecords.Module, error) {
-		return consentrecords.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*signupitems.Module](i)), nil
+	do.Lazy(func(i do.Injector) (*jobsClient, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		edition := do.MustInvoke[*ee.Edition](i)
+		pool := do.MustInvoke[*riverPool](i)
+		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
+			Ent:                  do.MustInvoke[*ent.Client](i),
+			Bus:                  do.MustInvoke[*events.Bus](i),
+			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
+			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
+			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
+			Cipher:               do.MustInvoke[*secrets.Cipher](i),
+			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
+			Notices:              do.MustInvoke[*noticedelivery.Module](i),
+			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
+			Rules:                do.MustInvoke[*rules.Module](i),
+			Users:                do.MustInvoke[*users.Module](i),
+			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
+			Passkeys:             do.MustInvoke[*passkeys.Module](i),
+			Orders:               do.MustInvoke[*orders.Module](i),
+			Suppressions:         do.MustInvoke[*suppressions.Module](i),
+			Contacts:             do.MustInvoke[*contacts.Module](i),
+			ContactImports:       do.MustInvoke[*contactimports.Module](i),
+			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
+			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
+			Workspaces:           do.MustInvoke[*workspaces.Module](i),
+			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
+			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
+			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
+			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
+			Automations:          do.MustInvoke[*automations.Module](i),
+			FrequencyCaps:        do.MustInvoke[*frequencycap.Module](i),
+			JoinDomains:          do.MustInvoke[*joindomains.Module](i),
+			Integrations:         do.MustInvoke[*integrations.Module](i),
+			Chats:                do.MustInvoke[*bindings.Chats](i),
+			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
+			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
+			Clock:                do.MustInvoke[Clock](i),
+			Delivery:             do.MustInvoke[deliveryClient](i).Doer,
+			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+			Webhooks:             edition.Webhooks,
+			Instance:             do.MustInvoke[*instancestates.Module](i),
+		}, eejobs.Extension(eejobs.Deps{
+			Retention:       do.MustInvoke[*auditlogretention.UseCase](i),
+			Detector:        do.MustInvoke[*abusedetector.Detector](i),
+			Audit:           edition.Audit,
+			Erasures:        edition.Erasures,
+			Usage:           edition.Usage,
+			EventsRetention: cfg.EventsRetention,
+		}))
+		if err != nil {
+			return nil, err
+		}
+		return &jobsClient{Client: jc}, nil
+	}),
+	// The insert-only river client the bus queues every job through. It inserts over the main pool
+	// and works nothing, so what queues work never depends on the job client or on what its workers
+	// drive.
+	do.Lazy(func(i do.Injector) (*river.Client[*sql.Tx], error) {
+		return jobs.NewInserter(do.MustInvoke[Database](i).DB)
+	}),
+	// The request budgets of the process (ADR 0025): one limiter for both listeners, so a
+	// client's budget is the same whichever one it reaches.
+	do.Lazy(func(i do.Injector) (*ratelimit.Limiter, error) {
+		return ratelimit.New(do.MustInvoke[*config.Config](i).RateLimits), nil
+	}),
+	// One password hasher for every password a User or a Staff member sets.
+	do.Lazy(func(do.Injector) (*credentials.Hasher, error) {
+		return credentials.NewHasher(), nil
+	}),
+	// The Login throttle and the mail budgets of an address (ADR 0025), over the raw client.
+	do.Lazy(func(i do.Injector) (*throttle.Attempts, error) {
+		return throttle.NewAttempts(do.MustInvoke[*ent.Client](i),
+			do.MustInvoke[Clock](i),
+			throttle.WithRateLimits(do.MustInvoke[*config.Config](i).RateLimits)), nil
+	}),
+	// One document renderer for every save that holds a document; the server warms it at start.
+	do.Lazy(func(do.Injector) (*emaildoc.Renderer, error) {
+		return emaildoc.New(), nil
+	}),
+	do.Lazy(func(i do.Injector) (deliveryClient, error) {
+		return deliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
+	}),
+	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
+	// on the raw client, in this order, under its primary key.
+	do.Lazy(func(i do.Injector) (SecretReencryption, error) {
+		sweeps := slices.Concat(SecretSweeps(do.MustInvoke[*ent.Client](i)), do.MustInvoke[*ee.Edition](i).SecretSweeps())
+		cipher := do.MustInvoke[*secrets.Cipher](i)
+		return func(ctx context.Context) ([]secrets.Count, error) { return cipher.Reencrypt(ctx, sweeps...) }, nil
+	}),
+	do.Lazy(func(i do.Injector) (*authtoken.Signer, error) {
+		return authtoken.New(do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
 	}),
 )
 
-// requireStaffLicenseForSaaS refuses a saas Instance without the `staff` license (ADR 0060): the
-// Mode unlocks nothing, so without the key the Instance would run with no Staff surface at all.
-func requireStaffLicenseForSaaS(mode config.Mode, lic *licensekey.License) error {
-	if mode.SaaS() && !lic.Has(licensekey.FeatureStaff) {
-		return errors.New("SPHERICON_MODE=saas needs a license key with the `staff` feature in SPHERICON_LICENSE_KEY")
-	}
-	return nil
-}
-
-// editionPackage provides the Enterprise Edition and the domain-event system.
+// editionPackage provides the License and the Enterprise Edition it switches on (ADR 0014), and
+// the Edition's operations its jobs run.
 var editionPackage = do.Package(
 	// The runtime license key (ADR 0014). An empty or expired key is the plain core
 	// (ADR 0035); a malformed or forged one fails boot.
@@ -505,246 +598,41 @@ var editionPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*auditlogretention.UseCase, error) {
 		return auditlogretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015), gated by the license: one
-	// module for the send path and every read of a hold shown to a Workspace.
-	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
-		return do.MustInvoke[*ee.Edition](i).Holds(), nil
+)
+
+// identityPackage provides the identity context (ADR 0102): Users, Workspaces, Memberships, the
+// Sign-up and Login, the Staff members, and what sphericon tells them.
+var identityPackage = do.Package(
+	// The Staff member (ADR 0026, ADR 0063): its store, sign-in and sessions, on every
+	// Instance; the sign-in is off without SPHERICON_STAFF_JWT_SECRET.
+	do.Lazy(func(i do.Injector) (*staffmembers.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		members := staffmembers.Config{
+			Secret: cfg.StaffJWTSecret, SessionTTL: cfg.StaffSessionTTL, SecureCookies: cfg.SecureCookies(), Clock: do.MustInvoke[Clock](i),
+			Attempts: do.MustInvoke[*throttle.Attempts](i), Passwords: do.MustInvoke[*credentials.Hasher](i),
+		}
+		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
+			return nil, err
+		}
+		return staffmembers.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*secrets.Cipher](i), members), nil
+	}),
+	// The Sign-up items and their Legal documents (ADR 0062), on every Instance.
+	do.Lazy(func(i do.Injector) (*signupitems.Module, error) {
+		return signupitems.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*instanceauditentries.Log](i).RecordSignupItem), nil
+	}),
+	// The Users' Consent records on those items (ADR 0062).
+	do.Lazy(func(i do.Injector) (*consentrecords.Module, error) {
+		return consentrecords.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*signupitems.Module](i)), nil
 	}),
 	// The one operation that suspends a Workspace (ADR 0007): the command line, the Staff
 	// console and the abuse detector all suspend through it, and its event tells the owners.
 	do.Lazy(func(i do.Injector) (*suspension.Suspender, error) {
 		return suspension.NewSuspender(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*orders.Module, error) {
-		return orders.New(do.MustInvoke[*workspaces.Module](i)), nil
-	}),
-	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
-	// The domain-event bus over the main pool: a publish stores the Event and queues its jobs.
-	do.Lazy(func(i do.Injector) (*events.Bus, error) {
-		database := do.MustInvoke[Database](i)
-		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, do.MustInvoke[Clock](i))
-		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		// The Channel stops react over this bus, so the module their reaction runs in is built over
-		// it here: a module the container builds over the bus could not come before it.
-		clock, unsubs := do.MustInvoke[Clock](i), unsubscribes.New()
-		stops := channelstop.New(bus, confirmations.New(bus, unsubs, clock), unsubs, clock)
-		bus.UseSubscribers(stops.Subscribers()...)
-		bus.UseSubscribers(suppressions.Subscribers()...)
-		// The consumers of the domain events: a publish inserts a job for each that wants it.
-		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
-		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
-		bus.OnStored(jobs.RecordSendOutcome)
-		return bus, nil
-	}),
-)
-
-// trackingProbeTimeout bounds one HTTPS probe of a Tracking domain.
-const trackingProbeTimeout = 10 * time.Second
-
-// jobsPackage provides the job queue: its connection pool, its client and its gauges.
-var jobsPackage = do.Package(
-	do.Lazy(func(i do.Injector) (*riverPool, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		database := do.MustInvoke[Database](i)
-		pool, err := db.OpenRiverDB(cfg.DatabaseURL, cfg.DBPool)
-		if err != nil {
-			return nil, err
-		}
-		listener, err := db.OpenRiverListener(context.Background(), cfg.DatabaseURL)
-		if err != nil {
-			cleanup.Close(pool, "the job queue pool")
-			return nil, err
-		}
-		unregisterMetrics, err := db.RegisterPoolMetrics(database.DB, pool)
-		if err != nil {
-			listener.Close()
-			cleanup.Close(pool, "the job queue pool")
-			return nil, err
-		}
-		return &riverPool{DB: pool, listener: listener, unregisterMetrics: unregisterMetrics}, nil
-	}),
-	// The queue depth gauge reads on scrape through the job queue's pool.
-	do.Lazy(func(i do.Injector) (*queueDepthGauge, error) {
-		unregister, err := jobs.RegisterQueueMetrics(do.MustInvoke[*riverPool](i).DB)
-		if err != nil {
-			return nil, err
-		}
-		return &queueDepthGauge{unregister: unregister}, nil
-	}),
-	// The Workspaces' Tracking domains (ADR 0071): their CNAMEs are checked against the configured
-	// edge host, and the feature is off while SPHERICON_TRACKING_CNAME_TARGET is unset (ADR 0038).
-	do.Lazy(func(i do.Injector) (*trackingdomains.Module, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		client := do.MustInvoke[*ent.Client](i)
-		var checker *trackingdomains.Checker
-		if cfg.TrackingCNAMETarget != "" {
-			resolver := dnsResolver(cfg.DNSAddr)
-			checker = &trackingdomains.Checker{
-				Lookup: resolver.LookupCNAME,
-				TXT:    resolver.LookupTXT,
-				Target: cfg.TrackingCNAMETarget,
-				// The SSRF-guarded client: a customer's DNS names the host the probe dials.
-				HTTP:   webhook.NewClient(trackingProbeTimeout),
-				Secret: cfg.JWTSecret,
-			}
-		}
-		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
-			Checker:  checker,
-			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerURL.Host()},
-			Now:      do.MustInvoke[Clock](i),
-		}), nil
-	}),
-	do.Lazy(func(i do.Injector) (*jobsClient, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		edition := do.MustInvoke[*ee.Edition](i)
-		pool := do.MustInvoke[*riverPool](i)
-		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
-			Ent:                  do.MustInvoke[*ent.Client](i),
-			Bus:                  do.MustInvoke[*events.Bus](i),
-			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
-			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
-			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
-			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
-			Cipher:               do.MustInvoke[*secrets.Cipher](i),
-			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:              do.MustInvoke[*noticedelivery.Module](i),
-			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
-			Rules:                do.MustInvoke[*rules.Module](i),
-			Users:                do.MustInvoke[*users.Module](i),
-			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
-			Passkeys:             do.MustInvoke[*passkeys.Module](i),
-			Orders:               do.MustInvoke[*orders.Module](i),
-			Suppressions:         do.MustInvoke[*suppressions.Module](i),
-			Contacts:             do.MustInvoke[*contacts.Module](i),
-			ContactImports:       do.MustInvoke[*contactimports.Module](i),
-			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
-			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
-			Workspaces:           do.MustInvoke[*workspaces.Module](i),
-			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
-			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
-			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
-			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
-			Automations:          do.MustInvoke[*automations.Module](i),
-			FrequencyCaps:        do.MustInvoke[*frequencycap.Module](i),
-			JoinDomains:          do.MustInvoke[*joindomains.Module](i),
-			Integrations:         do.MustInvoke[*integrations.Module](i),
-			Chats:                do.MustInvoke[*bindings.Chats](i),
-			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
-			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
-			Clock:                do.MustInvoke[Clock](i),
-			OutboundAllow:        cfg.OutboundAllow,
-			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
-			Webhooks:             edition.Webhooks,
-			Instance:             do.MustInvoke[*instancestates.Module](i),
-		}, eejobs.Extension(eejobs.Deps{
-			Retention:       do.MustInvoke[*auditlogretention.UseCase](i),
-			Detector:        do.MustInvoke[*abusedetector.Detector](i),
-			Audit:           edition.Audit,
-			Erasures:        edition.Erasures,
-			Usage:           edition.Usage,
-			EventsRetention: cfg.EventsRetention,
-		}))
-		if err != nil {
-			return nil, err
-		}
-		return &jobsClient{Client: jc}, nil
-	}),
-	// The insert-only river client the bus queues every job through. It inserts over the main pool
-	// and works nothing, so what queues work never depends on the job client or on what its workers
-	// drive.
-	do.Lazy(func(i do.Injector) (*river.Client[*sql.Tx], error) {
-		return jobs.NewInserter(do.MustInvoke[Database](i).DB)
-	}),
-)
-
-// deliveryPackage provides the link tokens, machine detection, rate limits and Outbound send.
-var deliveryPackage = do.Package(
-	// The signed-token authority for tracking, unsubscribe and confirmation links:
-	// one instance, so every surface mints and verifies with the same secret.
-	do.Lazy(func(i do.Injector) (*messagetoken.Tracker, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		return messagetoken.New(cfg.JWTSecret, cfg.AppURL, do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
-	}),
-	// Apple's published Private Relay list, which the refresh job reads.
-	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(), nil
-	}),
-	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
-	// keeps current.
-	do.Lazy(func(i do.Injector) (*privaterelayranges.Detector, error) {
-		return privaterelayranges.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[privaterelayranges.Source](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// Whether the Instance has Send caps (ADR 0067): the saas Mode has them. It is decided here,
-	// once, and every module that enforces, shows or sets a Send cap takes this one value.
-	do.Lazy(func(i do.Injector) (providerlimit.SendCaps, error) {
-		return providerlimit.SendCaps(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
-	}),
-	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
-	// at the Instance clock.
-	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
-		return providerlimit.New(do.MustInvoke[Clock](i)), nil
-	}),
-	// The request budgets of the process (ADR 0025): one limiter for both listeners, so a
-	// client's budget is the same whichever one it reaches.
-	do.Lazy(func(i do.Injector) (*ratelimit.Limiter, error) {
-		return ratelimit.New(do.MustInvoke[*config.Config](i).RateLimits), nil
-	}),
-	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
-	// under.
-	do.Lazy(func(i do.Injector) (*frequencycap.Module, error) {
-		return frequencycap.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// The Outbound send module (ADR 0015): the one place an email leaves sphericon on a
-	// Workspace's behalf, for every send surface.
-	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		deps := outboundmessages.Deps{
-			Bots:       do.MustInvoke[*messaging.Resolver](i),
-			SMS:        do.MustInvoke[*messaging.Resolver](i),
-			Hooks:      do.MustInvoke[*integrations.Module](i),
-			TestBudget: do.MustInvoke[*throttle.Attempts](i),
-			Users:      do.MustInvoke[*users.Module](i),
-			StartLinks: do.MustInvoke[*bindings.Module](i),
-		}
-		// Left nil, an Instance with no outbound mail has no System sender, and one that offers no
-		// Tracking domains builds every link on its own host.
-		if cfg.SystemMailConfigured() {
-			deps.System = do.MustInvoke[SystemSender](i).EmailSender
-		}
-		if cfg.TrackingCNAMETarget != "" {
-			deps.TrackingHosts = do.MustInvoke[*trackingdomains.Module](i)
-		}
-		mods := outboundmessages.Modules{
-			Contacts: do.MustInvoke[*contacts.Module](i),
-			Chats:    do.MustInvoke[*bindings.Chats](i),
-			Limits:   do.MustInvoke[*providerlimit.Module](i),
-			Standing: do.MustInvoke[*integrations.Standing](i),
-			Consents: do.MustInvoke[*engagementtracking.Module](i),
-			Caps:     do.MustInvoke[*frequencycap.Module](i),
-		}
-		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
-			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
-	}),
-	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
-	// Outbound send's.
-	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
-		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
-	}),
-)
-
-// identityPackage provides the Users, Invitations, Workspace, Membership and Instance state modules,
-// the Login throttle, the second factor, the creation and deletion of a Workspace, and Notice
-// delivery.
-var identityPackage = do.Package(
 	// The default Send cap a new Workspace starts with (ADR 0146), suspension's, given whether the
 	// Instance has Send caps: identity sits below sending, so it takes the flag as a plain bool.
 	do.Lazy(func(i do.Injector) (*suspension.DefaultSendCap, error) {
 		return suspension.NewDefaultSendCap(do.MustInvoke[*ent.Client](i), bool(do.MustInvoke[providerlimit.SendCaps](i))), nil
-	}),
-	// One password hasher for every password a User or a Staff member sets.
-	do.Lazy(func(do.Injector) (*credentials.Hasher, error) {
-		return credentials.NewHasher(), nil
 	}),
 	// The Workspace with its settings (ADR 0102), over the raw client: the tenant row has no scoped
 	// wrapper.
@@ -817,47 +705,6 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*invitations.Module, error) {
 		return invitations.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// The reach-back of a refusal of tracking (ADR 0120).
-	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
-		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
-	}),
-	// The use case of message retention (ADR 0143), over the raw client.
-	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {
-		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*config.Config](i).MessagesRetention, messageretention.Batch, do.MustInvoke[Clock](i)), nil
-	}),
-	// The use case of the Workspace deletion cycle (ADR 0043, ADR 0102), over the raw client; its
-	// erase removes every Workspace-owned table's rows itself, the Enterprise Edition's too (ADR 0110).
-	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
-		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// The Instance state (ADR 0032), set by a Staff member in the console (ADR 0063), over the raw
-	// client, with its Release check (a daily job, the line at start and the banner of an owner)
-	// and its Telemetry report (previewed in the Staff console and sent by a periodic job).
-	do.Lazy(func(i do.Injector) (*instancestates.Module, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		lapsedAt, _ := do.MustInvoke[*licensekey.License](i).LapsedAt()
-		version := string(do.MustInvoke[Version](i))
-		endpoint, err := upgrade.NewGitHubEndpoint(cfg.GitHubAPIURL)
-		if err != nil {
-			return nil, err
-		}
-		source := upgrade.NewGitHub(endpoint)
-		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
-		if err != nil {
-			return nil, err
-		}
-		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt), do.MustInvoke[Clock](i),
-			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, telemetryHost(cfg, version, lapsedAt), receiver, slog.Default()), nil
-	}),
-	// The Login throttle and the mail budgets of an address (ADR 0025), over the raw client.
-	do.Lazy(func(i do.Injector) (*throttle.Attempts, error) {
-		return throttle.NewAttempts(do.MustInvoke[*ent.Client](i),
-			do.MustInvoke[Clock](i),
-			throttle.WithRateLimits(do.MustInvoke[*config.Config](i).RateLimits)), nil
-	}),
 	do.Lazy(func(i do.Injector) (*secondfactors.Module, error) {
 		return secondfactors.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*users.Module](i),
 			do.MustInvoke[*passkeys.Module](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i)), nil
@@ -866,12 +713,6 @@ var identityPackage = do.Package(
 	// consent's decision.
 	do.Lazy(func(i do.Injector) (*admission.Module, error) {
 		return admission.New(do.MustInvoke[*memberships.Module](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
-	}),
-	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
-	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
-		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
-			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
 	}),
 	// The User's Login (ADR 0020): the login module over the Users, their Second factors and
 	// Passkeys, on the Users' Login throttle.
@@ -894,17 +735,41 @@ var identityPackage = do.Package(
 		}
 		return passkeys.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), party, do.MustInvoke[Clock](i)), nil
 	}),
-)
-
-// audiencePackage provides the domain modules of the audience and its integrations. Each is
-// built once and shared by /site, /api and /mcp, so the surfaces cannot diverge on how a module
-// is constructed.
-var audiencePackage = do.Package(
-	do.Lazy(func(i do.Injector) (*segments.Module, error) {
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
-	}),
 	do.Lazy(func(i do.Injector) (*downloadlinks.Module, error) {
 		return downloadlinks.New(do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
+		return joindomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// OAuth 2.1 for MCP connectors (ADR 0016).
+	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
+		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The tokens whose request names no Workspace yet: a Connection the token endpoint exchanges a
+	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
+	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
+		return apitokens.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
+			do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
+	}),
+	// The Sign-in providers the Instance enabled (ADR 0048).
+	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return signinprovider.New(
+			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
+			&http.Client{Timeout: signinprovider.ProviderTimeout},
+			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
+		), nil
+	}),
+)
+
+// contactsPackage provides the contacts context: the audience, its consent and its Orders.
+var contactsPackage = do.Package(
+	do.Lazy(func(i do.Injector) (*orders.Module, error) {
+		return orders.New(do.MustInvoke[*workspaces.Module](i)), nil
+	}),
+	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
+	do.Lazy(func(i do.Injector) (*segments.Module, error) {
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactsexport.Module, error) {
 		return contactsexport.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), eligibility.New(),
@@ -922,29 +787,173 @@ var audiencePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
-		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
-			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
-	}),
 	// The consent of the Destinations: the opt-outs, the Suppressions, the Confirmations, the
-	// Engagement tracking consent and the Channel stops, which write their rows (ADR 0102).
-	do.Lazy(func(do.Injector) (*unsubscribes.Module, error) {
-		return unsubscribes.New(), nil
+	// Engagement tracking consent and the Channel stops, which write their rows (ADR 0102). The
+	// opt-outs, the Confirmations and the Channel stops are the bus's (consentBus).
+	do.Lazy(func(i do.Injector) (*unsubscribes.Module, error) {
+		return do.MustInvoke[*consentBus](i).unsubscribes, nil
 	}),
 	do.Lazy(func(i do.Injector) (*suppressions.Module, error) {
 		return suppressions.New(do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmations.Module, error) {
-		return confirmations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
+		return do.MustInvoke[*consentBus](i).confirmations, nil
 	}),
 	do.Lazy(func(i do.Injector) (*engagementtracking.Module, error) {
 		return engagementtracking.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*channelstop.Module, error) {
-		return channelstop.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*confirmations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
+		return do.MustInvoke[*consentBus](i).stops, nil
+	}),
+	do.Lazy(func(do.Injector) (*tags.Module, error) {
+		return tags.New(), nil
+	}),
+	// The Identity secret and the check of an Identity token (ADR 0171).
+	do.Lazy(func(i do.Injector) (*identitytokens.Module, error) {
+		return identitytokens.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
+		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
+		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), policy), nil
+	}),
+)
+
+// contentPackage provides the content context: Templates and Brand kits.
+var contentPackage = do.Package(
+	do.Lazy(func(i do.Injector) (*emailtemplates.Module, error) {
+		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i), brandkits.NewBrands()), nil
+	}),
+	// The views answer a save with its lint, for the surfaces whose contract shows it.
+	do.Lazy(func(i do.Injector) (*emailtemplates.Views, error) {
+		return emailtemplates.NewViews(do.MustInvoke[*emailtemplates.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*brandkits.Module, error) {
+		return brandkits.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
+	}),
+)
+
+// sendingPackage provides the sending context: Integrations, Outbound send, the domains it
+// sends and tracks on, and its limits.
+var sendingPackage = do.Package(
+	// The Presets of the Instance: the built-in ones and the Self-hoster's directory.
+	do.Lazy(func(i do.Injector) (*preset.Registry, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		if cfg.PresetsDir == "" {
+			return preset.Load(nil)
+		}
+		if _, err := os.Stat(cfg.PresetsDir); err != nil {
+			return nil, fmt.Errorf("SPHERICON_PRESETS_DIR: %w", err)
+		}
+		return preset.Load(os.DirFS(cfg.PresetsDir))
+	}),
+	// The engine a request to an Integration's hook runs through its Preset with, over the
+	// certificates an `sns` signature is checked against.
+	do.Lazy(func(i do.Injector) (*preset.Engine, error) {
+		return preset.New(do.MustInvoke[preset.Certificates](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
+	// Integration, and the site API reads it.
+	do.Lazy(func(i do.Injector) (*capturedmessages.Module, error) {
+		return capturedmessages.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*config.Config](i).TestInboxMaxMessages, do.MustInvoke[Clock](i)), nil
+	}),
+	// The count of the Link clicks the Broadcast and Automation reports and the Clicks by link
+	// report share.
+	do.Lazy(func(do.Injector) (*linkclick.Module, error) {
+		return linkclick.New(), nil
+	}),
+	// What Outbound send sends a Workspace's mail through.
+	do.Lazy(func(i do.Injector) (outboundmessages.Senders, error) {
+		return do.MustInvoke[*messaging.Resolver](i), nil
+	}),
+	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015), gated by the license: one
+	// module for the send path and every read of a hold shown to a Workspace.
+	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
+		return do.MustInvoke[*ee.Edition](i).Holds(), nil
+	}),
+	// The Workspaces' Tracking domains (ADR 0071): their CNAMEs are checked against the configured
+	// edge host, and the feature is off while SPHERICON_TRACKING_CNAME_TARGET is unset (ADR 0038).
+	do.Lazy(func(i do.Injector) (*trackingdomains.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		client := do.MustInvoke[*ent.Client](i)
+		var checker *trackingdomains.Checker
+		if cfg.TrackingCNAMETarget != "" {
+			checker = &trackingdomains.Checker{
+				Lookup: dnsResolver(cfg.DNSAddr).LookupCNAME,
+				// The same TXT lookup as the other domain proofs, and its seam.
+				TXT:    do.MustInvoke[domainname.TXTLookup](i),
+				Target: cfg.TrackingCNAMETarget,
+				// The SSRF-guarded client: a customer's DNS names the host the probe dials.
+				HTTP:   webhook.NewClient(trackingProbeTimeout),
+				Secret: cfg.JWTSecret,
+			}
+		}
+		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
+			Checker:  checker,
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host()},
+			Now:      do.MustInvoke[Clock](i),
+		}), nil
+	}),
+	// The signed-token authority for tracking, unsubscribe and confirmation links:
+	// one instance, so every surface mints and verifies with the same secret.
+	do.Lazy(func(i do.Injector) (*messagetoken.Tracker, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return messagetoken.New(cfg.JWTSecret, cfg.AppURL, do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
+	}),
+	// Apple's published Private Relay list, which the refresh job reads.
+	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
+		return privaterelayranges.NewHTTPSource(), nil
+	}),
+	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
+	// keeps current.
+	do.Lazy(func(i do.Injector) (*privaterelayranges.Detector, error) {
+		return privaterelayranges.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[privaterelayranges.Source](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// Whether the Instance has Send caps (ADR 0067): the saas Mode has them. It is decided here,
+	// once, and every module that enforces, shows or sets a Send cap takes this one value.
+	do.Lazy(func(i do.Injector) (providerlimit.SendCaps, error) {
+		return providerlimit.SendCaps(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
+	}),
+	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
+	// at the Instance clock.
+	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
+		return providerlimit.New(do.MustInvoke[Clock](i)), nil
+	}),
+	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
+	// under.
+	do.Lazy(func(i do.Injector) (*frequencycap.Module, error) {
+		return frequencycap.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Outbound send module (ADR 0015): the one place an email leaves sphericon on a
+	// Workspace's behalf, for every send surface.
+	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
+		deps := outboundmessages.Deps{
+			Bots:       do.MustInvoke[*messaging.Resolver](i),
+			SMS:        do.MustInvoke[*messaging.Resolver](i),
+			Hooks:      do.MustInvoke[*integrations.Module](i),
+			TestBudget: do.MustInvoke[*throttle.Attempts](i),
+			Users:      do.MustInvoke[*users.Module](i),
+			StartLinks: do.MustInvoke[*bindings.Module](i),
+			// An Instance that offers no Tracking domains serves none (ServingHost is "").
+			TrackingHosts: do.MustInvoke[*trackingdomains.Module](i),
+			// Nil on an Instance with no outbound mail.
+			System: do.MustInvoke[SystemSender](i).EmailSender,
+		}
+		mods := outboundmessages.Modules{
+			Contacts: do.MustInvoke[*contacts.Module](i),
+			Chats:    do.MustInvoke[*bindings.Chats](i),
+			Limits:   do.MustInvoke[*providerlimit.Module](i),
+			Standing: do.MustInvoke[*integrations.Standing](i),
+			Consents: do.MustInvoke[*engagementtracking.Module](i),
+			Caps:     do.MustInvoke[*frequencycap.Module](i),
+		}
+		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
+			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
+	}),
+	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
+	// Outbound send's.
+	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
+		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -955,9 +964,6 @@ var audiencePackage = do.Package(
 	// writes.
 	do.Lazy(func(i do.Injector) (*integrations.Standing, error) {
 		return integrations.NewStanding(do.MustInvoke[Clock](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
-		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*bindings.Module, error) {
 		return bindings.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[Clock](i)), nil
@@ -976,61 +982,6 @@ var audiencePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
 		return sendingdomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
-		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// The Removal check every removal of a row others may hold runs first (ADR 0049, ADR 0099); it
-	// reads the From an Integration sends with from the resolver a send builds its sender with.
-	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
-		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
-		return joindomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
-	}),
-)
-
-// contentPackage provides the domain modules of content, automation and sending.
-var contentPackage = do.Package(
-	// One document renderer for every save that holds a document; the server warms it at start.
-	do.Lazy(func(do.Injector) (*emaildoc.Renderer, error) {
-		return emaildoc.New(), nil
-	}),
-	do.Lazy(func(i do.Injector) (*emailtemplates.Module, error) {
-		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i), brandkits.NewBrands()), nil
-	}),
-	// The views answer a save with its lint, for the surfaces whose contract shows it.
-	do.Lazy(func(i do.Injector) (*emailtemplates.Views, error) {
-		return emailtemplates.NewViews(do.MustInvoke[*emailtemplates.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*brandkits.Module, error) {
-		return brandkits.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
-	}),
-	do.Lazy(func(do.Injector) (*tags.Module, error) {
-		return tags.New(), nil
-	}),
-	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
-		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
-		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
-		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
-	}),
-	// The Identity secret and the check of an Identity token (ADR 0171).
-	do.Lazy(func(i do.Injector) (*identitytokens.Module, error) {
-		return identitytokens.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*visitoridentification.UseCase, error) {
-		return visitoridentification.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i),
-			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*bindings.Module](i), do.MustInvoke[*bindings.Owners](i),
-			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
-		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*channelstop.Module](i),
-			do.MustInvoke[Clock](i)), nil
-	}),
 	// The Callback interpretation behind the Ingest hook, a sending module (ADR 0112): it resolves
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
@@ -1044,6 +995,19 @@ var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*engagement.Recorder, error) {
 		return engagement.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[*privaterelayranges.Detector](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(do.Injector) (*reputation.Module, error) {
+		return reputation.New(), nil
+	}),
+)
+
+// orchestrationPackage provides the orchestration context: Broadcasts, Automations, Rules and
+// Webhooks.
+var orchestrationPackage = do.Package(
+	// The Removal check every removal of a row others may hold runs first (ADR 0049, ADR 0099); it
+	// reads the From an Integration sends with from the resolver a send builds its sender with.
+	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
+		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
 	}),
 	// Webhooks: the audit.entry rule asks the Edition whether the license is active.
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
@@ -1060,18 +1024,8 @@ var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*automations.Views, error) {
 		return automations.NewViews(do.MustInvoke[*automations.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (deliveryClient, error) {
-		return deliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
-	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
 		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
-	}),
-	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
-	// on the raw client, in this order, under its primary key.
-	do.Lazy(func(i do.Injector) (SecretReencryption, error) {
-		sweeps := slices.Concat(SecretSweeps(do.MustInvoke[*ent.Client](i)), do.MustInvoke[*ee.Edition](i).SecretSweeps())
-		cipher := do.MustInvoke[*secrets.Cipher](i)
-		return func(ctx context.Context) ([]secrets.Count, error) { return cipher.Reencrypt(ctx, sweeps...) }, nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the raw client.
@@ -1079,12 +1033,118 @@ var contentPackage = do.Package(
 		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), automations.FenceOn(do.MustInvoke[*ent.Client](i)),
 			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
-		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
-		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), policy), nil
+	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
+	// Schedule and the progress estimate ask the Send route of Outbound send.
+	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i)), nil
 	}),
+	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
+	// shows them.
+	do.Lazy(func(i do.Injector) (*broadcasts.Views, error) {
+		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
+	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
+	// job queue, one recipient job each.
+	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
+		return broadcasts.NewDelivery(do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}), nil
+	}),
+)
+
+// insightsPackage provides the insights context: the reports and the Audit log.
+var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*setupchecklist.Module, error) {
 		return setupchecklist.New(do.MustInvoke[*workspaces.Module](i)), nil
+	}),
+	// The Audit log the surfaces read (ADR 0022), over the Enterprise Edition's reader: refused as
+	// unlicensed when the License lacks it.
+	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
+		return auditlog.New(do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
+	}),
+)
+
+// instancePackage provides the instance context: the Instance state and its audit log.
+var instancePackage = do.Package(
+	// The Instance audit log (ADR 0070), over the raw client: the Staff member's changes of the
+	// Instance's own settings and of the Sign-up items.
+	do.Lazy(func(i do.Injector) (*instanceauditentries.Log, error) {
+		return instanceauditentries.New(do.MustInvoke[*ent.Client](i)), nil
+	}),
+	// The Instance state (ADR 0032), set by a Staff member in the console (ADR 0063), over the raw
+	// client, with its Release check (a daily job, the line at start and the banner of an owner)
+	// and its Telemetry report (previewed in the Staff console and sent by a periodic job).
+	do.Lazy(func(i do.Injector) (*instancestates.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		lic := do.MustInvoke[*licensekey.License](i)
+		lapsedAt, _ := lic.LapsedAt()
+		version := string(do.MustInvoke[Version](i))
+		endpoint, err := upgrade.NewGitHubEndpoint(cfg.GitHubAPIURL)
+		if err != nil {
+			return nil, err
+		}
+		source := upgrade.NewGitHub(endpoint)
+		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
+		if err != nil {
+			return nil, err
+		}
+		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt), do.MustInvoke[Clock](i),
+			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
+	}),
+)
+
+// usecasePackage provides the use cases (ADR 0111), each over the modules it coordinates.
+var usecasePackage = do.Package(
+	// The reach-back of a refusal of tracking (ADR 0120).
+	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
+		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
+	}),
+	// The use case of message retention (ADR 0143), over the raw client.
+	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {
+		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
+			do.MustInvoke[*config.Config](i).MessagesRetention, messageretention.Batch, do.MustInvoke[Clock](i)), nil
+	}),
+	// The use case of the Workspace deletion cycle (ADR 0043, ADR 0102), over the raw client; its
+	// erase removes every Workspace-owned table's rows itself, the Enterprise Edition's too (ADR 0110).
+	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
+		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
+			do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
+	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
+		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
+			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
+			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
+		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
+			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
+			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
+		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
+		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
+		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
+		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
+		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*visitoridentification.UseCase, error) {
+		return visitoridentification.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i),
+			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*bindings.Module](i), do.MustInvoke[*bindings.Owners](i),
+			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
+		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*channelstop.Module](i),
+			do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
@@ -1105,31 +1165,10 @@ var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
 		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
-	do.Lazy(func(do.Injector) (*reputation.Module, error) {
-		return reputation.New(), nil
-	}),
-	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
-	// Schedule and the progress estimate ask the Send route of Outbound send.
-	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i)), nil
-	}),
-	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
-	// shows them.
-	do.Lazy(func(i do.Injector) (*broadcasts.Views, error) {
-		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i)), nil
-	}),
-	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
-	// job queue, one recipient job each.
-	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}), nil
-	}),
 )
 
 // surfacesPackage provides the API surfaces, their Deps and the handlers they are mounted on.
 var surfacesPackage = do.Package(
-	do.Lazy(func(i do.Injector) (*authtoken.Signer, error) {
-		return authtoken.New(do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
-	}),
 	// The site session cookie's issuer (ADR 0020): the login operation is the one route that
 	// mints a session.
 	do.Lazy(func(i do.Injector) (*apiauth.Sessions, error) {
@@ -1139,34 +1178,10 @@ var surfacesPackage = do.Package(
 	do.Lazy(func(i do.Injector) (OAuthFetcher, error) {
 		return OAuthFetcher{oauthclients.NewFetcher(do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
 	}),
-	// OAuth 2.1 for MCP connectors (ADR 0016).
-	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
-		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// The Audit log the surfaces read (ADR 0022), over the Enterprise Edition's reader: refused as
-	// unlicensed when the License lacks it.
-	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
-		return auditlog.New(do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
-	}),
-	// The tokens whose request names no Workspace yet: a Connection the token endpoint exchanges a
-	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
-	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
-		return apitokens.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
-			do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
-	}),
 	// The OAuth server's protocol endpoints (internal/api/oauth), which the router mounts.
 	do.Lazy(func(i do.Injector) (*oauth.Server, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return oauth.New(do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*oauthclients.Module](i), cfg.AppURL, cfg.MCPOrigin()), nil
-	}),
-	// The Sign-in providers the Instance enabled (ADR 0048).
-	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		return signinprovider.New(
-			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			&http.Client{Timeout: signinprovider.ProviderTimeout},
-			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
-		), nil
 	}),
 	// The error page's button that runs the migrations: a development build only (ADR 0033), nil
 	// elsewhere.
@@ -1177,6 +1192,7 @@ var surfacesPackage = do.Package(
 		}
 		return db.NewPageMigrations(cfg.DatabaseURL, cfg.MigrateTimeout, do.MustInvoke[*db.SchemaWatch](i)), nil
 	}),
+	do.Lazy(sharedDeps),
 	do.Lazy(externalDeps),
 	do.Lazy(siteDeps),
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
@@ -1190,35 +1206,6 @@ var surfacesPackage = do.Package(
 			return nil, err
 		}
 		return &externalAPI{h}, nil
-	}),
-	do.Lazy(func(i do.Injector) (*mcpHandler, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		h, err := mcpserver.New(sphericon.ExternalOpenAPI, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
-			mcpserver.WithResourceMetadataURL(oauth.ResourceMetadataURL(cfg.MCPOrigin())))
-		if err != nil {
-			return nil, err
-		}
-		return &mcpHandler{h}, nil
-	}),
-	do.Lazy(func(i do.Injector) (*staffHandler, error) {
-		edition := do.MustInvoke[*ee.Edition](i)
-		sections := edition.StaffSections()
-		members := do.MustInvoke[*staffmembers.Module](i)
-		var jobsUI http.Handler
-		// The job queue's UI is built only where a Staff member can sign in to reach it.
-		if members.Sessions() != nil {
-			ui, err := do.Invoke[*JobsUI](i)
-			if err != nil {
-				return nil, err
-			}
-			jobsUI = ui
-		}
-		h, err := server.NewStaffAPI(members, do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Module](i),
-			sections, jobsUI)
-		if err != nil {
-			return nil, err
-		}
-		return &staffHandler{h}, nil
 	}),
 	// The job queue's UI (River UI) for the Staff console, running its background queries until
 	// shutdown.
@@ -1234,31 +1221,17 @@ var surfacesPackage = do.Package(
 		}
 		return &JobsUI{Handler: h, stop: stop}, nil
 	}),
-	do.Lazy(func(i do.Injector) (*linksHandler, error) {
-		return &linksHandler{apitracking.New(apitracking.Deps{
-			Engagement:  do.MustInvoke[*engagement.Recorder](i),
-			Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
-			Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
-			Workspaces:  do.MustInvoke[*workspaces.Module](i),
-			Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
-			AppURL:      do.MustInvoke[*config.Config](i).AppURL,
-		})}, nil
-	}),
 	// The handlers of the Collect API, over the Visitor identification use case (ADR 0111).
 	do.Lazy(func(i do.Injector) (*apicollect.Handlers, error) {
 		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*hooksHandler, error) {
-		return &hooksHandler{apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i))}, nil
-	}),
-	do.Lazy(func(i do.Injector) (*tlsAskHandler, error) {
-		return &tlsAskHandler{tlsask.New(do.MustInvoke[*trackingdomains.Module](i))}, nil
 	}),
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).
 	do.Lazy(func(i do.Injector) (InternalHandler, error) {
 		surface := do.MustInvoke[*ee.Edition](i).Service()
-		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), do.MustInvoke[*tlsAskHandler](i).Handler, do.MustInvoke[*ratelimit.Limiter](i), surface)
+		// The edge's on-demand TLS question (ADR 0038, internal/api/tlsask).
+		ask := tlsask.New(do.MustInvoke[*trackingdomains.Module](i))
+		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), ask, do.MustInvoke[*ratelimit.Limiter](i), surface)
 		if err != nil {
 			return InternalHandler{}, err
 		}
@@ -1266,11 +1239,18 @@ var surfacesPackage = do.Package(
 	}),
 	// The handler every public surface is mounted on.
 	do.Lazy(func(i do.Injector) (Handler, error) {
+		mcp, err := mcpSurface(i)
+		if err != nil {
+			return Handler{}, err
+		}
+		staff, err := staffSurface(i)
+		if err != nil {
+			return Handler{}, err
+		}
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
-			new(do.MustInvoke[apisite.Deps](i)), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
-			do.MustInvoke[*apicollect.Handlers](i), do.MustInvoke[*linksHandler](i).Handler, do.MustInvoke[*hooksHandler](i).Handler,
-			do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*mcpHandler](i).Handler, do.MustInvoke[*staffHandler](i).Handler,
-			do.MustInvoke[*oauth.Server](i))
+			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
+			do.MustInvoke[*apicollect.Handlers](i), linksSurface(i), apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+			do.MustInvoke[*externalAPI](i).Handler, mcp, staff, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err
 		}
@@ -1278,88 +1258,58 @@ var surfacesPackage = do.Package(
 	}),
 )
 
-// externalDeps is what the /api handlers are built from.
-func externalDeps(i do.Injector) (apiexternal.Deps, error) {
-	edition := do.MustInvoke[*ee.Edition](i)
-	return apiexternal.Deps{
-		Clock:                 do.MustInvoke[Clock](i),
-		Revenues:              do.MustInvoke[*orders.Revenues](i),
-		Workspaces:            do.MustInvoke[*workspaces.Module](i),
-		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
-		Bus:                   do.MustInvoke[*events.Bus](i),
-		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
-		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
-		Segments:              do.MustInvoke[*segments.Module](i),
-		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
-		EventRecording:        do.MustInvoke[*eventrecording.Module](i),
-		Contacts:              do.MustInvoke[*contacts.Module](i),
-		Erasure:               do.MustInvoke[*contacterasure.UseCase](i),
-		Tags:                  do.MustInvoke[*tags.Module](i),
-		TagDeletion:           do.MustInvoke[*tagdeletion.UseCase](i),
-		CustomFieldRetyping:   do.MustInvoke[*customfieldretyping.UseCase](i),
-		Bindings:              do.MustInvoke[*bindings.Module](i),
-		Templates:             do.MustInvoke[*emailtemplates.Module](i),
-		BrandKit:              do.MustInvoke[*brandkits.Module](i),
-		Automations:           do.MustInvoke[*automations.Module](i),
-		Rules:                 do.MustInvoke[*rules.Module](i),
-		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
-		Reputation:            do.MustInvoke[*reputation.Module](i),
-		Integrations:          do.MustInvoke[*integrations.Module](i),
-		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
-		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
-		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
-		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
-		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
-		Tokens:                do.MustInvoke[*apitokens.Module](i),
-		Audit:                 do.MustInvoke[*auditlog.Log](i),
-		Export:                exportstream.New(edition.Export, do.MustInvoke[*auditlog.Log](i), do.MustInvoke[*secrets.Cipher](i)),
-		Suppressions:          do.MustInvoke[*suppressions.Module](i),
-		Confirmations:         do.MustInvoke[*confirmations.Module](i),
-		ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
-		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
-		Exports:               dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
-
-		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
-	}, nil
+// requireStaffLicenseForSaaS refuses a saas Instance without the `staff` license (ADR 0060): the
+// Mode unlocks nothing, so without the key the Instance would run with no Staff surface at all.
+func requireStaffLicenseForSaaS(mode config.Mode, lic *licensekey.License) error {
+	if mode.SaaS() && !lic.Has(licensekey.FeatureStaff) {
+		return errors.New("SPHERICON_MODE=saas needs a license key with the `staff` feature in SPHERICON_LICENSE_KEY")
+	}
+	return nil
 }
 
-// siteDeps is what the /site handlers are built from.
-func siteDeps(i do.Injector) (apisite.Deps, error) {
+// trackingProbeTimeout bounds one HTTPS probe of a Tracking domain.
+const trackingProbeTimeout = 10 * time.Second
+
+// mcpSurface is the /mcp surface (ADR 0016), projected from the external contract.
+func mcpSurface(i do.Injector) (http.Handler, error) {
 	cfg := do.MustInvoke[*config.Config](i)
-	bus := do.MustInvoke[*events.Bus](i)
-	accountLink, _, err := accountlink.FromConfig(cfg)
-	if err != nil {
-		return apisite.Deps{}, err
-	}
-	return apisite.Deps{
-		Revenues:              do.MustInvoke[*orders.Revenues](i),
-		SignupSurvey:          do.MustInvoke[*signupsurveyresponses.Module](i),
-		SignupItems:           do.MustInvoke[*signupitems.Module](i),
-		ConsentRecords:        do.MustInvoke[*consentrecords.Module](i),
-		Instance:              do.MustInvoke[*instancestates.Module](i),
-		Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
-		AccountLink:           accountLink,
-		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
-		Attention:             do.MustInvoke[*needsattentionreport.UseCase](i),
-		SetupChecklist:        do.MustInvoke[*setupchecklist.Module](i),
-		SupportEmail:          cfg.SupportEmail,
-		Origins:               apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
-		Users:                 do.MustInvoke[*users.Module](i),
-		Invitations:           do.MustInvoke[*invitations.Module](i),
+	return mcpserver.New(sphericon.ExternalOpenAPI, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
+		mcpserver.WithResourceMetadataURL(oauth.ResourceMetadataURL(cfg.MCPOrigin())))
+}
+
+// staffSurface is the /staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,
+// which server.New mounts as a 404. The job queue's UI is built only where a Staff member can sign
+// in to reach it.
+func staffSurface(i do.Injector) (http.Handler, error) {
+	return server.NewStaffAPI(do.MustInvoke[*staffmembers.Module](i), do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Module](i),
+		do.MustInvoke[*ee.Edition](i).StaffSections(), func() (http.Handler, error) { return do.Invoke[*JobsUI](i) })
+}
+
+// linksSurface serves the tracked links of the messages sent (`/e/`, `/c/`, internal/api/tracking).
+func linksSurface(i do.Injector) http.Handler {
+	return apitracking.New(apitracking.Deps{
+		Engagement:  do.MustInvoke[*engagement.Recorder](i),
+		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
+		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
+		Workspaces:  do.MustInvoke[*workspaces.Module](i),
+		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
+		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
+	})
+}
+
+// sharedDeps is what the /api and the /site handlers are both built from.
+func sharedDeps(i do.Injector) (apisurface.Shared, error) {
+	return apisurface.Shared{
+		Clock:                 do.MustInvoke[Clock](i),
+		Bus:                   do.MustInvoke[*events.Bus](i),
+		Audit:                 do.MustInvoke[*auditlog.Log](i),
 		Workspaces:            do.MustInvoke[*workspaces.Module](i),
-		Memberships:           do.MustInvoke[*memberships.Module](i),
-		Attempts:              do.MustInvoke[*throttle.Attempts](i),
-		OAuth:                 do.MustInvoke[*oauthclients.Module](i),
-		APITokens:             do.MustInvoke[*apitokens.Module](i),
-		Bus:                   bus,
-		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
-		IdentityTokens:        do.MustInvoke[*identitytokens.Module](i),
-		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
-		Segments:              do.MustInvoke[*segments.Module](i),
-		ContactsExport:        do.MustInvoke[*contactsexport.Module](i),
-		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
+		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
+		Revenues:              do.MustInvoke[*orders.Revenues](i),
 		Contacts:              do.MustInvoke[*contacts.Module](i),
 		Erasure:               do.MustInvoke[*contacterasure.UseCase](i),
+		Segments:              do.MustInvoke[*segments.Module](i),
+		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
 		Tags:                  do.MustInvoke[*tags.Module](i),
 		TagDeletion:           do.MustInvoke[*tagdeletion.UseCase](i),
 		CustomFieldRetyping:   do.MustInvoke[*customfieldretyping.UseCase](i),
@@ -1368,40 +1318,84 @@ func siteDeps(i do.Injector) (apisite.Deps, error) {
 		Confirmations:         do.MustInvoke[*confirmations.Module](i),
 		ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
 		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
-		ChannelStops:          do.MustInvoke[*channelstop.Module](i),
-		Exports:               dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
-		ContactImports:        do.MustInvoke[*contactimports.Module](i),
-		Bindings:              do.MustInvoke[*bindings.Module](i),
 		Templates:             do.MustInvoke[*emailtemplates.Module](i),
-		TemplateViews:         do.MustInvoke[*emailtemplates.Views](i),
 		BrandKit:              do.MustInvoke[*brandkits.Module](i),
-		Automations:           do.MustInvoke[*automations.Module](i),
-		Rules:                 do.MustInvoke[*rules.Module](i),
-		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
-		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
-		AutomationViews:       do.MustInvoke[*automations.Views](i),
+		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
+		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
+		Bindings:              do.MustInvoke[*bindings.Module](i),
+		Integrations:          do.MustInvoke[*integrations.Module](i),
+		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
 		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
-		JoinDomains:           do.MustInvoke[*joindomains.Module](i),
-		Integrations:          do.MustInvoke[*integrations.Module](i),
-		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
 		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
-		Tokens:                do.MustInvoke[*authtoken.Signer](i),
-		Sessions:              do.MustInvoke[*apiauth.Sessions](i),
-		Tracker:               do.MustInvoke[*messagetoken.Tracker](i),
-		AppURL:                cfg.AppURL,
-		Audit:                 do.MustInvoke[*auditlog.Log](i),
-		SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
-		Admission:             do.MustInvoke[*admission.Module](i),
-		UserLogin:             do.MustInvoke[*userlogin.Module](i),
-		SignUp:                do.MustInvoke[*signup.Module](i),
-		UserDeletion:          do.MustInvoke[*userdeletion.UseCase](i),
-		Passkeys:              do.MustInvoke[*passkeys.Module](i),
-		Analytics:             do.MustInvoke[*analyticsreport.UseCase](i),
-		Clock:                 do.MustInvoke[Clock](i),
-		Signin:                do.MustInvoke[*signinprovider.Providers](i),
-		Migrations:            do.MustInvoke[apisite.Migrations](i),
+		Automations:           do.MustInvoke[*automations.Module](i),
+		Rules:                 do.MustInvoke[*rules.Module](i),
+		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
+	}, nil
+}
+
+// externalDeps is what the /api handlers are built from.
+func externalDeps(i do.Injector) (apiexternal.Deps, error) {
+	edition := do.MustInvoke[*ee.Edition](i)
+	return apiexternal.Deps{
+		Shared:         do.MustInvoke[apisurface.Shared](i),
+		EventRecording: do.MustInvoke[*eventrecording.Module](i),
+		Reputation:     do.MustInvoke[*reputation.Module](i),
+		Tokens:         do.MustInvoke[*apitokens.Module](i),
+		Export:         exportstream.New(edition.Export, do.MustInvoke[*auditlog.Log](i), do.MustInvoke[*secrets.Cipher](i)),
+		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
+	}, nil
+}
+
+// siteDeps is what the /site handlers are built from.
+func siteDeps(i do.Injector) (*apisite.Deps, error) {
+	cfg := do.MustInvoke[*config.Config](i)
+	bus := do.MustInvoke[*events.Bus](i)
+	accountLink, _, err := accountlink.FromConfig(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return &apisite.Deps{
+		Shared:          do.MustInvoke[apisurface.Shared](i),
+		Links:           do.MustInvoke[*users.Links](i),
+		SignupSurvey:    do.MustInvoke[*signupsurveyresponses.Module](i),
+		SignupItems:     do.MustInvoke[*signupitems.Module](i),
+		ConsentRecords:  do.MustInvoke[*consentrecords.Module](i),
+		Instance:        do.MustInvoke[*instancestates.Module](i),
+		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
+		AccountLink:     accountLink,
+		Attention:       do.MustInvoke[*needsattentionreport.UseCase](i),
+		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
+		SupportEmail:    cfg.SupportEmail,
+		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
+		Users:           do.MustInvoke[*users.Module](i),
+		Invitations:     do.MustInvoke[*invitations.Module](i),
+		Memberships:     do.MustInvoke[*memberships.Module](i),
+		Attempts:        do.MustInvoke[*throttle.Attempts](i),
+		OAuth:           do.MustInvoke[*oauthclients.Module](i),
+		APITokens:       do.MustInvoke[*apitokens.Module](i),
+		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),
+		ContactsExport:  do.MustInvoke[*contactsexport.Module](i),
+		ChannelStops:    do.MustInvoke[*channelstop.Module](i),
+		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
+		ContactImports:  do.MustInvoke[*contactimports.Module](i),
+		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
+		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
+		AutomationViews: do.MustInvoke[*automations.Views](i),
+		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
+		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
+		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
+		AppURL:          cfg.AppURL,
+		SecondFactor:    do.MustInvoke[*secondfactors.Module](i),
+		Admission:       do.MustInvoke[*admission.Module](i),
+		UserLogin:       do.MustInvoke[*userlogin.Module](i),
+		SignUp:          do.MustInvoke[*signup.Module](i),
+		UserDeletion:    do.MustInvoke[*userdeletion.UseCase](i),
+		Passkeys:        do.MustInvoke[*passkeys.Module](i),
+		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
+		Signin:          do.MustInvoke[*signinprovider.Providers](i),
+		Migrations:      do.MustInvoke[apisite.Migrations](i),
 	}, nil
 }
 

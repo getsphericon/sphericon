@@ -22,7 +22,7 @@ type DestinationLocked struct {
 // The scope that holds the locks belongs to its Workspace, as the scope does.
 const (
 	TypeOf_DestinationLocked        = TypeOther
-	EntityOf_DestinationLocked      = "Workspace"
+	EntityOf_DestinationLocked      = "{{ (tenant).Name }}"
 	RoleOf_DestinationLocked_Scope  = RoleNone
 	RoleOf_Scoped_LockDestinations  = RoleNone
 )

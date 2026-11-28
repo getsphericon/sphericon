@@ -94,7 +94,7 @@
   last_used_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 1440}}'
   updated_at: '{{hoursAgo 48}}'
-# The token the dev demo storefront's server uses: it writes events and Contacts, nothing else.
+# The token the Brightpath site's server uses: it writes events and Contacts, nothing else.
 - id: 20005 # fixture: BrightpathDemoSiteToken
   name: 'Demo site'
   prefix: 'demosite0001'

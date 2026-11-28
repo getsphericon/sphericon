@@ -141,7 +141,7 @@
   created_at: '{{daysAgo 500}}'
   updated_at: '{{daysAgo 500}}'
 
-# --- Brightpath (workspace 20): rules react to the storefront's events (ids 21001+) ---
+# --- Brightpath (workspace 20): rules react to the site's events (ids 21001+) ---
 - id: 21001
   rule_id: 21001
   version_id: 21001

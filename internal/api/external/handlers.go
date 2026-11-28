@@ -9,6 +9,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -101,62 +102,19 @@ type Handlers struct {
 	exports              *dataexport.Exporter
 }
 
-// Deps is everything the /api handlers are built from. The domain modules are
-// the shared singletons the composition root registers once, so /api and /site
-// cannot diverge on how a module is constructed.
+// Deps is everything the /api handlers are built from: the modules /site is built from too
+// (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
+// module is constructed, and the ones only /api calls.
 type Deps struct {
-	Workspaces *workspaces.Module
-	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues *orders.Revenues
-	// WorkspaceView reads the Workspace the token acts in as its agents see it (ADR 0111).
-	WorkspaceView *workspaceview.UseCase
-	Bus           *events.Bus
-	Webhooks      *webhookendpoints.Module
-	Integrations  *integrations.Module
-	// CapturedMessages is the store of what the Workspace's Test inbox kept.
-	CapturedMessages *capturedmessages.Module
-	SendingDomains   *sendingdomains.Module
-	TrackingDomains  *trackingdomains.Module
-	Outbound         *outboundmessages.Module
-	Segments         *segments.Module
-	SegmentSaving    *segmentsaving.UseCase
-	EventRecording   *eventrecording.Module
-	Contacts         *contacts.Module
-	Erasure          *contacterasure.UseCase
-	Tags             *tags.Module
-	TagDeletion      *tagdeletion.UseCase
-	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
-	CustomFieldRetyping *customfieldretyping.UseCase
-	// IntegrationDeletion and SendingDomainDeletion are the use cases behind deleting an Integration
-	// or a Sending domain (ADR 0102).
-	IntegrationDeletion   *integrationdeletion.UseCase
-	SendingDomainDeletion *sendingdomaindeletion.UseCase
-	Bindings              *bindings.Module
-	Templates             *emailtemplates.Module
-	BrandKit              *brandkits.Module
-	Automations           *automations.Module
-	Rules                 *rules.Module
-	Broadcasts            *broadcasts.Module
-	Reputation            *reputation.Module
+	surface.Shared
+
+	EventRecording *eventrecording.Module
+	Reputation     *reputation.Module
 	// Tokens mints, lists and revokes the Workspace's tokens, and the first token of the Instance by
 	// its bootstrap token (apitokens.Module).
 	Tokens *apitokens.Module
-	Audit  *auditlog.Log
 	// Export serves the Export streams behind their licenses (ADR 0045).
 	Export *exportstream.Streams
-	// Clock is the Instance clock (app.Clock) the handlers read, and the security handler checks a
-	// Connection's Two-factor requirement against. Required.
-	Clock func() time.Time
-	// Unsubscribe records an opt-out (a use case, ADR 0102).
-	Unsubscribe *unsubscriberecording.UseCase
-	// Suppressions adds a Suppression.
-	Suppressions *suppressions.Module
-	// Confirmations records the consent a customer collected and reads a Contact's SMS consent.
-	Confirmations *confirmations.Module
-	// ConfirmationRequests asks for a Contact's confirmation email (ADR 0013).
-	ConfirmationRequests *confirmationrequests.Module
-	// Tracking records and reads the Engagement tracking consent of the Destinations.
-	Tracking *engagementtracking.Module
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter

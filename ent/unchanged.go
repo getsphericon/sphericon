@@ -5,217 +5,143 @@ package ent
 import (
 	"context"
 	"encoding/json"
-	"reflect"
 	"slices"
-	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
-// Unchanged reports whether m, an update of one row of a type with a revision, sets every column it
-// names to the value the row holds, and returns that row when it does: the write is then not made,
-// so neither the revision nor updated_at moves. The row is read by its id and m's predicates, so an
-// update they exclude is never unchanged. In doubt it is a change: an edge m adds, removes or
-// clears; a number it adds to; a column it clears that cannot be told from its zero value; an update
-// that names no column but updated_at (a touch); and a sealed column, whose ciphertext is new each
-// time. A JSON column compares by value (jsonb reorders keys), a time at microseconds (what Postgres
-// keeps). Any other mutation is not unchanged.
-func Unchanged(ctx context.Context, m Mutation) (Value, bool, error) {
+// IfChanged conditions m, an update of one row of a type with a revision, on changing the row: it
+// adds to m's predicates that a column m sets IS DISTINCT FROM the value, or one it clears IS NOT
+// NULL, so a write that would leave the row as it is matches no row and writes nothing, and neither
+// the revision nor updated_at moves. Postgres compares what it would store: a JSON column as jsonb
+// (by value, whatever the order of its keys), a time at the microseconds it keeps, a sealed column
+// by its ciphertext, which is new each time. reread reads the row by its id and m's predicates as
+// they were before: after a write that matched no row, the row it finds is the no-op's, and its
+// absence the miss of a stale revision or a fenced state. ok is false, and m is left as it is, for
+// an update that is a change whatever the row holds: an edge m adds, removes or clears that is no
+// column of the row; a number it adds to; and an update that names no column but updated_at (a
+// touch). Any other mutation is not conditioned either.
+func IfChanged(m Mutation) (reread func(context.Context) (Value, error), ok bool) {
 	switch m := m.(type) {
 	case *BrandKitMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *BroadcastMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *ContactMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *CustomFieldMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *EmailTemplateMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *IntegrationMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *SegmentMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *WebhookEndpointMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	case *WorkspaceMutation:
-		row, unchanged, err := m.unchanged(ctx)
-		if !unchanged || err != nil {
-			return nil, false, err
-		}
-		return row, true, nil
+		return m.ifChanged()
 	}
-	return nil, false, nil
+	return nil, false
 }
 
-// sameJSON reports whether a and b hold the same JSON value, whatever the order of their keys. A
-// value that does not round-trip through JSON is never the same: in doubt, a change.
-func sameJSON(a, b any) bool {
-	x, okA := jsonValue(a)
-	y, okB := jsonValue(b)
-	return okA && okB && reflect.DeepEqual(x, y)
-}
-
-// jsonValue is v as the generic value its JSON decodes to, false when v does not round-trip.
-func jsonValue(v any) (any, bool) {
-	raw, err := json.Marshal(v)
-	if err != nil {
+// differs is the predicate that a column m writes differs from what the row holds, false when m
+// writes no column but the noise: what an update writes whatever it changes (revisionNoiseField),
+// updated_at, which its default sets, and the revision, which the hook moves. A column of jsonColumns is compared as the JSON ent writes into
+// it; a value that does not marshal is no condition, and ent's own write reports it.
+func differs(m Mutation, noise []string, jsonColumns ...string) (func(*sql.Selector), bool) {
+	type column struct {
+		name    string
+		value   any
+		cleared bool
+	}
+	var columns []column
+	for _, name := range m.Fields() {
+		if slices.Contains(noise, name) {
+			continue
+		}
+		v, _ := m.Field(name)
+		if slices.Contains(jsonColumns, name) {
+			raw, err := json.Marshal(v)
+			if err != nil {
+				return nil, false
+			}
+			v = json.RawMessage(raw)
+		}
+		columns = append(columns, column{name: name, value: v})
+	}
+	for _, name := range m.ClearedFields() {
+		if !slices.Contains(noise, name) {
+			columns = append(columns, column{name: name, cleared: true})
+		}
+	}
+	if len(columns) == 0 {
 		return nil, false
 	}
-	var decoded any
-	err = json.Unmarshal(raw, &decoded)
-	return decoded, err == nil
+	return func(s *sql.Selector) {
+		ps := make([]*sql.Predicate, 0, len(columns))
+		for _, c := range columns {
+			if c.cleared {
+				ps = append(ps, sql.NotNull(s.C(c.name)))
+				continue
+			}
+			ps = append(ps, sql.P(func(b *sql.Builder) {
+				b.Ident(s.C(c.name)).WriteString(" IS DISTINCT FROM ").Arg(c.value)
+			}))
+		}
+		s.Where(sql.Or(ps...))
+	}, true
 }
 
-// sameTime reports whether a and b are the same moment at the microseconds Postgres keeps.
-func sameTime(a, b time.Time) bool {
-	return a.Truncate(time.Microsecond).Equal(b.Truncate(time.Microsecond))
-}
-
-// revisionNoise are the columns an update writes whatever it changes: updated_at, which its default
-// sets, and the revision, which the hook moves.
-func revisionNoise(column string) bool {
-	return column == schema.UpdatedColumn || column == schema.RevisionColumn
-}
-
-// unchanged reports whether m sets every column of the BrandKit it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *BrandKitMutation) unchanged(ctx context.Context) (*BrandKit, bool, error) {
+// ifChanged conditions m on changing the BrandKit it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *BrandKitMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AddedButtonRadius(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{brandkit.FieldUpdatedAt, brandkit.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().BrandKit.Query().Where(brandkit.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().BrandKit.Query().Where(brandkit.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.AccentColor(); ok {
-		if !reflect.DeepEqual(v, row.AccentColor) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.TextColor(); ok {
-		if !reflect.DeepEqual(v, row.TextColor) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.BackgroundColor(); ok {
-		if !reflect.DeepEqual(v, row.BackgroundColor) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.HeadingFont(); ok {
-		if !reflect.DeepEqual(v, row.HeadingFont) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.BodyFont(); ok {
-		if !reflect.DeepEqual(v, row.BodyFont) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LogoURL(); ok {
-		if !reflect.DeepEqual(v, row.LogoURL) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.WebsiteURL(); ok {
-		if !reflect.DeepEqual(v, row.WebsiteURL) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ButtonTextColor(); ok {
-		if !reflect.DeepEqual(v, row.ButtonTextColor) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ButtonRadius(); ok {
-		if !reflect.DeepEqual(v, row.ButtonRadius) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.FooterText(); ok {
-		if !reflect.DeepEqual(v, row.FooterText) {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the Broadcast it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *BroadcastMutation) unchanged(ctx context.Context) (*Broadcast, bool, error) {
+// ifChanged conditions m on changing the Broadcast it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
@@ -224,1219 +150,270 @@ func (m *BroadcastMutation) unchanged(ctx context.Context) (*Broadcast, bool, er
 		case "segment":
 		case "integration":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AppendedButtons(); ok && len(v) > 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AppendedDoc(); ok && len(v) > 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{broadcast.FieldUpdatedAt, broadcast.FieldRevision}
+	differ, ok := differs(m, noise, broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().Broadcast.Query().Where(broadcast.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Broadcast.Query().Where(broadcast.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.ArchivedAt(); ok {
-		if row.ArchivedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.ArchivedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.ArchivedAtCleared() {
-		if row.ArchivedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Subject(); ok {
-		if row.Subject == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Subject) {
-			return nil, false, nil
-		}
-	}
-	if m.SubjectCleared() {
-		if row.Subject != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.FromName(); ok {
-		if row.FromName == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.FromName) {
-			return nil, false, nil
-		}
-	}
-	if m.FromNameCleared() {
-		if row.FromName != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.FromEmail(); ok {
-		if row.FromEmail == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.FromEmail) {
-			return nil, false, nil
-		}
-	}
-	if m.FromEmailCleared() {
-		if row.FromEmail != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Text(); ok {
-		if row.Text == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Text) {
-			return nil, false, nil
-		}
-	}
-	if m.TextCleared() {
-		if row.Text != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ImageURL(); ok {
-		if row.ImageURL == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ImageURL) {
-			return nil, false, nil
-		}
-	}
-	if m.ImageURLCleared() {
-		if row.ImageURL != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Buttons(); ok {
-		if !sameJSON(v, row.Buttons) {
-			return nil, false, nil
-		}
-	}
-	if m.ButtonsCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.LinkPreview(); ok {
-		if !reflect.DeepEqual(v, row.LinkPreview) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.UnsubscribeButton(); ok {
-		if row.UnsubscribeButton == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.UnsubscribeButton) {
-			return nil, false, nil
-		}
-	}
-	if m.UnsubscribeButtonCleared() {
-		if row.UnsubscribeButton != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LinkTracking(); ok {
-		if !reflect.DeepEqual(v, row.LinkTracking) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Body(); ok {
-		if row.Body == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Body) {
-			return nil, false, nil
-		}
-	}
-	if m.BodyCleared() {
-		if row.Body != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Doc(); ok {
-		if !sameJSON(v, row.Doc) {
-			return nil, false, nil
-		}
-	}
-	if m.DocCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.EditorVersion(); ok {
-		if row.EditorVersion == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.EditorVersion) {
-			return nil, false, nil
-		}
-	}
-	if m.EditorVersionCleared() {
-		if row.EditorVersion != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SegmentID(); ok {
-		if row.SegmentID == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SegmentID) {
-			return nil, false, nil
-		}
-	}
-	if m.SegmentIDCleared() {
-		if row.SegmentID != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Condition(); ok {
-		if !sameJSON(v, row.Condition) {
-			return nil, false, nil
-		}
-	}
-	if m.ConditionCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.IntegrationID(); ok {
-		if row.IntegrationID == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.IntegrationID) {
-			return nil, false, nil
-		}
-	}
-	if m.IntegrationIDCleared() {
-		if row.IntegrationID != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Status(); ok {
-		if !reflect.DeepEqual(v, row.Status) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ScheduledAt(); ok {
-		if row.ScheduledAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.ScheduledAt) {
-			return nil, false, nil
-		}
-	}
-	if m.ScheduledAtCleared() {
-		if row.ScheduledAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SentAt(); ok {
-		if row.SentAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.SentAt) {
-			return nil, false, nil
-		}
-	}
-	if m.SentAtCleared() {
-		if row.SentAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.FailedAt(); ok {
-		if row.FailedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.FailedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.FailedAtCleared() {
-		if row.FailedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.CancelledAt(); ok {
-		if row.CancelledAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.CancelledAt) {
-			return nil, false, nil
-		}
-	}
-	if m.CancelledAtCleared() {
-		if row.CancelledAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.HoldReason(); ok {
-		if row.HoldReason == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.HoldReason) {
-			return nil, false, nil
-		}
-	}
-	if m.HoldReasonCleared() {
-		if row.HoldReason != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LastScheduledAt(); ok {
-		if row.LastScheduledAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.LastScheduledAt) {
-			return nil, false, nil
-		}
-	}
-	if m.LastScheduledAtCleared() {
-		if row.LastScheduledAt != nil {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the Contact it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *ContactMutation) unchanged(ctx context.Context) (*Contact, bool, error) {
+// ifChanged conditions m on changing the Contact it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *ContactMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
 	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
+	noise := []string{contact.FieldUpdatedAt, contact.FieldRevision}
+	differ, ok := differs(m, noise, contact.FieldCustomFields)
+	if !ok {
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
-	}
-	row, err := m.Client().Contact.Query().Where(contact.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Contact.Query().Where(contact.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.SubjectID(); ok {
-		if row.SubjectID == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SubjectID) {
-			return nil, false, nil
-		}
-	}
-	if m.SubjectIDCleared() {
-		if row.SubjectID != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Email(); ok {
-		if row.Email == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Email) {
-			return nil, false, nil
-		}
-	}
-	if m.EmailCleared() {
-		if row.Email != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Phone(); ok {
-		if row.Phone == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Phone) {
-			return nil, false, nil
-		}
-	}
-	if m.PhoneCleared() {
-		if row.Phone != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.FirstName(); ok {
-		if row.FirstName == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.FirstName) {
-			return nil, false, nil
-		}
-	}
-	if m.FirstNameCleared() {
-		if row.FirstName != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LastName(); ok {
-		if row.LastName == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.LastName) {
-			return nil, false, nil
-		}
-	}
-	if m.LastNameCleared() {
-		if row.LastName != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.TimeZone(); ok {
-		if row.TimeZone == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.TimeZone) {
-			return nil, false, nil
-		}
-	}
-	if m.TimeZoneCleared() {
-		if row.TimeZone != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Country(); ok {
-		if row.Country == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Country) {
-			return nil, false, nil
-		}
-	}
-	if m.CountryCleared() {
-		if row.Country != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Locale(); ok {
-		if row.Locale == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Locale) {
-			return nil, false, nil
-		}
-	}
-	if m.LocaleCleared() {
-		if row.Locale != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Birthday(); ok {
-		if row.Birthday == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.Birthday) {
-			return nil, false, nil
-		}
-	}
-	if m.BirthdayCleared() {
-		if row.Birthday != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.City(); ok {
-		if row.City == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.City) {
-			return nil, false, nil
-		}
-	}
-	if m.CityCleared() {
-		if row.City != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Avatar(); ok {
-		if row.Avatar == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Avatar) {
-			return nil, false, nil
-		}
-	}
-	if m.AvatarCleared() {
-		if row.Avatar != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.CustomFields(); ok {
-		if !sameJSON(v, row.CustomFields) {
-			return nil, false, nil
-		}
-	}
-	if m.CustomFieldsCleared() {
-		return nil, false, nil
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the CustomField it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *CustomFieldMutation) unchanged(ctx context.Context) (*CustomField, bool, error) {
+// ifChanged conditions m on changing the CustomField it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *CustomFieldMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
 	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
+	noise := []string{customfield.FieldUpdatedAt, customfield.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
-	}
-	row, err := m.Client().CustomField.Query().Where(customfield.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().CustomField.Query().Where(customfield.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.GetType(); ok {
-		if !reflect.DeepEqual(v, row.Type) {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the EmailTemplate it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *EmailTemplateMutation) unchanged(ctx context.Context) (*EmailTemplate, bool, error) {
+// ifChanged conditions m on changing the EmailTemplate it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *EmailTemplateMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AppendedDoc(); ok && len(v) > 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{emailtemplate.FieldUpdatedAt, emailtemplate.FieldRevision}
+	differ, ok := differs(m, noise, emailtemplate.FieldDoc)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().EmailTemplate.Query().Where(emailtemplate.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().EmailTemplate.Query().Where(emailtemplate.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Subject(); ok {
-		if !reflect.DeepEqual(v, row.Subject) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Body(); ok {
-		if !reflect.DeepEqual(v, row.Body) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Doc(); ok {
-		if !sameJSON(v, row.Doc) {
-			return nil, false, nil
-		}
-	}
-	if m.DocCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.EditorVersion(); ok {
-		if row.EditorVersion == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.EditorVersion) {
-			return nil, false, nil
-		}
-	}
-	if m.EditorVersionCleared() {
-		if row.EditorVersion != nil {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the Integration it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *IntegrationMutation) unchanged(ctx context.Context) (*Integration, bool, error) {
+// ifChanged conditions m on changing the Integration it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *IntegrationMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AddedMaxPerSecond(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AddedMaxPerDay(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{integration.FieldUpdatedAt, integration.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().Integration.Query().Where(integration.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Integration.Query().Where(integration.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.DiscardedAt(); ok {
-		if row.DiscardedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.DiscardedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.DiscardedAtCleared() {
-		if row.DiscardedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Channel(); ok {
-		if !reflect.DeepEqual(v, row.Channel) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Provider(); ok {
-		if !reflect.DeepEqual(v, row.Provider) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ConfigEncrypted(); ok {
-		if !reflect.DeepEqual(v, row.ConfigEncrypted) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Preset(); ok {
-		if row.Preset == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Preset) {
-			return nil, false, nil
-		}
-	}
-	if m.PresetCleared() {
-		if row.Preset != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ParamsEncrypted(); ok {
-		if !reflect.DeepEqual(v, row.ParamsEncrypted) {
-			return nil, false, nil
-		}
-	}
-	if m.ParamsEncryptedCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.IngestKey(); ok {
-		if !reflect.DeepEqual(v, row.IngestKey) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Enabled(); ok {
-		if !reflect.DeepEqual(v, row.Enabled) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.IsDefault(); ok {
-		if !reflect.DeepEqual(v, row.IsDefault) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.MaxPerSecond(); ok {
-		if row.MaxPerSecond == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.MaxPerSecond) {
-			return nil, false, nil
-		}
-	}
-	if m.MaxPerSecondCleared() {
-		if row.MaxPerSecond != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.MaxPerDay(); ok {
-		if row.MaxPerDay == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.MaxPerDay) {
-			return nil, false, nil
-		}
-	}
-	if m.MaxPerDayCleared() {
-		if row.MaxPerDay != nil {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the Segment it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *SegmentMutation) unchanged(ctx context.Context) (*Segment, bool, error) {
+// ifChanged conditions m on changing the Segment it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *SegmentMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
 	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
+	noise := []string{segment.FieldUpdatedAt, segment.FieldRevision}
+	differ, ok := differs(m, noise, segment.FieldCondition)
+	if !ok {
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
-	}
-	row, err := m.Client().Segment.Query().Where(segment.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Segment.Query().Where(segment.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.ArchivedAt(); ok {
-		if row.ArchivedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.ArchivedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.ArchivedAtCleared() {
-		if row.ArchivedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Condition(); ok {
-		if !sameJSON(v, row.Condition) {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the WebhookEndpoint it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *WebhookEndpointMutation) unchanged(ctx context.Context) (*WebhookEndpoint, bool, error) {
+// ifChanged conditions m on changing the WebhookEndpoint it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *WebhookEndpointMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AppendedEventTypes(); ok && len(v) > 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AddedHealthGeneration(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldRevision}
+	differ, ok := differs(m, noise, webhookendpoint.FieldEventTypes)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().WebhookEndpoint.Query().Where(webhookendpoint.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.WorkspaceID(); ok {
-		if !reflect.DeepEqual(v, row.WorkspaceID) {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().WebhookEndpoint.Query().Where(webhookendpoint.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-	}
-	if v, ok := m.URL(); ok {
-		if !reflect.DeepEqual(v, row.URL) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SecretEncrypted(); ok {
-		if !reflect.DeepEqual(v, row.SecretEncrypted) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.EventTypes(); ok {
-		if !sameJSON(v, row.EventTypes) {
-			return nil, false, nil
-		}
-	}
-	if m.EventTypesCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.DisabledAt(); ok {
-		if row.DisabledAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.DisabledAt) {
-			return nil, false, nil
-		}
-	}
-	if m.DisabledAtCleared() {
-		if row.DisabledAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.HealthGeneration(); ok {
-		if row.HealthGeneration == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.HealthGeneration) {
-			return nil, false, nil
-		}
-	}
-	if m.HealthGenerationCleared() {
-		if row.HealthGeneration != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.DisabledReason(); ok {
-		if row.DisabledReason == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.DisabledReason) {
-			return nil, false, nil
-		}
-	}
-	if m.DisabledReasonCleared() {
-		if row.DisabledReason != nil {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }
 
-// unchanged reports whether m sets every column of the Workspace it names to what the row holds, and
-// returns the row read by its id and m's predicates when it does.
-func (m *WorkspaceMutation) unchanged(ctx context.Context) (*Workspace, bool, error) {
+// ifChanged conditions m on changing the Workspace it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), bool) {
 	id, ok := m.ID()
 	if !ok || !m.Op().Is(OpUpdateOne) {
-		return nil, false, nil
+		return nil, false
 	}
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		default:
-			return nil, false, nil
+			return nil, false
 		}
-	}
-	if v, ok := m.AddedRevision(); ok && v != 0 {
-		return nil, false, nil
 	}
 	if v, ok := m.AddedRetentionDays(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AddedAttributionWindowDays(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AddedSendCap(); ok && v != 0 {
-		return nil, false, nil
+		return nil, false
 	}
 	if v, ok := m.AppendedLinkIdentityHosts(); ok && len(v) > 0 {
-		return nil, false, nil
+		return nil, false
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
-	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
-		return nil, false, nil
+	noise := []string{workspace.FieldUpdatedAt, workspace.FieldRevision}
+	differ, ok := differs(m, noise, workspace.FieldLinkIdentityHosts)
+	if !ok {
+		return nil, false
 	}
-	row, err := m.Client().Workspace.Query().Where(workspace.ID(id)).Where(m.predicates...).Only(ctx)
-	if IsNotFound(err) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	if v, ok := m.DiscardedAt(); ok {
-		if row.DiscardedAt == nil {
-			return nil, false, nil
+	preds := slices.Clone(m.predicates)
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Workspace.Query().Where(workspace.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
 		}
-		if !sameTime(v, *row.DiscardedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.DiscardedAtCleared() {
-		if row.DiscardedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Name(); ok {
-		if !reflect.DeepEqual(v, row.Name) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.CollectKey(); ok {
-		if !reflect.DeepEqual(v, row.CollectKey) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.RequireConfirmedOptIn(); ok {
-		if !reflect.DeepEqual(v, row.RequireConfirmedOptIn) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ConfirmationFromEmail(); ok {
-		if row.ConfirmationFromEmail == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ConfirmationFromEmail) {
-			return nil, false, nil
-		}
-	}
-	if m.ConfirmationFromEmailCleared() {
-		if row.ConfirmationFromEmail != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ConfirmationFromName(); ok {
-		if row.ConfirmationFromName == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ConfirmationFromName) {
-			return nil, false, nil
-		}
-	}
-	if m.ConfirmationFromNameCleared() {
-		if row.ConfirmationFromName != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ConfirmationSubject(); ok {
-		if row.ConfirmationSubject == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ConfirmationSubject) {
-			return nil, false, nil
-		}
-	}
-	if m.ConfirmationSubjectCleared() {
-		if row.ConfirmationSubject != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ConfirmationIntro(); ok {
-		if row.ConfirmationIntro == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ConfirmationIntro) {
-			return nil, false, nil
-		}
-	}
-	if m.ConfirmationIntroCleared() {
-		if row.ConfirmationIntro != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.PostalAddress(); ok {
-		if !reflect.DeepEqual(v, row.PostalAddress) {
-			return nil, false, nil
-		}
-	}
-	if m.PostalAddressCleared() {
-		return nil, false, nil
-	}
-	if v, ok := m.RetentionDays(); ok {
-		if row.RetentionDays == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.RetentionDays) {
-			return nil, false, nil
-		}
-	}
-	if m.RetentionDaysCleared() {
-		if row.RetentionDays != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.Timezone(); ok {
-		if row.Timezone == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.Timezone) {
-			return nil, false, nil
-		}
-	}
-	if m.TimezoneCleared() {
-		if row.Timezone != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.EngagementTrackingDefault(); ok {
-		if !reflect.DeepEqual(v, row.EngagementTrackingDefault) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ReportingCurrency(); ok {
-		if row.ReportingCurrency == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.ReportingCurrency) {
-			return nil, false, nil
-		}
-	}
-	if m.ReportingCurrencyCleared() {
-		if row.ReportingCurrency != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.AttributionWindowDays(); ok {
-		if !reflect.DeepEqual(v, row.AttributionWindowDays) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SendCap(); ok {
-		if row.SendCap == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SendCap) {
-			return nil, false, nil
-		}
-	}
-	if m.SendCapCleared() {
-		if row.SendCap != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.DomainJoinEnabled(); ok {
-		if !reflect.DeepEqual(v, row.DomainJoinEnabled) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LinkIdentityEnabled(); ok {
-		if !reflect.DeepEqual(v, row.LinkIdentityEnabled) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.LinkIdentityHosts(); ok {
-		if !sameJSON(v, row.LinkIdentityHosts) {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SecondFactorRequiredAt(); ok {
-		if row.SecondFactorRequiredAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.SecondFactorRequiredAt) {
-			return nil, false, nil
-		}
-	}
-	if m.SecondFactorRequiredAtCleared() {
-		if row.SecondFactorRequiredAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ErasedAt(); ok {
-		if row.ErasedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.ErasedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.ErasedAtCleared() {
-		if row.ErasedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SuspendedAt(); ok {
-		if row.SuspendedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.SuspendedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.SuspendedAtCleared() {
-		if row.SuspendedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SuspendedByKind(); ok {
-		if row.SuspendedByKind == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SuspendedByKind) {
-			return nil, false, nil
-		}
-	}
-	if m.SuspendedByKindCleared() {
-		if row.SuspendedByKind != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SuspendedByID(); ok {
-		if row.SuspendedByID == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SuspendedByID) {
-			return nil, false, nil
-		}
-	}
-	if m.SuspendedByIDCleared() {
-		if row.SuspendedByID != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.SuspensionReason(); ok {
-		if row.SuspensionReason == nil {
-			return nil, false, nil
-		}
-		if !reflect.DeepEqual(v, *row.SuspensionReason) {
-			return nil, false, nil
-		}
-	}
-	if m.SuspensionReasonCleared() {
-		if row.SuspensionReason != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.ClearedAt(); ok {
-		if row.ClearedAt == nil {
-			return nil, false, nil
-		}
-		if !sameTime(v, *row.ClearedAt) {
-			return nil, false, nil
-		}
-	}
-	if m.ClearedAtCleared() {
-		if row.ClearedAt != nil {
-			return nil, false, nil
-		}
-	}
-	if v, ok := m.AbuseExempt(); ok {
-		if !reflect.DeepEqual(v, row.AbuseExempt) {
-			return nil, false, nil
-		}
-	}
-	return row, true, nil
+		return row, nil
+	}, true
 }

@@ -144,9 +144,10 @@ type Deps struct {
 	Machine         *privaterelayranges.Detector
 	// Clock is the Instance's clock (app.Clock), which every worker reads; NewClient refuses none.
 	Clock func() time.Time
-	// OutboundAllow is the Instance's internal allowlist for webhook deliveries (ADR 0039).
-	OutboundAllow webhook.Allowlist
-	Retention     Retention
+	// Delivery is the outbound HTTP client of the webhook deliveries, under the Instance's internal
+	// allowlist (ADR 0039): the one the Rules' and the Automations' HTTP steps send through.
+	Delivery  webhook.Doer
+	Retention Retention
 	// Webhooks, when set, wraps the dispatcher the webhooks consumer fans an event out with (the
 	// Edition's license gate on Audit entries, ADR 0022).
 	Webhooks func(next events.WebhookDispatcher) events.WebhookDispatcher
@@ -181,7 +182,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleActionsWorker(entClient, deps.Rules, RuleActionRunners(mod, deps.Contacts, stepper)))
 	river.AddWorker(workers, NewRunRuleHTTPWorker(entClient, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
-	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, cipher, webhook.NewClientAllowing(webhook.DeliveryTimeout, deps.OutboundAllow), now, rand.Float64, bus))
+	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, cipher, deps.Delivery, now, rand.Float64, bus))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender))
 	river.AddWorker(workers, NewRemindSecondFactorWorker(deps.SecondFactor))

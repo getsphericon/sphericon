@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -60,7 +61,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
-	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -175,19 +175,20 @@ type Origins struct {
 	Tracker origin.Origin
 }
 
-// Deps is everything the /site handlers are built from. The domain modules are
-// the shared singletons the composition root registers once, so /site and /api
-// cannot diverge on how a module is constructed.
+// Deps is everything the /site handlers are built from: the modules /api is built from too
+// (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
+// module is constructed, and the ones only /site calls.
 type Deps struct {
+	surface.Shared
+
+	// Links mints and reads the links the self-service account flows mail and the reference of a
+	// pending sign-up.
+	Links *users.Links
 	Users *users.Module
 	// Invitations issues, revokes and looks up the Invitations of a Workspace (ADR 0102).
 	Invitations *invitations.Module
-	// Workspaces is the Workspace with its settings; Memberships the lookup of a scope, the Roles
-	// and their changes (ADR 0102).
-	Workspaces  *workspaces.Module
+	// Memberships is the lookup of a scope, the Roles and their changes (ADR 0102).
 	Memberships *memberships.Module
-	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues *orders.Revenues
 	// Deletion is the Workspace deletion cycle (ADR 0043).
 	Deletion *workspacedeletion.UseCase
 	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an
@@ -199,43 +200,15 @@ type Deps struct {
 	// APITokens mints, lists and revokes the Workspace's API tokens, its Connections and the
 	// Personal tokens of its members (ADR 0061).
 	APITokens *apitokens.Module
-	Bus       *events.Bus
-	Webhooks  *webhookendpoints.Module
 	// IdentityTokens keeps the Identity secret (ADR 0171).
-	IdentityTokens *identitytokens.Module
-	Outbound       *outboundmessages.Module
-	Segments       *segments.Module
-	ContactsExport *contactsexport.Module
-	SegmentSaving  *segmentsaving.UseCase
-	Contacts       *contacts.Module
-	Erasure        *contacterasure.UseCase
-	Tags           *tags.Module
-	TagDeletion    *tagdeletion.UseCase
-	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
-	CustomFieldRetyping *customfieldretyping.UseCase
-	Bindings            *bindings.Module
-	Templates           *emailtemplates.Module
-	TemplateViews       *emailtemplates.Views
-	BrandKit            *brandkits.Module
-	Automations         *automations.Module
-	AutomationViews     *automations.Views
-	Rules               *rules.Module
-	Broadcasts          *broadcasts.Module
-	BroadcastViews      *broadcasts.Views
-	SendingDomains      *sendingdomains.Module
-	TrackingDomains     *trackingdomains.Module
-	JoinDomains         *joindomains.Module
-	Integrations        *integrations.Module
-	// IntegrationDeletion and SendingDomainDeletion are the use cases behind deleting an Integration
-	// or a Sending domain (ADR 0102).
-	IntegrationDeletion   *integrationdeletion.UseCase
-	SendingDomainDeletion *sendingdomaindeletion.UseCase
-	// CapturedMessages is the store of what the Workspace's Test inbox kept.
-	CapturedMessages *capturedmessages.Module
-	Tokens           *authtoken.Signer
-	Tracker          *messagetoken.Tracker
-	AppURL           origin.Origin
-	Audit            *auditlog.Log
+	IdentityTokens  *identitytokens.Module
+	ContactsExport  *contactsexport.Module
+	TemplateViews   *emailtemplates.Views
+	AutomationViews *automations.Views
+	BroadcastViews  *broadcasts.Views
+	JoinDomains     *joindomains.Module
+	Tracker         *messagetoken.Tracker
+	AppURL          origin.Origin
 	// Attention reads what in a Workspace needs a member's action now.
 	Attention *needsattentionreport.UseCase
 	// SetupChecklist reads the Setup checklist and stamps its first completion.
@@ -262,16 +235,9 @@ type Deps struct {
 	UserDeletion *userdeletion.UseCase
 	// Passkeys registers a User's Passkeys (ADR 0052).
 	Passkeys *passkeys.Module
-	// Clock is the Instance clock (app.Clock) the handlers read: the site session's expiry and a
-	// Two-factor requirement's grace among others (ADR 0020). Required; tests inject one to move
-	// past a session's lifetime or a grace period.
-	Clock func() time.Time
 	// AccountLink mints the Owner's Account link token; nil when the installation is
 	// not configured for it, which leaves the operation answering 404.
 	AccountLink *accountlink.Link
-	// WorkspaceView reads a Workspace as its members see it (a use case, ADR 0111): its Holds
-	// come from the module the send path reads, so the same license gate applies (ADR 0009).
-	WorkspaceView *workspaceview.UseCase
 	// SignupSurvey is the Sign-up survey module (built with signupsurveyresponses.Enabled).
 	SignupSurvey *signupsurveyresponses.Module
 	// SignupItems is the Instance's Sign-up items and their Legal documents.
@@ -284,17 +250,6 @@ type Deps struct {
 	// Migrations runs the pending migrations from the error page of a development server
 	// (ADR 0033); nil on any other, which leaves the operation answering 404.
 	Migrations Migrations
-	// Unsubscribe records an opt-out (a use case, ADR 0102).
-	Unsubscribe *unsubscriberecording.UseCase
-	// Suppressions adds, lists and lifts the Workspace's Suppressions.
-	Suppressions *suppressions.Module
-	// Confirmations performs a double opt-in and records and reads a Contact's SMS consent.
-	Confirmations *confirmations.Module
-	// ConfirmationRequests asks for a Contact's confirmation email, from the console or from the page
-	// of an expired link, and reads what that page shows (ADR 0013).
-	ConfirmationRequests *confirmationrequests.Module
-	// Tracking records and reads the Engagement tracking consent of a Contact's Destinations.
-	Tracking *engagementtracking.Module
 	// ChannelStops records an SMS opt-out of a Contact's phone by hand.
 	ChannelStops *channelstop.Module
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
@@ -319,7 +274,7 @@ func NewHandlers(d *Deps) *Handlers {
 		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, bus: d.Bus, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
 		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, bindings: d.Bindings, templates: d.Templates, templateViews: d.TemplateViews, brandKit: d.BrandKit,
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
-		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, links: users.NewLinks(d.Users, d.Tokens), requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
+		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
 		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports,
 		signin:     d.Signin,

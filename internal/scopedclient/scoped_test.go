@@ -271,12 +271,12 @@ func TestScopedCreateBulk(t *testing.T) {
 		}
 	})
 
-	t.Run("verifies each reference once per batch, not once per row", func(t *testing.T) {
+	t.Run("verifies every reference of a batch in one statement, not one per row", func(t *testing.T) {
 		var checks int
 		counting := ent.NewClient(ent.Driver(dialect.DebugWithContext(
 			entsql.OpenDB(dialect.Postgres, env.SQLDB),
 			func(_ context.Context, v ...any) {
-				if strings.Contains(fmt.Sprint(v...), "COUNT(") {
+				if strings.Contains(fmt.Sprint(v...), "SELECT (SELECT count(*)") {
 					checks++
 				}
 			},
@@ -290,7 +290,7 @@ func TestScopedCreateBulk(t *testing.T) {
 		}
 		// test writes: the scoped wrapper is the subject
 		require.NoError(t, cbr.CreateBulk(builders...).Exec(ctx))
-		assert.Equal(t, 2, checks, "one check for the broadcast reference and one for the contacts")
+		assert.Equal(t, 1, checks, "one statement for the broadcast reference and the contacts")
 	})
 
 	t.Run("a builder of another scope is refused", func(t *testing.T) {

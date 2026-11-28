@@ -164,7 +164,7 @@
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
 
-# --- Brightpath (workspace 20): rules react to the storefront's events (ids 21001+) ---
+# --- Brightpath (workspace 20): rules react to the site's events (ids 21001+) ---
 - id: 21001
   revision: 1
   name: 'Tag who looks at pricing'

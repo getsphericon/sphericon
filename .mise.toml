@@ -136,7 +136,7 @@ SPHERICON_API_HOST = "api.{{ env.SPHERICON_APP_HOST }}"
 # keeps the /collect prefix in its paths, so the edge proxies without a rewrite.
 SPHERICON_COLLECT_HOST = "collect.{{ env.SPHERICON_APP_HOST }}"
 # Mailpit's web UI behind Caddy, an external tool on a domain of its own: mailpit.localhost, or
-# mailpit.<dir>.sphericon.localhost in a linked worktree (like the demo storefront's host).
+# mailpit.<dir>.sphericon.localhost in a linked worktree (like the Brightpath site's host).
 SPHERICON_MAIL_HOST = "{% if env.CADDY_PORT == '443' %}mailpit.localhost{% else %}mailpit.{{ env.SPHERICON_APP_HOST }}{% endif %}"
 SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
 # Caddy's admin API (2019 + offset) and HTTP listener (80 in the primary checkout, otherwise
@@ -159,7 +159,7 @@ SPHERICON_JWT_SECRET = "dev-secret-change-in-production"
 SPHERICON_STAFF_JWT_SECRET = "dev-staff-secret-change-in-production"
 # Dev-only Tink keyset; never use in prod.
 SPHERICON_ENCRYPTION_KEY = "CIamsc4JEmQKWAowdHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUuY3J5cHRvLnRpbmsuQWVzR2NtS2V5EiIaIIOWohIqGhyD2NeiOazlLrnrHqCirukTjCjD1iMFPqiEGAEQARiGprHOCSAB"
-# The demo storefront (packages/storefront) is a customer site on its own origin: brightpath.localhost
+# The Brightpath site (demo/brightpath) is a customer site on its own origin: brightpath.localhost
 # in the primary checkout, brightpath.<dir>.sphericon.localhost in a linked worktree. Its tracker
 # posts to the `collect.` host (not the `api.` host, where Caddy rewrites /collect to /api/collect) with
 # the Brightpath collect key from the fixtures.
@@ -168,7 +168,7 @@ SPHERICON_DEMO_COLLECT_URL = "https://{{ env.SPHERICON_COLLECT_HOST }}{% if env.
 # The snippet on the Tracking settings page shows the same tracker host.
 SPHERICON_TRACKER_URL = "{{ env.SPHERICON_DEMO_COLLECT_URL }}"
 SPHERICON_DEMO_COLLECT_KEY = "omck_test_brightpath_collect_key"
-# The storefront's server calls the external API at the api. host with the "Demo site" token
+# The site's server calls the external API at the api. host with the "Demo site" token
 # (committed dev secret: fixtures/api_tokens.yml).
 SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
@@ -242,9 +242,9 @@ port = { auto = true, base = 5173 }
 ready_cmd = "nc -z 127.0.0.1 $FRONTEND_PORT"
 proxy = false
 
-# The demo storefront. NODE_USE_SYSTEM_CA makes Node trust the certificate `caddy trust` installed.
+# The Brightpath site. NODE_USE_SYSTEM_CA makes Node trust the certificate `caddy trust` installed.
 [daemons.demo]
-run = "NODE_USE_SYSTEM_CA=1 exec pnpm --filter @sphericon/storefront exec vite"
+run = "NODE_USE_SYSTEM_CA=1 exec pnpm --filter @sphericon/brightpath exec vite"
 port = { auto = true, base = 5373 }
 ready_cmd = "nc -z 127.0.0.1 $DEMO_PORT"
 proxy = false
