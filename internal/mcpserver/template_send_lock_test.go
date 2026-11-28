@@ -53,7 +53,7 @@ func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t 
 	sendTransactional(t, env, fixtures.TemplateWithLinkID)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, templateScopes...))
 
-	res := renameSubject(t, s, fixtures.TemplateWelcomeID)
+	res := renameSubject(t, s, fixtures.TemplateAuthoredID)
 
 	assert.False(t, res.IsError, text(t, res))
 	assert.Contains(t, listedTools(t, s), "templates_update")
