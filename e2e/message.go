@@ -29,14 +29,7 @@ type Message struct {
 
 // Header returns the first value of the named header ("" when absent).
 func (m Message) Header(name string) string {
-	return first(m.Headers[http.CanonicalHeaderKey(name)])
-}
-
-func first(v []string) string {
-	if len(v) == 0 {
-		return ""
-	}
-	return v[0]
+	return http.Header(m.Headers).Get(name)
 }
 
 // UnsubscribeURL is the http(s) target in List-Unsubscribe (preferred over mailto:),

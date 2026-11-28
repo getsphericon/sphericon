@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"time"
 
 	"github.com/foxcpp/go-mockdns"
 	"github.com/miekg/dns"
 
+	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
@@ -30,17 +30,13 @@ var mailDomains = []string{recipientsDomain, ownersDomain}
 // StartDNS starts the server and points net.DefaultResolver at it; the stop function restores the
 // resolver and stops the server.
 func StartDNS() (*DNS, func(), error) {
-	srv, err := mockdns.NewServerWithLogger(map[string]mockdns.Zone{}, log.New(log.Writer(), "e2e dns: ", log.LstdFlags), false)
+	srv, err := dnstest.Serve(map[string]mockdns.Zone{}, log.New(log.Writer(), "e2e dns: ", log.LstdFlags))
 	if err != nil {
 		return nil, nil, fmt.Errorf("start DNS: %w", err)
 	}
 	stop := func() {
 		mockdns.UnpatchNet(net.DefaultResolver)
 		cleanup.Report("stop DNS", srv.Close())
-	}
-	if err := ready(srv); err != nil {
-		stop()
-		return nil, nil, err
 	}
 	d := &DNS{srv: srv}
 	for _, domain := range mailDomains {
@@ -51,20 +47,6 @@ func StartDNS() (*DNS, func(), error) {
 	}
 	srv.PatchNet(net.DefaultResolver)
 	return d, stop, nil
-}
-
-// ready returns once the server answers over UDP and TCP: go-mockdns starts both in goroutines,
-// and a lookup before one of them has started fails.
-func ready(srv *mockdns.Server) error {
-	probe := new(dns.Msg)
-	probe.SetQuestion("ready.e2e.test.", dns.TypeA)
-	for _, network := range []string{"udp", "tcp"} {
-		client := &dns.Client{Net: network, Timeout: 10 * time.Second}
-		if _, _, err := client.Exchange(probe, srv.LocalAddr().String()); err != nil {
-			return fmt.Errorf("DNS does not answer over %s: %w", network, err)
-		}
-	}
-	return nil
 }
 
 // PublishTXT publishes a TXT record with value at name.

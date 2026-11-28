@@ -3,8 +3,6 @@
 package e2e
 
 import (
-	"time"
-
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -45,11 +43,8 @@ func (w *Workspace) AddVerifiedSendingDomain() {
 	_, err = w.api.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: sd.ID})
 	require.NoError(w.t, err, "verify sending domain") // 202: the check is a job; the poll below is the assertion
 
-	require.Eventually(w.t, func() bool {
+	eventually(w.t, func() (bool, error) {
 		got, err := w.api.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: sd.ID})
-		if err != nil {
-			return false
-		}
-		return got.Verified
-	}, EmailTimeout, 100*time.Millisecond, "Sending domain %s never became verified", w.Domain)
+		return err == nil && got.Verified, err
+	}, "Sending domain %s never became verified", w.Domain)
 }

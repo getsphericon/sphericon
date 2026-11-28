@@ -16,20 +16,19 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // SaveBrandKit is a person saving the Workspace's Brand kit in the app: the first save makes the
 // starter Templates in its brand (ADR 0040).
 func (w *Workspace) SaveBrandKit() {
 	w.t.Helper()
+	ctx := w.t.Context()
 	// A save names the revision it was made on (ADR 0119), so the person's app read the kit first.
-	read, err := w.env.brandKit.Get(w.t.Context(), w.scoped)
+	read, err := w.site.SiteBrandKitGet(ctx, siteapi.SiteBrandKitGetParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "read the Brand kit")
-	_, err = w.env.brandKit.Save(w.t.Context(), w.scoped, brandkits.Input{
+	_, err = w.site.SiteBrandKitSave(ctx, &siteapi.SiteSaveBrandKitInput{
 		Revision:        read.Revision,
 		AccentColor:     "#0a7d5a",
 		TextColor:       "#1d1d1f",
@@ -39,18 +38,18 @@ func (w *Workspace) SaveBrandKit() {
 		ButtonTextColor: "#ffffff",
 		ButtonRadius:    8,
 		FooterText:      "E2E Inc, 1 Test Street",
-	})
+	}, siteapi.SiteBrandKitSaveParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "save the Brand kit")
 }
 
-// StarterWelcomeName is the name of the welcome starter Template in the instance's locale.
-func StarterWelcomeName() string { return i18n.T(i18n.BrandkitWelcomeName, nil) }
+// StarterWelcomeName is the name of the welcome starter Template in the instance's locale, English.
+const StarterWelcomeName = "Welcome"
 
 // agentScopes are what an agent that only drafts holds: no send scope and no mcp:send.
-var agentScopes = scopeStrings(
-	externalapi.ApiTokenScopeTemplatesRead, externalapi.ApiTokenScopeTemplatesWrite,
-	externalapi.ApiTokenScopeBroadcastsRead, externalapi.ApiTokenScopeBroadcastsWrite,
-)
+var agentScopes = []siteapi.ApiTokenScope{
+	siteapi.ApiTokenScopeTemplatesRead, siteapi.ApiTokenScopeTemplatesWrite,
+	siteapi.ApiTokenScopeBroadcastsRead, siteapi.ApiTokenScopeBroadcastsWrite,
+}
 
 // Agent is an AI agent connected to the Workspace over MCP with a token that can draft but not
 // send. Every step is a tool call, over the real listener.
@@ -59,16 +58,18 @@ type Agent struct {
 	session *mcp.ClientSession
 }
 
-// Agent connects an agent over MCP with its own authoring-only token.
+// Agent connects an agent over MCP with its own authoring-only token, which the owner creates in
+// the app's settings.
 func (w *Workspace) Agent() *Agent {
 	w.t.Helper()
 	ctx := w.t.Context()
-	minted, err := w.env.tokens.Mint(ctx, w.scoped, apitokens.Input{Name: "e2e agent", Scopes: agentScopes})
-	require.NoError(w.t, err)
+	minted, err := w.site.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "e2e agent", Scopes: agentScopes},
+		siteapi.SiteTokensCreateParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err, "create the agent's token")
 
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             w.env.BaseURL + "/mcp",
-		HTTPClient:           &http.Client{Transport: bearerTransport{token: minted.Value}},
+		HTTPClient:           &http.Client{Transport: bearerTransport{token: minted.Token}},
 		DisableStandaloneSSE: true,
 		MaxRetries:           -1,
 	}

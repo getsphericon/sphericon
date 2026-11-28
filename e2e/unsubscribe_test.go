@@ -32,8 +32,7 @@ func TestOneClickUnsubscribeStopsTheNextBroadcast(t *testing.T) {
 	second := "Second " + uniq()
 	w.SendBroadcast(Broadcast{Subject: second, Body: HTML("Second issue")})
 	w.Inbox.Wait(Match{To: scanned, Subject: second}) // the send ran, and the scan opted nobody out
-	w.Inbox.RequireNone(Match{To: multipartLeaver, Subject: second})
-	w.Inbox.RequireNone(Match{To: urlEncodedLeaver, Subject: second})
+	w.Inbox.RequireNone(Match{To: multipartLeaver, Subject: second}, Match{To: urlEncodedLeaver, Subject: second})
 	assert.NotEmpty(t, toMultipart.Header("List-Unsubscribe"))
 }
 

@@ -229,7 +229,7 @@ func TestRequireNoneFailsWhenTheInboxCannotBeChecked(t *testing.T) {
 	in.t = rec
 
 	failed, logs := runFailing(rec, func() {
-		in.RequireNone(Match{To: "want@b.test"}, 100*time.Millisecond)
+		in.requireNoneWithin(100*time.Millisecond, Match{To: "want@b.test"})
 	})
 
 	assert.True(t, failed, "an unreachable Mailpit is not absence")
@@ -245,7 +245,7 @@ func TestRequireNoneFailsOnAMatchAndTheObservedMessageIsStillDeleted(t *testing.
 	in.t = rec
 
 	failed, logs := runFailing(rec, func() {
-		in.RequireNone(Match{To: "want@b.test"}, 200*time.Millisecond)
+		in.requireNoneWithin(200*time.Millisecond, Match{To: "want@b.test"})
 	})
 	in.cleanup()
 

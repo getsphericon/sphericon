@@ -5,6 +5,7 @@ package dnstest
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"testing"
 	"time"
@@ -23,26 +24,37 @@ func Resolver(tb testing.TB, zones map[string]mockdns.Zone) *net.Resolver {
 	return start(tb, zones).NewResolver()
 }
 
-// start serves zones until the test ends. go-mockdns starts its UDP and TCP servers in goroutines,
-// and a Close that comes before one of them has started stops nothing: that server then serves
-// for the rest of the process, and goleak fails the package. So start returns only once the
-// server has answered over both.
+// start serves zones until the test ends.
 func start(tb testing.TB, zones map[string]mockdns.Zone) *mockdns.Server {
 	tb.Helper()
-	srv, err := mockdns.NewServerWithLogger(zones, logger{tb}, false)
+	srv, err := Serve(zones, logger{tb})
 	if err != nil {
-		tb.Fatalf("start mock DNS server: %v", err)
+		tb.Fatal(err)
 	}
 	tb.Cleanup(func() { cleanup.Report("stop the mock DNS server", srv.Close()) })
+	return srv
+}
+
+// Serve starts a server for zones, logging to log, for a caller that stops it itself (the
+// end-to-end suite, which runs it for the whole process). go-mockdns starts its UDP and TCP
+// servers in goroutines, and a Close that comes before one of them has started stops nothing:
+// that server then serves for the rest of the process, and goleak fails the package. So Serve
+// returns only once the server has answered over both.
+func Serve(zones map[string]mockdns.Zone, log mockdns.Logger) (*mockdns.Server, error) {
+	srv, err := mockdns.NewServerWithLogger(zones, log, false)
+	if err != nil {
+		return nil, fmt.Errorf("start mock DNS server: %w", err)
+	}
 	probe := new(dns.Msg)
 	probe.SetQuestion("ready.dnstest.", dns.TypeA)
 	for _, network := range []string{"udp", "tcp"} {
 		client := &dns.Client{Net: network, Timeout: 10 * time.Second}
 		if _, _, err := client.Exchange(probe, srv.LocalAddr().String()); err != nil {
-			tb.Fatalf("mock DNS server does not answer over %s: %v", network, err)
+			cleanup.Report("stop the mock DNS server", srv.Close())
+			return nil, fmt.Errorf("mock DNS server does not answer over %s: %w", network, err)
 		}
 	}
-	return srv
+	return srv, nil
 }
 
 // typeTXT is the DNS record type number of TXT (RFC 1035).

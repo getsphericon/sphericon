@@ -9,7 +9,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -20,9 +19,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
-
-// HookTimeout bounds every wait for a call to a Hook; asynchronous steps are polled, never slept.
-const HookTimeout = 60 * time.Second
 
 // hookSecret is the signing secret of a signed Hook (a Standard Webhooks whsec_ value).
 const hookSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
@@ -83,7 +79,7 @@ func (h *Hooks) callsAt(path string) []HookCall {
 }
 
 // Hook is one test's own endpoint on the receiver. It is the only way a scenario observes
-// an HTTP step: one wait, one absence check, like the Inbox.
+// an HTTP step: it waits for the call.
 type Hook struct {
 	t     testing.TB
 	hooks *Hooks
@@ -106,15 +102,15 @@ func (w *Workspace) NewHook(signed bool) *Hook {
 	return hook
 }
 
-// Wait polls (bounded by HookTimeout) until the endpoint got a call and returns it,
+// Wait polls (bounded by Timeout) until the endpoint got a call and returns it,
 // having checked its signature. On a miss it fails the test.
 func (hk *Hook) Wait() HookCall {
 	hk.t.Helper()
 	var calls []HookCall
-	require.Eventually(hk.t, func() bool {
+	eventually(hk.t, func() (bool, error) {
 		calls = hk.hooks.callsAt(hk.path)
-		return len(calls) > 0
-	}, HookTimeout, 100*time.Millisecond, "no call to %s", hk.path)
+		return len(calls) > 0, nil
+	}, "no call to %s", hk.path)
 	call := calls[0]
 	signature := call.Header.Get(standardwebhooks.HeaderWebhookSignature)
 	if hk.Secret == "" {
@@ -125,15 +121,4 @@ func (hk *Hook) Wait() HookCall {
 	require.NoError(hk.t, err)
 	assert.NoError(hk.t, wh.Verify([]byte(call.Body), call.Header), "the call is signed with the step's secret")
 	return call
-}
-
-// RequireNone asserts that the endpoint gets no call within the window (default 3 s).
-func (hk *Hook) RequireNone(window ...time.Duration) {
-	hk.t.Helper()
-	w := absenceWindow
-	if len(window) > 0 {
-		w = window[0]
-	}
-	assert.Never(hk.t, func() bool { return len(hk.hooks.callsAt(hk.path)) > 0 }, w, 100*time.Millisecond,
-		"unexpected call to %s", strings.TrimPrefix(hk.path, "/hook/"))
 }

@@ -23,7 +23,6 @@ func TestASegmentBuiltAndEditedInTheConsoleReachesTheContactsItsConditionNames(t
 	w.SendBroadcastTo(segment, Broadcast{Subject: "Only Ann", Body: HTML("Hello Ann")})
 
 	assert.Equal(t, "Only Ann", w.Inbox.Wait(Match{To: ann}).Subject)
-	w.Inbox.RequireNone(Match{To: bob, Subject: "Only Ann"})
 
 	w.EditSegment(segment, `{"kind":"group","combinator":"and","entries":[
 		{"kind":"attribute","attribute":"first_name","test":{"kind":"presence","operator":"set"}},
@@ -32,5 +31,6 @@ func TestASegmentBuiltAndEditedInTheConsoleReachesTheContactsItsConditionNames(t
 	w.SendBroadcastTo(segment, Broadcast{Subject: "All but Ann", Body: HTML("Hello")})
 
 	assert.Equal(t, "All but Ann", w.Inbox.Wait(Match{To: bob}).Subject)
-	w.Inbox.RequireNone(Match{To: ann, Subject: "All but Ann"})
+	// Mail stays in the inbox until the test ends, so one window checks both sends.
+	w.Inbox.RequireNone(Match{To: bob, Subject: "Only Ann"}, Match{To: ann, Subject: "All but Ann"})
 }

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"slices"
 	"strconv"
 	"time"
 
@@ -23,14 +24,10 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
-	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -48,23 +45,8 @@ type Env struct {
 	creation    *workspaceview.UseCase
 	memberships *memberships.Module
 	tokens      *apitokens.Module
-	bus         *events.Bus
-	// brandKit is the product's own module, for the arrange step the public API leaves to a
-	// person: saving the Brand kit, which makes the starter Templates.
-	brandKit *brandkits.Module
 	// sessions issues the cookie a signed-in User of the SPA carries.
 	sessions *apiauth.Sessions
-}
-
-// freeLoopbackAddr is a loopback host:port nothing listens on, for the internal listener.
-func freeLoopbackAddr(ctx context.Context) (string, error) {
-	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
-	if err != nil {
-		return "", fmt.Errorf("find a free port: %w", err)
-	}
-	addr := ln.Addr().String()
-	cleanup.Close(ln, "probe listener")
-	return addr, nil
 }
 
 // SystemSenderFrom is the From address of the Instance's System sender in the suite.
@@ -73,31 +55,42 @@ const SystemSenderFrom = "noreply@sphericon.e2e.test"
 // Boot starts Mailpit and the full application (job queue, HTTP server)
 // on a free loopback port and returns the Env with a stop function. The database named
 // by SPHERICON_DATABASE_URL must already be migrated (the e2e task does that on a fresh one).
-func Boot() (*Env, func(), error) {
+func Boot() (_ *Env, _ func(), err error) {
 	ctx := context.Background()
+	// stops are what Boot started, undone last first by stop, or by Boot itself when it fails.
+	var stops []func()
+	stopAll := func() {
+		for _, stop := range slices.Backward(stops) {
+			stop()
+		}
+	}
+	defer func() {
+		if err != nil {
+			stopAll()
+		}
+	}()
+
 	mp, stopMailpit, err := StartMailpit(ctx)
 	if err != nil {
 		return nil, nil, err
 	}
+	stops = append(stops, stopMailpit)
 
 	// The third-party receiver is up before the application is built: its address is the
 	// Instance's outbound allowlist, which the configuration reads once (ADR 0039).
 	hooks, stopHooks, err := StartHooks(ctx)
 	if err != nil {
-		stopMailpit()
 		return nil, nil, err
 	}
-	stopMailpit = stopBoth(stopMailpit, stopHooks)
+	stops = append(stops, stopHooks)
 
 	// The DNS is up before the application is built: every lookup of the process goes to it.
 	dnsServer, stopDNS, err := StartDNS()
 	if err != nil {
-		stopMailpit()
 		return nil, nil, err
 	}
-	stopMailpit = stopBoth(stopMailpit, stopDNS)
+	stops = append(stops, stopDNS)
 	if err := os.Setenv("SPHERICON_OUTBOUND_ALLOW", hooks.Addr()); err != nil {
-		stopMailpit()
 		return nil, nil, err
 	}
 
@@ -108,12 +101,10 @@ func Boot() (*Env, func(), error) {
 	// the development key signs, and the values only a deployment gives.
 	licenseKey, err := licensekey.IssueDev()
 	if err != nil {
-		stopMailpit()
 		return nil, nil, fmt.Errorf("issue the development license key: %w", err)
 	}
-	internalAddr, err := freeLoopbackAddr(ctx)
+	internalPort, err := freePort(ctx)
 	if err != nil {
-		stopMailpit()
 		return nil, nil, err
 	}
 	for k, v := range map[string]string{
@@ -123,7 +114,7 @@ func Boot() (*Env, func(), error) {
 		"SPHERICON_MODE":                  "saas",
 		"SPHERICON_LICENSE_KEY":           licenseKey,
 		"SPHERICON_STAFF_JWT_SECRET":      "e2e-staff-secret-distinct-from-the-site-one",
-		"SPHERICON_INTERNAL_ADDR":         internalAddr,
+		"SPHERICON_INTERNAL_ADDR":         fmt.Sprintf("127.0.0.1:%d", internalPort),
 		"SPHERICON_TRACKING_CNAME_TARGET": "edge.sphericon.e2e.test",
 		// The suite polls freely: every per-policy rate limit is off (0), so a test client never
 		// trips a budget (ADR 0025).
@@ -145,7 +136,6 @@ func Boot() (*Env, func(), error) {
 		"SPHERICON_METRICS_ADDR": "",
 	} {
 		if err := os.Setenv(k, v); err != nil {
-			stopMailpit()
 			return nil, nil, err
 		}
 	}
@@ -153,59 +143,49 @@ func Boot() (*Env, func(), error) {
 	// The listener comes first: the public URL (SPHERICON_APP_URL) is derived from its address.
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
-		stopMailpit()
 		return nil, nil, err
 	}
 	a, err := app.New(config.EnvTest, app.WithListener(ln))
 	if err != nil {
 		cleanup.Close(ln, "listener")
-		stopMailpit()
 		return nil, nil, fmt.Errorf("start application: %w", err)
 	}
+	closeApp := func() {
+		cctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		cleanup.Report("close the application", a.Close(cctx))
+	}
+	stops = append(stops, closeApp)
 	// The arrange step goes through the product's own Users and Memberships modules and its
 	// Workspace view, which creates a Workspace, taken from the application's container (no second pool).
 	acc, err := a.Users()
 	if err != nil {
-		cleanup.Report("close the application", a.Close(ctx))
-		stopMailpit()
 		return nil, nil, fmt.Errorf("resolve users: %w", err)
 	}
 	creation, err := a.WorkspaceView()
 	if err != nil {
-		cleanup.Report("close the application", a.Close(ctx))
-		stopMailpit()
 		return nil, nil, fmt.Errorf("resolve workspace summary: %w", err)
 	}
 	ms, err := a.Memberships()
 	if err != nil {
-		cleanup.Report("close the application", a.Close(ctx))
-		stopMailpit()
 		return nil, nil, fmt.Errorf("resolve memberships: %w", err)
-	}
-	bus, err := a.Bus()
-	if err != nil {
-		cleanup.Report("close the application", a.Close(ctx))
-		stopMailpit()
-		return nil, nil, fmt.Errorf("resolve bus: %w", err)
 	}
 	tokens, err := a.APITokens()
 	if err != nil {
-		cleanup.Report("close the application", a.Close(ctx))
-		stopMailpit()
 		return nil, nil, fmt.Errorf("resolve api tokens: %w", err)
 	}
-	// The same start/stop ordering as the binary; Start unwinds itself on failure.
+	// The same start/stop ordering as the binary. Start unwinds itself on failure, so the
+	// application is not closed again then.
 	if err := a.Start(ctx); err != nil {
-		stopMailpit()
+		stops = stops[:len(stops)-1]
 		return nil, nil, err
 	}
-
-	stop := func() {
-		cctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		defer cancel()
-		cleanup.Report("close the application", a.Close(cctx))
-		stopMailpit()
+	// The binary starts the document renderer in the background too: the first save of a document
+	// would otherwise pay its start.
+	if err := a.WarmDocuments(ctx); err != nil {
+		return nil, nil, fmt.Errorf("warm the document renderer: %w", err)
 	}
+
 	return &Env{
 		BaseURL:     a.Config.AppURL.String(),
 		mailpit:     mp,
@@ -215,17 +195,6 @@ func Boot() (*Env, func(), error) {
 		creation:    creation,
 		memberships: ms,
 		tokens:      tokens,
-		bus:         bus,
-
-		brandKit: brandkits.New(bus, emailtemplates.New(emaildoc.New(), brandkits.NewBrands())),
-		sessions: apiauth.NewSessions(a.Config.JWTSecret, a.Config.SessionTTL, a.Config.SecureCookies(), time.Now, a.Config.JWTVerifySecrets()...),
-	}, stop, nil
-}
-
-// stopBoth is one stop function for two.
-func stopBoth(first, second func()) func() {
-	return func() {
-		second()
-		first()
-	}
+		sessions:    apiauth.NewSessions(a.Config.JWTSecret, a.Config.SessionTTL, a.Config.SecureCookies(), time.Now, a.Config.JWTVerifySecrets()...),
+	}, stopAll, nil
 }

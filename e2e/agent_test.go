@@ -21,7 +21,7 @@ func TestAgentDraftNeedsAPersonsActivationAndArrivesWithItsVariablesEscaped(t *t
 	w.ImportContactNamed(to, `<img src=x onerror=alert(1)>Eve`)
 	agent := w.Agent()
 
-	draft := agent.CopyStarter(StarterWelcomeName())
+	draft := agent.CopyStarter(StarterWelcomeName)
 	require.True(t, draft.Edit("Welcome", "Hello"), "the starter has a heading to edit")
 	report := agent.Lint(draft)
 	assert.Empty(t, report.Errors, "the document renders")

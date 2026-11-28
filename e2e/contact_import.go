@@ -6,7 +6,6 @@ import (
 	"io"
 	"path"
 	"strings"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -56,11 +55,10 @@ func (w *Workspace) ImportCSVAsProposed(file string) *siteapi.SiteContactImport 
 func (w *Workspace) ExportCSV() string {
 	w.t.Helper()
 	ctx := w.t.Context()
-	ws := siteapi.WorkspaceId(w.publicID)
 	link, err := w.site.SiteContactCsvExportsCreate(ctx, &siteapi.SiteContactCsvExportInput{Columns: siteapi.ContactCsvColumn("").AllValues()},
-		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: ws})
+		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "ask for the export's link")
-	res, err := w.site.SiteContactCsvExportsDownload(ctx, siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: ws, Token: path.Base(link.URL)})
+	res, err := w.site.SiteContactCsvExportsDownload(ctx, siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: w.workspaceID, Token: path.Base(link.URL)})
 	require.NoError(w.t, err, "follow the export's link")
 	file, err := io.ReadAll(res.Response.Data)
 	require.NoError(w.t, err, "read the export")
@@ -72,9 +70,8 @@ func (w *Workspace) ExportCSV() string {
 func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMappingInput)) *siteapi.SiteContactImport {
 	w.t.Helper()
 	ctx := w.t.Context()
-	ws := siteapi.WorkspaceId(w.publicID)
 	uploaded, err := w.site.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: ws})
+		siteapi.SiteContactImportsUploadParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "upload the file")
 
 	raw, err := uploaded.Mapping.MarshalJSON()
@@ -82,17 +79,17 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 	var mapping siteapi.ContactImportMappingInput
 	require.NoError(w.t, mapping.UnmarshalJSON(raw), "the proposal as a request saves it")
 	mapped(&mapping)
-	_, err = w.site.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: ws, ImportId: uploaded.ID})
+	_, err = w.site.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
 	require.NoError(w.t, err, "save the mapping")
-	_, err = w.site.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: ws, ImportId: uploaded.ID})
+	_, err = w.site.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
 	require.NoError(w.t, err, "run the import")
 
 	var done *siteapi.SiteContactImport
-	require.Eventually(w.t, func() bool {
-		imp, err := w.site.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: ws, ImportId: uploaded.ID})
+	eventually(w.t, func() (bool, error) {
+		imp, err := w.site.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
 		done = imp
-		return err == nil && imp.State == siteapi.ContactImportStateDone
-	}, EmailTimeout, 100*time.Millisecond, "the import of %s never ended done", w)
+		return err == nil && imp.State == siteapi.ContactImportStateDone, err
+	}, "the import of %s never ended done", w)
 	return done
 }
 
@@ -100,7 +97,8 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 // carries the Tags.
 func (w *Workspace) RequireImported(email string, tags ...string) {
 	w.t.Helper()
-	doc, found := w.contactExport(email)
+	doc, found, err := w.contactExport(email)
+	require.NoError(w.t, err, "export of %s", email)
 	require.True(w.t, found, "export of %s", email)
 	require.Equal(w.t, externalapi.ContactExportSourceImport, doc.Contact.Source, "%s came from the import", email)
 	names := lo.Map(doc.Tags, func(t externalapi.ContactExportTag, _ int) string { return t.Name })

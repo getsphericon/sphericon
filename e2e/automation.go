@@ -4,7 +4,6 @@ package e2e
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"time"
 
@@ -16,7 +15,6 @@ import (
 
 // Automation is what a scenario chooses about an Automation: one email step, no waits.
 type Automation struct {
-	Name         string
 	TriggerEvent string
 	Subject      string
 	// Body is HTML.
@@ -24,25 +22,29 @@ type Automation struct {
 }
 
 // PublishAutomation creates an Automation with a single email step (no wait steps, so
-// the email goes out as soon as a Contact is enrolled) and publishes it. Creation
-// always stores an inactive Automation; publishing is a separate step. It returns the Automation's id.
-func (w *Workspace) PublishAutomation(a Automation) int64 {
+// the email goes out as soon as a Contact is enrolled) and publishes it. It returns the
+// Automation's id.
+func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 	w.t.Helper()
-	ctx := w.t.Context()
-	if a.Name == "" {
-		a.Name = "e2e automation " + uniq()
-	}
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    externalapi.Name(a.Name),
+	return w.publishAutomation("email", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps:   rootPath(emailStep(externalapi.EmailStepInput{Subject: a.Subject, Body: externalapi.NewOptString(a.Body)})),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create automation", res, err)
+}
 
+// publishAutomation creates the Automation, named after its kind, and publishes it: creation
+// always stores an inactive Automation, publishing is a separate step. It requires the Automation
+// active and returns its id.
+func (w *Workspace) publishAutomation(kind string, in externalapi.CreateAutomationInput) externalapi.EntityId {
+	w.t.Helper()
+	ctx := w.t.Context()
+	in.Name = externalapi.Name("e2e " + kind + " automation " + uniq())
+	res, err := w.api.AutomationsCreate(ctx, &in)
+	created := ok[externalapi.AutomationResource](w.t, "create "+kind+" automation", res, err)
 	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish automation", published, err)
+	got := ok[externalapi.AutomationResource](w.t, "publish "+kind+" automation", published, err)
 	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
-	return int64(got.ID)
+	return got.ID
 }
 
 // eventTrigger is the Trigger on the Event action, with no filter.
@@ -65,7 +67,6 @@ type AuthoredAutomation struct {
 // document through the external API and publishes it.
 func (w *Workspace) PublishAuthoredAutomation(a AuthoredAutomation) {
 	w.t.Helper()
-	ctx := w.t.Context()
 	doc, err := json.Marshal(map[string]any{
 		"type": "doc",
 		"content": []any{map[string]any{
@@ -74,19 +75,13 @@ func (w *Workspace) PublishAuthoredAutomation(a AuthoredAutomation) {
 		}},
 	})
 	require.NoError(w.t, err)
-
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    externalapi.Name("e2e authored automation " + uniq()),
+	w.publishAutomation("authored", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(emailStep(externalapi.EmailStepInput{
 			Subject: a.Subject,
-			Doc:     externalapi.NewOptEditorDocument(docObject[externalapi.EditorDocument](w.t, doc)),
+			Doc:     externalapi.NewOptEditorDocument(editorDocument(w.t, doc)),
 		})),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create authored automation", res, err)
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish authored automation", published, err)
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
 }
 
 // HTTPAutomation is what a scenario chooses about an Automation that calls a Hook and then
@@ -105,7 +100,6 @@ type HTTPAutomation struct {
 // when the Hook has a secret) and whose second step is an email, and publishes it.
 func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 	w.t.Helper()
-	ctx := w.t.Context()
 	httpStep := externalapi.HttpStepInput{
 		Name: "hook",
 		URL:  externalapi.NewOptString(a.Hook.URL),
@@ -114,19 +108,13 @@ func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 	if a.Hook.Secret != "" {
 		httpStep.Secret = externalapi.NewOptSigningSecret(externalapi.SigningSecret(a.Hook.Secret))
 	}
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    externalapi.Name("e2e http automation " + uniq()),
+	w.publishAutomation("http", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(httpStep)},
 			emailStep(externalapi.EmailStepInput{Subject: a.Subject, Body: externalapi.NewOptString(a.EmailBody)}),
 		),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create automation", res, err)
-
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish automation", published, err)
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
 }
 
 // KeyedAutomation is what a scenario chooses about an Automation keyed by an Event property (ADR
@@ -144,9 +132,7 @@ type KeyedAutomation struct {
 // PublishKeyedAutomation creates the keyed Automation and publishes it. It returns its id.
 func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.EntityId {
 	w.t.Helper()
-	ctx := w.t.Context()
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name: externalapi.Name("e2e keyed automation " + uniq()),
+	return w.publishAutomation("keyed", externalapi.CreateAutomationInput{
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 			Kind: externalapi.EventTriggerInputKindEvent, Action: a.TriggerEvent, EnrollmentKey: externalapi.NewOptString(a.Key),
 		})},
@@ -158,11 +144,6 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 			})},
 		),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create keyed automation", res, err)
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish keyed automation", published, err)
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
-	return got.ID
 }
 
 // EnrollmentsByKey is the status of each Enrollment of the Automation, by its key value, read
@@ -193,14 +174,7 @@ func emailStep(st externalapi.EmailStepInput) externalapi.AutomationStepInput {
 // public API. Ingest is accept-then-process: observe the effect with Inbox.Wait.
 func (w *Workspace) RecordEvent(email, action string) {
 	w.t.Helper()
-	err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{
-			SubjectId: "subject-" + email,
-			Action:    action,
-			Email:     externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		}},
-	})
-	require.NoError(w.t, err, "record event")
+	w.recordEvent(email, action, externalapi.OptNilJsonObject{})
 }
 
 // RecordEventWith records an event with the properties for the Contact with the given email
@@ -214,12 +188,18 @@ func (w *Workspace) RecordEventWith(email, action string, properties map[string]
 		require.NoError(w.t, err)
 		props[key] = raw
 	}
+	w.recordEvent(email, action, externalapi.NewOptNilJsonObject(props))
+}
+
+// recordEvent records the event, with its properties if any, for the Contact with the email.
+func (w *Workspace) recordEvent(email, action string, properties externalapi.OptNilJsonObject) {
+	w.t.Helper()
 	err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
 			SubjectId:  "subject-" + email,
 			Action:     action,
 			Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-			Properties: externalapi.NewOptNilJsonObject(props),
+			Properties: properties,
 		}},
 	})
 	require.NoError(w.t, err, "record event")
@@ -232,16 +212,8 @@ func (w *Workspace) OpenMail(msg Message) {
 	w.t.Helper()
 	pixel := msg.Image("/e/o/")
 	require.NotEmpty(w.t, pixel, "the email %q carries an open pixel", msg.Subject)
-	req, err := http.NewRequestWithContext(w.t.Context(), http.MethodGet, pixel, http.NoBody)
-	require.NoError(w.t, err)
-	// A person's mail client, not Go's default agent: that one is machine engagement (ADR 0053).
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15")
-	res, err := http.DefaultClient.Do(req)
-	require.NoError(w.t, err)
-	_, err = io.Copy(io.Discard, res.Body)
-	require.NoError(w.t, err)
-	require.NoError(w.t, res.Body.Close())
-	require.Equal(w.t, http.StatusOK, res.StatusCode, "open pixel %s", pixel)
+	status, _ := w.browse(http.DefaultClient, pixel)
+	require.Equal(w.t, http.StatusOK, status, "open pixel %s", pixel)
 }
 
 // BranchAutomation is what a scenario chooses about an Automation that sends each Enrollment down a
@@ -260,7 +232,6 @@ type BranchAutomation struct {
 // publishes it.
 func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 	w.t.Helper()
-	ctx := w.t.Context()
 	leaf, err := json.Marshal(map[string]any{
 		"kind": "group", "combinator": "and", "entries": []any{map[string]any{
 			"kind": "property", "of": map[string]any{"kind": "trigger"}, "key": a.Key,
@@ -268,8 +239,7 @@ func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 		}},
 	})
 	require.NoError(w.t, err)
-	var cond externalapi.BranchConditionInput
-	require.NoError(w.t, cond.UnmarshalJSON(leaf))
+	cond := conditionOf[externalapi.BranchConditionInput](w.t, string(leaf))
 	email := func(subject string) externalapi.EmailStepInput {
 		return externalapi.EmailStepInput{Subject: subject, Body: externalapi.NewOptString(HTML(subject))}
 	}
@@ -281,18 +251,13 @@ func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 		}},
 		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{emailStep(email(a.OtherwiseSubject))}},
 	}
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    externalapi.Name("e2e branch automation " + uniq()),
+	w.publishAutomation("branch", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewBranchStepInputAutomationStepInputSum(branch)},
 			emailStep(email(a.AfterSubject)),
 		),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create branch automation", res, err)
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish branch automation", published, err)
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
 }
 
 // WaitForEventAutomation is what a scenario chooses about an Automation that waits for an Event
@@ -315,7 +280,6 @@ type WaitForEventAutomation struct {
 // API and publishes it. It returns its id.
 func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) externalapi.EntityId {
 	w.t.Helper()
-	ctx := w.t.Context()
 	emailWith := func(subject, body string) externalapi.AutomationStepInput {
 		return emailStep(externalapi.EmailStepInput{Subject: subject, Body: externalapi.NewOptString(HTML(body))})
 	}
@@ -330,19 +294,13 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 		Arrived:  externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{emailWith(a.ArrivedSubject, a.ArrivedBody)}},
 		TimedOut: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{email(a.TimedOutSubject)}},
 	}
-	res, err := w.api.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    externalapi.Name("e2e wait for event automation " + uniq()),
+	return w.publishAutomation("wait for event", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitForEventStepInputAutomationStepInputSum(wait)},
 			email(a.AfterSubject),
 		),
 	})
-	created := ok[externalapi.AutomationResource](w.t, "create wait for event automation", res, err)
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish wait for event automation", published, err)
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
-	return got.ID
 }
 
 // WaitingEnrollments is how many active Enrollments of the Automation stand on a Step that holds

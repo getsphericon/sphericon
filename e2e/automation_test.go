@@ -7,11 +7,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // A collected Event enrolls its Contact in the Automation it triggers: the ingest publishes it,
@@ -94,7 +91,7 @@ func TestOpenedAutomationEmailStartsAnotherAutomation(t *testing.T) {
 		Body:         HTML("Welcome"),
 	})
 	w.PublishAutomation(Automation{
-		TriggerEvent: systemevent.EmailOpened,
+		TriggerEvent: "email.opened",
 		Subject:      "Second email",
 		Body:         HTML("Thanks for reading"),
 	})
@@ -107,7 +104,7 @@ func TestOpenedAutomationEmailStartsAnotherAutomation(t *testing.T) {
 	// The second Automation's own email is opened: that Event starts a third Automation, not the
 	// second again.
 	w.PublishAutomation(Automation{
-		TriggerEvent: systemevent.EmailOpened,
+		TriggerEvent: "email.opened",
 		Subject:      "Third email",
 		Body:         HTML("Still reading"),
 	})
@@ -138,10 +135,10 @@ func TestAKeyedSeriesSendsOneMessagePerOrderAndACancelEndsOnlyItsOwn(t *testing.
 	w.RecordEventWith(to, "e2e.order_cancelled", map[string]string{"order_id": "A-1"})
 
 	want := map[string]externalapi.EnrollmentStatus{"A-1": externalapi.EnrollmentStatusExited, "B-2": externalapi.EnrollmentStatusActive}
-	require.Eventually(t, func() bool {
+	eventually(t, func() (bool, error) {
 		got := w.EnrollmentsByKey(automationID)
-		return got["A-1"] == want["A-1"] && got["B-2"] == want["B-2"]
-	}, EmailTimeout, 100*time.Millisecond, "the cancel of A-1 never ended its series alone")
+		return got["A-1"] == want["A-1"] && got["B-2"] == want["B-2"], nil
+	}, "the cancel of A-1 never ended its series alone")
 	assert.Equal(t, want, w.EnrollmentsByKey(automationID))
 }
 
@@ -165,8 +162,7 @@ func TestABranchOnAnEventPropertySendsEachPathsMessageAndThenTheStepAfterIt(t *t
 	w.Inbox.Wait(Match{To: silver, Subject: "Have you seen gold?"})
 	w.Inbox.Wait(Match{To: gold, Subject: "See you soon"})
 	w.Inbox.Wait(Match{To: silver, Subject: "See you soon"})
-	w.Inbox.RequireNone(Match{To: gold, Subject: "Have you seen gold?"})
-	w.Inbox.RequireNone(Match{To: silver, Subject: "Thanks for going gold"})
+	w.Inbox.RequireNone(Match{To: gold, Subject: "Have you seen gold?"}, Match{To: silver, Subject: "Thanks for going gold"})
 }
 
 // A Wait for event on an order (ADR 0124): the Contact who orders within the window gets the
@@ -187,8 +183,7 @@ func TestAWaitForAnOrderThanksTheBuyerRemindsTheOtherAndBothGoOn(t *testing.T) {
 	w.RecordEvent(buyer, "e2e.trial_started")
 	w.RecordEvent(idle, "e2e.trial_started")
 	// Only an order made once the Enrollment reached the wait counts: both stand on it first.
-	require.Eventually(t, func() bool { return w.WaitingEnrollments(automationID) == 2 }, EmailTimeout, 100*time.Millisecond,
-		"both Contacts never reached the wait")
+	eventually(t, func() (bool, error) { return w.WaitingEnrollments(automationID) == 2, nil }, "both Contacts never reached the wait")
 	w.RecordEventWith(buyer, "e2e.order_created", map[string]string{"product": "reading lamp"})
 
 	thanks := w.Inbox.Wait(Match{To: buyer, Subject: "Thanks for your order"})
@@ -196,6 +191,5 @@ func TestAWaitForAnOrderThanksTheBuyerRemindsTheOtherAndBothGoOn(t *testing.T) {
 	w.Inbox.Wait(Match{To: idle, Subject: "Still thinking it over?"})
 	w.Inbox.Wait(Match{To: buyer, Subject: "How is it going?"})
 	w.Inbox.Wait(Match{To: idle, Subject: "How is it going?"})
-	w.Inbox.RequireNone(Match{To: buyer, Subject: "Still thinking it over?"})
-	w.Inbox.RequireNone(Match{To: idle, Subject: "Thanks for your order"})
+	w.Inbox.RequireNone(Match{To: buyer, Subject: "Still thinking it over?"}, Match{To: idle, Subject: "Thanks for your order"})
 }

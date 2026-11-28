@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -15,7 +14,6 @@ import (
 
 // Broadcast is what a scenario chooses about a Broadcast; the rest defaults.
 type Broadcast struct {
-	Name    string
 	Subject string
 	// Body is HTML (the product's one body format).
 	Body string
@@ -69,9 +67,6 @@ func (w *Workspace) activate(id externalapi.EntityId, segment externalapi.NilEnt
 // createBroadcast makes the draft through the external API, from the Body or the Doc.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	w.t.Helper()
-	if b.Name == "" {
-		b.Name = "e2e broadcast " + uniq()
-	}
 	email := externalapi.EmailBroadcastContentInput{
 		Channel: externalapi.EmailBroadcastContentInputChannelEmail,
 		Subject: externalapi.NewOptString(b.Subject),
@@ -81,12 +76,12 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 		email.FromEmail = externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(w.FromEmail))
 	}
 	if len(b.Doc) > 0 {
-		email.Doc = externalapi.NewOptEditorDocument(docObject[externalapi.EditorDocument](w.t, b.Doc))
+		email.Doc = externalapi.NewOptEditorDocument(editorDocument(w.t, b.Doc))
 	} else {
 		email.Body = externalapi.NewOptString(b.Body)
 	}
 	in := &externalapi.CreateBroadcastInput{
-		Name:      externalapi.Name(b.Name),
+		Name:      externalapi.Name("e2e broadcast " + uniq()),
 		Content:   externalapi.BroadcastContentInput{OneOf: externalapi.NewEmailBroadcastContentInputBroadcastContentInputSum(email)},
 		SegmentId: externalapi.NilEntityId{Null: true},
 	}
@@ -94,14 +89,10 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	return ok[externalapi.BroadcastResource](w.t, "create broadcast", res, err).ID
 }
 
-// docObject is a document's JSON as the opaque object the external API takes.
-func docObject[M ~map[string]jx.Raw](tb testing.TB, doc json.RawMessage) M {
+// editorDocument is a document's JSON as the opaque object the external API takes.
+func editorDocument(tb testing.TB, doc json.RawMessage) externalapi.EditorDocument {
 	tb.Helper()
-	var fields map[string]json.RawMessage
-	require.NoError(tb, json.Unmarshal(doc, &fields), "the document is a JSON object")
-	out := make(M, len(fields))
-	for k, v := range fields {
-		out[k] = jx.Raw(v)
-	}
+	var out externalapi.EditorDocument
+	require.NoError(tb, out.UnmarshalJSON(doc), "the document is a JSON object")
 	return out
 }
