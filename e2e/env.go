@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/app"
@@ -40,6 +41,8 @@ type Env struct {
 	BaseURL string
 	mailpit *Mailpit
 	hooks   *Hooks
+	// dns is the suite's DNS server, where a scenario publishes the records of its domains.
+	dns *DNS
 
 	users       *users.Module
 	creation    *workspaceview.UseCase
@@ -85,6 +88,14 @@ func Boot() (*Env, func(), error) {
 		return nil, nil, err
 	}
 	stopMailpit = stopBoth(stopMailpit, stopHooks)
+
+	// The DNS is up before the application is built: every lookup of the process goes to it.
+	dnsServer, stopDNS, err := StartDNS()
+	if err != nil {
+		stopMailpit()
+		return nil, nil, err
+	}
+	stopMailpit = stopBoth(stopMailpit, stopDNS)
 	if err := os.Setenv("SPHERICON_OUTBOUND_ALLOW", hooks.Addr()); err != nil {
 		stopMailpit()
 		return nil, nil, err
@@ -145,7 +156,7 @@ func Boot() (*Env, func(), error) {
 		stopMailpit()
 		return nil, nil, err
 	}
-	a, err := app.New("e2e", app.WithListener(ln), app.WithE2EDNS())
+	a, err := app.New(config.EnvTest, app.WithListener(ln))
 	if err != nil {
 		cleanup.Close(ln, "listener")
 		stopMailpit()
@@ -199,6 +210,7 @@ func Boot() (*Env, func(), error) {
 		BaseURL:     a.Config.AppURL.String(),
 		mailpit:     mp,
 		hooks:       hooks,
+		dns:         dnsServer,
 		users:       acc,
 		creation:    creation,
 		memberships: ms,

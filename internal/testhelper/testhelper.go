@@ -240,8 +240,8 @@ type setup struct {
 	// txt is the TXT resolver Sending domain and Join domain verification use; nil is the
 	// always-NXDOMAIN stub (WithTXTLookup).
 	txt domainname.TXTLookup
-	// mail is the DNS the Contact intake reads an address's domain from; nil is
-	// addresscheck.AllAccept (WithMailResolver).
+	// mail is the DNS the Contact intake reads an address's domain from; nil is allAccept
+	// (WithMailResolver).
 	mail addresscheck.Resolver
 	// signinEndpoints point the Sign-in registry at a fake provider (WithSignin).
 	signinEndpoints app.SigninEndpoints
@@ -259,7 +259,21 @@ func (s *setup) mailResolver() addresscheck.Resolver {
 	if s.mail != nil {
 		return s.mail
 	}
-	return addresscheck.AllAccept{}
+	return allAccept{}
+}
+
+// allAccept is the Contact intake's DNS of the fixtures, whose addresses are at no real domain:
+// every domain has a mail exchanger.
+type allAccept struct{}
+
+// LookupMX answers every domain with one mail exchanger.
+func (allAccept) LookupMX(_ context.Context, name string) ([]*net.MX, error) {
+	return []*net.MX{{Host: "mx." + name + ".", Pref: 10}}, nil
+}
+
+// LookupNetIP is never reached: every domain has an MX.
+func (allAccept) LookupNetIP(context.Context, string, string) ([]netip.Addr, error) {
+	return nil, nil
 }
 
 // WithMailResolver replaces the DNS the Contact intake reads an address's domain from (ADR 0117),

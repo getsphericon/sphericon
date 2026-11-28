@@ -11,7 +11,7 @@ required variable, stop the start.
 Two variables are read apart from the list below:
 
 - `SPHERICON_ENV`: the environment the process runs as. `production` (also when unset), or
-  `development`, `test` and `e2e` for a checkout's dev stack, the Go tests and the end-to-end suite.
+  `development` and `test` for a checkout's dev stack and the test suites.
   It changes no default; `development` and `test` relax production-only behaviour such as the
   development License key, and the release image sets `production`.
 - `OTEL_CONFIG_FILE`: the path of an OpenTelemetry declarative configuration file (YAML), which says

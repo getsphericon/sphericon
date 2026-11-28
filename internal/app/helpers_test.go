@@ -55,13 +55,13 @@ func freeAddr(t *testing.T) string {
 	return addr
 }
 
-// lifecycleApp builds an e2e-profile app on a caller-opened listener, so Start can bring every
+// lifecycleApp builds an app on a caller-opened listener, so Start can bring every
 // part up, and returns it with the base URL it serves on.
 func lifecycleApp(t *testing.T) (a *app.App, base string) {
 	t.Helper()
 	baseline(t)
 	ln := listen(t)
-	a, err := app.New("e2e", app.WithListener(ln))
+	a, err := app.New("test", app.WithListener(ln))
 	require.NoError(t, err)
 	return a, "http://" + ln.Addr().String()
 }

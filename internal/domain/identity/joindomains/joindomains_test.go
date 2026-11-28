@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/devdns"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -148,32 +147,6 @@ func TestVerifyWhoseWriteLosesToAConcurrentVerifyIsRefused(t *testing.T) {
 	_, err = m.Verify(t.Context(), acting(env, fixtures.AcmeID), pending.ID)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-}
-
-// The end-to-end suite's resolver answers a Join domain's proof record from the stored token, so a
-// domain an Owner adds verifies in dev and e2e without DNS.
-func TestDevRecordsAnswersAJoinDomainsRecordFromItsToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := joindomains.New(env.DB, env.Bus, devdns.Lookup(joindomains.DevRecords(env.DB)), time.Now)
-	s := acting(env, fixtures.AcmeID)
-
-	row, err := m.Verify(t.Context(), s, fixtures.JoinDomainPendingID)
-
-	require.NoError(t, err)
-	assert.True(t, joindomains.Verified(row))
-}
-
-// A domain nobody claims has no record, and a name that is no Join domain's record is not its own.
-func TestDevRecordsHasNoneForAnUnclaimedDomainOrAnotherName(t *testing.T) {
-	env := testhelper.Setup(t)
-	records := joindomains.DevRecords(env.DB)
-
-	for _, name := range []string{"_sphericon-join.unclaimed.test.", "_dmarc." + fixtures.JoinDomainPendingDomain + "."} {
-		got, err := records(t.Context(), name)
-
-		require.NoError(t, err)
-		assert.Empty(t, got, name)
-	}
 }
 
 // globexVerifies is the write that verifies Globex's claim of held.test.

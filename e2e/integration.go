@@ -30,13 +30,17 @@ func (w *Workspace) CreateMailpitIntegration() {
 	ok[externalapi.IntegrationResource](w.t, "create integration", res, err)
 }
 
-// AddVerifiedSendingDomain creates the unique Sending domain, triggers verification
-// (an asynchronous job) and polls until it reads as verified.
+// AddVerifiedSendingDomain creates the unique Sending domain, publishes the DKIM and DMARC
+// records the API shows for it in the suite's DNS, triggers verification (an asynchronous job)
+// and polls until it reads as verified.
 func (w *Workspace) AddVerifiedSendingDomain() {
 	w.t.Helper()
 	ctx := w.t.Context()
 	res, err := w.api.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: w.Domain})
 	sd := ok[externalapi.SendingDomainResource](w.t, "create sending domain", res, err)
+	for _, record := range []externalapi.DnsRecord{sd.DkimRecord, sd.DmarcRecord} {
+		require.NoError(w.t, w.env.dns.PublishTXT(record.Host, record.Value))
+	}
 
 	_, err = w.api.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: sd.ID})
 	require.NoError(w.t, err, "verify sending domain") // 202: the check is a job; the poll below is the assertion

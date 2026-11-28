@@ -4,6 +4,10 @@ status: accepted
 
 # Contact intake refuses a new address at a domain without mail
 
+> **Amended by [[0193-the-end-to-end-suite-sets-up-its-environment-the-app-knows-no-suite]]:** the
+> e2e suite gives its addresses' domains a mail exchanger in its own DNS server, not through an app
+> option.
+
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]:**
 > a CSV import's preview runs the address check on its sample rows only; the run checks every row.
 
@@ -37,9 +41,8 @@ budget spent). Nothing proves it wrong, and a resolver's outage must not empty a
   null MX, its SMTP probe would connect to the recipient's server from the Instance, and its list
   auto-update would fetch from the internet. Nothing of it touches the network.
 - The rule lives in `internal/kernel/addresscheck`; the contacts module applies it in
-  `UpsertBatch`. The e2e suite and the test harness give every domain a mail exchanger, as their
-  addresses are at no real domain (`app.WithE2EDNS`, formerly `WithE2EDKIMLookup`;
-  `testhelper.WithMailResolver`).
+  `UpsertBatch`. The e2e suite and the test harness give their addresses' domains a mail exchanger,
+  as those are at no real domain (the suite's DNS server, ADR 0193; `testhelper.WithMailResolver`).
 
 ## Consequences
 

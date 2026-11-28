@@ -253,7 +253,7 @@ proxy = false
 # seeded e2e database. The rate limits are off (the failed-authentication one too: the fuzzer sends
 # bad credentials on purpose) so a 429 does not stand in for an answer.
 [daemons.contract]
-run = "exec env SPHERICON_ENV=e2e SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server"
+run = "exec env SPHERICON_ENV=production SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server"
 port = { auto = true, base = 3990 }
 ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
 proxy = false

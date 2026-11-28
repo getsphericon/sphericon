@@ -8,7 +8,7 @@
 // Workspace scopes. Everything else goes through the caller's *ent.Scoped. The periodic
 // re-check of verified domains (Due, Recheck) runs on the raw client too: a job lists the
 // due domains of every Workspace and scopes to each one's Workspace only after its row is
-// loaded. DevRecords reads every Workspace's claim of a domain for the end-to-end suite's resolver.
+// loaded.
 package joindomains
 
 import (
@@ -18,7 +18,6 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -307,23 +306,4 @@ func (m *Module) published(ctx context.Context, d *ent.JoinDomain) (bool, error)
 		return false, fmt.Errorf("lookup %s: %w", host, err)
 	}
 	return slices.Contains(records, d.Token), nil
-}
-
-// DevRecords is the Join domains' source of the end-to-end suite's resolver (devdns): a Join
-// domain's record name, _sphericon-join.<domain>., answers the tokens every Workspace's claim of the
-// domain stores, pending or verified, so a domain an Owner adds in the members settings verifies
-// without DNS. Because it answers every Workspace's token, two Workspaces claiming one domain both
-// verify, so a hand-over (the loser of a take-over) can never fire there. It reads across
-// Workspaces, before any scope exists.
-func DevRecords(client *ent.Client) func(ctx context.Context, name string) ([]string, error) {
-	return func(ctx context.Context, name string) ([]string, error) {
-		domain, ok := strings.CutPrefix(name, recordLabel)
-		if !ok {
-			return nil, nil
-		}
-		return client.JoinDomain.Query().
-			Where(joindomain.Domain(strings.TrimSuffix(domain, "."))).
-			Select(joindomain.FieldToken).
-			Strings(ctx)
-	}
 }

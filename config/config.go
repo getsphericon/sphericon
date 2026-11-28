@@ -37,8 +37,6 @@ type Config struct {
 	// IsDev is true in the development and test environments (SPHERICON_ENV): it relaxes
 	// production-only behaviour locally.
 	IsDev bool
-	// isE2E is true in the end-to-end environment (EnvE2E), a non-production env of its own.
-	isE2E bool
 
 	// Telemetry is false in the saas Mode, which sends no Telemetry report and locks the setting
 	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to the Instance's Owner.
@@ -383,11 +381,10 @@ const TelemetryReceiverURL = "https://telemetry.getsphericon.com"
 const TelemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
 
 // Load reads the configuration from the process environment. envName is the environment the
-// process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev and isE2E.
+// process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev.
 func Load(envName string) (*Config, error) {
 	cfg := &Config{
 		IsDev: envName == EnvDevelopment || envName == EnvTest,
-		isE2E: envName == EnvE2E,
 	}
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
@@ -477,11 +474,8 @@ const (
 	EnvProduction = "production"
 	// EnvDevelopment is a developer's checkout.
 	EnvDevelopment = "development"
-	// EnvTest is the Go test suite's.
+	// EnvTest is the test suites': the Go tests and the end-to-end suite.
 	EnvTest = "test"
-	// EnvE2E is the end-to-end suite's. It is not IsDev: the dev DKIM lookup stays off and the
-	// harness injects its own.
-	EnvE2E = "e2e"
 )
 
 // secretVariable matches the names of the variables that hold a secret, whose values `sphericon

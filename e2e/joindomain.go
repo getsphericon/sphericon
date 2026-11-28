@@ -26,8 +26,8 @@ type Colleague struct {
 }
 
 // AddVerifiedJoinDomain is the Owner adding a domain unique to this test in the members
-// settings and verifying it: the dev TXT lookup answers the record from the stored token, as
-// a published record would. It returns the domain.
+// settings, publishing the TXT record the settings show in the suite's DNS and verifying it. It
+// returns the domain.
 func (w *Workspace) AddVerifiedJoinDomain() string {
 	w.t.Helper()
 	ctx := w.t.Context()
@@ -35,6 +35,7 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 	res, err := w.site.SiteJoinDomainsAdd(ctx, &siteapi.SiteAddJoinDomainInput{Domain: domain},
 		siteapi.SiteJoinDomainsAddParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
 	added := ok[siteapi.SiteJoinDomainResource](w.t, "add join domain", res, err)
+	require.NoError(w.t, w.env.dns.PublishTXT(added.Record.Host, added.Record.Value))
 
 	verified, err := w.site.SiteJoinDomainsVerify(ctx,
 		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: siteapi.WorkspaceId(w.publicID), ID: added.ID})

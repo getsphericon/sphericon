@@ -157,17 +157,3 @@ func lookup(ctx context.Context, r Resolver, domain string) Verdict {
 		return Unknown
 	}
 }
-
-// AllAccept is the Resolver of an Instance whose addresses are at no real domain (the e2e suite,
-// the test harness): every domain has a mail exchanger.
-type AllAccept struct{}
-
-// LookupMX answers every domain with one mail exchanger.
-func (AllAccept) LookupMX(_ context.Context, name string) ([]*net.MX, error) {
-	return []*net.MX{{Host: "mx." + name + ".", Pref: 10}}, nil
-}
-
-// LookupNetIP is never reached: every domain has an MX.
-func (AllAccept) LookupNetIP(context.Context, string, string) ([]netip.Addr, error) {
-	return nil, nil
-}
