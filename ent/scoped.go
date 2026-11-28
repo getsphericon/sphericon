@@ -2715,6 +2715,96 @@ func (x *AuditEntryScopedCreate) SetNillableActorName(v *string) *AuditEntryScop
 
 const RoleOf_AuditEntryScopedCreate_SetNillableActorName = RoleStep
 
+// SetCredentialKind sets the "credential_kind" field.
+func (x *AuditEntryScopedCreate) SetCredentialKind(v auditentry.CredentialKind) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialKind(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialKind = RoleStep
+
+// SetNillableCredentialKind sets the "credential_kind" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialKind(v *auditentry.CredentialKind) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialKind(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialKind = RoleStep
+
+// SetCredentialTokenID sets the "credential_token_id" field.
+func (x *AuditEntryScopedCreate) SetCredentialTokenID(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialTokenID(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialTokenID = RoleStep
+
+// SetNillableCredentialTokenID sets the "credential_token_id" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialTokenID(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialTokenID = RoleStep
+
+// SetCredentialTokenName sets the "credential_token_name" field.
+func (x *AuditEntryScopedCreate) SetCredentialTokenName(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialTokenName(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialTokenName = RoleStep
+
+// SetNillableCredentialTokenName sets the "credential_token_name" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialTokenName(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialTokenName = RoleStep
+
+// SetCredentialClientName sets the "credential_client_name" field.
+func (x *AuditEntryScopedCreate) SetCredentialClientName(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialClientName(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialClientName = RoleStep
+
+// SetNillableCredentialClientName sets the "credential_client_name" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialClientName(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialClientName = RoleStep
+
+// SetCredentialClientHost sets the "credential_client_host" field.
+func (x *AuditEntryScopedCreate) SetCredentialClientHost(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialClientHost(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialClientHost = RoleStep
+
+// SetNillableCredentialClientHost sets the "credential_client_host" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialClientHost(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialClientHost = RoleStep
+
 // SetAction sets the "action" field.
 func (x *AuditEntryScopedCreate) SetAction(v string) *AuditEntryScopedCreate {
 	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetAction(v) })

@@ -158,11 +158,11 @@ func init() {
 	// auditentry.EntryKeyValidator is a validator for the "entry_key" field. It is called by the builders before save.
 	auditentry.EntryKeyValidator = auditentryDescEntryKey.Validators[0].(func(string) error)
 	// auditentryDescAction is the schema descriptor for action field.
-	auditentryDescAction := auditentryFields[6].Descriptor()
+	auditentryDescAction := auditentryFields[11].Descriptor()
 	// auditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	auditentry.ActionValidator = auditentryDescAction.Validators[0].(func(string) error)
 	// auditentryDescTargetType is the schema descriptor for target_type field.
-	auditentryDescTargetType := auditentryFields[7].Descriptor()
+	auditentryDescTargetType := auditentryFields[12].Descriptor()
 	// auditentry.TargetTypeValidator is a validator for the "target_type" field. It is called by the builders before save.
 	auditentry.TargetTypeValidator = auditentryDescTargetType.Validators[0].(func(string) error)
 	authattemptMixin := schema.AuthAttempt{}.Mixin()

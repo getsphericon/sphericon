@@ -26,7 +26,10 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	require.Len(t, got, 1)
 	e := got[0]
 	assert.Equal(t, "tag.create", e.Action)
-	assert.Equal(t, events.Actor{Kind: events.ActorAPIToken, ID: testhelper.ID(fixtures.AnchorTokenID), Name: fixtures.AnchorTokenName}, e.Actor)
+	assert.Equal(t, events.Actor{
+		Kind: events.ActorAPIToken, ID: testhelper.ID(fixtures.AnchorTokenID), Name: fixtures.AnchorTokenName,
+		Credential: events.Credential{Kind: events.CredentialAPIToken, TokenID: testhelper.ID(fixtures.AnchorTokenID), TokenName: fixtures.AnchorTokenName},
+	}, e.Actor)
 	assert.Equal(t, "api-tag", e.TargetName)
 
 	// The owner reads it on /site, attributed to the token.
@@ -39,4 +42,8 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	assert.Equal(t, siteapi.AuditActionTagCreate, listed.Action)
 	assert.Equal(t, siteapi.AuditActorKindAPIToken, listed.Actor.Kind)
 	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), listed.Actor.ID.Value)
+	credential := listed.Credential.Value
+	assert.Equal(t, siteapi.AuditCredentialKindAPIToken, credential.Kind, "the Workspace's API token is its own credential")
+	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), credential.TokenId.Value)
+	assert.Equal(t, fixtures.AnchorTokenName, credential.TokenName.Value)
 }

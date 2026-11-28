@@ -73,6 +73,11 @@ var (
 		{Name: "actor_kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "staff", "service", "system"}},
 		{Name: "actor_id", Type: field.TypeString, Nullable: true},
 		{Name: "actor_name", Type: field.TypeString, Nullable: true},
+		{Name: "credential_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"session", "personal_token", "connection", "api_token"}},
+		{Name: "credential_token_id", Type: field.TypeString, Nullable: true},
+		{Name: "credential_token_name", Type: field.TypeString, Nullable: true},
+		{Name: "credential_client_name", Type: field.TypeString, Nullable: true},
+		{Name: "credential_client_host", Type: field.TypeString, Nullable: true},
 		{Name: "action", Type: field.TypeString},
 		{Name: "target_type", Type: field.TypeString},
 		{Name: "target_id", Type: field.TypeString, Nullable: true},
@@ -91,7 +96,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "audit_entries_workspaces_audit_entries",
-				Columns:    []*schema.Column{AuditEntriesColumns[16]},
+				Columns:    []*schema.Column{AuditEntriesColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -100,22 +105,22 @@ var (
 			{
 				Name:    "audit_entries_workspace_id_entry_key",
 				Unique:  true,
-				Columns: []*schema.Column{AuditEntriesColumns[16], AuditEntriesColumns[3]},
+				Columns: []*schema.Column{AuditEntriesColumns[21], AuditEntriesColumns[3]},
 			},
 			{
 				Name:    "auditentry_workspace_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{AuditEntriesColumns[16], AuditEntriesColumns[0]},
+				Columns: []*schema.Column{AuditEntriesColumns[21], AuditEntriesColumns[0]},
 			},
 			{
 				Name:    "auditentry_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AuditEntriesColumns[16], AuditEntriesColumns[2], AuditEntriesColumns[0]},
+				Columns: []*schema.Column{AuditEntriesColumns[21], AuditEntriesColumns[2], AuditEntriesColumns[0]},
 			},
 			{
 				Name:    "audit_entries_workspace_id_occurred_at_client",
 				Unique:  false,
-				Columns: []*schema.Column{AuditEntriesColumns[16], AuditEntriesColumns[4]},
+				Columns: []*schema.Column{AuditEntriesColumns[21], AuditEntriesColumns[4]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "ip IS NOT NULL OR user_agent IS NOT NULL",
 				},
@@ -4293,7 +4298,9 @@ func init() {
 		Table: "audit_entries",
 	}
 	AuditEntriesTable.Annotation.Checks = map[string]string{
-		"audit_entries_actor_kind_check": "actor_kind IN ('user', 'api_token', 'staff', 'service', 'system')",
+		"audit_entries_actor_kind_check":      "actor_kind IN ('user', 'api_token', 'staff', 'service', 'system')",
+		"audit_entries_credential_check":      "(credential_kind IS NULL AND credential_token_id IS NULL AND credential_token_name IS NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind IS NOT NULL AND ((credential_kind = 'session' AND credential_token_id IS NULL AND credential_token_name IS NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind = 'personal_token' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind = 'connection' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NOT NULL) OR (credential_kind = 'api_token' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NULL AND credential_client_host IS NULL)))",
+		"audit_entries_credential_kind_check": "credential_kind IN ('session', 'personal_token', 'connection', 'api_token')",
 	}
 	AuthAttemptsTable.Annotation = &entsql.Annotation{
 		Table: "auth_attempts",
