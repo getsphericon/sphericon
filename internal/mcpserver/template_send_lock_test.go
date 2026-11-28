@@ -63,11 +63,16 @@ func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t 
 // Transactional send referenced: the lock is a Connection's without mcp:send alone.
 func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *testing.T) {
 	for name, bearer := range map[string]func(*testing.T, *testhelper.TestEnv) string{
-		"the Workspace's API token": func(t *testing.T, env *testhelper.TestEnv) string { return env.ScopedBearer(t, templateScopes...) },
+		"the Workspace's API token": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return env.ScopedBearer(t, templateScopes...)
+		},
 		"a Personal token": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
 			return env.PersonalBearer(t, fixtures.OwnerJohnEmail, templateScopes...)
 		},
 		"a Connection with mcp:send": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
 			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, append([]apitokens.Scope{apitokens.ScopeMcpSend}, templateScopes...)...)
 		},
 	} {
