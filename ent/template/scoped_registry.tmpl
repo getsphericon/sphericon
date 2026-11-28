@@ -71,7 +71,7 @@ const (
 func ScopedEntities() []*ScopedEntity {
 	return []*ScopedEntity{
 		{{- range $n := scopedNodes }}{{ if $n.HasOneFieldID }}
-		{{- $N := $n.Name }}{{ $P := $n.Package }}{{ $Del := "Delete" }}{{ if (kindOf $n).PutAside }}{{ $Del = "Purge" }}{{ end }}
+		{{- $N := $n.Name }}{{ $P := $n.Package }}{{ $Del := removeVerb $n }}
 		{
 			Kind: Kinds["{{ $N }}"],
 			Name: "{{ $N }}",
@@ -100,32 +100,22 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.{{ $N }}().Create()
 				{{- range $f := replantFields $n }}
-				{{- $t := scopedRefTarget $f }}
-				{{- if $t }}
+				{{- /* The value copied: a reference remapped to its new row, a unique string made unique again. */}}
+				{{- $v := print "src." $f.StructField }}{{ if $f.Nillable }}{{ $v = print "*" $v }}{{ end }}
+				{{- with scopedRefTarget $f }}{{ $v = printf "remap(%q, %s)" .Name $v }}
+				{{- else }}{{ if and $f.Unique (eq $f.Type.String "string") }}{{ $v = print $v ` + "-replanted"` }}{{ end }}{{ end }}
 				{{- if $f.Nillable }}
 				if src.{{ $f.StructField }} != nil {
-					b.Set{{ $f.StructField }}(remap("{{ $t.Name }}", *src.{{ $f.StructField }}))
-				}
-				{{- else if $f.Optional }}
-				if src.{{ $f.StructField }} != 0 {
-					b.Set{{ $f.StructField }}(remap("{{ $t.Name }}", src.{{ $f.StructField }}))
-				}
-				{{- else }}
-				b.Set{{ $f.StructField }}(remap("{{ $t.Name }}", src.{{ $f.StructField }}))
-				{{- end }}
-				{{- else if $f.Nillable }}
-				if src.{{ $f.StructField }} != nil {
-					b.Set{{ $f.StructField }}(*src.{{ $f.StructField }}{{ if and $f.Unique (eq $f.Type.String "string") }} + "-replanted"{{ end }})
+					b.Set{{ $f.StructField }}({{ $v }})
 				}
 				{{- else if $f.Optional }}
 				if !reflect.ValueOf(src.{{ $f.StructField }}).IsZero() {
-					b.Set{{ $f.StructField }}(src.{{ $f.StructField }}{{ if and $f.Unique (eq $f.Type.String "string") }} + "-replanted"{{ end }})
+					b.Set{{ $f.StructField }}({{ $v }})
 				}
 				{{- else }}
-				b.Set{{ $f.StructField }}(src.{{ $f.StructField }}{{ if and $f.Unique (eq $f.Type.String "string") }} + "-replanted"{{ end }})
+				b.Set{{ $f.StructField }}({{ $v }})
 				{{- end }}
 				{{- end }}
 				created, err := b.Save(ctx)

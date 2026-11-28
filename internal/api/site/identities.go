@@ -7,10 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 )
 
-// signinSettingsPath is the account page that lists the Linked identities: where a link flow
-// lands, with the Reason in the query when it was refused. The SPA owns the route.
-const signinSettingsPath = "/account/security"
-
 // SiteIdentitiesList lists the session User's Linked identities (ADR 0048), with what proves
 // the User for a link.
 func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedIdentities, error) {

@@ -31,9 +31,7 @@ func (CustomField) Mixin() []ent.Mixin {
 
 func (CustomField) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Machine key — how values are addressed in Contact.custom_fields and segment
 		// rules. Never changes; the display name is renameable independently.
 		field.String("key").

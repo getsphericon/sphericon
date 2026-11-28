@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -44,9 +45,7 @@ func (AutomationRun) Mixin() []ent.Mixin {
 
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("automation_id"),
 		// The Enrollment dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id"),
@@ -175,7 +174,9 @@ func (AutomationRun) Fields() []ent.Field {
 		// kind, the receiver's status for http_status, and the first 1 KiB of its answer.
 		// Erased with the row (ADR 0021).
 		field.Enum("failure_kind").
-			Values("invalid_body", "timeout", "blocked_address", "http_status", "network").
+			// invalid_body is the step's own; the rest are the webhook delivery's, which the run
+			// stores as it gets them.
+			Values(append([]string{"invalid_body"}, webhook.ErrorKind("").Values()...)...).
 			Optional().
 			Nillable(),
 		field.Int("failure_status").
@@ -237,11 +238,8 @@ func (AutomationRun) Indexes() []ent.Index {
 			StorageKey(OccurrenceEnrollmentIndex),
 		// The firing foreign key's index.
 		index.Fields("workspace_id", "firing_id"),
-		// Erasure reaches runs by contact; the leading workspace_id also serves workspace scans.
+		// Erasure reaches runs by contact, and deleting a Contact finds its runs by its foreign key.
 		index.Fields("workspace_id", "contact_id"),
-		// The contact foreign key's index: deleting a Contact finds its runs by it.
-		index.Fields("contact_id").
-			StorageKey("automation_runs_contact_id"),
 		// "Does an Enrollment stand on this version" decides rewrite or supersede.
 		index.Fields("workspace_id", "version_id"),
 		// Back an Automation's Results: its Enrollments that began, and those that ended, in a

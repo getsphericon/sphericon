@@ -34,9 +34,7 @@ func (AutomationSkippedEntry) Mixin() []ent.Mixin {
 
 func (AutomationSkippedEntry) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("automation_id").
 			Immutable(),
 		// The skipped entry dies with its Contact (ON DELETE CASCADE; Erasure deletes it).

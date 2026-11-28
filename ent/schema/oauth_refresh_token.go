@@ -28,9 +28,7 @@ func (OAuthRefreshToken) Mixin() []ent.Mixin {
 
 func (OAuthRefreshToken) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// SHA-256 of the token; the plaintext is only ever in the token response.
 		field.String("token_hash").
 			NotEmpty().

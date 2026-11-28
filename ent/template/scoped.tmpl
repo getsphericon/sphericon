@@ -24,10 +24,19 @@ import (
 	{{- end }}
 )
 
-var (
-	_ = time.Time{}
-	_ predicate.Workspace
-)
+// conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
+// Workspace. target, when not nil, is the predicate of a partial unique index the conflict is
+// inferred from.
+func (s *Scoped) conflict(columns []string, target *sql.Predicate) []sql.ConflictOption {
+	opts := []sql.ConflictOption{
+		sql.ConflictColumns(columns...),
+		sql.UpdateWhere(sql.EQ("workspace_id", s.ws)),
+	}
+	if target != nil {
+		opts = append(opts, sql.ConflictWhere(target))
+	}
+	return opts
+}
 
 // ErrNotInWorkspace: a reference id set on a scoped builder belongs to another Workspace
 // (or does not exist).
@@ -107,6 +116,26 @@ func written[T any](v T, err error) (T, error) {
 	return v, nil
 }
 
+// refIDs collects the ids the mutations set on one edge.
+func refIDs[M any](ms []M, ids func(M) []int64) []int64 {
+	var out []int64
+	for _, m := range ms {
+		out = append(out, ids(m)...)
+	}
+	return out
+}
+
+// refID collects the ids the mutations set on one reference field, which a mutation sets or not.
+func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
+	var out []int64
+	for _, m := range ms {
+		if v, ok := id(m); ok {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 // uniqueIDs returns the sorted, de-duplicated ids.
 func uniqueIDs(ids []int64) []int64 {
 	s := slices.Clone(ids)
@@ -139,8 +168,8 @@ func (s *Scoped) verify{{ $n.Name }}(ctx context.Context, ids []int64) error {
 {{ $D := discardable $n }}
 {{ $R := archivable $n }}
 {{ $Aside := (kindOf $n).PutAside }}
-{{ $Del := "Delete" }}{{ if $Aside }}{{ $Del = "Purge" }}{{ end }}
-{{ $Edit := and (kindOf $n).Revised (not (versioned $n)) }}
+{{ $Del := removeVerb $n }}
+{{ $Edit := editable $n }}
 
 // {{ $N }}Scoped reaches {{ $N }} entities of one Workspace.
 type {{ $N }}Scoped struct{ s *Scoped }
@@ -220,27 +249,13 @@ func (t *{{ $N }}Scoped) Get(ctx context.Context, id int64) (*{{ $N }}, error) {
 // reference for all of them.
 func (s *Scoped) check{{ $N }}(ctx context.Context, ms ...*{{ $N }}Mutation) error {
 	{{- range $e := scopedEdges $n }}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.{{ $e.StructField }}IDs()...)
-		}
-		if err := s.verify{{ $e.Type.Name }}(ctx, ids); err != nil {
-			return fmt.Errorf("{{ $e.Name }}: %w", err)
-		}
+	if err := s.verify{{ $e.Type.Name }}(ctx, refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)); err != nil {
+		return fmt.Errorf("{{ $e.Name }}: %w", err)
 	}
 	{{- end }}
 	{{- range $r := scopedFieldRefs $n }}
-	{
-		var ids []int64
-		for _, m := range ms {
-			if v, ok := m.{{ $r.Field.MutationGet }}(); ok {
-				ids = append(ids, v)
-			}
-		}
-		if err := s.verify{{ $r.Target.Name }}(ctx, ids); err != nil {
-			return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
-		}
+	if err := s.verify{{ $r.Target.Name }}(ctx, refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})); err != nil {
+		return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
 	}
 	{{- end }}
 	return nil
@@ -575,27 +590,16 @@ const ClearsState_{{ $N }}ScopedUpsert_Clear{{ $f.StructField }} = "{{ $f.Struct
 {{ end }}
 {{ end }}
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *{{ $N }}Scoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ({{ $P }}.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // {{ $N }}ScopedUpsertOne is the "upsert" of one {{ $N }}: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type {{ $N }}ScopedUpsertOne struct {
 	x        *{{ $N }}ScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*{{ $N }}UpsertOne)
+	{{- if $A }}
 	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
 	doNothing bool
+	{{- end }}
 }
 
 const (
@@ -620,7 +624,7 @@ func (x *{{ $N }}ScopedCreate) OnConflictColumns(columns ...string) *{{ $N }}Sco
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *{{ $N }}ScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *{{ $N }}ScopedUpsertOne {
-	return &{{ $N }}ScopedUpsertOne{x: x, conflict: (&{{ $N }}Scoped{s: x.s}).conflictOptions(columns, target)}
+	return &{{ $N }}ScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -638,7 +642,9 @@ func (u *{{ $N }}ScopedUpsertOne) Ignore() *{{ $N }}ScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *{{ $N }}ScopedUpsertOne) DoNothing() *{{ $N }}ScopedUpsertOne {
 	u.set = append(u.set, func(r *{{ $N }}UpsertOne) { r.DoNothing() })
+	{{- if $A }}
 	u.doNothing = true
+	{{- end }}
 	return u
 }
 
@@ -703,10 +709,9 @@ func (u *{{ $N }}ScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // {{ $N }}ScopedUpsertBulk is the "upsert" of several {{ $N }} entities.
 type {{ $N }}ScopedUpsertBulk struct {
-	b       *{{ $N }}ScopedCreateBulk
-	t       *{{ $N }}Scoped
-	columns []string
-	set     []func(*{{ $N }}UpsertBulk)
+	b        *{{ $N }}ScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*{{ $N }}UpsertBulk)
 }
 
 const (
@@ -722,7 +727,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *{{ $N }}ScopedCreateBulk) OnConflictColumns(columns ...string) *{{ $N }}ScopedUpsertBulk {
-	return &{{ $N }}ScopedUpsertBulk{b: b, t: &{{ $N }}Scoped{s: b.s}, columns: columns}
+	return &{{ $N }}ScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -767,7 +772,7 @@ func (u *{{ $N }}ScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -1068,9 +1073,7 @@ const ClearsState_{{ $B }}_Clear{{ $f.StructField }} = "{{ $f.StructField }}"
 
 {{- /* The tenant edit of the Workspace (NoEdges) sets no edge: its edges are the rows it owns. */}}
 {{ if not $.Scope.NoEdges }}{{ range $e := $.EdgesWithID }}
-{{- /* A many-to-many edge through a Workspace-owned edge table has no setter: its rows carry
-       workspace_id, which ent's edge setters cannot fill, so they are written as rows of their own. */}}
-{{- if and (ne $e.Type.Name "Workspace") (not (and $e.Through (scopedIs $e.Through))) }}
+{{- if builderEdge $e }}
 {{- if or (not $updater) (scopedEdgeMutable $e) }}
 {{- $op := "add" }}{{ $idsFunc := $e.MutationAdd }}{{ if $e.Unique }}{{ $op = "set" }}{{ $idsFunc = $e.MutationSet }}{{ end }}
 {{- $withSetter := not $e.HasFieldSetter }}
@@ -1174,6 +1177,9 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.{{ $N }}.Query().Where({{ $P }}.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -1195,8 +1201,6 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 			return nil
 		})
 	}
-	{{- else }}
-	_, _, _ = verb, where, unchanged
 	{{- end }}
 	_, err := run(s)
 	return err

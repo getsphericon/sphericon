@@ -19,7 +19,7 @@ import (
 // New is the handler of `POST /hooks/{key}`.
 func New(ingest *callbackinterpretation.Module) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST "+paths.Hooks+"{key}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.HookEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, preset.MaxBodyBytes))
 		if err != nil {

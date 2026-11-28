@@ -14,7 +14,6 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/ent/oauthclient"
-	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -100,7 +99,7 @@ func TestAuthorizeHandsOffToTheConsentScreen(t *testing.T) {
 	require.Equal(t, http.StatusFound, rec.Code)
 	loc, err := url.Parse(rec.Header().Get("Location"))
 	require.NoError(t, err)
-	assert.Equal(t, appURL(t)+oauth.ConsentPath, loc.Scheme+"://"+loc.Host+loc.Path)
+	assert.Equal(t, appURL(t)+"/oauth/consent", loc.Scheme+"://"+loc.Host+loc.Path)
 	assert.Equal(t, q, loc.Query(), "the SPA gets the original authorization request")
 }
 

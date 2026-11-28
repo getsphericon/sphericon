@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -131,25 +132,11 @@ func tableOwners(t *testing.T) map[string]string {
 
 	out := map[string]string{}
 	for entity, owner := range owners {
-		pkg := strings.ToLower(entity)
-		out[entityTable(t, filepath.Join(root, "ent", pkg, pkg+".go"))] = owner
+		kind, ok := ent.Kinds[entity]
+		require.True(t, ok, "entrywrite names %s, which is no entity", entity)
+		out[kind.Table] = owner
 	}
 	return out
-}
-
-// entityTable is the Table constant of a generated entity package.
-func entityTable(t *testing.T, path string) string {
-	t.Helper()
-	var table string
-	ast.Inspect(parse(t, path), func(n ast.Node) bool {
-		spec, ok := n.(*ast.ValueSpec)
-		if ok && len(spec.Names) == 1 && spec.Names[0].Name == "Table" {
-			table = unquote(t, spec.Values[0])
-		}
-		return table == ""
-	})
-	require.NotEmpty(t, table, "%s has no Table constant", path)
-	return table
 }
 
 // refusalSentinel is the name of the sentinel the package in dir declares as the refusal of the

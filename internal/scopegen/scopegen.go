@@ -130,7 +130,7 @@ var Tables = []Table{
 	Permissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, ConditionCombinators, ConditionAttributes, ConditionOperators,
 	Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits,
-	StaffRateLimits,
+	StaffRateLimits, SiteLinks,
 }
 
 // Write reads the table's document and writes its Go file.

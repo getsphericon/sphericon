@@ -32,9 +32,7 @@ func (DownloadLink) Mixin() []ent.Mixin {
 
 func (DownloadLink) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// What the link downloads: a CSV export of Contacts, or the refused rows of a CSV import.
 		field.Enum("purpose").
 			Values("contacts_export", "import_report").

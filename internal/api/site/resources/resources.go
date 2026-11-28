@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net/url"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -18,8 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 
@@ -1979,7 +1978,7 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType 
 // contactCsvExportURL is the path the browser follows to download a CSV export of Contacts: the
 // contract's SiteContactCsvExports download under the /site prefix (ADR 0138).
 func contactCsvExportURL(l contactsexport.Link) string {
-	return paths.Site + "/workspaces/" + url.PathEscape(l.Workspace) + "/contact-exports/" + url.PathEscape(l.Token)
+	return sitelinks.ContactCsvExportsDownload(l.Workspace, l.Token).String()
 }
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.

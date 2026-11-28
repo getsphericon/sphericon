@@ -28,9 +28,7 @@ func (BrandKit) Mixin() []ent.Mixin {
 
 func (BrandKit) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Colors are #rrggbb; the module checks them on write.
 		field.String("accent_color"),
 		field.String("text_color"),

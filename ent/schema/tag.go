@@ -30,9 +30,7 @@ func (Tag) Mixin() []ent.Mixin {
 
 func (Tag) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The label itself, as first written; unique per workspace by its key. It originates outside the workspace
 		// (imports, the API), so it is untrusted text (ADR 0016).
 		field.String(NameColumn).

@@ -40,9 +40,7 @@ func (SendingDomain) Mixin() []ent.Mixin {
 
 func (SendingDomain) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The authenticated domain, e.g. "mail.acme.com".
 		field.String("domain").
 			NotEmpty(),

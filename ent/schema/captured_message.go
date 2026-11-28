@@ -38,9 +38,7 @@ func (CapturedMessage) Mixin() []ent.Mixin {
 
 func (CapturedMessage) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The Test inbox the message was captured through.
 		field.Int64("integration_id").
 			Immutable(),

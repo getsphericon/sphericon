@@ -31,9 +31,7 @@ func (PendingSignup) Mixin() []ent.Mixin {
 
 func (PendingSignup) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The registry name of the Sign-in provider ("google").
 		field.String("provider").
 			NotEmpty().

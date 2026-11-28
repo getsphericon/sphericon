@@ -30,9 +30,7 @@ func (WebhookEndpointHealth) Mixin() []ent.Mixin {
 
 func (WebhookEndpointHealth) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("webhook_endpoint_id").
 			Unique().
 			Immutable(),

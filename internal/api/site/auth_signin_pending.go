@@ -7,10 +7,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 )
-
-// signinPendingPath is the SPA's screen that asks the Sign-up items of a pending sign-up.
-const signinPendingPath = "/signin-pending"
 
 // signinHeld is the redirect of a provider sign-up held for the Sign-up items (ADR 0062): to the
 // screen that asks them, with the signed reference of the pending sign-up and the page the flow
@@ -21,7 +19,7 @@ func (h *Handlers) signinHeld(flow signinprovider.Flow, token string) *siteapi.S
 		next.Set("redirect", flow.ReturnTo)
 	}
 	return &siteapi.SiteAuthSigninCallbackFound{
-		Location:  signinPendingPath + "?" + next.Encode(),
+		Location:  pagelinks.SigninPending().With(next).String(),
 		SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
 	}
 }

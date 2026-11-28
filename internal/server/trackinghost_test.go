@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -75,8 +76,11 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 
 	// The page link redirects to the Instance's own host with the same token.
 	resp := hostReq(env, http.MethodGet, host, own)
+	page, err := url.Parse(resp.Header().Get("Location"))
+	require.NoError(t, err)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.Equal(t, env.AppURL+"/unsubscribe?token="+strings.TrimPrefix(own, "/e/u/"), strings.SplitN(resp.Header().Get("Location"), "&", 2)[0])
+	assert.Equal(t, env.AppURL+"/unsubscribe", page.Scheme+"://"+page.Host+page.Path)
+	assert.Equal(t, strings.TrimPrefix(own, "/e/u/"), page.Query().Get("token"))
 
 	// The one-click POST opts the destination out in the host's Workspace.
 	resp = hostReq(env, http.MethodPost, host, own)
