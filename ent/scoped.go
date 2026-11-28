@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -204,1019 +205,52 @@ func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
 	return out
 }
 
-// uniqueIDs returns the sorted, de-duplicated ids.
-func uniqueIDs(ids []int64) []int64 {
-	s := slices.Clone(ids)
-	slices.Sort(s)
-	return slices.Compact(s)
+// scopedRef is the ids a write sets on one reference: name is the edge or field, entity and table
+// what it references.
+type scopedRef struct {
+	name, entity, table string
+	ids                 []int64
 }
 
-// verifyApiToken fails with ErrNotInWorkspace unless every id is a ApiToken of the Workspace.
-func (s *Scoped) verifyApiToken(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
+// verifyRefs fails with ErrNotInWorkspace, naming the first of refs that holds an id of no row of
+// its entity in the Workspace. It counts the rows of every reference in one statement, a scalar
+// subquery each, so a write that sets several references pays one round trip for all of them.
+func (s *Scoped) verifyRefs(ctx context.Context, refs ...scopedRef) error {
+	for i := range refs {
+		refs[i].ids = slices.Compact(slices.Sorted(slices.Values(refs[i].ids)))
+	}
+	refs = slices.DeleteFunc(refs, func(r scopedRef) bool { return len(r.ids) == 0 })
+	if len(refs) == 0 {
 		return nil
 	}
-	n, err := s.c.ApiToken.Query().Where(s.inApiToken(apitoken.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	counts := make([]string, len(refs))
+	args := []any{s.ws}
+	for i, r := range refs {
+		args = append(args, r.ids)
+		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "workspace_id" = $1 AND "id" = ANY($%d))`, r.table, len(args))
+	}
+	var rows sql.Rows
+	if err := s.c.driver.Query(ctx, "SELECT "+strings.Join(counts, ", "), args, &rows); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("ApiToken: %w", ErrNotInWorkspace)
+	defer rows.Close()
+	found := make([]int, len(refs))
+	dest := make([]any, len(refs))
+	for i := range found {
+		dest[i] = &found[i]
 	}
-	return nil
-}
-
-// verifyAuditEntry fails with ErrNotInWorkspace unless every id is a AuditEntry of the Workspace.
-func (s *Scoped) verifyAuditEntry(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
+	if !rows.Next() {
+		return errors.Join(errors.New("ent: no row counting the references"), rows.Err())
 	}
-	n, err := s.c.AuditEntry.Query().Where(s.inAuditEntry(auditentry.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	if err := rows.Scan(dest...); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("AuditEntry: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomation fails with ErrNotInWorkspace unless every id is a Automation of the Workspace.
-func (s *Scoped) verifyAutomation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Automation.Query().Where(s.inAutomation(automation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Automation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationFigure fails with ErrNotInWorkspace unless every id is a AutomationFigure of the Workspace.
-func (s *Scoped) verifyAutomationFigure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationFigure.Query().Where(s.inAutomationFigure(automationfigure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationFigure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationOccurrenceCursor fails with ErrNotInWorkspace unless every id is a AutomationOccurrenceCursor of the Workspace.
-func (s *Scoped) verifyAutomationOccurrenceCursor(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationOccurrenceCursor.Query().Where(s.inAutomationOccurrenceCursor(automationoccurrencecursor.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationOccurrenceCursor: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationRun fails with ErrNotInWorkspace unless every id is a AutomationRun of the Workspace.
-func (s *Scoped) verifyAutomationRun(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationRun.Query().Where(s.inAutomationRun(automationrun.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationRun: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationSkippedEntry fails with ErrNotInWorkspace unless every id is a AutomationSkippedEntry of the Workspace.
-func (s *Scoped) verifyAutomationSkippedEntry(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationSkippedEntry.Query().Where(s.inAutomationSkippedEntry(automationskippedentry.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationSkippedEntry: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationStepRecord fails with ErrNotInWorkspace unless every id is a AutomationStepRecord of the Workspace.
-func (s *Scoped) verifyAutomationStepRecord(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationStepRecord.Query().Where(s.inAutomationStepRecord(automationsteprecord.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationStepRecord: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationVersion fails with ErrNotInWorkspace unless every id is a AutomationVersion of the Workspace.
-func (s *Scoped) verifyAutomationVersion(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationVersion.Query().Where(s.inAutomationVersion(automationversion.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationVersion: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBinding fails with ErrNotInWorkspace unless every id is a Binding of the Workspace.
-func (s *Scoped) verifyBinding(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Binding.Query().Where(s.inBinding(binding.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Binding: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBrandKit fails with ErrNotInWorkspace unless every id is a BrandKit of the Workspace.
-func (s *Scoped) verifyBrandKit(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BrandKit.Query().Where(s.inBrandKit(brandkit.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BrandKit: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcast fails with ErrNotInWorkspace unless every id is a Broadcast of the Workspace.
-func (s *Scoped) verifyBroadcast(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Broadcast.Query().Where(s.inBroadcast(broadcast.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Broadcast: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcastFigure fails with ErrNotInWorkspace unless every id is a BroadcastFigure of the Workspace.
-func (s *Scoped) verifyBroadcastFigure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BroadcastFigure.Query().Where(s.inBroadcastFigure(broadcastfigure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BroadcastFigure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcastRecipient fails with ErrNotInWorkspace unless every id is a BroadcastRecipient of the Workspace.
-func (s *Scoped) verifyBroadcastRecipient(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BroadcastRecipient.Query().Where(s.inBroadcastRecipient(broadcastrecipient.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BroadcastRecipient: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyCapturedMessage fails with ErrNotInWorkspace unless every id is a CapturedMessage of the Workspace.
-func (s *Scoped) verifyCapturedMessage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.CapturedMessage.Query().Where(s.inCapturedMessage(capturedmessage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("CapturedMessage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyConfirmation fails with ErrNotInWorkspace unless every id is a Confirmation of the Workspace.
-func (s *Scoped) verifyConfirmation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Confirmation.Query().Where(s.inConfirmation(confirmation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Confirmation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyConsentStamp fails with ErrNotInWorkspace unless every id is a ConsentStamp of the Workspace.
-func (s *Scoped) verifyConsentStamp(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ConsentStamp.Query().Where(s.inConsentStamp(consentstamp.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ConsentStamp: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContact fails with ErrNotInWorkspace unless every id is a Contact of the Workspace.
-func (s *Scoped) verifyContact(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Contact.Query().Where(s.inContact(contact.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Contact: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactDate fails with ErrNotInWorkspace unless every id is a ContactDate of the Workspace.
-func (s *Scoped) verifyContactDate(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactDate.Query().Where(s.inContactDate(contactdate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactDate: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImport fails with ErrNotInWorkspace unless every id is a ContactImport of the Workspace.
-func (s *Scoped) verifyContactImport(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImport.Query().Where(s.inContactImport(contactimport.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImport: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImportChunk fails with ErrNotInWorkspace unless every id is a ContactImportChunk of the Workspace.
-func (s *Scoped) verifyContactImportChunk(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImportChunk.Query().Where(s.inContactImportChunk(contactimportchunk.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImportChunk: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImportReportRow fails with ErrNotInWorkspace unless every id is a ContactImportReportRow of the Workspace.
-func (s *Scoped) verifyContactImportReportRow(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImportReportRow.Query().Where(s.inContactImportReportRow(contactimportreportrow.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImportReportRow: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyControlGroupPeriod fails with ErrNotInWorkspace unless every id is a ControlGroupPeriod of the Workspace.
-func (s *Scoped) verifyControlGroupPeriod(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ControlGroupPeriod.Query().Where(s.inControlGroupPeriod(controlgroupperiod.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ControlGroupPeriod: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyCustomField fails with ErrNotInWorkspace unless every id is a CustomField of the Workspace.
-func (s *Scoped) verifyCustomField(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.CustomField.Query().Where(s.inCustomField(customfield.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("CustomField: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyDownloadLink fails with ErrNotInWorkspace unless every id is a DownloadLink of the Workspace.
-func (s *Scoped) verifyDownloadLink(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.DownloadLink.Query().Where(s.inDownloadLink(downloadlink.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("DownloadLink: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEmailTemplate fails with ErrNotInWorkspace unless every id is a EmailTemplate of the Workspace.
-func (s *Scoped) verifyEmailTemplate(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.EmailTemplate.Query().Where(s.inEmailTemplate(emailtemplate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("EmailTemplate: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEngagementTrackingConsent fails with ErrNotInWorkspace unless every id is a EngagementTrackingConsent of the Workspace.
-func (s *Scoped) verifyEngagementTrackingConsent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.EngagementTrackingConsent.Query().Where(s.inEngagementTrackingConsent(engagementtrackingconsent.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("EngagementTrackingConsent: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyErasure fails with ErrNotInWorkspace unless every id is a Erasure of the Workspace.
-func (s *Scoped) verifyErasure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Erasure.Query().Where(s.inErasure(erasure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Erasure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEvent fails with ErrNotInWorkspace unless every id is a Event of the Workspace.
-func (s *Scoped) verifyEvent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Event.Query().Where(s.inEvent(event.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Event: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyFrequencyCap fails with ErrNotInWorkspace unless every id is a FrequencyCap of the Workspace.
-func (s *Scoped) verifyFrequencyCap(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.FrequencyCap.Query().Where(s.inFrequencyCap(frequencycap.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("FrequencyCap: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyFrequencyCount fails with ErrNotInWorkspace unless every id is a FrequencyCount of the Workspace.
-func (s *Scoped) verifyFrequencyCount(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.FrequencyCount.Query().Where(s.inFrequencyCount(frequencycount.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("FrequencyCount: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyHeldOrderEvent fails with ErrNotInWorkspace unless every id is a HeldOrderEvent of the Workspace.
-func (s *Scoped) verifyHeldOrderEvent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.HeldOrderEvent.Query().Where(s.inHeldOrderEvent(heldorderevent.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("HeldOrderEvent: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyHold fails with ErrNotInWorkspace unless every id is a Hold of the Workspace.
-func (s *Scoped) verifyHold(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Hold.Query().Where(s.inHold(hold.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Hold: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIdentitySecret fails with ErrNotInWorkspace unless every id is a IdentitySecret of the Workspace.
-func (s *Scoped) verifyIdentitySecret(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.IdentitySecret.Query().Where(s.inIdentitySecret(identitysecret.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("IdentitySecret: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIntegration fails with ErrNotInWorkspace unless every id is a Integration of the Workspace.
-func (s *Scoped) verifyIntegration(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Integration.Query().Where(s.inIntegration(integration.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Integration: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIntegrationProviderState fails with ErrNotInWorkspace unless every id is a IntegrationProviderState of the Workspace.
-func (s *Scoped) verifyIntegrationProviderState(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.IntegrationProviderState.Query().Where(s.inIntegrationProviderState(integrationproviderstate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("IntegrationProviderState: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyInvitation fails with ErrNotInWorkspace unless every id is a Invitation of the Workspace.
-func (s *Scoped) verifyInvitation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Invitation.Query().Where(s.inInvitation(invitation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Invitation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyJoinDomain fails with ErrNotInWorkspace unless every id is a JoinDomain of the Workspace.
-func (s *Scoped) verifyJoinDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.JoinDomain.Query().Where(s.inJoinDomain(joindomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("JoinDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyMembership fails with ErrNotInWorkspace unless every id is a Membership of the Workspace.
-func (s *Scoped) verifyMembership(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Membership.Query().Where(s.inMembership(membership.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Membership: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOAuthCode fails with ErrNotInWorkspace unless every id is a OAuthCode of the Workspace.
-func (s *Scoped) verifyOAuthCode(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OAuthCode.Query().Where(s.inOAuthCode(oauthcode.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OAuthCode: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOrder fails with ErrNotInWorkspace unless every id is a Order of the Workspace.
-func (s *Scoped) verifyOrder(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Order.Query().Where(s.inOrder(order.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Order: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOrderMovement fails with ErrNotInWorkspace unless every id is a OrderMovement of the Workspace.
-func (s *Scoped) verifyOrderMovement(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OrderMovement.Query().Where(s.inOrderMovement(ordermovement.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OrderMovement: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOutboundMessage fails with ErrNotInWorkspace unless every id is a OutboundMessage of the Workspace.
-func (s *Scoped) verifyOutboundMessage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OutboundMessage.Query().Where(s.inOutboundMessage(outboundmessage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OutboundMessage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyProviderLimiter fails with ErrNotInWorkspace unless every id is a ProviderLimiter of the Workspace.
-func (s *Scoped) verifyProviderLimiter(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ProviderLimiter.Query().Where(s.inProviderLimiter(providerlimiter.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ProviderLimiter: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRule fails with ErrNotInWorkspace unless every id is a Rule of the Workspace.
-func (s *Scoped) verifyRule(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Rule.Query().Where(s.inRule(rule.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Rule: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleFiring fails with ErrNotInWorkspace unless every id is a RuleFiring of the Workspace.
-func (s *Scoped) verifyRuleFiring(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleFiring.Query().Where(s.inRuleFiring(rulefiring.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleFiring: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleVersion fails with ErrNotInWorkspace unless every id is a RuleVersion of the Workspace.
-func (s *Scoped) verifyRuleVersion(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleVersion.Query().Where(s.inRuleVersion(ruleversion.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleVersion: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleVersionTrigger fails with ErrNotInWorkspace unless every id is a RuleVersionTrigger of the Workspace.
-func (s *Scoped) verifyRuleVersionTrigger(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleVersionTrigger.Query().Where(s.inRuleVersionTrigger(ruleversiontrigger.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleVersionTrigger: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySegment fails with ErrNotInWorkspace unless every id is a Segment of the Workspace.
-func (s *Scoped) verifySegment(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Segment.Query().Where(s.inSegment(segment.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Segment: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendCapLimiter fails with ErrNotInWorkspace unless every id is a SendCapLimiter of the Workspace.
-func (s *Scoped) verifySendCapLimiter(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendCapLimiter.Query().Where(s.inSendCapLimiter(sendcaplimiter.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendCapLimiter: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingDomain fails with ErrNotInWorkspace unless every id is a SendingDomain of the Workspace.
-func (s *Scoped) verifySendingDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingDomain.Query().Where(s.inSendingDomain(sendingdomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingDomainEnvelope fails with ErrNotInWorkspace unless every id is a SendingDomainEnvelope of the Workspace.
-func (s *Scoped) verifySendingDomainEnvelope(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingDomainEnvelope.Query().Where(s.inSendingDomainEnvelope(sendingdomainenvelope.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingDomainEnvelope: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingWindow fails with ErrNotInWorkspace unless every id is a SendingWindow of the Workspace.
-func (s *Scoped) verifySendingWindow(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingWindow.Query().Where(s.inSendingWindow(sendingwindow.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingWindow: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyStartToken fails with ErrNotInWorkspace unless every id is a StartToken of the Workspace.
-func (s *Scoped) verifyStartToken(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.StartToken.Query().Where(s.inStartToken(starttoken.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("StartToken: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySuppression fails with ErrNotInWorkspace unless every id is a Suppression of the Workspace.
-func (s *Scoped) verifySuppression(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Suppression.Query().Where(s.inSuppression(suppression.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Suppression: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTag fails with ErrNotInWorkspace unless every id is a Tag of the Workspace.
-func (s *Scoped) verifyTag(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Tag.Query().Where(s.inTag(tag.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Tag: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTrackedLink fails with ErrNotInWorkspace unless every id is a TrackedLink of the Workspace.
-func (s *Scoped) verifyTrackedLink(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.TrackedLink.Query().Where(s.inTrackedLink(trackedlink.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("TrackedLink: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTrackingDomain fails with ErrNotInWorkspace unless every id is a TrackingDomain of the Workspace.
-func (s *Scoped) verifyTrackingDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.TrackingDomain.Query().Where(s.inTrackingDomain(trackingdomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("TrackingDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyUnsubscribe fails with ErrNotInWorkspace unless every id is a Unsubscribe of the Workspace.
-func (s *Scoped) verifyUnsubscribe(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Unsubscribe.Query().Where(s.inUnsubscribe(unsubscribe.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Unsubscribe: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyUsage fails with ErrNotInWorkspace unless every id is a Usage of the Workspace.
-func (s *Scoped) verifyUsage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Usage.Query().Where(s.inUsage(usage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Usage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyVisitor fails with ErrNotInWorkspace unless every id is a Visitor of the Workspace.
-func (s *Scoped) verifyVisitor(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Visitor.Query().Where(s.inVisitor(visitor.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Visitor: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyWebhookEndpoint fails with ErrNotInWorkspace unless every id is a WebhookEndpoint of the Workspace.
-func (s *Scoped) verifyWebhookEndpoint(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.WebhookEndpoint.Query().Where(s.inWebhookEndpoint(webhookendpoint.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("WebhookEndpoint: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyWebhookEndpointHealth fails with ErrNotInWorkspace unless every id is a WebhookEndpointHealth of the Workspace.
-func (s *Scoped) verifyWebhookEndpointHealth(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.WebhookEndpointHealth.Query().Where(s.inWebhookEndpointHealth(webhookendpointhealth.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("WebhookEndpointHealth: %w", ErrNotInWorkspace)
-	}
-	return nil
+	for i, r := range refs {
+		if found[i] != len(r.ids) {
+			return fmt.Errorf("%s: %s: %w", r.name, r.entity, ErrNotInWorkspace)
+		}
+	}
+	return rows.Close()
 }
 
 // ApiTokenScoped reaches ApiToken entities of one Workspace.
@@ -1310,13 +344,12 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 	return err
 }
 
-// checkApiToken verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkApiToken verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkApiToken(ctx context.Context, ms ...*ApiTokenMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*ApiTokenMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ApiTokenMutation).MembershipIDs)},
+	)
 }
 
 // ApiTokenScopedDeleteOne deletes one ApiToken: it keeps the row's id and its fences, and builds the
@@ -2505,8 +1538,8 @@ func (s *Scoped) writeAuditEntry(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkAuditEntry verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAuditEntry verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAuditEntry(ctx context.Context, ms ...*AuditEntryMutation) error {
 	return nil
 }
@@ -3535,25 +2568,16 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkAutomation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomation(ctx context.Context, ms ...*AutomationMutation) error {
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).VersionsIDs)); err != nil {
-		return fmt.Errorf("versions: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).LiveVersionIDs)); err != nil {
-		return fmt.Errorf("live_version: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).DraftVersionIDs)); err != nil {
-		return fmt.Errorf("draft_version: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationMutation).RunsIDs)); err != nil {
-		return fmt.Errorf("runs: %w", err)
-	}
-	if err := s.verifyAutomationOccurrenceCursor(ctx, refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)); err != nil {
-		return fmt.Errorf("occurrence_cursor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "versions", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).VersionsIDs)},
+		scopedRef{name: "live_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).LiveVersionIDs)},
+		scopedRef{name: "draft_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).DraftVersionIDs)},
+		scopedRef{name: "runs", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationMutation).RunsIDs)},
+		scopedRef{name: "occurrence_cursor", entity: "AutomationOccurrenceCursor", table: "automation_occurrence_cursors", ids: refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept Automation with the id (ps fence it further); a row of
@@ -5169,16 +4193,13 @@ func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where [
 	return err
 }
 
-// checkAutomationFigure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationFigure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationFigure(ctx context.Context, ms ...*AutomationFigureMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationFigureMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationFigureMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationFigureMutation).AutomationIDs)},
+		scopedRef{name: "version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationFigureMutation).VersionIDs)},
+	)
 }
 
 // AutomationFigureScopedDeleteOne deletes one AutomationFigure: it keeps the row's id and its fences, and builds the
@@ -7362,13 +6383,12 @@ func (s *Scoped) writeAutomationOccurrenceCursor(ctx context.Context, verb strin
 	return err
 }
 
-// checkAutomationOccurrenceCursor verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationOccurrenceCursor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationOccurrenceCursor(ctx context.Context, ms ...*AutomationOccurrenceCursorMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationOccurrenceCursorMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationOccurrenceCursorMutation).AutomationIDs)},
+	)
 }
 
 // AutomationOccurrenceCursorScopedDeleteOne deletes one AutomationOccurrenceCursor: it keeps the row's id and its fences, and builds the
@@ -8358,25 +7378,16 @@ func (s *Scoped) writeAutomationRun(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkAutomationRun verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationRun verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationRun(ctx context.Context, ms ...*AutomationRunMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationRunMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationRunMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationRunMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationRunMutation).FiringIDs)); err != nil {
-		return fmt.Errorf("firing: %w", err)
-	}
-	if err := s.verifyAutomationStepRecord(ctx, refIDs(ms, (*AutomationRunMutation).StepRecordsIDs)); err != nil {
-		return fmt.Errorf("step_records: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationRunMutation).AutomationIDs)},
+		scopedRef{name: "version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationRunMutation).VersionIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*AutomationRunMutation).ContactIDs)},
+		scopedRef{name: "firing", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*AutomationRunMutation).FiringIDs)},
+		scopedRef{name: "step_records", entity: "AutomationStepRecord", table: "automation_step_records", ids: refIDs(ms, (*AutomationRunMutation).StepRecordsIDs)},
+	)
 }
 
 // AutomationRunScopedDeleteOne deletes one AutomationRun: it keeps the row's id and its fences, and builds the
@@ -10386,19 +9397,14 @@ func (s *Scoped) writeAutomationSkippedEntry(ctx context.Context, verb string, w
 	return err
 }
 
-// checkAutomationSkippedEntry verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationSkippedEntry verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationSkippedEntry(ctx context.Context, ms ...*AutomationSkippedEntryMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).FiringIDs)); err != nil {
-		return fmt.Errorf("firing: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationSkippedEntryMutation).AutomationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*AutomationSkippedEntryMutation).ContactIDs)},
+		scopedRef{name: "firing", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*AutomationSkippedEntryMutation).FiringIDs)},
+	)
 }
 
 // AutomationSkippedEntryScopedDeleteOne deletes one AutomationSkippedEntry: it keeps the row's id and its fences, and builds the
@@ -11148,13 +10154,12 @@ func (s *Scoped) writeAutomationStepRecord(ctx context.Context, verb string, whe
 	return err
 }
 
-// checkAutomationStepRecord verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationStepRecord verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationStepRecord(ctx context.Context, ms ...*AutomationStepRecordMutation) error {
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationStepRecordMutation).RunIDs)); err != nil {
-		return fmt.Errorf("run: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "run", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationStepRecordMutation).RunIDs)},
+	)
 }
 
 // AutomationStepRecordScopedDeleteOne deletes one AutomationStepRecord: it keeps the row's id and its fences, and builds the
@@ -12986,16 +11991,13 @@ func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where 
 	return err
 }
 
-// checkAutomationVersion verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationVersion verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationVersion(ctx context.Context, ms ...*AutomationVersionMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationVersionMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationVersionMutation).RunsIDs)); err != nil {
-		return fmt.Errorf("runs: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationVersionMutation).AutomationIDs)},
+		scopedRef{name: "runs", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationVersionMutation).RunsIDs)},
+	)
 }
 
 // AutomationVersionScopedDeleteOne deletes one AutomationVersion: it keeps the row's id and its fences, and builds the
@@ -14455,19 +13457,14 @@ func (s *Scoped) writeBinding(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkBinding verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBinding verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBinding(ctx context.Context, ms ...*BindingMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*BindingMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*BindingMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*BindingMutation).VisitorIDs)); err != nil {
-		return fmt.Errorf("visitor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*BindingMutation).IntegrationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*BindingMutation).ContactIDs)},
+		scopedRef{name: "visitor", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*BindingMutation).VisitorIDs)},
+	)
 }
 
 // BindingScopedDeleteOne deletes one Binding: it keeps the row's id and its fences, and builds the
@@ -15591,8 +14588,8 @@ func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predica
 	return err
 }
 
-// checkBrandKit verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBrandKit verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBrandKit(ctx context.Context, ms ...*BrandKitMutation) error {
 	return nil
 }
@@ -17109,22 +16106,15 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 	return err
 }
 
-// checkBroadcast verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcast verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcast(ctx context.Context, ms ...*BroadcastMutation) error {
-	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*BroadcastMutation).RecipientsIDs)); err != nil {
-		return fmt.Errorf("recipients: %w", err)
-	}
-	if err := s.verifyBroadcastFigure(ctx, refIDs(ms, (*BroadcastMutation).FiguresIDs)); err != nil {
-		return fmt.Errorf("figures: %w", err)
-	}
-	if err := s.verifySegment(ctx, refIDs(ms, (*BroadcastMutation).SegmentIDs)); err != nil {
-		return fmt.Errorf("segment: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*BroadcastMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "recipients", entity: "BroadcastRecipient", table: "broadcast_recipients", ids: refIDs(ms, (*BroadcastMutation).RecipientsIDs)},
+		scopedRef{name: "figures", entity: "BroadcastFigure", table: "broadcast_figures", ids: refIDs(ms, (*BroadcastMutation).FiguresIDs)},
+		scopedRef{name: "segment", entity: "Segment", table: "segments", ids: refIDs(ms, (*BroadcastMutation).SegmentIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*BroadcastMutation).IntegrationIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept Broadcast with the id (ps fence it further); a row of
@@ -20335,13 +19325,12 @@ func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkBroadcastFigure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcastFigure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastFigure(ctx context.Context, ms ...*BroadcastFigureMutation) error {
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)},
+	)
 }
 
 // BroadcastFigureScopedDeleteOne deletes one BroadcastFigure: it keeps the row's id and its fences, and builds the
@@ -21419,16 +20408,13 @@ func (s *Scoped) writeBroadcastRecipient(ctx context.Context, verb string, where
 	return err
 }
 
-// checkBroadcastRecipient verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcastRecipient verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastRecipient(ctx context.Context, ms ...*BroadcastRecipientMutation) error {
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastRecipientMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*BroadcastRecipientMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastRecipientMutation).BroadcastIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*BroadcastRecipientMutation).ContactIDs)},
+	)
 }
 
 // BroadcastRecipientScopedDeleteOne deletes one BroadcastRecipient: it keeps the row's id and its fences, and builds the
@@ -22660,16 +21646,13 @@ func (s *Scoped) writeCapturedMessage(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkCapturedMessage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkCapturedMessage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkCapturedMessage(ctx context.Context, ms ...*CapturedMessageMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)},
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)},
+	)
 }
 
 // CapturedMessageScopedDeleteOne deletes one CapturedMessage: it keeps the row's id and its fences, and builds the
@@ -23567,13 +22550,12 @@ func (s *Scoped) writeConfirmation(ctx context.Context, verb string, where []pre
 	return err
 }
 
-// checkConfirmation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkConfirmation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkConfirmation(ctx context.Context, ms ...*ConfirmationMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ConfirmationMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ConfirmationMutation).ContactIDs)},
+	)
 }
 
 // ConfirmationScopedDeleteOne deletes one Confirmation: it keeps the row's id and its fences, and builds the
@@ -24809,8 +23791,8 @@ func (s *Scoped) writeConsentStamp(ctx context.Context, verb string, where []pre
 	return err
 }
 
-// checkConsentStamp verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkConsentStamp verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkConsentStamp(ctx context.Context, ms ...*ConsentStampMutation) error {
 	return nil
 }
@@ -26092,28 +25074,17 @@ func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkContact verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContact verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContact(ctx context.Context, ms ...*ContactMutation) error {
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*ContactMutation).VisitorsIDs)); err != nil {
-		return fmt.Errorf("visitors: %w", err)
-	}
-	if err := s.verifyBinding(ctx, refIDs(ms, (*ContactMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*ContactMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifyContactDate(ctx, refIDs(ms, (*ContactMutation).DatesIDs)); err != nil {
-		return fmt.Errorf("dates: %w", err)
-	}
-	if err := s.verifyEvent(ctx, refIDs(ms, (*ContactMutation).EventsIDs)); err != nil {
-		return fmt.Errorf("events: %w", err)
-	}
-	if err := s.verifyOrder(ctx, refIDs(ms, (*ContactMutation).OrdersIDs)); err != nil {
-		return fmt.Errorf("orders: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "visitors", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*ContactMutation).VisitorsIDs)},
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*ContactMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*ContactMutation).StartTokensIDs)},
+		scopedRef{name: "dates", entity: "ContactDate", table: "contact_dates", ids: refIDs(ms, (*ContactMutation).DatesIDs)},
+		scopedRef{name: "events", entity: "Event", table: "events", ids: refIDs(ms, (*ContactMutation).EventsIDs)},
+		scopedRef{name: "orders", entity: "Order", table: "orders", ids: refIDs(ms, (*ContactMutation).OrdersIDs)},
+	)
 }
 
 // ContactScopedDeleteOne deletes one Contact: it keeps the row's id and its fences, and builds the
@@ -28592,13 +27563,12 @@ func (s *Scoped) writeContactDate(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkContactDate verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactDate verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactDate(ctx context.Context, ms ...*ContactDateMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ContactDateMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ContactDateMutation).ContactIDs)},
+	)
 }
 
 // ContactDateScopedDeleteOne deletes one ContactDate: it keeps the row's id and its fences, and builds the
@@ -29300,19 +28270,14 @@ func (s *Scoped) writeContactImport(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkContactImport verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImport verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImport(ctx context.Context, ms ...*ContactImportMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*ContactImportMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	if err := s.verifyContactImportChunk(ctx, refIDs(ms, (*ContactImportMutation).ChunksIDs)); err != nil {
-		return fmt.Errorf("chunks: %w", err)
-	}
-	if err := s.verifyContactImportReportRow(ctx, refIDs(ms, (*ContactImportMutation).ReportRowsIDs)); err != nil {
-		return fmt.Errorf("report_rows: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ContactImportMutation).MembershipIDs)},
+		scopedRef{name: "chunks", entity: "ContactImportChunk", table: "contact_import_chunks", ids: refIDs(ms, (*ContactImportMutation).ChunksIDs)},
+		scopedRef{name: "report_rows", entity: "ContactImportReportRow", table: "contact_import_report_rows", ids: refIDs(ms, (*ContactImportMutation).ReportRowsIDs)},
+	)
 }
 
 // ContactImportScopedDeleteOne deletes one ContactImport: it keeps the row's id and its fences, and builds the
@@ -32156,13 +31121,12 @@ func (s *Scoped) writeContactImportChunk(ctx context.Context, verb string, where
 	return err
 }
 
-// checkContactImportChunk verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImportChunk verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImportChunk(ctx context.Context, ms ...*ContactImportChunkMutation) error {
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportChunkMutation).ContactImportIDs)); err != nil {
-		return fmt.Errorf("contact_import: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact_import", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*ContactImportChunkMutation).ContactImportIDs)},
+	)
 }
 
 // ContactImportChunkScopedDeleteOne deletes one ContactImportChunk: it keeps the row's id and its fences, and builds the
@@ -32834,13 +31798,12 @@ func (s *Scoped) writeContactImportReportRow(ctx context.Context, verb string, w
 	return err
 }
 
-// checkContactImportReportRow verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImportReportRow verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImportReportRow(ctx context.Context, ms ...*ContactImportReportRowMutation) error {
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportReportRowMutation).ContactImportIDs)); err != nil {
-		return fmt.Errorf("contact_import: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact_import", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*ContactImportReportRowMutation).ContactImportIDs)},
+	)
 }
 
 // ContactImportReportRowScopedDeleteOne deletes one ContactImportReportRow: it keeps the row's id and its fences, and builds the
@@ -33510,16 +32473,13 @@ func (s *Scoped) writeContactTag(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkContactTag verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactTag verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactTag(ctx context.Context, ms ...*ContactTagMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ContactTagMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyTag(ctx, refIDs(ms, (*ContactTagMutation).TagIDs)); err != nil {
-		return fmt.Errorf("tag: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ContactTagMutation).ContactIDs)},
+		scopedRef{name: "tag", entity: "Tag", table: "tags", ids: refIDs(ms, (*ContactTagMutation).TagIDs)},
+	)
 }
 
 // ContactTagScopedDelete deletes the ContactTag rows of one Workspace that match its predicates, which it
@@ -34097,8 +33057,8 @@ func (s *Scoped) writeControlGroupPeriod(ctx context.Context, verb string, where
 	return err
 }
 
-// checkControlGroupPeriod verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkControlGroupPeriod verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkControlGroupPeriod(ctx context.Context, ms ...*ControlGroupPeriodMutation) error {
 	return nil
 }
@@ -34922,8 +33882,8 @@ func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkCustomField verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkCustomField verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkCustomField(ctx context.Context, ms ...*CustomFieldMutation) error {
 	return nil
 }
@@ -35860,8 +34820,8 @@ func (s *Scoped) writeDownloadLink(ctx context.Context, verb string, where []pre
 	return err
 }
 
-// checkDownloadLink verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkDownloadLink verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkDownloadLink(ctx context.Context, ms ...*DownloadLinkMutation) error {
 	return nil
 }
@@ -36589,8 +35549,8 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkEmailTemplate verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEmailTemplate verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEmailTemplate(ctx context.Context, ms ...*EmailTemplateMutation) error {
 	return nil
 }
@@ -37765,8 +36725,8 @@ func (s *Scoped) writeEngagementTrackingConsent(ctx context.Context, verb string
 	return err
 }
 
-// checkEngagementTrackingConsent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEngagementTrackingConsent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEngagementTrackingConsent(ctx context.Context, ms ...*EngagementTrackingConsentMutation) error {
 	return nil
 }
@@ -38594,8 +37554,8 @@ func (s *Scoped) writeErasure(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkErasure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkErasure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkErasure(ctx context.Context, ms ...*ErasureMutation) error {
 	return nil
 }
@@ -39483,19 +38443,14 @@ func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.
 	return err
 }
 
-// checkEvent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEvent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*EventMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*EventMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*EventMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*EventMutation).ContactIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*EventMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*EventMutation).AutomationIDs)},
+	)
 }
 
 // EventScopedDeleteOne deletes one Event: it keeps the row's id and its fences, and builds the
@@ -41237,8 +40192,8 @@ func (s *Scoped) writeFrequencyCap(ctx context.Context, verb string, where []pre
 	return err
 }
 
-// checkFrequencyCap verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkFrequencyCap verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkFrequencyCap(ctx context.Context, ms ...*FrequencyCapMutation) error {
 	return nil
 }
@@ -42140,13 +41095,12 @@ func (s *Scoped) writeFrequencyCount(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkFrequencyCount verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkFrequencyCount verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkFrequencyCount(ctx context.Context, ms ...*FrequencyCountMutation) error {
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*FrequencyCountMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*FrequencyCountMutation).OutboundMessageIDs)},
+	)
 }
 
 // FrequencyCountScopedDeleteOne deletes one FrequencyCount: it keeps the row's id and its fences, and builds the
@@ -42824,8 +41778,8 @@ func (s *Scoped) writeHeldOrderEvent(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkHeldOrderEvent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkHeldOrderEvent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkHeldOrderEvent(ctx context.Context, ms ...*HeldOrderEventMutation) error {
 	return nil
 }
@@ -43552,8 +42506,8 @@ func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.H
 	return err
 }
 
-// checkHold verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkHold verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkHold(ctx context.Context, ms ...*HoldMutation) error {
 	return nil
 }
@@ -44597,8 +43551,8 @@ func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkIdentitySecret verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIdentitySecret verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIdentitySecret(ctx context.Context, ms ...*IdentitySecretMutation) error {
 	return nil
 }
@@ -45369,28 +44323,17 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkIntegration verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIntegration verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIntegration(ctx context.Context, ms ...*IntegrationMutation) error {
-	if err := s.verifyProviderLimiter(ctx, refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)); err != nil {
-		return fmt.Errorf("provider_limiter: %w", err)
-	}
-	if err := s.verifyIntegrationProviderState(ctx, refIDs(ms, (*IntegrationMutation).ProviderStateIDs)); err != nil {
-		return fmt.Errorf("provider_state: %w", err)
-	}
-	if err := s.verifyCapturedMessage(ctx, refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)); err != nil {
-		return fmt.Errorf("captured_messages: %w", err)
-	}
-	if err := s.verifyBinding(ctx, refIDs(ms, (*IntegrationMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*IntegrationMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*IntegrationMutation).EnvelopesIDs)); err != nil {
-		return fmt.Errorf("envelopes: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "provider_limiter", entity: "ProviderLimiter", table: "provider_limiters", ids: refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)},
+		scopedRef{name: "provider_state", entity: "IntegrationProviderState", table: "integration_provider_state", ids: refIDs(ms, (*IntegrationMutation).ProviderStateIDs)},
+		scopedRef{name: "captured_messages", entity: "CapturedMessage", table: "captured_messages", ids: refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)},
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*IntegrationMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*IntegrationMutation).StartTokensIDs)},
+		scopedRef{name: "envelopes", entity: "SendingDomainEnvelope", table: "sending_domain_envelopes", ids: refIDs(ms, (*IntegrationMutation).EnvelopesIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept Integration with the id (ps fence it further)
@@ -47749,13 +46692,12 @@ func (s *Scoped) writeIntegrationProviderState(ctx context.Context, verb string,
 	return err
 }
 
-// checkIntegrationProviderState verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIntegrationProviderState verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIntegrationProviderState(ctx context.Context, ms ...*IntegrationProviderStateMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*IntegrationProviderStateMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*IntegrationProviderStateMutation).IntegrationIDs)},
+	)
 }
 
 // IntegrationProviderStateScopedDeleteOne deletes one IntegrationProviderState: it keeps the row's id and its fences, and builds the
@@ -49109,8 +48051,8 @@ func (s *Scoped) writeInvitation(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkInvitation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkInvitation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkInvitation(ctx context.Context, ms ...*InvitationMutation) error {
 	return nil
 }
@@ -50467,8 +49409,8 @@ func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkJoinDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkJoinDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkJoinDomain(ctx context.Context, ms ...*JoinDomainMutation) error {
 	return nil
 }
@@ -51449,19 +50391,14 @@ func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkMembership verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkMembership verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkMembership(ctx context.Context, ms ...*MembershipMutation) error {
-	if err := s.verifyApiToken(ctx, refIDs(ms, (*MembershipMutation).ConnectionsIDs)); err != nil {
-		return fmt.Errorf("connections: %w", err)
-	}
-	if err := s.verifyOAuthCode(ctx, refIDs(ms, (*MembershipMutation).OauthCodesIDs)); err != nil {
-		return fmt.Errorf("oauth_codes: %w", err)
-	}
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*MembershipMutation).ContactImportsIDs)); err != nil {
-		return fmt.Errorf("contact_imports: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "connections", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*MembershipMutation).ConnectionsIDs)},
+		scopedRef{name: "oauth_codes", entity: "OAuthCode", table: "oauth_codes", ids: refIDs(ms, (*MembershipMutation).OauthCodesIDs)},
+		scopedRef{name: "contact_imports", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*MembershipMutation).ContactImportsIDs)},
+	)
 }
 
 // MembershipScopedDeleteOne deletes one Membership: it keeps the row's id and its fences, and builds the
@@ -52701,13 +51638,12 @@ func (s *Scoped) writeOAuthCode(ctx context.Context, verb string, where []predic
 	return err
 }
 
-// checkOAuthCode verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOAuthCode verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOAuthCode(ctx context.Context, ms ...*OAuthCodeMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*OAuthCodeMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*OAuthCodeMutation).MembershipIDs)},
+	)
 }
 
 // OAuthCodeScopedDeleteOne deletes one OAuthCode: it keeps the row's id and its fences, and builds the
@@ -53789,22 +52725,15 @@ func (s *Scoped) writeOrder(ctx context.Context, verb string, where []predicate.
 	return err
 }
 
-// checkOrder verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOrder verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOrder(ctx context.Context, ms ...*OrderMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*OrderMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OrderMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*OrderMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyOrderMovement(ctx, refIDs(ms, (*OrderMutation).MovementsIDs)); err != nil {
-		return fmt.Errorf("movements: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OrderMutation).ContactIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OrderMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OrderMutation).AutomationIDs)},
+		scopedRef{name: "movements", entity: "OrderMovement", table: "order_movements", ids: refIDs(ms, (*OrderMutation).MovementsIDs)},
+	)
 }
 
 // OrderScopedDeleteOne deletes one Order: it keeps the row's id and its fences, and builds the
@@ -55144,13 +54073,12 @@ func (s *Scoped) writeOrderMovement(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkOrderMovement verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOrderMovement verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOrderMovement(ctx context.Context, ms ...*OrderMovementMutation) error {
-	if err := s.verifyOrder(ctx, refIDs(ms, (*OrderMovementMutation).OrderIDs)); err != nil {
-		return fmt.Errorf("order: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "order", entity: "Order", table: "orders", ids: refIDs(ms, (*OrderMovementMutation).OrderIDs)},
+	)
 }
 
 // OrderMovementScopedDeleteOne deletes one OrderMovement: it keeps the row's id and its fences, and builds the
@@ -55864,40 +54792,21 @@ func (s *Scoped) writeOutboundMessage(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkOutboundMessage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOutboundMessage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOutboundMessage(ctx context.Context, ms ...*OutboundMessageMutation) error {
-	if err := s.verifyTrackedLink(ctx, refIDs(ms, (*OutboundMessageMutation).TrackedLinksIDs)); err != nil {
-		return fmt.Errorf("tracked_links: %w", err)
-	}
-	if err := s.verifyFrequencyCount(ctx, refIDs(ms, (*OutboundMessageMutation).FrequencyCountsIDs)); err != nil {
-		return fmt.Errorf("frequency_counts: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationVersionIDs)); err != nil {
-		return fmt.Errorf("automation_version: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*OutboundMessageMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastRecipientIDs)); err != nil {
-		return fmt.Errorf("broadcast_recipient: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationRunIDs)); err != nil {
-		return fmt.Errorf("automation_run: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*OutboundMessageMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyEmailTemplate(ctx, refIDs(ms, (*OutboundMessageMutation).TemplateIDs)); err != nil {
-		return fmt.Errorf("template: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "tracked_links", entity: "TrackedLink", table: "tracked_links", ids: refIDs(ms, (*OutboundMessageMutation).TrackedLinksIDs)},
+		scopedRef{name: "frequency_counts", entity: "FrequencyCount", table: "frequency_counts", ids: refIDs(ms, (*OutboundMessageMutation).FrequencyCountsIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OutboundMessageMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OutboundMessageMutation).AutomationIDs)},
+		scopedRef{name: "automation_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*OutboundMessageMutation).AutomationVersionIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*OutboundMessageMutation).IntegrationIDs)},
+		scopedRef{name: "broadcast_recipient", entity: "BroadcastRecipient", table: "broadcast_recipients", ids: refIDs(ms, (*OutboundMessageMutation).BroadcastRecipientIDs)},
+		scopedRef{name: "automation_run", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*OutboundMessageMutation).AutomationRunIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OutboundMessageMutation).ContactIDs)},
+		scopedRef{name: "template", entity: "EmailTemplate", table: "email_templates", ids: refIDs(ms, (*OutboundMessageMutation).TemplateIDs)},
+	)
 }
 
 // OutboundMessageScopedDeleteOne deletes one OutboundMessage: it keeps the row's id and its fences, and builds the
@@ -60309,13 +59218,12 @@ func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkProviderLimiter verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkProviderLimiter verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkProviderLimiter(ctx context.Context, ms ...*ProviderLimiterMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*ProviderLimiterMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*ProviderLimiterMutation).IntegrationIDs)},
+	)
 }
 
 // ProviderLimiterScopedDeleteOne deletes one ProviderLimiter: it keeps the row's id and its fences, and builds the
@@ -61320,22 +60228,15 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 	return err
 }
 
-// checkRule verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRule verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRule(ctx context.Context, ms ...*RuleMutation) error {
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).VersionsIDs)); err != nil {
-		return fmt.Errorf("versions: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).LiveVersionIDs)); err != nil {
-		return fmt.Errorf("live_version: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).DraftVersionIDs)); err != nil {
-		return fmt.Errorf("draft_version: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleMutation).FiringsIDs)); err != nil {
-		return fmt.Errorf("firings: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "versions", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).VersionsIDs)},
+		scopedRef{name: "live_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).LiveVersionIDs)},
+		scopedRef{name: "draft_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).DraftVersionIDs)},
+		scopedRef{name: "firings", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*RuleMutation).FiringsIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept Rule with the id (ps fence it further); a row of
@@ -62840,19 +61741,14 @@ func (s *Scoped) writeRuleFiring(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkRuleFiring verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleFiring verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleFiring(ctx context.Context, ms ...*RuleFiringMutation) error {
-	if err := s.verifyRule(ctx, refIDs(ms, (*RuleFiringMutation).RuleIDs)); err != nil {
-		return fmt.Errorf("rule: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*RuleFiringMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleFiringMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "rule", entity: "Rule", table: "rules", ids: refIDs(ms, (*RuleFiringMutation).RuleIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*RuleFiringMutation).ContactIDs)},
+		scopedRef{name: "version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleFiringMutation).VersionIDs)},
+	)
 }
 
 // RuleFiringScopedDeleteOne deletes one RuleFiring: it keeps the row's id and its fences, and builds the
@@ -64144,19 +63040,14 @@ func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkRuleVersion verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleVersion verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleVersion(ctx context.Context, ms ...*RuleVersionMutation) error {
-	if err := s.verifyRule(ctx, refIDs(ms, (*RuleVersionMutation).RuleIDs)); err != nil {
-		return fmt.Errorf("rule: %w", err)
-	}
-	if err := s.verifyRuleVersionTrigger(ctx, refIDs(ms, (*RuleVersionMutation).TriggersIDs)); err != nil {
-		return fmt.Errorf("triggers: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleVersionMutation).FiringsIDs)); err != nil {
-		return fmt.Errorf("firings: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "rule", entity: "Rule", table: "rules", ids: refIDs(ms, (*RuleVersionMutation).RuleIDs)},
+		scopedRef{name: "triggers", entity: "RuleVersionTrigger", table: "rule_version_triggers", ids: refIDs(ms, (*RuleVersionMutation).TriggersIDs)},
+		scopedRef{name: "firings", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*RuleVersionMutation).FiringsIDs)},
+	)
 }
 
 // RuleVersionScopedDeleteOne deletes one RuleVersion: it keeps the row's id and its fences, and builds the
@@ -65214,13 +64105,12 @@ func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where
 	return err
 }
 
-// checkRuleVersionTrigger verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleVersionTrigger verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleVersionTrigger(ctx context.Context, ms ...*RuleVersionTriggerMutation) error {
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleVersionTriggerMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleVersionTriggerMutation).VersionIDs)},
+	)
 }
 
 // RuleVersionTriggerScopedDeleteOne deletes one RuleVersionTrigger: it keeps the row's id and its fences, and builds the
@@ -66074,8 +64964,8 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkSegment verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSegment verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSegment(ctx context.Context, ms ...*SegmentMutation) error {
 	return nil
 }
@@ -67144,8 +66034,8 @@ func (s *Scoped) writeSendCapLimiter(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkSendCapLimiter verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendCapLimiter verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendCapLimiter(ctx context.Context, ms ...*SendCapLimiterMutation) error {
 	return nil
 }
@@ -68018,13 +66908,12 @@ func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkSendingDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingDomain(ctx context.Context, ms ...*SendingDomainMutation) error {
-	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*SendingDomainMutation).EnvelopesIDs)); err != nil {
-		return fmt.Errorf("envelopes: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "envelopes", entity: "SendingDomainEnvelope", table: "sending_domain_envelopes", ids: refIDs(ms, (*SendingDomainMutation).EnvelopesIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept SendingDomain with the id (ps fence it further); a row of
@@ -69644,16 +68533,13 @@ func (s *Scoped) writeSendingDomainEnvelope(ctx context.Context, verb string, wh
 	return err
 }
 
-// checkSendingDomainEnvelope verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingDomainEnvelope verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingDomainEnvelope(ctx context.Context, ms ...*SendingDomainEnvelopeMutation) error {
-	if err := s.verifySendingDomain(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).SendingDomainIDs)); err != nil {
-		return fmt.Errorf("sending_domain: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "sending_domain", entity: "SendingDomain", table: "sending_domains", ids: refIDs(ms, (*SendingDomainEnvelopeMutation).SendingDomainIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*SendingDomainEnvelopeMutation).IntegrationIDs)},
+	)
 }
 
 // SendingDomainEnvelopeScopedDeleteOne deletes one SendingDomainEnvelope: it keeps the row's id and its fences, and builds the
@@ -70725,8 +69611,8 @@ func (s *Scoped) writeSendingWindow(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkSendingWindow verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingWindow verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingWindow(ctx context.Context, ms ...*SendingWindowMutation) error {
 	return nil
 }
@@ -73044,19 +71930,14 @@ func (s *Scoped) writeStartToken(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkStartToken verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkStartToken verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkStartToken(ctx context.Context, ms ...*StartTokenMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*StartTokenMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*StartTokenMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*StartTokenMutation).VisitorIDs)); err != nil {
-		return fmt.Errorf("visitor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*StartTokenMutation).IntegrationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*StartTokenMutation).ContactIDs)},
+		scopedRef{name: "visitor", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*StartTokenMutation).VisitorIDs)},
+	)
 }
 
 // StartTokenScopedDeleteOne deletes one StartToken: it keeps the row's id and its fences, and builds the
@@ -73890,13 +72771,12 @@ func (s *Scoped) writeSuppression(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkSuppression verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSuppression verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSuppression(ctx context.Context, ms ...*SuppressionMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*SuppressionMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*SuppressionMutation).ContactIDs)},
+	)
 }
 
 // SuppressionScopedDeleteOne deletes one Suppression: it keeps the row's id and its fences, and builds the
@@ -75019,8 +73899,8 @@ func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Ta
 	return err
 }
 
-// checkTag verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTag verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTag(ctx context.Context, ms ...*TagMutation) error {
 	return nil
 }
@@ -75743,13 +74623,12 @@ func (s *Scoped) writeTrackedLink(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkTrackedLink verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTrackedLink verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTrackedLink(ctx context.Context, ms ...*TrackedLinkMutation) error {
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*TrackedLinkMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*TrackedLinkMutation).OutboundMessageIDs)},
+	)
 }
 
 // TrackedLinkScopedDeleteOne deletes one TrackedLink: it keeps the row's id and its fences, and builds the
@@ -76476,8 +75355,8 @@ func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkTrackingDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTrackingDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTrackingDomain(ctx context.Context, ms ...*TrackingDomainMutation) error {
 	return nil
 }
@@ -77678,13 +76557,12 @@ func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkUnsubscribe verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkUnsubscribe verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkUnsubscribe(ctx context.Context, ms ...*UnsubscribeMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*UnsubscribeMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*UnsubscribeMutation).ContactIDs)},
+	)
 }
 
 // UnsubscribeScopedDeleteOne deletes one Unsubscribe: it keeps the row's id and its fences, and builds the
@@ -78732,8 +77610,8 @@ func (s *Scoped) writeUsage(ctx context.Context, verb string, where []predicate.
 	return err
 }
 
-// checkUsage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkUsage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkUsage(ctx context.Context, ms ...*UsageMutation) error {
 	return nil
 }
@@ -79655,19 +78533,14 @@ func (s *Scoped) writeVisitor(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkVisitor verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkVisitor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkVisitor(ctx context.Context, ms ...*VisitorMutation) error {
-	if err := s.verifyBinding(ctx, refIDs(ms, (*VisitorMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*VisitorMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*VisitorMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*VisitorMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*VisitorMutation).StartTokensIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*VisitorMutation).ContactIDs)},
+	)
 }
 
 // VisitorScopedDeleteOne deletes one Visitor: it keeps the row's id and its fences, and builds the
@@ -80801,13 +79674,12 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkWebhookEndpoint verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkWebhookEndpoint verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkWebhookEndpoint(ctx context.Context, ms ...*WebhookEndpointMutation) error {
-	if err := s.verifyWebhookEndpointHealth(ctx, refIDs(ms, (*WebhookEndpointMutation).HealthIDs)); err != nil {
-		return fmt.Errorf("health: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "health", entity: "WebhookEndpointHealth", table: "webhook_endpoint_health", ids: refIDs(ms, (*WebhookEndpointMutation).HealthIDs)},
+	)
 }
 
 // WebhookEndpointScopedDeleteOne deletes one WebhookEndpoint: it keeps the row's id and its fences, and builds the
@@ -82224,13 +81096,12 @@ func (s *Scoped) writeWebhookEndpointHealth(ctx context.Context, verb string, wh
 	return err
 }
 
-// checkWebhookEndpointHealth verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkWebhookEndpointHealth verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkWebhookEndpointHealth(ctx context.Context, ms ...*WebhookEndpointHealthMutation) error {
-	if err := s.verifyWebhookEndpoint(ctx, refIDs(ms, (*WebhookEndpointHealthMutation).WebhookEndpointIDs)); err != nil {
-		return fmt.Errorf("webhook_endpoint: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "webhook_endpoint", entity: "WebhookEndpoint", table: "webhook_endpoints", ids: refIDs(ms, (*WebhookEndpointHealthMutation).WebhookEndpointIDs)},
+	)
 }
 
 // WebhookEndpointHealthScopedDeleteOne deletes one WebhookEndpointHealth: it keeps the row's id and its fences, and builds the

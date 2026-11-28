@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -136,30 +137,53 @@ func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
 	return out
 }
 
-// uniqueIDs returns the sorted, de-duplicated ids.
-func uniqueIDs(ids []int64) []int64 {
-	s := slices.Clone(ids)
-	slices.Sort(s)
-	return slices.Compact(s)
+// scopedRef is the ids a write sets on one reference: name is the edge or field, entity and table
+// what it references.
+type scopedRef struct {
+	name, entity, table string
+	ids                 []int64
 }
 
-{{ range $n := scopedNodes }}{{ if $n.HasOneFieldID }}
-// verify{{ $n.Name }} fails with ErrNotInWorkspace unless every id is a {{ $n.Name }} of the Workspace.
-func (s *Scoped) verify{{ $n.Name }}(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
+// verifyRefs fails with ErrNotInWorkspace, naming the first of refs that holds an id of no row of
+// its entity in the Workspace. It counts the rows of every reference in one statement, a scalar
+// subquery each, so a write that sets several references pays one round trip for all of them.
+func (s *Scoped) verifyRefs(ctx context.Context, refs ...scopedRef) error {
+	for i := range refs {
+		refs[i].ids = slices.Compact(slices.Sorted(slices.Values(refs[i].ids)))
+	}
+	refs = slices.DeleteFunc(refs, func(r scopedRef) bool { return len(r.ids) == 0 })
+	if len(refs) == 0 {
 		return nil
 	}
-	n, err := s.c.{{ $n.Name }}.Query().Where(s.in{{ $n.Name }}({{ $n.Package }}.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	counts := make([]string, len(refs))
+	args := []any{s.ws}
+	for i, r := range refs {
+		args = append(args, r.ids)
+		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "workspace_id" = $1 AND "id" = ANY($%d))`, r.table, len(args))
+	}
+	var rows sql.Rows
+	if err := s.c.driver.Query(ctx, "SELECT "+strings.Join(counts, ", "), args, &rows); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("{{ $n.Name }}: %w", ErrNotInWorkspace)
+	defer rows.Close()
+	found := make([]int, len(refs))
+	dest := make([]any, len(refs))
+	for i := range found {
+		dest[i] = &found[i]
 	}
-	return nil
+	if !rows.Next() {
+		return errors.Join(errors.New("ent: no row counting the references"), rows.Err())
+	}
+	if err := rows.Scan(dest...); err != nil {
+		return err
+	}
+	for i, r := range refs {
+		if found[i] != len(r.ids) {
+			return fmt.Errorf("%s: %s: %w", r.name, r.entity, ErrNotInWorkspace)
+		}
+	}
+	return rows.Close()
 }
-{{ end }}{{ end }}
 
 {{ range $n := scopedNodes }}
 {{ $N := $n.Name }}
@@ -245,20 +269,21 @@ func (t *{{ $N }}Scoped) Get(ctx context.Context, id int64) (*{{ $N }}, error) {
 
 {{ template "helper/write" $n }}
 
-// check{{ $N }} verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// check{{ $N }} verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) check{{ $N }}(ctx context.Context, ms ...*{{ $N }}Mutation) error {
-	{{- range $e := scopedEdges $n }}
-	if err := s.verify{{ $e.Type.Name }}(ctx, refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)); err != nil {
-		return fmt.Errorf("{{ $e.Name }}: %w", err)
-	}
-	{{- end }}
-	{{- range $r := scopedFieldRefs $n }}
-	if err := s.verify{{ $r.Target.Name }}(ctx, refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})); err != nil {
-		return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
-	}
-	{{- end }}
+	{{- if or (scopedEdges $n) (scopedFieldRefs $n) }}
+	return s.verifyRefs(ctx,
+		{{- range $e := scopedEdges $n }}
+		scopedRef{name: "{{ $e.Name }}", entity: "{{ $e.Type.Name }}", table: "{{ $e.Type.Table }}", ids: refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)},
+		{{- end }}
+		{{- range $r := scopedFieldRefs $n }}
+		scopedRef{name: "{{ $r.Field.Name }}", entity: "{{ $r.Target.Name }}", table: "{{ $r.Target.Table }}", ids: refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})},
+		{{- end }}
+	)
+	{{- else }}
 	return nil
+	{{- end }}
 }
 {{ if $R }}
 // Archive stamps archived_at, at `at`, on the kept {{ $N }} with the id (ps fence it further); a row of
