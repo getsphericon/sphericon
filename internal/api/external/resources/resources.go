@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -440,6 +441,28 @@ type Converter interface {
 	// goverter:map Figures.SkippedByReason SkippedByReason
 	// goverter:map Figures.WaitingByCause WaitingByCause
 	BroadcastReportToResource(source broadcasts.Report) externalapi.BroadcastReport
+
+	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
+	// goverter:useEmptyOnNil:slice
+	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
+	// An author's User, token and client are columns of its row, nested in the contract, each only
+	// when the author has one.
+	// goverter:map Author.Kind Kind
+	// goverter:map . User | authorUser
+	// goverter:map . Token | authorToken
+	// goverter:map . Client | authorClient
+	AuthorToResource(source ent.AuthorRecord) externalapi.Author
+	// goverter:map UserID ID | optEntityID
+	// goverter:map UserName Name
+	AuthorUserToResource(source ent.Author) externalapi.AuthorUser
+	// goverter:map TokenID ID | optEntityID
+	// goverter:map TokenName Name
+	AuthorTokenToResource(source ent.Author) externalapi.AuthorToken
+	// goverter:map ClientName Name
+	// goverter:map ClientHost Host | nilNonEmpty
+	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
+	// goverter:enum:transform value
+	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
@@ -1538,4 +1561,34 @@ func controlGroupShare(v int) externalapi.ControlGroupShare {
 // optAuditCredential is an entry's credential, absent when the entry stores none.
 func optAuditCredential(c Converter, v *auditlog.Credential) externalapi.OptNilAuditCredential {
 	return convert.OptVia[externalapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
+}
+
+// authorUser is an author's User: absent for the Workspace's API token. A deleted User still has
+// the name it had.
+func authorUser(c Converter, a ent.AuthorRecord) externalapi.OptAuthorUser {
+	if a.UserName == "" {
+		return externalapi.OptAuthorUser{}
+	}
+	return externalapi.NewOptAuthorUser(c.AuthorUserToResource(a.Author))
+}
+
+// authorToken is the token an author wrote with: absent for a User in the app.
+func authorToken(c Converter, a ent.AuthorRecord) externalapi.OptAuthorToken {
+	if a.TokenName == "" {
+		return externalapi.OptAuthorToken{}
+	}
+	return externalapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
+}
+
+// authorClient is a Connection's client: absent for any other kind of author.
+func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
+	if a.ClientName == "" {
+		return externalapi.OptAuthorClient{}
+	}
+	return externalapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
+}
+
+// nilNonEmpty renders a text that may be empty: null for none.
+func nilNonEmpty(s string) externalapi.NilString {
+	return convert.Nil[externalapi.NilString](lo.EmptyableToPtr(s))
 }

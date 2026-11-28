@@ -1996,6 +1996,222 @@ func (s *AuditTarget) SetName(val NilString) {
 // AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
 type AuthTokensDeleteNoContent struct{}
 
+// Who wrote a change to an authored object (ADR 0132).
+// Ref: #/components/schemas/Author
+type Author struct {
+	// What wrote it.
+	Kind AuthorKind `json:"kind"`
+	// The User: a User in the app, the User of a Personal token or of a Connection; absent for the
+	// Workspace's API token.
+	User OptAuthorUser `json:"user"`
+	// The token: absent for a User in the app.
+	Token OptAuthorToken `json:"token"`
+	// The client of a Connection; absent for any other kind.
+	Client OptAuthorClient `json:"client"`
+	// The author's first write since the object was last approved.
+	FirstWriteAt Timestamp `json:"firstWriteAt"`
+	// The author's last write.
+	LastWriteAt Timestamp `json:"lastWriteAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *Author) GetKind() AuthorKind {
+	return s.Kind
+}
+
+// GetUser returns the value of User.
+func (s *Author) GetUser() OptAuthorUser {
+	return s.User
+}
+
+// GetToken returns the value of Token.
+func (s *Author) GetToken() OptAuthorToken {
+	return s.Token
+}
+
+// GetClient returns the value of Client.
+func (s *Author) GetClient() OptAuthorClient {
+	return s.Client
+}
+
+// GetFirstWriteAt returns the value of FirstWriteAt.
+func (s *Author) GetFirstWriteAt() Timestamp {
+	return s.FirstWriteAt
+}
+
+// GetLastWriteAt returns the value of LastWriteAt.
+func (s *Author) GetLastWriteAt() Timestamp {
+	return s.LastWriteAt
+}
+
+// SetKind sets the value of Kind.
+func (s *Author) SetKind(val AuthorKind) {
+	s.Kind = val
+}
+
+// SetUser sets the value of User.
+func (s *Author) SetUser(val OptAuthorUser) {
+	s.User = val
+}
+
+// SetToken sets the value of Token.
+func (s *Author) SetToken(val OptAuthorToken) {
+	s.Token = val
+}
+
+// SetClient sets the value of Client.
+func (s *Author) SetClient(val OptAuthorClient) {
+	s.Client = val
+}
+
+// SetFirstWriteAt sets the value of FirstWriteAt.
+func (s *Author) SetFirstWriteAt(val Timestamp) {
+	s.FirstWriteAt = val
+}
+
+// SetLastWriteAt sets the value of LastWriteAt.
+func (s *Author) SetLastWriteAt(val Timestamp) {
+	s.LastWriteAt = val
+}
+
+// A Connection's client as it declared itself at the author's last write: nothing in it is checked.
+// Ref: #/components/schemas/AuthorClient
+type AuthorClient struct {
+	// The client's self-declared name.
+	Name string `json:"name"`
+	// The host of the client's id, known only when that id is the URL of a Client ID Metadata Document;
+	// null for a client that declared none (a dynamically registered one).
+	Host NilString `json:"host"`
+}
+
+// GetName returns the value of Name.
+func (s *AuthorClient) GetName() string {
+	return s.Name
+}
+
+// GetHost returns the value of Host.
+func (s *AuthorClient) GetHost() NilString {
+	return s.Host
+}
+
+// SetName sets the value of Name.
+func (s *AuthorClient) SetName(val string) {
+	s.Name = val
+}
+
+// SetHost sets the value of Host.
+func (s *AuthorClient) SetHost(val NilString) {
+	s.Host = val
+}
+
+// What wrote a change to an authored object (ADR 0132).
+// Ref: #/components/schemas/AuthorKind
+type AuthorKind string
+
+const (
+	AuthorKindUser       AuthorKind = "user"
+	AuthorKindAPIToken   AuthorKind = "api_token"
+	AuthorKindConnection AuthorKind = "connection"
+)
+
+// AllValues returns all AuthorKind values.
+func (AuthorKind) AllValues() []AuthorKind {
+	return []AuthorKind{
+		AuthorKindUser,
+		AuthorKindAPIToken,
+		AuthorKindConnection,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuthorKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AuthorKindUser:
+		return []byte(s), nil
+	case AuthorKindAPIToken:
+		return []byte(s), nil
+	case AuthorKindConnection:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuthorKind) UnmarshalText(data []byte) error {
+	switch AuthorKind(data) {
+	case AuthorKindUser:
+		*s = AuthorKindUser
+		return nil
+	case AuthorKindAPIToken:
+		*s = AuthorKindAPIToken
+		return nil
+	case AuthorKindConnection:
+		*s = AuthorKindConnection
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The token an author wrote with: an API token, a Personal token or a Connection.
+// Ref: #/components/schemas/AuthorToken
+type AuthorToken struct {
+	// The token's id; absent once the token was deleted.
+	ID OptEntityId `json:"id"`
+	// The token's name as it was at the author's last write.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *AuthorToken) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AuthorToken) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *AuthorToken) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AuthorToken) SetName(val string) {
+	s.Name = val
+}
+
+// The User an author is or acts for.
+// Ref: #/components/schemas/AuthorUser
+type AuthorUser struct {
+	// The User's id; absent once the User was deleted.
+	ID OptEntityId `json:"id"`
+	// The User's name as it was at the author's last write.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *AuthorUser) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AuthorUser) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *AuthorUser) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AuthorUser) SetName(val string) {
+	s.Name = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -7576,6 +7792,37 @@ func (s *BroadcastResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *BroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
+// last scheduled or sent. It warns and never blocks.
+// Ref: #/components/schemas/BroadcastReview
+type BroadcastReview struct {
+	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
+	// they approve.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
+	Authors []Author `json:"authors"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *BroadcastReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *BroadcastReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// SetRevision sets the value of Revision.
+func (s *BroadcastReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *BroadcastReview) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // Broadcast lifecycle status.
@@ -21213,6 +21460,144 @@ func (o OptAuditActorKind) Get() (v AuditActorKind, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAuditActorKind) Or(d AuditActorKind) AuditActorKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorClient returns new OptAuthorClient with value set to v.
+func NewOptAuthorClient(v AuthorClient) OptAuthorClient {
+	return OptAuthorClient{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorClient is optional AuthorClient.
+type OptAuthorClient struct {
+	Value AuthorClient
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorClient was set.
+func (o OptAuthorClient) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorClient) Reset() {
+	var v AuthorClient
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorClient) SetTo(v AuthorClient) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorClient) Get() (v AuthorClient, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorClient) Or(d AuthorClient) AuthorClient {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorToken returns new OptAuthorToken with value set to v.
+func NewOptAuthorToken(v AuthorToken) OptAuthorToken {
+	return OptAuthorToken{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorToken is optional AuthorToken.
+type OptAuthorToken struct {
+	Value AuthorToken
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorToken was set.
+func (o OptAuthorToken) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorToken) Reset() {
+	var v AuthorToken
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorToken) SetTo(v AuthorToken) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorToken) Get() (v AuthorToken, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorToken) Or(d AuthorToken) AuthorToken {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorUser returns new OptAuthorUser with value set to v.
+func NewOptAuthorUser(v AuthorUser) OptAuthorUser {
+	return OptAuthorUser{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorUser is optional AuthorUser.
+type OptAuthorUser struct {
+	Value AuthorUser
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorUser was set.
+func (o OptAuthorUser) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorUser) Reset() {
+	var v AuthorUser
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorUser) SetTo(v AuthorUser) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorUser) Get() (v AuthorUser, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorUser) Or(d AuthorUser) AuthorUser {
 	if v, ok := o.Get(); ok {
 		return v
 	}

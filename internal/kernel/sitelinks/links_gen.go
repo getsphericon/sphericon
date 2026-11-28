@@ -127,6 +127,11 @@ func BroadcastsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/broadcasts").Link(workspaceId)
 }
 
+// BroadcastsReview is the link of GET /site/workspaces/{workspaceId}/broadcasts/{id}/review (SiteBroadcasts_review).
+func BroadcastsReview(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/{id}/review").Link(workspaceId, id)
+}
+
 // CapturedMessagesGet is the link of GET /site/workspaces/{workspaceId}/captured-messages/{id} (SiteCapturedMessages_get).
 func CapturedMessagesGet(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/captured-messages/{id}").Link(workspaceId, id)

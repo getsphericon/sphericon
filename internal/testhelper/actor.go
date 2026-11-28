@@ -130,6 +130,19 @@ func (env *TestEnv) ConnectionBearerIn(t *testing.T, workspaceID int64, email st
 	return env.membershipBearer(t, workspaceID, email, "Fixture Connector", &client, scopes)
 }
 
+// metadataOAuthClientID is the OAuth client of fixtures/oauth_clients.yml whose client id is the
+// URL of its Client ID Metadata Document: "Example Agent", host agent.example.
+const metadataOAuthClientID = 2
+
+// AgentConnectionBearer is ConnectionBearer for a Connection of the client whose client id is the
+// URL of its Client ID Metadata Document, so the client has a host: "Example Agent" at
+// agent.example.
+func (env *TestEnv) AgentConnectionBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
+	t.Helper()
+	client := int64(metadataOAuthClientID)
+	return env.membershipBearer(t, fixtures.AcmeID, email, "Example Agent", &client, scopes)
+}
+
 // PersonalBearer returns the raw bearer value of a fresh Personal token (ADR 0061): a token of the
 // Acme Membership of the User with email that no OAuth client was issued, with exactly the given
 // scopes.

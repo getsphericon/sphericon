@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -822,6 +823,28 @@ type Converter interface {
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) siteapi.AuditActor
 	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
+
+	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
+	// goverter:useEmptyOnNil:slice
+	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
+	// An author's User, token and client are columns of its row, nested in the contract, each only
+	// when the author has one.
+	// goverter:map Author.Kind Kind
+	// goverter:map . User | authorUser
+	// goverter:map . Token | authorToken
+	// goverter:map . Client | authorClient
+	AuthorToResource(source ent.AuthorRecord) siteapi.Author
+	// goverter:map UserID ID | optEntityID
+	// goverter:map UserName Name
+	AuthorUserToResource(source ent.Author) siteapi.AuthorUser
+	// goverter:map TokenID ID | optEntityID
+	// goverter:map TokenName Name
+	AuthorTokenToResource(source ent.Author) siteapi.AuthorToken
+	// goverter:map ClientName Name
+	// goverter:map ClientHost Host | nilNonEmpty
+	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
+	// goverter:enum:transform value
+	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -1978,4 +2001,34 @@ func envelopeCheckedAt(v *time.Time) siteapi.NilTimestamp {
 // optAuditCredential is an entry's credential, absent when the entry stores none.
 func optAuditCredential(c Converter, v *auditlog.Credential) siteapi.OptNilAuditCredential {
 	return convert.OptVia[siteapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
+}
+
+// authorUser is an author's User: absent for the Workspace's API token. A deleted User still has
+// the name it had.
+func authorUser(c Converter, a ent.AuthorRecord) siteapi.OptAuthorUser {
+	if a.UserName == "" {
+		return siteapi.OptAuthorUser{}
+	}
+	return siteapi.NewOptAuthorUser(c.AuthorUserToResource(a.Author))
+}
+
+// authorToken is the token an author wrote with: absent for a User in the app.
+func authorToken(c Converter, a ent.AuthorRecord) siteapi.OptAuthorToken {
+	if a.TokenName == "" {
+		return siteapi.OptAuthorToken{}
+	}
+	return siteapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
+}
+
+// authorClient is a Connection's client: absent for any other kind of author.
+func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
+	if a.ClientName == "" {
+		return siteapi.OptAuthorClient{}
+	}
+	return siteapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
+}
+
+// nilNonEmpty renders a text that may be empty: null for none.
+func nilNonEmpty(s string) siteapi.NilString {
+	return convert.Nil[siteapi.NilString](lo.EmptyableToPtr(s))
 }

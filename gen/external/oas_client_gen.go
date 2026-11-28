@@ -188,6 +188,14 @@ type Invoker interface {
 	//
 	// GET /broadcasts/{id}/report
 	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
+	// BroadcastsReview invokes Broadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
+	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
+	// does not need it read. Not send-class: over MCP no mcp:send.
+	//
+	// GET /broadcasts/{id}/review
+	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
 	// BroadcastsSchedule invokes Broadcasts_schedule operation.
 	//
 	// Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries
@@ -4281,6 +4289,143 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// BroadcastsReview invokes Broadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
+// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
+// does not need it read. Not send-class: over MCP no mcp:send.
+//
+// GET /broadcasts/{id}/review
+func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error) {
+	res, err := c.sendBroadcastsReview(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (res *BroadcastReview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Broadcasts_review"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/broadcasts/{id}/review"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsReviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/broadcasts/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := publicid.ID(params.ID); true {
+				return e.EncodeValue(conv.TextToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/review"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, BroadcastsReviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBroadcastsReviewResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

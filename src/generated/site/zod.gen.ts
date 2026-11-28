@@ -218,6 +218,23 @@ export const zAuditTarget = z.object({
 });
 
 /**
+ * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ */
+export const zAuthorClient = z.object({
+  name: z.string(),
+  host: z.string().nullable()
+});
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export const zAuthorKind = z.enum([
+  'user',
+  'api_token',
+  'connection'
+]);
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -1076,6 +1093,22 @@ export const zEnrollmentStatus = z.enum([
  * malformed id from a valid one without trying it.
  */
 export const zEntityId = z.string().regex(/^[0-9A-Za-z]{22}$/);
+
+/**
+ * The token an author wrote with: an API token, a Personal token or a Connection
+ */
+export const zAuthorToken = z.object({
+  id: zEntityId.exactOptional(),
+  name: z.string()
+});
+
+/**
+ * The User an author is or acts for
+ */
+export const zAuthorUser = z.object({
+  id: zEntityId.exactOptional(),
+  name: z.string()
+});
 
 /**
  * Request body for rendering an HTTP step's body for a Contact
@@ -4386,6 +4419,18 @@ export const zAuditEntryList = z.object({
 });
 
 /**
+ * Who wrote a change to an authored object (ADR 0132)
+ */
+export const zAuthor = z.object({
+  kind: zAuthorKind,
+  user: zAuthorUser.exactOptional(),
+  token: zAuthorToken.exactOptional(),
+  client: zAuthorClient.exactOptional(),
+  firstWriteAt: zTimestamp,
+  lastWriteAt: zTimestamp
+});
+
+/**
  * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
  * It sets the palette the editor offers and what an agent is told to use: write a message in these
  * values.
@@ -4406,6 +4451,14 @@ export const zBrandKitResource = z.object({
   footerText: z.string(),
   updatedAt: zTimestamp.nullable(),
   revision: zRevision
+});
+
+/**
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ */
+export const zBroadcastReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor)
 });
 
 /**
@@ -8457,6 +8510,16 @@ export const zSiteBroadcastsCancelPath = z.object({
  * The request has succeeded.
  */
 export const zSiteBroadcastsCancelResponse = zSiteBroadcastResource;
+
+export const zSiteBroadcastsReviewPath = z.object({
+  workspaceId: zWorkspaceId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteBroadcastsReviewResponse = zBroadcastReview;
 
 export const zSiteBroadcastsScheduleBody = zScheduleBroadcastInput;
 

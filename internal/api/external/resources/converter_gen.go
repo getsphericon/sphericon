@@ -46,6 +46,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
+	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	closedset "github.com/getsphericon/sphericon/internal/kernel/closedset"
@@ -144,6 +145,48 @@ func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) external.Aud
 	externalapiAuditTarget.ID = nilString(source.TargetID)
 	externalapiAuditTarget.Name = nilString(source.TargetName)
 	return externalapiAuditTarget
+}
+func (c *ConverterImpl) AuthorClientToResource(source ent.Author) external.AuthorClient {
+	var externalapiAuthorClient external.AuthorClient
+	externalapiAuthorClient.Name = source.ClientName
+	externalapiAuthorClient.Host = nilNonEmpty(source.ClientHost)
+	return externalapiAuthorClient
+}
+func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) external.AuthorKind {
+	var externalapiAuthorKind external.AuthorKind
+	switch source {
+	case authorkind.APIToken:
+		externalapiAuthorKind = external.AuthorKindAPIToken
+	case authorkind.Connection:
+		externalapiAuthorKind = external.AuthorKindConnection
+	case authorkind.User:
+		externalapiAuthorKind = external.AuthorKindUser
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAuthorKind
+}
+func (c *ConverterImpl) AuthorToResource(source ent.AuthorRecord) external.Author {
+	var externalapiAuthor external.Author
+	externalapiAuthor.Kind = c.AuthorKindToResource(source.Author.Kind)
+	externalapiAuthor.User = authorUser(c, source)
+	externalapiAuthor.Token = authorToken(c, source)
+	externalapiAuthor.Client = authorClient(c, source)
+	externalapiAuthor.FirstWriteAt = timestamp(source.FirstWriteAt)
+	externalapiAuthor.LastWriteAt = timestamp(source.LastWriteAt)
+	return externalapiAuthor
+}
+func (c *ConverterImpl) AuthorTokenToResource(source ent.Author) external.AuthorToken {
+	var externalapiAuthorToken external.AuthorToken
+	externalapiAuthorToken.ID = optEntityID(source.TokenID)
+	externalapiAuthorToken.Name = source.TokenName
+	return externalapiAuthorToken
+}
+func (c *ConverterImpl) AuthorUserToResource(source ent.Author) external.AuthorUser {
+	var externalapiAuthorUser external.AuthorUser
+	externalapiAuthorUser.ID = optEntityID(source.UserID)
+	externalapiAuthorUser.Name = source.UserName
+	return externalapiAuthorUser
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
@@ -476,6 +519,15 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.OpenRate = nilFloat32(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
 	return externalapiBroadcastReport
+}
+func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
+	var externalapiBroadcastReview external.BroadcastReview
+	externalapiBroadcastReview.Revision = revision(source.Revision)
+	externalapiBroadcastReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return externalapiBroadcastReview
 }
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) external.BroadcastStatus {
 	var externalapiBroadcastStatus external.BroadcastStatus

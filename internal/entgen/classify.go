@@ -53,6 +53,9 @@ type entity struct {
 	revision   *gen.Field
 	timestamps []*gen.Field
 	audit      *Audit
+	// authors is the author table of an entity with Authored fields (schema.AuthorsOf names it), and
+	// authorsOf the entity an author table keeps the authors of.
+	authors, authorsOf *gen.Type
 	// version and versionOwner are, for a Versioned definition, its version entity and the
 	// version's column that names its owner.
 	version      *gen.Type
@@ -69,6 +72,7 @@ type fieldAnnotations struct {
 	unique    *schema.UniqueOverAll
 	notOwned  *schema.NotWorkspaceOwned
 	givenUp   bool
+	authored  bool
 	sensitive bool
 	derived   bool
 }
@@ -170,6 +174,7 @@ func (c *checker) fieldAnnotations(n *gen.Type, f *gen.Field) *fieldAnnotations 
 		a.notOwned = &v
 	}
 	_, a.givenUp = f.Annotations[schema.GivenUpOnDiscard{}.Name()]
+	_, a.authored = f.Annotations[schema.Authored{}.Name()]
 	_, a.sensitive = f.Annotations[schema.Sensitive{}.Name()]
 	_, a.derived = f.Annotations[schema.Derived{}.Name()]
 	return a
@@ -201,6 +206,9 @@ func (c *checker) relate(n *gen.Type) {
 	if a, ok := decode[schema.Audited](c, n.Name, n.Annotations); ok {
 		e.audit = c.audit(n, a)
 	}
+	if of, ok := decode[schema.AuthorsOf](c, n.Name, n.Annotations); ok {
+		c.relateAuthors(n, of)
+	}
 	for _, f := range n.Fields {
 		if t := c.refTarget(n, f); t != nil {
 			e.refs = append(e.refs, ScopedRef{Field: f, Target: t})
@@ -227,6 +235,34 @@ func (c *checker) relate(n *gen.Type) {
 		c.add(Problem{Entity: n.Name, Rule: RuleVersionedOwner,
 			Message: "a Versioned definition needs the versions edge of VersionedMixin, and its version the owner edge of VersionMixin"})
 	}
+}
+
+// relateAuthors makes the author table n the authors of the entity its marker names, a problem when
+// that is no Workspace-owned entity with Authored fields or already has an author table.
+func (c *checker) relateAuthors(n *gen.Type, of schema.AuthorsOf) {
+	problem := func(why string) {
+		c.add(Problem{Entity: n.Name, Rule: RuleAuthorsWithoutAuthored, Message: fmt.Sprintf(
+			"an author table keeps the authors of a Workspace-owned entity with schema.Authored fields: %q %s", of.Entity, why)})
+	}
+	for _, t := range c.s.graph.Nodes {
+		if t.Name != of.Entity {
+			continue
+		}
+		owner := c.s.entities[t]
+		switch {
+		case !owner.kind.WorkspaceOwned:
+			problem("is not Workspace-owned")
+		case len(c.s.fieldsOf(t, func(a *fieldAnnotations) bool { return a.authored })) == 0:
+			problem("has no schema.Authored field: annotate its content fields or drop the table")
+		case owner.authors != nil:
+			problem("has an author table already: " + owner.authors.Name)
+		default:
+			owner.authors = n
+			c.s.entities[n].authorsOf = t
+		}
+		return
+	}
+	problem("is no entity of the schema")
 }
 
 // audit resolves the Audited annotation a of n, a problem for each name it gets wrong.

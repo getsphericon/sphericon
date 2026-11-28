@@ -819,6 +819,84 @@ var (
 			},
 		},
 	}
+	// BroadcastAuthorsColumns holds the columns for the "broadcast_authors" table.
+	BroadcastAuthorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "broadcast_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastAuthorsTable holds the schema information for the "broadcast_authors" table.
+	BroadcastAuthorsTable = &schema.Table{
+		Name:       "broadcast_authors",
+		Columns:    BroadcastAuthorsColumns,
+		PrimaryKey: []*schema.Column{BroadcastAuthorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_authors_broadcasts_broadcast",
+				Columns:    []*schema.Column{BroadcastAuthorsColumns[9]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_authors_users_user",
+				Columns:    []*schema.Column{BroadcastAuthorsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "broadcast_authors_api_tokens_token",
+				Columns:    []*schema.Column{BroadcastAuthorsColumns[11]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "broadcast_authors_workspaces_broadcast_authors",
+				Columns:    []*schema.Column{BroadcastAuthorsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_authors_unapproved",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastAuthorsColumns[12], BroadcastAuthorsColumns[9], BroadcastAuthorsColumns[3], BroadcastAuthorsColumns[10], BroadcastAuthorsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+				},
+			},
+			{
+				Name:    "broadcastauthor_workspace_id_broadcast_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastAuthorsColumns[12], BroadcastAuthorsColumns[9]},
+			},
+			{
+				Name:    "broadcastauthor_workspace_id_kind_broadcast_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastAuthorsColumns[12], BroadcastAuthorsColumns[3], BroadcastAuthorsColumns[9]},
+			},
+			{
+				Name:    "broadcastauthor_workspace_id_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastAuthorsColumns[12], BroadcastAuthorsColumns[11]},
+			},
+			{
+				Name:    "broadcastauthor_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastAuthorsColumns[10]},
+			},
+		},
+	}
 	// BroadcastFiguresColumns holds the columns for the "broadcast_figures" table.
 	BroadcastFiguresColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4165,6 +4243,7 @@ var (
 		BindingsTable,
 		BrandKitsTable,
 		BroadcastsTable,
+		BroadcastAuthorsTable,
 		BroadcastFiguresTable,
 		BroadcastRecipientsTable,
 		CapturedMessagesTable,
@@ -4389,6 +4468,17 @@ func init() {
 		"broadcasts_scheduled_at_check":      "status <> 'scheduled' OR scheduled_at IS NOT NULL",
 		"broadcasts_sent_at_check":           "status <> 'sent' OR sent_at IS NOT NULL",
 		"broadcasts_status_check":            "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
+	}
+	BroadcastAuthorsTable.ForeignKeys[0].RefTable = BroadcastsTable
+	BroadcastAuthorsTable.ForeignKeys[1].RefTable = UsersTable
+	BroadcastAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
+	BroadcastAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	BroadcastAuthorsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_authors",
+	}
+	BroadcastAuthorsTable.Annotation.Checks = map[string]string{
+		"broadcast_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
+		"broadcast_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
 	}
 	BroadcastFiguresTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastFiguresTable.ForeignKeys[1].RefTable = WorkspacesTable

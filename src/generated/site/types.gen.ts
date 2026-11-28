@@ -433,6 +433,92 @@ export type AuditTarget = {
 };
 
 /**
+ * Who wrote a change to an authored object (ADR 0132)
+ */
+export type Author = {
+  /**
+   * What wrote it
+   */
+  kind: AuthorKind;
+  /**
+   * The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token
+   */
+  user?: AuthorUser;
+  /**
+   * The token: absent for a User in the app
+   */
+  token?: AuthorToken;
+  /**
+   * The client of a Connection; absent for any other kind
+   */
+  client?: AuthorClient;
+  /**
+   * The author's first write since the object was last approved
+   */
+  firstWriteAt: Timestamp;
+  /**
+   * The author's last write
+   */
+  lastWriteAt: Timestamp;
+};
+
+/**
+ * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ */
+export type AuthorClient = {
+  /**
+   * The client's self-declared name
+   */
+  name: string;
+  /**
+   * The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)
+   */
+  host: string | null;
+};
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export const AuthorKind = {
+  USER: 'user',
+  API_TOKEN: 'api_token',
+  CONNECTION: 'connection'
+} as const;
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
+
+/**
+ * The token an author wrote with: an API token, a Personal token or a Connection
+ */
+export type AuthorToken = {
+  /**
+   * The token's id; absent once the token was deleted
+   */
+  id?: EntityId;
+  /**
+   * The token's name as it was at the author's last write
+   */
+  name: string;
+};
+
+/**
+ * The User an author is or acts for
+ */
+export type AuthorUser = {
+  /**
+   * The User's id; absent once the User was deleted
+   */
+  id?: EntityId;
+  /**
+   * The User's name as it was at the author's last write
+   */
+  name: string;
+};
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const AutomationHttpErrorKind = { INVALID_BODY: 'invalid_body' } as const;
@@ -1544,6 +1630,20 @@ export type BroadcastContentInput = ({
 } & TelegramBroadcastContentInput) | ({
   channel: 'sms';
 } & SmsBroadcastContentInput);
+
+/**
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ */
+export type BroadcastReview = {
+  /**
+   * The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
+   */
+  authors: Array<Author>;
+};
 
 /**
  * Broadcast lifecycle status
@@ -17116,6 +17216,46 @@ export type SiteBroadcastsCancelResponses = {
 };
 
 export type SiteBroadcastsCancelResponse = SiteBroadcastsCancelResponses[keyof SiteBroadcastsCancelResponses];
+
+export type SiteBroadcastsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: WorkspaceId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/{id}/review';
+};
+
+export type SiteBroadcastsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteBroadcastsReviewError = SiteBroadcastsReviewErrors[keyof SiteBroadcastsReviewErrors];
+
+export type SiteBroadcastsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: BroadcastReview;
+};
+
+export type SiteBroadcastsReviewResponse = SiteBroadcastsReviewResponses[keyof SiteBroadcastsReviewResponses];
 
 export type SiteBroadcastsScheduleData = {
   body: ScheduleBroadcastInput;

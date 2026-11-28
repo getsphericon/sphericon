@@ -5,5 +5,10 @@ package schema
 // another whose column is null too. ent's index annotation cannot say it, so the migration's diff
 // (internal/infra/devdb) adds it to these indexes of the ent schema.
 func NullsNotDistinctIndexes() []string {
-	return []string{ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex}
+	return []string{
+		ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex,
+		// One unapproved row per author of an object: a User's own has no token, a Workspace's API
+		// token no User (AuthorMixin).
+		AuthorsUnapprovedIndex("Broadcast"),
+	}
 }
