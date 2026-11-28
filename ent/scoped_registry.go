@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -999,6 +1000,73 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "integration", Target: "Integration",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["BroadcastAuthor"],
+			Name:         "BroadcastAuthor",
+			Wrapper:      reflect.TypeFor[*BroadcastAuthorScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.BroadcastAuthor.Query().Where(broadcastauthor.WorkspaceID(ws)).Order(Asc(broadcastauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastAuthor().Update().Where(broadcastauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastAuthor().Delete().Where(broadcastauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastAuthor().Create()
+				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				if src.TokenID != nil {
+					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
 				},
 			},

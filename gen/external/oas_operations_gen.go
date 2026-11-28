@@ -30,6 +30,7 @@ const (
 	BroadcastsGetOperation                   OperationName = "BroadcastsGet"
 	BroadcastsListOperation                  OperationName = "BroadcastsList"
 	BroadcastsReportOperation                OperationName = "BroadcastsReport"
+	BroadcastsReviewOperation                OperationName = "BroadcastsReview"
 	BroadcastsScheduleOperation              OperationName = "BroadcastsSchedule"
 	BroadcastsSetSegmentOperation            OperationName = "BroadcastsSetSegment"
 	BroadcastsTestSendOperation              OperationName = "BroadcastsTestSend"

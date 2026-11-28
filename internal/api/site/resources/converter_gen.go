@@ -59,6 +59,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
+	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -378,6 +379,48 @@ func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) site.AuditTa
 	siteapiAuditTarget.ID = optNilString(source.TargetID)
 	siteapiAuditTarget.Name = optNilString(source.TargetName)
 	return siteapiAuditTarget
+}
+func (c *ConverterImpl) AuthorClientToResource(source ent.Author) site.AuthorClient {
+	var siteapiAuthorClient site.AuthorClient
+	siteapiAuthorClient.Name = source.ClientName
+	siteapiAuthorClient.Host = nilNonEmpty(source.ClientHost)
+	return siteapiAuthorClient
+}
+func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) site.AuthorKind {
+	var siteapiAuthorKind site.AuthorKind
+	switch source {
+	case authorkind.APIToken:
+		siteapiAuthorKind = site.AuthorKindAPIToken
+	case authorkind.Connection:
+		siteapiAuthorKind = site.AuthorKindConnection
+	case authorkind.User:
+		siteapiAuthorKind = site.AuthorKindUser
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAuthorKind
+}
+func (c *ConverterImpl) AuthorToResource(source ent.AuthorRecord) site.Author {
+	var siteapiAuthor site.Author
+	siteapiAuthor.Kind = c.AuthorKindToResource(source.Author.Kind)
+	siteapiAuthor.User = authorUser(c, source)
+	siteapiAuthor.Token = authorToken(c, source)
+	siteapiAuthor.Client = authorClient(c, source)
+	siteapiAuthor.FirstWriteAt = timestamp(source.FirstWriteAt)
+	siteapiAuthor.LastWriteAt = timestamp(source.LastWriteAt)
+	return siteapiAuthor
+}
+func (c *ConverterImpl) AuthorTokenToResource(source ent.Author) site.AuthorToken {
+	var siteapiAuthorToken site.AuthorToken
+	siteapiAuthorToken.ID = optEntityID(source.TokenID)
+	siteapiAuthorToken.Name = source.TokenName
+	return siteapiAuthorToken
+}
+func (c *ConverterImpl) AuthorUserToResource(source ent.Author) site.AuthorUser {
+	var siteapiAuthorUser site.AuthorUser
+	siteapiAuthorUser.ID = optEntityID(source.UserID)
+	siteapiAuthorUser.Name = source.UserName
+	return siteapiAuthorUser
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
@@ -795,6 +838,15 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 		siteapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportBroadcastRecipient
+}
+func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.BroadcastReview {
+	var siteapiBroadcastReview site.BroadcastReview
+	siteapiBroadcastReview.Revision = revision(source.Revision)
+	siteapiBroadcastReview.Authors = make([]site.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		siteapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return siteapiBroadcastReview
 }
 func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site.SiteBroadcastStats {
 	var siteapiSiteBroadcastStats site.SiteBroadcastStats

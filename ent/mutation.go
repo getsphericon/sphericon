@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -108,6 +109,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -144,6 +146,7 @@ const (
 	TypeBinding                       = "Binding"
 	TypeBrandKit                      = "BrandKit"
 	TypeBroadcast                     = "Broadcast"
+	TypeBroadcastAuthor               = "BroadcastAuthor"
 	TypeBroadcastFigure               = "BroadcastFigure"
 	TypeBroadcastRecipient            = "BroadcastRecipient"
 	TypeCapturedMessage               = "CapturedMessage"
@@ -19578,6 +19581,1263 @@ func (m *BroadcastMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast edge %s", name)
+}
+
+// BroadcastAuthorMutation represents an operation that mutates the BroadcastAuthor nodes in the graph.
+type BroadcastAuthorMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	kind             *authorkind.Kind
+	user_name        *string
+	token_name       *string
+	client_name      *string
+	client_host      *string
+	approved_at      *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	broadcast        *int64
+	clearedbroadcast bool
+	user             *int64
+	cleareduser      bool
+	token            *int64
+	clearedtoken     bool
+	done             bool
+	oldValue         func(context.Context) (*BroadcastAuthor, error)
+	predicates       []predicate.BroadcastAuthor
+}
+
+var _ ent.Mutation = (*BroadcastAuthorMutation)(nil)
+
+// broadcastauthorOption allows management of the mutation configuration using functional options.
+type broadcastauthorOption func(*BroadcastAuthorMutation)
+
+// newBroadcastAuthorMutation creates new mutation for the BroadcastAuthor entity.
+func newBroadcastAuthorMutation(c config, op Op, opts ...broadcastauthorOption) *BroadcastAuthorMutation {
+	m := &BroadcastAuthorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBroadcastAuthor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBroadcastAuthorID sets the ID field of the mutation.
+func withBroadcastAuthorID(id int64) broadcastauthorOption {
+	return func(m *BroadcastAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastAuthor sets the old BroadcastAuthor of the mutation.
+func withBroadcastAuthor(node *BroadcastAuthor) broadcastauthorOption {
+	return func(m *BroadcastAuthorMutation) {
+		m.oldValue = func(context.Context) (*BroadcastAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastAuthor entities.
+func (m *BroadcastAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastAuthor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BroadcastAuthorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BroadcastAuthorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BroadcastAuthorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *BroadcastAuthorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *BroadcastAuthorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *BroadcastAuthorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *BroadcastAuthorMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *BroadcastAuthorMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *BroadcastAuthorMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (m *BroadcastAuthorMutation) SetBroadcastID(i int64) {
+	m.broadcast = &i
+}
+
+// BroadcastID returns the value of the "broadcast_id" field in the mutation.
+func (m *BroadcastAuthorMutation) BroadcastID() (r int64, exists bool) {
+	v := m.broadcast
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBroadcastID returns the old "broadcast_id" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldBroadcastID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBroadcastID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastID: %w", err)
+	}
+	return oldValue.BroadcastID, nil
+}
+
+// ResetBroadcastID resets all changes to the "broadcast_id" field.
+func (m *BroadcastAuthorMutation) ResetBroadcastID() {
+	m.broadcast = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *BroadcastAuthorMutation) SetKind(a authorkind.Kind) {
+	m.kind = &a
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *BroadcastAuthorMutation) Kind() (r authorkind.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *BroadcastAuthorMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *BroadcastAuthorMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *BroadcastAuthorMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *BroadcastAuthorMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[broadcastauthor.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *BroadcastAuthorMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, broadcastauthor.FieldUserID)
+}
+
+// SetUserName sets the "user_name" field.
+func (m *BroadcastAuthorMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *BroadcastAuthorMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ClearUserName clears the value of the "user_name" field.
+func (m *BroadcastAuthorMutation) ClearUserName() {
+	m.user_name = nil
+	m.clearedFields[broadcastauthor.FieldUserName] = struct{}{}
+}
+
+// UserNameCleared returns if the "user_name" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) UserNameCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldUserName]
+	return ok
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *BroadcastAuthorMutation) ResetUserName() {
+	m.user_name = nil
+	delete(m.clearedFields, broadcastauthor.FieldUserName)
+}
+
+// SetTokenID sets the "token_id" field.
+func (m *BroadcastAuthorMutation) SetTokenID(i int64) {
+	m.token = &i
+}
+
+// TokenID returns the value of the "token_id" field in the mutation.
+func (m *BroadcastAuthorMutation) TokenID() (r int64, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenID returns the old "token_id" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// ClearTokenID clears the value of the "token_id" field.
+func (m *BroadcastAuthorMutation) ClearTokenID() {
+	m.token = nil
+	m.clearedFields[broadcastauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenIDCleared returns if the "token_id" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) TokenIDCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldTokenID]
+	return ok
+}
+
+// ResetTokenID resets all changes to the "token_id" field.
+func (m *BroadcastAuthorMutation) ResetTokenID() {
+	m.token = nil
+	delete(m.clearedFields, broadcastauthor.FieldTokenID)
+}
+
+// SetTokenName sets the "token_name" field.
+func (m *BroadcastAuthorMutation) SetTokenName(s string) {
+	m.token_name = &s
+}
+
+// TokenName returns the value of the "token_name" field in the mutation.
+func (m *BroadcastAuthorMutation) TokenName() (r string, exists bool) {
+	v := m.token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenName returns the old "token_name" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// ClearTokenName clears the value of the "token_name" field.
+func (m *BroadcastAuthorMutation) ClearTokenName() {
+	m.token_name = nil
+	m.clearedFields[broadcastauthor.FieldTokenName] = struct{}{}
+}
+
+// TokenNameCleared returns if the "token_name" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) TokenNameCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldTokenName]
+	return ok
+}
+
+// ResetTokenName resets all changes to the "token_name" field.
+func (m *BroadcastAuthorMutation) ResetTokenName() {
+	m.token_name = nil
+	delete(m.clearedFields, broadcastauthor.FieldTokenName)
+}
+
+// SetClientName sets the "client_name" field.
+func (m *BroadcastAuthorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *BroadcastAuthorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ClearClientName clears the value of the "client_name" field.
+func (m *BroadcastAuthorMutation) ClearClientName() {
+	m.client_name = nil
+	m.clearedFields[broadcastauthor.FieldClientName] = struct{}{}
+}
+
+// ClientNameCleared returns if the "client_name" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) ClientNameCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldClientName]
+	return ok
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *BroadcastAuthorMutation) ResetClientName() {
+	m.client_name = nil
+	delete(m.clearedFields, broadcastauthor.FieldClientName)
+}
+
+// SetClientHost sets the "client_host" field.
+func (m *BroadcastAuthorMutation) SetClientHost(s string) {
+	m.client_host = &s
+}
+
+// ClientHost returns the value of the "client_host" field in the mutation.
+func (m *BroadcastAuthorMutation) ClientHost() (r string, exists bool) {
+	v := m.client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientHost returns the old "client_host" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// ClearClientHost clears the value of the "client_host" field.
+func (m *BroadcastAuthorMutation) ClearClientHost() {
+	m.client_host = nil
+	m.clearedFields[broadcastauthor.FieldClientHost] = struct{}{}
+}
+
+// ClientHostCleared returns if the "client_host" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) ClientHostCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldClientHost]
+	return ok
+}
+
+// ResetClientHost resets all changes to the "client_host" field.
+func (m *BroadcastAuthorMutation) ResetClientHost() {
+	m.client_host = nil
+	delete(m.clearedFields, broadcastauthor.FieldClientHost)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *BroadcastAuthorMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *BroadcastAuthorMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the BroadcastAuthor entity.
+// If the BroadcastAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *BroadcastAuthorMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[broadcastauthor.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *BroadcastAuthorMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[broadcastauthor.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *BroadcastAuthorMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, broadcastauthor.FieldApprovedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *BroadcastAuthorMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[broadcastauthor.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *BroadcastAuthorMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *BroadcastAuthorMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *BroadcastAuthorMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
+func (m *BroadcastAuthorMutation) ClearBroadcast() {
+	m.clearedbroadcast = true
+	m.clearedFields[broadcastauthor.FieldBroadcastID] = struct{}{}
+}
+
+// BroadcastCleared reports if the "broadcast" edge to the Broadcast entity was cleared.
+func (m *BroadcastAuthorMutation) BroadcastCleared() bool {
+	return m.clearedbroadcast
+}
+
+// BroadcastIDs returns the "broadcast" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// BroadcastID instead. It exists only for internal usage by the builders.
+func (m *BroadcastAuthorMutation) BroadcastIDs() (ids []int64) {
+	if id := m.broadcast; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetBroadcast resets all changes to the "broadcast" edge.
+func (m *BroadcastAuthorMutation) ResetBroadcast() {
+	m.broadcast = nil
+	m.clearedbroadcast = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *BroadcastAuthorMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[broadcastauthor.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *BroadcastAuthorMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *BroadcastAuthorMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *BroadcastAuthorMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (m *BroadcastAuthorMutation) ClearToken() {
+	m.clearedtoken = true
+	m.clearedFields[broadcastauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenCleared reports if the "token" edge to the ApiToken entity was cleared.
+func (m *BroadcastAuthorMutation) TokenCleared() bool {
+	return m.TokenIDCleared() || m.clearedtoken
+}
+
+// TokenIDs returns the "token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TokenID instead. It exists only for internal usage by the builders.
+func (m *BroadcastAuthorMutation) TokenIDs() (ids []int64) {
+	if id := m.token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetToken resets all changes to the "token" edge.
+func (m *BroadcastAuthorMutation) ResetToken() {
+	m.token = nil
+	m.clearedtoken = false
+}
+
+// Where appends a list predicates to the BroadcastAuthorMutation builder.
+func (m *BroadcastAuthorMutation) Where(ps ...predicate.BroadcastAuthor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BroadcastAuthorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BroadcastAuthorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BroadcastAuthor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BroadcastAuthorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BroadcastAuthorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BroadcastAuthor).
+func (m *BroadcastAuthorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BroadcastAuthorMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, broadcastauthor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, broadcastauthor.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, broadcastauthor.FieldWorkspaceID)
+	}
+	if m.broadcast != nil {
+		fields = append(fields, broadcastauthor.FieldBroadcastID)
+	}
+	if m.kind != nil {
+		fields = append(fields, broadcastauthor.FieldKind)
+	}
+	if m.user != nil {
+		fields = append(fields, broadcastauthor.FieldUserID)
+	}
+	if m.user_name != nil {
+		fields = append(fields, broadcastauthor.FieldUserName)
+	}
+	if m.token != nil {
+		fields = append(fields, broadcastauthor.FieldTokenID)
+	}
+	if m.token_name != nil {
+		fields = append(fields, broadcastauthor.FieldTokenName)
+	}
+	if m.client_name != nil {
+		fields = append(fields, broadcastauthor.FieldClientName)
+	}
+	if m.client_host != nil {
+		fields = append(fields, broadcastauthor.FieldClientHost)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, broadcastauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BroadcastAuthorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case broadcastauthor.FieldCreatedAt:
+		return m.CreatedAt()
+	case broadcastauthor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case broadcastauthor.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case broadcastauthor.FieldBroadcastID:
+		return m.BroadcastID()
+	case broadcastauthor.FieldKind:
+		return m.Kind()
+	case broadcastauthor.FieldUserID:
+		return m.UserID()
+	case broadcastauthor.FieldUserName:
+		return m.UserName()
+	case broadcastauthor.FieldTokenID:
+		return m.TokenID()
+	case broadcastauthor.FieldTokenName:
+		return m.TokenName()
+	case broadcastauthor.FieldClientName:
+		return m.ClientName()
+	case broadcastauthor.FieldClientHost:
+		return m.ClientHost()
+	case broadcastauthor.FieldApprovedAt:
+		return m.ApprovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastauthor.FieldBroadcastID:
+		return m.OldBroadcastID(ctx)
+	case broadcastauthor.FieldKind:
+		return m.OldKind(ctx)
+	case broadcastauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case broadcastauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case broadcastauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case broadcastauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case broadcastauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case broadcastauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case broadcastauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastAuthor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BroadcastAuthorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case broadcastauthor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case broadcastauthor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case broadcastauthor.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case broadcastauthor.FieldBroadcastID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBroadcastID(v)
+		return nil
+	case broadcastauthor.FieldKind:
+		v, ok := value.(authorkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case broadcastauthor.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case broadcastauthor.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case broadcastauthor.FieldTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenID(v)
+		return nil
+	case broadcastauthor.FieldTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenName(v)
+		return nil
+	case broadcastauthor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case broadcastauthor.FieldClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientHost(v)
+		return nil
+	case broadcastauthor.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastAuthor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BroadcastAuthorMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BroadcastAuthorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BroadcastAuthorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown BroadcastAuthor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BroadcastAuthorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(broadcastauthor.FieldUserID) {
+		fields = append(fields, broadcastauthor.FieldUserID)
+	}
+	if m.FieldCleared(broadcastauthor.FieldUserName) {
+		fields = append(fields, broadcastauthor.FieldUserName)
+	}
+	if m.FieldCleared(broadcastauthor.FieldTokenID) {
+		fields = append(fields, broadcastauthor.FieldTokenID)
+	}
+	if m.FieldCleared(broadcastauthor.FieldTokenName) {
+		fields = append(fields, broadcastauthor.FieldTokenName)
+	}
+	if m.FieldCleared(broadcastauthor.FieldClientName) {
+		fields = append(fields, broadcastauthor.FieldClientName)
+	}
+	if m.FieldCleared(broadcastauthor.FieldClientHost) {
+		fields = append(fields, broadcastauthor.FieldClientHost)
+	}
+	if m.FieldCleared(broadcastauthor.FieldApprovedAt) {
+		fields = append(fields, broadcastauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BroadcastAuthorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BroadcastAuthorMutation) ClearField(name string) error {
+	switch name {
+	case broadcastauthor.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case broadcastauthor.FieldUserName:
+		m.ClearUserName()
+		return nil
+	case broadcastauthor.FieldTokenID:
+		m.ClearTokenID()
+		return nil
+	case broadcastauthor.FieldTokenName:
+		m.ClearTokenName()
+		return nil
+	case broadcastauthor.FieldClientName:
+		m.ClearClientName()
+		return nil
+	case broadcastauthor.FieldClientHost:
+		m.ClearClientHost()
+		return nil
+	case broadcastauthor.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastAuthor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BroadcastAuthorMutation) ResetField(name string) error {
+	switch name {
+	case broadcastauthor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case broadcastauthor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case broadcastauthor.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case broadcastauthor.FieldBroadcastID:
+		m.ResetBroadcastID()
+		return nil
+	case broadcastauthor.FieldKind:
+		m.ResetKind()
+		return nil
+	case broadcastauthor.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case broadcastauthor.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case broadcastauthor.FieldTokenID:
+		m.ResetTokenID()
+		return nil
+	case broadcastauthor.FieldTokenName:
+		m.ResetTokenName()
+		return nil
+	case broadcastauthor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case broadcastauthor.FieldClientHost:
+		m.ResetClientHost()
+		return nil
+	case broadcastauthor.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastAuthor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BroadcastAuthorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.workspace != nil {
+		edges = append(edges, broadcastauthor.EdgeWorkspace)
+	}
+	if m.broadcast != nil {
+		edges = append(edges, broadcastauthor.EdgeBroadcast)
+	}
+	if m.user != nil {
+		edges = append(edges, broadcastauthor.EdgeUser)
+	}
+	if m.token != nil {
+		edges = append(edges, broadcastauthor.EdgeToken)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BroadcastAuthorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case broadcastauthor.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case broadcastauthor.EdgeBroadcast:
+		if id := m.broadcast; id != nil {
+			return []ent.Value{*id}
+		}
+	case broadcastauthor.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case broadcastauthor.EdgeToken:
+		if id := m.token; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BroadcastAuthorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BroadcastAuthorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BroadcastAuthorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedworkspace {
+		edges = append(edges, broadcastauthor.EdgeWorkspace)
+	}
+	if m.clearedbroadcast {
+		edges = append(edges, broadcastauthor.EdgeBroadcast)
+	}
+	if m.cleareduser {
+		edges = append(edges, broadcastauthor.EdgeUser)
+	}
+	if m.clearedtoken {
+		edges = append(edges, broadcastauthor.EdgeToken)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BroadcastAuthorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case broadcastauthor.EdgeWorkspace:
+		return m.clearedworkspace
+	case broadcastauthor.EdgeBroadcast:
+		return m.clearedbroadcast
+	case broadcastauthor.EdgeUser:
+		return m.cleareduser
+	case broadcastauthor.EdgeToken:
+		return m.clearedtoken
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BroadcastAuthorMutation) ClearEdge(name string) error {
+	switch name {
+	case broadcastauthor.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case broadcastauthor.EdgeBroadcast:
+		m.ClearBroadcast()
+		return nil
+	case broadcastauthor.EdgeUser:
+		m.ClearUser()
+		return nil
+	case broadcastauthor.EdgeToken:
+		m.ClearToken()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastAuthor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BroadcastAuthorMutation) ResetEdge(name string) error {
+	switch name {
+	case broadcastauthor.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case broadcastauthor.EdgeBroadcast:
+		m.ResetBroadcast()
+		return nil
+	case broadcastauthor.EdgeUser:
+		m.ResetUser()
+		return nil
+	case broadcastauthor.EdgeToken:
+		m.ResetToken()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastAuthor edge %s", name)
 }
 
 // BroadcastFigureMutation represents an operation that mutates the BroadcastFigure nodes in the graph.
@@ -97549,6 +98809,9 @@ type WorkspaceMutation struct {
 	broadcasts                               map[int64]struct{}
 	removedbroadcasts                        map[int64]struct{}
 	clearedbroadcasts                        bool
+	broadcast_authors                        map[int64]struct{}
+	removedbroadcast_authors                 map[int64]struct{}
+	clearedbroadcast_authors                 bool
 	broadcast_recipients                     map[int64]struct{}
 	removedbroadcast_recipients              map[int64]struct{}
 	clearedbroadcast_recipients              bool
@@ -100834,6 +102097,60 @@ func (m *WorkspaceMutation) ResetBroadcasts() {
 	m.removedbroadcasts = nil
 }
 
+// AddBroadcastAuthorIDs adds the "broadcast_authors" edge to the BroadcastAuthor entity by ids.
+func (m *WorkspaceMutation) AddBroadcastAuthorIDs(ids ...int64) {
+	if m.broadcast_authors == nil {
+		m.broadcast_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastAuthors clears the "broadcast_authors" edge to the BroadcastAuthor entity.
+func (m *WorkspaceMutation) ClearBroadcastAuthors() {
+	m.clearedbroadcast_authors = true
+}
+
+// BroadcastAuthorsCleared reports if the "broadcast_authors" edge to the BroadcastAuthor entity was cleared.
+func (m *WorkspaceMutation) BroadcastAuthorsCleared() bool {
+	return m.clearedbroadcast_authors
+}
+
+// RemoveBroadcastAuthorIDs removes the "broadcast_authors" edge to the BroadcastAuthor entity by IDs.
+func (m *WorkspaceMutation) RemoveBroadcastAuthorIDs(ids ...int64) {
+	if m.removedbroadcast_authors == nil {
+		m.removedbroadcast_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_authors, ids[i])
+		m.removedbroadcast_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastAuthors returns the removed IDs of the "broadcast_authors" edge to the BroadcastAuthor entity.
+func (m *WorkspaceMutation) RemovedBroadcastAuthorsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastAuthorsIDs returns the "broadcast_authors" edge IDs in the mutation.
+func (m *WorkspaceMutation) BroadcastAuthorsIDs() (ids []int64) {
+	for id := range m.broadcast_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastAuthors resets all changes to the "broadcast_authors" edge.
+func (m *WorkspaceMutation) ResetBroadcastAuthors() {
+	m.broadcast_authors = nil
+	m.clearedbroadcast_authors = false
+	m.removedbroadcast_authors = nil
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by ids.
 func (m *WorkspaceMutation) AddBroadcastRecipientIDs(ids ...int64) {
 	if m.broadcast_recipients == nil {
@@ -103491,7 +104808,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 66)
+	edges := make([]string, 0, 67)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -103584,6 +104901,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.broadcasts != nil {
 		edges = append(edges, workspace.EdgeBroadcasts)
+	}
+	if m.broadcast_authors != nil {
+		edges = append(edges, workspace.EdgeBroadcastAuthors)
 	}
 	if m.broadcast_recipients != nil {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -103883,6 +105203,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeBroadcastAuthors:
+		ids := make([]ent.Value, 0, len(m.broadcast_authors))
+		for id := range m.broadcast_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.broadcast_recipients))
 		for id := range m.broadcast_recipients {
@@ -104097,7 +105423,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 66)
+	edges := make([]string, 0, 67)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -104190,6 +105516,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedbroadcasts != nil {
 		edges = append(edges, workspace.EdgeBroadcasts)
+	}
+	if m.removedbroadcast_authors != nil {
+		edges = append(edges, workspace.EdgeBroadcastAuthors)
 	}
 	if m.removedbroadcast_recipients != nil {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -104486,6 +105815,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeBroadcastAuthors:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_authors))
+		for id := range m.removedbroadcast_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.removedbroadcast_recipients))
 		for id := range m.removedbroadcast_recipients {
@@ -104696,7 +106031,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 66)
+	edges := make([]string, 0, 67)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -104789,6 +106124,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedbroadcasts {
 		edges = append(edges, workspace.EdgeBroadcasts)
+	}
+	if m.clearedbroadcast_authors {
+		edges = append(edges, workspace.EdgeBroadcastAuthors)
 	}
 	if m.clearedbroadcast_recipients {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -104964,6 +106302,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedsending_windows
 	case workspace.EdgeBroadcasts:
 		return m.clearedbroadcasts
+	case workspace.EdgeBroadcastAuthors:
+		return m.clearedbroadcast_authors
 	case workspace.EdgeBroadcastRecipients:
 		return m.clearedbroadcast_recipients
 	case workspace.EdgeBroadcastFigures:
@@ -105145,6 +106485,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeBroadcasts:
 		m.ResetBroadcasts()
+		return nil
+	case workspace.EdgeBroadcastAuthors:
+		m.ResetBroadcastAuthors()
 		return nil
 	case workspace.EdgeBroadcastRecipients:
 		m.ResetBroadcastRecipients()

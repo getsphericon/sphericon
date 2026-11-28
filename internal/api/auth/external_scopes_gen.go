@@ -35,6 +35,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.BroadcastsGetOperation:                   {apitokens.ScopeBroadcastsRead},
 	externalapi.BroadcastsListOperation:                  {apitokens.ScopeBroadcastsRead},
 	externalapi.BroadcastsReportOperation:                {apitokens.ScopeBroadcastsRead},
+	externalapi.BroadcastsReviewOperation:                {apitokens.ScopeBroadcastsRead},
 	externalapi.BroadcastsScheduleOperation:              {apitokens.ScopeBroadcastsSend},
 	externalapi.BroadcastsSetSegmentOperation:            {apitokens.ScopeBroadcastsWrite},
 	externalapi.BroadcastsTestSendOperation:              {apitokens.ScopeBroadcastsWrite},
