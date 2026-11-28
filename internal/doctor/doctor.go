@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
@@ -35,6 +36,9 @@ const (
 
 // recentMail is how many of the newest sent messages the origin check reads.
 const recentMail = 200
+
+// dkimLookups bounds the DKIM lookups in flight at once.
+const dkimLookups = 16
 
 // Status is the verdict of one Check.
 type Status string
@@ -102,8 +106,10 @@ type Input struct {
 	LookupTXT domainname.TXTLookup
 }
 
-// Run performs every check, in the order the report prints them. Without a configuration it
-// reports that alone; without a database, each check that needs one fails by name.
+// Run performs every check. Without a configuration it reports that alone; without a database,
+// each check that needs one fails by name. The checks read only Input, never another check's
+// result, so they run at once and a slow network adds the longest wait, not the sum of them;
+// the report keeps a fixed order all the same.
 func Run(ctx context.Context, in Input) Report {
 	var r Report
 	if in.ConfigErr != nil || in.Config == nil {
@@ -113,13 +119,24 @@ func Run(ctx context.Context, in Input) Report {
 	}
 	r.add("configuration", Pass, "the configuration loads", "")
 
-	checkDatabase(ctx, &r, in)
-	checkSMTP(ctx, &r, in)
-	checkAppURL(ctx, &r, in)
-	checkSecrets(&r, in)
-	checkLicense(&r, in)
-	checkDKIM(ctx, &r, in)
-	checkMailOrigin(ctx, &r, in)
+	sections := []func(*Report){
+		func(s *Report) { checkDatabase(ctx, s, in) },
+		func(s *Report) { checkSMTP(ctx, s, in) },
+		func(s *Report) { checkAppURL(ctx, s, in) },
+		func(s *Report) { checkSecrets(s, in) },
+		func(s *Report) { checkLicense(s, in) },
+		func(s *Report) { checkDKIM(ctx, s, in) },
+		func(s *Report) { checkMailOrigin(ctx, s, in) },
+	}
+	parts := make([]Report, len(sections))
+	var wg sync.WaitGroup
+	for i, check := range sections {
+		wg.Go(func() { check(&parts[i]) })
+	}
+	wg.Wait()
+	for _, p := range parts {
+		r.Checks = append(r.Checks, p.Checks...)
+	}
 	return r
 }
 
