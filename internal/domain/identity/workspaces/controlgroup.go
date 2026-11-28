@@ -35,9 +35,13 @@ const (
 // DefaultControlGroupShare is the share of a Control group before its first period (ADR 0163).
 const DefaultControlGroupShare = 5
 
-// ErrControlGroupOff refuses a reset of a Control group that is off: there is no group to draw
-// anew until it is turned on.
+// ErrControlGroupOff refuses a reset or a new share of a Control group that is off: there is no
+// group to draw anew until it is turned on, which takes the share with it.
 var ErrControlGroupOff = validation.Conflict("workspaces: the control group is off", i18n.ErrorsControlGroupOff)
+
+// ErrControlGroupTurnedOff refuses a change that turns the Control group off and also resets it or
+// gives it a new share: the change contradicts itself.
+var ErrControlGroupTurnedOff = validation.RefuseField(fieldname.Enabled, "workspaces: the change turns the control group off", i18n.ErrorsControlGroupTurnedOff)
 
 // ControlGroup is the Workspace's Control group (ADR 0163) with the Workspace's revision it was read
 // at (ADR 0119): whether it is on, its share (the running period's, else the last period's, the
@@ -76,8 +80,9 @@ type SetControlGroupInput struct {
 // it (ADR 0163). A period is one group, drawn by its own salt at its own share, so turning the group
 // on, a new share and a reset each end the running period, if any, and open a new one with a new
 // salt, and turning it off ends it; an ended period stays for the report. A share outside the
-// contract's bounds (bounds.ControlGroupShare) is refused, and so is a reset of a group that is off
-// or turned off by the same change (ErrControlGroupOff). It is an edit made on in.Revision, as every
+// contract's bounds (bounds.ControlGroupShare) is refused; so are a reset and a new share of a group
+// that is off (ErrControlGroupOff: the share is chosen when it is turned on), or that the same
+// change turns off (ErrControlGroupTurnedOff). It is an edit made on in.Revision, as every
 // edit of the Workspace's settings is: a change moves the Workspace's revision and is recorded as
 // one `workspace.control_group_change` Audit entry of the scope's actor; one that changes nothing
 // writes and records nothing, and is still refused on a stale revision (ErrRevisionChanged).
@@ -99,7 +104,11 @@ func (m *Module) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetContr
 		if in.Share != nil {
 			after.Share = *in.Share
 		}
-		if in.Reset && !after.Enabled {
+		if !after.Enabled && (in.Reset || after.Share != before.Share) {
+			// A share is kept by the period it draws, so an off group has none to change.
+			if in.Enabled != nil {
+				return ErrControlGroupTurnedOff
+			}
 			return ErrControlGroupOff
 		}
 		diff := map[string]any{}
@@ -112,8 +121,6 @@ func (m *Module) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetContr
 		newPeriod := after.Enabled && (!before.Enabled || after.Share != before.Share || in.Reset)
 		endPeriod := before.Enabled && (!after.Enabled || newPeriod)
 		if !newPeriod && !endPeriod {
-			// A share changed while the group is off is no period, and stays unrecorded until one
-			// starts with it.
 			_, err := edit(ts, in.Revision).Save(ctx)
 			return err
 		}

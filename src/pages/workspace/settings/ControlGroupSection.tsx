@@ -1,7 +1,8 @@
-import { Button, Group, NumberInput, Stack, Switch, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, NumberInput, Stack, Table, Text, Title } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -21,6 +22,7 @@ import { zControlGroupShare } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useSchemaForm } from '../../../resources/schemaForm.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -30,8 +32,68 @@ const shareBounds = boundsOf(zControlGroupShare)
 // The console advises a period of at least 30 days before the group is drawn again (ADR 0163).
 const advisedPeriodMinutes = 30 * 24 * 60
 
-// The switch, the share and the reset, for an Owner or Admin. A new share and a reset each start a
-// new period, so both ask first, and a reset before 30 days says the period is short.
+// The form of the share a period holds back, in a modal: the share to turn the group on with, or a
+// new share, which starts a new period (description says so). The contract's bounds judge it.
+function ShareForm({
+  share,
+  description,
+  submitLabel,
+  pending,
+  onSubmit,
+  onCancel,
+}: {
+  share: number
+  description: string
+  submitLabel: string
+  pending: boolean
+  onSubmit: (share: number) => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  const schema = z.object({
+    share: z
+      .union([z.number(), z.literal('')])
+      .refine((value) => zControlGroupShare.safeParse(value).success, {
+        error: t(($) => $.settings.controlGroup.shareInvalid, shareBounds),
+      })
+      .transform(Number),
+  })
+  const form = useSchemaForm(schema, { share })
+  return (
+    <form onSubmit={form.onSubmit((values) => onSubmit(values.share))}>
+      <Stack>
+        <Text size="sm" c="dimmed">
+          {description}
+        </Text>
+        <NumberInput
+          label={t(($) => $.settings.controlGroup.shareLabel)}
+          description={t(($) => $.settings.controlGroup.shareDescription, shareBounds)}
+          withAsterisk
+          data-autofocus
+          suffix="%"
+          allowDecimal={false}
+          allowNegative={false}
+          min={shareBounds.min}
+          max={shareBounds.max}
+          clampBehavior="none"
+          {...form.getInputProps('share')}
+        />
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onCancel}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={pending}>
+            {submitLabel}
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  )
+}
+
+// What an Owner or Admin does with the group: turn it on with a share, change the share, reset it or
+// turn it off. A new share and a reset start a new period, and turning it off ends the period, so
+// each asks first; one before 30 days says the period is short.
 function ControlGroupSettings({
   workspace,
   group,
@@ -40,14 +102,16 @@ function ControlGroupSettings({
   group: SiteControlGroupResource
 }) {
   const { t } = useTranslation()
+  const f = useFormat()
   const confirm = useConfirmation()
-  const [share, setShare] = useState<number>(group.share)
+  const [opened, { open, close }] = useDisclosure(false)
   const mutation = useResourceMutation({
     mutation: siteWorkspacesUpdateControlGroupMutation(),
     successMessage: t(($) => $.settings.controlGroup.saved),
     errorTitle: t(($) => $.settings.controlGroup.errorTitle),
     forbiddenMessage: t(($) => $.settings.controlGroup.forbidden),
     rereadOnError: true,
+    onDone: close,
   })
   const change = (body: Omit<SiteUpdateControlGroupInput, 'revision'>) =>
     mutation.mutate({
@@ -55,65 +119,84 @@ function ControlGroupSettings({
       body: { revision: group.revision, ...body },
     })
   const short = group.startedAt !== null && -minutesUntil(group.startedAt) < advisedPeriodMinutes
-  const newPeriodDescription = short
+  const newPeriod = short
     ? t(($) => $.settings.controlGroup.newPeriodShort)
     : t(($) => $.settings.controlGroup.newPeriod)
 
   return (
     <Stack gap="sm">
-      <Switch
-        label={t(($) => $.settings.controlGroup.switchLabel)}
-        checked={group.enabled}
-        disabled={mutation.isPending}
-        onChange={(event) => change({ enabled: event.currentTarget.checked, share })}
-      />
-      <Group align="flex-end" gap="sm">
-        <NumberInput
-          label={t(($) => $.settings.controlGroup.shareLabel)}
-          description={t(($) => $.settings.controlGroup.shareDescription)}
-          min={shareBounds.min}
-          max={shareBounds.max}
-          suffix="%"
-          allowDecimal={false}
-          value={share}
-          onChange={(value) => setShare(typeof value === 'number' ? value : group.share)}
-          w={200}
-        />
-        <Button
-          variant="default"
-          disabled={mutation.isPending || share === group.share}
-          onClick={() =>
-            group.enabled
-              ? confirm({
-                  title: t(($) => $.settings.controlGroup.shareConfirmTitle),
-                  description: newPeriodDescription,
-                  confirmLabel: t(($) => $.settings.controlGroup.changeShare),
-                  onConfirm: () => change({ share }),
-                })
-              : change({ share })
-          }
-        >
-          {t(($) => $.settings.controlGroup.changeShare)}
+      <Text size="sm">
+        {group.startedAt === null
+          ? t(($) => $.settings.controlGroup.off)
+          : t(($) => $.settings.controlGroup.onSince, {
+              share: group.share,
+              start: f.formatDate(group.startedAt),
+            })}
+      </Text>
+      <Group>
+        <Button variant="light" onClick={open}>
+          {group.enabled
+            ? t(($) => $.settings.controlGroup.changeShare)
+            : t(($) => $.settings.controlGroup.turnOn)}
         </Button>
+        {group.enabled ? (
+          <>
+            <Button
+              variant="default"
+              loading={mutation.isPending}
+              onClick={() =>
+                confirm({
+                  title: t(($) => $.settings.controlGroup.resetConfirmTitle),
+                  description: newPeriod,
+                  confirmLabel: t(($) => $.settings.controlGroup.reset),
+                  onConfirm: () => change({ reset: true }),
+                })
+              }
+            >
+              {t(($) => $.settings.controlGroup.reset)}
+            </Button>
+            <Button
+              variant="subtle"
+              color="red"
+              loading={mutation.isPending}
+              onClick={() =>
+                confirm({
+                  title: t(($) => $.settings.controlGroup.turnOffConfirmTitle),
+                  description: t(($) => $.settings.controlGroup.turnOffDescription),
+                  confirmLabel: t(($) => $.settings.controlGroup.turnOff),
+                  onConfirm: () => change({ enabled: false }),
+                })
+              }
+            >
+              {t(($) => $.settings.controlGroup.turnOff)}
+            </Button>
+          </>
+        ) : null}
       </Group>
-      {group.enabled ? (
-        <Group>
-          <Button
-            variant="default"
-            disabled={mutation.isPending}
-            onClick={() =>
-              confirm({
-                title: t(($) => $.settings.controlGroup.resetConfirmTitle),
-                description: newPeriodDescription,
-                confirmLabel: t(($) => $.settings.controlGroup.reset),
-                onConfirm: () => change({ reset: true }),
-              })
-            }
-          >
-            {t(($) => $.settings.controlGroup.reset)}
-          </Button>
-        </Group>
-      ) : null}
+      <Modal
+        opened={opened}
+        onClose={close}
+        title={
+          group.enabled
+            ? t(($) => $.settings.controlGroup.shareConfirmTitle)
+            : t(($) => $.settings.controlGroup.turnOnTitle)
+        }
+      >
+        <ShareForm
+          share={group.share}
+          description={
+            group.enabled ? newPeriod : t(($) => $.settings.controlGroup.turnOnDescription)
+          }
+          submitLabel={
+            group.enabled
+              ? t(($) => $.settings.controlGroup.changeShare)
+              : t(($) => $.settings.controlGroup.turnOn)
+          }
+          pending={mutation.isPending}
+          onSubmit={(share) => change(group.enabled ? { share } : { enabled: true, share })}
+          onCancel={close}
+        />
+      </Modal>
     </Stack>
   )
 }
@@ -208,23 +291,22 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
 // The group's settings and its report: every member reads them, an Owner or Admin changes them.
 function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
+  const f = useFormat()
   const path = { workspaceId: workspace.id }
   const { data: group } = useSuspenseQuery(siteWorkspacesGetControlGroupOptions({ path }))
   const { data: report } = useSuspenseQuery(siteWorkspacesGetControlGroupReportOptions({ path }))
   return (
     <Stack gap="lg">
       {can(workspace, 'revenue:configure') ? (
-        <ControlGroupSettings
-          // A new read of the group starts the share over from what is stored.
-          key={`${group.revision}`}
-          workspace={workspace}
-          group={group}
-        />
+        <ControlGroupSettings workspace={workspace} group={group} />
       ) : (
         <Text size="sm">
-          {group.enabled
-            ? t(($) => $.settings.controlGroup.on, { share: group.share })
-            : t(($) => $.settings.controlGroup.off)}
+          {group.startedAt === null
+            ? t(($) => $.settings.controlGroup.off)
+            : t(($) => $.settings.controlGroup.onSince, {
+                share: group.share,
+                start: f.formatDate(group.startedAt),
+              })}
         </Text>
       )}
       {report.periods.length === 0 ? (

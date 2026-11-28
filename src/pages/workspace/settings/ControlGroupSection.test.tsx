@@ -53,7 +53,7 @@ const march: ControlGroupPeriodReport = {
   },
 }
 
-test('revenue:configure turns the control group on at the share it shows', async () => {
+test('revenue:configure turns the control group on at the share it chooses', async () => {
   const sent: SiteUpdateControlGroupInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
@@ -79,9 +79,11 @@ test('revenue:configure turns the control group on at the share it shows', async
       screen.getByText('No figures yet: the report starts when the control group is turned on.'),
     )
     .toBeInTheDocument()
-  await screen.getByRole('switch', { name: 'Hold back a control group' }).click()
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+  await screen.getByRole('textbox', { name: /Share held back/ }).fill('10')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 5 }])
+  await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 10 }])
 })
 
 test('every member reads the report of each period, and a member changes nothing', async () => {
@@ -98,5 +100,5 @@ test('every member reads the report of each period, and a member changes nothing
   await expect.element(screen.getByRole('cell', { name: '185' })).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()
   await expect.element(screen.getByText('95% interval: -$9.00 to $0.50')).toBeInTheDocument()
-  await expect.element(screen.getByRole('switch')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Turn on' })).not.toBeInTheDocument()
 })

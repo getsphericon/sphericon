@@ -199,6 +199,7 @@ var (
 	ErrorsContactPhoneMissing                             = ID{key: "errors.contact_phone_missing"}
 	ErrorsContactRevisionChanged                          = ID{key: "errors.contact_revision_changed"}
 	ErrorsControlGroupOff                                 = ID{key: "errors.control_group_off"}
+	ErrorsControlGroupTurnedOff                           = ID{key: "errors.control_group_turned_off"}
 	ErrorsCurrencyUnknown                                 = ID{key: "errors.currency_unknown"}
 	ErrorsCurrentPasswordIncorrect                        = ID{key: "errors.current_password_incorrect"}
 	ErrorsCurrentPasswordRequired                         = ID{key: "errors.current_password_required"}
