@@ -129,39 +129,52 @@ func Setup(ctx context.Context, cfg *config.Config, env string, build BuildInfo)
 // sphericon_build_info: present while the Release check (ADR 0032) has cached a newer
 // release, absent otherwise. latest reads that cached result (it asks nobody) and runs on
 // every scrape; a read that fails reports nothing and goes to OpenTelemetry's error handler. Call it
-// after Setup.
-func ObserveReleaseAvailable(latest func(context.Context) (string, error)) error {
-	_, err := otel.GetMeterProvider().Meter("sphericon").Int64ObservableGauge("sphericon_release_available",
-		otelmetric.WithDescription("A newer release exists than the one this process runs; always 1, labelled with it."),
-		otelmetric.WithInt64Callback(func(ctx context.Context, o otelmetric.Int64Observer) error {
-			v, err := latest(ctx)
-			if err != nil {
-				return err
-			}
-			if v == "" {
-				return nil
-			}
-			o.Observe(1, otelmetric.WithAttributes(attribute.String("latest", v)))
-			return nil
-		}))
-	return err
+// after Setup; the function it returns takes the callback off the meter.
+func ObserveReleaseAvailable(latest func(context.Context) (string, error)) (func() error, error) {
+	meter := otel.GetMeterProvider().Meter("sphericon")
+	gauge, err := meter.Int64ObservableGauge("sphericon_release_available",
+		otelmetric.WithDescription("A newer release exists than the one this process runs; always 1, labelled with it."))
+	if err != nil {
+		return nil, err
+	}
+	reg, err := meter.RegisterCallback(func(ctx context.Context, o otelmetric.Observer) error {
+		v, err := latest(ctx)
+		if err != nil {
+			return err
+		}
+		if v != "" {
+			o.ObserveInt64(gauge, 1, otelmetric.WithAttributes(attribute.String("latest", v)))
+		}
+		return nil
+	}, gauge)
+	if err != nil {
+		return nil, err
+	}
+	return reg.Unregister, nil
 }
 
 // ObserveLicenseExpired registers sphericon_license_expired: 1 while the license key has
 // lapsed and the Instance runs the core (ADR 0035), 0 otherwise, so the SaaS deployment
-// alerts on it. Call it after Setup.
-func ObserveLicenseExpired(expired func() bool) error {
-	_, err := otel.GetMeterProvider().Meter("sphericon").Int64ObservableGauge("sphericon_license_expired",
-		otelmetric.WithDescription("1 when the license key has expired and the Instance runs the open-source core."),
-		otelmetric.WithInt64Callback(func(_ context.Context, o otelmetric.Int64Observer) error {
-			if expired() {
-				o.Observe(1)
-			} else {
-				o.Observe(0)
-			}
-			return nil
-		}))
-	return err
+// alerts on it. Call it after Setup; the function it returns takes the callback off the meter.
+func ObserveLicenseExpired(expired func() bool) (func() error, error) {
+	meter := otel.GetMeterProvider().Meter("sphericon")
+	gauge, err := meter.Int64ObservableGauge("sphericon_license_expired",
+		otelmetric.WithDescription("1 when the license key has expired and the Instance runs the open-source core."))
+	if err != nil {
+		return nil, err
+	}
+	reg, err := meter.RegisterCallback(func(_ context.Context, o otelmetric.Observer) error {
+		var v int64
+		if expired() {
+			v = 1
+		}
+		o.ObserveInt64(gauge, v)
+		return nil
+	}, gauge)
+	if err != nil {
+		return nil, err
+	}
+	return reg.Unregister, nil
 }
 
 // loadConfig parses the file OTEL_CONFIG_FILE names (environment references in it

@@ -45,9 +45,9 @@ func tracked(env *testhelper.TestEnv, deps outboundmessages.Deps) *outboundmessa
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), deps, outboundmessages.Config{}, time.Now)
 }
 
-// trackingDomains is what the composition root passes while the Instance offers Tracking domains.
+// trackingDomains is the Instance's Tracking domains, which the test profile offers.
 func trackingDomains(env *testhelper.TestEnv) outboundmessages.Deps {
-	return outboundmessages.Deps{TrackingHosts: trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})}
+	return outboundmessages.Deps{TrackingHosts: testhelper.Module[*trackingdomains.Module](env)}
 }
 
 // Every link of a Workspace whose current Tracking domain serves is on it, whatever the
@@ -72,7 +72,7 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 		deps outboundmessages.Deps
 	}{
 		{"dns verified", fixtures.InitechID, trackingDomains(env)},
-		{"feature off", fixtures.UmbrellaID, outboundmessages.Deps{}},
+		{"feature off", fixtures.UmbrellaID, outboundmessages.Deps{TrackingHosts: trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})}},
 	}
 	for _, c := range cases {
 		domain, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), dkimstate.Verified()).First(t.Context())

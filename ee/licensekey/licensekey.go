@@ -62,6 +62,10 @@ func (l *License) LapsedAt() (time.Time, bool) {
 	return l.lapsedAt, true
 }
 
+// Active reports whether the License switches anything on: a key that is set, has not lapsed and
+// licenses a feature. An empty or lapsed key runs the core (ADR 0035).
+func (l *License) Active() bool { return l != nil && len(l.features) > 0 }
+
 // Has reports whether the feature is licensed. Safe on a nil License.
 func (l *License) Has(f Feature) bool {
 	return l != nil && l.features[f]

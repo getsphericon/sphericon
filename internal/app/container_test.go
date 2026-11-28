@@ -22,7 +22,7 @@ import (
 // whose workers drive Outbound send, the modules would need each other and the container could
 // not build them in this order.
 func TestQueueingWorkNeedsNoJobClient(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	injector := app.Container(cfg)

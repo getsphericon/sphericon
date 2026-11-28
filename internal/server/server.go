@@ -212,9 +212,12 @@ type StaffSections interface {
 // no handler, which New mounts as a 404; nil sections (no `staff` license) leave every path the
 // core does not route a 404.
 //
-// jobs is the job queue's UI (River UI), served under paths.StaffJobs to a signed-in Staff member
-// only; nil leaves that path to the contract's server (a 404).
-func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, sections StaffSections, jobs http.Handler) (http.Handler, error) {
+// jobs builds the job queue's UI (River UI), served under paths.StaffJobs to a signed-in Staff
+// member only; it is called only when there is a Staff surface to reach it. Nil leaves that path to
+// the contract's server (a 404).
+func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, sections StaffSections,
+	jobs func() (http.Handler, error),
+) (http.Handler, error) {
 	core := apistaff.NewSurface(members, items, inst)
 	if core == nil {
 		return nil, nil
@@ -235,8 +238,12 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	if jobs == nil {
 		return api, nil
 	}
+	ui, err := jobs()
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
-	mux.Handle(paths.StaffJobs+"/", apistaff.RequireSession(members.Sessions(), jobs))
+	mux.Handle(paths.StaffJobs+"/", apistaff.RequireSession(members.Sessions(), ui))
 	mux.Handle("/", api)
 	return mux, nil
 }

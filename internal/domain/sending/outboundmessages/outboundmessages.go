@@ -338,9 +338,10 @@ type Deps struct {
 	// are posted. Without both, the SMS Channel has no Integration that can send.
 	SMS   SMSSenders
 	Hooks HookURLs
-	// TrackingHosts turns on Tracking domains (SPHERICON_TRACKING_CNAME_TARGET is set): every
-	// tracked message of a Workspace whose Tracking domain serves gets its links on that host. Nil,
-	// every link uses the Instance's host (ADR 0038, ADR 0071).
+	// TrackingHosts names a Workspace's serving Tracking domain: every tracked message of a
+	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
+	// Instance offers no Tracking domains. Nil, every link uses the Instance's host (ADR 0038,
+	// ADR 0071).
 	TrackingHosts TrackingHosts
 	// System is the Instance's System sender, which a Test send falls back to while the Workspace
 	// has no verified Sending domain (ADR 0041); nil on an Instance with no outbound mail.

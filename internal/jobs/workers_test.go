@@ -113,7 +113,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	mod := newMod(env, resolvingTo(fs), time.Now)
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
 		Ent: env.DB, Bus: env.Bus, Outbound: mod, Cipher: cipher, SystemSender: env.SystemMail,
-		OutboundAllow: cfg.OutboundAllow, Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
+		Delivery: webhook.NewClientAllowing(webhook.DeliveryTimeout, cfg.OutboundAllow), Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
 	require.NoError(t, err)

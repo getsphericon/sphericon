@@ -10,6 +10,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"slices"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -21,11 +22,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 )
 
-// Clients builds the ent clients of one Instance: the core's hooks and guards, then the
-// Enterprise Edition's it was made WithEdition. The application builds one (internal/app) and
-// the test harness builds its own clients through that one.
+// Clients builds the ent clients of one Instance: the core's recorded logs, then the Enterprise
+// Edition's it was made WithEdition. The application builds one (internal/app) and the test
+// harness builds its own clients through that one.
 type Clients struct {
-	hooks, guards []ent.Hook
+	logs []recordedLog
 }
 
 // recordedLog is a log a write moves in its own transaction: the hook a client bound to a
@@ -41,12 +42,19 @@ var coreLogs = []recordedLog{
 
 // Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
-var Core Clients
+var Core = Clients{logs: coreLogs}
 
-// WithEdition is the clients that carry the Enterprise Edition's hooks with the core's: hooks on
-// a client bound to a transaction and guards on any other, as ee.Hooks returns them.
-func WithEdition(hooks, guards []ent.Hook) Clients {
-	return Clients{hooks: hooks, guards: guards}
+// WithEdition is the clients that carry the Enterprise Edition's recorded logs with the core's,
+// as ee.Hooks returns them: its hooks and their guards, the guard of each hook at the same index.
+func WithEdition(hooks, guards []ent.Hook) (Clients, error) {
+	if len(hooks) != len(guards) {
+		return Clients{}, fmt.Errorf("entclient: the Edition gives %d hooks and %d guards; each hook needs its guard", len(hooks), len(guards))
+	}
+	logs := slices.Clone(coreLogs)
+	for k := range hooks {
+		logs = append(logs, recordedLog{hooks[k], guards[k]})
+	}
+	return Clients{logs: logs}, nil
 }
 
 // New is the plain client: it refuses a change a hook would record (a Workspace or User feed
@@ -55,10 +63,9 @@ func WithEdition(hooks, guards []ent.Hook) Clients {
 func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
 	client.Use(Revision)
-	for _, l := range coreLogs {
+	for _, l := range c.logs {
 		client.Use(l.guard)
 	}
-	client.Use(c.guards...)
 	return client
 }
 
@@ -68,10 +75,9 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 func (c Clients) NewTx(drv dialect.Driver) *ent.Client {
 	client := ent.NewClient(ent.Driver(drv))
 	client.Use(Revision)
-	for _, l := range coreLogs {
+	for _, l := range c.logs {
 		client.Use(l.hook)
 	}
-	client.Use(c.hooks...)
 	return client
 }
 

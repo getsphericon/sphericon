@@ -51,7 +51,7 @@ func TestNewLoadsTheCustomPresetsOfTheInstanceDirectory(t *testing.T) {
 }
 
 func TestNewStopsOnABrokenCustomPreset(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	t.Setenv("SPHERICON_PRESETS_DIR", writePresetDir(t, map[string]string{"typo.yaml": "version: 1\nname: [\n"}))
 
 	_, err := app.New("test")
@@ -60,7 +60,7 @@ func TestNewStopsOnABrokenCustomPreset(t *testing.T) {
 }
 
 func TestNewStopsOnACustomPresetThatReusesABuiltInName(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	mine := strings.Replace(customPreset, "acme-relay", "generic", 1)
 	t.Setenv("SPHERICON_PRESETS_DIR", writePresetDir(t, map[string]string{"mine.yaml": mine}))
 
@@ -70,10 +70,10 @@ func TestNewStopsOnACustomPresetThatReusesABuiltInName(t *testing.T) {
 }
 
 func TestNewStopsWhenThePresetsDirectoryIsMissing(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	t.Setenv("SPHERICON_PRESETS_DIR", filepath.Join(t.TempDir(), "absent"))
 
 	_, err := app.New("test")
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "SPHERICON_PRESETS_DIR")
 }

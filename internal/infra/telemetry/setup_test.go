@@ -71,7 +71,9 @@ func TestSetupPullOnly(t *testing.T) {
 func TestLicenseExpiredGaugeFollowsTheLapse(t *testing.T) {
 	testhelper.InstallOtel(t, setup(telemetry.BuildInfo{Version: "0.1.0", Commit: "abc"}))
 	var lapsed atomic.Bool
-	require.NoError(t, telemetry.ObserveLicenseExpired(lapsed.Load))
+	unregister, err := telemetry.ObserveLicenseExpired(lapsed.Load)
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, unregister()) })
 
 	_, body := scrape(t)
 	assert.Regexp(t, `sphericon_license_expired(\{[^}]*\})? 0`, body)
@@ -87,7 +89,9 @@ func TestReleaseAvailableGaugeFollowsTheCachedResult(t *testing.T) {
 	testhelper.InstallOtel(t, setup(telemetry.BuildInfo{Version: "0.1.0", Commit: "abc"}))
 	var latest atomic.Value
 	latest.Store("0.2.0")
-	require.NoError(t, telemetry.ObserveReleaseAvailable(func(context.Context) (string, error) { return latest.Load().(string), nil }))
+	unregister, err := telemetry.ObserveReleaseAvailable(func(context.Context) (string, error) { return latest.Load().(string), nil })
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, unregister()) })
 
 	_, body := scrape(t)
 	assert.Regexp(t, `sphericon_release_available\{[^}]*latest="0.2.0"[^}]*\} 1`, body)

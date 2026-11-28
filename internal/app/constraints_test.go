@@ -196,8 +196,19 @@ func parse(t *testing.T, path string) *ast.File {
 }
 
 // parseDir parses the Go files of dir: its tests, or the files that are no test.
+// parsedDirs keeps each directory parseDir read: every refusal reads its owner's directory twice.
+var parsedDirs = map[parsedDir][]*ast.File{}
+
+type parsedDir struct {
+	dir   string
+	tests bool
+}
+
 func parseDir(t *testing.T, dir string, tests bool) []*ast.File {
 	t.Helper()
+	if files, ok := parsedDirs[parsedDir{dir, tests}]; ok {
+		return files
+	}
 	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
 	var files []*ast.File
@@ -208,6 +219,7 @@ func parseDir(t *testing.T, dir string, tests bool) []*ast.File {
 		}
 		files = append(files, parse(t, filepath.Join(dir, name)))
 	}
+	parsedDirs[parsedDir{dir, tests}] = files
 	return files
 }
 
