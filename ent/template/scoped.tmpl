@@ -31,7 +31,7 @@ import (
 func (s *Scoped) conflict(columns []string, target *sql.Predicate) []sql.ConflictOption {
 	opts := []sql.ConflictOption{
 		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ("workspace_id", s.ws)),
+		sql.UpdateWhere(sql.EQ("{{ workspaceColumn }}", s.ws)),
 	}
 	if target != nil {
 		opts = append(opts, sql.ConflictWhere(target))
@@ -58,7 +58,7 @@ type ScopedAssign struct {
 // Set assigns a column. An assignment to workspace_id is refused (Save returns
 // ErrWorkspaceAssign) and never reaches the statement.
 func (a *ScopedAssign) Set(column string, v any) *ScopedAssign {
-	if column == "workspace_id" {
+	if column == "{{ workspaceColumn }}" {
 		a.workspace = true
 		return a
 	}
@@ -94,14 +94,14 @@ func (s *Scoped) WorkspaceID() int64 { return s.ws }
 // Workspace loads the Workspace row the client is confined to. The Workspace is the
 // tenant root, not a Workspace-owned entity, so it has no wrapper of its own: this
 // read is the one way in, and EditWorkspaceAt the edit of its settings (scoped_tenant.tmpl).
-func (s *Scoped) Workspace(ctx context.Context) (*Workspace, error) {
-	return s.c.Workspace.Get(ctx, s.ws)
+func (s *Scoped) Workspace(ctx context.Context) (*{{ (tenant).Name }}, error) {
+	return s.c.{{ (tenant).Name }}.Get(ctx, s.ws)
 }
 
 // The scope belongs to its Workspace.
 const (
 	TypeOf_Scoped             = TypeOther
-	EntityOf_Scoped           = "Workspace"
+	EntityOf_Scoped           = "{{ (tenant).Name }}"
 	RoleOf_Client_Scoped      = RoleNone
 	RoleOf_Scoped_WorkspaceID = RoleNone
 	RoleOf_Scoped_Workspace   = RoleRead
@@ -159,7 +159,7 @@ func (s *Scoped) verifyRefs(ctx context.Context, refs ...scopedRef) error {
 	args := []any{s.ws}
 	for i, r := range refs {
 		args = append(args, r.ids)
-		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "workspace_id" = $1 AND "id" = ANY($%d))`, r.table, len(args))
+		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "{{ workspaceColumn }}" = $1 AND "id" = ANY($%d))`, r.table, len(args))
 	}
 	var rows sql.Rows
 	if err := s.c.driver.Query(ctx, "SELECT "+strings.Join(counts, ", "), args, &rows); err != nil {

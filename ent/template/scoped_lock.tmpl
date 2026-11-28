@@ -23,7 +23,7 @@ type WorkspaceLocked struct {
 // The scope that holds the lock belongs to its Workspace, as the scope does.
 const (
 	TypeOf_WorkspaceLocked       = TypeOther
-	EntityOf_WorkspaceLocked     = "Workspace"
+	EntityOf_WorkspaceLocked     = "{{ (tenant).Name }}"
 	RoleOf_WorkspaceLocked_Scope = RoleNone
 	RoleOf_Scoped_LockWorkspace  = RoleNone
 )
