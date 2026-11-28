@@ -65,7 +65,7 @@ var (
 		"contacts_upsert_batch", "events_record_batch",
 		"contacts_list", "contacts_create", "contacts_get", "contacts_update", "contacts_delete", "contacts_erase_by", "contacts_export",
 		"broadcasts_list", "broadcasts_create", "broadcasts_get", "broadcasts_update",
-		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
+		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_review", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
 		"events_record", "events_actions_list", "whoami", "workspace_get", "workspace_control_group_report",
 		"custom_fields_list", "custom_fields_update", "sending_domains_list", "sending_domains_create", "sending_domains_get", "sending_domains_update", "sending_domains_delete", "sending_domains_verify", "sending_domains_rates",
 		"tracking_domains_list", "tracking_domains_set", "tracking_domains_verify",
