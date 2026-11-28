@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
@@ -234,20 +235,39 @@ func checkDKIM(ctx context.Context, r *Report, in Input) {
 		r.add("dkim", Skip, "no Sending domains yet", "")
 		return
 	}
+	// The lookups run dkimLookups at a time, each into its own slot, so the lines keep the
+	// domains' order. A failed lookup is a line of the report, not an error that stops the rest.
 	dns := sendingdomains.NewDNS(in.LookupTXT)
-	for _, d := range domains {
-		name := "dkim " + d.Domain
-		host, _ := sendingdomains.DKIMRecord(d.DkimSelector, d.Domain, d.DkimPublicKey)
-		ok, err := dns.VerifyDKIM(ctx, d)
-		switch {
-		case err != nil:
-			r.add(name, Fail, "cannot resolve "+host+": "+err.Error(), "Check that this machine can resolve DNS, then run again.")
-		case !ok:
-			r.add(name, Fail, "no TXT record at "+host+" carries this domain's key",
-				"Publish the TXT record shown for the domain under Sending domains in the app, wait for DNS to propagate, then run again.")
-		default:
-			r.add(name, Pass, "the record at "+host+" matches", "")
-		}
+	parts := make([]Report, len(domains))
+	var (
+		wg   sync.WaitGroup
+		slot = make(chan struct{}, dkimLookups)
+	)
+	for i, d := range domains {
+		wg.Go(func() {
+			slot <- struct{}{}
+			defer func() { <-slot }()
+			checkDomainDKIM(ctx, &parts[i], dns, d)
+		})
+	}
+	wg.Wait()
+	for _, p := range parts {
+		r.Checks = append(r.Checks, p.Checks...)
+	}
+}
+
+func checkDomainDKIM(ctx context.Context, r *Report, dns *sendingdomains.DNS, d *ent.SendingDomain) {
+	name := "dkim " + d.Domain
+	host, _ := sendingdomains.DKIMRecord(d.DkimSelector, d.Domain, d.DkimPublicKey)
+	ok, err := dns.VerifyDKIM(ctx, d)
+	switch {
+	case err != nil:
+		r.add(name, Fail, "cannot resolve "+host+": "+err.Error(), "Check that this machine can resolve DNS, then run again.")
+	case !ok:
+		r.add(name, Fail, "no TXT record at "+host+" carries this domain's key",
+			"Publish the TXT record shown for the domain under Sending domains in the app, wait for DNS to propagate, then run again.")
+	default:
+		r.add(name, Pass, "the record at "+host+" matches", "")
 	}
 }
 
