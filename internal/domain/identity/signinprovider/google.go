@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/getsphericon/sphericon/config"
 )
 
 // google is Google's OpenID Connect sign-in. The id_token carries the profile, so the
@@ -12,6 +14,7 @@ import (
 func google() Entry {
 	return Entry{
 		Name:        "google",
+		Credentials: func(p config.SigninProviders) config.SigninCredentials { return p.Google },
 		DisplayName: "Google",
 		Scopes:      []string{"openid", "email", "profile"},
 		Endpoints: Endpoints{

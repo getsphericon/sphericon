@@ -15,6 +15,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -42,12 +43,6 @@ type Config struct {
 	// Telemetry is false in the saas Mode, which sends no Telemetry report and locks the setting
 	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to the Instance's Owner.
 	Telemetry *bool
-	// TelemetryReceiverURL is where the daily Telemetry report goes. It is a constant of the
-	// binary with no environment variable (ADR 0032): a test points it at its own receiver.
-	TelemetryReceiverURL string
-	// TelemetrySchemaURL is the page that documents the Telemetry report's schema; the SPA
-	// links to it. A constant of the binary with no environment variable.
-	TelemetrySchemaURL string
 	// ReleaseCheck is the daily Release check for a newer release (ADR 0032): on in selfhosted,
 	// off in saas (ADR 0060). It sends nothing about the Instance and is independent of the
 	// Telemetry report and DO_NOT_TRACK.
@@ -379,20 +374,19 @@ type DBPool struct {
 	RiverMaxConns int32 `env:"SPHERICON_RIVER_DB_MAX_CONNS" envDefault:"25"`
 }
 
-// telemetryReceiverURL is the address of the Telemetry report receiver, fixed in the binary.
-const telemetryReceiverURL = "https://telemetry.getsphericon.com"
+// TelemetryReceiverURL is where the daily Telemetry report goes, fixed in the binary with no
+// environment variable (ADR 0032).
+const TelemetryReceiverURL = "https://telemetry.getsphericon.com"
 
-// telemetrySchemaURL is the page that documents the Telemetry report's schema.
-const telemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
+// TelemetrySchemaURL is the page that documents the Telemetry report's schema; the SPA links to it.
+const TelemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
 
 // Load reads the configuration from the process environment. envName is the environment the
 // process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev and IsE2E.
 func Load(envName string) (*Config, error) {
 	cfg := &Config{
-		IsDev:                envName == EnvDevelopment || envName == EnvTest,
-		IsE2E:                envName == EnvE2E,
-		TelemetryReceiverURL: telemetryReceiverURL,
-		TelemetrySchemaURL:   telemetrySchemaURL,
+		IsDev: envName == EnvDevelopment || envName == EnvTest,
+		IsE2E: envName == EnvE2E,
 	}
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
@@ -461,20 +455,12 @@ func (c *Config) SystemMailConfigured() bool {
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.
-func (c *Config) MCPOrigin() string {
-	if c.MCPURL != "" {
-		return c.MCPURL
-	}
-	return c.AppURL
-}
+func (c *Config) MCPOrigin() string { return cmp.Or(c.MCPURL, c.AppURL) }
 
 // TrackerOrigin is the public origin of the tracker: SPHERICON_TRACKER_URL when the deployment serves
 // /t.js and /collect on a host of its own, otherwise AppURL.
 func (c *Config) TrackerOrigin() string {
-	if c.TrackerURL != "" {
-		return strings.TrimRight(c.TrackerURL, "/")
-	}
-	return c.AppURL
+	return cmp.Or(strings.TrimRight(c.TrackerURL, "/"), c.AppURL)
 }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
@@ -505,32 +491,21 @@ const (
 	EnvE2E = "e2e"
 )
 
-// secretVariables are the variables whose values `sphericon doctor` redacts.
-var secretVariables = []string{
-	"SPHERICON_DATABASE_URL",
-	"SPHERICON_JWT_SECRET",
-	"SPHERICON_JWT_SECRET_SECONDARY",
-	"SPHERICON_STAFF_JWT_SECRET",
-	"SPHERICON_ENCRYPTION_KEY",
-	"SPHERICON_SMTP_PASS",
-	"SPHERICON_LICENSE_KEY",
-	"SPHERICON_SES_ACCESS_KEY_ID",
-	"SPHERICON_SES_SECRET_ACCESS_KEY",
-	"SPHERICON_ACCOUNT_LINK_SIGNING_KEY",
-	"SPHERICON_BOOTSTRAP_TOKEN",
-	"SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET",
-	"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
-}
+// secretVariable matches the names of the variables that hold a secret, whose values `sphericon
+// doctor` redacts. A new secret variable is named to match it.
+var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
 
 // SecretValues lists every secret value of the process environment, plus the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
 // everything it prints.
 func SecretValues() []string {
 	var values []string
-	for _, name := range secretVariables {
-		values = append(values, os.Getenv(name))
-	}
-	for _, v := range slices.Clone(values) {
+	for _, name := range Variables() {
+		if !secretVariable.MatchString(name) {
+			continue
+		}
+		v := os.Getenv(name)
+		values = append(values, v)
 		if u, err := url.Parse(v); err == nil && u.User != nil {
 			if pw, ok := u.User.Password(); ok {
 				values = append(values, pw, url.QueryEscape(pw), url.PathEscape(pw))

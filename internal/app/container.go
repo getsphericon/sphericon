@@ -842,7 +842,7 @@ var identityPackage = do.Package(
 			return nil, err
 		}
 		source := upgrade.NewGitHub(endpoint)
-		receiver, err := telemetryapi.NewClient(cfg.TelemetryReceiverURL)
+		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err
 		}
@@ -1154,7 +1154,7 @@ var surfacesPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
-			signinprovider.Config{Credentials: cfg.Signin.Enabled(), AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
+			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
 			&http.Client{Timeout: signinprovider.ProviderTimeout},
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil

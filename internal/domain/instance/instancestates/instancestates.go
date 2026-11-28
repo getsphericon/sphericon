@@ -65,7 +65,7 @@ type Environment struct {
 // when its license key lapsed (zero unless it has).
 func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time) Environment {
 	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
-		Dev: cfg.IsDev, SchemaURL: cfg.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt}
+		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt}
 }
 
 // Lock names what decides a setting the Staff member cannot change.

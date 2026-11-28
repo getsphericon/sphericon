@@ -102,6 +102,8 @@ type Entry struct {
 	Name string
 	// DisplayName is what the button says.
 	DisplayName string
+	// Credentials picks the provider's OAuth client out of the Instance's configuration.
+	Credentials func(config.SigninProviders) config.SigninCredentials
 	Scopes      []string
 	Endpoints   Endpoints
 	// Profile reads the person from the provider's answer.
@@ -112,7 +114,7 @@ type Entry struct {
 }
 
 // catalog is every provider this build knows. Adding a provider is one entry here (and the
-// two variables its credentials are read from, in config).
+// field of config.SigninProviders its credentials are read from).
 func catalog() []Entry {
 	return []Entry{google(), github()}
 }
@@ -138,9 +140,9 @@ type provider struct {
 
 // Config is what the Instance enables its providers with.
 type Config struct {
-	// Credentials are the client id and secret of each provider the Instance configured, by name: a
-	// catalog entry without them is not enabled.
-	Credentials map[string]config.SigninCredentials
+	// Credentials are the OAuth clients the Instance configured: a catalog entry whose client id is
+	// empty is not enabled.
+	Credentials config.SigninProviders
 	// AppURL is the public address of the Instance, which the redirect URI each provider is told to
 	// use derives from.
 	AppURL string
@@ -162,8 +164,8 @@ func New(cfg Config, client *http.Client, flows *FlowCodec) *Providers {
 	entries := catalog()
 	for i := range entries {
 		entry := &entries[i]
-		c, ok := cfg.Credentials[entry.Name]
-		if !ok {
+		c := entry.Credentials(cfg.Credentials)
+		if c.ClientID == "" {
 			continue
 		}
 		if e, ok := cfg.Endpoints[entry.Name]; ok {

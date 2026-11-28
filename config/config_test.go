@@ -3,11 +3,9 @@ package config_test
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -122,7 +120,7 @@ func TestConfigLoadOutboundAllowIsEmptyUnlessSet(t *testing.T) {
 	require.Equal(t, want, cfg.OutboundAllow)
 }
 
-func TestConfigLoadSigninProviderIsEnabledByItsClientID(t *testing.T) {
+func TestConfigLoadSigninProvidersReadTheirPrefixes(t *testing.T) {
 	unset(t, "SPHERICON_SIGNIN_GOOGLE_CLIENT_ID")
 	unset(t, "SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET")
 	t.Setenv("SPHERICON_SIGNIN_GITHUB_CLIENT_ID", "gh-id")
@@ -130,9 +128,9 @@ func TestConfigLoadSigninProviderIsEnabledByItsClientID(t *testing.T) {
 
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	require.Equal(t, map[string]config.SigninCredentials{
-		"github": {ClientID: "gh-id", ClientSecret: "gh-secret"},
-	}, cfg.Signin.Enabled())
+	require.Equal(t, config.SigninProviders{
+		GitHub: config.SigninCredentials{ClientID: "gh-id", ClientSecret: "gh-secret"},
+	}, cfg.Signin)
 }
 
 func TestConfigTrackerOrigin(t *testing.T) {
@@ -145,19 +143,28 @@ func TestConfigTrackerOrigin(t *testing.T) {
 	require.Equal(t, "https://t.example", onOwnHost)
 }
 
-// secretLooking matches the names of the variables that hold a secret.
-var secretLooking = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
-
-func TestEverySecretVariableIsRedacted(t *testing.T) {
-	secrets := lo.Filter(config.Variables(), func(name string, _ int) bool { return secretLooking.MatchString(name) })
-	require.NotEmpty(t, secrets)
-	for _, name := range secrets {
+func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
+	secrets := []string{
+		"SPHERICON_DATABASE_URL",
+		"SPHERICON_JWT_SECRET",
+		"SPHERICON_ENCRYPTION_KEY",
+		"SPHERICON_SMTP_PASS",
+		"SPHERICON_SES_ACCESS_KEY_ID",
+		"SPHERICON_BOOTSTRAP_TOKEN",
+		"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
+	}
+	public := []string{"SPHERICON_APP_URL", "SPHERICON_SMTP_USER", "SPHERICON_SIGNIN_GITHUB_CLIENT_ID"}
+	for _, name := range append(secrets, public...) {
+		require.Contains(t, config.Variables(), name)
 		t.Setenv(name, "value-of-"+name)
 	}
 
 	values := config.SecretValues()
 	for _, name := range secrets {
 		require.Containsf(t, values, "value-of-"+name, "%s is not redacted", name)
+	}
+	for _, name := range public {
+		require.NotContainsf(t, values, "value-of-"+name, "%s is redacted", name)
 	}
 }
 

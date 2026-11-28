@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	"github.com/getsphericon/sphericon/config"
 )
 
 // githubAPI is where GitHub's account and emails are read.
@@ -19,6 +21,7 @@ const githubAPI = "https://api.github.com"
 func github() Entry {
 	return Entry{
 		Name:        "github",
+		Credentials: func(p config.SigninProviders) config.SigninCredentials { return p.GitHub },
 		DisplayName: "GitHub",
 		Scopes:      []string{"read:user", "user:email"},
 		Endpoints: Endpoints{

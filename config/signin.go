@@ -1,7 +1,8 @@
 package config
 
 // SigninProviders are the OAuth clients of the Sign-in providers (ADR 0048), one per provider the
-// Instance can enable. A provider is enabled by its client id.
+// Instance can enable. A provider is enabled by its client id; signinprovider's catalog says which
+// field is whose.
 type SigninProviders struct {
 	// Google enables "Continue with Google". Register
 	// `<SPHERICON_APP_URL>/site/auth/signin/google/callback` as the redirect URI of the Instance's
@@ -19,15 +20,4 @@ type SigninCredentials struct {
 	ClientID string `env:"CLIENT_ID"`
 	// The OAuth client secret of the provider's app.
 	ClientSecret string `env:"CLIENT_SECRET"`
-}
-
-// Enabled are the providers with a client id, by registry name.
-func (p SigninProviders) Enabled() map[string]SigninCredentials {
-	enabled := map[string]SigninCredentials{}
-	for name, c := range map[string]SigninCredentials{"google": p.Google, "github": p.GitHub} {
-		if c.ClientID != "" {
-			enabled[name] = c
-		}
-	}
-	return enabled
 }
