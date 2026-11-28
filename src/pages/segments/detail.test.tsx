@@ -9,6 +9,7 @@ import {
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { EMPTY_CONDITION, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -48,6 +49,33 @@ test('shows the segment name and the contacts it matches', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Load more contacts' }))
     .not.toBeInTheDocument()
+})
+
+const PHOTO = 'https://pixel.test/vip.gif'
+
+test("asks for a member's photo only after its click, which leaves the row closed", async () => {
+  const requests = serveRemoteImage(PHOTO)
+  worker.use(
+    SEGMENT,
+    handleSiteSegmentContactsList({
+      body: { items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }] },
+    }),
+  )
+
+  const { screen, navigate } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
+  await expect.element(show).toBeVisible()
+  await expect.element(screen.getByRole('img', { name: 'vip@example.com' })).not.toBeInTheDocument()
+  expect(requests).toEqual([])
+
+  await show.click()
+
+  await expect
+    .element(screen.getByRole('img', { name: 'vip@example.com' }))
+    .toHaveAttribute('src', PHOTO)
+  await expect.poll(() => requests).toEqual([PHOTO])
+  expect(navigate).not.toHaveBeenCalled()
 })
 
 test('loading more reads the next page by its cursor, below the first', async () => {

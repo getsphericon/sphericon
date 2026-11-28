@@ -809,7 +809,7 @@ export default interface Resources {
       "deleteError": "Failed to delete captured messages",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "description": "What the Test inbox kept instead of sending. Opening a message here counts as a real open, and its links work.",
+      "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
       "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",
@@ -2072,6 +2072,11 @@ export default interface Resources {
       "nameLabel": "Property name",
       "open": "Insert event property",
       "sourceLabel": "Event"
+    },
+    "remoteImages": {
+      "hidden": "Images are hidden, so that opening this message tells no server it was read.",
+      "show": "Show images",
+      "showPhoto": "Show the photo from {{host}}"
     },
     "resetPassword": {
       "confirmPasswordLabel": "Confirm new password",

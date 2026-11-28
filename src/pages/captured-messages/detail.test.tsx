@@ -18,7 +18,9 @@ const MESSAGE_ROUTE = routeMount(capturedMessageRoute, {
   messageId: testId(1),
 })
 
-const HTML = '<p>Hello <a href="https://t.test/e/c/abc">click</a></p>'
+const HTML =
+  '<!DOCTYPE html><html><body><p>Hello <a href="https://t.test/e/c/abc">click</a></p>' +
+  '<img src="https://t.test/e/o/abc.gif"></body></html>'
 
 const MESSAGE: SiteCapturedMessageResource = {
   id: testId(1),
@@ -47,9 +49,35 @@ test('renders the message in a frame with no same-origin allowance and no script
   await expect.element(screen.getByText('Welcome aboard').first()).toBeInTheDocument()
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toBeInTheDocument()
-  const element = frame.element()
-  expect(element.getAttribute('sandbox')).toBe('')
-  expect(element.getAttribute('srcdoc')).toBe(HTML)
+  expect(frame.element().getAttribute('sandbox')).toBe('')
+})
+
+// A sandboxed frame's requests never reach the test's service worker, so the frame is held to
+// the policy its document carries: it may fetch nothing but inline styles and data: images.
+const frameDocument = (frame: Element) =>
+  new DOMParser().parseFromString(frame.getAttribute('srcdoc') ?? '', 'text/html')
+
+test('keeps the images of the message from loading until they are shown', async () => {
+  serve()
+  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
+
+  const frame = screen.getByTitle('Rendered message')
+  await expect.element(frame).toBeInTheDocument()
+  const srcdoc = frame.element().getAttribute('srcdoc') ?? ''
+  const policy = frameDocument(frame.element())
+    .querySelector('head meta[http-equiv="Content-Security-Policy"]')
+    ?.getAttribute('content')
+  expect(policy).toBe("default-src 'none'; img-src data:; style-src 'unsafe-inline'")
+  // The doctype stays first, or the message renders in quirks mode.
+  expect(srcdoc.startsWith('<!DOCTYPE html>')).toBe(true)
+  expect(frameDocument(frame.element()).querySelector('img')?.getAttribute('src')).toBe(
+    'https://t.test/e/o/abc.gif',
+  )
+
+  await screen.getByRole('button', { name: 'Show images' }).click()
+
+  await expect.element(frame).toHaveAttribute('srcdoc', HTML)
+  await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 
 test('opens a link of the message in a new tab without an opener', async () => {
