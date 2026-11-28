@@ -1039,7 +1039,6 @@ export default interface Resources {
       },
       "menu": {
         "logout": "Sign out",
-        "logoutErrorMessage": "Could not sign out. Try again.",
         "logoutErrorTitle": "Sign out failed"
       },
       "nav": {

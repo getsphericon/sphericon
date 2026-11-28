@@ -154,14 +154,18 @@ const RELATIVE_UNITS = [
   ['second', 1],
 ] as const
 
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
+
 // How long ago (or how far ahead) the moment is, as "5 minutes ago": the largest unit it spans.
 export function formatRelative(value: DateInput, locale: string): string {
   const seconds = (instantOf(value).getTime() - Date.now()) / 1000
   const [unit, size] = RELATIVE_UNITS.find(([, span]) => Math.abs(seconds) >= span) ?? ['second', 1]
-  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
-    Math.round(seconds / size),
-    unit,
-  )
+  let format = relativeFormats.get(locale)
+  if (format === undefined) {
+    format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+    relativeFormats.set(locale, format)
+  }
+  return format.format(Math.round(seconds / size), unit)
 }
 
 // The browser's own zone: what the app shows times in while the User has chosen none.

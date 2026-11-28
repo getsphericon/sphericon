@@ -1,3 +1,5 @@
+import { durationFormat } from './intlFormats.ts'
+
 const UNITS = [
   { unit: 'days', seconds: 86_400 },
   { unit: 'hours', seconds: 3_600 },
@@ -20,7 +22,7 @@ export function formatDuration(totalSeconds: number, locale: string): string {
     rest -= count * size
     duration[unit] = count
   }
-  return new Intl.DurationFormat(locale, {
+  return durationFormat(locale, {
     style: 'narrow',
     secondsDisplay: seconds === 0 ? 'always' : 'auto',
   }).format(duration)

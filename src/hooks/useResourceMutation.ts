@@ -10,7 +10,7 @@ import { useNotify } from './useNotify.ts'
 // Options layered on top of a generated mutation. The three things every CRUD
 // mutation in this app repeats — invalidate the queries it affects, toast on
 // success, toast the API error on failure — collapse into declarative fields.
-interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
+export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // The generated react-query mutation, e.g. siteTemplatesCreateMutation().
   mutation: UseMutationOptions<TData, TError, TVars, TCtx>
   // A successful mutation invalidates every query of its own resource: the generated keys carry
@@ -18,9 +18,9 @@ interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // queries of another resource the mutation changes (a Brand kit save recreates Templates);
   // false skips the own-resource invalidation too, for a mutation that ends the session.
   invalidate?: QueryKey[] | false
-  // Toast message shown on success. Omit for no toast (the generic "Success"
-  // title is supplied by the hook).
-  successMessage?: string
+  // Toast message shown on success, or the one the answer decides. Omit for no toast (the generic
+  // "Success" title is supplied by the hook).
+  successMessage?: string | ((data: TData) => string)
   // Title used for the error toast. The message is the API error detail, or a
   // generic fallback when the API gives none — never a copy of the title.
   errorTitle: string
@@ -75,11 +75,11 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
     ...mutation,
     onSuccess: async (data, variables) => {
       await refresh()
-      if (successMessage) {
+      if (successMessage !== undefined) {
         notify({
           color: 'teal',
           title: t(($) => $.notifications.successTitle),
-          message: successMessage,
+          message: typeof successMessage === 'function' ? successMessage(data) : successMessage,
         })
       }
       await onDone?.(data, variables)

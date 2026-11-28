@@ -42,6 +42,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zSiteInvitableRole, zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
@@ -242,10 +243,13 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     },
   })
 
-  const revokeMutation = useResourceMutation({
+  const onRevoke = useDeleteResource({
     mutation: siteInvitationsDeleteMutation(),
+    workspaceId,
     successMessage: t(($) => $.settings.members.revoked),
     errorTitle: t(($) => $.settings.members.revokeError),
+    title: t(($) => $.settings.members.revokeConfirmTitle),
+    consequence: t(($) => $.settings.members.revokeConfirmDescription),
   })
 
   const roleMutation = useResourceMutation({
@@ -254,10 +258,13 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     errorTitle: t(($) => $.settings.members.roleUpdateError),
   })
 
-  const removeMutation = useResourceMutation({
+  const onRemove = useDeleteResource({
     mutation: siteMembershipsDeleteMutation(),
+    workspaceId,
     successMessage: t(($) => $.settings.members.removed),
     errorTitle: t(($) => $.settings.members.removeError),
+    title: t(($) => $.settings.members.removeConfirmTitle),
+    consequence: t(($) => $.settings.members.removeConfirmDescription),
   })
 
   const resetMutation = useResourceMutation({
@@ -272,20 +279,6 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
       onConfirm: () => resetMutation.mutate({ path: { workspaceId, id } }),
-    })
-
-  const onRemove = (id: string) =>
-    confirmRemove({
-      title: t(($) => $.settings.members.removeConfirmTitle),
-      description: t(($) => $.settings.members.removeConfirmDescription),
-      onConfirm: () => removeMutation.mutate({ path: { workspaceId, id } }),
-    })
-
-  const onRevoke = (id: string) =>
-    confirmRemove({
-      title: t(($) => $.settings.members.revokeConfirmTitle),
-      description: t(($) => $.settings.members.revokeConfirmDescription),
-      onConfirm: () => revokeMutation.mutate({ path: { workspaceId, id } }),
     })
 
   return (

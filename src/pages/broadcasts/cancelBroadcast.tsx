@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { siteBroadcastsCancelMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
 // Cancel of a sending Broadcast (ADR 0150), from its list row or its report. It cannot be undone,
@@ -12,17 +11,11 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 export function useCancelBroadcast(workspaceId: string) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const notify = useNotify()
   const cancelBroadcast = useResourceMutation({
     mutation: siteBroadcastsCancelMutation(),
+    successMessage: (cancelled) =>
+      t(($) => $.notifications.broadcastCancelled, { count: cancelled.unsent ?? 0 }),
     errorTitle: t(($) => $.alerts.broadcastCancelErrorTitle),
-    onDone: (cancelled) => {
-      notify({
-        color: 'teal',
-        title: t(($) => $.notifications.successTitle),
-        message: t(($) => $.notifications.broadcastCancelled, { count: cancelled.unsent ?? 0 }),
-      })
-    },
   })
 
   return (broadcast: SiteBroadcastResource) =>

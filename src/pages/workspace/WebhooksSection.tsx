@@ -44,7 +44,7 @@ import type {
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -312,7 +312,6 @@ function WebhooksTable({
 export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
-  const confirmDelete = useConfirmation()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [testingId, setTestingId] = useState<string | null>(null)
 
@@ -337,9 +336,12 @@ export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
     rereadOnError: true,
   })
 
-  const deleteMutation = useResourceMutation({
+  const deleteEndpoint = useDeleteResource({
     mutation: siteWebhooksDeleteMutation(),
+    workspaceId,
     errorTitle: t(($) => $.settings.webhooks.deleteError),
+    title: t(($) => $.settings.webhooks.deleteConfirmTitle),
+    consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
   })
 
   const regenerateMutation = useResourceMutation({
@@ -369,13 +371,7 @@ export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
       body: { revision: record.revision, enabled: !record.enabled },
     })
 
-  const onDelete = ({ id, url }: { id: string; url: string }) =>
-    confirmDelete({
-      title: t(($) => $.settings.webhooks.deleteConfirmTitle),
-      description: t(($) => $.settings.webhooks.deleteConfirmDescription),
-      typedName: url,
-      onConfirm: () => deleteMutation.mutate({ path: { workspaceId, id } }),
-    })
+  const onDelete = ({ id, url }: { id: string; url: string }) => deleteEndpoint(id, url)
 
   return (
     <Box>

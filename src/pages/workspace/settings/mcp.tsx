@@ -24,9 +24,8 @@ import {
   siteConnectionsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as mcpRoute } from '../../../routes/workspaces/$workspaceId/settings/mcp.tsx'
 import { DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -108,21 +107,16 @@ function ConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource })
 function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const confirmRevoke = useConfirmation()
   const { data: records } = useSuspenseQuery(siteConnectionsListOptions({ path: { workspaceId } }))
-  const revoke = useResourceMutation({
+  const revoke = useDeleteResource({
     mutation: siteConnectionsDeleteMutation(),
+    workspaceId,
     errorTitle: t(($) => $.settings.connections.revokeError),
+    title: t(($) => $.settings.connections.revokeConfirmTitle),
+    consequence: t(($) => $.settings.connections.revokeConfirmDescription),
+    confirmLabel: t(($) => $.settings.connections.revoke),
   })
-  const onRevoke = ({ id, name }: { id: string; name: string }) => {
-    confirmRevoke({
-      title: t(($) => $.settings.connections.revokeConfirmTitle),
-      description: t(($) => $.settings.connections.revokeConfirmDescription),
-      typedName: name,
-      confirmLabel: t(($) => $.settings.connections.revoke),
-      onConfirm: () => revoke.mutate({ path: { workspaceId, id } }),
-    })
-  }
+  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
   return (
     <DataTable
