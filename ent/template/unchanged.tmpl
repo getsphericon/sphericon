@@ -15,7 +15,6 @@ import (
 	"slices"
 	"time"
 
-	"{{ $.Config.Package }}/schema"
 	{{- range $n := unchangedNodes }}
 	"{{ $.Config.Package }}/{{ $n.Package }}"
 	{{- end }}
@@ -67,12 +66,6 @@ func sameTime(a, b time.Time) bool {
 	return a.Truncate(time.Microsecond).Equal(b.Truncate(time.Microsecond))
 }
 
-// revisionNoise are the columns an update writes whatever it changes: updated_at, which its default
-// sets, and the revision, which the hook moves.
-func revisionNoise(column string) bool {
-	return column == schema.UpdatedColumn || column == schema.RevisionColumn
-}
-
 {{ range $n := unchangedNodes }}
 {{- $N := $n.Name }}
 {{- $P := $n.Package }}
@@ -106,9 +99,12 @@ func (m *{{ $N }}Mutation) unchanged(ctx context.Context) (*{{ $N }}, bool, erro
 	}
 	{{- end }}
 	{{- end }}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{ {{- range $f := $n.MutableFields }}{{ if revisionNoiseField $f }}{{ $P }}.{{ $f.Constant }}, {{ end }}{{ end -}} }
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().{{ $N }}.Query().Where({{ $P }}.ID(id)).Where(m.predicates...).Only(ctx)
