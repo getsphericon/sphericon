@@ -48,25 +48,18 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	insp.WithStack([]ast.Node{(*ast.CallExpr)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
-		if !push {
-			return true
-		}
-		call, isNode := n.(*ast.CallExpr)
+	for cur := range insp.Root().Preorder((*ast.CallExpr)(nil)) {
+		call, isNode := cur.Node().(*ast.CallExpr)
 		if !isNode {
-			return true
+			continue
 		}
 		kind := classify(pass, call)
-		if kind == "" {
-			return true
-		}
-		if reason.Given(pass.Fset, stack, marker) {
-			return true
+		if kind == "" || reason.Given(pass.Fset, cur, marker) {
+			continue
 		}
 		rule.Report(pass, call.Pos(), 4,
 			"raw SQL "+kind+" with no reason written next to it", fix)
-		return true
-	})
+	}
 	return nil, nil
 }
 
@@ -85,7 +78,7 @@ func classify(pass *analysis.Pass, call *ast.CallExpr) string {
 	if sig.Recv() == nil && inEntSQL && fragmentFuncs[fn.Name()] {
 		return "fragment"
 	}
-	if inEntSQL && !isBuilder(sig.Recv()) && gluesText(call.Args) {
+	if inEntSQL && !isBuilder(sig.Recv()) && slices.ContainsFunc(call.Args, glued) {
 		return "text"
 	}
 	if sig.Recv() == nil {
@@ -114,20 +107,12 @@ func isBuilder(recv *types.Var) bool {
 	if recv == nil {
 		return false
 	}
-	t := recv.Type()
-	if p, ok := t.(*types.Pointer); ok {
-		t = p.Elem()
-	}
-	named, ok := t.(*types.Named)
+	named, ok := analysisx.Deref(recv.Type()).(*types.Named)
 	return ok && named.Obj().Name() == "Builder"
 }
 
-// gluesText reports whether an argument is SQL text glued together with + from a string literal
+// glued reports whether e is SQL text glued together with + from a string literal
 // ("COUNT(*) FILTER (WHERE " + column + ")").
-func gluesText(args []ast.Expr) bool {
-	return slices.ContainsFunc(args, glued)
-}
-
 func glued(e ast.Expr) bool {
 	bin, ok := ast.Unparen(e).(*ast.BinaryExpr)
 	if !ok || bin.Op != token.ADD {

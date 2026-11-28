@@ -10,6 +10,9 @@ import (
 	"go/ast"
 	"go/constant"
 	"go/types"
+	"iter"
+
+	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 )
 
 // Path is the import path of the generated ent package.
@@ -29,14 +32,42 @@ func Method(info *types.Info, sel *ast.SelectorExpr) (*types.Func, *types.Named,
 
 // Named returns the named type of the ent package t is or points to.
 func Named(t types.Type) (*types.Named, bool) {
-	if p, ok := t.(*types.Pointer); ok {
-		t = p.Elem()
-	}
-	named, ok := t.(*types.Named)
+	named, ok := analysisx.Deref(t).(*types.Named)
 	if !ok || named.Obj().Pkg() == nil || named.Obj().Pkg().Path() != Path {
 		return nil, false
 	}
 	return named, true
+}
+
+// Chain yields the selector of each call of a receiver chain, outermost first:
+// `a.B().C()` yields `.C` then `.B`. It stops at the first link that is not a method call.
+func Chain(e ast.Expr) iter.Seq[*ast.SelectorExpr] {
+	return func(yield func(*ast.SelectorExpr) bool) {
+		for {
+			call, ok := e.(*ast.CallExpr)
+			if !ok {
+				return
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok || !yield(sel) {
+				return
+			}
+			e = sel.X
+		}
+	}
+}
+
+// ResultKind is the kind of the ent type fn's first result is or points to, NoKind for any other.
+func ResultKind(fn *types.Func) Kind {
+	res := fn.Signature().Results()
+	if res.Len() == 0 {
+		return NoKind
+	}
+	named, ok := Named(res.At(0).Type())
+	if !ok {
+		return NoKind
+	}
+	return KindOf(named)
 }
 
 // Role is what a method does to rows (RoleOf_<Type>_<Method>).

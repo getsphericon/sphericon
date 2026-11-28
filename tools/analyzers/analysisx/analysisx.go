@@ -1,6 +1,7 @@
-// Package analysisx holds the plumbing the analyzers of this module share: the inspector a pass
-// requires, whether a node stands in a test file, and the questions they ask of a type or a call
-// (is it this named type, does it take a context, does it call this function).
+// Package analysisx holds the plumbing the analyzers of this module share: the result of an analyzer
+// a pass requires, the files and the enclosing nodes of the inspector's cursors, whether a node stands
+// in a test file, and the questions they ask of a type or a call (is it this named type, does it take
+// a context, does it call this function).
 package analysisx
 
 import (
@@ -8,6 +9,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"iter"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -16,13 +18,50 @@ import (
 	"golang.org/x/tools/go/types/typeutil"
 )
 
+// Result is the result of the analyzer a, which the analyzer of the pass requires. A missing one is
+// an error: without it the package would pass unread.
+func Result[T any](pass *analysis.Pass, a *analysis.Analyzer) (T, error) {
+	r, ok := pass.ResultOf[a].(T)
+	if !ok {
+		return r, fmt.Errorf("no result of %s for %s", a.Name, pass.Pkg.Path())
+	}
+	return r, nil
+}
+
 // Inspector is the result of inspect.Analyzer, which the analyzer of the pass requires.
 func Inspector(pass *analysis.Pass) (*inspector.Inspector, error) {
-	insp, ok := pass.ResultOf[inspect.Analyzer].(*inspector.Inspector)
-	if !ok {
-		return nil, fmt.Errorf("%s: the inspect analyzer gave no *inspector.Inspector", pass.Analyzer.Name)
+	return Result[*inspector.Inspector](pass, inspect.Analyzer)
+}
+
+// Files yields each file of the inspector with its cursor, whose Preorder walks that file alone.
+func Files(insp *inspector.Inspector) iter.Seq2[inspector.Cursor, *ast.File] {
+	return func(yield func(inspector.Cursor, *ast.File) bool) {
+		for cur := range insp.Root().Children() {
+			if file, ok := cur.Node().(*ast.File); ok && !yield(cur, file) {
+				return
+			}
+		}
 	}
-	return insp, nil
+}
+
+// Enclosing is the innermost node of type N around cur, cur itself included. N may be an interface
+// (ast.Stmt), which the type filter of Cursor.Enclosing does not take.
+func Enclosing[N ast.Node](cur inspector.Cursor) (N, bool) {
+	for c := range cur.Enclosing() {
+		if n, ok := c.Node().(N); ok {
+			return n, true
+		}
+	}
+	var zero N
+	return zero, false
+}
+
+// Deref is the type a pointer points to, or t itself.
+func Deref(t types.Type) types.Type {
+	if p, ok := t.(*types.Pointer); ok {
+		return p.Elem()
+	}
+	return t
 }
 
 // InTestFile reports whether pos stands in a `_test.go` file.
@@ -62,9 +101,14 @@ func TakesContext(sig *types.Signature) bool {
 	return false
 }
 
+// IsFunc reports whether obj is the function or method name of the package at path.
+func IsFunc(obj types.Object, path, name string) bool {
+	f, ok := obj.(*types.Func)
+	return ok && f.Pkg() != nil && f.Pkg().Path() == path && f.Name() == name
+}
+
 // Calls reports whether call calls the function or method name of the package at path, a generic
 // one through any instance.
 func Calls(info *types.Info, call *ast.CallExpr, path, name string) bool {
-	f, ok := typeutil.Callee(info, call).(*types.Func)
-	return ok && f.Pkg() != nil && f.Pkg().Path() == path && f.Name() == name
+	return IsFunc(typeutil.Callee(info, call), path, name)
 }

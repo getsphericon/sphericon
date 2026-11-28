@@ -41,19 +41,19 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	insp.WithStack([]ast.Node{(*ast.CallExpr)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
-		if !push {
-			return true
+	for fileCur, file := range analysisx.Files(insp) {
+		if !inScope(pass, file) {
+			continue
 		}
-		call, isNode := n.(*ast.CallExpr)
-		file, inFile := stack[0].(*ast.File)
-		if !isNode || !inFile || !isCreate(pass, call) || !inScope(pass, file) || reason.Given(pass.Fset, stack, marker) {
-			return true
+		for cur := range fileCur.Preorder((*ast.CallExpr)(nil)) {
+			call, isNode := cur.Node().(*ast.CallExpr)
+			if !isNode || !isCreate(pass, call) || reason.Given(pass.Fset, cur, marker) {
+				continue
+			}
+			rule.Report(pass, call.Pos(), 10,
+				"a test creates a row inline and gives no reason that the write is the operation under test", fix)
 		}
-		rule.Report(pass, call.Pos(), 10,
-			"a test creates a row inline and gives no reason that the write is the operation under test", fix)
-		return true
-	})
+	}
 	return nil, nil
 }
 
@@ -77,13 +77,9 @@ func isCreate(pass *analysis.Pass, call *ast.CallExpr) bool {
 		return false
 	}
 	fn, named, ok := entx.Method(pass.TypesInfo, sel)
-	if !ok || entx.RoleOf(named, sel.Sel.Name) != entx.Start || fn.Signature().Results().Len() == 0 {
+	if !ok || entx.RoleOf(named, sel.Sel.Name) != entx.Start {
 		return false
 	}
-	builder, ok := entx.Named(fn.Signature().Results().At(0).Type())
-	if !ok {
-		return false
-	}
-	kind := entx.KindOf(builder)
+	kind := entx.ResultKind(fn)
 	return kind == entx.Create || kind == entx.ScopedCreate
 }

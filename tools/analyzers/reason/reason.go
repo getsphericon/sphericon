@@ -6,29 +6,32 @@ package reason
 import (
 	"go/ast"
 	"go/token"
-	"slices"
 	"strings"
+
+	"golang.org/x/tools/go/ast/inspector"
+
+	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 )
 
 // Given reports whether a comment carrying marker and a reason after it stands on the line of the
-// innermost node of stack, or ends on the line above that node or above the innermost statement
-// that holds it. stack is the traversal stack of inspector.WithStack: the *ast.File first, the node
-// last. A marker with nothing after it gives no reason.
-func Given(fset *token.FileSet, stack []ast.Node, marker string) bool {
-	file, isFile := stack[0].(*ast.File)
-	if !isFile {
+// node at cur, or ends on the line above that node or above the innermost statement that holds it.
+// A marker with nothing after it gives no reason.
+func Given(fset *token.FileSet, cur inspector.Cursor, marker string) bool {
+	file, inFile := analysisx.Enclosing[*ast.File](cur)
+	if !inFile {
 		return false
 	}
-	line := fset.Position(stack[len(stack)-1].Pos()).Line
+	tf := fset.File(file.FileStart)
+	line := tf.Line(cur.Node().Pos())
 	stmtLine := line
-	for _, node := range slices.Backward(stack) {
-		if stmt, ok := node.(ast.Stmt); ok {
-			stmtLine = fset.Position(stmt.Pos()).Line
-			break
-		}
+	if stmt, ok := analysisx.Enclosing[ast.Stmt](cur); ok {
+		stmtLine = tf.Line(stmt.Pos())
 	}
 	for _, cg := range file.Comments {
-		start, end := fset.Position(cg.Pos()).Line, fset.Position(cg.End()).Line
+		start, end := tf.Line(cg.Pos()), tf.Line(cg.End())
+		if start > line {
+			break // the comments are in order, and the statement starts no later than the node
+		}
 		if !covers(start, end, line) && !covers(start, end, stmtLine) {
 			continue
 		}

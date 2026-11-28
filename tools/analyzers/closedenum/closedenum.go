@@ -69,6 +69,11 @@ func (*Derived) AFact() {}
 func (d *Derived) String() string { return "derived from " + d.Enum.Name }
 
 func run(pass *analysis.Pass) (any, error) {
+	// The enums are internal to the module, so no package outside it can switch on one or declare a
+	// type from one. The fact makes golangci run the analyzer on every dependency: those stop here.
+	if !strings.HasPrefix(pass.Pkg.Path(), tier.Module) {
+		return nil, nil
+	}
 	insp, err := analysisx.Inspector(pass)
 	if err != nil {
 		return nil, err
