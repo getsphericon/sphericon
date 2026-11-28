@@ -943,6 +943,7 @@ const (
 	AuditActionWorkspaceAbuseUnexempt      AuditAction = "workspace.abuse_unexempt"
 	AuditActionWorkspaceSendCapChange      AuditAction = "workspace.send_cap_change"
 	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
 	AuditActionContactImport               AuditAction = "contact.import"
 	AuditActionContactExport               AuditAction = "contact.export"
 	AuditActionAuditLogExport              AuditAction = "audit_log.export"
@@ -1039,6 +1040,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceAbuseUnexempt,
 		AuditActionWorkspaceSendCapChange,
 		AuditActionWorkspaceSendingRulesChange,
+		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
 		AuditActionContactExport,
 		AuditActionAuditLogExport,
@@ -1162,6 +1164,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceSendCapChange:
 		return []byte(s), nil
 	case AuditActionWorkspaceSendingRulesChange:
+		return []byte(s), nil
+	case AuditActionWorkspaceControlGroupChange:
 		return []byte(s), nil
 	case AuditActionContactImport:
 		return []byte(s), nil
@@ -1379,6 +1383,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWorkspaceSendingRulesChange:
 		*s = AuditActionWorkspaceSendingRulesChange
+		return nil
+	case AuditActionWorkspaceControlGroupChange:
+		*s = AuditActionWorkspaceControlGroupChange
 		return nil
 	case AuditActionContactImport:
 		*s = AuditActionContactImport
@@ -12118,6 +12125,214 @@ func (s *ContactImportWarning) UnmarshalText(data []byte) error {
 	}
 }
 
+// One figure of a Control group period, for the Control group and for the rest of the Contacts: the
+// difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
+// confidence interval.
+// Ref: #/components/schemas/ControlGroupComparison
+type ControlGroupComparison struct {
+	// The figure over the Contacts of the Control group.
+	ControlGroup float64 `json:"controlGroup"`
+	// The figure over every other Contact.
+	Rest float64 `json:"rest"`
+	// `rest` minus `controlGroup`.
+	Difference float64 `json:"difference"`
+	// The lower end of the difference's 95% confidence interval; null while either group has fewer than
+	// two Contacts.
+	Lower NilFloat64 `json:"lower"`
+	// The upper end of the difference's 95% confidence interval; null while either group has fewer than
+	// two Contacts.
+	Upper NilFloat64 `json:"upper"`
+}
+
+// GetControlGroup returns the value of ControlGroup.
+func (s *ControlGroupComparison) GetControlGroup() float64 {
+	return s.ControlGroup
+}
+
+// GetRest returns the value of Rest.
+func (s *ControlGroupComparison) GetRest() float64 {
+	return s.Rest
+}
+
+// GetDifference returns the value of Difference.
+func (s *ControlGroupComparison) GetDifference() float64 {
+	return s.Difference
+}
+
+// GetLower returns the value of Lower.
+func (s *ControlGroupComparison) GetLower() NilFloat64 {
+	return s.Lower
+}
+
+// GetUpper returns the value of Upper.
+func (s *ControlGroupComparison) GetUpper() NilFloat64 {
+	return s.Upper
+}
+
+// SetControlGroup sets the value of ControlGroup.
+func (s *ControlGroupComparison) SetControlGroup(val float64) {
+	s.ControlGroup = val
+}
+
+// SetRest sets the value of Rest.
+func (s *ControlGroupComparison) SetRest(val float64) {
+	s.Rest = val
+}
+
+// SetDifference sets the value of Difference.
+func (s *ControlGroupComparison) SetDifference(val float64) {
+	s.Difference = val
+}
+
+// SetLower sets the value of Lower.
+func (s *ControlGroupComparison) SetLower(val NilFloat64) {
+	s.Lower = val
+}
+
+// SetUpper sets the value of Upper.
+func (s *ControlGroupComparison) SetUpper(val NilFloat64) {
+	s.Upper = val
+}
+
+// One period of the Control group, from when it was set until it was reset or turned off (null while
+// it runs): the Contacts of each side and their Orders over the period, read from the Order Movements
+// and never stored. A Contact counts on its side from its creation, as long as it was created before
+// the period ended.
+// Ref: #/components/schemas/ControlGroupPeriodReport
+type ControlGroupPeriodReport struct {
+	// When the period began.
+	StartedAt Timestamp `json:"startedAt"`
+	// When it ended; null for the period that runs now.
+	EndedAt NilTimestamp `json:"endedAt"`
+	// The percentage of the Contacts it held back.
+	Share ControlGroupShare `json:"share"`
+	// The Reporting currency the revenue is in; null until the first Order or an owner or admin sets it,
+	// and every revenue figure is zero until then.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// The Contacts in the Control group.
+	ControlGroupContacts int32 `json:"controlGroupContacts"`
+	// Every other Contact.
+	RestContacts int32 `json:"restContacts"`
+	// Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the Reporting
+	// currency (cents for USD); Orders in another currency count nowhere.
+	RevenuePerContact ControlGroupComparison `json:"revenuePerContact"`
+	// The share of the Contacts with at least one Order completed in the period, 0 to 1.
+	OrderingShare ControlGroupComparison `json:"orderingShare"`
+	// Orders completed in the period per Contact.
+	OrdersPerContact ControlGroupComparison `json:"ordersPerContact"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *ControlGroupPeriodReport) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *ControlGroupPeriodReport) GetEndedAt() NilTimestamp {
+	return s.EndedAt
+}
+
+// GetShare returns the value of Share.
+func (s *ControlGroupPeriodReport) GetShare() ControlGroupShare {
+	return s.Share
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *ControlGroupPeriodReport) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetControlGroupContacts returns the value of ControlGroupContacts.
+func (s *ControlGroupPeriodReport) GetControlGroupContacts() int32 {
+	return s.ControlGroupContacts
+}
+
+// GetRestContacts returns the value of RestContacts.
+func (s *ControlGroupPeriodReport) GetRestContacts() int32 {
+	return s.RestContacts
+}
+
+// GetRevenuePerContact returns the value of RevenuePerContact.
+func (s *ControlGroupPeriodReport) GetRevenuePerContact() ControlGroupComparison {
+	return s.RevenuePerContact
+}
+
+// GetOrderingShare returns the value of OrderingShare.
+func (s *ControlGroupPeriodReport) GetOrderingShare() ControlGroupComparison {
+	return s.OrderingShare
+}
+
+// GetOrdersPerContact returns the value of OrdersPerContact.
+func (s *ControlGroupPeriodReport) GetOrdersPerContact() ControlGroupComparison {
+	return s.OrdersPerContact
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *ControlGroupPeriodReport) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *ControlGroupPeriodReport) SetEndedAt(val NilTimestamp) {
+	s.EndedAt = val
+}
+
+// SetShare sets the value of Share.
+func (s *ControlGroupPeriodReport) SetShare(val ControlGroupShare) {
+	s.Share = val
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *ControlGroupPeriodReport) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetControlGroupContacts sets the value of ControlGroupContacts.
+func (s *ControlGroupPeriodReport) SetControlGroupContacts(val int32) {
+	s.ControlGroupContacts = val
+}
+
+// SetRestContacts sets the value of RestContacts.
+func (s *ControlGroupPeriodReport) SetRestContacts(val int32) {
+	s.RestContacts = val
+}
+
+// SetRevenuePerContact sets the value of RevenuePerContact.
+func (s *ControlGroupPeriodReport) SetRevenuePerContact(val ControlGroupComparison) {
+	s.RevenuePerContact = val
+}
+
+// SetOrderingShare sets the value of OrderingShare.
+func (s *ControlGroupPeriodReport) SetOrderingShare(val ControlGroupComparison) {
+	s.OrderingShare = val
+}
+
+// SetOrdersPerContact sets the value of OrdersPerContact.
+func (s *ControlGroupPeriodReport) SetOrdersPerContact(val ControlGroupComparison) {
+	s.OrdersPerContact = val
+}
+
+// The Control group report (ADR 0163): every period, the one that runs first, then the earlier ones
+// newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here: the
+// comparison measures what the marketing adds beyond the Orders that would come anyway.
+// Ref: #/components/schemas/ControlGroupReport
+type ControlGroupReport struct {
+	// The periods; empty while the Control group was never turned on.
+	Periods []ControlGroupPeriodReport `json:"periods"`
+}
+
+// GetPeriods returns the value of Periods.
+func (s *ControlGroupReport) GetPeriods() []ControlGroupPeriodReport {
+	return s.Periods
+}
+
+// SetPeriods sets the value of Periods.
+func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
+	s.Periods = val
+}
+
+type ControlGroupShare int32
+
 type CountryCode string
 
 // Request body for creating an automation (always created inactive).
@@ -21175,6 +21390,52 @@ func (o OptBroadcastContentInput) Get() (v BroadcastContentInput, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBroadcastContentInput) Or(d BroadcastContentInput) BroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptControlGroupShare returns new OptControlGroupShare with value set to v.
+func NewOptControlGroupShare(v ControlGroupShare) OptControlGroupShare {
+	return OptControlGroupShare{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptControlGroupShare is optional ControlGroupShare.
+type OptControlGroupShare struct {
+	Value ControlGroupShare
+	Set   bool
+}
+
+// IsSet returns true if OptControlGroupShare was set.
+func (o OptControlGroupShare) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptControlGroupShare) Reset() {
+	var v ControlGroupShare
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptControlGroupShare) SetTo(v ControlGroupShare) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptControlGroupShare) Get() (v ControlGroupShare, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptControlGroupShare) Or(d ControlGroupShare) ControlGroupShare {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -36770,6 +37031,62 @@ func (s *SiteContactsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the period's
+// salt and each Contact's id, that receives no marketing message on any Channel while it is on. Every
+// member reads it.
+// Ref: #/components/schemas/SiteControlGroupResource
+type SiteControlGroupResource struct {
+	// Whether the Control group is on: off until an Owner or Admin turns it on.
+	Enabled bool `json:"enabled"`
+	// The percentage of the Contacts it holds back: the running period's, else the last period's, 5 before
+	// the first.
+	Share ControlGroupShare `json:"share"`
+	// When the running period began; null while the group is off.
+	StartedAt NilTimestamp `json:"startedAt"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it.
+	Revision Revision `json:"revision"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteControlGroupResource) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetShare returns the value of Share.
+func (s *SiteControlGroupResource) GetShare() ControlGroupShare {
+	return s.Share
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *SiteControlGroupResource) GetStartedAt() NilTimestamp {
+	return s.StartedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteControlGroupResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteControlGroupResource) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetShare sets the value of Share.
+func (s *SiteControlGroupResource) SetShare(val ControlGroupShare) {
+	s.Share = val
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *SiteControlGroupResource) SetStartedAt(val NilTimestamp) {
+	s.StartedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteControlGroupResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 // Site request body for creating a contact: the attributes /api takes, and its tags. The app's contact
 // form sets the tags in the same save; /api tags a contact through its own operations (`tags_apply`,
 // `tags_remove`), which is why its body has no tags.
@@ -44069,6 +44386,61 @@ func (s *SiteUpdateContactInput) SetTags(val []string) {
 	s.Tags = val
 }
 
+// Change the Control group; a field left out stays as it is. Turning it on starts a period, and
+// turning it off, changing its share or resetting it ends the running one: each period keeps its own
+// figures in the report.
+// Ref: #/components/schemas/SiteUpdateControlGroupInput
+type SiteUpdateControlGroupInput struct {
+	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
+	Revision Revision `json:"revision"`
+	// Turn the Control group on or off.
+	Enabled OptBool `json:"enabled"`
+	// The percentage of the Contacts it holds back; a new share starts a new period.
+	Share OptControlGroupShare `json:"share"`
+	// Draw a new group and start a new period, the share staying as it is; only while the group is on.
+	Reset OptBool `json:"reset"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateControlGroupInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteUpdateControlGroupInput) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetShare returns the value of Share.
+func (s *SiteUpdateControlGroupInput) GetShare() OptControlGroupShare {
+	return s.Share
+}
+
+// GetReset returns the value of Reset.
+func (s *SiteUpdateControlGroupInput) GetReset() OptBool {
+	return s.Reset
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateControlGroupInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteUpdateControlGroupInput) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetShare sets the value of Share.
+func (s *SiteUpdateControlGroupInput) SetShare(val OptControlGroupShare) {
+	s.Share = val
+}
+
+// SetReset sets the value of Reset.
+func (s *SiteUpdateControlGroupInput) SetReset(val OptBool) {
+	s.Reset = val
+}
+
 // Update the authenticated user's profile. To change the password, provide both currentPassword and
 // newPassword.
 // Ref: #/components/schemas/SiteUpdateMeInput
@@ -45377,7 +45749,7 @@ func (s *SkippedEntryResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Why an Outbound message was Skipped: final for its Destination, never retried. The first four are
+// Why an Outbound message was Skipped: final for its Destination, never retried. The first five are
 // Send-eligibility's; a client switches over the list.
 // Ref: #/components/schemas/SkippedReason
 type SkippedReason string
@@ -45386,6 +45758,7 @@ const (
 	SkippedReasonSuppressed             SkippedReason = "suppressed"
 	SkippedReasonUnsubscribedEverything SkippedReason = "unsubscribed_everything"
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
+	SkippedReasonControlGroup           SkippedReason = "control_group"
 	SkippedReasonUnconfirmed            SkippedReason = "unconfirmed"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
@@ -45399,6 +45772,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonSuppressed,
 		SkippedReasonUnsubscribedEverything,
 		SkippedReasonUnsubscribedSource,
+		SkippedReasonControlGroup,
 		SkippedReasonUnconfirmed,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
@@ -45415,6 +45789,8 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 	case SkippedReasonUnsubscribedEverything:
 		return []byte(s), nil
 	case SkippedReasonUnsubscribedSource:
+		return []byte(s), nil
+	case SkippedReasonControlGroup:
 		return []byte(s), nil
 	case SkippedReasonUnconfirmed:
 		return []byte(s), nil
@@ -45442,6 +45818,9 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 		return nil
 	case SkippedReasonUnsubscribedSource:
 		*s = SkippedReasonUnsubscribedSource
+		return nil
+	case SkippedReasonControlGroup:
+		*s = SkippedReasonControlGroup
 		return nil
 	case SkippedReasonUnconfirmed:
 		*s = SkippedReasonUnconfirmed

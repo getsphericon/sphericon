@@ -51,6 +51,7 @@ export const zAuditAction = z.enum([
   'workspace.abuse_unexempt',
   'workspace.send_cap_change',
   'workspace.sending_rules_change',
+  'workspace.control_group_change',
   'contact.import',
   'contact.export',
   'audit_log.export',

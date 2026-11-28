@@ -229,6 +229,8 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteWorkspacesDeleteOperation:                       []string{},
 	SiteWorkspacesGetOperation:                          []string{},
 	SiteWorkspacesGetConfirmationEmailOperation:         []string{},
+	SiteWorkspacesGetControlGroupOperation:              []string{},
+	SiteWorkspacesGetControlGroupReportOperation:        []string{},
 	SiteWorkspacesGetRevenueSettingsOperation:           []string{},
 	SiteWorkspacesGetSendingRulesOperation:              []string{},
 	SiteWorkspacesLeaveOperation:                        []string{},
@@ -244,6 +246,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteWorkspacesSetTimezoneOperation:                  []string{},
 	SiteWorkspacesUpdateOperation:                       []string{},
 	SiteWorkspacesUpdateConfirmationEmailOperation:      []string{},
+	SiteWorkspacesUpdateControlGroupOperation:           []string{},
 	SiteWorkspacesUpdateRevenueSettingsOperation:        []string{},
 }
 

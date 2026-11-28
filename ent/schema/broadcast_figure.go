@@ -61,6 +61,7 @@ func (BroadcastFigure) Fields() []ent.Field {
 		field.Int("skipped_suppressed").NonNegative().Default(0).Immutable(),
 		field.Int("skipped_unsubscribed_everything").NonNegative().Default(0).Immutable(),
 		field.Int("skipped_unsubscribed_source").NonNegative().Default(0).Immutable(),
+		field.Int("skipped_control_group").NonNegative().Default(0).Immutable(),
 		field.Int("skipped_unconfirmed").NonNegative().Default(0).Immutable(),
 		field.Int("skipped_no_destination").NonNegative().Default(0).Immutable(),
 		field.Int("skipped_contact_erased").NonNegative().Default(0).Immutable(),

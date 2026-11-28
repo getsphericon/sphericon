@@ -20,3 +20,13 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 	res.SendingRules = mapper.SendingRulesToResource(sum.SendingRules)
 	return &res, nil
 }
+
+// WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in
+// (ADR 0163).
+func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (*externalapi.ControlGroupReport, error) {
+	periods, err := h.revenues.ControlGroupReport(ctx, auth.TokenScoped(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &externalapi.ControlGroupReport{Periods: mapper.ControlGroupPeriodsToResource(periods)}, nil
+}

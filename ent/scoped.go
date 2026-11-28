@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -529,6 +530,22 @@ func (s *Scoped) verifyContactImportReportRow(ctx context.Context, ids []int64) 
 	}
 	if n != len(ids) {
 		return fmt.Errorf("ContactImportReportRow: %w", ErrNotInWorkspace)
+	}
+	return nil
+}
+
+// verifyControlGroupPeriod fails with ErrNotInWorkspace unless every id is a ControlGroupPeriod of the Workspace.
+func (s *Scoped) verifyControlGroupPeriod(ctx context.Context, ids []int64) error {
+	ids = uniqueIDs(ids)
+	if len(ids) == 0 {
+		return nil
+	}
+	n, err := s.c.ControlGroupPeriod.Query().Where(s.inControlGroupPeriod(controlgroupperiod.IDIn(ids...))...).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if n != len(ids) {
+		return fmt.Errorf("ControlGroupPeriod: %w", ErrNotInWorkspace)
 	}
 	return nil
 }
@@ -5476,6 +5493,24 @@ func (x *AutomationFigureScopedCreate) SetNillableSkippedUnsubscribedSource(v *i
 
 const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedUnsubscribedSource = RoleStep
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (x *AutomationFigureScopedCreate) SetSkippedControlGroup(v int) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetSkippedControlGroup = RoleStep
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (x *AutomationFigureScopedCreate) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedCreate {
+	if v != nil {
+		x.SetSkippedControlGroup(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedControlGroup = RoleStep
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (x *AutomationFigureScopedCreate) SetSkippedUnconfirmed(v int) *AutomationFigureScopedCreate {
 	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedUnconfirmed(v) })
@@ -5920,6 +5955,30 @@ func (u *AutomationFigureScopedUpsert) UpdateSkippedUnsubscribedSource() *Automa
 }
 
 const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedUnsubscribedSource = RoleStep
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (u *AutomationFigureScopedUpsert) SetSkippedControlGroup(v int) *AutomationFigureScopedUpsert {
+	u.u.Set(automationfigure.FieldSkippedControlGroup, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_SetSkippedControlGroup = RoleStep
+
+// AddSkippedControlGroup adds v to the "skipped_control_group" field.
+func (u *AutomationFigureScopedUpsert) AddSkippedControlGroup(v int) *AutomationFigureScopedUpsert {
+	u.u.Add(automationfigure.FieldSkippedControlGroup, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_AddSkippedControlGroup = RoleStep
+
+// UpdateSkippedControlGroup sets the "skipped_control_group" field to the value that was provided on create.
+func (u *AutomationFigureScopedUpsert) UpdateSkippedControlGroup() *AutomationFigureScopedUpsert {
+	u.u.SetExcluded(automationfigure.FieldSkippedControlGroup)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedControlGroup = RoleStep
 
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (u *AutomationFigureScopedUpsert) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpsert {
@@ -6498,6 +6557,32 @@ func (x *AutomationFigureScopedUpdateOne) AddSkippedUnsubscribedSource(v int) *A
 
 const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedUnsubscribedSource = RoleStep
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (x *AutomationFigureScopedUpdateOne) SetSkippedControlGroup(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedControlGroup = RoleStep
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedUpdateOne {
+	if v != nil {
+		x.SetSkippedControlGroup(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedControlGroup = RoleStep
+
+// AddSkippedControlGroup adds value to the "skipped_control_group" field.
+func (x *AutomationFigureScopedUpdateOne) AddSkippedControlGroup(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedControlGroup = RoleStep
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (x *AutomationFigureScopedUpdateOne) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedUnconfirmed(v) })
@@ -6978,6 +7063,32 @@ func (x *AutomationFigureScopedUpdate) AddSkippedUnsubscribedSource(v int) *Auto
 }
 
 const RoleOf_AutomationFigureScopedUpdate_AddSkippedUnsubscribedSource = RoleStep
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (x *AutomationFigureScopedUpdate) SetSkippedControlGroup(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetSkippedControlGroup = RoleStep
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdate) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedUpdate {
+	if v != nil {
+		x.SetSkippedControlGroup(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedControlGroup = RoleStep
+
+// AddSkippedControlGroup adds value to the "skipped_control_group" field.
+func (x *AutomationFigureScopedUpdate) AddSkippedControlGroup(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_AddSkippedControlGroup = RoleStep
 
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (x *AutomationFigureScopedUpdate) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpdate {
@@ -20821,6 +20932,24 @@ func (x *BroadcastFigureScopedCreate) SetNillableSkippedUnsubscribedSource(v *in
 
 const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedUnsubscribedSource = RoleStep
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (x *BroadcastFigureScopedCreate) SetSkippedControlGroup(v int) *BroadcastFigureScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedControlGroup(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetSkippedControlGroup = RoleStep
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (x *BroadcastFigureScopedCreate) SetNillableSkippedControlGroup(v *int) *BroadcastFigureScopedCreate {
+	if v != nil {
+		x.SetSkippedControlGroup(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedControlGroup = RoleStep
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (x *BroadcastFigureScopedCreate) SetSkippedUnconfirmed(v int) *BroadcastFigureScopedCreate {
 	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedUnconfirmed(v) })
@@ -34482,6 +34611,803 @@ const (
 	RoleOf_ContactTagScopedUpdate_Modify = RoleStep
 	RoleOf_ContactTagScopedUpdate_Save   = RoleStep
 	RoleOf_ContactTagScopedUpdate_Exec   = RoleStep
+)
+
+// ControlGroupPeriodScoped reaches ControlGroupPeriod entities of one Workspace.
+type ControlGroupPeriodScoped struct{ s *Scoped }
+
+// ControlGroupPeriod returns the ControlGroupPeriod entities of the Workspace.
+func (s *Scoped) ControlGroupPeriod() *ControlGroupPeriodScoped {
+	return &ControlGroupPeriodScoped{s: s}
+}
+
+const (
+	TypeOf_ControlGroupPeriodScoped             = TypeWrapper
+	EntityOf_ControlGroupPeriodScoped           = "ControlGroupPeriod"
+	RoleOf_Scoped_ControlGroupPeriod            = RoleNone
+	RoleOf_ControlGroupPeriodScoped_Query       = RoleRead
+	RoleOf_ControlGroupPeriodScoped_Get         = RoleRead
+	RoleOf_ControlGroupPeriodScoped_DeleteOneID = RoleStart
+	RoleOf_ControlGroupPeriodScoped_UpdateOneID = RoleStart
+	RoleOf_ControlGroupPeriodScoped_Delete      = RoleStart
+	RoleOf_ControlGroupPeriodScoped_Create      = RoleStart
+	RoleOf_ControlGroupPeriodScoped_CreateBulk  = RoleStart
+	RoleOf_ControlGroupPeriodScoped_Update      = RoleStart
+)
+
+// inControlGroupPeriod confines predicates of ControlGroupPeriod rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inControlGroupPeriod(ps ...predicate.ControlGroupPeriod) []predicate.ControlGroupPeriod {
+	return append([]predicate.ControlGroupPeriod{controlgroupperiod.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ControlGroupPeriod query already confined to the Workspace.
+func (t *ControlGroupPeriodScoped) Query() *ControlGroupPeriodQuery {
+	return t.s.c.ControlGroupPeriod.Query().Where(t.s.inControlGroupPeriod()...)
+}
+
+// Get returns the ControlGroupPeriod with the id; a row of another Workspace is not found.
+func (t *ControlGroupPeriodScoped) Get(ctx context.Context, id int64) (*ControlGroupPeriod, error) {
+	return t.Query().Where(controlgroupperiod.ID(id)).Only(ctx)
+}
+
+// writeControlGroupPeriod runs a write of ControlGroupPeriod rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeControlGroupPeriod(ctx context.Context, verb string, where []predicate.ControlGroupPeriod, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+	_, _, _ = verb, where, unchanged
+	_, err := run(s)
+	return err
+}
+
+// checkControlGroupPeriod verifies every reference the mutations set against the Workspace of s, one query per
+// reference for all of them.
+func (s *Scoped) checkControlGroupPeriod(ctx context.Context, ms ...*ControlGroupPeriodMutation) error {
+	return nil
+}
+
+// ControlGroupPeriodScopedDeleteOne deletes one ControlGroupPeriod: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ControlGroupPeriodScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ControlGroupPeriod
+}
+
+// DeleteOneID deletes the ControlGroupPeriod with the id; a row of another Workspace is not found.
+func (t *ControlGroupPeriodScoped) DeleteOneID(id int64) *ControlGroupPeriodScopedDeleteOne {
+	return &ControlGroupPeriodScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ControlGroupPeriodScopedDeleteOne) Where(ps ...predicate.ControlGroupPeriod) *ControlGroupPeriodScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ControlGroupPeriodScopedDeleteOne     = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedDeleteOne_Where = RoleStep
+	RoleOf_ControlGroupPeriodScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ControlGroupPeriodScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inControlGroupPeriod(x.where...)
+	return x.s.writeControlGroupPeriod(ctx, "delete", append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
+		return nil, s.c.ControlGroupPeriod.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ControlGroupPeriodScopedDelete deletes the ControlGroupPeriod rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ControlGroupPeriodScopedDelete struct {
+	s     *Scoped
+	where []predicate.ControlGroupPeriod
+}
+
+// Delete deletes the ControlGroupPeriod entities of the Workspace that match the predicates.
+func (t *ControlGroupPeriodScoped) Delete() *ControlGroupPeriodScopedDelete {
+	return &ControlGroupPeriodScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ControlGroupPeriodScopedDelete) Where(ps ...predicate.ControlGroupPeriod) *ControlGroupPeriodScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedDelete       = TypeScopedDelete
+	EntityOf_ControlGroupPeriodScopedDelete     = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedDelete_Where = RoleStep
+	RoleOf_ControlGroupPeriodScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ControlGroupPeriodScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inControlGroupPeriod(x.where...)
+	var n int
+	err := x.s.writeControlGroupPeriod(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		var err error
+		n, err = s.c.ControlGroupPeriod.Delete().Where(where...).Exec(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ControlGroupPeriodScopedCreate creates a ControlGroupPeriod of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ControlGroupPeriodScopedCreate struct {
+	s   *Scoped
+	set []func(*ControlGroupPeriodCreate)
+}
+
+// Create starts a ControlGroupPeriod in the Workspace.
+func (t *ControlGroupPeriodScoped) Create() *ControlGroupPeriodScopedCreate {
+	return &ControlGroupPeriodScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *ControlGroupPeriodScopedCreate) raw(s *Scoped) *ControlGroupPeriodCreate {
+	b := s.c.ControlGroupPeriod.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *ControlGroupPeriodScopedCreate) build(ctx context.Context, s *Scoped) (*ControlGroupPeriodCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkControlGroupPeriod(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ControlGroupPeriodScopedCreate) SetCreatedAt(v time.Time) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ControlGroupPeriodScopedCreate) SetNillableCreatedAt(v *time.Time) *ControlGroupPeriodScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ControlGroupPeriodScopedCreate) SetUpdatedAt(v time.Time) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ControlGroupPeriodScopedCreate) SetNillableUpdatedAt(v *time.Time) *ControlGroupPeriodScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSalt sets the "salt" field.
+func (x *ControlGroupPeriodScopedCreate) SetSalt(v string) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetSalt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetSalt = RoleStep
+
+// SetShare sets the "share" field.
+func (x *ControlGroupPeriodScopedCreate) SetShare(v int) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetShare(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetShare = RoleStep
+
+// SetStartedAt sets the "started_at" field.
+func (x *ControlGroupPeriodScopedCreate) SetStartedAt(v time.Time) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetStartedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetStartedAt = RoleStep
+
+// SetEndedAt sets the "ended_at" field.
+func (x *ControlGroupPeriodScopedCreate) SetEndedAt(v time.Time) *ControlGroupPeriodScopedCreate {
+	x.set = append(x.set, func(b *ControlGroupPeriodCreate) { b.SetEndedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetEndedAt = RoleStep
+
+// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
+func (x *ControlGroupPeriodScopedCreate) SetNillableEndedAt(v *time.Time) *ControlGroupPeriodScopedCreate {
+	if v != nil {
+		x.SetEndedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedCreate_SetNillableEndedAt = RoleStep
+
+const (
+	TypeOf_ControlGroupPeriodScopedCreate                        = TypeScopedCreate
+	EntityOf_ControlGroupPeriodScopedCreate                      = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedCreate_Save                   = RoleStep
+	RoleOf_ControlGroupPeriodScopedCreate_Exec                   = RoleStep
+	RoleOf_ControlGroupPeriodScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_ControlGroupPeriodScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the ControlGroupPeriod.
+func (x *ControlGroupPeriodScopedCreate) Save(ctx context.Context) (*ControlGroupPeriod, error) {
+	var created *ControlGroupPeriod
+	err := x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ControlGroupPeriodScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ControlGroupPeriodScopedCreateBulk creates several ControlGroupPeriod entities of one Workspace at once.
+type ControlGroupPeriodScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ControlGroupPeriodScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ControlGroupPeriodScoped) CreateBulk(xs ...*ControlGroupPeriodScopedCreate) *ControlGroupPeriodScopedCreateBulk {
+	return &ControlGroupPeriodScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ControlGroupPeriodScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ControlGroupPeriod: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *ControlGroupPeriodScopedCreateBulk) build(ctx context.Context, s *Scoped) (*ControlGroupPeriodCreateBulk, error) {
+	builders := make([]*ControlGroupPeriodCreate, len(b.xs))
+	ms := make([]*ControlGroupPeriodMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkControlGroupPeriod(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.ControlGroupPeriod.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the ControlGroupPeriod entities.
+func (b *ControlGroupPeriodScopedCreateBulk) Save(ctx context.Context) ([]*ControlGroupPeriod, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ControlGroupPeriod
+	err := b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ControlGroupPeriodScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_ControlGroupPeriodScopedCreateBulk                 = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedCreateBulk_Save              = RoleStep
+	RoleOf_ControlGroupPeriodScopedCreateBulk_Exec              = RoleStep
+	RoleOf_ControlGroupPeriodScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// ControlGroupPeriodScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type ControlGroupPeriodScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_ControlGroupPeriodScopedUpsert   = TypeScopedUpsert
+	EntityOf_ControlGroupPeriodScopedUpsert = "ControlGroupPeriod"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ControlGroupPeriodScopedUpsert) SetUpdatedAt(v time.Time) *ControlGroupPeriodScopedUpsert {
+	u.u.Set(controlgroupperiod.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_ControlGroupPeriodScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ControlGroupPeriodScopedUpsert) UpdateUpdatedAt() *ControlGroupPeriodScopedUpsert {
+	u.u.SetExcluded(controlgroupperiod.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_ControlGroupPeriodScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetEndedAt sets the "ended_at" field.
+func (u *ControlGroupPeriodScopedUpsert) SetEndedAt(v time.Time) *ControlGroupPeriodScopedUpsert {
+	u.u.Set(controlgroupperiod.FieldEndedAt, v)
+	return u
+}
+
+const RoleOf_ControlGroupPeriodScopedUpsert_SetEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpsert_SetEndedAt = "EndedAt"
+
+// UpdateEndedAt sets the "ended_at" field to the value that was provided on create.
+func (u *ControlGroupPeriodScopedUpsert) UpdateEndedAt() *ControlGroupPeriodScopedUpsert {
+	u.u.SetExcluded(controlgroupperiod.FieldEndedAt)
+	return u
+}
+
+const RoleOf_ControlGroupPeriodScopedUpsert_UpdateEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpsert_UpdateEndedAt = "EndedAt"
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (u *ControlGroupPeriodScopedUpsert) ClearEndedAt() *ControlGroupPeriodScopedUpsert {
+	u.u.SetNull(controlgroupperiod.FieldEndedAt)
+	return u
+}
+
+const RoleOf_ControlGroupPeriodScopedUpsert_ClearEndedAt = RoleStep
+
+const ClearsState_ControlGroupPeriodScopedUpsert_ClearEndedAt = "EndedAt"
+
+// conflictOptions confines the DO UPDATE part to rows of the Workspace.
+// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
+func (t *ControlGroupPeriodScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
+	opts := []sql.ConflictOption{
+		sql.ConflictColumns(columns...),
+		sql.UpdateWhere(sql.EQ(controlgroupperiod.FieldWorkspaceID, t.s.ws)),
+	}
+	if target != nil {
+		opts = append(opts, sql.ConflictWhere(target))
+	}
+	return opts
+}
+
+// ControlGroupPeriodScopedUpsertOne is the "upsert" of one ControlGroupPeriod: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type ControlGroupPeriodScopedUpsertOne struct {
+	x        *ControlGroupPeriodScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ControlGroupPeriodUpsertOne)
+	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
+	doNothing bool
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_ControlGroupPeriodScopedUpsertOne               = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertOne_Update          = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertOne_Exec            = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *ControlGroupPeriodScopedCreate) OnConflictColumns(columns ...string) *ControlGroupPeriodScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *ControlGroupPeriodScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ControlGroupPeriodScopedUpsertOne {
+	return &ControlGroupPeriodScopedUpsertOne{x: x, conflict: (&ControlGroupPeriodScoped{s: x.s}).conflictOptions(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ControlGroupPeriodScopedUpsertOne) UpdateNewValues() *ControlGroupPeriodScopedUpsertOne {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ControlGroupPeriodScopedUpsertOne) Ignore() *ControlGroupPeriodScopedUpsertOne {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ControlGroupPeriodScopedUpsertOne) DoNothing() *ControlGroupPeriodScopedUpsertOne {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertOne) { r.DoNothing() })
+	u.doNothing = true
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ControlGroupPeriodScopedUpsertOne) Update(set func(*ControlGroupPeriodScopedUpsert)) *ControlGroupPeriodScopedUpsertOne {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertOne) {
+		r.Update(func(s *ControlGroupPeriodUpsert) { set(&ControlGroupPeriodScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *ControlGroupPeriodScopedUpsertOne) build(ctx context.Context, s *Scoped) (*ControlGroupPeriodUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *ControlGroupPeriodScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *ControlGroupPeriodScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return nil, err
+		}
+		return []int64{id}, nil
+	})
+	return written(id, err)
+}
+
+// ControlGroupPeriodScopedUpsertBulk is the "upsert" of several ControlGroupPeriod entities.
+type ControlGroupPeriodScopedUpsertBulk struct {
+	b       *ControlGroupPeriodScopedCreateBulk
+	t       *ControlGroupPeriodScoped
+	columns []string
+	set     []func(*ControlGroupPeriodUpsertBulk)
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_ControlGroupPeriodScopedUpsertBulk               = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertBulk_Update          = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *ControlGroupPeriodScopedCreateBulk) OnConflictColumns(columns ...string) *ControlGroupPeriodScopedUpsertBulk {
+	return &ControlGroupPeriodScopedUpsertBulk{b: b, t: &ControlGroupPeriodScoped{s: b.s}, columns: columns}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ControlGroupPeriodScopedUpsertBulk) UpdateNewValues() *ControlGroupPeriodScopedUpsertBulk {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ControlGroupPeriodScopedUpsertBulk) Ignore() *ControlGroupPeriodScopedUpsertBulk {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ControlGroupPeriodScopedUpsertBulk) DoNothing() *ControlGroupPeriodScopedUpsertBulk {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ControlGroupPeriodScopedUpsertBulk) Update(set func(*ControlGroupPeriodScopedUpsert)) *ControlGroupPeriodScopedUpsertBulk {
+	u.set = append(u.set, func(r *ControlGroupPeriodUpsertBulk) {
+		r.Update(func(s *ControlGroupPeriodUpsert) { set(&ControlGroupPeriodScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *ControlGroupPeriodScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return nil, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// ControlGroupPeriodScopedUpdateOne updates one ControlGroupPeriod. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ControlGroupPeriodScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ControlGroupPeriod
+	set   []func(*ControlGroupPeriodUpdateOne)
+}
+
+// UpdateOneID updates the ControlGroupPeriod with the id; a row of another Workspace is not found.
+func (t *ControlGroupPeriodScoped) UpdateOneID(id int64) *ControlGroupPeriodScopedUpdateOne {
+	return &ControlGroupPeriodScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ControlGroupPeriodScopedUpdateOne) Where(ps ...predicate.ControlGroupPeriod) *ControlGroupPeriodScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ControlGroupPeriodScopedUpdateOne) SetUpdatedAt(v time.Time) *ControlGroupPeriodScopedUpdateOne {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetEndedAt sets the "ended_at" field.
+func (x *ControlGroupPeriodScopedUpdateOne) SetEndedAt(v time.Time) *ControlGroupPeriodScopedUpdateOne {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdateOne) { b.SetEndedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdateOne_SetEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpdateOne_SetEndedAt = "EndedAt"
+
+// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
+func (x *ControlGroupPeriodScopedUpdateOne) SetNillableEndedAt(v *time.Time) *ControlGroupPeriodScopedUpdateOne {
+	if v != nil {
+		x.SetEndedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdateOne_SetNillableEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpdateOne_SetNillableEndedAt = "EndedAt"
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (x *ControlGroupPeriodScopedUpdateOne) ClearEndedAt() *ControlGroupPeriodScopedUpdateOne {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdateOne) { b.ClearEndedAt() })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdateOne_ClearEndedAt = RoleStep
+
+const ClearsState_ControlGroupPeriodScopedUpdateOne_ClearEndedAt = "EndedAt"
+
+// Save verifies the references against the Workspace, then updates the ControlGroupPeriod.
+func (x *ControlGroupPeriodScopedUpdateOne) Save(ctx context.Context) (*ControlGroupPeriod, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *ControlGroupPeriodScopedUpdateOne) build(ctx context.Context, s *Scoped) (*ControlGroupPeriodUpdateOne, error) {
+	b := s.c.ControlGroupPeriod.UpdateOneID(x.id).Where(s.inControlGroupPeriod(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkControlGroupPeriod(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ControlGroupPeriodScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ControlGroupPeriod, error) {
+	where := x.s.inControlGroupPeriod(x.where...)
+	var updated *ControlGroupPeriod
+	err := x.s.writeControlGroupPeriod(ctx, verb, append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		updated, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ControlGroupPeriodScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ControlGroupPeriodScopedUpdateOne     = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedUpdateOne_Where = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpdateOne_Save  = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpdateOne_Exec  = RoleStep
+)
+
+// ControlGroupPeriodScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ControlGroupPeriodScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ControlGroupPeriod
+	set   []func(*ControlGroupPeriodUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ControlGroupPeriod entities of the Workspace that match the predicates.
+func (t *ControlGroupPeriodScoped) Update() *ControlGroupPeriodScopedUpdate {
+	return &ControlGroupPeriodScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ControlGroupPeriodScopedUpdate) Where(ps ...predicate.ControlGroupPeriod) *ControlGroupPeriodScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ControlGroupPeriodScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ControlGroupPeriodScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(controlgroupperiod.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ControlGroupPeriodUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ControlGroupPeriodScopedUpdate) SetUpdatedAt(v time.Time) *ControlGroupPeriodScopedUpdate {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetEndedAt sets the "ended_at" field.
+func (x *ControlGroupPeriodScopedUpdate) SetEndedAt(v time.Time) *ControlGroupPeriodScopedUpdate {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdate) { b.SetEndedAt(v) })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdate_SetEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpdate_SetEndedAt = "EndedAt"
+
+// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
+func (x *ControlGroupPeriodScopedUpdate) SetNillableEndedAt(v *time.Time) *ControlGroupPeriodScopedUpdate {
+	if v != nil {
+		x.SetEndedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdate_SetNillableEndedAt = RoleStep
+
+const SetsState_ControlGroupPeriodScopedUpdate_SetNillableEndedAt = "EndedAt"
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (x *ControlGroupPeriodScopedUpdate) ClearEndedAt() *ControlGroupPeriodScopedUpdate {
+	x.set = append(x.set, func(b *ControlGroupPeriodUpdate) { b.ClearEndedAt() })
+	return x
+}
+
+const RoleOf_ControlGroupPeriodScopedUpdate_ClearEndedAt = RoleStep
+
+const ClearsState_ControlGroupPeriodScopedUpdate_ClearEndedAt = "EndedAt"
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *ControlGroupPeriodScopedUpdate) build(ctx context.Context, s *Scoped) (*ControlGroupPeriodUpdate, error) {
+	b := s.c.ControlGroupPeriod.Update().Where(s.inControlGroupPeriod(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkControlGroupPeriod(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *ControlGroupPeriodScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inControlGroupPeriod(x.where...)
+	var n int
+	err := x.s.writeControlGroupPeriod(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		n, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ControlGroupPeriodScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ControlGroupPeriodScopedUpdate        = TypeScopedUpdate
+	EntityOf_ControlGroupPeriodScopedUpdate      = "ControlGroupPeriod"
+	RoleOf_ControlGroupPeriodScopedUpdate_Where  = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpdate_Modify = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpdate_Save   = RoleStep
+	RoleOf_ControlGroupPeriodScopedUpdate_Exec   = RoleStep
 )
 
 // CustomFieldScoped reaches CustomField entities of one Workspace.

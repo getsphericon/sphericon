@@ -1761,6 +1761,68 @@ const (
 	RoleOf_ContactTagCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for ControlGroupPeriod.
+const (
+	TypeOf_ControlGroupPeriod             = TypeEntity
+	TypeOf_ControlGroupPeriods            = TypeOther
+	TypeOf_ControlGroupPeriodEdges        = TypeOther
+	EntityOf_ControlGroupPeriodEdges      = "ControlGroupPeriod"
+	TypeOf_ControlGroupPeriodMutation     = TypeOther
+	TypeOf_ControlGroupPeriodClient       = TypeClient
+	TypeOf_ControlGroupPeriodQuery        = TypeQuery
+	TypeOf_ControlGroupPeriodSelect       = TypeQuery
+	TypeOf_ControlGroupPeriodGroupBy      = TypeQuery
+	TypeOf_ControlGroupPeriodCreate       = TypeCreate
+	TypeOf_ControlGroupPeriodCreateBulk   = TypeCreate
+	TypeOf_ControlGroupPeriodUpdate       = TypeUpdate
+	TypeOf_ControlGroupPeriodUpdateOne    = TypeUpdate
+	TypeOf_ControlGroupPeriodDelete       = TypeDelete
+	TypeOf_ControlGroupPeriodDeleteOne    = TypeDelete
+	TypeOf_ControlGroupPeriodUpsert       = TypeUpsert
+	TypeOf_ControlGroupPeriodUpsertOne    = TypeUpsert
+	TypeOf_ControlGroupPeriodUpsertBulk   = TypeUpsert
+	EntityOf_ControlGroupPeriods          = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriod           = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodMutation   = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodClient     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodQuery      = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodSelect     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodGroupBy    = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodCreate     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodCreateBulk = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodUpdate     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodUpdateOne  = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodDelete     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodDeleteOne  = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodUpsert     = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodUpsertOne  = "ControlGroupPeriod"
+	EntityOf_ControlGroupPeriodUpsertBulk = "ControlGroupPeriod"
+)
+
+// The reads and the writes ent's methods for ControlGroupPeriod start.
+const (
+	RoleOf_ControlGroupPeriodClient_Create                = RoleStart
+	RoleOf_ControlGroupPeriodClient_CreateBulk            = RoleStart
+	RoleOf_ControlGroupPeriodClient_MapCreateBulk         = RoleStart
+	RoleOf_ControlGroupPeriodClient_Update                = RoleStart
+	RoleOf_ControlGroupPeriodClient_UpdateOne             = RoleStart
+	RoleOf_ControlGroupPeriodClient_Delete                = RoleStart
+	RoleOf_ControlGroupPeriodClient_Query                 = RoleRead
+	RoleOf_ControlGroupPeriodClient_UpdateOneID           = RoleStart
+	RoleOf_ControlGroupPeriodClient_DeleteOne             = RoleStart
+	RoleOf_ControlGroupPeriodClient_DeleteOneID           = RoleStart
+	RoleOf_ControlGroupPeriodClient_Get                   = RoleRead
+	RoleOf_ControlGroupPeriodClient_GetX                  = RoleRead
+	RoleOf_ControlGroupPeriodClient_QueryWorkspace        = RoleRead
+	RoleOf_ControlGroupPeriod_QueryWorkspace              = RoleRead
+	RoleOf_ControlGroupPeriodQuery_QueryWorkspace         = RoleRead
+	RoleOf_ControlGroupPeriod_Update                      = RoleStart
+	RoleOf_ControlGroupPeriodCreate_OnConflict            = RoleStart
+	RoleOf_ControlGroupPeriodCreate_OnConflictColumns     = RoleStart
+	RoleOf_ControlGroupPeriodCreateBulk_OnConflict        = RoleStart
+	RoleOf_ControlGroupPeriodCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for CustomField.
 const (
 	TypeOf_CustomField             = TypeEntity
@@ -6031,6 +6093,9 @@ const (
 	RoleOf_WorkspaceClient_QueryFrequencyCaps               = RoleRead
 	RoleOf_Workspace_QueryFrequencyCaps                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryFrequencyCaps                = RoleRead
+	RoleOf_WorkspaceClient_QueryControlGroupPeriods         = RoleRead
+	RoleOf_Workspace_QueryControlGroupPeriods               = RoleRead
+	RoleOf_WorkspaceQuery_QueryControlGroupPeriods          = RoleRead
 	RoleOf_WorkspaceClient_QueryFrequencyCounts             = RoleRead
 	RoleOf_Workspace_QueryFrequencyCounts                   = RoleRead
 	RoleOf_WorkspaceQuery_QueryFrequencyCounts              = RoleRead

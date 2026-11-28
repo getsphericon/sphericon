@@ -722,13 +722,14 @@ func (m *Module) recipients(ctx context.Context, s *ent.Scoped, req Request, ch 
 	return m.eligibleTargets(ctx, s, req, targets)
 }
 
-// eligibleTargets is the targets that pass Send-eligibility, each checked on its own at send time,
-// fail-closed: an error is a check that could not be made. When none passes, skip is the first
+// eligibleTargets is the targets that pass Send-eligibility, each checked on its own at send time
+// for the Request's Contact (its Control group, ADR 0163), fail-closed: an error is a check that
+// could not be made. When none passes, skip is the first
 // one's reason.
 func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, targets []target) (eligible []target, skip skipreason.Reason, err error) {
 	onChannel := req.Channel()
 	for _, t := range targets {
-		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, Mode: req.Mode()})
+		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, ContactID: req.contactID(), Mode: req.Mode()})
 		if err != nil {
 			return nil, "", err
 		}

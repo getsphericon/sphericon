@@ -113,6 +113,7 @@ import (
 // goverter:extend maxPerDayPtrIn
 // goverter:extend currencyCodePtrIn
 // goverter:extend attributionWindowDaysPtrIn
+// goverter:extend controlGroupSharePtrIn
 // goverter:extend nilCountryIn
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
@@ -185,6 +186,8 @@ type Inputs interface {
 	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) workspace.EngagementTrackingDefault
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
+	// A change of the Control group (ADR 0163): a field left out stays as it is.
+	ControlGroupSet(source *siteapi.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput
 	// The whole of the Workspace's sending rules (ADR 0134, ADR 0137).
 	SendingRulesReplace(source *siteapi.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput
 	FrequencyCapIn(source siteapi.FrequencyCapInput) workspaces.FrequencyCap
@@ -513,6 +516,7 @@ func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int                { retur
 func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int                      { return intPtr(o) }
 func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return convert.StringPtr(o) }
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
+func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }
 func int32ToInt(v int32) int                                             { return int(v) }
 
 // listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.

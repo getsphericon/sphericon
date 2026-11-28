@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -84,6 +85,7 @@ type Handlers struct {
 	users           *users.Module
 	invitations     *invitations.Module
 	workspaces      *workspaces.Module
+	revenues        *orders.Revenues
 	memberships     *memberships.Module
 	deletion        *workspacedeletion.UseCase
 	bus             *events.Bus
@@ -183,6 +185,8 @@ type Deps struct {
 	// and their changes (ADR 0102).
 	Workspaces  *workspaces.Module
 	Memberships *memberships.Module
+	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
+	Revenues *orders.Revenues
 	// Deletion is the Workspace deletion cycle (ADR 0043).
 	Deletion *workspacedeletion.UseCase
 	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an
@@ -310,7 +314,7 @@ func NewHandlers(d *Deps) *Handlers {
 		panic("site: Deps.Clock is required: the handlers read the Instance clock")
 	}
 	h := &Handlers{
-		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, memberships: d.Memberships, deletion: d.Deletion, bus: d.Bus, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
+		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, bus: d.Bus, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
 		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, bindings: d.Bindings, templates: d.Templates, templateViews: d.TemplateViews, brandKit: d.BrandKit,
 		automations: d.Automations, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, links: users.NewLinks(d.Users, d.Tokens), requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,

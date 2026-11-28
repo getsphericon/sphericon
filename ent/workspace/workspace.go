@@ -125,6 +125,8 @@ const (
 	EdgeHolds = "holds"
 	// EdgeFrequencyCaps holds the string denoting the frequency_caps edge name in mutations.
 	EdgeFrequencyCaps = "frequency_caps"
+	// EdgeControlGroupPeriods holds the string denoting the control_group_periods edge name in mutations.
+	EdgeControlGroupPeriods = "control_group_periods"
 	// EdgeFrequencyCounts holds the string denoting the frequency_counts edge name in mutations.
 	EdgeFrequencyCounts = "frequency_counts"
 	// EdgeContactImports holds the string denoting the contact_imports edge name in mutations.
@@ -382,6 +384,13 @@ const (
 	FrequencyCapsInverseTable = "frequency_caps"
 	// FrequencyCapsColumn is the table column denoting the frequency_caps relation/edge.
 	FrequencyCapsColumn = "workspace_id"
+	// ControlGroupPeriodsTable is the table that holds the control_group_periods relation/edge.
+	ControlGroupPeriodsTable = "control_group_periods"
+	// ControlGroupPeriodsInverseTable is the table name for the ControlGroupPeriod entity.
+	// It exists in this package in order to avoid circular dependency with the "controlgroupperiod" package.
+	ControlGroupPeriodsInverseTable = "control_group_periods"
+	// ControlGroupPeriodsColumn is the table column denoting the control_group_periods relation/edge.
+	ControlGroupPeriodsColumn = "workspace_id"
 	// FrequencyCountsTable is the table that holds the frequency_counts relation/edge.
 	FrequencyCountsTable = "frequency_counts"
 	// FrequencyCountsInverseTable is the table name for the FrequencyCount entity.
@@ -1311,6 +1320,20 @@ func ByFrequencyCaps(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByControlGroupPeriodsCount orders the results by control_group_periods count.
+func ByControlGroupPeriodsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newControlGroupPeriodsStep(), opts...)
+	}
+}
+
+// ByControlGroupPeriods orders the results by control_group_periods terms.
+func ByControlGroupPeriods(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newControlGroupPeriodsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByFrequencyCountsCount orders the results by frequency_counts count.
 func ByFrequencyCountsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2036,6 +2059,13 @@ func newFrequencyCapsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FrequencyCapsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, FrequencyCapsTable, FrequencyCapsColumn),
+	)
+}
+func newControlGroupPeriodsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ControlGroupPeriodsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ControlGroupPeriodsTable, ControlGroupPeriodsColumn),
 	)
 }
 func newFrequencyCountsStep() *sqlgraph.Step {

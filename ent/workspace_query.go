@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -114,6 +115,7 @@ type WorkspaceQuery struct {
 	withSendCapLimiters             *SendCapLimiterQuery
 	withHolds                       *HoldQuery
 	withFrequencyCaps               *FrequencyCapQuery
+	withControlGroupPeriods         *ControlGroupPeriodQuery
 	withFrequencyCounts             *FrequencyCountQuery
 	withContactImports              *ContactImportQuery
 	withContactImportChunks         *ContactImportChunkQuery
@@ -734,6 +736,28 @@ func (_q *WorkspaceQuery) QueryFrequencyCaps() *FrequencyCapQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(frequencycap.Table, frequencycap.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.FrequencyCapsTable, workspace.FrequencyCapsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryControlGroupPeriods chains the current query on the "control_group_periods" edge.
+func (_q *WorkspaceQuery) QueryControlGroupPeriods() *ControlGroupPeriodQuery {
+	query := (&ControlGroupPeriodClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(controlgroupperiod.Table, controlgroupperiod.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ControlGroupPeriodsTable, workspace.ControlGroupPeriodsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1838,6 +1862,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendCapLimiters:             _q.withSendCapLimiters.Clone(),
 		withHolds:                       _q.withHolds.Clone(),
 		withFrequencyCaps:               _q.withFrequencyCaps.Clone(),
+		withControlGroupPeriods:         _q.withControlGroupPeriods.Clone(),
 		withFrequencyCounts:             _q.withFrequencyCounts.Clone(),
 		withContactImports:              _q.withContactImports.Clone(),
 		withContactImportChunks:         _q.withContactImportChunks.Clone(),
@@ -2157,6 +2182,17 @@ func (_q *WorkspaceQuery) WithFrequencyCaps(opts ...func(*FrequencyCapQuery)) *W
 		opt(query)
 	}
 	_q.withFrequencyCaps = query
+	return _q
+}
+
+// WithControlGroupPeriods tells the query-builder to eager-load the nodes that are connected to
+// the "control_group_periods" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithControlGroupPeriods(opts ...func(*ControlGroupPeriodQuery)) *WorkspaceQuery {
+	query := (&ControlGroupPeriodClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withControlGroupPeriods = query
 	return _q
 }
 
@@ -2678,7 +2714,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [65]bool{
+		loadedTypes = [66]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -2704,6 +2740,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendCapLimiters != nil,
 			_q.withHolds != nil,
 			_q.withFrequencyCaps != nil,
+			_q.withControlGroupPeriods != nil,
 			_q.withFrequencyCounts != nil,
 			_q.withContactImports != nil,
 			_q.withContactImportChunks != nil,
@@ -2941,6 +2978,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadFrequencyCaps(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.FrequencyCaps = []*FrequencyCap{} },
 			func(n *Workspace, e *FrequencyCap) { n.Edges.FrequencyCaps = append(n.Edges.FrequencyCaps, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withControlGroupPeriods; query != nil {
+		if err := _q.loadControlGroupPeriods(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ControlGroupPeriods = []*ControlGroupPeriod{} },
+			func(n *Workspace, e *ControlGroupPeriod) {
+				n.Edges.ControlGroupPeriods = append(n.Edges.ControlGroupPeriods, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -3990,6 +4036,36 @@ func (_q *WorkspaceQuery) loadFrequencyCaps(ctx context.Context, query *Frequenc
 	}
 	query.Where(predicate.FrequencyCap(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.FrequencyCapsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadControlGroupPeriods(ctx context.Context, query *ControlGroupPeriodQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ControlGroupPeriod)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(controlgroupperiod.FieldWorkspaceID)
+	}
+	query.Where(predicate.ControlGroupPeriod(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ControlGroupPeriodsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

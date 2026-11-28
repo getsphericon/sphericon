@@ -124,5 +124,6 @@ const (
 	WebhooksRegenerateSecretOperation        OperationName = "WebhooksRegenerateSecret"
 	WebhooksTestOperation                    OperationName = "WebhooksTest"
 	WebhooksUpdateOperation                  OperationName = "WebhooksUpdate"
+	WorkspaceControlGroupReportOperation     OperationName = "WorkspaceControlGroupReport"
 	WorkspaceGetOperation                    OperationName = "WorkspaceGet"
 )

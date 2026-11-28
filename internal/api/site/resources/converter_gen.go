@@ -1456,6 +1456,46 @@ func (c *ConverterImpl) ContactsToResources(source []*ent.Contact) []site.SiteCo
 	}
 	return siteapiSiteContactResourceList
 }
+func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Comparison) site.ControlGroupComparison {
+	var siteapiControlGroupComparison site.ControlGroupComparison
+	siteapiControlGroupComparison.ControlGroup = source.ControlGroup
+	siteapiControlGroupComparison.Rest = source.Rest
+	siteapiControlGroupComparison.Difference = source.Difference
+	siteapiControlGroupComparison.Lower = nilFloat64(source.Lower)
+	siteapiControlGroupComparison.Upper = nilFloat64(source.Upper)
+	return siteapiControlGroupComparison
+}
+func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) site.ControlGroupPeriodReport {
+	var siteapiControlGroupPeriodReport site.ControlGroupPeriodReport
+	siteapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
+	siteapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
+	siteapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
+	siteapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
+	siteapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
+	siteapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
+	siteapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
+	siteapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
+	siteapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	return siteapiControlGroupPeriodReport
+}
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []site.ControlGroupPeriodReport {
+	var siteapiControlGroupPeriodReportList []site.ControlGroupPeriodReport
+	if source != nil {
+		siteapiControlGroupPeriodReportList = make([]site.ControlGroupPeriodReport, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
+		}
+	}
+	return siteapiControlGroupPeriodReportList
+}
+func (c *ConverterImpl) ControlGroupToResource(source workspaces.ControlGroup) site.SiteControlGroupResource {
+	var siteapiSiteControlGroupResource site.SiteControlGroupResource
+	siteapiSiteControlGroupResource.Enabled = source.Enabled
+	siteapiSiteControlGroupResource.Share = controlGroupShare(source.Share)
+	siteapiSiteControlGroupResource.StartedAt = nilTimestamp(source.StartedAt)
+	siteapiSiteControlGroupResource.Revision = revision(source.Revision)
+	return siteapiSiteControlGroupResource
+}
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) site.SiteCustomFieldResource {
 	var siteapiSiteCustomFieldResource site.SiteCustomFieldResource
 	if source != nil {
@@ -3245,6 +3285,8 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) site.S
 	switch source {
 	case skipreason.ContactErased:
 		siteapiSkippedReason = site.SkippedReasonContactErased
+	case skipreason.ControlGroup:
+		siteapiSkippedReason = site.SkippedReasonControlGroup
 	case skipreason.FrequencyCap:
 		siteapiSkippedReason = site.SkippedReasonFrequencyCap
 	case skipreason.NoDestination:

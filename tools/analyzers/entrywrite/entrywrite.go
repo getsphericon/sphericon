@@ -90,6 +90,7 @@ var owners = map[string]string{
 	"ContactImportChunk":         "internal/domain/contacts/contactimports",
 	"ContactImportReportRow":     "internal/domain/contacts/contactimports",
 	"ContactTag":                 "internal/domain/contacts/contacts",
+	"ControlGroupPeriod":         "internal/domain/identity/workspaces",
 	"CustomField":                "internal/domain/contacts/contacts",
 	"DefaultSendCap":             "internal/domain/identity/suspension",
 	"DownloadLink":               "internal/domain/identity/downloadlinks",

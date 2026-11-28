@@ -140,6 +140,25 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 	}
 }
 
+// An Enrollment of a Contact in the Control group (ADR 0163) skips its sends with control_group and
+// goes on to the Steps after them, as past any Skipped send. testhelper.HoldoutSalt draws Alice into
+// Acme's group.
+func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
+	runID := int64(fixtures.AutomationRunJobsEmailsThenTagAliceID)
+	queueStep(t, env, runID)
+	fs := &fakeSender{}
+
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+
+	assert.Empty(t, fs.sent, "no email goes out")
+	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Contains(t, tagNames(t, env, fixtures.ContactAliceID), "walked-past", "the step after the emails ran")
+	assert.Equal(t, []skipreason.Reason{skipreason.ControlGroup, "", skipreason.ControlGroup, ""},
+		lo.Map(stepRecordsOf(t, env, runID), func(r *ent.AutomationStepRecord, _ int) skipreason.Reason { return lo.FromPtr(r.SkipReason) }))
+}
+
 // Each email step sends through the Integration it names: the first through the Workspace default,
 // the second through the Mailgun relay.
 func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {

@@ -62,7 +62,7 @@ enum Permission {
   /** The Workspace time zone */
   workspaceTimezone: "workspace:timezone",
 
-  /** The Reporting currency and the Attribution window */
+  /** The Reporting currency, the Attribution window and the Control group */
   revenueConfigure: "revenue:configure",
 
   /** The Brand kit and its starter Templates */

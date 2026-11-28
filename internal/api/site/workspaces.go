@@ -328,3 +328,33 @@ func (h *Handlers) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, re
 	r := mapper.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(w))
 	return &r, nil
 }
+
+// SiteWorkspacesGetControlGroup reads the Control group (every member, ADR 0163).
+func (h *Handlers) SiteWorkspacesGetControlGroup(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
+	g, err := h.workspaces.ControlGroup(ctx, workspaceScope(ctx))
+	if err != nil {
+		return nil, err
+	}
+	r := mapper.ControlGroupToResource(g)
+	return &r, nil
+}
+
+// SiteWorkspacesUpdateControlGroup turns the Control group on or off, changes its share or resets
+// it (Permission revenue:configure, ADR 0163).
+func (h *Handlers) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *siteapi.SiteUpdateControlGroupInput, _ siteapi.SiteWorkspacesUpdateControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
+	g, err := h.workspaces.SetControlGroup(ctx, workspaceScope(ctx), inputs.ControlGroupSet(req))
+	if err != nil {
+		return nil, err
+	}
+	r := mapper.ControlGroupToResource(g)
+	return &r, nil
+}
+
+// SiteWorkspacesGetControlGroupReport reads the Control group report (every member, ADR 0163).
+func (h *Handlers) SiteWorkspacesGetControlGroupReport(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupReportParams) (*siteapi.ControlGroupReport, error) {
+	periods, err := h.revenues.ControlGroupReport(ctx, workspaceScope(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.ControlGroupReport{Periods: mapper.ControlGroupPeriodsToResource(periods)}, nil
+}

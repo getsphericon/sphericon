@@ -70,6 +70,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "AttributionWindowDays", Owners: []string{workspaceOwner},
 	},
 	{
+		Name: "ControlGroupShare", Doc: "is the percentage of a Workspace's Contacts its Control group holds back.",
+		Spec: site, Schema: "ControlGroupShare", Owners: []string{workspaceOwner},
+	},
+	{
 		Name: "RetentionDays", Doc: "is how many days a Workspace's Audit log is kept.",
 		Spec: site, Schema: "RetentionDays", Owners: []string{workspaceOwner},
 	},

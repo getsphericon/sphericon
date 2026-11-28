@@ -71,6 +71,13 @@ const (
 	AttributionWindowDaysMax = 90
 )
 
+// ControlGroupShare is the percentage of a Workspace's Contacts its Control group holds back.
+// From site ControlGroupShare.
+const (
+	ControlGroupShareMin = 1
+	ControlGroupShareMax = 20
+)
+
 // RetentionDays is how many days a Workspace's Audit log is kept.
 // From site RetentionDays.
 const (
@@ -519,6 +526,8 @@ var Owners = map[string][]string{
 	"SesConfigurationSetPattern":            {"internal/domain/sending/integrations"},
 	"AttributionWindowDaysMin":              {"Workspace"},
 	"AttributionWindowDaysMax":              {"Workspace"},
+	"ControlGroupShareMin":                  {"Workspace"},
+	"ControlGroupShareMax":                  {"Workspace"},
 	"RetentionDaysMin":                      {"Workspace"},
 	"RetentionDaysMax":                      {"Workspace"},
 	"HTTPCallHeadersMaxItems":               {"internal/infra/httpcall"},

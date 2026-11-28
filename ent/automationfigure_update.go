@@ -155,6 +155,27 @@ func (_u *AutomationFigureUpdate) AddSkippedUnsubscribedSource(v int) *Automatio
 	return _u
 }
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (_u *AutomationFigureUpdate) SetSkippedControlGroup(v int) *AutomationFigureUpdate {
+	_u.mutation.ResetSkippedControlGroup()
+	_u.mutation.SetSkippedControlGroup(v)
+	return _u
+}
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (_u *AutomationFigureUpdate) SetNillableSkippedControlGroup(v *int) *AutomationFigureUpdate {
+	if v != nil {
+		_u.SetSkippedControlGroup(*v)
+	}
+	return _u
+}
+
+// AddSkippedControlGroup adds value to the "skipped_control_group" field.
+func (_u *AutomationFigureUpdate) AddSkippedControlGroup(v int) *AutomationFigureUpdate {
+	_u.mutation.AddSkippedControlGroup(v)
+	return _u
+}
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (_u *AutomationFigureUpdate) SetSkippedUnconfirmed(v int) *AutomationFigureUpdate {
 	_u.mutation.ResetSkippedUnconfirmed()
@@ -444,6 +465,11 @@ func (_u *AutomationFigureUpdate) check() error {
 			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_source": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SkippedControlGroup(); ok {
+		if err := automationfigure.SkippedControlGroupValidator(v); err != nil {
+			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_control_group": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SkippedUnconfirmed(); ok {
 		if err := automationfigure.SkippedUnconfirmedValidator(v); err != nil {
 			return &ValidationError{Name: "skipped_unconfirmed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unconfirmed": %w`, err)}
@@ -556,6 +582,12 @@ func (_u *AutomationFigureUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.AddedSkippedUnsubscribedSource(); ok {
 		_spec.AddField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SkippedControlGroup(); ok {
+		_spec.SetField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSkippedControlGroup(); ok {
+		_spec.AddField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.SkippedUnconfirmed(); ok {
 		_spec.SetField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
@@ -790,6 +822,27 @@ func (_u *AutomationFigureUpdateOne) SetNillableSkippedUnsubscribedSource(v *int
 // AddSkippedUnsubscribedSource adds value to the "skipped_unsubscribed_source" field.
 func (_u *AutomationFigureUpdateOne) AddSkippedUnsubscribedSource(v int) *AutomationFigureUpdateOne {
 	_u.mutation.AddSkippedUnsubscribedSource(v)
+	return _u
+}
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (_u *AutomationFigureUpdateOne) SetSkippedControlGroup(v int) *AutomationFigureUpdateOne {
+	_u.mutation.ResetSkippedControlGroup()
+	_u.mutation.SetSkippedControlGroup(v)
+	return _u
+}
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (_u *AutomationFigureUpdateOne) SetNillableSkippedControlGroup(v *int) *AutomationFigureUpdateOne {
+	if v != nil {
+		_u.SetSkippedControlGroup(*v)
+	}
+	return _u
+}
+
+// AddSkippedControlGroup adds value to the "skipped_control_group" field.
+func (_u *AutomationFigureUpdateOne) AddSkippedControlGroup(v int) *AutomationFigureUpdateOne {
+	_u.mutation.AddSkippedControlGroup(v)
 	return _u
 }
 
@@ -1095,6 +1148,11 @@ func (_u *AutomationFigureUpdateOne) check() error {
 			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_source": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SkippedControlGroup(); ok {
+		if err := automationfigure.SkippedControlGroupValidator(v); err != nil {
+			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_control_group": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SkippedUnconfirmed(); ok {
 		if err := automationfigure.SkippedUnconfirmedValidator(v); err != nil {
 			return &ValidationError{Name: "skipped_unconfirmed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unconfirmed": %w`, err)}
@@ -1224,6 +1282,12 @@ func (_u *AutomationFigureUpdateOne) sqlSave(ctx context.Context) (_node *Automa
 	}
 	if value, ok := _u.mutation.AddedSkippedUnsubscribedSource(); ok {
 		_spec.AddField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SkippedControlGroup(); ok {
+		_spec.SetField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSkippedControlGroup(); ok {
+		_spec.AddField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.SkippedUnconfirmed(); ok {
 		_spec.SetField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)

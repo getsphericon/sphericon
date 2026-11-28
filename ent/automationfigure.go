@@ -43,6 +43,8 @@ type AutomationFigure struct {
 	SkippedUnsubscribedEverything int `json:"skipped_unsubscribed_everything,omitempty"`
 	// SkippedUnsubscribedSource holds the value of the "skipped_unsubscribed_source" field.
 	SkippedUnsubscribedSource int `json:"skipped_unsubscribed_source,omitempty"`
+	// SkippedControlGroup holds the value of the "skipped_control_group" field.
+	SkippedControlGroup int `json:"skipped_control_group,omitempty"`
 	// SkippedUnconfirmed holds the value of the "skipped_unconfirmed" field.
 	SkippedUnconfirmed int `json:"skipped_unconfirmed,omitempty"`
 	// SkippedNoDestination holds the value of the "skipped_no_destination" field.
@@ -120,7 +122,7 @@ func (*AutomationFigure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automationfigure.FieldID, automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldSent, automationfigure.FieldSkipped, automationfigure.FieldSkippedSuppressed, automationfigure.FieldSkippedUnsubscribedEverything, automationfigure.FieldSkippedUnsubscribedSource, automationfigure.FieldSkippedUnconfirmed, automationfigure.FieldSkippedNoDestination, automationfigure.FieldSkippedContactErased, automationfigure.FieldSkippedNoLocalTime, automationfigure.FieldSkippedFrequencyCap, automationfigure.FieldSingleZone, automationfigure.FieldDelivered, automationfigure.FieldBounced, automationfigure.FieldComplained, automationfigure.FieldCaptured:
+		case automationfigure.FieldID, automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldSent, automationfigure.FieldSkipped, automationfigure.FieldSkippedSuppressed, automationfigure.FieldSkippedUnsubscribedEverything, automationfigure.FieldSkippedUnsubscribedSource, automationfigure.FieldSkippedControlGroup, automationfigure.FieldSkippedUnconfirmed, automationfigure.FieldSkippedNoDestination, automationfigure.FieldSkippedContactErased, automationfigure.FieldSkippedNoLocalTime, automationfigure.FieldSkippedFrequencyCap, automationfigure.FieldSingleZone, automationfigure.FieldDelivered, automationfigure.FieldBounced, automationfigure.FieldComplained, automationfigure.FieldCaptured:
 			values[i] = new(sql.NullInt64)
 		case automationfigure.FieldStepID:
 			values[i] = new(sql.NullString)
@@ -212,6 +214,12 @@ func (_m *AutomationFigure) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field skipped_unsubscribed_source", values[i])
 			} else if value.Valid {
 				_m.SkippedUnsubscribedSource = int(value.Int64)
+			}
+		case automationfigure.FieldSkippedControlGroup:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field skipped_control_group", values[i])
+			} else if value.Valid {
+				_m.SkippedControlGroup = int(value.Int64)
 			}
 		case automationfigure.FieldSkippedUnconfirmed:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -356,6 +364,9 @@ func (_m *AutomationFigure) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("skipped_unsubscribed_source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SkippedUnsubscribedSource))
+	builder.WriteString(", ")
+	builder.WriteString("skipped_control_group=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SkippedControlGroup))
 	builder.WriteString(", ")
 	builder.WriteString("skipped_unconfirmed=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SkippedUnconfirmed))

@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
@@ -154,6 +155,7 @@ const (
 	TypeContactImportChunk         = "ContactImportChunk"
 	TypeContactImportReportRow     = "ContactImportReportRow"
 	TypeContactTag                 = "ContactTag"
+	TypeControlGroupPeriod         = "ControlGroupPeriod"
 	TypeCustomField                = "CustomField"
 	TypeDefaultSendCap             = "DefaultSendCap"
 	TypeDownloadLink               = "DownloadLink"
@@ -4728,6 +4730,8 @@ type AutomationFigureMutation struct {
 	addskipped_unsubscribed_everything *int
 	skipped_unsubscribed_source        *int
 	addskipped_unsubscribed_source     *int
+	skipped_control_group              *int
+	addskipped_control_group           *int
 	skipped_unconfirmed                *int
 	addskipped_unconfirmed             *int
 	skipped_no_destination             *int
@@ -5358,6 +5362,62 @@ func (m *AutomationFigureMutation) AddedSkippedUnsubscribedSource() (r int, exis
 func (m *AutomationFigureMutation) ResetSkippedUnsubscribedSource() {
 	m.skipped_unsubscribed_source = nil
 	m.addskipped_unsubscribed_source = nil
+}
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (m *AutomationFigureMutation) SetSkippedControlGroup(i int) {
+	m.skipped_control_group = &i
+	m.addskipped_control_group = nil
+}
+
+// SkippedControlGroup returns the value of the "skipped_control_group" field in the mutation.
+func (m *AutomationFigureMutation) SkippedControlGroup() (r int, exists bool) {
+	v := m.skipped_control_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSkippedControlGroup returns the old "skipped_control_group" field's value of the AutomationFigure entity.
+// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureMutation) OldSkippedControlGroup(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSkippedControlGroup is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSkippedControlGroup requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkippedControlGroup: %w", err)
+	}
+	return oldValue.SkippedControlGroup, nil
+}
+
+// AddSkippedControlGroup adds i to the "skipped_control_group" field.
+func (m *AutomationFigureMutation) AddSkippedControlGroup(i int) {
+	if m.addskipped_control_group != nil {
+		*m.addskipped_control_group += i
+	} else {
+		m.addskipped_control_group = &i
+	}
+}
+
+// AddedSkippedControlGroup returns the value that was added to the "skipped_control_group" field in this mutation.
+func (m *AutomationFigureMutation) AddedSkippedControlGroup() (r int, exists bool) {
+	v := m.addskipped_control_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSkippedControlGroup resets all changes to the "skipped_control_group" field.
+func (m *AutomationFigureMutation) ResetSkippedControlGroup() {
+	m.skipped_control_group = nil
+	m.addskipped_control_group = nil
 }
 
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
@@ -6035,7 +6095,7 @@ func (m *AutomationFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AutomationFigureMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, automationfigure.FieldCreatedAt)
 	}
@@ -6068,6 +6128,9 @@ func (m *AutomationFigureMutation) Fields() []string {
 	}
 	if m.skipped_unsubscribed_source != nil {
 		fields = append(fields, automationfigure.FieldSkippedUnsubscribedSource)
+	}
+	if m.skipped_control_group != nil {
+		fields = append(fields, automationfigure.FieldSkippedControlGroup)
 	}
 	if m.skipped_unconfirmed != nil {
 		fields = append(fields, automationfigure.FieldSkippedUnconfirmed)
@@ -6129,6 +6192,8 @@ func (m *AutomationFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.SkippedUnsubscribedEverything()
 	case automationfigure.FieldSkippedUnsubscribedSource:
 		return m.SkippedUnsubscribedSource()
+	case automationfigure.FieldSkippedControlGroup:
+		return m.SkippedControlGroup()
 	case automationfigure.FieldSkippedUnconfirmed:
 		return m.SkippedUnconfirmed()
 	case automationfigure.FieldSkippedNoDestination:
@@ -6180,6 +6245,8 @@ func (m *AutomationFigureMutation) OldField(ctx context.Context, name string) (e
 		return m.OldSkippedUnsubscribedEverything(ctx)
 	case automationfigure.FieldSkippedUnsubscribedSource:
 		return m.OldSkippedUnsubscribedSource(ctx)
+	case automationfigure.FieldSkippedControlGroup:
+		return m.OldSkippedControlGroup(ctx)
 	case automationfigure.FieldSkippedUnconfirmed:
 		return m.OldSkippedUnconfirmed(ctx)
 	case automationfigure.FieldSkippedNoDestination:
@@ -6286,6 +6353,13 @@ func (m *AutomationFigureMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetSkippedUnsubscribedSource(v)
 		return nil
+	case automationfigure.FieldSkippedControlGroup:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSkippedControlGroup(v)
+		return nil
 	case automationfigure.FieldSkippedUnconfirmed:
 		v, ok := value.(int)
 		if !ok {
@@ -6379,6 +6453,9 @@ func (m *AutomationFigureMutation) AddedFields() []string {
 	if m.addskipped_unsubscribed_source != nil {
 		fields = append(fields, automationfigure.FieldSkippedUnsubscribedSource)
 	}
+	if m.addskipped_control_group != nil {
+		fields = append(fields, automationfigure.FieldSkippedControlGroup)
+	}
 	if m.addskipped_unconfirmed != nil {
 		fields = append(fields, automationfigure.FieldSkippedUnconfirmed)
 	}
@@ -6427,6 +6504,8 @@ func (m *AutomationFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSkippedUnsubscribedEverything()
 	case automationfigure.FieldSkippedUnsubscribedSource:
 		return m.AddedSkippedUnsubscribedSource()
+	case automationfigure.FieldSkippedControlGroup:
+		return m.AddedSkippedControlGroup()
 	case automationfigure.FieldSkippedUnconfirmed:
 		return m.AddedSkippedUnconfirmed()
 	case automationfigure.FieldSkippedNoDestination:
@@ -6490,6 +6569,13 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSkippedUnsubscribedSource(v)
+		return nil
+	case automationfigure.FieldSkippedControlGroup:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSkippedControlGroup(v)
 		return nil
 	case automationfigure.FieldSkippedUnconfirmed:
 		v, ok := value.(int)
@@ -6620,6 +6706,9 @@ func (m *AutomationFigureMutation) ResetField(name string) error {
 		return nil
 	case automationfigure.FieldSkippedUnsubscribedSource:
 		m.ResetSkippedUnsubscribedSource()
+		return nil
+	case automationfigure.FieldSkippedControlGroup:
+		m.ResetSkippedControlGroup()
 		return nil
 	case automationfigure.FieldSkippedUnconfirmed:
 		m.ResetSkippedUnconfirmed()
@@ -19114,6 +19203,8 @@ type BroadcastFigureMutation struct {
 	addskipped_unsubscribed_everything *int
 	skipped_unsubscribed_source        *int
 	addskipped_unsubscribed_source     *int
+	skipped_control_group              *int
+	addskipped_control_group           *int
 	skipped_unconfirmed                *int
 	addskipped_unconfirmed             *int
 	skipped_no_destination             *int
@@ -20393,6 +20484,62 @@ func (m *BroadcastFigureMutation) ResetSkippedUnsubscribedSource() {
 	m.addskipped_unsubscribed_source = nil
 }
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (m *BroadcastFigureMutation) SetSkippedControlGroup(i int) {
+	m.skipped_control_group = &i
+	m.addskipped_control_group = nil
+}
+
+// SkippedControlGroup returns the value of the "skipped_control_group" field in the mutation.
+func (m *BroadcastFigureMutation) SkippedControlGroup() (r int, exists bool) {
+	v := m.skipped_control_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSkippedControlGroup returns the old "skipped_control_group" field's value of the BroadcastFigure entity.
+// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureMutation) OldSkippedControlGroup(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSkippedControlGroup is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSkippedControlGroup requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkippedControlGroup: %w", err)
+	}
+	return oldValue.SkippedControlGroup, nil
+}
+
+// AddSkippedControlGroup adds i to the "skipped_control_group" field.
+func (m *BroadcastFigureMutation) AddSkippedControlGroup(i int) {
+	if m.addskipped_control_group != nil {
+		*m.addskipped_control_group += i
+	} else {
+		m.addskipped_control_group = &i
+	}
+}
+
+// AddedSkippedControlGroup returns the value that was added to the "skipped_control_group" field in this mutation.
+func (m *BroadcastFigureMutation) AddedSkippedControlGroup() (r int, exists bool) {
+	v := m.addskipped_control_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSkippedControlGroup resets all changes to the "skipped_control_group" field.
+func (m *BroadcastFigureMutation) ResetSkippedControlGroup() {
+	m.skipped_control_group = nil
+	m.addskipped_control_group = nil
+}
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (m *BroadcastFigureMutation) SetSkippedUnconfirmed(i int) {
 	m.skipped_unconfirmed = &i
@@ -20866,7 +21013,7 @@ func (m *BroadcastFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastFigureMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, broadcastfigure.FieldCreatedAt)
 	}
@@ -20932,6 +21079,9 @@ func (m *BroadcastFigureMutation) Fields() []string {
 	}
 	if m.skipped_unsubscribed_source != nil {
 		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedSource)
+	}
+	if m.skipped_control_group != nil {
+		fields = append(fields, broadcastfigure.FieldSkippedControlGroup)
 	}
 	if m.skipped_unconfirmed != nil {
 		fields = append(fields, broadcastfigure.FieldSkippedUnconfirmed)
@@ -21006,6 +21156,8 @@ func (m *BroadcastFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.SkippedUnsubscribedEverything()
 	case broadcastfigure.FieldSkippedUnsubscribedSource:
 		return m.SkippedUnsubscribedSource()
+	case broadcastfigure.FieldSkippedControlGroup:
+		return m.SkippedControlGroup()
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		return m.SkippedUnconfirmed()
 	case broadcastfigure.FieldSkippedNoDestination:
@@ -21073,6 +21225,8 @@ func (m *BroadcastFigureMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSkippedUnsubscribedEverything(ctx)
 	case broadcastfigure.FieldSkippedUnsubscribedSource:
 		return m.OldSkippedUnsubscribedSource(ctx)
+	case broadcastfigure.FieldSkippedControlGroup:
+		return m.OldSkippedControlGroup(ctx)
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		return m.OldSkippedUnconfirmed(ctx)
 	case broadcastfigure.FieldSkippedNoDestination:
@@ -21250,6 +21404,13 @@ func (m *BroadcastFigureMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSkippedUnsubscribedSource(v)
 		return nil
+	case broadcastfigure.FieldSkippedControlGroup:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSkippedControlGroup(v)
+		return nil
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		v, ok := value.(int)
 		if !ok {
@@ -21361,6 +21522,9 @@ func (m *BroadcastFigureMutation) AddedFields() []string {
 	if m.addskipped_unsubscribed_source != nil {
 		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedSource)
 	}
+	if m.addskipped_control_group != nil {
+		fields = append(fields, broadcastfigure.FieldSkippedControlGroup)
+	}
 	if m.addskipped_unconfirmed != nil {
 		fields = append(fields, broadcastfigure.FieldSkippedUnconfirmed)
 	}
@@ -21423,6 +21587,8 @@ func (m *BroadcastFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSkippedUnsubscribedEverything()
 	case broadcastfigure.FieldSkippedUnsubscribedSource:
 		return m.AddedSkippedUnsubscribedSource()
+	case broadcastfigure.FieldSkippedControlGroup:
+		return m.AddedSkippedControlGroup()
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		return m.AddedSkippedUnconfirmed()
 	case broadcastfigure.FieldSkippedNoDestination:
@@ -21570,6 +21736,13 @@ func (m *BroadcastFigureMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddSkippedUnsubscribedSource(v)
 		return nil
+	case broadcastfigure.FieldSkippedControlGroup:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSkippedControlGroup(v)
+		return nil
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		v, ok := value.(int)
 		if !ok {
@@ -21713,6 +21886,9 @@ func (m *BroadcastFigureMutation) ResetField(name string) error {
 		return nil
 	case broadcastfigure.FieldSkippedUnsubscribedSource:
 		m.ResetSkippedUnsubscribedSource()
+		return nil
+	case broadcastfigure.FieldSkippedControlGroup:
+		m.ResetSkippedControlGroup()
 		return nil
 	case broadcastfigure.FieldSkippedUnconfirmed:
 		m.ResetSkippedUnconfirmed()
@@ -35048,6 +35224,774 @@ func (m *ContactTagMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ContactTag edge %s", name)
+}
+
+// ControlGroupPeriodMutation represents an operation that mutates the ControlGroupPeriod nodes in the graph.
+type ControlGroupPeriodMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	salt             *string
+	share            *int
+	addshare         *int
+	started_at       *time.Time
+	ended_at         *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	done             bool
+	oldValue         func(context.Context) (*ControlGroupPeriod, error)
+	predicates       []predicate.ControlGroupPeriod
+}
+
+var _ ent.Mutation = (*ControlGroupPeriodMutation)(nil)
+
+// controlgroupperiodOption allows management of the mutation configuration using functional options.
+type controlgroupperiodOption func(*ControlGroupPeriodMutation)
+
+// newControlGroupPeriodMutation creates new mutation for the ControlGroupPeriod entity.
+func newControlGroupPeriodMutation(c config, op Op, opts ...controlgroupperiodOption) *ControlGroupPeriodMutation {
+	m := &ControlGroupPeriodMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeControlGroupPeriod,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withControlGroupPeriodID sets the ID field of the mutation.
+func withControlGroupPeriodID(id int64) controlgroupperiodOption {
+	return func(m *ControlGroupPeriodMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ControlGroupPeriod
+		)
+		m.oldValue = func(ctx context.Context) (*ControlGroupPeriod, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ControlGroupPeriod.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withControlGroupPeriod sets the old ControlGroupPeriod of the mutation.
+func withControlGroupPeriod(node *ControlGroupPeriod) controlgroupperiodOption {
+	return func(m *ControlGroupPeriodMutation) {
+		m.oldValue = func(context.Context) (*ControlGroupPeriod, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ControlGroupPeriodMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ControlGroupPeriodMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ControlGroupPeriod entities.
+func (m *ControlGroupPeriodMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ControlGroupPeriodMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ControlGroupPeriodMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ControlGroupPeriod.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ControlGroupPeriodMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ControlGroupPeriodMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ControlGroupPeriodMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ControlGroupPeriodMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ControlGroupPeriodMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ControlGroupPeriodMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *ControlGroupPeriodMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *ControlGroupPeriodMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *ControlGroupPeriodMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetSalt sets the "salt" field.
+func (m *ControlGroupPeriodMutation) SetSalt(s string) {
+	m.salt = &s
+}
+
+// Salt returns the value of the "salt" field in the mutation.
+func (m *ControlGroupPeriodMutation) Salt() (r string, exists bool) {
+	v := m.salt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSalt returns the old "salt" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldSalt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSalt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSalt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSalt: %w", err)
+	}
+	return oldValue.Salt, nil
+}
+
+// ResetSalt resets all changes to the "salt" field.
+func (m *ControlGroupPeriodMutation) ResetSalt() {
+	m.salt = nil
+}
+
+// SetShare sets the "share" field.
+func (m *ControlGroupPeriodMutation) SetShare(i int) {
+	m.share = &i
+	m.addshare = nil
+}
+
+// Share returns the value of the "share" field in the mutation.
+func (m *ControlGroupPeriodMutation) Share() (r int, exists bool) {
+	v := m.share
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShare returns the old "share" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldShare(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShare is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShare requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShare: %w", err)
+	}
+	return oldValue.Share, nil
+}
+
+// AddShare adds i to the "share" field.
+func (m *ControlGroupPeriodMutation) AddShare(i int) {
+	if m.addshare != nil {
+		*m.addshare += i
+	} else {
+		m.addshare = &i
+	}
+}
+
+// AddedShare returns the value that was added to the "share" field in this mutation.
+func (m *ControlGroupPeriodMutation) AddedShare() (r int, exists bool) {
+	v := m.addshare
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetShare resets all changes to the "share" field.
+func (m *ControlGroupPeriodMutation) ResetShare() {
+	m.share = nil
+	m.addshare = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *ControlGroupPeriodMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *ControlGroupPeriodMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *ControlGroupPeriodMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetEndedAt sets the "ended_at" field.
+func (m *ControlGroupPeriodMutation) SetEndedAt(t time.Time) {
+	m.ended_at = &t
+}
+
+// EndedAt returns the value of the "ended_at" field in the mutation.
+func (m *ControlGroupPeriodMutation) EndedAt() (r time.Time, exists bool) {
+	v := m.ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAt returns the old "ended_at" field's value of the ControlGroupPeriod entity.
+// If the ControlGroupPeriod object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlGroupPeriodMutation) OldEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAt: %w", err)
+	}
+	return oldValue.EndedAt, nil
+}
+
+// ClearEndedAt clears the value of the "ended_at" field.
+func (m *ControlGroupPeriodMutation) ClearEndedAt() {
+	m.ended_at = nil
+	m.clearedFields[controlgroupperiod.FieldEndedAt] = struct{}{}
+}
+
+// EndedAtCleared returns if the "ended_at" field was cleared in this mutation.
+func (m *ControlGroupPeriodMutation) EndedAtCleared() bool {
+	_, ok := m.clearedFields[controlgroupperiod.FieldEndedAt]
+	return ok
+}
+
+// ResetEndedAt resets all changes to the "ended_at" field.
+func (m *ControlGroupPeriodMutation) ResetEndedAt() {
+	m.ended_at = nil
+	delete(m.clearedFields, controlgroupperiod.FieldEndedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *ControlGroupPeriodMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[controlgroupperiod.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *ControlGroupPeriodMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *ControlGroupPeriodMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *ControlGroupPeriodMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the ControlGroupPeriodMutation builder.
+func (m *ControlGroupPeriodMutation) Where(ps ...predicate.ControlGroupPeriod) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ControlGroupPeriodMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ControlGroupPeriodMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ControlGroupPeriod, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ControlGroupPeriodMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ControlGroupPeriodMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ControlGroupPeriod).
+func (m *ControlGroupPeriodMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ControlGroupPeriodMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, controlgroupperiod.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, controlgroupperiod.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, controlgroupperiod.FieldWorkspaceID)
+	}
+	if m.salt != nil {
+		fields = append(fields, controlgroupperiod.FieldSalt)
+	}
+	if m.share != nil {
+		fields = append(fields, controlgroupperiod.FieldShare)
+	}
+	if m.started_at != nil {
+		fields = append(fields, controlgroupperiod.FieldStartedAt)
+	}
+	if m.ended_at != nil {
+		fields = append(fields, controlgroupperiod.FieldEndedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ControlGroupPeriodMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case controlgroupperiod.FieldCreatedAt:
+		return m.CreatedAt()
+	case controlgroupperiod.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case controlgroupperiod.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case controlgroupperiod.FieldSalt:
+		return m.Salt()
+	case controlgroupperiod.FieldShare:
+		return m.Share()
+	case controlgroupperiod.FieldStartedAt:
+		return m.StartedAt()
+	case controlgroupperiod.FieldEndedAt:
+		return m.EndedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ControlGroupPeriodMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case controlgroupperiod.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case controlgroupperiod.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case controlgroupperiod.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case controlgroupperiod.FieldSalt:
+		return m.OldSalt(ctx)
+	case controlgroupperiod.FieldShare:
+		return m.OldShare(ctx)
+	case controlgroupperiod.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case controlgroupperiod.FieldEndedAt:
+		return m.OldEndedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ControlGroupPeriod field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ControlGroupPeriodMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case controlgroupperiod.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case controlgroupperiod.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case controlgroupperiod.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case controlgroupperiod.FieldSalt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSalt(v)
+		return nil
+	case controlgroupperiod.FieldShare:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShare(v)
+		return nil
+	case controlgroupperiod.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case controlgroupperiod.FieldEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ControlGroupPeriodMutation) AddedFields() []string {
+	var fields []string
+	if m.addshare != nil {
+		fields = append(fields, controlgroupperiod.FieldShare)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ControlGroupPeriodMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case controlgroupperiod.FieldShare:
+		return m.AddedShare()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ControlGroupPeriodMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case controlgroupperiod.FieldShare:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddShare(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ControlGroupPeriodMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(controlgroupperiod.FieldEndedAt) {
+		fields = append(fields, controlgroupperiod.FieldEndedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ControlGroupPeriodMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ControlGroupPeriodMutation) ClearField(name string) error {
+	switch name {
+	case controlgroupperiod.FieldEndedAt:
+		m.ClearEndedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ControlGroupPeriodMutation) ResetField(name string) error {
+	switch name {
+	case controlgroupperiod.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case controlgroupperiod.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case controlgroupperiod.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case controlgroupperiod.FieldSalt:
+		m.ResetSalt()
+		return nil
+	case controlgroupperiod.FieldShare:
+		m.ResetShare()
+		return nil
+	case controlgroupperiod.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case controlgroupperiod.FieldEndedAt:
+		m.ResetEndedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ControlGroupPeriodMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, controlgroupperiod.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ControlGroupPeriodMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case controlgroupperiod.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ControlGroupPeriodMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ControlGroupPeriodMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ControlGroupPeriodMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, controlgroupperiod.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ControlGroupPeriodMutation) EdgeCleared(name string) bool {
+	switch name {
+	case controlgroupperiod.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ControlGroupPeriodMutation) ClearEdge(name string) error {
+	switch name {
+	case controlgroupperiod.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ControlGroupPeriodMutation) ResetEdge(name string) error {
+	switch name {
+	case controlgroupperiod.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown ControlGroupPeriod edge %s", name)
 }
 
 // CustomFieldMutation represents an operation that mutates the CustomField nodes in the graph.
@@ -95507,6 +96451,9 @@ type WorkspaceMutation struct {
 	frequency_caps                       map[int64]struct{}
 	removedfrequency_caps                map[int64]struct{}
 	clearedfrequency_caps                bool
+	control_group_periods                map[int64]struct{}
+	removedcontrol_group_periods         map[int64]struct{}
+	clearedcontrol_group_periods         bool
 	frequency_counts                     map[int64]struct{}
 	removedfrequency_counts              map[int64]struct{}
 	clearedfrequency_counts              bool
@@ -98427,6 +99374,60 @@ func (m *WorkspaceMutation) ResetFrequencyCaps() {
 	m.frequency_caps = nil
 	m.clearedfrequency_caps = false
 	m.removedfrequency_caps = nil
+}
+
+// AddControlGroupPeriodIDs adds the "control_group_periods" edge to the ControlGroupPeriod entity by ids.
+func (m *WorkspaceMutation) AddControlGroupPeriodIDs(ids ...int64) {
+	if m.control_group_periods == nil {
+		m.control_group_periods = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.control_group_periods[ids[i]] = struct{}{}
+	}
+}
+
+// ClearControlGroupPeriods clears the "control_group_periods" edge to the ControlGroupPeriod entity.
+func (m *WorkspaceMutation) ClearControlGroupPeriods() {
+	m.clearedcontrol_group_periods = true
+}
+
+// ControlGroupPeriodsCleared reports if the "control_group_periods" edge to the ControlGroupPeriod entity was cleared.
+func (m *WorkspaceMutation) ControlGroupPeriodsCleared() bool {
+	return m.clearedcontrol_group_periods
+}
+
+// RemoveControlGroupPeriodIDs removes the "control_group_periods" edge to the ControlGroupPeriod entity by IDs.
+func (m *WorkspaceMutation) RemoveControlGroupPeriodIDs(ids ...int64) {
+	if m.removedcontrol_group_periods == nil {
+		m.removedcontrol_group_periods = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.control_group_periods, ids[i])
+		m.removedcontrol_group_periods[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedControlGroupPeriods returns the removed IDs of the "control_group_periods" edge to the ControlGroupPeriod entity.
+func (m *WorkspaceMutation) RemovedControlGroupPeriodsIDs() (ids []int64) {
+	for id := range m.removedcontrol_group_periods {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ControlGroupPeriodsIDs returns the "control_group_periods" edge IDs in the mutation.
+func (m *WorkspaceMutation) ControlGroupPeriodsIDs() (ids []int64) {
+	for id := range m.control_group_periods {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetControlGroupPeriods resets all changes to the "control_group_periods" edge.
+func (m *WorkspaceMutation) ResetControlGroupPeriods() {
+	m.control_group_periods = nil
+	m.clearedcontrol_group_periods = false
+	m.removedcontrol_group_periods = nil
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by ids.
@@ -101356,7 +102357,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 65)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -101428,6 +102429,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.frequency_caps != nil {
 		edges = append(edges, workspace.EdgeFrequencyCaps)
+	}
+	if m.control_group_periods != nil {
+		edges = append(edges, workspace.EdgeControlGroupPeriods)
 	}
 	if m.frequency_counts != nil {
 		edges = append(edges, workspace.EdgeFrequencyCounts)
@@ -101700,6 +102704,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeControlGroupPeriods:
+		ids := make([]ent.Value, 0, len(m.control_group_periods))
+		for id := range m.control_group_periods {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeFrequencyCounts:
 		ids := make([]ent.Value, 0, len(m.frequency_counts))
 		for id := range m.frequency_counts {
@@ -101944,7 +102954,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 65)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -102016,6 +103026,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedfrequency_caps != nil {
 		edges = append(edges, workspace.EdgeFrequencyCaps)
+	}
+	if m.removedcontrol_group_periods != nil {
+		edges = append(edges, workspace.EdgeControlGroupPeriods)
 	}
 	if m.removedfrequency_counts != nil {
 		edges = append(edges, workspace.EdgeFrequencyCounts)
@@ -102285,6 +103298,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeControlGroupPeriods:
+		ids := make([]ent.Value, 0, len(m.removedcontrol_group_periods))
+		for id := range m.removedcontrol_group_periods {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeFrequencyCounts:
 		ids := make([]ent.Value, 0, len(m.removedfrequency_counts))
 		for id := range m.removedfrequency_counts {
@@ -102525,7 +103544,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 64)
+	edges := make([]string, 0, 65)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -102597,6 +103616,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedfrequency_caps {
 		edges = append(edges, workspace.EdgeFrequencyCaps)
+	}
+	if m.clearedcontrol_group_periods {
+		edges = append(edges, workspace.EdgeControlGroupPeriods)
 	}
 	if m.clearedfrequency_counts {
 		edges = append(edges, workspace.EdgeFrequencyCounts)
@@ -102773,6 +103795,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedholds
 	case workspace.EdgeFrequencyCaps:
 		return m.clearedfrequency_caps
+	case workspace.EdgeControlGroupPeriods:
+		return m.clearedcontrol_group_periods
 	case workspace.EdgeFrequencyCounts:
 		return m.clearedfrequency_counts
 	case workspace.EdgeContactImports:
@@ -102943,6 +103967,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeFrequencyCaps:
 		m.ResetFrequencyCaps()
+		return nil
+	case workspace.EdgeControlGroupPeriods:
+		m.ResetControlGroupPeriods()
 		return nil
 	case workspace.EdgeFrequencyCounts:
 		m.ResetFrequencyCounts()

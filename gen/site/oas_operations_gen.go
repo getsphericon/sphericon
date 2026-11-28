@@ -227,6 +227,8 @@ const (
 	SiteWorkspacesDeleteOperation                       OperationName = "SiteWorkspacesDelete"
 	SiteWorkspacesGetOperation                          OperationName = "SiteWorkspacesGet"
 	SiteWorkspacesGetConfirmationEmailOperation         OperationName = "SiteWorkspacesGetConfirmationEmail"
+	SiteWorkspacesGetControlGroupOperation              OperationName = "SiteWorkspacesGetControlGroup"
+	SiteWorkspacesGetControlGroupReportOperation        OperationName = "SiteWorkspacesGetControlGroupReport"
 	SiteWorkspacesGetRevenueSettingsOperation           OperationName = "SiteWorkspacesGetRevenueSettings"
 	SiteWorkspacesGetSendingRulesOperation              OperationName = "SiteWorkspacesGetSendingRules"
 	SiteWorkspacesLeaveOperation                        OperationName = "SiteWorkspacesLeave"
@@ -242,5 +244,6 @@ const (
 	SiteWorkspacesSetTimezoneOperation                  OperationName = "SiteWorkspacesSetTimezone"
 	SiteWorkspacesUpdateOperation                       OperationName = "SiteWorkspacesUpdate"
 	SiteWorkspacesUpdateConfirmationEmailOperation      OperationName = "SiteWorkspacesUpdateConfirmationEmail"
+	SiteWorkspacesUpdateControlGroupOperation           OperationName = "SiteWorkspacesUpdateControlGroup"
 	SiteWorkspacesUpdateRevenueSettingsOperation        OperationName = "SiteWorkspacesUpdateRevenueSettings"
 )

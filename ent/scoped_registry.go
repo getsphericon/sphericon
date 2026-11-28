@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -371,6 +372,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetSkippedSuppressed(src.SkippedSuppressed)
 				b.SetSkippedUnsubscribedEverything(src.SkippedUnsubscribedEverything)
 				b.SetSkippedUnsubscribedSource(src.SkippedUnsubscribedSource)
+				b.SetSkippedControlGroup(src.SkippedControlGroup)
 				b.SetSkippedUnconfirmed(src.SkippedUnconfirmed)
 				b.SetSkippedNoDestination(src.SkippedNoDestination)
 				b.SetSkippedContactErased(src.SkippedContactErased)
@@ -1045,6 +1047,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetSkippedSuppressed(src.SkippedSuppressed)
 				b.SetSkippedUnsubscribedEverything(src.SkippedUnsubscribedEverything)
 				b.SetSkippedUnsubscribedSource(src.SkippedUnsubscribedSource)
+				b.SetSkippedControlGroup(src.SkippedControlGroup)
 				b.SetSkippedUnconfirmed(src.SkippedUnconfirmed)
 				b.SetSkippedNoDestination(src.SkippedNoDestination)
 				b.SetSkippedContactErased(src.SkippedContactErased)
@@ -1638,6 +1641,50 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRow(src.Row)
 				b.SetCells(src.Cells)
 				b.SetIssues(src.Issues)
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["ControlGroupPeriod"],
+			Name:         "ControlGroupPeriod",
+			Wrapper:      reflect.TypeFor[*ControlGroupPeriodScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ControlGroupPeriod.Query().Where(controlgroupperiod.WorkspaceID(ws)).Order(Asc(controlgroupperiod.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ControlGroupPeriod().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ControlGroupPeriod().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ControlGroupPeriod().Update().Where(controlgroupperiod.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ControlGroupPeriod().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ControlGroupPeriod().Delete().Where(controlgroupperiod.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.ControlGroupPeriod.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				_ = remap
+				b := s.ControlGroupPeriod().Create()
+				b.SetSalt(src.Salt)
+				b.SetShare(src.Share)
+				b.SetStartedAt(src.StartedAt)
+				if src.EndedAt != nil {
+					b.SetEndedAt(*src.EndedAt)
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

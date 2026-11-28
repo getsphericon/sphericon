@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -964,6 +965,21 @@ func (_u *WorkspaceUpdate) AddFrequencyCaps(v ...*FrequencyCap) *WorkspaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.AddFrequencyCapIDs(ids...)
+}
+
+// AddControlGroupPeriodIDs adds the "control_group_periods" edge to the ControlGroupPeriod entity by IDs.
+func (_u *WorkspaceUpdate) AddControlGroupPeriodIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddControlGroupPeriodIDs(ids...)
+	return _u
+}
+
+// AddControlGroupPeriods adds the "control_group_periods" edges to the ControlGroupPeriod entity.
+func (_u *WorkspaceUpdate) AddControlGroupPeriods(v ...*ControlGroupPeriod) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddControlGroupPeriodIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -2077,6 +2093,27 @@ func (_u *WorkspaceUpdate) RemoveFrequencyCaps(v ...*FrequencyCap) *WorkspaceUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCapIDs(ids...)
+}
+
+// ClearControlGroupPeriods clears all "control_group_periods" edges to the ControlGroupPeriod entity.
+func (_u *WorkspaceUpdate) ClearControlGroupPeriods() *WorkspaceUpdate {
+	_u.mutation.ClearControlGroupPeriods()
+	return _u
+}
+
+// RemoveControlGroupPeriodIDs removes the "control_group_periods" edge to ControlGroupPeriod entities by IDs.
+func (_u *WorkspaceUpdate) RemoveControlGroupPeriodIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveControlGroupPeriodIDs(ids...)
+	return _u
+}
+
+// RemoveControlGroupPeriods removes "control_group_periods" edges to ControlGroupPeriod entities.
+func (_u *WorkspaceUpdate) RemoveControlGroupPeriods(v ...*ControlGroupPeriod) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveControlGroupPeriodIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -4253,6 +4290,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycap.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ControlGroupPeriodsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedControlGroupPeriodsIDs(); len(nodes) > 0 && !_u.mutation.ControlGroupPeriodsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ControlGroupPeriodsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -6938,6 +7020,21 @@ func (_u *WorkspaceUpdateOne) AddFrequencyCaps(v ...*FrequencyCap) *WorkspaceUpd
 	return _u.AddFrequencyCapIDs(ids...)
 }
 
+// AddControlGroupPeriodIDs adds the "control_group_periods" edge to the ControlGroupPeriod entity by IDs.
+func (_u *WorkspaceUpdateOne) AddControlGroupPeriodIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddControlGroupPeriodIDs(ids...)
+	return _u
+}
+
+// AddControlGroupPeriods adds the "control_group_periods" edges to the ControlGroupPeriod entity.
+func (_u *WorkspaceUpdateOne) AddControlGroupPeriods(v ...*ControlGroupPeriod) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddControlGroupPeriodIDs(ids...)
+}
+
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
 func (_u *WorkspaceUpdateOne) AddFrequencyCountIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddFrequencyCountIDs(ids...)
@@ -8049,6 +8146,27 @@ func (_u *WorkspaceUpdateOne) RemoveFrequencyCaps(v ...*FrequencyCap) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCapIDs(ids...)
+}
+
+// ClearControlGroupPeriods clears all "control_group_periods" edges to the ControlGroupPeriod entity.
+func (_u *WorkspaceUpdateOne) ClearControlGroupPeriods() *WorkspaceUpdateOne {
+	_u.mutation.ClearControlGroupPeriods()
+	return _u
+}
+
+// RemoveControlGroupPeriodIDs removes the "control_group_periods" edge to ControlGroupPeriod entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveControlGroupPeriodIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveControlGroupPeriodIDs(ids...)
+	return _u
+}
+
+// RemoveControlGroupPeriods removes "control_group_periods" edges to ControlGroupPeriod entities.
+func (_u *WorkspaceUpdateOne) RemoveControlGroupPeriods(v ...*ControlGroupPeriod) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveControlGroupPeriodIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -10255,6 +10373,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycap.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ControlGroupPeriodsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedControlGroupPeriodsIDs(); len(nodes) > 0 && !_u.mutation.ControlGroupPeriodsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ControlGroupPeriodsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

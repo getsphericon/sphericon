@@ -204,6 +204,20 @@ func (_c *BroadcastFigureCreate) SetNillableSkippedUnsubscribedSource(v *int) *B
 	return _c
 }
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (_c *BroadcastFigureCreate) SetSkippedControlGroup(v int) *BroadcastFigureCreate {
+	_c.mutation.SetSkippedControlGroup(v)
+	return _c
+}
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (_c *BroadcastFigureCreate) SetNillableSkippedControlGroup(v *int) *BroadcastFigureCreate {
+	if v != nil {
+		_c.SetSkippedControlGroup(*v)
+	}
+	return _c
+}
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (_c *BroadcastFigureCreate) SetSkippedUnconfirmed(v int) *BroadcastFigureCreate {
 	_c.mutation.SetSkippedUnconfirmed(v)
@@ -376,6 +390,10 @@ func (_c *BroadcastFigureCreate) defaults() {
 	if _, ok := _c.mutation.SkippedUnsubscribedSource(); !ok {
 		v := broadcastfigure.DefaultSkippedUnsubscribedSource
 		_c.mutation.SetSkippedUnsubscribedSource(v)
+	}
+	if _, ok := _c.mutation.SkippedControlGroup(); !ok {
+		v := broadcastfigure.DefaultSkippedControlGroup
+		_c.mutation.SetSkippedControlGroup(v)
 	}
 	if _, ok := _c.mutation.SkippedUnconfirmed(); !ok {
 		v := broadcastfigure.DefaultSkippedUnconfirmed
@@ -561,6 +579,14 @@ func (_c *BroadcastFigureCreate) check() error {
 			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "BroadcastFigure.skipped_unsubscribed_source": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.SkippedControlGroup(); !ok {
+		return &ValidationError{Name: "skipped_control_group", err: errors.New(`ent: missing required field "BroadcastFigure.skipped_control_group"`)}
+	}
+	if v, ok := _c.mutation.SkippedControlGroup(); ok {
+		if err := broadcastfigure.SkippedControlGroupValidator(v); err != nil {
+			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "BroadcastFigure.skipped_control_group": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.SkippedUnconfirmed(); !ok {
 		return &ValidationError{Name: "skipped_unconfirmed", err: errors.New(`ent: missing required field "BroadcastFigure.skipped_unconfirmed"`)}
 	}
@@ -727,6 +753,10 @@ func (_c *BroadcastFigureCreate) createSpec() (*BroadcastFigure, *sqlgraph.Creat
 	if value, ok := _c.mutation.SkippedUnsubscribedSource(); ok {
 		_spec.SetField(broadcastfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
 		_node.SkippedUnsubscribedSource = value
+	}
+	if value, ok := _c.mutation.SkippedControlGroup(); ok {
+		_spec.SetField(broadcastfigure.FieldSkippedControlGroup, field.TypeInt, value)
+		_node.SkippedControlGroup = value
 	}
 	if value, ok := _c.mutation.SkippedUnconfirmed(); ok {
 		_spec.SetField(broadcastfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
@@ -960,6 +990,9 @@ func (u *BroadcastFigureUpsertOne) UpdateNewValues() *BroadcastFigureUpsertOne {
 		}
 		if _, exists := u.create.mutation.SkippedUnsubscribedSource(); exists {
 			s.SetIgnore(broadcastfigure.FieldSkippedUnsubscribedSource)
+		}
+		if _, exists := u.create.mutation.SkippedControlGroup(); exists {
+			s.SetIgnore(broadcastfigure.FieldSkippedControlGroup)
 		}
 		if _, exists := u.create.mutation.SkippedUnconfirmed(); exists {
 			s.SetIgnore(broadcastfigure.FieldSkippedUnconfirmed)
@@ -1300,6 +1333,9 @@ func (u *BroadcastFigureUpsertBulk) UpdateNewValues() *BroadcastFigureUpsertBulk
 			}
 			if _, exists := b.mutation.SkippedUnsubscribedSource(); exists {
 				s.SetIgnore(broadcastfigure.FieldSkippedUnsubscribedSource)
+			}
+			if _, exists := b.mutation.SkippedControlGroup(); exists {
+				s.SetIgnore(broadcastfigure.FieldSkippedControlGroup)
 			}
 			if _, exists := b.mutation.SkippedUnconfirmed(); exists {
 				s.SetIgnore(broadcastfigure.FieldSkippedUnconfirmed)

@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -838,6 +839,21 @@ func (_c *WorkspaceCreate) AddFrequencyCaps(v ...*FrequencyCap) *WorkspaceCreate
 		ids[i] = v[i].ID
 	}
 	return _c.AddFrequencyCapIDs(ids...)
+}
+
+// AddControlGroupPeriodIDs adds the "control_group_periods" edge to the ControlGroupPeriod entity by IDs.
+func (_c *WorkspaceCreate) AddControlGroupPeriodIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddControlGroupPeriodIDs(ids...)
+	return _c
+}
+
+// AddControlGroupPeriods adds the "control_group_periods" edges to the ControlGroupPeriod entity.
+func (_c *WorkspaceCreate) AddControlGroupPeriods(v ...*ControlGroupPeriod) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddControlGroupPeriodIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -2166,6 +2182,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycap.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ControlGroupPeriodsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ControlGroupPeriodsTable,
+			Columns: []string{workspace.ControlGroupPeriodsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

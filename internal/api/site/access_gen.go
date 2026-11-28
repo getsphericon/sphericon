@@ -232,6 +232,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWorkspacesCreateOperation:                       {},
 	siteapi.SiteWorkspacesDeleteOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceDelete}, whileAcceptancePending: true},
 	siteapi.SiteWorkspacesGetConfirmationEmailOperation:         {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
+	siteapi.SiteWorkspacesGetControlGroupOperation:              {workspace: true},
+	siteapi.SiteWorkspacesGetControlGroupReportOperation:        {workspace: true},
 	siteapi.SiteWorkspacesGetOperation:                          {workspace: true},
 	siteapi.SiteWorkspacesGetRevenueSettingsOperation:           {workspace: true},
 	siteapi.SiteWorkspacesGetSendingRulesOperation:              {workspace: true},
@@ -247,6 +249,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWorkspacesSetLinkIdentityOperation:              {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesSetTimezoneOperation:                  {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceTimezone}},
 	siteapi.SiteWorkspacesUpdateConfirmationEmailOperation:      {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
+	siteapi.SiteWorkspacesUpdateControlGroupOperation:           {workspace: true, permissions: []memberships.Permission{memberships.PermRevenueConfigure}},
 	siteapi.SiteWorkspacesUpdateOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesUpdateRevenueSettingsOperation:        {workspace: true, permissions: []memberships.Permission{memberships.PermRevenueConfigure}},
 }

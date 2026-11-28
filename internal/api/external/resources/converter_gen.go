@@ -4,7 +4,7 @@
 package resources
 
 import (
-	"encoding/json"
+	jsontext "encoding/json/jsontext"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
@@ -805,6 +805,38 @@ func (c *ConverterImpl) ContactsToResources(source []*ent.Contact) []external.Co
 		externalapiContactResourceList[i] = c.ContactToResource(source[i])
 	}
 	return externalapiContactResourceList
+}
+func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Comparison) external.ControlGroupComparison {
+	var externalapiControlGroupComparison external.ControlGroupComparison
+	externalapiControlGroupComparison.ControlGroup = source.ControlGroup
+	externalapiControlGroupComparison.Rest = source.Rest
+	externalapiControlGroupComparison.Difference = source.Difference
+	externalapiControlGroupComparison.Lower = nilFloat64(source.Lower)
+	externalapiControlGroupComparison.Upper = nilFloat64(source.Upper)
+	return externalapiControlGroupComparison
+}
+func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) external.ControlGroupPeriodReport {
+	var externalapiControlGroupPeriodReport external.ControlGroupPeriodReport
+	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
+	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
+	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
+	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
+	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
+	externalapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
+	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
+	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
+	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	return externalapiControlGroupPeriodReport
+}
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []external.ControlGroupPeriodReport {
+	var externalapiControlGroupPeriodReportList []external.ControlGroupPeriodReport
+	if source != nil {
+		externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
+		}
+	}
+	return externalapiControlGroupPeriodReportList
 }
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.CustomFieldResource {
 	var externalapiCustomFieldResource external.CustomFieldResource
@@ -2072,6 +2104,8 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) extern
 	switch source {
 	case skipreason.ContactErased:
 		externalapiSkippedReason = external.SkippedReasonContactErased
+	case skipreason.ControlGroup:
+		externalapiSkippedReason = external.SkippedReasonControlGroup
 	case skipreason.FrequencyCap:
 		externalapiSkippedReason = external.SkippedReasonFrequencyCap
 	case skipreason.NoDestination:
@@ -2772,7 +2806,7 @@ func (c *ConverterImpl) deferralcauseCountToExternalapiDeferralCauseCount(source
 }
 func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(source emaildoc.AgentAttr) external.EmailSchemaAttribute {
 	var externalapiEmailSchemaAttribute external.EmailSchemaAttribute
-	externalapiEmailSchemaAttribute.Default = c.jsonRawMessageToJxRaw(source.Default)
+	externalapiEmailSchemaAttribute.Default = c.jsontextValueToJxRaw(source.Default)
 	externalapiEmailSchemaAttribute.Type = source.Type
 	if source.Allowed != nil {
 		externalapiEmailSchemaAttribute.Allowed = make([]string, len(source.Allowed))
@@ -2783,7 +2817,7 @@ func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(sourc
 	externalapiEmailSchemaAttribute.Rule = source.Rule
 	return externalapiEmailSchemaAttribute
 }
-func (c *ConverterImpl) jsonRawMessageToJxRaw(source json.RawMessage) jx.Raw {
+func (c *ConverterImpl) jsontextValueToJxRaw(source jsontext.Value) jx.Raw {
 	var jxRaw jx.Raw
 	if source != nil {
 		jxRaw = make(jx.Raw, len(source))

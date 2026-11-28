@@ -1631,6 +1631,21 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/confirmation-email
 	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// SiteWorkspacesGetControlGroup implements SiteWorkspaces_getControlGroup operation.
+	//
+	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
+	// began. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/control-group
+	SiteWorkspacesGetControlGroup(ctx context.Context, params SiteWorkspacesGetControlGroupParams) (*SiteControlGroupResource, error)
+	// SiteWorkspacesGetControlGroupReport implements SiteWorkspaces_getControlGroupReport operation.
+	//
+	// Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
+	// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
+	// each difference and its 95% confidence interval. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/control-group/report
+	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error)
 	// SiteWorkspacesGetRevenueSettings implements SiteWorkspaces_getRevenueSettings operation.
 	//
 	// Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -1755,6 +1770,16 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/confirmation-email
 	SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// SiteWorkspacesUpdateControlGroup implements SiteWorkspaces_updateControlGroup operation.
+	//
+	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
+	// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
+	// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+	// outside 1 to 20, 409 for a reset while the group is off. A change is recorded as an Audit entry; one
+	// that changes nothing records none.
+	//
+	// PUT /workspaces/{workspaceId}/control-group
+	SiteWorkspacesUpdateControlGroup(ctx context.Context, req *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (*SiteControlGroupResource, error)
 	// SiteWorkspacesUpdateRevenueSettings implements SiteWorkspaces_updateRevenueSettings operation.
 	//
 	// Change the Reporting currency and the Attribution window (Owner and Admin only, Permission

@@ -151,6 +151,7 @@ var operationRolesBearerAuth = map[string][]string{
 	WebhooksRegenerateSecretOperation:        []string{},
 	WebhooksTestOperation:                    []string{},
 	WebhooksUpdateOperation:                  []string{},
+	WorkspaceControlGroupReportOperation:     []string{},
 	WorkspaceGetOperation:                    []string{},
 }
 

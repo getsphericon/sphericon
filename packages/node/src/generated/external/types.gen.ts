@@ -190,6 +190,7 @@ export const AuditAction = {
   WORKSPACE_ABUSE_UNEXEMPT: 'workspace.abuse_unexempt',
   WORKSPACE_SEND_CAP_CHANGE: 'workspace.send_cap_change',
   WORKSPACE_SENDING_RULES_CHANGE: 'workspace.sending_rules_change',
+  WORKSPACE_CONTROL_GROUP_CHANGE: 'workspace.control_group_change',
   CONTACT_IMPORT: 'contact.import',
   CONTACT_EXPORT: 'contact.export',
   AUDIT_LOG_EXPORT: 'audit_log.export',
@@ -2618,6 +2619,100 @@ export type ContactResource = {
    */
   updatedAt: Timestamp;
 };
+
+/**
+ * One figure of a Control group period, for the Control group and for the rest of the Contacts:
+ * the difference is the rest's minus the Control group's, which is what the marketing adds, with
+ * its 95% confidence interval
+ */
+export type ControlGroupComparison = {
+  /**
+   * The figure over the Contacts of the Control group
+   */
+  controlGroup: number;
+  /**
+   * The figure over every other Contact
+   */
+  rest: number;
+  /**
+   * `rest` minus `controlGroup`
+   */
+  difference: number;
+  /**
+   * The lower end of the difference's 95% confidence interval; null while either group has fewer
+   * than two Contacts
+   */
+  lower: number | null;
+  /**
+   * The upper end of the difference's 95% confidence interval; null while either group has fewer
+   * than two Contacts
+   */
+  upper: number | null;
+};
+
+/**
+ * One period of the Control group, from when it was set until it was reset or turned off (null
+ * while it runs): the Contacts of each side and their Orders over the period, read from the Order
+ * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * created before the period ended.
+ */
+export type ControlGroupPeriodReport = {
+  /**
+   * When the period began
+   */
+  startedAt: Timestamp;
+  /**
+   * When it ended; null for the period that runs now
+   */
+  endedAt: Timestamp | null;
+  /**
+   * The percentage of the Contacts it held back
+   */
+  share: ControlGroupShare;
+  /**
+   * The Reporting currency the revenue is in; null until the first Order or an owner or admin
+   * sets it, and every revenue figure is zero until then
+   */
+  reportingCurrency: CurrencyCode | null;
+  /**
+   * The Contacts in the Control group
+   */
+  controlGroupContacts: number;
+  /**
+   * Every other Contact
+   */
+  restContacts: number;
+  /**
+   * Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the
+   * Reporting currency (cents for USD); Orders in another currency count nowhere
+   */
+  revenuePerContact: ControlGroupComparison;
+  /**
+   * The share of the Contacts with at least one Order completed in the period, 0 to 1
+   */
+  orderingShare: ControlGroupComparison;
+  /**
+   * Orders completed in the period per Contact
+   */
+  ordersPerContact: ControlGroupComparison;
+};
+
+/**
+ * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
+ * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
+ * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ */
+export type ControlGroupReport = {
+  /**
+   * The periods; empty while the Control group was never turned on
+   */
+  periods: Array<ControlGroupPeriodReport>;
+};
+
+/**
+ * The percentage of a Workspace's Contacts in its Control group: 1 to 20
+ */
+export type ControlGroupShare = number;
 
 /**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
@@ -7119,13 +7214,14 @@ export type SkippedEntryResource = {
 };
 
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first four
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
  * are Send-eligibility's; a client switches over the list.
  */
 export const SkippedReason = {
   SUPPRESSED: 'suppressed',
   UNSUBSCRIBED_EVERYTHING: 'unsubscribed_everything',
   UNSUBSCRIBED_SOURCE: 'unsubscribed_source',
+  CONTROL_GROUP: 'control_group',
   UNCONFIRMED: 'unconfirmed',
   NO_DESTINATION: 'no_destination',
   CONTACT_ERASED: 'contact_erased',
@@ -7134,7 +7230,7 @@ export const SkippedReason = {
 } as const;
 
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first four
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
  * are Send-eligibility's; a client switches over the list.
  */
 export type SkippedReason = typeof SkippedReason[keyof typeof SkippedReason];
@@ -14110,3 +14206,33 @@ export type WorkspaceGetResponses = {
 };
 
 export type WorkspaceGetResponse = WorkspaceGetResponses[keyof WorkspaceGetResponses];
+
+export type WorkspaceControlGroupReportData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/workspace/control-group-report';
+};
+
+export type WorkspaceControlGroupReportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type WorkspaceControlGroupReportError = WorkspaceControlGroupReportErrors[keyof WorkspaceControlGroupReportErrors];
+
+export type WorkspaceControlGroupReportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ControlGroupReport;
+};
+
+export type WorkspaceControlGroupReportResponse = WorkspaceControlGroupReportResponses[keyof WorkspaceControlGroupReportResponses];

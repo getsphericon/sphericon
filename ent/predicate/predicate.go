@@ -81,6 +81,9 @@ type ContactImportReportRow func(*sql.Selector)
 // ContactTag is the predicate function for contacttag builders.
 type ContactTag func(*sql.Selector)
 
+// ControlGroupPeriod is the predicate function for controlgroupperiod builders.
+type ControlGroupPeriod func(*sql.Selector)
+
 // CustomField is the predicate function for customfield builders.
 type CustomField func(*sql.Selector)
 

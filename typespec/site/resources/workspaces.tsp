@@ -345,6 +345,41 @@ model SiteUpdateRevenueSettingsInput {
   attributionWindowDays?: AttributionWindowDays;
 }
 
+/** The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the
+ * period's salt and each Contact's id, that receives no marketing message on any Channel while it
+ * is on. Every member reads it. */
+model SiteControlGroupResource {
+  /** Whether the Control group is on: off until an Owner or Admin turns it on */
+  enabled: boolean;
+
+  /** The percentage of the Contacts it holds back: the running period's, else the last period's,
+   * 5 before the first */
+  share: ControlGroupShare;
+
+  /** When the running period began; null while the group is off */
+  startedAt: Timestamp | null;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it */
+  revision: Revision;
+}
+
+/** Change the Control group; a field left out stays as it is. Turning it on starts a period, and
+ * turning it off, changing its share or resetting it ends the running one: each period keeps its
+ * own figures in the report. */
+model SiteUpdateControlGroupInput {
+  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
+  revision: Revision;
+
+  /** Turn the Control group on or off */
+  enabled?: boolean;
+
+  /** The percentage of the Contacts it holds back; a new share starts a new period */
+  share?: ControlGroupShare;
+
+  /** Draw a new group and start a new period, the share staying as it is; only while the group is on */
+  reset?: boolean;
+}
+
 /** The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
  * revision. Every member reads them. */
 model SiteSendingRulesResource {
@@ -594,6 +629,38 @@ namespace SiteWorkspaces {
     @path workspaceId: WorkspaceId,
     @body body: SiteUpdateRevenueSettingsInput,
   ): SiteRevenueSettingsResource | Problem;
+
+  /** Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
+   * period began. Open to every member. */
+  @get
+  @route("/{workspaceId}/control-group")
+  @requiresPermissions(#[])
+  op getControlGroup(@path workspaceId: WorkspaceId):
+    | SiteControlGroupResource
+    | Problem;
+
+  /** Turn the Control group on or off, change its share or reset it (Owner and Admin only,
+   * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
+   * new group; turning it off ends the period. The console advises a period of at least 30 days.
+   * 422 for a share outside 1 to 20, 409 for a reset while the group is off. A change is recorded as
+   * an Audit entry; one that changes nothing records none. */
+  @put
+  @route("/{workspaceId}/control-group")
+  @requiresPermissions(#[Permission.revenueConfigure])
+  op updateControlGroup(
+    @path workspaceId: WorkspaceId,
+    @body body: SiteUpdateControlGroupInput,
+  ): SiteControlGroupResource | Problem;
+
+  /** Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
+   * the rest, their revenue per Contact, the share of them that ordered and their Orders per
+   * Contact, with each difference and its 95% confidence interval. Open to every member. */
+  @get
+  @route("/{workspaceId}/control-group/report")
+  @requiresPermissions(#[])
+  op getControlGroupReport(@path workspaceId: WorkspaceId):
+    | ControlGroupReport
+    | Problem;
 
   /** Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
    * windows. Open to every member. */
