@@ -67,7 +67,7 @@ func Compare(control, rest Sample) Comparison {
 		return c
 	}
 	margin := z95 * math.Sqrt(control.variance()/float64(control.N)+rest.variance()/float64(rest.N))
-	c.Lower, c.Upper = lo.ToPtr(c.Difference-margin), lo.ToPtr(c.Difference+margin)
+	c.Lower, c.Upper = new(c.Difference-margin), new(c.Difference+margin)
 	return c
 }
 

@@ -312,6 +312,8 @@ func setSkipped(c *ent.BroadcastFigureScopedCreate, r skipreason.Reason, n int) 
 		c.SetSkippedUnsubscribedEverything(n)
 	case skipreason.UnsubscribedSource:
 		c.SetSkippedUnsubscribedSource(n)
+	case skipreason.ControlGroup:
+		c.SetSkippedControlGroup(n)
 	case skipreason.Unconfirmed:
 		c.SetSkippedUnconfirmed(n)
 	case skipreason.NoDestination:
@@ -333,6 +335,8 @@ func skippedOf(f *ent.BroadcastFigure, r skipreason.Reason) int {
 		return f.SkippedUnsubscribedEverything
 	case skipreason.UnsubscribedSource:
 		return f.SkippedUnsubscribedSource
+	case skipreason.ControlGroup:
+		return f.SkippedControlGroup
 	case skipreason.Unconfirmed:
 		return f.SkippedUnconfirmed
 	case skipreason.NoDestination:

@@ -110,3 +110,57 @@
   workspace_id: 77
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+
+# Holdout (workspace 1554, Reporting currency USD): the Orders of its March Control group period
+# (control_group_periods.yml), Movements in order_movements.yml. In the group, 300013 orders for a
+# net 800 (1000 less a 200 refund) and 300017 for 500; outside it, 300000 for 3000 (and 9999 before
+# the period, which counts nowhere) and 300001 twice for 1000, and once in EUR, counted in no sum.
+- id: 15540
+  order_id: H-1
+  contact_id: 300013
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-03-05 10:00:00+00'
+  updated_at: '2026-03-05 10:00:00+00'
+- id: 15541
+  order_id: H-2
+  contact_id: 300017
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-03-06 10:00:00+00'
+  updated_at: '2026-03-06 10:00:00+00'
+- id: 15542
+  order_id: H-3
+  contact_id: 300000
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-03-07 10:00:00+00'
+  updated_at: '2026-03-07 10:00:00+00'
+- id: 15543
+  order_id: H-4
+  contact_id: 300000
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-02-15 10:00:00+00'
+  updated_at: '2026-02-15 10:00:00+00'
+- id: 15544
+  order_id: H-5
+  contact_id: 300001
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-03-08 10:00:00+00'
+  updated_at: '2026-03-08 10:00:00+00'
+- id: 15545
+  order_id: H-6
+  contact_id: 300001
+  currency: USD
+  workspace_id: 1554
+  created_at: '2026-03-09 10:00:00+00'
+  updated_at: '2026-03-09 10:00:00+00'
+- id: 15546
+  order_id: H-7
+  contact_id: 300001
+  currency: EUR
+  workspace_id: 1554
+  created_at: '2026-03-10 10:00:00+00'
+  updated_at: '2026-03-10 10:00:00+00'

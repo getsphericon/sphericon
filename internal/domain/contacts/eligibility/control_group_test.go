@@ -84,9 +84,9 @@ func TestAnAudienceLeavesTheControlGroupOut(t *testing.T) {
 		dest   eligibility.Destination
 		member int64
 	}{
-		"email":    {eligibility.EmailDestination(), fixtures.ContactAliceID},
-		"sms":      {eligibility.PhoneDestination(), fixtures.ContactTexterConfirmedID},
-		"telegram": {eligibility.BindingDestination(channels.Telegram, fixtures.IntegrationAcmeTelegramID), fixtures.ContactLiamID},
+		"an address":     {eligibility.EmailDestination(), fixtures.ContactAliceID},
+		"a phone":        {eligibility.PhoneDestination(), fixtures.ContactTexterConfirmedID},
+		"a chat binding": {eligibility.BindingDestination(channels.Telegram, fixtures.IntegrationAcmeTelegramID), fixtures.ContactLiamID},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

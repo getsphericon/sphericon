@@ -1,0 +1,102 @@
+import { HttpResponse } from 'msw'
+import { expect, test } from 'vitest'
+
+import {
+  handleSiteWorkspacesGetControlGroup,
+  handleSiteWorkspacesGetControlGroupReport,
+  handleSiteWorkspacesList,
+  handleSiteWorkspacesUpdateControlGroup,
+} from '../../../generated/site/msw.gen.ts'
+import type {
+  ControlGroupPeriodReport,
+  Permission,
+  SiteControlGroupResource,
+  SiteUpdateControlGroupInput,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
+import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { worker } from '../../../test/worker.ts'
+import { ControlGroupSection } from './ControlGroupSection.tsx'
+
+const workspace = (permissions: Permission[]): SiteWorkspaceResource => ({
+  ...workspacePayload(),
+  collectKey: 'ck',
+  postalAddress: '',
+  permissions,
+  role: 'admin',
+})
+
+const off: SiteControlGroupResource = { enabled: false, share: 5, startedAt: null, revision: 4 }
+
+const march: ControlGroupPeriodReport = {
+  startedAt: '2026-03-01T00:00:00Z',
+  endedAt: '2026-04-01T00:00:00Z',
+  share: 10,
+  reportingCurrency: 'USD',
+  controlGroupContacts: 185,
+  restContacts: 1815,
+  revenuePerContact: { controlGroup: 700, rest: 275, difference: -425, lower: -900, upper: 50 },
+  orderingShare: {
+    controlGroup: 0.01,
+    rest: 0.0011,
+    difference: -0.0089,
+    lower: null,
+    upper: null,
+  },
+  ordersPerContact: {
+    controlGroup: 0.011,
+    rest: 0.0017,
+    difference: -0.0093,
+    lower: null,
+    upper: null,
+  },
+}
+
+test('revenue:configure turns the control group on at the share it shows', async () => {
+  const sent: SiteUpdateControlGroupInput[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
+    handleSiteWorkspacesGetControlGroup({ body: off }),
+    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
+    handleSiteWorkspacesUpdateControlGroup(async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json({
+        ...off,
+        enabled: true,
+        startedAt: '2026-11-28T00:00:00Z',
+        revision: 5,
+      })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ControlGroupSection workspace={workspace(['revenue:configure'])} />,
+  )
+
+  await expect
+    .element(
+      screen.getByText('No figures yet: the report starts when the control group is turned on.'),
+    )
+    .toBeInTheDocument()
+  await screen.getByRole('switch', { name: 'Hold back a control group' }).click()
+
+  await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 5 }])
+})
+
+test('every member reads the report of each period, and a member changes nothing', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace([])] }),
+    handleSiteWorkspacesGetControlGroup({ body: off }),
+    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [march] } }),
+  )
+
+  const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
+
+  await expect.element(screen.getByText('The control group is off.')).toBeInTheDocument()
+  await expect.element(screen.getByText(/10% held back/)).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '185' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()
+  await expect.element(screen.getByText('95% interval: -$9.00 to $0.50')).toBeInTheDocument()
+  await expect.element(screen.getByRole('switch')).not.toBeInTheDocument()
+})

@@ -9,6 +9,7 @@ import { siteWorkspacesGetOptions } from '../../../generated/site/@tanstack/reac
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { ControlGroupSection } from './ControlGroupSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
@@ -77,6 +78,7 @@ export function GeneralPage() {
             <TimezoneSection workspace={workspace} />
           </QueryBoundary>
           <RevenueSettingsSection workspace={workspace} />
+          <ControlGroupSection workspace={workspace} />
           <EngagementTrackingDefaultSection workspace={workspace} />
           <SendingRulesSection workspace={workspace} />
           <DangerZoneSection workspace={workspace} />

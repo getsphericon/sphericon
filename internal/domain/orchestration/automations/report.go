@@ -313,6 +313,8 @@ func skippedOf(f *ent.AutomationFigure, r skipreason.Reason) int {
 		return f.SkippedUnsubscribedEverything
 	case skipreason.UnsubscribedSource:
 		return f.SkippedUnsubscribedSource
+	case skipreason.ControlGroup:
+		return f.SkippedControlGroup
 	case skipreason.Unconfirmed:
 		return f.SkippedUnconfirmed
 	case skipreason.NoDestination:
