@@ -44,7 +44,7 @@ type core interface {
 // serves.
 func newRoot(env string) *cli.Command {
 	cli.VersionPrinter = printVersion
-	return &cli.Command{
+	root := &cli.Command{
 		Name:         "sphericon",
 		Usage:        "marketing automation platform",
 		Version:      buildinfo.Current().Version,
@@ -72,6 +72,25 @@ func newRoot(env string) *cli.Command {
 			healthcheckCommand(),
 		},
 	}
+	reportUsageErrors(root)
+	return root
+}
+
+// reportUsageErrors gives cmd and every command under it refuseUsage. A temporary walk: urfave
+// reads OnUsageError only from the command that failed, until urfave/cli#2559, which makes it
+// inherited like ArgValidator, ships; then the root's OnUsageError alone does it.
+func reportUsageErrors(cmd *cli.Command) {
+	cmd.OnUsageError = refuseUsage
+	for _, sub := range cmd.Commands {
+		reportUsageErrors(sub)
+	}
+}
+
+// refuseUsage words a usage error urfave found (a wrong flag value, a missing required flag or
+// argument, flags that exclude each other) as the command line's other refusals: one line and
+// where the help is, instead of urfave's help page followed by the error logged as a fault.
+func refuseUsage(_ context.Context, cmd *cli.Command, err error, _ bool) error {
+	return cli.Exit(fmt.Sprintf("%v (see `%s --help`)", err, cmd.FullName()), 1)
 }
 
 // refuseStrayArgs is the root's ArgValidator, which every command inherits: given more positional
