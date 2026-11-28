@@ -1,7 +1,7 @@
-// Package applink builds the links the Instance hands out from the routes they lead to: the pages
-// of the app (the SPA's routes, src/routes) a mail or a redirect sends a person to, and the
-// endpoints the server registers on a ServeMux (the link surface, the hooks, OAuth). A Link is a
-// path with its query, each parameter escaped as one path segment; On makes it absolute on an
+// Package applink builds the links the Instance hands out from the routes they lead to: an
+// Endpoint the server registers on a ServeMux (the link surface, the hooks, OAuth), and the
+// generated links of the /site operations (sitelinks) and of the app's pages (pagelinks). A Link is
+// a path with its query, each parameter escaped as one path segment; On makes it absolute on an
 // origin. No caller joins a URL by hand.
 package applink
 

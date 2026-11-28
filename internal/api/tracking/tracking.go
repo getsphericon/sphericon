@@ -39,10 +39,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -109,7 +109,7 @@ func New(d Deps) http.Handler {
 		case errors.Is(err, engagement.ErrNotFound):
 			// Its URL went with the link (message retention, ADR 0143) or it never was: a neutral
 			// page of the app, naming neither sender nor message.
-			http.Redirect(w, r, applink.LinkExpired.Link().On(d.AppURL), http.StatusFound)
+			http.Redirect(w, r, pagelinks.LinkExpired().On(d.AppURL), http.StatusFound)
 		case err != nil:
 			slog.ErrorContext(r.Context(), "tracking: short link lookup failed", "err", err)
 			http.Error(w, "lookup failed", http.StatusInternalServerError)
@@ -170,13 +170,13 @@ func New(d Deps) http.Handler {
 		}
 		if err != nil {
 			// Not a link of ours: the page, with no token, says the link leads nowhere.
-			http.Redirect(w, r, applink.Confirm.Link().On(d.AppURL), http.StatusSeeOther)
+			http.Redirect(w, r, pagelinks.Confirm().On(d.AppURL), http.StatusSeeOther)
 			return
 		}
 		// Safe method: record nothing, render the SPA confirmation page. The page's
 		// button performs the confirmation through the site API, or, for an expired link,
 		// asks for a new one.
-		http.Redirect(w, r, applink.Confirm.Link().With(url.Values{"token": {tokenStr}}).On(d.AppURL), http.StatusSeeOther)
+		http.Redirect(w, r, pagelinks.Confirm().With(url.Values{"token": {tokenStr}}).On(d.AppURL), http.StatusSeeOther)
 	})
 
 	return mux
@@ -208,7 +208,7 @@ func onHost(r *http.Request, workspaceID int64) bool {
 // or Telegram messages, and for a per-source opt-out the everything-scoped escalation URL (built
 // from the same destination) so the page can offer it after confirming.
 func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe) string {
-	page := applink.Unsubscribe.Link().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
+	page := pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
 	if target.Source == eligibility.SourceEverything {
 		return page.On(app)
 	}

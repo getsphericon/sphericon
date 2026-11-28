@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
@@ -122,15 +123,15 @@ func accountFooter() string { return i18n.T(i18n.EmailAuthFooter, nil) }
 // the link opens (which posts the token back) and the line above the link.
 type linkCopy struct {
 	subject, intro i18n.ID
-	page           applink.Page
+	page           func() applink.Link
 }
 
 // linkCopies is the copy of every link request.
 var linkCopies = map[string]linkCopy{
-	events.NameUserPasswordResetRequested: {subject: i18n.EmailPasswordResetSubject, page: applink.ResetPassword, intro: i18n.EmailPasswordResetIntro},
-	events.NameUserVerificationRequested:  {subject: i18n.EmailEmailVerifySubject, page: applink.VerifyEmail, intro: i18n.EmailEmailVerifyIntro},
-	events.NameUserEmailChangeRequested:   {subject: i18n.EmailEmailChangeSubject, page: applink.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro},
-	events.NameUserDeletionRequested:      {subject: i18n.EmailUserDeletionSubject, page: applink.DeleteAccount, intro: i18n.EmailUserDeletionIntro},
+	events.NameUserPasswordResetRequested: {subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro},
+	events.NameUserVerificationRequested:  {subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro},
+	events.NameUserEmailChangeRequested:   {subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro},
+	events.NameUserDeletionRequested:      {subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro},
 }
 
 // link is the mail of a link request that is delivered: the link is minted now, bound to the User
@@ -151,7 +152,7 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	if err != nil {
 		return nil, err
 	}
-	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page.Link().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
+	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}}, nil
 }
 
@@ -198,8 +199,8 @@ func (u *Module) addressClaimed(e *events.AddressClaimed) []Notice {
 	}
 	body := fmt.Sprintf("%s\n\n%s %s\n%s %s\n\n%s\n",
 		i18n.T(i18n.EmailAddressTakenIntro, nil),
-		i18n.T(i18n.EmailAddressTakenSignIn, nil), applink.Login.Link().On(u.cfg.AppURL),
-		i18n.T(i18n.EmailAddressTakenReset, nil), applink.ForgotPassword.Link().On(u.cfg.AppURL),
+		i18n.T(i18n.EmailAddressTakenSignIn, nil), pagelinks.Login().On(u.cfg.AppURL),
+		i18n.T(i18n.EmailAddressTakenReset, nil), pagelinks.ForgotPassword().On(u.cfg.AppURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailAddressTakenSubject, nil), Text: body}}
 }
@@ -230,7 +231,7 @@ func (u *Module) identityLinked(ctx context.Context, e *events.IdentityLinked) (
 	}
 	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n",
 		i18n.T(i18n.EmailIdentityLinkedIntro, map[string]any{"Provider": u.providers.DisplayName(e.Provider)}),
-		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), applink.SigninNotMe.Link().With(url.Values{"token": {token}}).On(u.cfg.AppURL),
+		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), pagelinks.SigninNotMe().With(url.Values{"token": {token}}).On(u.cfg.AppURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailIdentityLinkedSubject, nil), Text: body}}, nil
 }
@@ -286,7 +287,7 @@ func (u *Module) invitation(ctx context.Context, e *events.InvitationCreated) ([
 	}
 	body := fmt.Sprintf(
 		"%s invited you to join the \"%s\" workspace on sphericon.\n\nFollow this link to accept:\n\n%s\n\nIf you weren't expecting this, you can ignore this email.\n",
-		who, ws.Name, applink.Invitation.Link(e.Token).On(u.cfg.AppURL),
+		who, ws.Name, pagelinks.InvitationsToken(e.Token).On(u.cfg.AppURL),
 	)
 	return []Notice{{To: e.Email, Subject: fmt.Sprintf("You're invited to %s on sphericon", ws.Name), Text: body}}, nil
 }
@@ -339,7 +340,7 @@ func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, dead
 	data := map[string]any{
 		"Workspace": m.Edges.Workspace.Name,
 		"Deadline":  mailTime(deadline, usr.Timezone),
-		"Link":      applink.AccountSecurity.Link().On(u.cfg.AppURL),
+		"Link":      pagelinks.AccountSecurity().On(u.cfg.AppURL),
 	}
 	return Notice{To: usr.Email, Subject: i18n.T(subject, data), Text: i18n.T(body, data)}
 }

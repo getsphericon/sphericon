@@ -10,21 +10,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
-func TestPageLinkOnAnOrigin(t *testing.T) {
+func TestLinkOnAnOrigin(t *testing.T) {
 	app := origin.Origin("https://app.example")
+	reset := applink.NewEndpoint("/reset-password")
+	invitation := applink.NewEndpoint("/invitations/{token}")
 
-	reset := applink.ResetPassword.Link().With(url.Values{"token": {"a b&c"}}).On(app)
-	invitation := applink.Invitation.Link("x/y?z").On(app)
-	home := applink.Home.Link().On(app)
+	resetLink := reset.Link().With(url.Values{"token": {"a b&c"}}).On(app)
+	invitationLink := invitation.Link("x/y?z").On(app)
+	home := applink.NewEndpoint("/").Link().On(app)
 
-	assert.Equal(t, "https://app.example/reset-password?token=a+b%26c", reset)
-	assert.Equal(t, "https://app.example/invitations/x%2Fy%3Fz", invitation)
+	assert.Equal(t, "https://app.example/reset-password?token=a+b%26c", resetLink)
+	assert.Equal(t, "https://app.example/invitations/x%2Fy%3Fz", invitationLink)
 	assert.Equal(t, "https://app.example/", home)
 }
 
 func TestRelativeLink(t *testing.T) {
-	login := applink.Login.Link().With(url.Values{"error": {"denied"}}).String()
-	invitation := applink.Invitation.Link("tok").String()
+	login := applink.NewEndpoint("/login").Link().With(url.Values{"error": {"denied"}}).String()
+	invitation := applink.NewEndpoint("/invitations/{token}").Link("tok").String()
 
 	assert.Equal(t, "/login?error=denied", login)
 	assert.Equal(t, "/invitations/tok", invitation)
