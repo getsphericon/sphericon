@@ -40,7 +40,7 @@ import (
 // become purgeable. An expired link routes the recipient to "request a new one".
 const confirmTTL = 7 * 24 * time.Hour
 
-// Tracker mints recipient tokens and builds tracking URLs against baseURL.
+// Tracker mints recipient tokens and builds tracking URLs on base.
 type Tracker struct {
 	secret []byte
 	// now is the Instance clock a confirmation link expires by.
@@ -48,13 +48,13 @@ type Tracker struct {
 	// verifyWith are the secondary secrets (a JWT secret rotation in progress): a token that
 	// does not verify under secret is checked against each, so links already mailed keep working.
 	verifyWith [][]byte
-	baseURL    string
+	base       origin.Origin
 }
 
 // New builds a Tracker. base is the public origin (e.g. https://sphericon.localhost). now is the
 // Instance clock a confirmation link expires by.
 func New(secret string, base origin.Origin, now func() time.Time, verifyWith ...string) *Tracker {
-	t := &Tracker{secret: []byte(secret), now: now, baseURL: base.String()}
+	t := &Tracker{secret: []byte(secret), now: now, base: base}
 	for _, v := range verifyWith {
 		t.verifyWith = append(t.verifyWith, []byte(v))
 	}
@@ -62,12 +62,14 @@ func New(secret string, base origin.Origin, now func() time.Time, verifyWith ...
 }
 
 // Origin is the public origin the Tracker builds its links on, without a trailing slash.
-func (t *Tracker) Origin() string { return t.baseURL }
+func (t *Tracker) Origin() string { return t.base.String() }
 
 // OnHost returns a Tracker that signs with the same secret but builds every link on
 // https://<host>, the Tracking domain of one message's Sending domain (ADR 0038).
 func (t *Tracker) OnHost(host string) *Tracker {
-	return &Tracker{secret: t.secret, verifyWith: t.verifyWith, baseURL: "https://" + host}
+	on := *t
+	on.base = origin.Origin("https://" + host)
+	return &on
 }
 
 // The tokens' claims are typed: an id travels as its public form (publicid), since a token is
@@ -364,7 +366,7 @@ func httpsHost(link string) (host string, ok bool) {
 
 // OpenURL is the 1x1 pixel URL that records an open.
 func (t *Tracker) OpenURL(token string) string {
-	return t.baseURL + paths.LinkOpen + token
+	return paths.OpenEndpoint.Link(token).On(t.base)
 }
 
 // ClickURL wraps a destination link so a click is recorded before redirecting. The
@@ -374,13 +376,13 @@ func (t *Tracker) ClickURL(m Message, dest string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return t.baseURL + paths.LinkClick + token, nil
+	return paths.ClickEndpoint.Link(token).On(t.base), nil
 }
 
 // ShortURL is the short tracked link of a Telegram message's link or button (ADR 0083): the token
 // names the URL stored with the Outbound message, so nothing of the destination travels in it.
 func (t *Tracker) ShortURL(token string) string {
-	return t.baseURL + paths.ShortLink + token
+	return paths.ShortLinkEndpoint.Link(token).On(t.base)
 }
 
 // UnsubscribeURL is the public link that records the scoped opt-out in target.
@@ -389,7 +391,7 @@ func (t *Tracker) UnsubscribeURL(target linktarget.Unsubscribe) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	return t.baseURL + paths.LinkUnsubscribe + token, nil
+	return paths.UnsubscribeEndpoint.Link(token).On(t.base), nil
 }
 
 // ConfirmURL is the public double-opt-in link (ADR 0013). Like UnsubscribeURL the
@@ -400,7 +402,7 @@ func (t *Tracker) ConfirmURL(target linktarget.Confirmation) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return t.baseURL + paths.LinkConfirm + token, nil
+	return paths.ConfirmEndpoint.Link(token).On(t.base), nil
 }
 
 // UnsubscribeFooter is the email's unsubscribe footer, scoped to target. Shared by

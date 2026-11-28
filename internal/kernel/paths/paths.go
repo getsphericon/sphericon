@@ -3,6 +3,8 @@
 // it, and the cookie and rate-limit rules of that surface key on it.
 package paths
 
+import "github.com/getsphericon/sphericon/internal/kernel/applink"
+
 // Site is the prefix of the app's API, /site.
 const Site = "/site"
 
@@ -56,5 +58,22 @@ const (
 // LinkPrefixes is every prefix of the link surface.
 var LinkPrefixes = []string{LinkOpen, LinkClick, LinkUnsubscribe, LinkConfirm, ShortLink}
 
+// The endpoints of the link surface, each its prefix and then its token: the message tokens build
+// their links, and the links' handler registers them.
+var (
+	OpenEndpoint        = applink.NewEndpoint(LinkOpen + "{token}")
+	ClickEndpoint       = applink.NewEndpoint(LinkClick + "{token}")
+	UnsubscribeEndpoint = applink.NewEndpoint(LinkUnsubscribe + "{token}")
+	ConfirmEndpoint     = applink.NewEndpoint(LinkConfirm + "{token}")
+	ShortLinkEndpoint   = applink.NewEndpoint(ShortLink + "{token}")
+)
+
 // Hooks is the prefix of an Integration's inbound hook, followed by its ingest key (ADR 0037).
 const Hooks = "/hooks/"
+
+// HookEndpoint is an Integration's inbound hook: the Integrations build its URL, and the hooks'
+// handler registers it.
+var HookEndpoint = applink.NewEndpoint(Hooks + "{key}")
+
+// MCP is where the MCP resource is served, and the path of its canonical URI (RFC 8707).
+const MCP = "/mcp"
