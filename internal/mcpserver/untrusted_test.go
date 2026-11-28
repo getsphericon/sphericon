@@ -66,6 +66,24 @@ func TestMCPWrapsTheSubjectIDAndTheAttributesIdentifyWrites(t *testing.T) {
 	assert.Equal(t, map[string]any{"untrusted_data": "https://pixel.babel.test/mallory.png"}, contact["avatar"])
 }
 
+// The export of a Contact carries the same text from outside the Workspace as its read: an agent
+// that exports Mallory reads her names, subject id, attributes and Custom fields wrapped too.
+func TestMCPWrapsAContactsExportLikeItsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.BabelID, apitokens.ScopeContactsExport))
+
+	res := call(t, s, "contacts_export", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
+
+	require.False(t, res.IsError, text(t, res))
+	contact := object(t, decode(t, text(t, res)), "contact")
+	assert.Equal(t, wrapped(injection), contact["firstName"])
+	assert.Equal(t, wrapped(injection), contact["subjectId"])
+	assert.Equal(t, wrapped(injection), contact["city"])
+	assert.Equal(t, wrapped("https://pixel.babel.test/mallory.png"), contact["avatar"])
+	assert.Equal(t, wrapped(map[string]any{"bio": injection}), contact["customFields"])
+	assert.Equal(t, fixtures.ContactHostileMalloryEmail, contact["email"])
+}
+
 func TestMCPInstructionsStateUntrustedFieldsAreData(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
