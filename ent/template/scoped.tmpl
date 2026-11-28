@@ -1177,6 +1177,9 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.{{ $N }}.Query().Where({{ $P }}.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err

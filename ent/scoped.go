@@ -1282,6 +1282,9 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.ApiToken.Query().Where(apitoken.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -3504,6 +3507,9 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Automation.Query().Where(automation.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -15557,6 +15563,9 @@ func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predica
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.BrandKit.Query().Where(brandkit.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -17072,6 +17081,9 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Broadcast.Query().Where(broadcast.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -26052,6 +26064,9 @@ func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicat
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Contact.Query().Where(contact.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -34879,6 +34894,9 @@ func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []pred
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.CustomField.Query().Where(customfield.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -36543,6 +36561,9 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.EmailTemplate.Query().Where(emailtemplate.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -43503,6 +43524,9 @@ func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.H
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Hold.Query().Where(hold.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -44545,6 +44569,9 @@ func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []p
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.IdentitySecret.Query().Where(identitysecret.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -45314,6 +45341,9 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Integration.Query().Where(integration.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -50409,6 +50439,9 @@ func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predi
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.JoinDomain.Query().Where(joindomain.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -61259,6 +61292,9 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Rule.Query().Where(rule.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -66010,6 +66046,9 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Segment.Query().Where(segment.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -67951,6 +67990,9 @@ func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []pr
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.SendingDomain.Query().Where(sendingdomain.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -74949,6 +74991,9 @@ func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Ta
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Tag.Query().Where(tag.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -76403,6 +76448,9 @@ func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []p
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
@@ -80725,6 +80773,9 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.WebhookEndpoint.Query().Where(webhookendpoint.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err
