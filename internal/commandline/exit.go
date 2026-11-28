@@ -31,8 +31,7 @@ func ExitCode(err error, stderr io.Writer) int {
 		// `doctor` already printed what failed.
 		return 1
 	}
-	var refused cli.ExitCoder
-	if errors.As(err, &refused) {
+	if refused, ok := errors.AsType[cli.ExitCoder](err); ok {
 		// The command line refused in its own words, written for the person who typed it.
 		if msg := refused.Error(); msg != "" {
 			_, _ = fmt.Fprintln(stderr, msg)
