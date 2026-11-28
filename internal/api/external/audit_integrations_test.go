@@ -23,7 +23,10 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv) events.Actor {
 	t.Helper()
 	tok, err := env.DB.ApiToken.Query().Where(apitoken.Name("actor-token"), apitoken.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
 	require.NoError(t, err)
-	return events.Actor{Kind: events.ActorAPIToken, ID: testhelper.ID(tok.ID), Name: tok.Name}
+	return events.Actor{
+		Kind: events.ActorAPIToken, ID: testhelper.ID(tok.ID), Name: tok.Name,
+		Credential: events.Credential{Kind: events.CredentialAPIToken, TokenID: testhelper.ID(tok.ID), TokenName: tok.Name},
+	}
 }
 
 // assertTokenAudited checks the queued events hold exactly the wanted actions, in order, for one

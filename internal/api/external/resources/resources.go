@@ -363,6 +363,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optSkippedReason
 // goverter:extend optDeferralCause
 // goverter:extend auditDiff
+// goverter:extend optAuditCredential
 // goverter:extend optWebhookDisabledReason
 // goverter:extend nilCurrencyCode
 // goverter:extend durationSeconds
@@ -740,6 +741,7 @@ type Converter interface {
 	// goverter:map ActorID ID
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) externalapi.AuditActor
+	AuditCredentialToResource(source auditlog.Credential) externalapi.AuditCredential
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -1549,4 +1551,9 @@ func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
 
 func controlGroupShare(v int) externalapi.ControlGroupShare {
 	return externalapi.ControlGroupShare(narrow.Int32(v))
+}
+
+// optAuditCredential is an entry's credential, absent when the entry stores none.
+func optAuditCredential(c Converter, v *auditlog.Credential) externalapi.OptNilAuditCredential {
+	return convert.OptVia[externalapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
 }

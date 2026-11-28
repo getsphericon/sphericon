@@ -49,12 +49,61 @@ type Actor = ent.Actor
 // member named "cli", which customers see as every Staff member, StaffLabel (ADR 0022).
 func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
 
-// ConnectionActor is the actor of what a Connection or a Personal token does (ADR 0061): its User,
-// by id, named through the credential, the OAuth client the User approved ("Mary via Claude") or
-// the Personal token's name ("Mary via import script"), so the Audit log tells it apart from what
-// the User did in their own session.
-func ConnectionActor(userID int64, userName, via string) Actor {
-	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName + " via " + via}
+// Credential kinds: what an actor acted with (ADR 0132). The kinds and the Credential type live in
+// the generated scoped client (package ent), beside the Actor that carries them.
+const (
+	CredentialSession       = ent.CredentialSession
+	CredentialPersonalToken = ent.CredentialPersonalToken
+	CredentialConnection    = ent.CredentialConnection
+	CredentialAPIToken      = ent.CredentialAPIToken
+)
+
+// Credential is what an actor acted with; its zero value is none.
+type Credential = ent.ActorCredential
+
+// SessionActor is the actor of what a User does in their own session in the app.
+func SessionActor(userID int64, userName string) Actor {
+	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{Kind: CredentialSession}}
+}
+
+// ActorToken is the token an actor acts with: its row id and a snapshot of its name.
+type ActorToken struct {
+	ID   int64
+	Name string
+}
+
+// PersonalTokenActor is the actor of what a Personal token does (ADR 0061): its User, with the
+// token as the credential, so the Audit log tells it apart from what the User did in their session.
+func PersonalTokenActor(userID int64, userName string, token ActorToken) Actor {
+	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
+		Kind: CredentialPersonalToken, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
+	}}
+}
+
+// ConnectionClient is the OAuth client of a Connection as it declared itself: its name, and the host of its
+// client id, empty unless that id is the URL of a Client ID Metadata Document.
+type ConnectionClient struct {
+	Name string
+	Host string
+}
+
+// ConnectionActor is the actor of what a Connection does (ADR 0061): its User, with the Connection
+// and the client the User approved as the credential. The kind stays the User's, which the Test
+// send rule that mails only the asking User relies on.
+func ConnectionActor(userID int64, userName string, token ActorToken, client ConnectionClient) Actor {
+	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
+		Kind: CredentialConnection, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
+		ClientName: client.Name, ClientHost: client.Host,
+	}}
+}
+
+// APITokenActor is the actor of what the Workspace's API token does: the token itself, which is
+// also its credential.
+func APITokenActor(token ActorToken) Actor {
+	id := publicid.Encode(token.ID)
+	return Actor{Kind: ActorAPIToken, ID: id, Name: token.Name, Credential: Credential{
+		Kind: CredentialAPIToken, TokenID: id, TokenName: token.Name,
+	}}
 }
 
 // Actions recorded through the explicit seam (ADR 0022): raw-client packages and

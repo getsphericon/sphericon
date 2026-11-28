@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -338,12 +337,12 @@ func (*Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetail
 	return problem.Site(ctx, err)
 }
 
-// actor is the signed-in User as the actor of an Audit entry (ADR 0022), with the
-// display name snapshotted from the User the security handler loaded.
+// actor is the signed-in User in their session as the actor of an Audit entry (ADR 0022), with
+// the display name snapshotted from the User the security handler loaded.
 func (*Handlers) actor(ctx context.Context) events.Actor {
 	a := auth.GetSiteAuth(ctx)
 	if a == nil {
 		return events.Actor{}
 	}
-	return events.Actor{Kind: events.ActorUser, ID: publicid.Encode(a.User.ID), Name: a.User.Name}
+	return events.SessionActor(a.User.ID, a.User.Name)
 }

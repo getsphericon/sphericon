@@ -90,6 +90,26 @@ func ActorName(v string) predicate.AuditEntry {
 	return predicate.AuditEntry(sql.FieldEQ(FieldActorName, v))
 }
 
+// CredentialTokenID applies equality check predicate on the "credential_token_id" field. It's identical to CredentialTokenIDEQ.
+func CredentialTokenID(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenName applies equality check predicate on the "credential_token_name" field. It's identical to CredentialTokenNameEQ.
+func CredentialTokenName(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialTokenName, v))
+}
+
+// CredentialClientName applies equality check predicate on the "credential_client_name" field. It's identical to CredentialClientNameEQ.
+func CredentialClientName(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialClientName, v))
+}
+
+// CredentialClientHost applies equality check predicate on the "credential_client_host" field. It's identical to CredentialClientHostEQ.
+func CredentialClientHost(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialClientHost, v))
+}
+
 // Action applies equality check predicate on the "action" field. It's identical to ActionEQ.
 func Action(v string) predicate.AuditEntry {
 	return predicate.AuditEntry(sql.FieldEQ(FieldAction, v))
@@ -498,6 +518,336 @@ func ActorNameEqualFold(v string) predicate.AuditEntry {
 // ActorNameContainsFold applies the ContainsFold predicate on the "actor_name" field.
 func ActorNameContainsFold(v string) predicate.AuditEntry {
 	return predicate.AuditEntry(sql.FieldContainsFold(FieldActorName, v))
+}
+
+// CredentialKindEQ applies the EQ predicate on the "credential_kind" field.
+func CredentialKindEQ(v CredentialKind) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialKind, v))
+}
+
+// CredentialKindNEQ applies the NEQ predicate on the "credential_kind" field.
+func CredentialKindNEQ(v CredentialKind) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialKind, v))
+}
+
+// CredentialKindIn applies the In predicate on the "credential_kind" field.
+func CredentialKindIn(vs ...CredentialKind) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialKind, vs...))
+}
+
+// CredentialKindNotIn applies the NotIn predicate on the "credential_kind" field.
+func CredentialKindNotIn(vs ...CredentialKind) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialKind, vs...))
+}
+
+// CredentialKindIsNil applies the IsNil predicate on the "credential_kind" field.
+func CredentialKindIsNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIsNull(FieldCredentialKind))
+}
+
+// CredentialKindNotNil applies the NotNil predicate on the "credential_kind" field.
+func CredentialKindNotNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotNull(FieldCredentialKind))
+}
+
+// CredentialTokenIDEQ applies the EQ predicate on the "credential_token_id" field.
+func CredentialTokenIDEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDNEQ applies the NEQ predicate on the "credential_token_id" field.
+func CredentialTokenIDNEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDIn applies the In predicate on the "credential_token_id" field.
+func CredentialTokenIDIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialTokenID, vs...))
+}
+
+// CredentialTokenIDNotIn applies the NotIn predicate on the "credential_token_id" field.
+func CredentialTokenIDNotIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialTokenID, vs...))
+}
+
+// CredentialTokenIDGT applies the GT predicate on the "credential_token_id" field.
+func CredentialTokenIDGT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGT(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDGTE applies the GTE predicate on the "credential_token_id" field.
+func CredentialTokenIDGTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGTE(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDLT applies the LT predicate on the "credential_token_id" field.
+func CredentialTokenIDLT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLT(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDLTE applies the LTE predicate on the "credential_token_id" field.
+func CredentialTokenIDLTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLTE(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDContains applies the Contains predicate on the "credential_token_id" field.
+func CredentialTokenIDContains(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContains(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDHasPrefix applies the HasPrefix predicate on the "credential_token_id" field.
+func CredentialTokenIDHasPrefix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasPrefix(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDHasSuffix applies the HasSuffix predicate on the "credential_token_id" field.
+func CredentialTokenIDHasSuffix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasSuffix(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDIsNil applies the IsNil predicate on the "credential_token_id" field.
+func CredentialTokenIDIsNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIsNull(FieldCredentialTokenID))
+}
+
+// CredentialTokenIDNotNil applies the NotNil predicate on the "credential_token_id" field.
+func CredentialTokenIDNotNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotNull(FieldCredentialTokenID))
+}
+
+// CredentialTokenIDEqualFold applies the EqualFold predicate on the "credential_token_id" field.
+func CredentialTokenIDEqualFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEqualFold(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenIDContainsFold applies the ContainsFold predicate on the "credential_token_id" field.
+func CredentialTokenIDContainsFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContainsFold(FieldCredentialTokenID, v))
+}
+
+// CredentialTokenNameEQ applies the EQ predicate on the "credential_token_name" field.
+func CredentialTokenNameEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameNEQ applies the NEQ predicate on the "credential_token_name" field.
+func CredentialTokenNameNEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameIn applies the In predicate on the "credential_token_name" field.
+func CredentialTokenNameIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialTokenName, vs...))
+}
+
+// CredentialTokenNameNotIn applies the NotIn predicate on the "credential_token_name" field.
+func CredentialTokenNameNotIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialTokenName, vs...))
+}
+
+// CredentialTokenNameGT applies the GT predicate on the "credential_token_name" field.
+func CredentialTokenNameGT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGT(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameGTE applies the GTE predicate on the "credential_token_name" field.
+func CredentialTokenNameGTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGTE(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameLT applies the LT predicate on the "credential_token_name" field.
+func CredentialTokenNameLT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLT(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameLTE applies the LTE predicate on the "credential_token_name" field.
+func CredentialTokenNameLTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLTE(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameContains applies the Contains predicate on the "credential_token_name" field.
+func CredentialTokenNameContains(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContains(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameHasPrefix applies the HasPrefix predicate on the "credential_token_name" field.
+func CredentialTokenNameHasPrefix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasPrefix(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameHasSuffix applies the HasSuffix predicate on the "credential_token_name" field.
+func CredentialTokenNameHasSuffix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasSuffix(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameIsNil applies the IsNil predicate on the "credential_token_name" field.
+func CredentialTokenNameIsNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIsNull(FieldCredentialTokenName))
+}
+
+// CredentialTokenNameNotNil applies the NotNil predicate on the "credential_token_name" field.
+func CredentialTokenNameNotNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotNull(FieldCredentialTokenName))
+}
+
+// CredentialTokenNameEqualFold applies the EqualFold predicate on the "credential_token_name" field.
+func CredentialTokenNameEqualFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEqualFold(FieldCredentialTokenName, v))
+}
+
+// CredentialTokenNameContainsFold applies the ContainsFold predicate on the "credential_token_name" field.
+func CredentialTokenNameContainsFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContainsFold(FieldCredentialTokenName, v))
+}
+
+// CredentialClientNameEQ applies the EQ predicate on the "credential_client_name" field.
+func CredentialClientNameEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameNEQ applies the NEQ predicate on the "credential_client_name" field.
+func CredentialClientNameNEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameIn applies the In predicate on the "credential_client_name" field.
+func CredentialClientNameIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialClientName, vs...))
+}
+
+// CredentialClientNameNotIn applies the NotIn predicate on the "credential_client_name" field.
+func CredentialClientNameNotIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialClientName, vs...))
+}
+
+// CredentialClientNameGT applies the GT predicate on the "credential_client_name" field.
+func CredentialClientNameGT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGT(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameGTE applies the GTE predicate on the "credential_client_name" field.
+func CredentialClientNameGTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGTE(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameLT applies the LT predicate on the "credential_client_name" field.
+func CredentialClientNameLT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLT(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameLTE applies the LTE predicate on the "credential_client_name" field.
+func CredentialClientNameLTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLTE(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameContains applies the Contains predicate on the "credential_client_name" field.
+func CredentialClientNameContains(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContains(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameHasPrefix applies the HasPrefix predicate on the "credential_client_name" field.
+func CredentialClientNameHasPrefix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasPrefix(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameHasSuffix applies the HasSuffix predicate on the "credential_client_name" field.
+func CredentialClientNameHasSuffix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasSuffix(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameIsNil applies the IsNil predicate on the "credential_client_name" field.
+func CredentialClientNameIsNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIsNull(FieldCredentialClientName))
+}
+
+// CredentialClientNameNotNil applies the NotNil predicate on the "credential_client_name" field.
+func CredentialClientNameNotNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotNull(FieldCredentialClientName))
+}
+
+// CredentialClientNameEqualFold applies the EqualFold predicate on the "credential_client_name" field.
+func CredentialClientNameEqualFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEqualFold(FieldCredentialClientName, v))
+}
+
+// CredentialClientNameContainsFold applies the ContainsFold predicate on the "credential_client_name" field.
+func CredentialClientNameContainsFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContainsFold(FieldCredentialClientName, v))
+}
+
+// CredentialClientHostEQ applies the EQ predicate on the "credential_client_host" field.
+func CredentialClientHostEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostNEQ applies the NEQ predicate on the "credential_client_host" field.
+func CredentialClientHostNEQ(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostIn applies the In predicate on the "credential_client_host" field.
+func CredentialClientHostIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialClientHost, vs...))
+}
+
+// CredentialClientHostNotIn applies the NotIn predicate on the "credential_client_host" field.
+func CredentialClientHostNotIn(vs ...string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialClientHost, vs...))
+}
+
+// CredentialClientHostGT applies the GT predicate on the "credential_client_host" field.
+func CredentialClientHostGT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGT(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostGTE applies the GTE predicate on the "credential_client_host" field.
+func CredentialClientHostGTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldGTE(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostLT applies the LT predicate on the "credential_client_host" field.
+func CredentialClientHostLT(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLT(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostLTE applies the LTE predicate on the "credential_client_host" field.
+func CredentialClientHostLTE(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldLTE(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostContains applies the Contains predicate on the "credential_client_host" field.
+func CredentialClientHostContains(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContains(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostHasPrefix applies the HasPrefix predicate on the "credential_client_host" field.
+func CredentialClientHostHasPrefix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasPrefix(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostHasSuffix applies the HasSuffix predicate on the "credential_client_host" field.
+func CredentialClientHostHasSuffix(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldHasSuffix(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostIsNil applies the IsNil predicate on the "credential_client_host" field.
+func CredentialClientHostIsNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldIsNull(FieldCredentialClientHost))
+}
+
+// CredentialClientHostNotNil applies the NotNil predicate on the "credential_client_host" field.
+func CredentialClientHostNotNil() predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldNotNull(FieldCredentialClientHost))
+}
+
+// CredentialClientHostEqualFold applies the EqualFold predicate on the "credential_client_host" field.
+func CredentialClientHostEqualFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldEqualFold(FieldCredentialClientHost, v))
+}
+
+// CredentialClientHostContainsFold applies the ContainsFold predicate on the "credential_client_host" field.
+func CredentialClientHostContainsFold(v string) predicate.AuditEntry {
+	return predicate.AuditEntry(sql.FieldContainsFold(FieldCredentialClientHost, v))
 }
 
 // ActionEQ applies the EQ predicate on the "action" field.

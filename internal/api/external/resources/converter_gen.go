@@ -106,6 +106,15 @@ func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.Audi
 	externalapiAuditActor.Name = optNilString(source.ActorName)
 	return externalapiAuditActor
 }
+func (c *ConverterImpl) AuditCredentialToResource(source auditlog.Credential) external.AuditCredential {
+	var externalapiAuditCredential external.AuditCredential
+	externalapiAuditCredential.Kind = external.AuditCredentialKind(source.Kind)
+	externalapiAuditCredential.TokenId = optNilString(source.TokenID)
+	externalapiAuditCredential.TokenName = optNilString(source.TokenName)
+	externalapiAuditCredential.ClientName = optNilString(source.ClientName)
+	externalapiAuditCredential.ClientHost = optNilString(source.ClientHost)
+	return externalapiAuditCredential
+}
 func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []external.AuditEntryResource {
 	var externalapiAuditEntryResourceList []external.AuditEntryResource
 	externalapiAuditEntryResourceList = make([]external.AuditEntryResource, len(source))
@@ -119,6 +128,7 @@ func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.Audi
 	externalapiAuditEntryResource.ID = external.EntityId(source.ID)
 	externalapiAuditEntryResource.OccurredAt = timestamp(source.OccurredAt)
 	externalapiAuditEntryResource.Actor = c.AuditActorToResource(source)
+	externalapiAuditEntryResource.Credential = optAuditCredential(c, source.Credential)
 	externalapiAuditEntryResource.Action = external.AuditAction(source.Action)
 	externalapiAuditEntryResource.Target = c.AuditTargetToResource(source)
 	externalapiAuditEntryResource.Diff = auditDiff(source.Diff)

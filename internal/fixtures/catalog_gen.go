@@ -3059,6 +3059,14 @@ const (
 	LacunaLenaMembershipID = 7740
 	// LacunaName is from fixtures/workspaces.
 	LacunaName = "Lacuna"
+	// LacunaOwnerConnectionID is from fixtures/api_tokens.
+	LacunaOwnerConnectionID = 7614
+	// LacunaOwnerConnectionName is from fixtures/api_tokens.
+	LacunaOwnerConnectionName = "Example Agent"
+	// LacunaOwnerConnectionPrefix is from fixtures/api_tokens.
+	LacunaOwnerConnectionPrefix = "laclenconn01"
+	// LacunaOwnerConnectionSecret is from fixtures/api_tokens.
+	LacunaOwnerConnectionSecret = "lacuna-owner-connection-secret-000000000"
 	// LacunaOwnerLenaEmail is from fixtures/users.
 	LacunaOwnerLenaEmail = "lena@lacuna.test"
 	// LacunaOwnerLenaID is from fixtures/users.
