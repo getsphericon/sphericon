@@ -88,10 +88,12 @@ pull request's CI.
   (`mise run test -- ./internal/foo/...`, or `-run <name>` for one test); on the frontend the
   affected test files (`mise run test:frontend:logic`, or vitest on a path). No `./...`, no
   `test:frontend`, `test:cover`, `test:race` or `test:e2e` unless the change is to the harness itself
-  or to something every package uses.
+  or to something every package uses. A compile error shows in seconds with `go vet <packages>`;
+  `mise run test` waits for the heavy queue and the test database.
 - Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
-  `check:be` for Go, `check:ast`, `check:copies`, `check:generated`, `check:arch`, `check:i18n`,
-  `check:schema` when their inputs changed (the task list is in `mise/tasks.toml`).
+  `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
+  `check:generated`, `check:arch`, `check:i18n`, `check:schema` when their inputs changed (the task
+  list is in `mise/tasks.toml`).
 - Say in the report what was run and that the full suite is left to CI. A red CI check is fixed on
   the branch; it is not a reason to run the whole suite locally first.
 
@@ -149,7 +151,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   history stays linear. Bring `main` into a worktree's branch with `git fetch origin && git rebase
   origin/main`, never `git merge`. The one exception is `implement-spec`, whose own steps win: the
   merges it makes between its implementer branches and its integration branch are allowed, and so
-  is bringing `main` in before it marks the pull request ready (below). The squash of that pull
+  is bringing `main` in before it marks the pull request ready (`docs/agents/skill-overrides.md`). The squash of that pull
   request keeps `main` linear.
 - The configuration reference is generated: `mise run generate` writes the variables' section of
   `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
@@ -241,63 +243,8 @@ Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/a
 
 Every change is made in a worktree under `.worktrees/<name>`, on a branch of its own; the primary checkout stays on a clean `main` and no branch is created there. The one exception is a small visual fix that has to be seen at once in the app running from the primary checkout: it is made there, committed on `main` and landed with `git fetch origin && git rebase origin/main && git push origin main`. A doc line or a typo is not such a fix. A worktree is never a sibling directory; its branch is pushed to `main` by a maintainer or opened as a pull request by `mise run land`. See `docs/agents/worktrees.md`.
 
-### Advisor before /to-spec
+### Vendored skills
 
-Before running the `to-spec` skill, call the `advisor` tool first and take its advice into account. The skill is vendored, so this rule lives here rather than in the skill.
-
-### Ready only on a built base
-
-`to-spec` and `to-tickets` apply `ready-for-agent` only when every ADR, Step, module or contract a
-ticket builds on is on `main`, or is an open ticket it carries a native `blocked_by` edge to (see
-`docs/agents/issue-tracker.md`, "Blocking"). An accepted ADR with no ticket gets its own spec first.
-Check the code, not the glossary: the glossary may already describe what is decided but unbuilt. A
-spec is ready once it is sliced: `to-spec` publishes it without the label, and `to-tickets` labels it
-`ready-for-agent` after its sub-issues are published, the one change it makes to the parent. The
-skills are vendored, so this rule lives here rather than in them; `mise run tickets:check` holds the
-mechanical part.
-
-### A hand-off is taken by its receiver
-
-When `to-spec` or `to-tickets` writes that another ticket builds a part ("is #N's", "comes with #N",
-"whichever lands second"), it reads #N first and finds that part there. When #N lacks it, the same
-run adds the part to #N's body, or files the ticket or spec that owns it and names that one instead.
-A "whichever lands second" line stands on both tickets, each naming the other. Before `to-spec`,
-list the open specs that change the same modules (a send path, an eligibility check, a shared
-grammar) and say in the spec how it meets each. The skills are vendored, so this rule lives here
-rather than in them.
-
-### Research notes stay out of this repository
-
-A research note (the file the `research` skill writes, the `research/<name>` branch of the
-`wayfinder` skill) is never committed to this repository or pushed to it, on any branch: the
-maintainers keep such notes elsewhere. An ADR or a ticket that rests on research states the finding
-itself, not a pointer to a note. The skills are vendored, so this rule lives here rather than in them.
-
-### Bring main in before marking ready
-
-In `implement-spec`, before marking the draft PR ready, merge a freshly fetched `origin/main` into
-the integration branch (`git fetch origin && git merge origin/main`), push it, and merge the PR at
-once: `main` moves while the integration runs, and a conflicting PR runs no CI. A rebase would
-flatten the merges the skill made and bring back every conflict its implementers already resolved;
-the squash of the PR keeps `main` linear. The skill is vendored, so this rule lives here rather than
-in the skill.
-
-### Pull request body
-
-The `pr` skill's template is extended by `.github/pull_request_template.md`: a body also carries its
-"Issue" and "AI assistance" sections, with the option that says how an AI tool was used checked (the
-maintainer confirms it when they read the diff), or the `pr-body` check fails. The skill is vendored,
-so this rule lives here rather than in the skill.
-
-### Postgres advice from supabase-postgres-best-practices
-
-The `supabase-postgres-best-practices` skill is written for Supabase, and four of its rules do not
-hold here. There is no row-level security: a Workspace's rows are scoped by the generated scoped
-client and composite foreign keys (ADR 0017), so its `security-rls-*` rules and its advice to
-filter by policy do not apply. The job queue is River, not a hand-rolled `FOR UPDATE SKIP LOCKED`
-table. A migration is generated by `mise run db:generate`, never hand-written as idempotent `DO`
-blocks. And the app changes no server-wide setting (`ALTER SYSTEM`, `idle_session_timeout`,
-`max_connections`): River holds an idle `LISTEN` connection that a session timeout would cut. Its
-index, query, locking and monitoring rules apply; check a version-specific claim against the
-Postgres manual of the versions the Instance supports (`postgres.MinMajor` and later). The skill
-is vendored, so this rule lives here rather than in the skill.
+Before running a vendored skill (`to-spec`, `to-tickets`, `implement-spec`, `pr`, `research`,
+`wayfinder`, `supabase-postgres-best-practices`), read `docs/agents/skill-overrides.md`: this
+repository's rules that override the skill.

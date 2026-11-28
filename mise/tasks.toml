@@ -760,14 +760,17 @@ run = [
 ]
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter), the analyzers' own tests, and go.mod tidiness"
+description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module, also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
-run = [
-  "heavy -- .bin/custom-gcl run --allow-serial-runners ./...",
-  "cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...",
-  "go mod tidy -diff",
-  "cd tools/analyzers && go mod tidy -diff",
-]
+usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
+run = '''
+eval "set -- $usage_packages"
+heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
+[ "$*" = "./..." ] || exit 0
+(cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
+go mod tidy -diff
+(cd tools/analyzers && go mod tidy -diff)
+'''
 
 ["build:lint"]
 description = "Build .bin/custom-gcl: golangci-lint with our analyzers (.custom-gcl.yml, tools/analyzers); rebuilt only when they change"
