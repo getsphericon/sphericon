@@ -139,8 +139,8 @@ func (s *Scoped) verify{{ $n.Name }}(ctx context.Context, ids []int64) error {
 {{ $D := discardable $n }}
 {{ $R := archivable $n }}
 {{ $Aside := (kindOf $n).PutAside }}
-{{ $Del := "Delete" }}{{ if $Aside }}{{ $Del = "Purge" }}{{ end }}
-{{ $Edit := and (kindOf $n).Revised (not (versioned $n)) }}
+{{ $Del := removeVerb $n }}
+{{ $Edit := editable $n }}
 
 // {{ $N }}Scoped reaches {{ $N }} entities of one Workspace.
 type {{ $N }}Scoped struct{ s *Scoped }
@@ -1068,9 +1068,7 @@ const ClearsState_{{ $B }}_Clear{{ $f.StructField }} = "{{ $f.StructField }}"
 
 {{- /* The tenant edit of the Workspace (NoEdges) sets no edge: its edges are the rows it owns. */}}
 {{ if not $.Scope.NoEdges }}{{ range $e := $.EdgesWithID }}
-{{- /* A many-to-many edge through a Workspace-owned edge table has no setter: its rows carry
-       workspace_id, which ent's edge setters cannot fill, so they are written as rows of their own. */}}
-{{- if and (ne $e.Type.Name "Workspace") (not (and $e.Through (scopedIs $e.Through))) }}
+{{- if builderEdge $e }}
 {{- if or (not $updater) (scopedEdgeMutable $e) }}
 {{- $op := "add" }}{{ $idsFunc := $e.MutationAdd }}{{ if $e.Unique }}{{ $op = "set" }}{{ $idsFunc = $e.MutationSet }}{{ end }}
 {{- $withSetter := not $e.HasFieldSetter }}
