@@ -2,7 +2,7 @@ export interface Course {
   slug: string
   title: string
   blurb: string
-  // Fictional price in US dollars: the storefront has no payment provider.
+  // Fictional price in US dollars: the site has no payment provider.
   price: number
 }
 
@@ -33,7 +33,7 @@ export const COURSES: readonly Course[] = [
   },
 ]
 
-// An amount as the storefront shows it: in US dollars, without cents.
+// An amount as the site shows it: in US dollars, without cents.
 const dollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',

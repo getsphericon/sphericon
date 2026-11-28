@@ -212,7 +212,7 @@ Daemons:
 | caddy    | `:443`                       | TLS + routing, see `Caddyfile`                                                  |
 | frontend | `:5173` (Vite)               | proxied by Caddy                                                                |
 | backend  | `:3300`                      | proxied by Caddy under `/site`, `/api`, `/collect`, `/auth`                     |
-| demo     | `:5373` (Vite)               | Brightpath storefront on https://brightpath.localhost, sends events             |
+| demo     | `:5373` (Vite)               | Brightpath site on https://brightpath.localhost, sends events                   |
 | db       | `127.0.0.1:15432`            | one mise `postgres` preset server for all checkouts (`mise run db:up`)          |
 | mailpit  | https://mailpit.localhost    | captured outbound email (UI `:8025` behind Caddy, SMTP `:1025`)                 |
 | dns      | `127.0.0.1:15353` (UDP, TCP) | CoreDNS, the proof records of Sending domains and Join domains (`dev/Corefile`) |
@@ -257,10 +257,10 @@ in, in more than one state:
 | Team            | owner, admin and member, a pending invitation and an expired one                                                                                                                                          |
 | Settings        | a Brand kit, six API tokens, an Audit log of eight entries (it needs a license key with the audit feature), four Confirmations of each provenance                                                         |
 
-To see what a person does on a site, open the demo storefront at https://brightpath.localhost (a
+To see what a person does on a site, open the Brightpath site at https://brightpath.localhost (a
 linked worktree prints its own origin in `mise env`): a customer site with the tracker installed, so
 what you click there arrives as events through the `collect.` host and shows up in the app, and the
-two Rules react to it. The storefront has no login: it identifies whoever types an email in the
+two Rules react to it. The site has no login: it identifies whoever types an email in the
 sign-up form or the cart, and the events join the contact with that address. So **a different
 person is a different email**:
 
@@ -275,7 +275,7 @@ person is a different email**:
 | a suppressed address (bounce) | `pavel.novak@adatum.example`     |
 
 Sign in to the app as the Brightpath owner, admin or member (see the table above) in one browser
-profile and browse the storefront as someone else in another.
+profile and browse the site as someone else in another.
 
 When a fixture lacks a case you need, add a row to `fixtures/` rather than creating it by hand every
 time: the same rows feed the tests, and `mise run db:seed` reloads them. Keep a seeded row in a state

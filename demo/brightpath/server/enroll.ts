@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// The contract between the browser and the storefront's own server: the browser posts here, the
+// The contract between the browser and the site's own server: the browser posts here, the
 // server answers by calling the external API.
 export const ENROLL_PATH = '/enroll'
 

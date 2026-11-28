@@ -47,6 +47,8 @@ files:
   - src/**/*.tsx
   - packages/**/*.ts
   - packages/**/*.tsx
+  - demo/**/*.ts
+  - demo/**/*.tsx
 ignores:
   - src/generated/**
   - packages/*/src/generated/**

@@ -42,5 +42,5 @@ export function createApp() {
   })
 }
 
-// The storefront's routes as the browser's typed client sees them.
-export type StorefrontApp = ReturnType<typeof createApp>
+// The site's routes as the browser's typed client sees them.
+export type SiteApp = ReturnType<typeof createApp>

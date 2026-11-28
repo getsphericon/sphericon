@@ -1,8 +1,8 @@
 {
-  "name": "@sphericon/storefront",
+  "name": "@sphericon/brightpath",
   "version": "0.0.0",
   "private": true,
-  "description": "Brightpath demo storefront: a customer site that sends events to the dev stack",
+  "description": "The Brightpath site: a demo customer site that sends events to the dev stack",
   "type": "module",
   "scripts": {
     "dev": "vite"
