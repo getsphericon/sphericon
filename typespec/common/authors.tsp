@@ -1,0 +1,77 @@
+import "../lib/main.tsp";
+
+// The Authors of an authored object and the review that shows them before it is approved (ADR 0132):
+// /site and /api show the same.
+
+namespace Sphericon;
+
+/** What wrote a change to an authored object (ADR 0132) */
+enum AuthorKind {
+  /** A User in the app, in their own session */
+  user,
+
+  /** An API token: the Workspace's own, or a User's Personal token, shown with its User */
+  api_token,
+
+  /** A Connection: an agent's client acting for a User, shown with that User and the client */
+  connection,
+}
+
+/** The User an author is or acts for */
+model AuthorUser {
+  /** The User's id; absent once the User was deleted */
+  id?: EntityId;
+
+  /** The User's name as it was at the author's last write */
+  name: string;
+}
+
+/** The token an author wrote with: an API token, a Personal token or a Connection */
+model AuthorToken {
+  /** The token's id; absent once the token was deleted */
+  id?: EntityId;
+
+  /** The token's name as it was at the author's last write */
+  name: string;
+}
+
+/** A Connection's client as it declared itself at the author's last write: nothing in it is checked */
+model AuthorClient {
+  /** The client's self-declared name */
+  @untrusted
+  name: string;
+
+  /** The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one) */
+  @untrusted
+  host: string | null;
+}
+
+/** Who wrote a change to an authored object (ADR 0132) */
+model Author {
+  /** What wrote it */
+  kind: AuthorKind;
+
+  /** The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token */
+  user?: AuthorUser;
+
+  /** The token: absent for a User in the app */
+  token?: AuthorToken;
+
+  /** The client of a Connection; absent for any other kind */
+  client?: AuthorClient;
+
+  /** The author's first write since the object was last approved */
+  firstWriteAt: Timestamp;
+
+  /** The author's last write */
+  lastWriteAt: Timestamp;
+}
+
+/** What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks. */
+model BroadcastReview {
+  /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
+  revision: Revision;
+
+  /** Every author of a change to the broadcast since it was last scheduled or sent, earliest first */
+  authors: Author[];
+}

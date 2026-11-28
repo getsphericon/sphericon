@@ -57,6 +57,7 @@ var operationRolesBearerAuth = map[string][]string{
 	BroadcastsGetOperation:                   []string{},
 	BroadcastsListOperation:                  []string{},
 	BroadcastsReportOperation:                []string{},
+	BroadcastsReviewOperation:                []string{},
 	BroadcastsScheduleOperation:              []string{},
 	BroadcastsSetSegmentOperation:            []string{},
 	BroadcastsTestSendOperation:              []string{},

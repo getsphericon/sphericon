@@ -126,7 +126,7 @@ func (s *Scoped) Actor() Actor { return s.actor }
 // transaction client tx and to the publisher of that transaction: an audited write
 // through it joins the transaction instead of opening one.
 func (s *Scoped) InTx(tx *Client, pub AuditPublisher) *Scoped {
-	return &Scoped{c: tx, ws: s.ws, actor: s.actor, opener: s.opener, pub: pub}
+	return &Scoped{c: tx, ws: s.ws, actor: s.actor, opener: s.opener, pub: pub, author: s.author}
 }
 
 // unchangedRows is what an audited write does with a row none of whose audited fields changed.

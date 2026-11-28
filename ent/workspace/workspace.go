@@ -139,6 +139,8 @@ const (
 	EdgeSendingWindows = "sending_windows"
 	// EdgeBroadcasts holds the string denoting the broadcasts edge name in mutations.
 	EdgeBroadcasts = "broadcasts"
+	// EdgeBroadcastAuthors holds the string denoting the broadcast_authors edge name in mutations.
+	EdgeBroadcastAuthors = "broadcast_authors"
 	// EdgeBroadcastRecipients holds the string denoting the broadcast_recipients edge name in mutations.
 	EdgeBroadcastRecipients = "broadcast_recipients"
 	// EdgeBroadcastFigures holds the string denoting the broadcast_figures edge name in mutations.
@@ -435,6 +437,13 @@ const (
 	BroadcastsInverseTable = "broadcasts"
 	// BroadcastsColumn is the table column denoting the broadcasts relation/edge.
 	BroadcastsColumn = "workspace_id"
+	// BroadcastAuthorsTable is the table that holds the broadcast_authors relation/edge.
+	BroadcastAuthorsTable = "broadcast_authors"
+	// BroadcastAuthorsInverseTable is the table name for the BroadcastAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastauthor" package.
+	BroadcastAuthorsInverseTable = "broadcast_authors"
+	// BroadcastAuthorsColumn is the table column denoting the broadcast_authors relation/edge.
+	BroadcastAuthorsColumn = "workspace_id"
 	// BroadcastRecipientsTable is the table that holds the broadcast_recipients relation/edge.
 	BroadcastRecipientsTable = "broadcast_recipients"
 	// BroadcastRecipientsInverseTable is the table name for the BroadcastRecipient entity.
@@ -1427,6 +1436,20 @@ func ByBroadcasts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByBroadcastAuthorsCount orders the results by broadcast_authors count.
+func ByBroadcastAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastAuthorsStep(), opts...)
+	}
+}
+
+// ByBroadcastAuthors orders the results by broadcast_authors terms.
+func ByBroadcastAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastRecipientsCount orders the results by broadcast_recipients count.
 func ByBroadcastRecipientsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2131,6 +2154,13 @@ func newBroadcastsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(BroadcastsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastsTable, BroadcastsColumn),
+	)
+}
+func newBroadcastAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastAuthorsTable, BroadcastAuthorsColumn),
 	)
 }
 func newBroadcastRecipientsStep() *sqlgraph.Step {

@@ -238,6 +238,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("contact_import_report_rows", ContactImportReportRow.Type),
 		edge.To("sending_windows", SendingWindow.Type),
 		edge.To("broadcasts", Broadcast.Type),
+		edge.To("broadcast_authors", BroadcastAuthor.Type),
 		edge.To("broadcast_recipients", BroadcastRecipient.Type),
 		edge.To("broadcast_figures", BroadcastFigure.Type),
 		edge.To("automation_figures", AutomationFigure.Type),

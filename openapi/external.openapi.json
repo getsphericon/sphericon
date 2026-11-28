@@ -1392,6 +1392,41 @@
         "x-required-scopes": ["broadcasts:read"]
       }
     },
+    "/broadcasts/{id}/review": {
+      "get": {
+        "operationId": "Broadcasts_review",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. Not send-class: over MCP no mcp:send.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
     "/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "Broadcasts_schedule",
@@ -6353,6 +6388,122 @@
         },
         "description": "What an audited change was done to"
       },
+      "Author": {
+        "type": "object",
+        "required": ["kind", "firstWriteAt", "lastWriteAt"],
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthorKind"
+              }
+            ],
+            "description": "What wrote it"
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthorUser"
+              }
+            ],
+            "description": "The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token"
+          },
+          "token": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthorToken"
+              }
+            ],
+            "description": "The token: absent for a User in the app"
+          },
+          "client": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthorClient"
+              }
+            ],
+            "description": "The client of a Connection; absent for any other kind"
+          },
+          "firstWriteAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "The author's first write since the object was last approved"
+          },
+          "lastWriteAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "The author's last write"
+          }
+        },
+        "description": "Who wrote a change to an authored object (ADR 0132)"
+      },
+      "AuthorClient": {
+        "type": "object",
+        "required": ["name", "host"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The client's self-declared name",
+            "x-untrusted": true
+          },
+          "host": {
+            "type": "string",
+            "nullable": true,
+            "description": "The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Connection's client as it declared itself at the author's last write: nothing in it is checked"
+      },
+      "AuthorKind": {
+        "type": "string",
+        "enum": ["user", "api_token", "connection"],
+        "description": "What wrote a change to an authored object (ADR 0132)"
+      },
+      "AuthorToken": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The token's id; absent once the token was deleted"
+          },
+          "name": {
+            "type": "string",
+            "description": "The token's name as it was at the author's last write"
+          }
+        },
+        "description": "The token an author wrote with: an API token, a Personal token or a Connection"
+      },
+      "AuthorUser": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The User's id; absent once the User was deleted"
+          },
+          "name": {
+            "type": "string",
+            "description": "The User's name as it was at the author's last write"
+          }
+        },
+        "description": "The User an author is or acts for"
+      },
       "AutomationHttpErrorKind": {
         "type": "string",
         "enum": ["invalid_body"],
@@ -8348,6 +8499,28 @@
           }
         },
         "description": "Broadcast resource"
+      },
+      "BroadcastReview": {
+        "type": "object",
+        "required": ["revision", "authors"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the broadcast since it was last scheduled or sent, earliest first"
+          }
+        },
+        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks."
       },
       "BroadcastStatus": {
         "type": "string",

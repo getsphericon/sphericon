@@ -51,6 +51,12 @@ const (
 	RuleAuditNameField Rule = "audit-name-field"
 	// RuleAuditAlways: schema.Audited.Always names fields of the entity.
 	RuleAuditAlways Rule = "audit-always"
+	// RuleAuthoredWithoutAuthors: an entity with schema.Authored fields has an author table
+	// (schema.AuthorMixin) that names it, which the scoped client records its authors in (ADR 0132).
+	RuleAuthoredWithoutAuthors Rule = "authored-without-authors"
+	// RuleAuthorsWithoutAuthored: an author table names a Workspace-owned entity of the schema that
+	// has schema.Authored fields, and no other author table names it.
+	RuleAuthorsWithoutAuthored Rule = "authors-without-authored"
 	// RuleStateWithoutForm: every state-shaped field declares its form (ADR 0109, rule 7).
 	RuleStateWithoutForm Rule = "state-without-form"
 	// RuleStateUnknownForm: a declared form is a machine, a latch or an attribute.
@@ -102,6 +108,11 @@ func (c *checker) check(n *gen.Type) {
 	}
 	for _, f := range n.Fields {
 		c.checkField(n, e, f)
+	}
+	if len(c.s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })) > 0 && e.authors == nil {
+		c.add(Problem{Entity: n.Name, Rule: RuleAuthoredWithoutAuthors, Message: fmt.Sprintf(
+			"an entity with schema.Authored fields records its authors in a table of its own: add an entity with "+
+				"schema.AuthorMixin{Of: %s.Type}, TimeMixin and WorkspaceMixin, or drop the annotations", n.Name)})
 	}
 	if k.PutAside() {
 		for _, idx := range n.Indexes {

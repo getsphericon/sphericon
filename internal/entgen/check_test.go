@@ -51,6 +51,8 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		{"auditaction", []string{"Thing audit-action"}},
 		{"auditnamefield", []string{"Thing audit-name-field"}},
 		{"auditalways", []string{"Thing audit-always"}},
+		{"authoredwithoutauthors", []string{"Thing authored-without-authors"}},
+		{"authorswithoutauthored", []string{"ThingAuthor authors-without-authored"}},
 		{"statewithoutform", []string{
 			"Thing.enabled state-without-form", "Thing.seen_at state-without-form", "Thing.status state-without-form",
 		}},

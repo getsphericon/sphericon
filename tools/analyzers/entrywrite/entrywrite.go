@@ -82,6 +82,7 @@ var owners = map[string]string{
 	"Binding":                       "internal/domain/sending/bindings",
 	"BrandKit":                      "internal/domain/content/brandkits",
 	"Broadcast":                     "internal/domain/orchestration/broadcasts",
+	"BroadcastAuthor":               "internal/domain/orchestration/broadcasts",
 	"BroadcastFigure":               "internal/domain/orchestration/broadcasts",
 	"BroadcastRecipient":            "internal/domain/orchestration/broadcasts",
 	"CapturedMessage":               "internal/domain/sending/capturedmessages",

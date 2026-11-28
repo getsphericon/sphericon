@@ -165,6 +165,18 @@ func (f BroadcastFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastMutation", m)
 }
 
+// The BroadcastAuthorFunc type is an adapter to allow the use of ordinary
+// function as BroadcastAuthor mutator.
+type BroadcastAuthorFunc func(context.Context, *ent.BroadcastAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastAuthorMutation", m)
+}
+
 // The BroadcastFigureFunc type is an adapter to allow the use of ordinary
 // function as BroadcastFigure mutator.
 type BroadcastFigureFunc func(context.Context, *ent.BroadcastFigureMutation) (ent.Value, error)

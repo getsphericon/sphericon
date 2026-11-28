@@ -58,6 +58,7 @@ const (
 	SiteBroadcastsGetOperation                          OperationName = "SiteBroadcastsGet"
 	SiteBroadcastsListOperation                         OperationName = "SiteBroadcastsList"
 	SiteBroadcastsOutsideWindowOperation                OperationName = "SiteBroadcastsOutsideWindow"
+	SiteBroadcastsReviewOperation                       OperationName = "SiteBroadcastsReview"
 	SiteBroadcastsScheduleOperation                     OperationName = "SiteBroadcastsSchedule"
 	SiteBroadcastsSendOperation                         OperationName = "SiteBroadcastsSend"
 	SiteBroadcastsTestSendOperation                     OperationName = "SiteBroadcastsTestSend"

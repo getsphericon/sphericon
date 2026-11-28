@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -79,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -144,13 +146,17 @@ const (
 // Build it from a client or from a transaction's client: `tx.Client().Scoped(ws)`.
 //
 // A scope may carry the Actor of its writes (Scoped.As, scoped_audit.tmpl): writes of
-// entities that opted into the Audit log are then recorded in their own transaction.
+// entities that opted into the Audit log are then recorded in their own transaction, and so are the
+// authors of a write that changes an Authored field (the Author, scoped_author.tmpl).
 type Scoped struct {
 	c      *Client
 	ws     int64
 	actor  Actor
 	opener AuditOpener
 	pub    AuditPublisher
+	// author is the Author its writes record in place of the one its actor gives (WithAuthor,
+	// scoped_author.tmpl); nil follows the actor.
+	author *Author
 }
 
 // Scoped returns the client confined to the given Workspace.
@@ -400,6 +406,22 @@ func (s *Scoped) verifyBroadcast(ctx context.Context, ids []int64) error {
 	}
 	if n != len(ids) {
 		return fmt.Errorf("Broadcast: %w", ErrNotInWorkspace)
+	}
+	return nil
+}
+
+// verifyBroadcastAuthor fails with ErrNotInWorkspace unless every id is a BroadcastAuthor of the Workspace.
+func (s *Scoped) verifyBroadcastAuthor(ctx context.Context, ids []int64) error {
+	ids = uniqueIDs(ids)
+	if len(ids) == 0 {
+		return nil
+	}
+	n, err := s.c.BroadcastAuthor.Query().Where(s.inBroadcastAuthor(broadcastauthor.IDIn(ids...))...).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if n != len(ids) {
+		return fmt.Errorf("BroadcastAuthor: %w", ErrNotInWorkspace)
 	}
 	return nil
 }
@@ -17166,9 +17188,15 @@ func (t *BroadcastScoped) Get(ctx context.Context, id int64) (*Broadcast, error)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it, and verb is recorded for each of them whose audited fields
-// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the BroadcastAuthor rows, in
+// the same transaction (ADR 0132).
 func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predicate.Broadcast, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
 	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Broadcast
 			if where != nil {
@@ -17205,6 +17233,11 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 				}
 				if change, changed := auditChangeBroadcast(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
 					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+				if author.Kind != "" && authoredBroadcast(beforeByID[id], afterByID[id]) {
+					if err := ts.recordAuthorBroadcast(ctx, author, id); err != nil {
 						return err
 					}
 				}
@@ -20396,6 +20429,1425 @@ const (
 	RoleOf_BroadcastScopedUpdate_Modify = RoleStep
 	RoleOf_BroadcastScopedUpdate_Save   = RoleStep
 	RoleOf_BroadcastScopedUpdate_Exec   = RoleStep
+)
+
+// BroadcastAuthorScoped reaches BroadcastAuthor entities of one Workspace.
+type BroadcastAuthorScoped struct{ s *Scoped }
+
+// BroadcastAuthor returns the BroadcastAuthor entities of the Workspace.
+func (s *Scoped) BroadcastAuthor() *BroadcastAuthorScoped { return &BroadcastAuthorScoped{s: s} }
+
+const (
+	TypeOf_BroadcastAuthorScoped             = TypeWrapper
+	EntityOf_BroadcastAuthorScoped           = "BroadcastAuthor"
+	RoleOf_Scoped_BroadcastAuthor            = RoleNone
+	RoleOf_BroadcastAuthorScoped_Query       = RoleRead
+	RoleOf_BroadcastAuthorScoped_Get         = RoleRead
+	RoleOf_BroadcastAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_BroadcastAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_BroadcastAuthorScoped_Delete      = RoleStart
+	RoleOf_BroadcastAuthorScoped_Create      = RoleStart
+	RoleOf_BroadcastAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_BroadcastAuthorScoped_Update      = RoleStart
+)
+
+// inBroadcastAuthor confines predicates of BroadcastAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastAuthor(ps ...predicate.BroadcastAuthor) []predicate.BroadcastAuthor {
+	return append([]predicate.BroadcastAuthor{broadcastauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastAuthor query already confined to the Workspace.
+func (t *BroadcastAuthorScoped) Query() *BroadcastAuthorQuery {
+	return t.s.c.BroadcastAuthor.Query().Where(t.s.inBroadcastAuthor()...)
+}
+
+// Get returns the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) Get(ctx context.Context, id int64) (*BroadcastAuthor, error) {
+	return t.Query().Where(broadcastauthor.ID(id)).Only(ctx)
+}
+
+// writeBroadcastAuthor runs a write of BroadcastAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastAuthor(ctx context.Context, verb string, where []predicate.BroadcastAuthor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkBroadcastAuthor verifies every reference the mutations set against the Workspace of s, one query per
+// reference for all of them.
+func (s *Scoped) checkBroadcastAuthor(ctx context.Context, ms ...*BroadcastAuthorMutation) error {
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastAuthorMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
+	}
+	if err := s.verifyApiToken(ctx, refIDs(ms, (*BroadcastAuthorMutation).TokenIDs)); err != nil {
+		return fmt.Errorf("token: %w", err)
+	}
+	return nil
+}
+
+// BroadcastAuthorScopedDeleteOne deletes one BroadcastAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastAuthor
+}
+
+// DeleteOneID deletes the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) DeleteOneID(id int64) *BroadcastAuthorScopedDeleteOne {
+	return &BroadcastAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastAuthorScopedDeleteOne) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_BroadcastAuthorScopedDeleteOne     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastAuthor(x.where...)
+	return x.s.writeBroadcastAuthor(ctx, "delete", append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
+		return nil, s.c.BroadcastAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastAuthorScopedDelete deletes the BroadcastAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastAuthor
+}
+
+// Delete deletes the BroadcastAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastAuthorScoped) Delete() *BroadcastAuthorScopedDelete {
+	return &BroadcastAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastAuthorScopedDelete) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_BroadcastAuthorScopedDelete     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedDelete_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		var err error
+		n, err = s.c.BroadcastAuthor.Delete().Where(where...).Exec(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastAuthorScopedCreate creates a BroadcastAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*BroadcastAuthorCreate)
+}
+
+// Create starts a BroadcastAuthor in the Workspace.
+func (t *BroadcastAuthorScoped) Create() *BroadcastAuthorScopedCreate {
+	return &BroadcastAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *BroadcastAuthorScopedCreate) raw(s *Scoped) *BroadcastAuthorCreate {
+	b := s.c.BroadcastAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *BroadcastAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*BroadcastAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastAuthorScopedCreate) SetCreatedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedCreate) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *BroadcastAuthorScopedCreate) SetBroadcastID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetBroadcastID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *BroadcastAuthorScopedCreate) SetKind(v authorkind.Kind) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedCreate) SetUserID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUserID(v *int64) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedCreate) SetUserName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUserName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedCreate) SetTokenID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableTokenID(v *int64) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedCreate) SetTokenName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableTokenName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedCreate) SetClientName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableClientName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedCreate) SetClientHost(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableClientHost(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedCreate) SetApprovedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *BroadcastAuthorScopedCreate) SetBroadcast(v *Broadcast) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetBroadcast = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedCreate) SetUser(v *User) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedCreate) SetToken(v *ApiToken) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_BroadcastAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_BroadcastAuthorScopedCreate                      = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_BroadcastAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the BroadcastAuthor.
+func (x *BroadcastAuthorScopedCreate) Save(ctx context.Context) (*BroadcastAuthor, error) {
+	var created *BroadcastAuthor
+	err := x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastAuthorScopedCreateBulk creates several BroadcastAuthor entities of one Workspace at once.
+type BroadcastAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastAuthorScoped) CreateBulk(xs ...*BroadcastAuthorScopedCreate) *BroadcastAuthorScopedCreateBulk {
+	return &BroadcastAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *BroadcastAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*BroadcastAuthorCreateBulk, error) {
+	builders := make([]*BroadcastAuthorCreate, len(b.xs))
+	ms := make([]*BroadcastAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkBroadcastAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.BroadcastAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the BroadcastAuthor entities.
+func (b *BroadcastAuthorScopedCreateBulk) Save(ctx context.Context) ([]*BroadcastAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*BroadcastAuthor
+	err := b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_BroadcastAuthorScopedCreateBulk                 = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type BroadcastAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsert = "BroadcastAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastAuthorScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUpdatedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *BroadcastAuthorScopedUpsert) SetUserID(v int64) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUserID() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *BroadcastAuthorScopedUpsert) ClearUserID() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetUserName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUserName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearUserName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateTokenID() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *BroadcastAuthorScopedUpsert) ClearTokenID() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetTokenName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateTokenName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearTokenName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetClientName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateClientName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearClientName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *BroadcastAuthorScopedUpsert) SetClientHost(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateClientHost() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *BroadcastAuthorScopedUpsert) ClearClientHost() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *BroadcastAuthorScopedUpsert) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateApprovedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *BroadcastAuthorScopedUpsert) ClearApprovedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// BroadcastAuthorScopedUpsertOne is the "upsert" of one BroadcastAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastAuthorScopedUpsertOne struct {
+	x        *BroadcastAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastAuthorUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsertOne               = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastAuthorScopedCreate) OnConflictColumns(columns ...string) *BroadcastAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastAuthorScopedUpsertOne {
+	return &BroadcastAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastAuthorScopedUpsertOne) UpdateNewValues() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastAuthorScopedUpsertOne) Ignore() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastAuthorScopedUpsertOne) DoNothing() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastAuthorScopedUpsertOne) Update(set func(*BroadcastAuthorScopedUpsert)) *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) {
+		r.Update(func(s *BroadcastAuthorUpsert) { set(&BroadcastAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *BroadcastAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *BroadcastAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return nil, err
+		}
+		return []int64{id}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastAuthorScopedUpsertBulk is the "upsert" of several BroadcastAuthor entities.
+type BroadcastAuthorScopedUpsertBulk struct {
+	b        *BroadcastAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsertBulk               = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastAuthorScopedUpsertBulk {
+	return &BroadcastAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastAuthorScopedUpsertBulk) UpdateNewValues() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastAuthorScopedUpsertBulk) Ignore() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastAuthorScopedUpsertBulk) DoNothing() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastAuthorScopedUpsertBulk) Update(set func(*BroadcastAuthorScopedUpsert)) *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) {
+		r.Update(func(s *BroadcastAuthorUpsert) { set(&BroadcastAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *BroadcastAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return nil, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastAuthorScopedUpdateOne updates one BroadcastAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastAuthor
+	set   []func(*BroadcastAuthorUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) UpdateOneID(id int64) *BroadcastAuthorScopedUpdateOne {
+	return &BroadcastAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastAuthorScopedUpdateOne) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUserID(v int64) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableUserID(v *int64) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUserID() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUserName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableUserName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUserName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetTokenID(v int64) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearTokenID() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetTokenName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableTokenName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearTokenName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetClientName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableClientName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearClientName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetClientHost(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableClientHost(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearClientHost() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearApprovedAt() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdateOne) SetUser(v *User) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUser() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdateOne) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdateOne) ClearToken() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the BroadcastAuthor.
+func (x *BroadcastAuthorScopedUpdateOne) Save(ctx context.Context) (*BroadcastAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpdateOne, error) {
+	b := s.c.BroadcastAuthor.UpdateOneID(x.id).Where(s.inBroadcastAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastAuthor, error) {
+	where := x.s.inBroadcastAuthor(x.where...)
+	var updated *BroadcastAuthor
+	err := x.s.writeBroadcastAuthor(ctx, verb, append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		updated, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_BroadcastAuthorScopedUpdateOne     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// BroadcastAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastAuthor
+	set   []func(*BroadcastAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastAuthorScoped) Update() *BroadcastAuthorScopedUpdate {
+	return &BroadcastAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastAuthorScopedUpdate) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *BroadcastAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedUpdate) SetUserID(v int64) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableUserID(v *int64) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastAuthorScopedUpdate) ClearUserID() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetUserName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableUserName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearUserName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedUpdate) SetTokenID(v int64) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableTokenID(v *int64) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastAuthorScopedUpdate) ClearTokenID() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetTokenName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableTokenName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearTokenName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetClientName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableClientName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearClientName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedUpdate) SetClientHost(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableClientHost(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastAuthorScopedUpdate) ClearClientHost() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdate) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdate) ClearApprovedAt() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdate) SetUser(v *User) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdate) ClearUser() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdate) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdate) ClearToken() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpdate, error) {
+	b := s.c.BroadcastAuthor.Update().Where(s.inBroadcastAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *BroadcastAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		n, err = b.Save(ctx)
+		return nil, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_BroadcastAuthorScopedUpdate      = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Exec   = RoleStep
 )
 
 // BroadcastFigureScoped reaches BroadcastFigure entities of one Workspace.

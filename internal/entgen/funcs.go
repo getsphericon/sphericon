@@ -100,6 +100,19 @@ func (s *Schema) Funcs() template.FuncMap {
 			return verb, nil
 		},
 		"auditFields": s.auditFields,
+		// authorsOf returns the author table of n (ADR 0132), or nil when n has no Authored field.
+		"authorsOf": func(n *gen.Type) *gen.Type { return s.entities[n].authors },
+		// authorObject returns the entity the author table n keeps the authors of, or nil when n is no
+		// author table.
+		"authorObject": func(n *gen.Type) *gen.Type { return s.entities[n].authorsOf },
+		// authorTables lists the author tables, in the graph's order.
+		"authorTables": func() []*gen.Type {
+			return slices.DeleteFunc(slices.Clone(s.graph.Nodes), func(n *gen.Type) bool { return s.entities[n].authorsOf == nil })
+		},
+		// authoredFields lists the fields of n whose change records an author (schema.Authored).
+		"authoredFields": func(n *gen.Type) []*gen.Field {
+			return s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })
+		},
 		// auditIsKey reports whether an audited field is a reference to another row (an edge
 		// field of int64), which the Audit log records by its public form (ADR 0142).
 		"auditIsKey":     func(f *gen.Field) bool { return f.IsEdgeField() && f.Type.String() == "int64" },

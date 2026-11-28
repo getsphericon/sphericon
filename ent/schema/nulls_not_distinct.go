@@ -8,6 +8,9 @@ var nullsNotDistinct = map[string]bool{
 	ActiveEnrollmentIndex: true,
 	FrequencyCapIndex:     true,
 	SendingWindowIndex:    true,
+	// One unapproved row per author of an object: a User's own has no token, a Workspace's API
+	// token no User (AuthorMixin).
+	AuthorsUnapprovedIndex("Broadcast"): true,
 }
 
 // NullsNotDistinct is whether the unique index of the name counts its NULLs as one value.
