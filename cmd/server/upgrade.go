@@ -11,10 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
 )
 
-// exitNewerRelease is the exit status of `upgrade --check` when a newer release exists
-// (commandline.ErrNewerRelease, ADR 0034).
-const exitNewerRelease = 10
-
 // upgradeCommand is `sphericon upgrade [--from <dir>] [--version vX.Y.Z] [--yes] [--restart]`: it
 // installs a release over the running binary, downloaded from GitHub or, with --from, already on
 // the machine (ADR 0034). --check only asks whether a newer release exists.

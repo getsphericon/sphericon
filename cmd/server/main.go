@@ -2,9 +2,7 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -14,34 +12,16 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
-	"github.com/getsphericon/sphericon/internal/doctor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := newRoot(config.Env()).Run(ctx, os.Args)
+	code := commandline.ExitCode(newRoot(config.Env()).Run(ctx, os.Args), os.Stderr)
 	stop()
-	if err != nil {
-		if errors.Is(err, commandline.ErrNewerRelease) {
-			// `upgrade --check` found a newer release: it already said so on stdout (ADR 0034).
-			os.Exit(exitNewerRelease)
-		}
-		if errors.Is(err, doctor.ErrChecksFailed) {
-			// `doctor` already printed what failed.
-			os.Exit(1)
-		}
-		if shown, ok := validation.Shown(err); ok {
-			// A module refused the input: its words are written for the person who typed it.
-			_, _ = fmt.Fprintln(os.Stderr, shown)
-			os.Exit(1)
-		}
-		slog.Error("sphericon", "err", err)
-		os.Exit(1)
-	}
+	os.Exit(code)
 }
 
 // genkeyCommand prints a fresh SPHERICON_ENCRYPTION_KEY, so a binary or image install
