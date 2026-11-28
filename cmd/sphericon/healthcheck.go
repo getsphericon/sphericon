@@ -16,12 +16,12 @@ func healthcheckCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "healthcheck",
 		Usage: "exit 0 when the server on PORT answers /healthz, 1 otherwise",
-		Action: noArgs(func(ctx context.Context, _ *cli.Command) error {
+		Action: func(ctx context.Context, _ *cli.Command) error {
 			port, err := config.Port()
 			if err != nil {
 				return err
 			}
 			return healthcheck.Probe(ctx, http.DefaultClient, port)
-		}),
+		},
 	}
 }

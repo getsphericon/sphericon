@@ -16,8 +16,8 @@ func doctorCommand(env string) *cli.Command {
 		Name:  "doctor",
 		Usage: "check this Instance's configuration and say how to fix what is wrong",
 		Flags: []cli.Flag{&cli.BoolFlag{Name: flagJSON, Usage: "print the report as JSON, for monitoring"}},
-		Action: noArgs(func(ctx context.Context, cmd *cli.Command) error {
+		Action: func(ctx context.Context, cmd *cli.Command) error {
 			return doctor.Diagnose(ctx, env, doctor.DefaultSeams(), out(cmd), cmd.Bool(flagJSON))
-		}),
+		},
 	}
 }

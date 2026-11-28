@@ -22,14 +22,14 @@ func genkeyCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "genkey",
 		Usage: "print a fresh SPHERICON_ENCRYPTION_KEY",
-		Action: noArgs(func(_ context.Context, cmd *cli.Command) error {
+		Action: func(_ context.Context, cmd *cli.Command) error {
 			key, err := secrets.GenerateKeysetBase64()
 			if err != nil {
 				return err
 			}
 			_, _ = fmt.Fprintln(out(cmd), key)
 			return nil
-		}),
+		},
 	}
 }
 
@@ -68,7 +68,7 @@ func encryptionKeyCommand(env string) *cli.Command {
 // keysetCommand reads the configured keyset, changes it and prints the new keyset to stdout and
 // the next step to stderr.
 func keysetCommand(change func(string) (commandline.KeysetChange, error)) cli.ActionFunc {
-	return noArgs(func(_ context.Context, cmd *cli.Command) error {
+	return func(_ context.Context, cmd *cli.Command) error {
 		current, err := config.EncryptionKey()
 		if err != nil {
 			return err
@@ -80,5 +80,5 @@ func keysetCommand(change func(string) (commandline.KeysetChange, error)) cli.Ac
 		_, _ = fmt.Fprintln(out(cmd), next.Keyset)
 		_, _ = fmt.Fprint(cmd.Root().ErrWriter, next.Next)
 		return nil
-	})
+	}
 }

@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -43,10 +44,13 @@ type core interface {
 func newRoot(env string) *cli.Command {
 	cli.VersionPrinter = printVersion
 	return &cli.Command{
-		Name:    "sphericon",
-		Usage:   "marketing automation platform",
-		Version: buildinfo.Current().Version,
-		Action:  serve(env),
+		Name:         "sphericon",
+		Usage:        "marketing automation platform",
+		Version:      buildinfo.Current().Version,
+		ArgValidator: refuseStrayArgs,
+		Action: func(ctx context.Context, _ *cli.Command) error {
+			return app.Serve(ctx, env)
+		},
 		Commands: []*cli.Command{
 			versionCommand(),
 			genkeyCommand(),
@@ -66,15 +70,34 @@ func newRoot(env string) *cli.Command {
 	}
 }
 
-// serve is the root command's action: it runs the server until it is interrupted or stops by
-// itself.
-func serve(env string) cli.ActionFunc {
-	return func(ctx context.Context, cmd *cli.Command) error {
-		if cmd.Args().Present() {
-			return fmt.Errorf("unknown command %q (see `sphericon --help`)", cmd.Args().First())
-		}
-		return app.Serve(ctx, env)
+// refuseStrayArgs is the root's ArgValidator, which every command inherits: given more positional
+// arguments than its declared Arguments take, a command fails instead of ignoring them; for a
+// group or the root, that is a command name it does not know.
+func refuseStrayArgs(_ context.Context, cmd *cli.Command) error {
+	// urfave's own `help` inherits the validator too, and takes the command names it explains.
+	if cmd.Name == "help" {
+		return nil
 	}
+	args, takes := cmd.Args(), capacity(cmd.Arguments)
+	if args.Len() <= takes {
+		return nil
+	}
+	return fmt.Errorf("unexpected argument %q (see `%s --help`)", args.Get(takes), cmd.FullName())
+}
+
+// capacity is how many positional arguments the declared ones take: one each, and any number
+// once one of them repeats.
+func capacity(declared []cli.Argument) int {
+	n := 0
+	for _, a := range declared {
+		switch a.(type) {
+		case *cli.StringArg, *cli.IntArg:
+			n++
+		default:
+			return math.MaxInt
+		}
+	}
+	return n
 }
 
 // now is the clock the commands read: they run outside the container that provides app.Clock, so
@@ -92,7 +115,7 @@ func withCore(env string, run func(ctx context.Context, cmd *cli.Command, c core
 
 // withCoreWithin is withCore with its own timeout, for a command that walks a whole table.
 func withCoreWithin(env string, timeout time.Duration, run func(ctx context.Context, cmd *cli.Command, c core) error) cli.ActionFunc {
-	return noArgs(func(ctx context.Context, cmd *cli.Command) error {
+	return func(ctx context.Context, cmd *cli.Command) error {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		a, err := app.NewCommandApp(env)
@@ -101,32 +124,30 @@ func withCoreWithin(env string, timeout time.Duration, run func(ctx context.Cont
 		}
 		defer func() { cleanup.Shutdown(a.Shutdown(ctx)) }()
 		return run(ctx, cmd, a)
-	})
-}
-
-// noArgs is action for a command that takes no positional argument: given one, it fails instead
-// of ignoring it.
-func noArgs(action cli.ActionFunc) cli.ActionFunc {
-	return func(ctx context.Context, cmd *cli.Command) error {
-		if cmd.Args().Present() {
-			return fmt.Errorf("unexpected argument %q (see `%s --help`)", cmd.Args().First(), cmd.FullName())
-		}
-		return action(ctx, cmd)
 	}
 }
 
-// group is a command that only holds subcommands: on its own, or with a name it does
-// not know, it fails instead of printing help and exiting 0.
+// withModule is withCore for a command that calls one module of the core, which get picks
+// (a method expression such as core.StaffMembers).
+func withModule[M any](env string, get func(core) (M, error), run func(ctx context.Context, cmd *cli.Command, m M) error) cli.ActionFunc {
+	return withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
+		m, err := get(c)
+		if err != nil {
+			return err
+		}
+		return run(ctx, cmd, m)
+	})
+}
+
+// group is a command that only holds subcommands: on its own it fails instead of printing help
+// and exiting 0 (refuseStrayArgs refuses a name it does not know).
 func group(name, usage string, subs ...*cli.Command) *cli.Command {
 	return &cli.Command{
 		Name:     name,
 		Usage:    usage,
 		Commands: subs,
 		Action: func(_ context.Context, cmd *cli.Command) error {
-			if cmd.Args().Present() {
-				return fmt.Errorf("unknown %s command %q", name, cmd.Args().First())
-			}
-			return fmt.Errorf("%s needs a command (see `sphericon %s --help`)", name, name)
+			return fmt.Errorf("%s needs a command (see `%s --help`)", name, cmd.FullName())
 		},
 	}
 }

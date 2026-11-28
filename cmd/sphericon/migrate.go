@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"log/slog"
 
 	"github.com/urfave/cli/v3"
@@ -25,8 +25,8 @@ func migrateCommand(env string) *cli.Command {
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			status, asJSON := cmd.Bool(flagStatus), cmd.Bool(flagJSON)
-			if cmd.Args().Present() || (asJSON && !status) {
-				return fmt.Errorf("unknown arguments %q (usage: migrate [--status [--json]])", cmd.Args().Slice())
+			if asJSON && !status {
+				return errors.New("--json needs --status (usage: migrate [--status [--json]])")
 			}
 			cfg, err := config.Load(env)
 			if err != nil {

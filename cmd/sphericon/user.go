@@ -7,6 +7,8 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 )
 
 // userCommand is the `user` group. `create-owner <email> <name...>` (ADR 0042) makes an Owner
@@ -24,13 +26,9 @@ func userCommand(env string) *cli.Command {
 				&cli.StringArg{Name: flagEmail, Required: true},
 				&cli.StringArgs{Name: flagName, Max: -1},
 			},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
+			Action: withModule(env, core.SignUp, func(ctx context.Context, cmd *cli.Command, signUp *signup.Module) error {
 				email := cmd.StringArg(flagEmail)
 				name := strings.Join(cmd.StringArgs(flagName), " ")
-				signUp, err := c.SignUp()
-				if err != nil {
-					return err
-				}
 				password, err := signUp.CreateOwner(ctx, email, name)
 				return commandline.ReportOwnerCreated(out(cmd), email, password, err)
 			}),
@@ -40,13 +38,9 @@ func userCommand(env string) *cli.Command {
 			Usage:     "clear a User's Second factor and recovery codes and end their sessions",
 			ArgsUsage: "<email>",
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagEmail, Required: true}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				factors, err := c.SecondFactors()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.SecondFactors, func(ctx context.Context, cmd *cli.Command, factors *secondfactors.Module) error {
 				email := cmd.StringArg(flagEmail)
-				err = factors.ResetByStaff(ctx, email, "cli")
+				err := factors.ResetByStaff(ctx, email, "cli")
 				return commandline.ReportSecondFactorReset(out(cmd), email, err)
 			}),
 		},

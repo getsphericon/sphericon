@@ -20,6 +20,7 @@ const (
 	flagNow       = "now"
 	flagParam     = "param"
 	flagPayload   = "payload"
+	flagPreset    = "preset"
 	flagReason    = "reason"
 	flagRestart   = "restart"
 	flagScopes    = "scopes"

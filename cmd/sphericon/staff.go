@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/urfave/cli/v3"
+
+	"github.com/getsphericon/sphericon/internal/commandline"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 )
 
 // staffCommand is `sphericon staff create|reset-totp <email>` (ADR 0026, ADR 0063), on every
@@ -20,11 +22,7 @@ func staffCommand(env string) *cli.Command {
 			Usage:     "create a Staff member and print their one-time password",
 			ArgsUsage: "<email>",
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagEmail, Required: true}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				members, err := c.StaffMembers()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.StaffMembers, func(ctx context.Context, cmd *cli.Command, members *staffmembers.Module) error {
 				email := cmd.StringArg(flagEmail)
 				password, err := members.Create(ctx, email)
 				return commandline.ReportStaffCreated(out(cmd), email, password, err)
@@ -35,13 +33,9 @@ func staffCommand(env string) *cli.Command {
 			Usage:     "clear a Staff member's TOTP and end their sessions",
 			ArgsUsage: "<email>",
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagEmail, Required: true}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				members, err := c.StaffMembers()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.StaffMembers, func(ctx context.Context, cmd *cli.Command, members *staffmembers.Module) error {
 				email := cmd.StringArg(flagEmail)
-				err = members.ResetTOTP(ctx, email)
+				err := members.ResetTOTP(ctx, email)
 				return commandline.ReportTOTPReset(out(cmd), email, err)
 			}),
 		},
