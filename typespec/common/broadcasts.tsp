@@ -103,18 +103,22 @@ model EmailBroadcastContent {
   channel: "email";
 
   /** Email subject line */
+  @untrusted
   subject: string;
 
   /** Sender display name (defaults to the integration's) */
+  @untrusted
   fromName?: string | null;
 
   /** Sender email address (defaults to the integration's) */
   fromEmail?: EmailAddress | null;
 
   /** HTML body with Liquid merge tags */
+  @untrusted
   body: string;
 
   /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  @untrusted
   doc?: EditorDocument | null;
 
   /** Version of the editor that rendered the document; null with it */
@@ -127,9 +131,11 @@ model TelegramBroadcastContent {
   channel: "telegram";
 
   /** The message text in Telegram's HTML subset, with Liquid merge tags */
+  @untrusted
   text: string;
 
   /** The https image sent with the message, its caption being the text; null for a text message */
+  @untrusted
   imageUrl?: string | null;
 
   /** The link buttons under the message, one per row, in order */
@@ -139,6 +145,7 @@ model TelegramBroadcastContent {
   linkPreview: boolean;
 
   /** The label of the unsubscribe button under the message; null for none */
+  @untrusted
   unsubscribeButton?: string | null;
 }
 
@@ -148,6 +155,7 @@ model SmsBroadcastContent {
   channel: "sms";
 
   /** The text, plain, with Liquid merge tags */
+  @untrusted
   text: string;
 
   /** Whether each link of the text goes out as a short tracked link */

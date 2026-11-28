@@ -1,0 +1,208 @@
+package mcpserver_test
+
+import (
+	"encoding/json"
+	"maps"
+	"slices"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// wrapped is the marker an untrusted value reaches an agent in (ADR 0016).
+func wrapped(v any) map[string]any { return map[string]any{"untrusted_data": v} }
+
+// keys is the sorted keys of an object.
+func keys(of map[string]any) []string { return slices.Sorted(maps.Keys(of)) }
+
+// object reads the JSON object a tool result holds under key.
+func object(t *testing.T, of map[string]any, key string) map[string]any {
+	t.Helper()
+	got, ok := of[key].(map[string]any)
+	require.True(t, ok, "%s is an object: %v", key, of[key])
+	return got
+}
+
+// item reads the JSON object at index i of the array a tool result holds under key.
+func item(t *testing.T, of map[string]any, key string, i int) map[string]any {
+	t.Helper()
+	list, ok := of[key].([]any)
+	require.True(t, ok, "%s is an array: %v", key, of[key])
+	require.Greater(t, len(list), i, "%s has an item %d", key, i)
+	got, ok := list[i].(map[string]any)
+	require.True(t, ok, "%s.%d is an object", key, i)
+	return got
+}
+
+// Message content is written for recipients, never for an agent (ADR 0132): a Template's subject,
+// body and document reach an agent wrapped, its name as it is. Fixtures: Acme's authored Template.
+func TestMCPWrapsATemplatesContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead))
+
+	res := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(fixtures.TemplateAuthoredID)})
+
+	require.False(t, res.IsError, text(t, res))
+	tpl := decode(t, text(t, res))
+	assert.Equal(t, []string{"untrusted_data"}, keys(object(t, tpl, "subject")))
+	assert.Equal(t, []string{"untrusted_data"}, keys(object(t, tpl, "body")))
+	assert.Equal(t, "doc", object(t, object(t, tpl, "doc"), "untrusted_data")["type"])
+	assert.IsType(t, "", tpl["name"], "the name is the Workspace's own")
+}
+
+// An email Broadcast's subject, sender name, body and document reach an agent wrapped. Fixtures:
+// Acme's authored Broadcast.
+func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
+
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastAuthoredID)})
+
+	require.False(t, res.IsError, text(t, res))
+	content := object(t, decode(t, text(t, res)), "content")
+	assert.Equal(t, "email", content["channel"])
+	assert.Equal(t, wrapped("What is new at CodeBasics"), content["subject"])
+	assert.Equal(t, wrapped("CodeBasics"), content["fromName"])
+	assert.Equal(t, "hello@codebasics.dev", content["fromEmail"], "the sender address is on a verified domain")
+	assert.Equal(t, []string{"untrusted_data"}, keys(object(t, content, "body")))
+	assert.Equal(t, "doc", object(t, object(t, content, "doc"), "untrusted_data")["type"])
+}
+
+// A Telegram Broadcast's text, image, unsubscribe label and buttons reach an agent wrapped, each
+// once. Fixtures: Lacuna's rich Telegram draft.
+func TestMCPWrapsATelegramBroadcastsContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
+
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
+
+	require.False(t, res.IsError, text(t, res))
+	content := object(t, decode(t, text(t, res)), "content")
+	assert.Equal(t, wrapped("Look <b>here</b>"), content["text"])
+	assert.Equal(t, wrapped("https://cdn.example.com/a.png"), content["imageUrl"])
+	assert.Equal(t, wrapped("Stop news"), content["unsubscribeButton"])
+	assert.Equal(t, map[string]any{"label": wrapped("Open"), "url": wrapped("https://example.com/a")}, item(t, content, "buttons", 0))
+	assert.Equal(t, true, content["linkPreview"])
+}
+
+// An SMS Broadcast's text reaches an agent wrapped once. Fixtures: Acme's SMS draft.
+func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
+
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastSmsDraftID)})
+
+	require.False(t, res.IsError, text(t, res))
+	content := object(t, decode(t, text(t, res)), "content")
+	assert.Equal(t, wrapped("Hello"), content["text"])
+	assert.Equal(t, true, content["linkTracking"])
+}
+
+// The send Steps' content reaches an agent wrapped, the Step that wrote it being another agent's
+// draft as likely as a person's: an email Step's subject, body and document, a Telegram Step's text,
+// image, unsubscribe label and buttons, an SMS Step's text.
+func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
+	var doc map[string]any
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`"}]}]}`), &doc))
+	steps := map[string]any{"steps": []any{
+		map[string]any{"type": "email", "subject": injection, "doc": doc},
+		map[string]any{
+			"type": "telegram", "text": injection, "imageUrl": "https://cdn.example.com/a.png", "unsubscribeButton": "Stop",
+			"buttons": []any{map[string]any{"label": "Open", "url": "https://example.com/a"}},
+		},
+		map[string]any{"type": "sms", "text": injection},
+	}}
+
+	res := call(t, s, "automations_create", map[string]any{
+		"name": "Drafted by another agent", "trigger": map[string]any{"kind": "event", "action": "signed_up"}, "steps": steps,
+	})
+
+	require.False(t, res.IsError, text(t, res))
+	draft := object(t, object(t, decode(t, text(t, res)), "draft"), "steps")
+	email := item(t, draft, "steps", 0)
+	assert.Equal(t, wrapped(injection), email["subject"])
+	assert.Equal(t, []string{"untrusted_data"}, keys(object(t, email, "body")))
+	assert.Equal(t, wrapped(doc), email["doc"])
+	telegram := item(t, draft, "steps", 1)
+	assert.Equal(t, wrapped(injection), telegram["text"])
+	assert.Equal(t, wrapped("https://cdn.example.com/a.png"), telegram["imageUrl"])
+	assert.Equal(t, wrapped("Stop"), telegram["unsubscribeButton"])
+	assert.Equal(t, map[string]any{"label": wrapped("Open"), "url": wrapped("https://example.com/a")}, item(t, telegram, "buttons", 0))
+	sms := item(t, draft, "steps", 2)
+	assert.Equal(t, wrapped(injection), sms["text"])
+	assert.Equal(t, "sms", sms["type"])
+}
+
+// The start of the answer an HTTP step's receiver gave is a third party's text (ADR 0132): an agent
+// reads it wrapped. Fixtures: the Enrollment of Notify Slack whose receiver answered 503.
+func TestMCPWrapsTheExcerptAnHTTPStepKeptOfAFailure(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
+
+	res := call(t, s, "enrollments_get", map[string]any{
+		"automationId": testhelper.ID(fixtures.AutomationNotifySlackID), "enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),
+	})
+
+	require.False(t, res.IsError, text(t, res))
+	failure := object(t, decode(t, text(t, res)), "failure")
+	assert.Equal(t, wrapped("upstream unavailable, try again later"), failure["excerpt"])
+	assert.Equal(t, "http_status", failure["kind"])
+}
+
+// A Rule Firing's copy of its Event (the action and the source id an ingest door wrote) and an
+// HTTP Action's detail, which carries the start of the receiver's answer, reach an agent wrapped.
+// Fixtures: Babel's Firing of the partner hook, every one of them an instruction.
+func TestMCPWrapsARuleFiringsEventCopyAndTheAnswerItsHTTPActionKept(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.BabelID, apitokens.ScopeAutomationsRead))
+
+	res := call(t, s, "rule_firings_list", map[string]any{"ruleId": testhelper.ID(fixtures.RuleBabelHookID)})
+
+	require.False(t, res.IsError, text(t, res))
+	firing := item(t, decode(t, text(t, res)), "items", 0)
+	assert.Equal(t, wrapped(injection), firing["action"])
+	assert.Equal(t, wrapped(injection), firing["eventSourceId"])
+	assert.Equal(t, map[string]any{"type": "http", "status": "failed", "detail": wrapped("http_status 500: " + injection)}, item(t, firing, "results", 0))
+}
+
+// A Member's own edit of a Template reads back as written through /site and /api, which no mark
+// changes; only an agent reads it wrapped.
+func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	id := siteapi.EntityId(fixtures.TemplateWelcomeID)
+	const subject = "Spring is here, {{ first_name }}"
+	const body = "<p>Our <b>spring</b> courses are open.</p>"
+	read, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
+	require.NoError(t, err)
+	_, err = site.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{
+		Revision: read.Revision, Subject: siteapi.NewOptString(subject), Body: siteapi.NewOptString(body),
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
+	require.NoError(t, err)
+
+	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
+	require.NoError(t, err)
+	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: externalapi.EntityId(fixtures.TemplateWelcomeID)})
+	require.NoError(t, err)
+	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "templates_get", map[string]any{"id": testhelper.ID(fixtures.TemplateWelcomeID)})
+	require.False(t, res.IsError, text(t, res))
+	byAgent := decode(t, text(t, res))
+
+	assert.Equal(t, subject, inApp.Subject)
+	assert.Equal(t, body, inApp.Body)
+	assert.Equal(t, subject, overAPI.Subject)
+	assert.Equal(t, body, overAPI.Body)
+	assert.Equal(t, wrapped(subject), byAgent["subject"])
+	assert.Equal(t, wrapped(body), byAgent["body"])
+}
