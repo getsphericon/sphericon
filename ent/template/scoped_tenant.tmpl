@@ -88,7 +88,7 @@ func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
 		where = append(where, {{ $P }}.Revision(*x.at))
 	}
 	var updated *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b := s.c.{{ $N }}.UpdateOneID(s.ws).Where(where...)
 		for _, set := range x.set {
 			set(b)
@@ -96,9 +96,9 @@ func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
 		var err error
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, nil, x.missed(ctx, s)
+			return wrote[{{ $N }}]{}, x.missed(ctx, s)
 		}
-		return nil, []*{{ $N }}{updated}, err
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{updated}}, err
 	})
 	return written(updated, err)
 }

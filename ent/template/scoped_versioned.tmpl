@@ -147,7 +147,7 @@ const (
 )
 
 func (p *{{ $N }}Pointers) query(id int64) *{{ $N }}Query {
-	return p.t.QueryWith{{ if $R }}Archived{{ else }}Discarded{{ end }}().Where({{ $P }}.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+	return p.t.all().Where({{ $P }}.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
 }
 
 // Load returns the {{ $N }} with the id, archived or not, with its live version and draft.
