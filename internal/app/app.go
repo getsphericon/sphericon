@@ -122,6 +122,15 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 		cfg = &own
 	}
 	injector := Container(cfg)
+	a, err := buildApp(injector, cfg, o)
+	if err != nil {
+		return nil, abort(injector, err)
+	}
+	return a, nil
+}
+
+// buildApp overrides what the options replace, then builds every singleton a running server needs.
+func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, error) {
 	if o.e2eDNS {
 		// The e2e suite's domains self-verify: devdns answers each record from the rows of the
 		// module that proves it.
@@ -138,20 +147,20 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 
 	handler, err := do.Invoke[Handler](injector)
 	if err != nil {
-		return nil, abort(injector, err)
+		return nil, err
 	}
 	// The Presets load at start: a broken custom file stops it here, not on a callback.
 	if _, err := do.Invoke[*preset.Registry](injector); err != nil {
-		return nil, abort(injector, err)
+		return nil, err
 	}
 	jobsCli, err := do.Invoke[*jobsClient](injector)
 	if err != nil {
-		return nil, abort(injector, err)
+		return nil, err
 	}
 	// The operational gauge (queue depth and lag), read on scrape; the container takes it off
 	// the meter when it shuts down.
 	if _, err := do.Invoke[*queueDepthGauge](injector); err != nil {
-		return nil, abort(injector, err)
+		return nil, err
 	}
 
 	var metrics *telemetry.MetricsServer
@@ -166,14 +175,9 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 	if cfg.InternalAddr != "" {
 		ih, err := do.Invoke[InternalHandler](injector)
 		if err != nil {
-			return nil, abort(injector, err)
+			return nil, err
 		}
 		internal = sidelistener.New("internal", cfg.InternalAddr, ih.Handler, sidelistener.WithTimeouts(30*time.Second, 2*time.Minute))
-	}
-
-	addr := ":" + cfg.Port
-	if o.listener != nil {
-		addr = o.listener.Addr().String()
 	}
 
 	return &App{
@@ -182,7 +186,8 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 		Internal: internal,
 		listener: o.listener,
 		Server: &http.Server{
-			Addr:              addr,
+			// A caller's listener set the port too (Config.UseListener); serve uses the listener.
+			Addr:              ":" + cfg.Port,
 			Handler:           handler,
 			ReadHeaderTimeout: 5 * time.Second,
 			ReadTimeout:       30 * time.Second,
@@ -268,34 +273,32 @@ func (a *App) start(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := telemetry.ObserveLicenseExpired(func() bool { _, lapsed := edition.LicenseLapsedAt(); return lapsed }); err != nil {
+	// A License lapses only at load, so whether it has is read once.
+	_, lapsed := edition.LicenseLapsedAt()
+	if err := telemetry.ObserveLicenseExpired(func() bool { return lapsed }); err != nil {
 		return err
 	}
-	// The metrics listener is bound first: a bind failure (port in use) must fail the
-	// boot, not leave an unmonitored instance.
-	if err := a.bindMetrics(ctx); err != nil {
-		return err
-	}
-	go func() {
-		if err := a.Metrics.Serve(); err != nil {
-			slog.ErrorContext(ctx, "metrics server stopped", "err", err)
+	// The side listeners are bound before anything else is served: a bind failure (port in
+	// use) must fail the boot, not leave an unmonitored instance, and a self-hoster who asked
+	// for the internal listener must not silently run without it.
+	for _, side := range []struct {
+		name   string
+		server *sidelistener.Server
+	}{{"metrics", a.Metrics}, {"internal", a.Internal}} {
+		if err := side.server.Listen(ctx); err != nil {
+			return err
 		}
-	}()
-	// The internal listener is bound before anything else is served for the same
-	// reason: a self-hoster who asked for it must not silently run without it.
-	if err := a.Internal.Listen(ctx); err != nil {
-		return err
+		go func() {
+			if err := side.server.Serve(); err != nil {
+				slog.ErrorContext(ctx, side.name+" server stopped", "err", err)
+			}
+		}()
 	}
-	go func() {
-		if err := a.Internal.Serve(); err != nil {
-			slog.ErrorContext(ctx, "internal server stopped", "err", err)
-		}
-	}()
 
 	// Marked before the attempt: a Start that fails partway still closes river's Stopped
 	// channel, and Close waits for it so no worker outlives the unwind.
 	a.jobsStarted = true
-	if err := a.runJobs(ctx); err != nil {
+	if err := a.jobs.Start(ctx); err != nil {
 		return fmt.Errorf("start job queue: %w", err)
 	}
 
@@ -348,9 +351,6 @@ func (a *App) close(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-// bindMetrics binds the metrics listener when one is configured.
-func (a *App) bindMetrics(ctx context.Context) error { return a.Metrics.Listen(ctx) }
-
 // serve serves the public server and blocks until it stops.
 func (a *App) serve() error {
 	var err error
@@ -376,12 +376,6 @@ func (a *App) stop(ctx context.Context) error {
 		}
 	}
 	return errors.Join(errs...)
-}
-
-// runJobs starts the river worker pool. It returns once started; workers run
-// until the context is cancelled (stop happens via Shutdown).
-func (a *App) runJobs(ctx context.Context) error {
-	return a.jobs.Start(ctx)
 }
 
 // The modules and use cases the staff member commands call (cmd/sphericon, a driver, ADR 0111), each

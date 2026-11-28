@@ -273,15 +273,17 @@ func (j *jobsClient) Shutdown() error {
 	return j.Stop(ctx)
 }
 
-// gauge is an operational gauge read on scrape (queue depth and lag); Shutdown takes its
-// callback off the global meter before the pool it reads closes.
-type gauge struct {
+// queueDepthGauge is the operational gauge of the job queue read on scrape (queue depth and lag);
+// Shutdown takes its callback off the global meter before the pool it reads closes.
+type queueDepthGauge struct {
 	unregister func() error
 }
 
-func (g *gauge) Shutdown() error { return g.unregister() }
+func (g *queueDepthGauge) Shutdown() error { return g.unregister() }
 
-type queueDepthGauge struct{ gauge }
+// deliveryClient is the outbound HTTP client of a Rule's HTTP action and an Automation's HTTP
+// step: one, so both reuse the same connections to a host.
+type deliveryClient struct{ webhook.Doer }
 
 // externalAPI is the external (/api) ogen server; the MCP surface dispatches through it.
 type externalAPI struct{ http.Handler }
@@ -567,7 +569,7 @@ var jobsPackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		return &queueDepthGauge{gauge{unregister}}, nil
+		return &queueDepthGauge{unregister: unregister}, nil
 	}),
 	// The Workspaces' Tracking domains (ADR 0071): their CNAMEs are checked against the configured
 	// edge host, and the feature is off while SPHERICON_TRACKING_CNAME_TARGET is unset (ADR 0038).
@@ -576,9 +578,10 @@ var jobsPackage = do.Package(
 		client := do.MustInvoke[*ent.Client](i)
 		var checker *trackingdomains.Checker
 		if cfg.TrackingCNAMETarget != "" {
+			resolver := dnsResolver(cfg.DNSAddr)
 			checker = &trackingdomains.Checker{
-				Lookup: dnsResolver(cfg.DNSAddr).LookupCNAME,
-				TXT:    dnsResolver(cfg.DNSAddr).LookupTXT,
+				Lookup: resolver.LookupCNAME,
+				TXT:    resolver.LookupTXT,
 				Target: cfg.TrackingCNAMETarget,
 				// The SSRF-guarded client: a customer's DNS names the host the probe dials.
 				HTTP:   webhook.NewClient(trackingProbeTimeout),
@@ -770,10 +773,13 @@ var identityPackage = do.Package(
 	}),
 	// The Sign-up and the steps that make a User Verified with its first Workspace (a domain module
 	// of identity, ADR 0102), and the sign-in through a Sign-in provider (ADR 0111).
+	// The links the self-service account flows mail, which the Sign-up, Notice delivery and User
+	// deletion mint and read.
+	do.Lazy(func(i do.Injector) (*users.Links, error) {
+		return users.NewLinks(do.MustInvoke[*users.Module](i), do.MustInvoke[*authtoken.Signer](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*signup.Module, error) {
-		usersModule := do.MustInvoke[*users.Module](i)
-		links := users.NewLinks(usersModule, do.MustInvoke[*authtoken.Signer](i))
-		return signup.New(do.MustInvoke[*events.Bus](i), usersModule, do.MustInvoke[*consentrecords.Module](i), links,
+		return signup.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*users.Links](i),
 			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i),
 			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i),
 			signup.SignUpConfig{
@@ -793,8 +799,7 @@ var identityPackage = do.Package(
 	// System sender by the Notices' event consumer.
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		links := users.NewLinks(do.MustInvoke[*users.Module](i), do.MustInvoke[*authtoken.Signer](i))
-		return noticedelivery.New(do.MustInvoke[*ent.Client](i), links, do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*workspaces.Module](i),
+		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*workspaces.Module](i),
 			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*memberships.Module](i), noticedelivery.Config{
 				AppURL:         cfg.AppURL,
 				Support:        cfg.SupportEmail,
@@ -864,9 +869,8 @@ var identityPackage = do.Package(
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
-		usersModule := do.MustInvoke[*users.Module](i)
-		return userdeletion.New(do.MustInvoke[*events.Bus](i), usersModule, do.MustInvoke[*memberships.Module](i),
-			users.NewLinks(usersModule, do.MustInvoke[*authtoken.Signer](i)), do.MustInvoke[*secondfactors.Module](i),
+		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
+			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
 			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
 	}),
 	// The User's Login (ADR 0020): the login module over the Users, their Second factors and
@@ -1056,9 +1060,11 @@ var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*automations.Views, error) {
 		return automations.NewViews(do.MustInvoke[*automations.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (deliveryClient, error) {
+		return deliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
+	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
-		client := webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)
-		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), client, do.MustInvoke[Clock](i)), nil
+		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
 	// on the raw client, in this order, under its primary key.
@@ -1071,7 +1077,7 @@ var contentPackage = do.Package(
 	// exit of its Enrollment on the raw client.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
 		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), automations.FenceOn(do.MustInvoke[*ent.Client](i)),
-			do.MustInvoke[*secrets.Cipher](i), webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
 		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
