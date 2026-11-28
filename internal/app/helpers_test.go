@@ -66,6 +66,14 @@ func lifecycleApp(t *testing.T) (a *app.App, base string) {
 	return a, "http://" + ln.Addr().String()
 }
 
+// noDatabase points the app at a database nothing listens for, for a test whose app never
+// connects: it clones no database, and a connection the app makes after all fails the test.
+func noDatabase(t *testing.T) {
+	t.Helper()
+	t.Setenv("SPHERICON_DATABASE_URL", "postgres://sphericon@127.0.0.1:1/unreachable?connect_timeout=1")
+	t.Setenv("SPHERICON_METRICS_ADDR", "")
+}
+
 // closeCtx bounds one Close.
 func closeCtx(t *testing.T) context.Context {
 	t.Helper()
@@ -93,7 +101,7 @@ func (bearer) BearerAuth(context.Context, externalapi.OperationName) (externalap
 // scope.
 func externalClient(t *testing.T, a *app.App) *externalapi.Client {
 	t.Helper()
-	client, err := externalapi.NewClient("http://local/api", bearer{}, externalapi.WithClient(inProcess{a.Server.Handler}))
+	client, err := externalapi.NewClient("http://local/api", bearer{}, externalapi.WithClient(inProcess{a.Server.Handler()}))
 	require.NoError(t, err)
 	return client
 }

@@ -27,6 +27,7 @@ func answers(t *testing.T, url string) bool {
 func TestStartServesAndCloseStopsEverything(t *testing.T) {
 	a, base := lifecycleApp(t)
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
+	require.ErrorIs(t, a.Start(t.Context()), app.ErrAlreadyStarted, "an App starts once")
 
 	require.Eventually(t, func() bool {
 		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/healthz")
@@ -34,6 +35,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 	}, 5*time.Second, 20*time.Millisecond, "the public server answers once Start returned")
 
 	require.NoError(t, a.Close(closeCtx(t)))
+	assert.NoError(t, a.Close(closeCtx(t)), "Close is idempotent")
 
 	closeErr := testhelper.Receive(t, a.Done(), "Done never reported")
 	require.NoError(t, closeErr, "a graceful close is not a server error")
@@ -69,22 +71,6 @@ func TestStartServesMetricsAndCloseStopsThem(t *testing.T) {
 
 	require.NoError(t, a.Close(closeCtx(t)))
 	assert.False(t, answers(t, url), "the metrics listener stopped accepting after Close")
-}
-
-func TestCloseIsIdempotent(t *testing.T) {
-	a, _ := lifecycleApp(t)
-	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
-	require.NoError(t, a.Close(closeCtx(t)))
-	assert.NoError(t, a.Close(closeCtx(t)))
-}
-
-func TestStartTwiceIsRefused(t *testing.T) {
-	a, _ := lifecycleApp(t)
-	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
-
-	require.ErrorIs(t, a.Start(t.Context()), app.ErrAlreadyStarted)
-
-	require.NoError(t, a.Close(closeCtx(t)))
 }
 
 func TestCloseStopsAnAppWhoseStartContextWasCancelled(t *testing.T) {

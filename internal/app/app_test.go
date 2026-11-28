@@ -19,19 +19,18 @@ func TestNewWiresConfigAndServer(t *testing.T) {
 
 	require.NotNil(t, a.Config)
 	assert.True(t, a.Config.IsDev)
-	assert.Equal(t, ":"+a.Config.Port, a.Server.Addr)
-	require.NotNil(t, a.Server.Handler)
+	require.NotNil(t, a.Server.Handler())
 
 	// The wired handler is the real server: the SPA API refuses an anonymous caller.
-	rec := testhelper.ServeHandler(a.Server.Handler, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil))
+	rec := testhelper.ServeHandler(a.Server.Handler(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 
 func TestNewFailsOnABadEncryptionKey(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	t.Setenv("SPHERICON_ENCRYPTION_KEY", "not-a-keyset")
 	_, err := app.New("test")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "encryption keyset")
 }
 
 func TestShutdownIsIdempotentAndReportsOnce(t *testing.T) {
@@ -43,7 +42,7 @@ func TestShutdownIsIdempotentAndReportsOnce(t *testing.T) {
 }
 
 func TestCommandAppHasNothingToServe(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	t.Setenv("SPHERICON_METRICS_ADDR", freeAddr(t))
 	a, err := app.NewCommandApp("test")
 	require.NoError(t, err)
@@ -57,7 +56,7 @@ func TestCommandAppHasNothingToServe(t *testing.T) {
 
 // Each module and use case a staff member command calls comes from the command app's container.
 func TestCommandAppBuildsWhatTheCommandsCall(t *testing.T) {
-	baseline(t)
+	noDatabase(t)
 	a, err := app.NewCommandApp("test")
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Shutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })

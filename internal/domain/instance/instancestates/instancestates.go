@@ -344,9 +344,13 @@ func (m *Module) newer(stored *string) string {
 }
 
 // LatestRelease is the cached result of the Release check: a stable release newer than the
-// running version, or empty. It asks nobody.
+// running version, or empty (as before the first start made the row). It asks nobody and only
+// reads, so the metrics scrape that calls it writes nothing.
 func (m *Module) LatestRelease(ctx context.Context) (string, error) {
-	row, err := m.Ensure(ctx)
+	row, err := m.ent.InstanceState.Get(ctx, stateID)
+	if ent.IsNotFound(err) {
+		return "", nil
+	}
 	if err != nil {
 		return "", err
 	}

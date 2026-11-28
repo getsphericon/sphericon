@@ -247,7 +247,8 @@ type setup struct {
 	signinEndpoints app.SigninEndpoints
 }
 
-// WithTXTLookup replaces the TXT resolver of Sending domain and Join domain verification, so a
+// WithTXTLookup replaces the TXT resolver of Sending domain, Join domain and Tracking domain
+// verification, so a
 // test publishes and withdraws records in a zone of its own (dnstest.NewZone). The default
 // answers NXDOMAIN to everything.
 func WithTXTLookup(lookup domainname.TXTLookup) Option { return func(s *setup) { s.txt = lookup } }
@@ -416,7 +417,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	systemMail := &CapturingSender{}
 	customerMail := &CapturingSender{}
 	var systemSender messaging.EmailSender = systemMailFrom{systemMail}
-	if st.noSystemFrom {
+	switch {
+	case !cfg.SystemMailConfigured():
+		systemSender = nil
+	case st.noSystemFrom:
 		systemSender = struct{ messaging.EmailSender }{systemMail}
 	}
 	// stubTXT keeps sending-domain verification off real DNS: every lookup is

@@ -19,8 +19,12 @@ const defaultFromName = "sphericon"
 // provider name the SMTP relay (mailpit in development). The From address is
 // SPHERICON_SYSTEM_EMAIL_FROM. Same abstraction as a
 // Workspace's sends, just the Instance's own provider; it is never signed with a Workspace's
-// Sending domain.
+// Sending domain. An Instance with no outbound mail (config.Config.SystemMailConfigured) has no
+// system sender: Sender returns nil, and every consumer reads nil as "no outbound mail" (ADR 0041).
 func Sender(cfg *config.Config, catalog *messaging.Catalog) (messaging.EmailSender, error) {
+	if !cfg.SystemMailConfigured() {
+		return nil, nil
+	}
 	from := cfg.SystemEmailFrom
 	fromName := cmp.Or(cfg.SystemEmailFromName, defaultFromName)
 	if cfg.SystemEmailProvider == providers.SES {

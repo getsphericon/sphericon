@@ -13,7 +13,7 @@ import (
 // saas configures a saas Instance with everything its Mode requires but the license key.
 func saas(t *testing.T) {
 	t.Helper()
-	baseline(t)
+	noDatabase(t)
 	t.Setenv("SPHERICON_MODE", "saas")
 	t.Setenv("SPHERICON_STAFF_JWT_SECRET", "staff-secret-for-the-saas-mode-test-0000000000")
 	t.Setenv("SPHERICON_INTERNAL_ADDR", freeAddr(t))

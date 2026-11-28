@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
-	"net/http"
 	"sync"
 	"time"
 
@@ -46,7 +45,8 @@ import (
 
 type App struct {
 	Config *config.Config
-	Server *http.Server
+	// Server is the public listener; nil for the command app.
+	Server *sidelistener.Server
 	// Metrics is the opt-in Prometheus listener (ADR 0018); nil when SPHERICON_METRICS_ADDR
 	// is empty and for the command app.
 	Metrics *telemetry.MetricsServer
@@ -56,7 +56,6 @@ type App struct {
 	Internal *sidelistener.Server
 
 	injector       *do.RootScope
-	listener       net.Listener // caller-provided; nil means listen on Config.Port
 	jobs           *jobsClient
 	shutdownOnce   sync.Once
 	closeOnce      sync.Once
@@ -157,9 +156,11 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 	if err != nil {
 		return nil, err
 	}
-	// The operational gauge (queue depth and lag), read on scrape; the container takes it off
-	// the meter when it shuts down.
+	// The gauges read on scrape; the container takes them off the meter when it shuts down.
 	if _, err := do.Invoke[*queueDepthGauge](injector); err != nil {
+		return nil, err
+	}
+	if _, err := do.Invoke[*instanceGauges](injector); err != nil {
 		return nil, err
 	}
 
@@ -180,19 +181,16 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 		internal = sidelistener.New("internal", cfg.InternalAddr, ih.Handler, sidelistener.WithTimeouts(30*time.Second, 2*time.Minute))
 	}
 
+	public := []sidelistener.Option{sidelistener.WithTimeouts(30*time.Second, 120*time.Second)}
+	if o.listener != nil {
+		public = append(public, sidelistener.WithListener(o.listener))
+	}
+
 	return &App{
 		Config:   cfg,
 		Metrics:  metrics,
 		Internal: internal,
-		listener: o.listener,
-		Server: &http.Server{
-			// A caller's listener set the port too (Config.UseListener); serve uses the listener.
-			Addr:              ":" + cfg.Port,
-			Handler:           handler,
-			ReadHeaderTimeout: 5 * time.Second,
-			ReadTimeout:       30 * time.Second,
-			IdleTimeout:       120 * time.Second,
-		},
+		Server:   sidelistener.New("public", ":"+cfg.Port, handler.Handler, public...),
 		injector: injector,
 		done:     make(chan error, 1),
 		jobs:     jobsCli,
@@ -224,9 +222,8 @@ func abort(injector do.Injector, err error) error {
 	return err
 }
 
-// Start brings the application up and returns without blocking: it binds the metrics
-// listener, starts the job queue, then serves the public
-// HTTP server. It returns the first startup error after unwinding whatever it had
+// Start brings the application up and returns without blocking: it binds every listener,
+// starts the job queue, then serves the public HTTP server. It returns the first startup error after unwinding whatever it had
 // already started (the container included), so a failed Start leaves nothing running.
 //
 // Start owns its cancellation: it derives its own context from ctx, and Close cancels
@@ -250,47 +247,21 @@ func (a *App) Start(ctx context.Context) error {
 }
 
 func (a *App) start(ctx context.Context) error {
-	// The first start creates the Instance state row and its random Instance id (ADR 0032).
-	inst, err := do.Invoke[*instancestates.Module](a.injector)
-	if err != nil {
+	if err := a.prepareInstance(ctx); err != nil {
 		return err
 	}
-	row, err := inst.Ensure(ctx)
-	if err != nil {
-		return err
-	}
-	// The APIs show every primary key sealed under the Instance's id key (ADR 0142).
-	if err := publicid.Use(row.IDKey); err != nil {
-		return err
-	}
-	if err := inst.AnnounceRelease(ctx); err != nil {
-		return err
-	}
-	if err := telemetry.ObserveReleaseAvailable(inst.LatestRelease); err != nil {
-		return err
-	}
-	edition, err := do.Invoke[*ee.Edition](a.injector)
-	if err != nil {
-		return err
-	}
-	// A License lapses only at load, so whether it has is read once.
-	_, lapsed := edition.LicenseLapsedAt()
-	if err := telemetry.ObserveLicenseExpired(func() bool { return lapsed }); err != nil {
-		return err
-	}
-	// The side listeners are bound before anything else is served: a bind failure (port in
-	// use) must fail the boot, not leave an unmonitored instance, and a self-hoster who asked
-	// for the internal listener must not silently run without it.
-	for _, side := range []struct {
-		name   string
-		server *sidelistener.Server
-	}{{"metrics", a.Metrics}, {"internal", a.Internal}} {
-		if err := side.server.Listen(ctx); err != nil {
+	// Every listener is bound before anything is served: a bind failure (port in use) fails the
+	// boot, so the Instance never runs unmonitored, without the internal listener a self-hoster
+	// asked for, or without its public port.
+	for _, l := range []*sidelistener.Server{a.Server, a.Metrics, a.Internal} {
+		if err := l.Listen(ctx); err != nil {
 			return err
 		}
+	}
+	for _, side := range []*sidelistener.Server{a.Metrics, a.Internal} {
 		go func() {
-			if err := side.server.Serve(); err != nil {
-				slog.ErrorContext(ctx, side.name+" server stopped", "err", err)
+			if err := side.Serve(); err != nil {
+				slog.ErrorContext(ctx, "listener stopped", "err", err)
 			}
 		}()
 	}
@@ -302,8 +273,26 @@ func (a *App) start(ctx context.Context) error {
 		return fmt.Errorf("start job queue: %w", err)
 	}
 
-	go func() { a.done <- a.serve() }()
+	go func() { a.done <- a.Server.Serve() }()
 	return nil
+}
+
+// prepareInstance readies the Instance before anything is served: the first start creates the
+// Instance state row and its random Instance id (ADR 0032), the APIs seal every primary key under
+// its id key (ADR 0142), and a newer release the Release check cached is announced.
+func (a *App) prepareInstance(ctx context.Context) error {
+	inst, err := do.Invoke[*instancestates.Module](a.injector)
+	if err != nil {
+		return err
+	}
+	row, err := inst.Ensure(ctx)
+	if err != nil {
+		return err
+	}
+	if err := publicid.Use(row.IDKey); err != nil {
+		return err
+	}
+	return inst.AnnounceRelease(ctx)
 }
 
 // WarmDocuments starts the document renderer's runtime in the background
@@ -351,31 +340,10 @@ func (a *App) close(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-// serve serves the public server and blocks until it stops.
-func (a *App) serve() error {
-	var err error
-	if a.listener != nil {
-		err = a.Server.Serve(a.listener)
-	} else {
-		err = a.Server.ListenAndServe()
-	}
-	if err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	return nil
-}
-
-// stop gracefully stops the HTTP servers (public and metrics), under one context.
-// A caller-provided listener is closed too, so a Start that failed before serving
-// does not leave it bound (closing one the server already closed is harmless).
+// stop gracefully stops the listeners under one context and closes them, so a Start that failed
+// before serving leaves none bound (a caller-provided listener included).
 func (a *App) stop(ctx context.Context) error {
-	errs := []error{a.Server.Shutdown(ctx), a.Metrics.Shutdown(ctx), a.Internal.Shutdown(ctx)}
-	if a.listener != nil {
-		if err := a.listener.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
-			errs = append(errs, err)
-		}
-	}
-	return errors.Join(errs...)
+	return errors.Join(a.Server.Shutdown(ctx), a.Metrics.Shutdown(ctx), a.Internal.Shutdown(ctx))
 }
 
 // The modules and use cases the staff member commands call (cmd/sphericon, a driver, ADR 0111), each
