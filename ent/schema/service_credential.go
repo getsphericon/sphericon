@@ -29,9 +29,7 @@ func (ServiceCredential) Mixin() []ent.Mixin {
 
 func (ServiceCredential) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The service's name, as recorded in the Audit log. Not unique: two active
 		// credentials of one service share it.
 		field.String(NameColumn).

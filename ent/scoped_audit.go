@@ -165,10 +165,6 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-var _ = fmt.Sprint
-
-func auditID(id int64) string { return publicid.Encode(id) }
-
 // auditKeyPtr is an optional reference as the log records it: by its public form (ADR 0142), nil
 // for none.
 func auditKeyPtr(id *int64) any {
@@ -178,8 +174,8 @@ func auditKeyPtr(id *int64) any {
 	return publicid.ID(*id)
 }
 
-// ApiTokenAuditSensitive lists the ApiToken fields whose values never reach the Audit log.
-var ApiTokenAuditSensitive = map[string]bool{
+// auditSensitiveApiToken lists the ApiToken fields whose values never reach the Audit log.
+var auditSensitiveApiToken = map[string]bool{
 	"secret_hash": true,
 }
 
@@ -214,16 +210,16 @@ func auditChangeApiToken(verb string, before, after *ApiToken) (change AuditChan
 	change = AuditChange{
 		Action:     "api_token." + verb,
 		TargetType: "api_token",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, ApiTokenAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveApiToken),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// AutomationAuditSensitive lists the Automation fields whose values never reach the Audit log.
-var AutomationAuditSensitive = map[string]bool{}
+// auditSensitiveAutomation lists the Automation fields whose values never reach the Audit log.
+var auditSensitiveAutomation = map[string]bool{}
 
 // auditFields maps every audited field of the Automation to its value.
 func (e *Automation) auditFields() map[string]any {
@@ -253,16 +249,16 @@ func auditChangeAutomation(verb string, before, after *Automation) (change Audit
 	change = AuditChange{
 		Action:     "automation." + verb,
 		TargetType: "automation",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, AutomationAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveAutomation),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// BrandKitAuditSensitive lists the BrandKit fields whose values never reach the Audit log.
-var BrandKitAuditSensitive = map[string]bool{}
+// auditSensitiveBrandKit lists the BrandKit fields whose values never reach the Audit log.
+var auditSensitiveBrandKit = map[string]bool{}
 
 // auditFields maps every audited field of the BrandKit to its value.
 func (e *BrandKit) auditFields() map[string]any {
@@ -296,15 +292,15 @@ func auditChangeBrandKit(verb string, before, after *BrandKit) (change AuditChan
 	change = AuditChange{
 		Action:     "brand_kit." + verb,
 		TargetType: "brand_kit",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, BrandKitAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveBrandKit),
 	}
 	changed = len(change.Diff) > 0
 	return change, changed
 }
 
-// BroadcastAuditSensitive lists the Broadcast fields whose values never reach the Audit log.
-var BroadcastAuditSensitive = map[string]bool{}
+// auditSensitiveBroadcast lists the Broadcast fields whose values never reach the Audit log.
+var auditSensitiveBroadcast = map[string]bool{}
 
 // auditFields maps every audited field of the Broadcast to its value.
 func (e *Broadcast) auditFields() map[string]any {
@@ -353,16 +349,16 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 	change = AuditChange{
 		Action:     "broadcast." + verb,
 		TargetType: "broadcast",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, BroadcastAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveBroadcast),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// ContactAuditSensitive lists the Contact fields whose values never reach the Audit log (all of them: names only).
-var ContactAuditSensitive = map[string]bool{
+// auditSensitiveContact lists the Contact fields whose values never reach the Audit log (all of them: names only).
+var auditSensitiveContact = map[string]bool{
 	"subject_id":    true,
 	"email":         true,
 	"phone":         true,
@@ -413,15 +409,15 @@ func auditChangeContact(verb string, before, after *Contact) (change AuditChange
 	change = AuditChange{
 		Action:     "contact." + verb,
 		TargetType: "contact",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, ContactAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveContact),
 	}
 	changed = len(change.Diff) > 0
 	return change, changed
 }
 
-// CustomFieldAuditSensitive lists the CustomField fields whose values never reach the Audit log.
-var CustomFieldAuditSensitive = map[string]bool{}
+// auditSensitiveCustomField lists the CustomField fields whose values never reach the Audit log.
+var auditSensitiveCustomField = map[string]bool{}
 
 // auditFields maps every audited field of the CustomField to its value.
 func (e *CustomField) auditFields() map[string]any {
@@ -448,16 +444,16 @@ func auditChangeCustomField(verb string, before, after *CustomField) (change Aud
 	change = AuditChange{
 		Action:     "custom_field." + verb,
 		TargetType: "custom_field",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, CustomFieldAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveCustomField),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// EmailTemplateAuditSensitive lists the EmailTemplate fields whose values never reach the Audit log.
-var EmailTemplateAuditSensitive = map[string]bool{}
+// auditSensitiveEmailTemplate lists the EmailTemplate fields whose values never reach the Audit log.
+var auditSensitiveEmailTemplate = map[string]bool{}
 
 // auditFields maps every audited field of the EmailTemplate to its value.
 func (e *EmailTemplate) auditFields() map[string]any {
@@ -486,16 +482,16 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 	change = AuditChange{
 		Action:     "template." + verb,
 		TargetType: "template",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, EmailTemplateAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveEmailTemplate),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// HoldAuditSensitive lists the Hold fields whose values never reach the Audit log.
-var HoldAuditSensitive = map[string]bool{}
+// auditSensitiveHold lists the Hold fields whose values never reach the Audit log.
+var auditSensitiveHold = map[string]bool{}
 
 // auditFields maps every audited field of the Hold to its value.
 func (e *Hold) auditFields() map[string]any {
@@ -525,16 +521,16 @@ func auditChangeHold(verb string, before, after *Hold) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "hold." + verb,
 		TargetType: "hold",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, HoldAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveHold),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Key))
 	return change, changed
 }
 
-// IdentitySecretAuditSensitive lists the IdentitySecret fields whose values never reach the Audit log.
-var IdentitySecretAuditSensitive = map[string]bool{
+// auditSensitiveIdentitySecret lists the IdentitySecret fields whose values never reach the Audit log.
+var auditSensitiveIdentitySecret = map[string]bool{
 	"secret_encrypted": true,
 }
 
@@ -561,15 +557,15 @@ func auditChangeIdentitySecret(verb string, before, after *IdentitySecret) (chan
 	change = AuditChange{
 		Action:     "identity_secret." + verb,
 		TargetType: "identity_secret",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, IdentitySecretAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveIdentitySecret),
 	}
 	changed = len(change.Diff) > 0
 	return change, changed
 }
 
-// IntegrationAuditSensitive lists the Integration fields whose values never reach the Audit log.
-var IntegrationAuditSensitive = map[string]bool{
+// auditSensitiveIntegration lists the Integration fields whose values never reach the Audit log.
+var auditSensitiveIntegration = map[string]bool{
 	"config_encrypted": true,
 	"params_encrypted": true,
 	"ingest_key":       true,
@@ -609,16 +605,16 @@ func auditChangeIntegration(verb string, before, after *Integration) (change Aud
 	change = AuditChange{
 		Action:     "integration." + verb,
 		TargetType: "integration",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, IntegrationAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveIntegration),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// JoinDomainAuditSensitive lists the JoinDomain fields whose values never reach the Audit log.
-var JoinDomainAuditSensitive = map[string]bool{
+// auditSensitiveJoinDomain lists the JoinDomain fields whose values never reach the Audit log.
+var auditSensitiveJoinDomain = map[string]bool{
 	"token": true,
 }
 
@@ -648,16 +644,16 @@ func auditChangeJoinDomain(verb string, before, after *JoinDomain) (change Audit
 	change = AuditChange{
 		Action:     "join_domain." + verb,
 		TargetType: "join_domain",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, JoinDomainAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveJoinDomain),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Domain))
 	return change, changed
 }
 
-// RuleAuditSensitive lists the Rule fields whose values never reach the Audit log.
-var RuleAuditSensitive = map[string]bool{}
+// auditSensitiveRule lists the Rule fields whose values never reach the Audit log.
+var auditSensitiveRule = map[string]bool{}
 
 // auditFields maps every audited field of the Rule to its value.
 func (e *Rule) auditFields() map[string]any {
@@ -687,16 +683,16 @@ func auditChangeRule(verb string, before, after *Rule) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "rule." + verb,
 		TargetType: "rule",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, RuleAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveRule),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// SegmentAuditSensitive lists the Segment fields whose values never reach the Audit log.
-var SegmentAuditSensitive = map[string]bool{}
+// auditSensitiveSegment lists the Segment fields whose values never reach the Audit log.
+var auditSensitiveSegment = map[string]bool{}
 
 // auditFields maps every audited field of the Segment to its value.
 func (e *Segment) auditFields() map[string]any {
@@ -723,16 +719,16 @@ func auditChangeSegment(verb string, before, after *Segment) (change AuditChange
 	change = AuditChange{
 		Action:     "segment." + verb,
 		TargetType: "segment",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, SegmentAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveSegment),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// SendingDomainAuditSensitive lists the SendingDomain fields whose values never reach the Audit log.
-var SendingDomainAuditSensitive = map[string]bool{
+// auditSensitiveSendingDomain lists the SendingDomain fields whose values never reach the Audit log.
+var auditSensitiveSendingDomain = map[string]bool{
 	"dkim_private_key_encrypted": true,
 }
 
@@ -768,16 +764,16 @@ func auditChangeSendingDomain(verb string, before, after *SendingDomain) (change
 	change = AuditChange{
 		Action:     "sending_domain." + verb,
 		TargetType: "sending_domain",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, SendingDomainAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveSendingDomain),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Domain))
 	return change, changed
 }
 
-// TagAuditSensitive lists the Tag fields whose values never reach the Audit log.
-var TagAuditSensitive = map[string]bool{}
+// auditSensitiveTag lists the Tag fields whose values never reach the Audit log.
+var auditSensitiveTag = map[string]bool{}
 
 // auditFields maps every audited field of the Tag to its value.
 func (e *Tag) auditFields() map[string]any {
@@ -802,16 +798,16 @@ func auditChangeTag(verb string, before, after *Tag) (change AuditChange, change
 	change = AuditChange{
 		Action:     "tag." + verb,
 		TargetType: "tag",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, TagAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveTag),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
 	return change, changed
 }
 
-// TrackingDomainAuditSensitive lists the TrackingDomain fields whose values never reach the Audit log.
-var TrackingDomainAuditSensitive = map[string]bool{}
+// auditSensitiveTrackingDomain lists the TrackingDomain fields whose values never reach the Audit log.
+var auditSensitiveTrackingDomain = map[string]bool{}
 
 // auditFields maps every audited field of the TrackingDomain to its value.
 func (e *TrackingDomain) auditFields() map[string]any {
@@ -843,16 +839,16 @@ func auditChangeTrackingDomain(verb string, before, after *TrackingDomain) (chan
 	change = AuditChange{
 		Action:     "tracking_domain." + verb,
 		TargetType: "tracking_domain",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, TrackingDomainAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveTrackingDomain),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Host))
 	return change, changed
 }
 
-// WebhookEndpointAuditSensitive lists the WebhookEndpoint fields whose values never reach the Audit log.
-var WebhookEndpointAuditSensitive = map[string]bool{
+// auditSensitiveWebhookEndpoint lists the WebhookEndpoint fields whose values never reach the Audit log.
+var auditSensitiveWebhookEndpoint = map[string]bool{
 	"url":              true,
 	"secret_encrypted": true,
 }
@@ -884,16 +880,16 @@ func auditChangeWebhookEndpoint(verb string, before, after *WebhookEndpoint) (ch
 	change = AuditChange{
 		Action:     "webhook_endpoint." + verb,
 		TargetType: "webhook_endpoint",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, WebhookEndpointAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveWebhookEndpoint),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = auditURLName(fmt.Sprint(derefAudit(target.URL)))
 	return change, changed
 }
 
-// WorkspaceAuditSensitive lists the Workspace fields whose values never reach the Audit log.
-var WorkspaceAuditSensitive = map[string]bool{
+// auditSensitiveWorkspace lists the Workspace fields whose values never reach the Audit log.
+var auditSensitiveWorkspace = map[string]bool{
 	"collect_key": true,
 }
 
@@ -946,8 +942,8 @@ func auditChangeWorkspace(verb string, before, after *Workspace) (change AuditCh
 	change = AuditChange{
 		Action:     "workspace." + verb,
 		TargetType: "workspace",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, WorkspaceAuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitiveWorkspace),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))

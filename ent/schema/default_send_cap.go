@@ -28,9 +28,7 @@ func (DefaultSendCap) Mixin() []ent.Mixin {
 
 func (DefaultSendCap) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// PerDay is the default as a Staff member set it: messages per rolling 24 hours, copied
 		// onto a Workspace at its creation. NULL: new Workspaces get no Send cap. It applies only on
 		// an Instance that has Send caps; elsewhere a stored value is ignored. Its bounds are

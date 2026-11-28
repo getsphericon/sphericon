@@ -26,9 +26,7 @@ func (LegalDocumentDraft) Mixin() []ent.Mixin {
 
 func (LegalDocumentDraft) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("item_id").
 			Unique().
 			Immutable(),

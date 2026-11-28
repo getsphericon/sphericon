@@ -37,9 +37,7 @@ func (Suppression) Mixin() []ent.Mixin {
 
 func (Suppression) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The channel this suppression applies to: email, telegram, or sms (a number the provider
 		// reports reaches no handset, or a manual one).
 		field.Enum("channel").
@@ -91,8 +89,5 @@ func (Suppression) Indexes() []ent.Index {
 		// above is, so this one is also the workspace_id foreign key's index.
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("suppressions_workspace_id_contact_id"),
-		// The contact foreign key's index: deleting a Contact finds its rows by it.
-		index.Fields("contact_id").
-			StorageKey("suppressions_contact_id"),
 	}
 }

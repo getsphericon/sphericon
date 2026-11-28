@@ -28,9 +28,7 @@ func (Segment) Mixin() []ent.Mixin {
 
 func (Segment) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 		// The Segment's Condition (conditiontree.Segment), jsonb (ADR 0169); the empty group, with

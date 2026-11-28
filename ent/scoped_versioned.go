@@ -169,6 +169,7 @@ func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionS
 	} else {
 		u.Where(automation.DraftVersionIDEQ(before.DraftID))
 	}
+	verb := "update"
 	if before.Archived {
 		u.Where(automation.ArchivedAtNotNil())
 	} else {
@@ -176,8 +177,12 @@ func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionS
 	}
 	if after.Archived && !before.Archived {
 		u.SetArchivedAt(at)
+		verb = "archive"
 	} else if !after.Archived {
 		u.ClearArchivedAt()
+		if before.Archived {
+			verb = "unarchive"
+		}
 	}
 	if after.Active {
 		u.SetStatus(automation.StatusActive)
@@ -196,12 +201,6 @@ func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionS
 		u.ClearDraftVersionID()
 	} else {
 		u.SetDraftVersionID(after.DraftID)
-	}
-	verb := "update"
-	if after.Archived && !before.Archived {
-		verb = "archive"
-	} else if before.Archived && !after.Archived {
-		verb = "unarchive"
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
@@ -325,6 +324,7 @@ func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[R
 	} else {
 		u.Where(rule.DraftVersionIDEQ(before.DraftID))
 	}
+	verb := "update"
 	if before.Discarded {
 		u.Where(rule.DiscardedAtNotNil())
 	} else {
@@ -332,6 +332,7 @@ func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[R
 	}
 	if after.Discarded && !before.Discarded {
 		u.SetDiscardedAt(at)
+		verb = "discard"
 	}
 	if after.Active {
 		u.SetStatus(rule.StatusActive)
@@ -350,10 +351,6 @@ func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[R
 		u.ClearDraftVersionID()
 	} else {
 		u.SetDraftVersionID(after.DraftID)
-	}
-	verb := "update"
-	if after.Discarded && !before.Discarded {
-		verb = "discard"
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {

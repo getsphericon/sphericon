@@ -27,9 +27,7 @@ func (Membership) Mixin() []ent.Mixin {
 
 func (Membership) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("user_id"),
 		// The User's permission level in this Workspace. owner + admin manage
 		// members and invites; member cannot. Only owner may transfer ownership.

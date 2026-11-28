@@ -57,9 +57,7 @@ func (AutomationVersion) Mixin() []ent.Mixin {
 
 func (AutomationVersion) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The steps (automationstep.Path), a jsonb object (ADR 0169): the root path of Steps
 		// (ADR 0122) with the id every version keeps, {"id":<uuid>,"steps":[{"id":<uuid>,
 		// "type":"email","subject":..,"body":<html>,"integrationId":N},{"id":<uuid>,"type":"wait",

@@ -38,9 +38,7 @@ func (SendingDomainEnvelope) Mixin() []ent.Mixin {
 
 func (SendingDomainEnvelope) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("sending_domain_id").
 			Immutable(),
 		field.Int64("integration_id").

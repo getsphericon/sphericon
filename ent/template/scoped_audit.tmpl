@@ -173,10 +173,6 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-var _ = fmt.Sprint
-
-func auditID(id int64) string { return publicid.Encode(id) }
-
 // auditKeyPtr is an optional reference as the log records it: by its public form (ADR 0142), nil
 // for none.
 func auditKeyPtr(id *int64) any {
@@ -188,11 +184,10 @@ func auditKeyPtr(id *int64) any {
 
 {{ range $n := auditedNodes }}
 {{- $A := auditOf $n }}
-{{- if $A }}
 {{ $N := $n.Name }}
 
-// {{ $N }}AuditSensitive lists the {{ $N }} fields whose values never reach the Audit log{{ if $A.NamesOnly }} (all of them: names only){{ end }}.
-var {{ $N }}AuditSensitive = map[string]bool{
+// auditSensitive{{ $N }} lists the {{ $N }} fields whose values never reach the Audit log{{ if $A.NamesOnly }} (all of them: names only){{ end }}.
+var auditSensitive{{ $N }} = map[string]bool{
 	{{- range $f := auditFields $n }}
 	{{- if or $A.NamesOnly (auditSensitive $f) }}
 	"{{ $f.Name }}": true,
@@ -233,8 +228,8 @@ func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChan
 	change = AuditChange{
 		Action:     "{{ $A.Action }}." + verb,
 		TargetType: "{{ $A.Action }}",
-		TargetID:   auditID(target.ID),
-		Diff:       AuditDiff(b, a, {{ $N }}AuditSensitive),
+		TargetID:   publicid.Encode(target.ID),
+		Diff:       AuditDiff(b, a, auditSensitive{{ $N }}),
 	}
 	changed = len(change.Diff) > 0
 	{{- range $name := $A.Always }}
@@ -249,7 +244,6 @@ func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChan
 	{{- end }}
 	return change, changed
 }
-{{- end }}
 {{ end }}
 
 // auditKeep makes an update's diff carry the field even when it did not change.

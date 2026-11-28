@@ -34,9 +34,7 @@ func (TrackingDomain) Mixin() []ent.Mixin {
 
 func (TrackingDomain) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The canonical hostname: lower case, IDN as punycode, e.g. "t.example.com". Another
 		// host is another Tracking domain.
 		field.String("host").

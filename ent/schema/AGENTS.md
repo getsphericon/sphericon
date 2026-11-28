@@ -71,7 +71,7 @@
   derived from another (an Integration's channel from its provider) is checked against its source;
   a closed set of values is an enum, which `TableWithEnumChecks` checks (given a mixin's enum fields
   too, `VersionedMixin`'s status; the generation refuses an enum without its check); a value the owner
-  normalises (an address, a phone, a domain, a currency) has its form checked with the normaliser's own pattern (`LowerCheck`, `FormatCheck`). The Go
+  normalises (an address, a phone, a domain, a currency) has its form checked with the normaliser's own pattern (`WithLowerCheck`, `WithFormatCheck`). The Go
   type that writes the row says the same thing, so a mismatch does not compile
   (`outboundmessages.Ref`, `providers.Provider.Channel`).
 - `mise run db:reset` / `db:reset-test` to rebuild local DBs. A database made before the history

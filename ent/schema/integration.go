@@ -42,9 +42,7 @@ func (Integration) Mixin() []ent.Mixin {
 
 func (Integration) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 		// The provider's Channel (providers.Provider.Channel), stored for the per-Channel indexes

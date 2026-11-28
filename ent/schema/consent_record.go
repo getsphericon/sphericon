@@ -31,9 +31,7 @@ func (ConsentRecord) Mixin() []ent.Mixin {
 
 func (ConsentRecord) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("user_id").
 			Immutable(),
 		field.Int64("version_id").

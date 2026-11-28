@@ -31,9 +31,7 @@ func (SendCapLimiter) Mixin() []ent.Mixin {
 
 func (SendCapLimiter) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Messages the rolling 24-hour bucket holds as of refilled_at, at most the send_cap in
 		// force at that write (a cap lowered since leaves it above until the next one). It may go
 		// below zero (a bucket in debt after Transactional sends). NULL is a full bucket, one not

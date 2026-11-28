@@ -38,6 +38,9 @@ func (s *Scoped) writeWorkspace(ctx context.Context, verb string, where []predic
 				beforeByID[row.ID] = row
 			}
 			ids = append(ids, created...)
+			if len(ids) == 0 {
+				return nil
+			}
 			after, err := ts.c.Workspace.Query().Where(workspace.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return err

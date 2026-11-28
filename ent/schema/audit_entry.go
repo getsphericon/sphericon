@@ -31,9 +31,7 @@ func (AuditEntry) Mixin() []ent.Mixin {
 
 func (AuditEntry) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The bus envelope id: the dedupe key that makes at-least-once redelivery
 		// write the entry once.
 		field.String("entry_key").
