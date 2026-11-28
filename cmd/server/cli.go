@@ -66,6 +66,17 @@ func newRoot(env string) *cli.Command {
 	}
 }
 
+// serve is the root command's action: it runs the server until it is interrupted or stops by
+// itself.
+func serve(env string) cli.ActionFunc {
+	return func(ctx context.Context, cmd *cli.Command) error {
+		if cmd.Args().Present() {
+			return fmt.Errorf("unknown command %q (see `sphericon --help`)", cmd.Args().First())
+		}
+		return app.Serve(ctx, env)
+	}
+}
+
 // now is the clock the commands read: they run outside the container that provides app.Clock, so
 // it is the wall clock.
 func now() time.Time { return time.Now() }

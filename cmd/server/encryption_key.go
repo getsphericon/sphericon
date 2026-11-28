@@ -9,10 +9,29 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/commandline"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
 // reencryptTimeout bounds a sweep of every stored secret.
 const reencryptTimeout = 30 * time.Minute
+
+// genkeyCommand prints a fresh SPHERICON_ENCRYPTION_KEY, so a binary or image install
+// can bootstrap without the Go toolchain. Its stdout is the key and nothing else: scripts
+// capture it.
+func genkeyCommand() *cli.Command {
+	return &cli.Command{
+		Name:  "genkey",
+		Usage: "print a fresh SPHERICON_ENCRYPTION_KEY",
+		Action: noArgs(func(_ context.Context, cmd *cli.Command) error {
+			key, err := secrets.GenerateKeysetBase64()
+			if err != nil {
+				return err
+			}
+			_, _ = fmt.Fprintln(out(cmd), key)
+			return nil
+		}),
+	}
+}
 
 // encryptionKeyCommand is `sphericon encryption-key rotate|reencrypt|retire`, the Self-hoster's
 // way through a key rotation: `rotate` adds a primary key to the keyset in
