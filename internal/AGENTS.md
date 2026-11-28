@@ -273,7 +273,8 @@ can be injected there later. Do not mint JWTs, hash tokens, or build security so
 clients in a test: ask the env for an actor. For a raw bearer (raw HTTP or MCP) use
 `env.ScopedBearer(t, scopes...)`, or `env.ScopedBearerFor(t, fixtures.GlobexID, scopes...)`
 for another tenant; `env.ConnectionBearer(t, email, scopes...)` and `env.PersonalBearer(t, email,
-scopes...)` for a Connection and a Personal token of an Acme User. Such helpers may persist a token with explicit scopes, but only
+scopes...)` for a Connection and a Personal token of an Acme User, `env.AgentConnectionBearer(t, email,
+scopes...)` for a Connection of the client with a host ("Example Agent", agent.example). Such helpers may persist a token with explicit scopes, but only
 through the production hash/generate functions.
 `env.MCPClient(t, bearer)` connects an MCP session.
 A test of the raw HTTP surface (a header, a redirect, a cookie) builds its request and sends it
