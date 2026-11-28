@@ -24,6 +24,20 @@ import (
 	{{- end }}
 )
 
+// conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
+// Workspace. target, when not nil, is the predicate of a partial unique index the conflict is
+// inferred from.
+func (s *Scoped) conflict(columns []string, target *sql.Predicate) []sql.ConflictOption {
+	opts := []sql.ConflictOption{
+		sql.ConflictColumns(columns...),
+		sql.UpdateWhere(sql.EQ("workspace_id", s.ws)),
+	}
+	if target != nil {
+		opts = append(opts, sql.ConflictWhere(target))
+	}
+	return opts
+}
+
 // ErrNotInWorkspace: a reference id set on a scoped builder belongs to another Workspace
 // (or does not exist).
 var ErrNotInWorkspace = errors.New("ent: referenced entity is not in the workspace")
@@ -570,27 +584,16 @@ const ClearsState_{{ $N }}ScopedUpsert_Clear{{ $f.StructField }} = "{{ $f.Struct
 {{ end }}
 {{ end }}
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *{{ $N }}Scoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ({{ $P }}.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // {{ $N }}ScopedUpsertOne is the "upsert" of one {{ $N }}: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type {{ $N }}ScopedUpsertOne struct {
 	x        *{{ $N }}ScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*{{ $N }}UpsertOne)
+	{{- if $A }}
 	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
 	doNothing bool
+	{{- end }}
 }
 
 const (
@@ -615,7 +618,7 @@ func (x *{{ $N }}ScopedCreate) OnConflictColumns(columns ...string) *{{ $N }}Sco
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *{{ $N }}ScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *{{ $N }}ScopedUpsertOne {
-	return &{{ $N }}ScopedUpsertOne{x: x, conflict: (&{{ $N }}Scoped{s: x.s}).conflictOptions(columns, target)}
+	return &{{ $N }}ScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -633,7 +636,9 @@ func (u *{{ $N }}ScopedUpsertOne) Ignore() *{{ $N }}ScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *{{ $N }}ScopedUpsertOne) DoNothing() *{{ $N }}ScopedUpsertOne {
 	u.set = append(u.set, func(r *{{ $N }}UpsertOne) { r.DoNothing() })
+	{{- if $A }}
 	u.doNothing = true
+	{{- end }}
 	return u
 }
 
@@ -698,10 +703,9 @@ func (u *{{ $N }}ScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // {{ $N }}ScopedUpsertBulk is the "upsert" of several {{ $N }} entities.
 type {{ $N }}ScopedUpsertBulk struct {
-	b       *{{ $N }}ScopedCreateBulk
-	t       *{{ $N }}Scoped
-	columns []string
-	set     []func(*{{ $N }}UpsertBulk)
+	b        *{{ $N }}ScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*{{ $N }}UpsertBulk)
 }
 
 const (
@@ -717,7 +721,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *{{ $N }}ScopedCreateBulk) OnConflictColumns(columns ...string) *{{ $N }}ScopedUpsertBulk {
-	return &{{ $N }}ScopedUpsertBulk{b: b, t: &{{ $N }}Scoped{s: b.s}, columns: columns}
+	return &{{ $N }}ScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -762,7 +766,7 @@ func (u *{{ $N }}ScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}

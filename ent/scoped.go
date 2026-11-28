@@ -92,6 +92,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
+// conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
+// Workspace. target, when not nil, is the predicate of a partial unique index the conflict is
+// inferred from.
+func (s *Scoped) conflict(columns []string, target *sql.Predicate) []sql.ConflictOption {
+	opts := []sql.ConflictOption{
+		sql.ConflictColumns(columns...),
+		sql.UpdateWhere(sql.EQ("workspace_id", s.ws)),
+	}
+	if target != nil {
+		opts = append(opts, sql.ConflictWhere(target))
+	}
+	return opts
+}
+
 // ErrNotInWorkspace: a reference id set on a scoped builder belongs to another Workspace
 // (or does not exist).
 var ErrNotInWorkspace = errors.New("ent: referenced entity is not in the workspace")
@@ -1823,19 +1837,6 @@ func (u *ApiTokenScopedUpsert) ClearLastUsedAt() *ApiTokenScopedUpsert {
 
 const RoleOf_ApiTokenScopedUpsert_ClearLastUsedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ApiTokenScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(apitoken.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ApiTokenScopedUpsertOne is the "upsert" of one ApiToken: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ApiTokenScopedUpsertOne struct {
@@ -1866,7 +1867,7 @@ func (x *ApiTokenScopedCreate) OnConflictColumns(columns ...string) *ApiTokenSco
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ApiTokenScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ApiTokenScopedUpsertOne {
-	return &ApiTokenScopedUpsertOne{x: x, conflict: (&ApiTokenScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ApiTokenScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -1937,10 +1938,9 @@ func (u *ApiTokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ApiTokenScopedUpsertBulk is the "upsert" of several ApiToken entities.
 type ApiTokenScopedUpsertBulk struct {
-	b       *ApiTokenScopedCreateBulk
-	t       *ApiTokenScoped
-	columns []string
-	set     []func(*ApiTokenUpsertBulk)
+	b        *ApiTokenScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ApiTokenUpsertBulk)
 }
 
 const (
@@ -1956,7 +1956,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ApiTokenScopedCreateBulk) OnConflictColumns(columns ...string) *ApiTokenScopedUpsertBulk {
-	return &ApiTokenScopedUpsertBulk{b: b, t: &ApiTokenScoped{s: b.s}, columns: columns}
+	return &ApiTokenScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -1999,7 +1999,7 @@ func (u *ApiTokenScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -2983,27 +2983,12 @@ func (u *AuditEntryScopedUpsert) ClearUserAgent() *AuditEntryScopedUpsert {
 
 const RoleOf_AuditEntryScopedUpsert_ClearUserAgent = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AuditEntryScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(auditentry.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AuditEntryScopedUpsertOne is the "upsert" of one AuditEntry: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AuditEntryScopedUpsertOne struct {
 	x        *AuditEntryScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AuditEntryUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -3026,7 +3011,7 @@ func (x *AuditEntryScopedCreate) OnConflictColumns(columns ...string) *AuditEntr
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AuditEntryScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AuditEntryScopedUpsertOne {
-	return &AuditEntryScopedUpsertOne{x: x, conflict: (&AuditEntryScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AuditEntryScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -3044,7 +3029,6 @@ func (u *AuditEntryScopedUpsertOne) Ignore() *AuditEntryScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AuditEntryScopedUpsertOne) DoNothing() *AuditEntryScopedUpsertOne {
 	u.set = append(u.set, func(r *AuditEntryUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -3093,10 +3077,9 @@ func (u *AuditEntryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // AuditEntryScopedUpsertBulk is the "upsert" of several AuditEntry entities.
 type AuditEntryScopedUpsertBulk struct {
-	b       *AuditEntryScopedCreateBulk
-	t       *AuditEntryScoped
-	columns []string
-	set     []func(*AuditEntryUpsertBulk)
+	b        *AuditEntryScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AuditEntryUpsertBulk)
 }
 
 const (
@@ -3112,7 +3095,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AuditEntryScopedCreateBulk) OnConflictColumns(columns ...string) *AuditEntryScopedUpsertBulk {
-	return &AuditEntryScopedUpsertBulk{b: b, t: &AuditEntryScoped{s: b.s}, columns: columns}
+	return &AuditEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -3151,7 +3134,7 @@ func (u *AuditEntryScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -4218,19 +4201,6 @@ func (u *AutomationScopedUpsert) UpdateName() *AutomationScopedUpsert {
 
 const RoleOf_AutomationScopedUpsert_UpdateName = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automation.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationScopedUpsertOne is the "upsert" of one Automation: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationScopedUpsertOne struct {
@@ -4261,7 +4231,7 @@ func (x *AutomationScopedCreate) OnConflictColumns(columns ...string) *Automatio
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationScopedUpsertOne {
-	return &AutomationScopedUpsertOne{x: x, conflict: (&AutomationScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -4332,10 +4302,9 @@ func (u *AutomationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // AutomationScopedUpsertBulk is the "upsert" of several Automation entities.
 type AutomationScopedUpsertBulk struct {
-	b       *AutomationScopedCreateBulk
-	t       *AutomationScoped
-	columns []string
-	set     []func(*AutomationUpsertBulk)
+	b        *AutomationScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationUpsertBulk)
 }
 
 const (
@@ -4351,7 +4320,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationScopedUpsertBulk {
-	return &AutomationScopedUpsertBulk{b: b, t: &AutomationScoped{s: b.s}, columns: columns}
+	return &AutomationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -4394,7 +4363,7 @@ func (u *AutomationScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -6213,27 +6182,12 @@ func (u *AutomationFigureScopedUpsert) UpdateCaptured() *AutomationFigureScopedU
 
 const RoleOf_AutomationFigureScopedUpsert_UpdateCaptured = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationFigureScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationfigure.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationFigureScopedUpsertOne is the "upsert" of one AutomationFigure: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationFigureScopedUpsertOne struct {
 	x        *AutomationFigureScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationFigureUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -6256,7 +6210,7 @@ func (x *AutomationFigureScopedCreate) OnConflictColumns(columns ...string) *Aut
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationFigureScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationFigureScopedUpsertOne {
-	return &AutomationFigureScopedUpsertOne{x: x, conflict: (&AutomationFigureScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationFigureScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -6274,7 +6228,6 @@ func (u *AutomationFigureScopedUpsertOne) Ignore() *AutomationFigureScopedUpsert
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationFigureScopedUpsertOne) DoNothing() *AutomationFigureScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationFigureUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -6323,10 +6276,9 @@ func (u *AutomationFigureScopedUpsertOne) ID(ctx context.Context) (int64, error)
 
 // AutomationFigureScopedUpsertBulk is the "upsert" of several AutomationFigure entities.
 type AutomationFigureScopedUpsertBulk struct {
-	b       *AutomationFigureScopedCreateBulk
-	t       *AutomationFigureScoped
-	columns []string
-	set     []func(*AutomationFigureUpsertBulk)
+	b        *AutomationFigureScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationFigureUpsertBulk)
 }
 
 const (
@@ -6342,7 +6294,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationFigureScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationFigureScopedUpsertBulk {
-	return &AutomationFigureScopedUpsertBulk{b: b, t: &AutomationFigureScoped{s: b.s}, columns: columns}
+	return &AutomationFigureScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -6381,7 +6333,7 @@ func (u *AutomationFigureScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -7870,27 +7822,12 @@ func (u *AutomationOccurrenceCursorScopedUpsert) ClearContactsSeenThrough() *Aut
 
 const RoleOf_AutomationOccurrenceCursorScopedUpsert_ClearContactsSeenThrough = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationOccurrenceCursorScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationoccurrencecursor.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationOccurrenceCursorScopedUpsertOne is the "upsert" of one AutomationOccurrenceCursor: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationOccurrenceCursorScopedUpsertOne struct {
 	x        *AutomationOccurrenceCursorScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationOccurrenceCursorUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -7913,7 +7850,7 @@ func (x *AutomationOccurrenceCursorScopedCreate) OnConflictColumns(columns ...st
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationOccurrenceCursorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationOccurrenceCursorScopedUpsertOne {
-	return &AutomationOccurrenceCursorScopedUpsertOne{x: x, conflict: (&AutomationOccurrenceCursorScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationOccurrenceCursorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -7931,7 +7868,6 @@ func (u *AutomationOccurrenceCursorScopedUpsertOne) Ignore() *AutomationOccurren
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationOccurrenceCursorScopedUpsertOne) DoNothing() *AutomationOccurrenceCursorScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationOccurrenceCursorUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -7982,10 +7918,9 @@ func (u *AutomationOccurrenceCursorScopedUpsertOne) ID(ctx context.Context) (int
 
 // AutomationOccurrenceCursorScopedUpsertBulk is the "upsert" of several AutomationOccurrenceCursor entities.
 type AutomationOccurrenceCursorScopedUpsertBulk struct {
-	b       *AutomationOccurrenceCursorScopedCreateBulk
-	t       *AutomationOccurrenceCursorScoped
-	columns []string
-	set     []func(*AutomationOccurrenceCursorUpsertBulk)
+	b        *AutomationOccurrenceCursorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationOccurrenceCursorUpsertBulk)
 }
 
 const (
@@ -8001,7 +7936,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationOccurrenceCursorScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationOccurrenceCursorScopedUpsertBulk {
-	return &AutomationOccurrenceCursorScopedUpsertBulk{b: b, t: &AutomationOccurrenceCursorScoped{s: b.s}, columns: columns}
+	return &AutomationOccurrenceCursorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -8042,7 +7977,7 @@ func (u *AutomationOccurrenceCursorScopedUpsertBulk) Exec(ctx context.Context) e
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -9379,27 +9314,12 @@ func (u *AutomationRunScopedUpsert) ClearFailureExcerpt() *AutomationRunScopedUp
 
 const RoleOf_AutomationRunScopedUpsert_ClearFailureExcerpt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationRunScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationrun.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationRunScopedUpsertOne is the "upsert" of one AutomationRun: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationRunScopedUpsertOne struct {
 	x        *AutomationRunScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationRunUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -9422,7 +9342,7 @@ func (x *AutomationRunScopedCreate) OnConflictColumns(columns ...string) *Automa
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationRunScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationRunScopedUpsertOne {
-	return &AutomationRunScopedUpsertOne{x: x, conflict: (&AutomationRunScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationRunScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -9440,7 +9360,6 @@ func (u *AutomationRunScopedUpsertOne) Ignore() *AutomationRunScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationRunScopedUpsertOne) DoNothing() *AutomationRunScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationRunUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -9489,10 +9408,9 @@ func (u *AutomationRunScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // AutomationRunScopedUpsertBulk is the "upsert" of several AutomationRun entities.
 type AutomationRunScopedUpsertBulk struct {
-	b       *AutomationRunScopedCreateBulk
-	t       *AutomationRunScoped
-	columns []string
-	set     []func(*AutomationRunUpsertBulk)
+	b        *AutomationRunScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationRunUpsertBulk)
 }
 
 const (
@@ -9508,7 +9426,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationRunScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationRunScopedUpsertBulk {
-	return &AutomationRunScopedUpsertBulk{b: b, t: &AutomationRunScoped{s: b.s}, columns: columns}
+	return &AutomationRunScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -9547,7 +9465,7 @@ func (u *AutomationRunScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -10936,27 +10854,12 @@ func (u *AutomationSkippedEntryScopedUpsert) UpdateUpdatedAt() *AutomationSkippe
 
 const RoleOf_AutomationSkippedEntryScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationSkippedEntryScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationskippedentry.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationSkippedEntryScopedUpsertOne is the "upsert" of one AutomationSkippedEntry: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationSkippedEntryScopedUpsertOne struct {
 	x        *AutomationSkippedEntryScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationSkippedEntryUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -10979,7 +10882,7 @@ func (x *AutomationSkippedEntryScopedCreate) OnConflictColumns(columns ...string
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationSkippedEntryScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationSkippedEntryScopedUpsertOne {
-	return &AutomationSkippedEntryScopedUpsertOne{x: x, conflict: (&AutomationSkippedEntryScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationSkippedEntryScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -10997,7 +10900,6 @@ func (u *AutomationSkippedEntryScopedUpsertOne) Ignore() *AutomationSkippedEntry
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationSkippedEntryScopedUpsertOne) DoNothing() *AutomationSkippedEntryScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationSkippedEntryUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -11046,10 +10948,9 @@ func (u *AutomationSkippedEntryScopedUpsertOne) ID(ctx context.Context) (int64, 
 
 // AutomationSkippedEntryScopedUpsertBulk is the "upsert" of several AutomationSkippedEntry entities.
 type AutomationSkippedEntryScopedUpsertBulk struct {
-	b       *AutomationSkippedEntryScopedCreateBulk
-	t       *AutomationSkippedEntryScoped
-	columns []string
-	set     []func(*AutomationSkippedEntryUpsertBulk)
+	b        *AutomationSkippedEntryScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationSkippedEntryUpsertBulk)
 }
 
 const (
@@ -11065,7 +10966,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationSkippedEntryScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationSkippedEntryScopedUpsertBulk {
-	return &AutomationSkippedEntryScopedUpsertBulk{b: b, t: &AutomationSkippedEntryScoped{s: b.s}, columns: columns}
+	return &AutomationSkippedEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -11104,7 +11005,7 @@ func (u *AutomationSkippedEntryScopedUpsertBulk) Exec(ctx context.Context) error
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -12183,27 +12084,12 @@ func (u *AutomationStepRecordScopedUpsert) ClearHTTPDropped() *AutomationStepRec
 
 const RoleOf_AutomationStepRecordScopedUpsert_ClearHTTPDropped = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationStepRecordScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationsteprecord.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationStepRecordScopedUpsertOne is the "upsert" of one AutomationStepRecord: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationStepRecordScopedUpsertOne struct {
 	x        *AutomationStepRecordScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationStepRecordUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -12226,7 +12112,7 @@ func (x *AutomationStepRecordScopedCreate) OnConflictColumns(columns ...string) 
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationStepRecordScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationStepRecordScopedUpsertOne {
-	return &AutomationStepRecordScopedUpsertOne{x: x, conflict: (&AutomationStepRecordScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationStepRecordScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -12244,7 +12130,6 @@ func (u *AutomationStepRecordScopedUpsertOne) Ignore() *AutomationStepRecordScop
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationStepRecordScopedUpsertOne) DoNothing() *AutomationStepRecordScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationStepRecordUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -12293,10 +12178,9 @@ func (u *AutomationStepRecordScopedUpsertOne) ID(ctx context.Context) (int64, er
 
 // AutomationStepRecordScopedUpsertBulk is the "upsert" of several AutomationStepRecord entities.
 type AutomationStepRecordScopedUpsertBulk struct {
-	b       *AutomationStepRecordScopedCreateBulk
-	t       *AutomationStepRecordScoped
-	columns []string
-	set     []func(*AutomationStepRecordUpsertBulk)
+	b        *AutomationStepRecordScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationStepRecordUpsertBulk)
 }
 
 const (
@@ -12312,7 +12196,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationStepRecordScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationStepRecordScopedUpsertBulk {
-	return &AutomationStepRecordScopedUpsertBulk{b: b, t: &AutomationStepRecordScoped{s: b.s}, columns: columns}
+	return &AutomationStepRecordScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -12351,7 +12235,7 @@ func (u *AutomationStepRecordScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -13809,27 +13693,12 @@ func (u *AutomationVersionScopedUpsert) ClearEnrollmentKey() *AutomationVersionS
 
 const RoleOf_AutomationVersionScopedUpsert_ClearEnrollmentKey = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *AutomationVersionScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(automationversion.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // AutomationVersionScopedUpsertOne is the "upsert" of one AutomationVersion: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationVersionScopedUpsertOne struct {
 	x        *AutomationVersionScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*AutomationVersionUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -13852,7 +13721,7 @@ func (x *AutomationVersionScopedCreate) OnConflictColumns(columns ...string) *Au
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *AutomationVersionScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationVersionScopedUpsertOne {
-	return &AutomationVersionScopedUpsertOne{x: x, conflict: (&AutomationVersionScoped{s: x.s}).conflictOptions(columns, target)}
+	return &AutomationVersionScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -13870,7 +13739,6 @@ func (u *AutomationVersionScopedUpsertOne) Ignore() *AutomationVersionScopedUpse
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *AutomationVersionScopedUpsertOne) DoNothing() *AutomationVersionScopedUpsertOne {
 	u.set = append(u.set, func(r *AutomationVersionUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -13919,10 +13787,9 @@ func (u *AutomationVersionScopedUpsertOne) ID(ctx context.Context) (int64, error
 
 // AutomationVersionScopedUpsertBulk is the "upsert" of several AutomationVersion entities.
 type AutomationVersionScopedUpsertBulk struct {
-	b       *AutomationVersionScopedCreateBulk
-	t       *AutomationVersionScoped
-	columns []string
-	set     []func(*AutomationVersionUpsertBulk)
+	b        *AutomationVersionScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationVersionUpsertBulk)
 }
 
 const (
@@ -13938,7 +13805,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationVersionScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationVersionScopedUpsertBulk {
-	return &AutomationVersionScopedUpsertBulk{b: b, t: &AutomationVersionScoped{s: b.s}, columns: columns}
+	return &AutomationVersionScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -13977,7 +13844,7 @@ func (u *AutomationVersionScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -15164,27 +15031,12 @@ func (u *BindingScopedUpsert) UpdateBoundAt() *BindingScopedUpsert {
 
 const RoleOf_BindingScopedUpsert_UpdateBoundAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *BindingScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(binding.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // BindingScopedUpsertOne is the "upsert" of one Binding: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type BindingScopedUpsertOne struct {
 	x        *BindingScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*BindingUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -15207,7 +15059,7 @@ func (x *BindingScopedCreate) OnConflictColumns(columns ...string) *BindingScope
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *BindingScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BindingScopedUpsertOne {
-	return &BindingScopedUpsertOne{x: x, conflict: (&BindingScoped{s: x.s}).conflictOptions(columns, target)}
+	return &BindingScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -15225,7 +15077,6 @@ func (u *BindingScopedUpsertOne) Ignore() *BindingScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *BindingScopedUpsertOne) DoNothing() *BindingScopedUpsertOne {
 	u.set = append(u.set, func(r *BindingUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -15274,10 +15125,9 @@ func (u *BindingScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // BindingScopedUpsertBulk is the "upsert" of several Binding entities.
 type BindingScopedUpsertBulk struct {
-	b       *BindingScopedCreateBulk
-	t       *BindingScoped
-	columns []string
-	set     []func(*BindingUpsertBulk)
+	b        *BindingScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BindingUpsertBulk)
 }
 
 const (
@@ -15293,7 +15143,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BindingScopedCreateBulk) OnConflictColumns(columns ...string) *BindingScopedUpsertBulk {
-	return &BindingScopedUpsertBulk{b: b, t: &BindingScoped{s: b.s}, columns: columns}
+	return &BindingScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -15332,7 +15182,7 @@ func (u *BindingScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -16447,19 +16297,6 @@ func (u *BrandKitScopedUpsert) UpdateFooterText() *BrandKitScopedUpsert {
 
 const RoleOf_BrandKitScopedUpsert_UpdateFooterText = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *BrandKitScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(brandkit.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // BrandKitScopedUpsertOne is the "upsert" of one BrandKit: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type BrandKitScopedUpsertOne struct {
@@ -16490,7 +16327,7 @@ func (x *BrandKitScopedCreate) OnConflictColumns(columns ...string) *BrandKitSco
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *BrandKitScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BrandKitScopedUpsertOne {
-	return &BrandKitScopedUpsertOne{x: x, conflict: (&BrandKitScoped{s: x.s}).conflictOptions(columns, target)}
+	return &BrandKitScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -16561,10 +16398,9 @@ func (u *BrandKitScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // BrandKitScopedUpsertBulk is the "upsert" of several BrandKit entities.
 type BrandKitScopedUpsertBulk struct {
-	b       *BrandKitScopedCreateBulk
-	t       *BrandKitScoped
-	columns []string
-	set     []func(*BrandKitUpsertBulk)
+	b        *BrandKitScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BrandKitUpsertBulk)
 }
 
 const (
@@ -16580,7 +16416,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BrandKitScopedCreateBulk) OnConflictColumns(columns ...string) *BrandKitScopedUpsertBulk {
-	return &BrandKitScopedUpsertBulk{b: b, t: &BrandKitScoped{s: b.s}, columns: columns}
+	return &BrandKitScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -16623,7 +16459,7 @@ func (u *BrandKitScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -18748,19 +18584,6 @@ func (u *BroadcastScopedUpsert) ClearLastScheduledAt() *BroadcastScopedUpsert {
 
 const RoleOf_BroadcastScopedUpsert_ClearLastScheduledAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *BroadcastScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(broadcast.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // BroadcastScopedUpsertOne is the "upsert" of one Broadcast: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type BroadcastScopedUpsertOne struct {
@@ -18791,7 +18614,7 @@ func (x *BroadcastScopedCreate) OnConflictColumns(columns ...string) *BroadcastS
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *BroadcastScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastScopedUpsertOne {
-	return &BroadcastScopedUpsertOne{x: x, conflict: (&BroadcastScoped{s: x.s}).conflictOptions(columns, target)}
+	return &BroadcastScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -18862,10 +18685,9 @@ func (u *BroadcastScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // BroadcastScopedUpsertBulk is the "upsert" of several Broadcast entities.
 type BroadcastScopedUpsertBulk struct {
-	b       *BroadcastScopedCreateBulk
-	t       *BroadcastScoped
-	columns []string
-	set     []func(*BroadcastUpsertBulk)
+	b        *BroadcastScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastUpsertBulk)
 }
 
 const (
@@ -18881,7 +18703,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BroadcastScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastScopedUpsertBulk {
-	return &BroadcastScopedUpsertBulk{b: b, t: &BroadcastScoped{s: b.s}, columns: columns}
+	return &BroadcastScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -18924,7 +18746,7 @@ func (u *BroadcastScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -21299,27 +21121,12 @@ const RoleOf_BroadcastFigureScopedUpsert_ClearPrunedAt = RoleStep
 
 const ClearsState_BroadcastFigureScopedUpsert_ClearPrunedAt = "PrunedAt"
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *BroadcastFigureScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(broadcastfigure.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // BroadcastFigureScopedUpsertOne is the "upsert" of one BroadcastFigure: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type BroadcastFigureScopedUpsertOne struct {
 	x        *BroadcastFigureScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*BroadcastFigureUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -21342,7 +21149,7 @@ func (x *BroadcastFigureScopedCreate) OnConflictColumns(columns ...string) *Broa
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *BroadcastFigureScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastFigureScopedUpsertOne {
-	return &BroadcastFigureScopedUpsertOne{x: x, conflict: (&BroadcastFigureScoped{s: x.s}).conflictOptions(columns, target)}
+	return &BroadcastFigureScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -21360,7 +21167,6 @@ func (u *BroadcastFigureScopedUpsertOne) Ignore() *BroadcastFigureScopedUpsertOn
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *BroadcastFigureScopedUpsertOne) DoNothing() *BroadcastFigureScopedUpsertOne {
 	u.set = append(u.set, func(r *BroadcastFigureUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -21409,10 +21215,9 @@ func (u *BroadcastFigureScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 
 // BroadcastFigureScopedUpsertBulk is the "upsert" of several BroadcastFigure entities.
 type BroadcastFigureScopedUpsertBulk struct {
-	b       *BroadcastFigureScopedCreateBulk
-	t       *BroadcastFigureScoped
-	columns []string
-	set     []func(*BroadcastFigureUpsertBulk)
+	b        *BroadcastFigureScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastFigureUpsertBulk)
 }
 
 const (
@@ -21428,7 +21233,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BroadcastFigureScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastFigureScopedUpsertBulk {
-	return &BroadcastFigureScopedUpsertBulk{b: b, t: &BroadcastFigureScoped{s: b.s}, columns: columns}
+	return &BroadcastFigureScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -21467,7 +21272,7 @@ func (u *BroadcastFigureScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -22275,27 +22080,12 @@ func (u *BroadcastRecipientScopedUpsert) ClearUnsubscribedAt() *BroadcastRecipie
 
 const RoleOf_BroadcastRecipientScopedUpsert_ClearUnsubscribedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *BroadcastRecipientScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(broadcastrecipient.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // BroadcastRecipientScopedUpsertOne is the "upsert" of one BroadcastRecipient: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type BroadcastRecipientScopedUpsertOne struct {
 	x        *BroadcastRecipientScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*BroadcastRecipientUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -22318,7 +22108,7 @@ func (x *BroadcastRecipientScopedCreate) OnConflictColumns(columns ...string) *B
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *BroadcastRecipientScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastRecipientScopedUpsertOne {
-	return &BroadcastRecipientScopedUpsertOne{x: x, conflict: (&BroadcastRecipientScoped{s: x.s}).conflictOptions(columns, target)}
+	return &BroadcastRecipientScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -22336,7 +22126,6 @@ func (u *BroadcastRecipientScopedUpsertOne) Ignore() *BroadcastRecipientScopedUp
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *BroadcastRecipientScopedUpsertOne) DoNothing() *BroadcastRecipientScopedUpsertOne {
 	u.set = append(u.set, func(r *BroadcastRecipientUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -22385,10 +22174,9 @@ func (u *BroadcastRecipientScopedUpsertOne) ID(ctx context.Context) (int64, erro
 
 // BroadcastRecipientScopedUpsertBulk is the "upsert" of several BroadcastRecipient entities.
 type BroadcastRecipientScopedUpsertBulk struct {
-	b       *BroadcastRecipientScopedCreateBulk
-	t       *BroadcastRecipientScoped
-	columns []string
-	set     []func(*BroadcastRecipientUpsertBulk)
+	b        *BroadcastRecipientScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastRecipientUpsertBulk)
 }
 
 const (
@@ -22404,7 +22192,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BroadcastRecipientScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastRecipientScopedUpsertBulk {
-	return &BroadcastRecipientScopedUpsertBulk{b: b, t: &BroadcastRecipientScoped{s: b.s}, columns: columns}
+	return &BroadcastRecipientScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -22443,7 +22231,7 @@ func (u *BroadcastRecipientScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -23487,27 +23275,12 @@ func (u *CapturedMessageScopedUpsert) ClearOutboundMessageID() *CapturedMessageS
 
 const RoleOf_CapturedMessageScopedUpsert_ClearOutboundMessageID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *CapturedMessageScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(capturedmessage.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // CapturedMessageScopedUpsertOne is the "upsert" of one CapturedMessage: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type CapturedMessageScopedUpsertOne struct {
 	x        *CapturedMessageScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*CapturedMessageUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -23530,7 +23303,7 @@ func (x *CapturedMessageScopedCreate) OnConflictColumns(columns ...string) *Capt
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *CapturedMessageScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *CapturedMessageScopedUpsertOne {
-	return &CapturedMessageScopedUpsertOne{x: x, conflict: (&CapturedMessageScoped{s: x.s}).conflictOptions(columns, target)}
+	return &CapturedMessageScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -23548,7 +23321,6 @@ func (u *CapturedMessageScopedUpsertOne) Ignore() *CapturedMessageScopedUpsertOn
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *CapturedMessageScopedUpsertOne) DoNothing() *CapturedMessageScopedUpsertOne {
 	u.set = append(u.set, func(r *CapturedMessageUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -23597,10 +23369,9 @@ func (u *CapturedMessageScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 
 // CapturedMessageScopedUpsertBulk is the "upsert" of several CapturedMessage entities.
 type CapturedMessageScopedUpsertBulk struct {
-	b       *CapturedMessageScopedCreateBulk
-	t       *CapturedMessageScoped
-	columns []string
-	set     []func(*CapturedMessageUpsertBulk)
+	b        *CapturedMessageScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*CapturedMessageUpsertBulk)
 }
 
 const (
@@ -23616,7 +23387,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *CapturedMessageScopedCreateBulk) OnConflictColumns(columns ...string) *CapturedMessageScopedUpsertBulk {
-	return &CapturedMessageScopedUpsertBulk{b: b, t: &CapturedMessageScoped{s: b.s}, columns: columns}
+	return &CapturedMessageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -23655,7 +23426,7 @@ func (u *CapturedMessageScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -24488,27 +24259,12 @@ func (u *ConfirmationScopedUpsert) ClearContactID() *ConfirmationScopedUpsert {
 
 const RoleOf_ConfirmationScopedUpsert_ClearContactID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ConfirmationScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(confirmation.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ConfirmationScopedUpsertOne is the "upsert" of one Confirmation: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ConfirmationScopedUpsertOne struct {
 	x        *ConfirmationScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ConfirmationUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -24531,7 +24287,7 @@ func (x *ConfirmationScopedCreate) OnConflictColumns(columns ...string) *Confirm
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ConfirmationScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConfirmationScopedUpsertOne {
-	return &ConfirmationScopedUpsertOne{x: x, conflict: (&ConfirmationScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ConfirmationScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -24549,7 +24305,6 @@ func (u *ConfirmationScopedUpsertOne) Ignore() *ConfirmationScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ConfirmationScopedUpsertOne) DoNothing() *ConfirmationScopedUpsertOne {
 	u.set = append(u.set, func(r *ConfirmationUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -24598,10 +24353,9 @@ func (u *ConfirmationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ConfirmationScopedUpsertBulk is the "upsert" of several Confirmation entities.
 type ConfirmationScopedUpsertBulk struct {
-	b       *ConfirmationScopedCreateBulk
-	t       *ConfirmationScoped
-	columns []string
-	set     []func(*ConfirmationUpsertBulk)
+	b        *ConfirmationScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ConfirmationUpsertBulk)
 }
 
 const (
@@ -24617,7 +24371,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConfirmationScopedCreateBulk) OnConflictColumns(columns ...string) *ConfirmationScopedUpsertBulk {
-	return &ConfirmationScopedUpsertBulk{b: b, t: &ConfirmationScoped{s: b.s}, columns: columns}
+	return &ConfirmationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -24656,7 +24410,7 @@ func (u *ConfirmationScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -25760,27 +25514,12 @@ func (u *ConsentStampScopedUpsert) ClearEngagementTrackingOccurredAt() *ConsentS
 
 const RoleOf_ConsentStampScopedUpsert_ClearEngagementTrackingOccurredAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ConsentStampScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(consentstamp.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ConsentStampScopedUpsertOne is the "upsert" of one ConsentStamp: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ConsentStampScopedUpsertOne struct {
 	x        *ConsentStampScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ConsentStampUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -25803,7 +25542,7 @@ func (x *ConsentStampScopedCreate) OnConflictColumns(columns ...string) *Consent
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ConsentStampScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConsentStampScopedUpsertOne {
-	return &ConsentStampScopedUpsertOne{x: x, conflict: (&ConsentStampScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ConsentStampScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -25821,7 +25560,6 @@ func (u *ConsentStampScopedUpsertOne) Ignore() *ConsentStampScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ConsentStampScopedUpsertOne) DoNothing() *ConsentStampScopedUpsertOne {
 	u.set = append(u.set, func(r *ConsentStampUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -25870,10 +25608,9 @@ func (u *ConsentStampScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ConsentStampScopedUpsertBulk is the "upsert" of several ConsentStamp entities.
 type ConsentStampScopedUpsertBulk struct {
-	b       *ConsentStampScopedCreateBulk
-	t       *ConsentStampScoped
-	columns []string
-	set     []func(*ConsentStampUpsertBulk)
+	b        *ConsentStampScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ConsentStampUpsertBulk)
 }
 
 const (
@@ -25889,7 +25626,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConsentStampScopedCreateBulk) OnConflictColumns(columns ...string) *ConsentStampScopedUpsertBulk {
-	return &ConsentStampScopedUpsertBulk{b: b, t: &ConsentStampScoped{s: b.s}, columns: columns}
+	return &ConsentStampScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -25928,7 +25665,7 @@ func (u *ConsentStampScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -27489,19 +27226,6 @@ func (u *ContactScopedUpsert) ClearCustomFields() *ContactScopedUpsert {
 
 const RoleOf_ContactScopedUpsert_ClearCustomFields = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contact.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactScopedUpsertOne is the "upsert" of one Contact: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactScopedUpsertOne struct {
@@ -27532,7 +27256,7 @@ func (x *ContactScopedCreate) OnConflictColumns(columns ...string) *ContactScope
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactScopedUpsertOne {
-	return &ContactScopedUpsertOne{x: x, conflict: (&ContactScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -27603,10 +27327,9 @@ func (u *ContactScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ContactScopedUpsertBulk is the "upsert" of several Contact entities.
 type ContactScopedUpsertBulk struct {
-	b       *ContactScopedCreateBulk
-	t       *ContactScoped
-	columns []string
-	set     []func(*ContactUpsertBulk)
+	b        *ContactScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactUpsertBulk)
 }
 
 const (
@@ -27622,7 +27345,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactScopedCreateBulk) OnConflictColumns(columns ...string) *ContactScopedUpsertBulk {
-	return &ContactScopedUpsertBulk{b: b, t: &ContactScoped{s: b.s}, columns: columns}
+	return &ContactScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -27665,7 +27388,7 @@ func (u *ContactScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -29414,27 +29137,12 @@ func (u *ContactDateScopedUpsert) UpdateUpdatedAt() *ContactDateScopedUpsert {
 
 const RoleOf_ContactDateScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactDateScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contactdate.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactDateScopedUpsertOne is the "upsert" of one ContactDate: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactDateScopedUpsertOne struct {
 	x        *ContactDateScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ContactDateUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -29457,7 +29165,7 @@ func (x *ContactDateScopedCreate) OnConflictColumns(columns ...string) *ContactD
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactDateScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactDateScopedUpsertOne {
-	return &ContactDateScopedUpsertOne{x: x, conflict: (&ContactDateScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactDateScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -29475,7 +29183,6 @@ func (u *ContactDateScopedUpsertOne) Ignore() *ContactDateScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ContactDateScopedUpsertOne) DoNothing() *ContactDateScopedUpsertOne {
 	u.set = append(u.set, func(r *ContactDateUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -29524,10 +29231,9 @@ func (u *ContactDateScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ContactDateScopedUpsertBulk is the "upsert" of several ContactDate entities.
 type ContactDateScopedUpsertBulk struct {
-	b       *ContactDateScopedCreateBulk
-	t       *ContactDateScoped
-	columns []string
-	set     []func(*ContactDateUpsertBulk)
+	b        *ContactDateScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactDateUpsertBulk)
 }
 
 const (
@@ -29543,7 +29249,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactDateScopedCreateBulk) OnConflictColumns(columns ...string) *ContactDateScopedUpsertBulk {
-	return &ContactDateScopedUpsertBulk{b: b, t: &ContactDateScoped{s: b.s}, columns: columns}
+	return &ContactDateScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -29582,7 +29288,7 @@ func (u *ContactDateScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -31047,27 +30753,12 @@ func (u *ContactImportScopedUpsert) ClearReportExpiresAt() *ContactImportScopedU
 
 const RoleOf_ContactImportScopedUpsert_ClearReportExpiresAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactImportScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contactimport.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactImportScopedUpsertOne is the "upsert" of one ContactImport: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactImportScopedUpsertOne struct {
 	x        *ContactImportScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ContactImportUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -31090,7 +30781,7 @@ func (x *ContactImportScopedCreate) OnConflictColumns(columns ...string) *Contac
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactImportScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactImportScopedUpsertOne {
-	return &ContactImportScopedUpsertOne{x: x, conflict: (&ContactImportScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactImportScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -31108,7 +30799,6 @@ func (u *ContactImportScopedUpsertOne) Ignore() *ContactImportScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ContactImportScopedUpsertOne) DoNothing() *ContactImportScopedUpsertOne {
 	u.set = append(u.set, func(r *ContactImportUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -31157,10 +30847,9 @@ func (u *ContactImportScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ContactImportScopedUpsertBulk is the "upsert" of several ContactImport entities.
 type ContactImportScopedUpsertBulk struct {
-	b       *ContactImportScopedCreateBulk
-	t       *ContactImportScoped
-	columns []string
-	set     []func(*ContactImportUpsertBulk)
+	b        *ContactImportScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactImportUpsertBulk)
 }
 
 const (
@@ -31176,7 +30865,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactImportScopedCreateBulk) OnConflictColumns(columns ...string) *ContactImportScopedUpsertBulk {
-	return &ContactImportScopedUpsertBulk{b: b, t: &ContactImportScoped{s: b.s}, columns: columns}
+	return &ContactImportScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -31215,7 +30904,7 @@ func (u *ContactImportScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -33004,27 +32693,12 @@ func (u *ContactImportChunkScopedUpsert) UpdateUpdatedAt() *ContactImportChunkSc
 
 const RoleOf_ContactImportChunkScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactImportChunkScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contactimportchunk.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactImportChunkScopedUpsertOne is the "upsert" of one ContactImportChunk: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactImportChunkScopedUpsertOne struct {
 	x        *ContactImportChunkScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ContactImportChunkUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -33047,7 +32721,7 @@ func (x *ContactImportChunkScopedCreate) OnConflictColumns(columns ...string) *C
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactImportChunkScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactImportChunkScopedUpsertOne {
-	return &ContactImportChunkScopedUpsertOne{x: x, conflict: (&ContactImportChunkScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactImportChunkScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -33065,7 +32739,6 @@ func (u *ContactImportChunkScopedUpsertOne) Ignore() *ContactImportChunkScopedUp
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ContactImportChunkScopedUpsertOne) DoNothing() *ContactImportChunkScopedUpsertOne {
 	u.set = append(u.set, func(r *ContactImportChunkUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -33114,10 +32787,9 @@ func (u *ContactImportChunkScopedUpsertOne) ID(ctx context.Context) (int64, erro
 
 // ContactImportChunkScopedUpsertBulk is the "upsert" of several ContactImportChunk entities.
 type ContactImportChunkScopedUpsertBulk struct {
-	b       *ContactImportChunkScopedCreateBulk
-	t       *ContactImportChunkScoped
-	columns []string
-	set     []func(*ContactImportChunkUpsertBulk)
+	b        *ContactImportChunkScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactImportChunkUpsertBulk)
 }
 
 const (
@@ -33133,7 +32805,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactImportChunkScopedCreateBulk) OnConflictColumns(columns ...string) *ContactImportChunkScopedUpsertBulk {
-	return &ContactImportChunkScopedUpsertBulk{b: b, t: &ContactImportChunkScoped{s: b.s}, columns: columns}
+	return &ContactImportChunkScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -33172,7 +32844,7 @@ func (u *ContactImportChunkScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -33713,27 +33385,12 @@ func (u *ContactImportReportRowScopedUpsert) UpdateUpdatedAt() *ContactImportRep
 
 const RoleOf_ContactImportReportRowScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactImportReportRowScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contactimportreportrow.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactImportReportRowScopedUpsertOne is the "upsert" of one ContactImportReportRow: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactImportReportRowScopedUpsertOne struct {
 	x        *ContactImportReportRowScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ContactImportReportRowUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -33756,7 +33413,7 @@ func (x *ContactImportReportRowScopedCreate) OnConflictColumns(columns ...string
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactImportReportRowScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactImportReportRowScopedUpsertOne {
-	return &ContactImportReportRowScopedUpsertOne{x: x, conflict: (&ContactImportReportRowScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactImportReportRowScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -33774,7 +33431,6 @@ func (u *ContactImportReportRowScopedUpsertOne) Ignore() *ContactImportReportRow
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ContactImportReportRowScopedUpsertOne) DoNothing() *ContactImportReportRowScopedUpsertOne {
 	u.set = append(u.set, func(r *ContactImportReportRowUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -33823,10 +33479,9 @@ func (u *ContactImportReportRowScopedUpsertOne) ID(ctx context.Context) (int64, 
 
 // ContactImportReportRowScopedUpsertBulk is the "upsert" of several ContactImportReportRow entities.
 type ContactImportReportRowScopedUpsertBulk struct {
-	b       *ContactImportReportRowScopedCreateBulk
-	t       *ContactImportReportRowScoped
-	columns []string
-	set     []func(*ContactImportReportRowUpsertBulk)
+	b        *ContactImportReportRowScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactImportReportRowUpsertBulk)
 }
 
 const (
@@ -33842,7 +33497,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactImportReportRowScopedCreateBulk) OnConflictColumns(columns ...string) *ContactImportReportRowScopedUpsertBulk {
-	return &ContactImportReportRowScopedUpsertBulk{b: b, t: &ContactImportReportRowScoped{s: b.s}, columns: columns}
+	return &ContactImportReportRowScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -33881,7 +33536,7 @@ func (u *ContactImportReportRowScopedUpsertBulk) Exec(ctx context.Context) error
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -34343,27 +33998,12 @@ func (u *ContactTagScopedUpsert) UpdateTagID() *ContactTagScopedUpsert {
 
 const RoleOf_ContactTagScopedUpsert_UpdateTagID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ContactTagScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(contacttag.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ContactTagScopedUpsertOne is the "upsert" of one ContactTag: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ContactTagScopedUpsertOne struct {
 	x        *ContactTagScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ContactTagUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -34385,7 +34025,7 @@ func (x *ContactTagScopedCreate) OnConflictColumns(columns ...string) *ContactTa
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ContactTagScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactTagScopedUpsertOne {
-	return &ContactTagScopedUpsertOne{x: x, conflict: (&ContactTagScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ContactTagScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -34403,7 +34043,6 @@ func (u *ContactTagScopedUpsertOne) Ignore() *ContactTagScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ContactTagScopedUpsertOne) DoNothing() *ContactTagScopedUpsertOne {
 	u.set = append(u.set, func(r *ContactTagUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -34441,10 +34080,9 @@ func (u *ContactTagScopedUpsertOne) Exec(ctx context.Context) error {
 
 // ContactTagScopedUpsertBulk is the "upsert" of several ContactTag entities.
 type ContactTagScopedUpsertBulk struct {
-	b       *ContactTagScopedCreateBulk
-	t       *ContactTagScoped
-	columns []string
-	set     []func(*ContactTagUpsertBulk)
+	b        *ContactTagScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ContactTagUpsertBulk)
 }
 
 const (
@@ -34460,7 +34098,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactTagScopedCreateBulk) OnConflictColumns(columns ...string) *ContactTagScopedUpsertBulk {
-	return &ContactTagScopedUpsertBulk{b: b, t: &ContactTagScoped{s: b.s}, columns: columns}
+	return &ContactTagScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -34499,7 +34137,7 @@ func (u *ContactTagScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -35051,27 +34689,12 @@ const RoleOf_ControlGroupPeriodScopedUpsert_ClearEndedAt = RoleStep
 
 const ClearsState_ControlGroupPeriodScopedUpsert_ClearEndedAt = "EndedAt"
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ControlGroupPeriodScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(controlgroupperiod.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ControlGroupPeriodScopedUpsertOne is the "upsert" of one ControlGroupPeriod: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ControlGroupPeriodScopedUpsertOne struct {
 	x        *ControlGroupPeriodScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ControlGroupPeriodUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -35094,7 +34717,7 @@ func (x *ControlGroupPeriodScopedCreate) OnConflictColumns(columns ...string) *C
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ControlGroupPeriodScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ControlGroupPeriodScopedUpsertOne {
-	return &ControlGroupPeriodScopedUpsertOne{x: x, conflict: (&ControlGroupPeriodScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ControlGroupPeriodScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -35112,7 +34735,6 @@ func (u *ControlGroupPeriodScopedUpsertOne) Ignore() *ControlGroupPeriodScopedUp
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ControlGroupPeriodScopedUpsertOne) DoNothing() *ControlGroupPeriodScopedUpsertOne {
 	u.set = append(u.set, func(r *ControlGroupPeriodUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -35161,10 +34783,9 @@ func (u *ControlGroupPeriodScopedUpsertOne) ID(ctx context.Context) (int64, erro
 
 // ControlGroupPeriodScopedUpsertBulk is the "upsert" of several ControlGroupPeriod entities.
 type ControlGroupPeriodScopedUpsertBulk struct {
-	b       *ControlGroupPeriodScopedCreateBulk
-	t       *ControlGroupPeriodScoped
-	columns []string
-	set     []func(*ControlGroupPeriodUpsertBulk)
+	b        *ControlGroupPeriodScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ControlGroupPeriodUpsertBulk)
 }
 
 const (
@@ -35180,7 +34801,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ControlGroupPeriodScopedCreateBulk) OnConflictColumns(columns ...string) *ControlGroupPeriodScopedUpsertBulk {
-	return &ControlGroupPeriodScopedUpsertBulk{b: b, t: &ControlGroupPeriodScoped{s: b.s}, columns: columns}
+	return &ControlGroupPeriodScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -35219,7 +34840,7 @@ func (u *ControlGroupPeriodScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -35930,19 +35551,6 @@ func (u *CustomFieldScopedUpsert) UpdateType() *CustomFieldScopedUpsert {
 
 const RoleOf_CustomFieldScopedUpsert_UpdateType = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *CustomFieldScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(customfield.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // CustomFieldScopedUpsertOne is the "upsert" of one CustomField: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type CustomFieldScopedUpsertOne struct {
@@ -35973,7 +35581,7 @@ func (x *CustomFieldScopedCreate) OnConflictColumns(columns ...string) *CustomFi
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *CustomFieldScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *CustomFieldScopedUpsertOne {
-	return &CustomFieldScopedUpsertOne{x: x, conflict: (&CustomFieldScoped{s: x.s}).conflictOptions(columns, target)}
+	return &CustomFieldScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -36044,10 +35652,9 @@ func (u *CustomFieldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // CustomFieldScopedUpsertBulk is the "upsert" of several CustomField entities.
 type CustomFieldScopedUpsertBulk struct {
-	b       *CustomFieldScopedCreateBulk
-	t       *CustomFieldScoped
-	columns []string
-	set     []func(*CustomFieldUpsertBulk)
+	b        *CustomFieldScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*CustomFieldUpsertBulk)
 }
 
 const (
@@ -36063,7 +35670,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *CustomFieldScopedCreateBulk) OnConflictColumns(columns ...string) *CustomFieldScopedUpsertBulk {
-	return &CustomFieldScopedUpsertBulk{b: b, t: &CustomFieldScoped{s: b.s}, columns: columns}
+	return &CustomFieldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -36106,7 +35713,7 @@ func (u *CustomFieldScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -36810,27 +36417,12 @@ func (u *DownloadLinkScopedUpsert) UpdateUpdatedAt() *DownloadLinkScopedUpsert {
 
 const RoleOf_DownloadLinkScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *DownloadLinkScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(downloadlink.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // DownloadLinkScopedUpsertOne is the "upsert" of one DownloadLink: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type DownloadLinkScopedUpsertOne struct {
 	x        *DownloadLinkScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*DownloadLinkUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -36853,7 +36445,7 @@ func (x *DownloadLinkScopedCreate) OnConflictColumns(columns ...string) *Downloa
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *DownloadLinkScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *DownloadLinkScopedUpsertOne {
-	return &DownloadLinkScopedUpsertOne{x: x, conflict: (&DownloadLinkScoped{s: x.s}).conflictOptions(columns, target)}
+	return &DownloadLinkScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -36871,7 +36463,6 @@ func (u *DownloadLinkScopedUpsertOne) Ignore() *DownloadLinkScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *DownloadLinkScopedUpsertOne) DoNothing() *DownloadLinkScopedUpsertOne {
 	u.set = append(u.set, func(r *DownloadLinkUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -36920,10 +36511,9 @@ func (u *DownloadLinkScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // DownloadLinkScopedUpsertBulk is the "upsert" of several DownloadLink entities.
 type DownloadLinkScopedUpsertBulk struct {
-	b       *DownloadLinkScopedCreateBulk
-	t       *DownloadLinkScoped
-	columns []string
-	set     []func(*DownloadLinkUpsertBulk)
+	b        *DownloadLinkScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*DownloadLinkUpsertBulk)
 }
 
 const (
@@ -36939,7 +36529,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *DownloadLinkScopedCreateBulk) OnConflictColumns(columns ...string) *DownloadLinkScopedUpsertBulk {
-	return &DownloadLinkScopedUpsertBulk{b: b, t: &DownloadLinkScoped{s: b.s}, columns: columns}
+	return &DownloadLinkScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -36978,7 +36568,7 @@ func (u *DownloadLinkScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -37725,19 +37315,6 @@ func (u *EmailTemplateScopedUpsert) ClearEditorVersion() *EmailTemplateScopedUps
 
 const RoleOf_EmailTemplateScopedUpsert_ClearEditorVersion = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *EmailTemplateScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(emailtemplate.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // EmailTemplateScopedUpsertOne is the "upsert" of one EmailTemplate: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type EmailTemplateScopedUpsertOne struct {
@@ -37768,7 +37345,7 @@ func (x *EmailTemplateScopedCreate) OnConflictColumns(columns ...string) *EmailT
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *EmailTemplateScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateScopedUpsertOne {
-	return &EmailTemplateScopedUpsertOne{x: x, conflict: (&EmailTemplateScoped{s: x.s}).conflictOptions(columns, target)}
+	return &EmailTemplateScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -37839,10 +37416,9 @@ func (u *EmailTemplateScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // EmailTemplateScopedUpsertBulk is the "upsert" of several EmailTemplate entities.
 type EmailTemplateScopedUpsertBulk struct {
-	b       *EmailTemplateScopedCreateBulk
-	t       *EmailTemplateScoped
-	columns []string
-	set     []func(*EmailTemplateUpsertBulk)
+	b        *EmailTemplateScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateUpsertBulk)
 }
 
 const (
@@ -37858,7 +37434,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EmailTemplateScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateScopedUpsertBulk {
-	return &EmailTemplateScopedUpsertBulk{b: b, t: &EmailTemplateScoped{s: b.s}, columns: columns}
+	return &EmailTemplateScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -37901,7 +37477,7 @@ func (u *EmailTemplateScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -38783,27 +38359,12 @@ func (u *EngagementTrackingConsentScopedUpsert) UpdateProvenance() *EngagementTr
 
 const RoleOf_EngagementTrackingConsentScopedUpsert_UpdateProvenance = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *EngagementTrackingConsentScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(engagementtrackingconsent.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // EngagementTrackingConsentScopedUpsertOne is the "upsert" of one EngagementTrackingConsent: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type EngagementTrackingConsentScopedUpsertOne struct {
 	x        *EngagementTrackingConsentScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*EngagementTrackingConsentUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -38826,7 +38387,7 @@ func (x *EngagementTrackingConsentScopedCreate) OnConflictColumns(columns ...str
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *EngagementTrackingConsentScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EngagementTrackingConsentScopedUpsertOne {
-	return &EngagementTrackingConsentScopedUpsertOne{x: x, conflict: (&EngagementTrackingConsentScoped{s: x.s}).conflictOptions(columns, target)}
+	return &EngagementTrackingConsentScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -38844,7 +38405,6 @@ func (u *EngagementTrackingConsentScopedUpsertOne) Ignore() *EngagementTrackingC
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *EngagementTrackingConsentScopedUpsertOne) DoNothing() *EngagementTrackingConsentScopedUpsertOne {
 	u.set = append(u.set, func(r *EngagementTrackingConsentUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -38893,10 +38453,9 @@ func (u *EngagementTrackingConsentScopedUpsertOne) ID(ctx context.Context) (int6
 
 // EngagementTrackingConsentScopedUpsertBulk is the "upsert" of several EngagementTrackingConsent entities.
 type EngagementTrackingConsentScopedUpsertBulk struct {
-	b       *EngagementTrackingConsentScopedCreateBulk
-	t       *EngagementTrackingConsentScoped
-	columns []string
-	set     []func(*EngagementTrackingConsentUpsertBulk)
+	b        *EngagementTrackingConsentScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EngagementTrackingConsentUpsertBulk)
 }
 
 const (
@@ -38912,7 +38471,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EngagementTrackingConsentScopedCreateBulk) OnConflictColumns(columns ...string) *EngagementTrackingConsentScopedUpsertBulk {
-	return &EngagementTrackingConsentScopedUpsertBulk{b: b, t: &EngagementTrackingConsentScoped{s: b.s}, columns: columns}
+	return &EngagementTrackingConsentScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -38951,7 +38510,7 @@ func (u *EngagementTrackingConsentScopedUpsertBulk) Exec(ctx context.Context) er
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -39693,27 +39252,12 @@ func (u *ErasureScopedUpsert) ClearPhoneHashEncrypted() *ErasureScopedUpsert {
 
 const RoleOf_ErasureScopedUpsert_ClearPhoneHashEncrypted = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ErasureScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(erasure.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ErasureScopedUpsertOne is the "upsert" of one Erasure: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ErasureScopedUpsertOne struct {
 	x        *ErasureScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ErasureUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -39736,7 +39280,7 @@ func (x *ErasureScopedCreate) OnConflictColumns(columns ...string) *ErasureScope
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ErasureScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ErasureScopedUpsertOne {
-	return &ErasureScopedUpsertOne{x: x, conflict: (&ErasureScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ErasureScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -39754,7 +39298,6 @@ func (u *ErasureScopedUpsertOne) Ignore() *ErasureScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ErasureScopedUpsertOne) DoNothing() *ErasureScopedUpsertOne {
 	u.set = append(u.set, func(r *ErasureUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -39803,10 +39346,9 @@ func (u *ErasureScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // ErasureScopedUpsertBulk is the "upsert" of several Erasure entities.
 type ErasureScopedUpsertBulk struct {
-	b       *ErasureScopedCreateBulk
-	t       *ErasureScoped
-	columns []string
-	set     []func(*ErasureUpsertBulk)
+	b        *ErasureScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ErasureUpsertBulk)
 }
 
 const (
@@ -39822,7 +39364,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ErasureScopedCreateBulk) OnConflictColumns(columns ...string) *ErasureScopedUpsertBulk {
-	return &ErasureScopedUpsertBulk{b: b, t: &ErasureScoped{s: b.s}, columns: columns}
+	return &ErasureScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -39861,7 +39403,7 @@ func (u *ErasureScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -40990,27 +40532,12 @@ func (u *EventScopedUpsert) ClearURL() *EventScopedUpsert {
 
 const RoleOf_EventScopedUpsert_ClearURL = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *EventScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(event.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // EventScopedUpsertOne is the "upsert" of one Event: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type EventScopedUpsertOne struct {
 	x        *EventScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*EventUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -41033,7 +40560,7 @@ func (x *EventScopedCreate) OnConflictColumns(columns ...string) *EventScopedUps
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *EventScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventScopedUpsertOne {
-	return &EventScopedUpsertOne{x: x, conflict: (&EventScoped{s: x.s}).conflictOptions(columns, target)}
+	return &EventScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -41051,7 +40578,6 @@ func (u *EventScopedUpsertOne) Ignore() *EventScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *EventScopedUpsertOne) DoNothing() *EventScopedUpsertOne {
 	u.set = append(u.set, func(r *EventUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -41100,10 +40626,9 @@ func (u *EventScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // EventScopedUpsertBulk is the "upsert" of several Event entities.
 type EventScopedUpsertBulk struct {
-	b       *EventScopedCreateBulk
-	t       *EventScoped
-	columns []string
-	set     []func(*EventUpsertBulk)
+	b        *EventScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EventUpsertBulk)
 }
 
 const (
@@ -41119,7 +40644,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EventScopedCreateBulk) OnConflictColumns(columns ...string) *EventScopedUpsertBulk {
-	return &EventScopedUpsertBulk{b: b, t: &EventScoped{s: b.s}, columns: columns}
+	return &EventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -41158,7 +40683,7 @@ func (u *EventScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -42370,27 +41895,12 @@ func (u *FrequencyCapScopedUpsert) ClearPeriodMinutes() *FrequencyCapScopedUpser
 
 const RoleOf_FrequencyCapScopedUpsert_ClearPeriodMinutes = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *FrequencyCapScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(frequencycap.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // FrequencyCapScopedUpsertOne is the "upsert" of one FrequencyCap: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type FrequencyCapScopedUpsertOne struct {
 	x        *FrequencyCapScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*FrequencyCapUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -42413,7 +41923,7 @@ func (x *FrequencyCapScopedCreate) OnConflictColumns(columns ...string) *Frequen
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *FrequencyCapScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *FrequencyCapScopedUpsertOne {
-	return &FrequencyCapScopedUpsertOne{x: x, conflict: (&FrequencyCapScoped{s: x.s}).conflictOptions(columns, target)}
+	return &FrequencyCapScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -42431,7 +41941,6 @@ func (u *FrequencyCapScopedUpsertOne) Ignore() *FrequencyCapScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *FrequencyCapScopedUpsertOne) DoNothing() *FrequencyCapScopedUpsertOne {
 	u.set = append(u.set, func(r *FrequencyCapUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -42480,10 +41989,9 @@ func (u *FrequencyCapScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // FrequencyCapScopedUpsertBulk is the "upsert" of several FrequencyCap entities.
 type FrequencyCapScopedUpsertBulk struct {
-	b       *FrequencyCapScopedCreateBulk
-	t       *FrequencyCapScoped
-	columns []string
-	set     []func(*FrequencyCapUpsertBulk)
+	b        *FrequencyCapScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*FrequencyCapUpsertBulk)
 }
 
 const (
@@ -42499,7 +42007,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *FrequencyCapScopedCreateBulk) OnConflictColumns(columns ...string) *FrequencyCapScopedUpsertBulk {
-	return &FrequencyCapScopedUpsertBulk{b: b, t: &FrequencyCapScoped{s: b.s}, columns: columns}
+	return &FrequencyCapScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -42538,7 +42046,7 @@ func (u *FrequencyCapScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -43213,27 +42721,12 @@ func (u *FrequencyCountScopedUpsert) UpdateUpdatedAt() *FrequencyCountScopedUpse
 
 const RoleOf_FrequencyCountScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *FrequencyCountScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(frequencycount.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // FrequencyCountScopedUpsertOne is the "upsert" of one FrequencyCount: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type FrequencyCountScopedUpsertOne struct {
 	x        *FrequencyCountScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*FrequencyCountUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -43256,7 +42749,7 @@ func (x *FrequencyCountScopedCreate) OnConflictColumns(columns ...string) *Frequ
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *FrequencyCountScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *FrequencyCountScopedUpsertOne {
-	return &FrequencyCountScopedUpsertOne{x: x, conflict: (&FrequencyCountScoped{s: x.s}).conflictOptions(columns, target)}
+	return &FrequencyCountScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -43274,7 +42767,6 @@ func (u *FrequencyCountScopedUpsertOne) Ignore() *FrequencyCountScopedUpsertOne 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *FrequencyCountScopedUpsertOne) DoNothing() *FrequencyCountScopedUpsertOne {
 	u.set = append(u.set, func(r *FrequencyCountUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -43323,10 +42815,9 @@ func (u *FrequencyCountScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // FrequencyCountScopedUpsertBulk is the "upsert" of several FrequencyCount entities.
 type FrequencyCountScopedUpsertBulk struct {
-	b       *FrequencyCountScopedCreateBulk
-	t       *FrequencyCountScoped
-	columns []string
-	set     []func(*FrequencyCountUpsertBulk)
+	b        *FrequencyCountScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*FrequencyCountUpsertBulk)
 }
 
 const (
@@ -43342,7 +42833,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *FrequencyCountScopedCreateBulk) OnConflictColumns(columns ...string) *FrequencyCountScopedUpsertBulk {
-	return &FrequencyCountScopedUpsertBulk{b: b, t: &FrequencyCountScoped{s: b.s}, columns: columns}
+	return &FrequencyCountScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -43381,7 +42872,7 @@ func (u *FrequencyCountScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -43911,27 +43402,12 @@ func (u *HeldOrderEventScopedUpsert) UpdateUpdatedAt() *HeldOrderEventScopedUpse
 
 const RoleOf_HeldOrderEventScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *HeldOrderEventScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(heldorderevent.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // HeldOrderEventScopedUpsertOne is the "upsert" of one HeldOrderEvent: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type HeldOrderEventScopedUpsertOne struct {
 	x        *HeldOrderEventScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*HeldOrderEventUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -43954,7 +43430,7 @@ func (x *HeldOrderEventScopedCreate) OnConflictColumns(columns ...string) *HeldO
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *HeldOrderEventScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *HeldOrderEventScopedUpsertOne {
-	return &HeldOrderEventScopedUpsertOne{x: x, conflict: (&HeldOrderEventScoped{s: x.s}).conflictOptions(columns, target)}
+	return &HeldOrderEventScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -43972,7 +43448,6 @@ func (u *HeldOrderEventScopedUpsertOne) Ignore() *HeldOrderEventScopedUpsertOne 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *HeldOrderEventScopedUpsertOne) DoNothing() *HeldOrderEventScopedUpsertOne {
 	u.set = append(u.set, func(r *HeldOrderEventUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -44021,10 +43496,9 @@ func (u *HeldOrderEventScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // HeldOrderEventScopedUpsertBulk is the "upsert" of several HeldOrderEvent entities.
 type HeldOrderEventScopedUpsertBulk struct {
-	b       *HeldOrderEventScopedCreateBulk
-	t       *HeldOrderEventScoped
-	columns []string
-	set     []func(*HeldOrderEventUpsertBulk)
+	b        *HeldOrderEventScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*HeldOrderEventUpsertBulk)
 }
 
 const (
@@ -44040,7 +43514,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *HeldOrderEventScopedCreateBulk) OnConflictColumns(columns ...string) *HeldOrderEventScopedUpsertBulk {
-	return &HeldOrderEventScopedUpsertBulk{b: b, t: &HeldOrderEventScoped{s: b.s}, columns: columns}
+	return &HeldOrderEventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -44079,7 +43553,7 @@ func (u *HeldOrderEventScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -44763,19 +44237,6 @@ func (u *HoldScopedUpsert) UpdateSetBy() *HoldScopedUpsert {
 
 const RoleOf_HoldScopedUpsert_UpdateSetBy = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *HoldScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(hold.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // HoldScopedUpsertOne is the "upsert" of one Hold: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type HoldScopedUpsertOne struct {
@@ -44806,7 +44267,7 @@ func (x *HoldScopedCreate) OnConflictColumns(columns ...string) *HoldScopedUpser
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *HoldScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *HoldScopedUpsertOne {
-	return &HoldScopedUpsertOne{x: x, conflict: (&HoldScoped{s: x.s}).conflictOptions(columns, target)}
+	return &HoldScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -44877,10 +44338,9 @@ func (u *HoldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // HoldScopedUpsertBulk is the "upsert" of several Hold entities.
 type HoldScopedUpsertBulk struct {
-	b       *HoldScopedCreateBulk
-	t       *HoldScoped
-	columns []string
-	set     []func(*HoldUpsertBulk)
+	b        *HoldScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*HoldUpsertBulk)
 }
 
 const (
@@ -44896,7 +44356,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *HoldScopedCreateBulk) OnConflictColumns(columns ...string) *HoldScopedUpsertBulk {
-	return &HoldScopedUpsertBulk{b: b, t: &HoldScoped{s: b.s}, columns: columns}
+	return &HoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -44939,7 +44399,7 @@ func (u *HoldScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -45697,19 +45157,6 @@ func (u *IdentitySecretScopedUpsert) UpdateSecretEncrypted() *IdentitySecretScop
 
 const RoleOf_IdentitySecretScopedUpsert_UpdateSecretEncrypted = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *IdentitySecretScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(identitysecret.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // IdentitySecretScopedUpsertOne is the "upsert" of one IdentitySecret: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type IdentitySecretScopedUpsertOne struct {
@@ -45740,7 +45187,7 @@ func (x *IdentitySecretScopedCreate) OnConflictColumns(columns ...string) *Ident
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *IdentitySecretScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IdentitySecretScopedUpsertOne {
-	return &IdentitySecretScopedUpsertOne{x: x, conflict: (&IdentitySecretScoped{s: x.s}).conflictOptions(columns, target)}
+	return &IdentitySecretScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -45811,10 +45258,9 @@ func (u *IdentitySecretScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // IdentitySecretScopedUpsertBulk is the "upsert" of several IdentitySecret entities.
 type IdentitySecretScopedUpsertBulk struct {
-	b       *IdentitySecretScopedCreateBulk
-	t       *IdentitySecretScoped
-	columns []string
-	set     []func(*IdentitySecretUpsertBulk)
+	b        *IdentitySecretScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IdentitySecretUpsertBulk)
 }
 
 const (
@@ -45830,7 +45276,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IdentitySecretScopedCreateBulk) OnConflictColumns(columns ...string) *IdentitySecretScopedUpsertBulk {
-	return &IdentitySecretScopedUpsertBulk{b: b, t: &IdentitySecretScoped{s: b.s}, columns: columns}
+	return &IdentitySecretScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -45873,7 +45319,7 @@ func (u *IdentitySecretScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -47100,19 +46546,6 @@ func (u *IntegrationScopedUpsert) ClearMaxPerDay() *IntegrationScopedUpsert {
 
 const RoleOf_IntegrationScopedUpsert_ClearMaxPerDay = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *IntegrationScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(integration.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // IntegrationScopedUpsertOne is the "upsert" of one Integration: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type IntegrationScopedUpsertOne struct {
@@ -47143,7 +46576,7 @@ func (x *IntegrationScopedCreate) OnConflictColumns(columns ...string) *Integrat
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *IntegrationScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IntegrationScopedUpsertOne {
-	return &IntegrationScopedUpsertOne{x: x, conflict: (&IntegrationScoped{s: x.s}).conflictOptions(columns, target)}
+	return &IntegrationScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -47214,10 +46647,9 @@ func (u *IntegrationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // IntegrationScopedUpsertBulk is the "upsert" of several Integration entities.
 type IntegrationScopedUpsertBulk struct {
-	b       *IntegrationScopedCreateBulk
-	t       *IntegrationScoped
-	columns []string
-	set     []func(*IntegrationUpsertBulk)
+	b        *IntegrationScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationUpsertBulk)
 }
 
 const (
@@ -47233,7 +46665,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IntegrationScopedCreateBulk) OnConflictColumns(columns ...string) *IntegrationScopedUpsertBulk {
-	return &IntegrationScopedUpsertBulk{b: b, t: &IntegrationScoped{s: b.s}, columns: columns}
+	return &IntegrationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -47276,7 +46708,7 @@ func (u *IntegrationScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -49215,27 +48647,12 @@ func (u *IntegrationProviderStateScopedUpsert) ClearProviderQuotaFailedAt() *Int
 
 const RoleOf_IntegrationProviderStateScopedUpsert_ClearProviderQuotaFailedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *IntegrationProviderStateScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(integrationproviderstate.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // IntegrationProviderStateScopedUpsertOne is the "upsert" of one IntegrationProviderState: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type IntegrationProviderStateScopedUpsertOne struct {
 	x        *IntegrationProviderStateScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*IntegrationProviderStateUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -49258,7 +48675,7 @@ func (x *IntegrationProviderStateScopedCreate) OnConflictColumns(columns ...stri
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *IntegrationProviderStateScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IntegrationProviderStateScopedUpsertOne {
-	return &IntegrationProviderStateScopedUpsertOne{x: x, conflict: (&IntegrationProviderStateScoped{s: x.s}).conflictOptions(columns, target)}
+	return &IntegrationProviderStateScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -49276,7 +48693,6 @@ func (u *IntegrationProviderStateScopedUpsertOne) Ignore() *IntegrationProviderS
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *IntegrationProviderStateScopedUpsertOne) DoNothing() *IntegrationProviderStateScopedUpsertOne {
 	u.set = append(u.set, func(r *IntegrationProviderStateUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -49325,10 +48741,9 @@ func (u *IntegrationProviderStateScopedUpsertOne) ID(ctx context.Context) (int64
 
 // IntegrationProviderStateScopedUpsertBulk is the "upsert" of several IntegrationProviderState entities.
 type IntegrationProviderStateScopedUpsertBulk struct {
-	b       *IntegrationProviderStateScopedCreateBulk
-	t       *IntegrationProviderStateScoped
-	columns []string
-	set     []func(*IntegrationProviderStateUpsertBulk)
+	b        *IntegrationProviderStateScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationProviderStateUpsertBulk)
 }
 
 const (
@@ -49344,7 +48759,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IntegrationProviderStateScopedCreateBulk) OnConflictColumns(columns ...string) *IntegrationProviderStateScopedUpsertBulk {
-	return &IntegrationProviderStateScopedUpsertBulk{b: b, t: &IntegrationProviderStateScoped{s: b.s}, columns: columns}
+	return &IntegrationProviderStateScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -49383,7 +48798,7 @@ func (u *IntegrationProviderStateScopedUpsertBulk) Exec(ctx context.Context) err
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -50511,27 +49926,12 @@ const RoleOf_InvitationScopedUpsert_ClearAcceptedAt = RoleStep
 
 const ClearsState_InvitationScopedUpsert_ClearAcceptedAt = "AcceptedAt"
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *InvitationScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(invitation.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // InvitationScopedUpsertOne is the "upsert" of one Invitation: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type InvitationScopedUpsertOne struct {
 	x        *InvitationScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*InvitationUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -50554,7 +49954,7 @@ func (x *InvitationScopedCreate) OnConflictColumns(columns ...string) *Invitatio
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *InvitationScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *InvitationScopedUpsertOne {
-	return &InvitationScopedUpsertOne{x: x, conflict: (&InvitationScoped{s: x.s}).conflictOptions(columns, target)}
+	return &InvitationScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -50572,7 +49972,6 @@ func (u *InvitationScopedUpsertOne) Ignore() *InvitationScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *InvitationScopedUpsertOne) DoNothing() *InvitationScopedUpsertOne {
 	u.set = append(u.set, func(r *InvitationUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -50621,10 +50020,9 @@ func (u *InvitationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // InvitationScopedUpsertBulk is the "upsert" of several Invitation entities.
 type InvitationScopedUpsertBulk struct {
-	b       *InvitationScopedCreateBulk
-	t       *InvitationScoped
-	columns []string
-	set     []func(*InvitationUpsertBulk)
+	b        *InvitationScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*InvitationUpsertBulk)
 }
 
 const (
@@ -50640,7 +50038,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *InvitationScopedCreateBulk) OnConflictColumns(columns ...string) *InvitationScopedUpsertBulk {
-	return &InvitationScopedUpsertBulk{b: b, t: &InvitationScoped{s: b.s}, columns: columns}
+	return &InvitationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -50679,7 +50077,7 @@ func (u *InvitationScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -51779,19 +51177,6 @@ func (u *JoinDomainScopedUpsert) ClearLastCheckedAt() *JoinDomainScopedUpsert {
 
 const RoleOf_JoinDomainScopedUpsert_ClearLastCheckedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *JoinDomainScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(joindomain.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // JoinDomainScopedUpsertOne is the "upsert" of one JoinDomain: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type JoinDomainScopedUpsertOne struct {
@@ -51822,7 +51207,7 @@ func (x *JoinDomainScopedCreate) OnConflictColumns(columns ...string) *JoinDomai
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *JoinDomainScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *JoinDomainScopedUpsertOne {
-	return &JoinDomainScopedUpsertOne{x: x, conflict: (&JoinDomainScoped{s: x.s}).conflictOptions(columns, target)}
+	return &JoinDomainScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -51893,10 +51278,9 @@ func (u *JoinDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // JoinDomainScopedUpsertBulk is the "upsert" of several JoinDomain entities.
 type JoinDomainScopedUpsertBulk struct {
-	b       *JoinDomainScopedCreateBulk
-	t       *JoinDomainScoped
-	columns []string
-	set     []func(*JoinDomainUpsertBulk)
+	b        *JoinDomainScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*JoinDomainUpsertBulk)
 }
 
 const (
@@ -51912,7 +51296,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *JoinDomainScopedCreateBulk) OnConflictColumns(columns ...string) *JoinDomainScopedUpsertBulk {
-	return &JoinDomainScopedUpsertBulk{b: b, t: &JoinDomainScoped{s: b.s}, columns: columns}
+	return &JoinDomainScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -51955,7 +51339,7 @@ func (u *JoinDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -52830,27 +52214,12 @@ func (u *MembershipScopedUpsert) ClearSecondFactorRemindedAt() *MembershipScoped
 
 const RoleOf_MembershipScopedUpsert_ClearSecondFactorRemindedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *MembershipScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(membership.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // MembershipScopedUpsertOne is the "upsert" of one Membership: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type MembershipScopedUpsertOne struct {
 	x        *MembershipScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*MembershipUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -52873,7 +52242,7 @@ func (x *MembershipScopedCreate) OnConflictColumns(columns ...string) *Membershi
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *MembershipScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *MembershipScopedUpsertOne {
-	return &MembershipScopedUpsertOne{x: x, conflict: (&MembershipScoped{s: x.s}).conflictOptions(columns, target)}
+	return &MembershipScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -52891,7 +52260,6 @@ func (u *MembershipScopedUpsertOne) Ignore() *MembershipScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *MembershipScopedUpsertOne) DoNothing() *MembershipScopedUpsertOne {
 	u.set = append(u.set, func(r *MembershipUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -52940,10 +52308,9 @@ func (u *MembershipScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // MembershipScopedUpsertBulk is the "upsert" of several Membership entities.
 type MembershipScopedUpsertBulk struct {
-	b       *MembershipScopedCreateBulk
-	t       *MembershipScoped
-	columns []string
-	set     []func(*MembershipUpsertBulk)
+	b        *MembershipScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*MembershipUpsertBulk)
 }
 
 const (
@@ -52959,7 +52326,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *MembershipScopedCreateBulk) OnConflictColumns(columns ...string) *MembershipScopedUpsertBulk {
-	return &MembershipScopedUpsertBulk{b: b, t: &MembershipScoped{s: b.s}, columns: columns}
+	return &MembershipScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -52998,7 +52365,7 @@ func (u *MembershipScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -54105,27 +53472,12 @@ func (u *OAuthCodeScopedUpsert) UpdateMembershipID() *OAuthCodeScopedUpsert {
 
 const RoleOf_OAuthCodeScopedUpsert_UpdateMembershipID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *OAuthCodeScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(oauthcode.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // OAuthCodeScopedUpsertOne is the "upsert" of one OAuthCode: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type OAuthCodeScopedUpsertOne struct {
 	x        *OAuthCodeScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*OAuthCodeUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -54148,7 +53500,7 @@ func (x *OAuthCodeScopedCreate) OnConflictColumns(columns ...string) *OAuthCodeS
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *OAuthCodeScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OAuthCodeScopedUpsertOne {
-	return &OAuthCodeScopedUpsertOne{x: x, conflict: (&OAuthCodeScoped{s: x.s}).conflictOptions(columns, target)}
+	return &OAuthCodeScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -54166,7 +53518,6 @@ func (u *OAuthCodeScopedUpsertOne) Ignore() *OAuthCodeScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *OAuthCodeScopedUpsertOne) DoNothing() *OAuthCodeScopedUpsertOne {
 	u.set = append(u.set, func(r *OAuthCodeUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -54215,10 +53566,9 @@ func (u *OAuthCodeScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // OAuthCodeScopedUpsertBulk is the "upsert" of several OAuthCode entities.
 type OAuthCodeScopedUpsertBulk struct {
-	b       *OAuthCodeScopedCreateBulk
-	t       *OAuthCodeScoped
-	columns []string
-	set     []func(*OAuthCodeUpsertBulk)
+	b        *OAuthCodeScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OAuthCodeUpsertBulk)
 }
 
 const (
@@ -54234,7 +53584,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OAuthCodeScopedCreateBulk) OnConflictColumns(columns ...string) *OAuthCodeScopedUpsertBulk {
-	return &OAuthCodeScopedUpsertBulk{b: b, t: &OAuthCodeScoped{s: b.s}, columns: columns}
+	return &OAuthCodeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -54273,7 +53623,7 @@ func (u *OAuthCodeScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -55317,27 +54667,12 @@ func (u *OrderScopedUpsert) ClearCreditedMessageID() *OrderScopedUpsert {
 
 const RoleOf_OrderScopedUpsert_ClearCreditedMessageID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *OrderScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(order.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // OrderScopedUpsertOne is the "upsert" of one Order: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type OrderScopedUpsertOne struct {
 	x        *OrderScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*OrderUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -55360,7 +54695,7 @@ func (x *OrderScopedCreate) OnConflictColumns(columns ...string) *OrderScopedUps
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *OrderScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderScopedUpsertOne {
-	return &OrderScopedUpsertOne{x: x, conflict: (&OrderScoped{s: x.s}).conflictOptions(columns, target)}
+	return &OrderScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -55378,7 +54713,6 @@ func (u *OrderScopedUpsertOne) Ignore() *OrderScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *OrderScopedUpsertOne) DoNothing() *OrderScopedUpsertOne {
 	u.set = append(u.set, func(r *OrderUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -55427,10 +54761,9 @@ func (u *OrderScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // OrderScopedUpsertBulk is the "upsert" of several Order entities.
 type OrderScopedUpsertBulk struct {
-	b       *OrderScopedCreateBulk
-	t       *OrderScoped
-	columns []string
-	set     []func(*OrderUpsertBulk)
+	b        *OrderScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OrderUpsertBulk)
 }
 
 const (
@@ -55446,7 +54779,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OrderScopedCreateBulk) OnConflictColumns(columns ...string) *OrderScopedUpsertBulk {
-	return &OrderScopedUpsertBulk{b: b, t: &OrderScoped{s: b.s}, columns: columns}
+	return &OrderScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -55485,7 +54818,7 @@ func (u *OrderScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -56512,27 +55845,12 @@ func (u *OrderMovementScopedUpsert) UpdateUpdatedAt() *OrderMovementScopedUpsert
 
 const RoleOf_OrderMovementScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *OrderMovementScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(ordermovement.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // OrderMovementScopedUpsertOne is the "upsert" of one OrderMovement: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type OrderMovementScopedUpsertOne struct {
 	x        *OrderMovementScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*OrderMovementUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -56555,7 +55873,7 @@ func (x *OrderMovementScopedCreate) OnConflictColumns(columns ...string) *OrderM
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *OrderMovementScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderMovementScopedUpsertOne {
-	return &OrderMovementScopedUpsertOne{x: x, conflict: (&OrderMovementScoped{s: x.s}).conflictOptions(columns, target)}
+	return &OrderMovementScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -56573,7 +55891,6 @@ func (u *OrderMovementScopedUpsertOne) Ignore() *OrderMovementScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *OrderMovementScopedUpsertOne) DoNothing() *OrderMovementScopedUpsertOne {
 	u.set = append(u.set, func(r *OrderMovementUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -56622,10 +55939,9 @@ func (u *OrderMovementScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // OrderMovementScopedUpsertBulk is the "upsert" of several OrderMovement entities.
 type OrderMovementScopedUpsertBulk struct {
-	b       *OrderMovementScopedCreateBulk
-	t       *OrderMovementScoped
-	columns []string
-	set     []func(*OrderMovementUpsertBulk)
+	b        *OrderMovementScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OrderMovementUpsertBulk)
 }
 
 const (
@@ -56641,7 +55957,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OrderMovementScopedCreateBulk) OnConflictColumns(columns ...string) *OrderMovementScopedUpsertBulk {
-	return &OrderMovementScopedUpsertBulk{b: b, t: &OrderMovementScoped{s: b.s}, columns: columns}
+	return &OrderMovementScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -56680,7 +55996,7 @@ func (u *OrderMovementScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -58802,27 +58118,12 @@ func (u *OutboundMessageScopedUpsert) ClearSubject() *OutboundMessageScopedUpser
 
 const RoleOf_OutboundMessageScopedUpsert_ClearSubject = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *OutboundMessageScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(outboundmessage.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // OutboundMessageScopedUpsertOne is the "upsert" of one OutboundMessage: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type OutboundMessageScopedUpsertOne struct {
 	x        *OutboundMessageScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*OutboundMessageUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -58845,7 +58146,7 @@ func (x *OutboundMessageScopedCreate) OnConflictColumns(columns ...string) *Outb
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *OutboundMessageScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OutboundMessageScopedUpsertOne {
-	return &OutboundMessageScopedUpsertOne{x: x, conflict: (&OutboundMessageScoped{s: x.s}).conflictOptions(columns, target)}
+	return &OutboundMessageScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -58863,7 +58164,6 @@ func (u *OutboundMessageScopedUpsertOne) Ignore() *OutboundMessageScopedUpsertOn
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *OutboundMessageScopedUpsertOne) DoNothing() *OutboundMessageScopedUpsertOne {
 	u.set = append(u.set, func(r *OutboundMessageUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -58912,10 +58212,9 @@ func (u *OutboundMessageScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 
 // OutboundMessageScopedUpsertBulk is the "upsert" of several OutboundMessage entities.
 type OutboundMessageScopedUpsertBulk struct {
-	b       *OutboundMessageScopedCreateBulk
-	t       *OutboundMessageScoped
-	columns []string
-	set     []func(*OutboundMessageUpsertBulk)
+	b        *OutboundMessageScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OutboundMessageUpsertBulk)
 }
 
 const (
@@ -58931,7 +58230,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OutboundMessageScopedCreateBulk) OnConflictColumns(columns ...string) *OutboundMessageScopedUpsertBulk {
-	return &OutboundMessageScopedUpsertBulk{b: b, t: &OutboundMessageScoped{s: b.s}, columns: columns}
+	return &OutboundMessageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -58970,7 +58269,7 @@ func (u *OutboundMessageScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -61841,27 +61140,12 @@ func (u *ProviderLimiterScopedUpsert) UpdateRefilledAt() *ProviderLimiterScopedU
 
 const RoleOf_ProviderLimiterScopedUpsert_UpdateRefilledAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *ProviderLimiterScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(providerlimiter.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // ProviderLimiterScopedUpsertOne is the "upsert" of one ProviderLimiter: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type ProviderLimiterScopedUpsertOne struct {
 	x        *ProviderLimiterScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*ProviderLimiterUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -61884,7 +61168,7 @@ func (x *ProviderLimiterScopedCreate) OnConflictColumns(columns ...string) *Prov
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *ProviderLimiterScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ProviderLimiterScopedUpsertOne {
-	return &ProviderLimiterScopedUpsertOne{x: x, conflict: (&ProviderLimiterScoped{s: x.s}).conflictOptions(columns, target)}
+	return &ProviderLimiterScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -61902,7 +61186,6 @@ func (u *ProviderLimiterScopedUpsertOne) Ignore() *ProviderLimiterScopedUpsertOn
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *ProviderLimiterScopedUpsertOne) DoNothing() *ProviderLimiterScopedUpsertOne {
 	u.set = append(u.set, func(r *ProviderLimiterUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -61951,10 +61234,9 @@ func (u *ProviderLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 
 // ProviderLimiterScopedUpsertBulk is the "upsert" of several ProviderLimiter entities.
 type ProviderLimiterScopedUpsertBulk struct {
-	b       *ProviderLimiterScopedCreateBulk
-	t       *ProviderLimiterScoped
-	columns []string
-	set     []func(*ProviderLimiterUpsertBulk)
+	b        *ProviderLimiterScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ProviderLimiterUpsertBulk)
 }
 
 const (
@@ -61970,7 +61252,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ProviderLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *ProviderLimiterScopedUpsertBulk {
-	return &ProviderLimiterScopedUpsertBulk{b: b, t: &ProviderLimiterScoped{s: b.s}, columns: columns}
+	return &ProviderLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -62009,7 +61291,7 @@ func (u *ProviderLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -63084,19 +62366,6 @@ func (u *RuleScopedUpsert) UpdateName() *RuleScopedUpsert {
 
 const RoleOf_RuleScopedUpsert_UpdateName = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *RuleScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(rule.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // RuleScopedUpsertOne is the "upsert" of one Rule: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type RuleScopedUpsertOne struct {
@@ -63127,7 +62396,7 @@ func (x *RuleScopedCreate) OnConflictColumns(columns ...string) *RuleScopedUpser
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *RuleScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleScopedUpsertOne {
-	return &RuleScopedUpsertOne{x: x, conflict: (&RuleScoped{s: x.s}).conflictOptions(columns, target)}
+	return &RuleScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -63198,10 +62467,9 @@ func (u *RuleScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // RuleScopedUpsertBulk is the "upsert" of several Rule entities.
 type RuleScopedUpsertBulk struct {
-	b       *RuleScopedCreateBulk
-	t       *RuleScoped
-	columns []string
-	set     []func(*RuleUpsertBulk)
+	b        *RuleScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RuleUpsertBulk)
 }
 
 const (
@@ -63217,7 +62485,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleScopedCreateBulk) OnConflictColumns(columns ...string) *RuleScopedUpsertBulk {
-	return &RuleScopedUpsertBulk{b: b, t: &RuleScoped{s: b.s}, columns: columns}
+	return &RuleScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -63260,7 +62528,7 @@ func (u *RuleScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -64546,27 +63814,12 @@ func (u *RuleFiringScopedUpsert) ClearCompletedAt() *RuleFiringScopedUpsert {
 
 const RoleOf_RuleFiringScopedUpsert_ClearCompletedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *RuleFiringScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(rulefiring.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // RuleFiringScopedUpsertOne is the "upsert" of one RuleFiring: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type RuleFiringScopedUpsertOne struct {
 	x        *RuleFiringScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*RuleFiringUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -64589,7 +63842,7 @@ func (x *RuleFiringScopedCreate) OnConflictColumns(columns ...string) *RuleFirin
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *RuleFiringScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleFiringScopedUpsertOne {
-	return &RuleFiringScopedUpsertOne{x: x, conflict: (&RuleFiringScoped{s: x.s}).conflictOptions(columns, target)}
+	return &RuleFiringScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -64607,7 +63860,6 @@ func (u *RuleFiringScopedUpsertOne) Ignore() *RuleFiringScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *RuleFiringScopedUpsertOne) DoNothing() *RuleFiringScopedUpsertOne {
 	u.set = append(u.set, func(r *RuleFiringUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -64656,10 +63908,9 @@ func (u *RuleFiringScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // RuleFiringScopedUpsertBulk is the "upsert" of several RuleFiring entities.
 type RuleFiringScopedUpsertBulk struct {
-	b       *RuleFiringScopedCreateBulk
-	t       *RuleFiringScoped
-	columns []string
-	set     []func(*RuleFiringUpsertBulk)
+	b        *RuleFiringScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RuleFiringUpsertBulk)
 }
 
 const (
@@ -64675,7 +63926,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleFiringScopedCreateBulk) OnConflictColumns(columns ...string) *RuleFiringScopedUpsertBulk {
-	return &RuleFiringScopedUpsertBulk{b: b, t: &RuleFiringScoped{s: b.s}, columns: columns}
+	return &RuleFiringScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -64714,7 +63965,7 @@ func (u *RuleFiringScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -65769,27 +65020,12 @@ func (u *RuleVersionScopedUpsert) UpdateActions() *RuleVersionScopedUpsert {
 
 const RoleOf_RuleVersionScopedUpsert_UpdateActions = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *RuleVersionScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(ruleversion.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // RuleVersionScopedUpsertOne is the "upsert" of one RuleVersion: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type RuleVersionScopedUpsertOne struct {
 	x        *RuleVersionScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*RuleVersionUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -65812,7 +65048,7 @@ func (x *RuleVersionScopedCreate) OnConflictColumns(columns ...string) *RuleVers
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *RuleVersionScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleVersionScopedUpsertOne {
-	return &RuleVersionScopedUpsertOne{x: x, conflict: (&RuleVersionScoped{s: x.s}).conflictOptions(columns, target)}
+	return &RuleVersionScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -65830,7 +65066,6 @@ func (u *RuleVersionScopedUpsertOne) Ignore() *RuleVersionScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *RuleVersionScopedUpsertOne) DoNothing() *RuleVersionScopedUpsertOne {
 	u.set = append(u.set, func(r *RuleVersionUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -65879,10 +65114,9 @@ func (u *RuleVersionScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // RuleVersionScopedUpsertBulk is the "upsert" of several RuleVersion entities.
 type RuleVersionScopedUpsertBulk struct {
-	b       *RuleVersionScopedCreateBulk
-	t       *RuleVersionScoped
-	columns []string
-	set     []func(*RuleVersionUpsertBulk)
+	b        *RuleVersionScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RuleVersionUpsertBulk)
 }
 
 const (
@@ -65898,7 +65132,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleVersionScopedCreateBulk) OnConflictColumns(columns ...string) *RuleVersionScopedUpsertBulk {
-	return &RuleVersionScopedUpsertBulk{b: b, t: &RuleVersionScoped{s: b.s}, columns: columns}
+	return &RuleVersionScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -65937,7 +65171,7 @@ func (u *RuleVersionScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -66782,27 +66016,12 @@ func (u *RuleVersionTriggerScopedUpsert) UpdateAction() *RuleVersionTriggerScope
 
 const RoleOf_RuleVersionTriggerScopedUpsert_UpdateAction = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *RuleVersionTriggerScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(ruleversiontrigger.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // RuleVersionTriggerScopedUpsertOne is the "upsert" of one RuleVersionTrigger: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type RuleVersionTriggerScopedUpsertOne struct {
 	x        *RuleVersionTriggerScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*RuleVersionTriggerUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -66825,7 +66044,7 @@ func (x *RuleVersionTriggerScopedCreate) OnConflictColumns(columns ...string) *R
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *RuleVersionTriggerScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleVersionTriggerScopedUpsertOne {
-	return &RuleVersionTriggerScopedUpsertOne{x: x, conflict: (&RuleVersionTriggerScoped{s: x.s}).conflictOptions(columns, target)}
+	return &RuleVersionTriggerScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -66843,7 +66062,6 @@ func (u *RuleVersionTriggerScopedUpsertOne) Ignore() *RuleVersionTriggerScopedUp
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *RuleVersionTriggerScopedUpsertOne) DoNothing() *RuleVersionTriggerScopedUpsertOne {
 	u.set = append(u.set, func(r *RuleVersionTriggerUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -66892,10 +66110,9 @@ func (u *RuleVersionTriggerScopedUpsertOne) ID(ctx context.Context) (int64, erro
 
 // RuleVersionTriggerScopedUpsertBulk is the "upsert" of several RuleVersionTrigger entities.
 type RuleVersionTriggerScopedUpsertBulk struct {
-	b       *RuleVersionTriggerScopedCreateBulk
-	t       *RuleVersionTriggerScoped
-	columns []string
-	set     []func(*RuleVersionTriggerUpsertBulk)
+	b        *RuleVersionTriggerScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RuleVersionTriggerUpsertBulk)
 }
 
 const (
@@ -66911,7 +66128,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleVersionTriggerScopedCreateBulk) OnConflictColumns(columns ...string) *RuleVersionTriggerScopedUpsertBulk {
-	return &RuleVersionTriggerScopedUpsertBulk{b: b, t: &RuleVersionTriggerScoped{s: b.s}, columns: columns}
+	return &RuleVersionTriggerScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -66950,7 +66167,7 @@ func (u *RuleVersionTriggerScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -67785,19 +67002,6 @@ func (u *SegmentScopedUpsert) UpdateCondition() *SegmentScopedUpsert {
 
 const RoleOf_SegmentScopedUpsert_UpdateCondition = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SegmentScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(segment.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SegmentScopedUpsertOne is the "upsert" of one Segment: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SegmentScopedUpsertOne struct {
@@ -67828,7 +67032,7 @@ func (x *SegmentScopedCreate) OnConflictColumns(columns ...string) *SegmentScope
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SegmentScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SegmentScopedUpsertOne {
-	return &SegmentScopedUpsertOne{x: x, conflict: (&SegmentScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SegmentScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -67899,10 +67103,9 @@ func (u *SegmentScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // SegmentScopedUpsertBulk is the "upsert" of several Segment entities.
 type SegmentScopedUpsertBulk struct {
-	b       *SegmentScopedCreateBulk
-	t       *SegmentScoped
-	columns []string
-	set     []func(*SegmentUpsertBulk)
+	b        *SegmentScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SegmentUpsertBulk)
 }
 
 const (
@@ -67918,7 +67121,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SegmentScopedCreateBulk) OnConflictColumns(columns ...string) *SegmentScopedUpsertBulk {
-	return &SegmentScopedUpsertBulk{b: b, t: &SegmentScoped{s: b.s}, columns: columns}
+	return &SegmentScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -67961,7 +67164,7 @@ func (u *SegmentScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -68763,27 +67966,12 @@ func (u *SendCapLimiterScopedUpsert) UpdateRefilledAt() *SendCapLimiterScopedUps
 
 const RoleOf_SendCapLimiterScopedUpsert_UpdateRefilledAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SendCapLimiterScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(sendcaplimiter.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SendCapLimiterScopedUpsertOne is the "upsert" of one SendCapLimiter: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SendCapLimiterScopedUpsertOne struct {
 	x        *SendCapLimiterScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*SendCapLimiterUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -68806,7 +67994,7 @@ func (x *SendCapLimiterScopedCreate) OnConflictColumns(columns ...string) *SendC
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SendCapLimiterScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendCapLimiterScopedUpsertOne {
-	return &SendCapLimiterScopedUpsertOne{x: x, conflict: (&SendCapLimiterScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SendCapLimiterScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -68824,7 +68012,6 @@ func (u *SendCapLimiterScopedUpsertOne) Ignore() *SendCapLimiterScopedUpsertOne 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *SendCapLimiterScopedUpsertOne) DoNothing() *SendCapLimiterScopedUpsertOne {
 	u.set = append(u.set, func(r *SendCapLimiterUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -68873,10 +68060,9 @@ func (u *SendCapLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // SendCapLimiterScopedUpsertBulk is the "upsert" of several SendCapLimiter entities.
 type SendCapLimiterScopedUpsertBulk struct {
-	b       *SendCapLimiterScopedCreateBulk
-	t       *SendCapLimiterScoped
-	columns []string
-	set     []func(*SendCapLimiterUpsertBulk)
+	b        *SendCapLimiterScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SendCapLimiterUpsertBulk)
 }
 
 const (
@@ -68892,7 +68078,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendCapLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *SendCapLimiterScopedUpsertBulk {
-	return &SendCapLimiterScopedUpsertBulk{b: b, t: &SendCapLimiterScoped{s: b.s}, columns: columns}
+	return &SendCapLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -68931,7 +68117,7 @@ func (u *SendCapLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -69983,19 +69169,6 @@ func (u *SendingDomainScopedUpsert) ClearDmarcFoundAt() *SendingDomainScopedUpse
 
 const RoleOf_SendingDomainScopedUpsert_ClearDmarcFoundAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SendingDomainScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(sendingdomain.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SendingDomainScopedUpsertOne is the "upsert" of one SendingDomain: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SendingDomainScopedUpsertOne struct {
@@ -70026,7 +69199,7 @@ func (x *SendingDomainScopedCreate) OnConflictColumns(columns ...string) *Sendin
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SendingDomainScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendingDomainScopedUpsertOne {
-	return &SendingDomainScopedUpsertOne{x: x, conflict: (&SendingDomainScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SendingDomainScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -70097,10 +69270,9 @@ func (u *SendingDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // SendingDomainScopedUpsertBulk is the "upsert" of several SendingDomain entities.
 type SendingDomainScopedUpsertBulk struct {
-	b       *SendingDomainScopedCreateBulk
-	t       *SendingDomainScoped
-	columns []string
-	set     []func(*SendingDomainUpsertBulk)
+	b        *SendingDomainScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SendingDomainUpsertBulk)
 }
 
 const (
@@ -70116,7 +69288,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendingDomainScopedCreateBulk) OnConflictColumns(columns ...string) *SendingDomainScopedUpsertBulk {
-	return &SendingDomainScopedUpsertBulk{b: b, t: &SendingDomainScoped{s: b.s}, columns: columns}
+	return &SendingDomainScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -70159,7 +69331,7 @@ func (u *SendingDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -71447,27 +70619,12 @@ func (u *SendingDomainEnvelopeScopedUpsert) UpdateCheckedAt() *SendingDomainEnve
 
 const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateCheckedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SendingDomainEnvelopeScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(sendingdomainenvelope.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SendingDomainEnvelopeScopedUpsertOne is the "upsert" of one SendingDomainEnvelope: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SendingDomainEnvelopeScopedUpsertOne struct {
 	x        *SendingDomainEnvelopeScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*SendingDomainEnvelopeUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -71490,7 +70647,7 @@ func (x *SendingDomainEnvelopeScopedCreate) OnConflictColumns(columns ...string)
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SendingDomainEnvelopeScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendingDomainEnvelopeScopedUpsertOne {
-	return &SendingDomainEnvelopeScopedUpsertOne{x: x, conflict: (&SendingDomainEnvelopeScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SendingDomainEnvelopeScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -71508,7 +70665,6 @@ func (u *SendingDomainEnvelopeScopedUpsertOne) Ignore() *SendingDomainEnvelopeSc
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *SendingDomainEnvelopeScopedUpsertOne) DoNothing() *SendingDomainEnvelopeScopedUpsertOne {
 	u.set = append(u.set, func(r *SendingDomainEnvelopeUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -71557,10 +70713,9 @@ func (u *SendingDomainEnvelopeScopedUpsertOne) ID(ctx context.Context) (int64, e
 
 // SendingDomainEnvelopeScopedUpsertBulk is the "upsert" of several SendingDomainEnvelope entities.
 type SendingDomainEnvelopeScopedUpsertBulk struct {
-	b       *SendingDomainEnvelopeScopedCreateBulk
-	t       *SendingDomainEnvelopeScoped
-	columns []string
-	set     []func(*SendingDomainEnvelopeUpsertBulk)
+	b        *SendingDomainEnvelopeScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SendingDomainEnvelopeUpsertBulk)
 }
 
 const (
@@ -71576,7 +70731,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendingDomainEnvelopeScopedCreateBulk) OnConflictColumns(columns ...string) *SendingDomainEnvelopeScopedUpsertBulk {
-	return &SendingDomainEnvelopeScopedUpsertBulk{b: b, t: &SendingDomainEnvelopeScoped{s: b.s}, columns: columns}
+	return &SendingDomainEnvelopeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -71615,7 +70770,7 @@ func (u *SendingDomainEnvelopeScopedUpsertBulk) Exec(ctx context.Context) error 
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -73059,27 +72214,12 @@ func (u *SendingWindowScopedUpsert) ClearSundayCloses() *SendingWindowScopedUpse
 
 const RoleOf_SendingWindowScopedUpsert_ClearSundayCloses = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SendingWindowScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(sendingwindow.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SendingWindowScopedUpsertOne is the "upsert" of one SendingWindow: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SendingWindowScopedUpsertOne struct {
 	x        *SendingWindowScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*SendingWindowUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -73102,7 +72242,7 @@ func (x *SendingWindowScopedCreate) OnConflictColumns(columns ...string) *Sendin
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SendingWindowScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendingWindowScopedUpsertOne {
-	return &SendingWindowScopedUpsertOne{x: x, conflict: (&SendingWindowScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SendingWindowScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -73120,7 +72260,6 @@ func (u *SendingWindowScopedUpsertOne) Ignore() *SendingWindowScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *SendingWindowScopedUpsertOne) DoNothing() *SendingWindowScopedUpsertOne {
 	u.set = append(u.set, func(r *SendingWindowUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -73169,10 +72308,9 @@ func (u *SendingWindowScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // SendingWindowScopedUpsertBulk is the "upsert" of several SendingWindow entities.
 type SendingWindowScopedUpsertBulk struct {
-	b       *SendingWindowScopedCreateBulk
-	t       *SendingWindowScoped
-	columns []string
-	set     []func(*SendingWindowUpsertBulk)
+	b        *SendingWindowScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SendingWindowUpsertBulk)
 }
 
 const (
@@ -73188,7 +72326,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendingWindowScopedCreateBulk) OnConflictColumns(columns ...string) *SendingWindowScopedUpsertBulk {
-	return &SendingWindowScopedUpsertBulk{b: b, t: &SendingWindowScoped{s: b.s}, columns: columns}
+	return &SendingWindowScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -73227,7 +72365,7 @@ func (u *SendingWindowScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -74828,27 +73966,12 @@ const RoleOf_StartTokenScopedUpsert_ClearUsedAt = RoleStep
 
 const ClearsState_StartTokenScopedUpsert_ClearUsedAt = "UsedAt"
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *StartTokenScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(starttoken.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // StartTokenScopedUpsertOne is the "upsert" of one StartToken: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type StartTokenScopedUpsertOne struct {
 	x        *StartTokenScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*StartTokenUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -74871,7 +73994,7 @@ func (x *StartTokenScopedCreate) OnConflictColumns(columns ...string) *StartToke
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *StartTokenScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *StartTokenScopedUpsertOne {
-	return &StartTokenScopedUpsertOne{x: x, conflict: (&StartTokenScoped{s: x.s}).conflictOptions(columns, target)}
+	return &StartTokenScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -74889,7 +74012,6 @@ func (u *StartTokenScopedUpsertOne) Ignore() *StartTokenScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *StartTokenScopedUpsertOne) DoNothing() *StartTokenScopedUpsertOne {
 	u.set = append(u.set, func(r *StartTokenUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -74938,10 +74060,9 @@ func (u *StartTokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // StartTokenScopedUpsertBulk is the "upsert" of several StartToken entities.
 type StartTokenScopedUpsertBulk struct {
-	b       *StartTokenScopedCreateBulk
-	t       *StartTokenScoped
-	columns []string
-	set     []func(*StartTokenUpsertBulk)
+	b        *StartTokenScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*StartTokenUpsertBulk)
 }
 
 const (
@@ -74957,7 +74078,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *StartTokenScopedCreateBulk) OnConflictColumns(columns ...string) *StartTokenScopedUpsertBulk {
-	return &StartTokenScopedUpsertBulk{b: b, t: &StartTokenScoped{s: b.s}, columns: columns}
+	return &StartTokenScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -74996,7 +74117,7 @@ func (u *StartTokenScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -75741,27 +74862,12 @@ const RoleOf_SuppressionScopedUpsert_ClearLiftedAt = RoleStep
 
 const ClearsState_SuppressionScopedUpsert_ClearLiftedAt = "LiftedAt"
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *SuppressionScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(suppression.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // SuppressionScopedUpsertOne is the "upsert" of one Suppression: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type SuppressionScopedUpsertOne struct {
 	x        *SuppressionScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*SuppressionUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -75784,7 +74890,7 @@ func (x *SuppressionScopedCreate) OnConflictColumns(columns ...string) *Suppress
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *SuppressionScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SuppressionScopedUpsertOne {
-	return &SuppressionScopedUpsertOne{x: x, conflict: (&SuppressionScoped{s: x.s}).conflictOptions(columns, target)}
+	return &SuppressionScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -75802,7 +74908,6 @@ func (u *SuppressionScopedUpsertOne) Ignore() *SuppressionScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *SuppressionScopedUpsertOne) DoNothing() *SuppressionScopedUpsertOne {
 	u.set = append(u.set, func(r *SuppressionUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -75851,10 +74956,9 @@ func (u *SuppressionScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // SuppressionScopedUpsertBulk is the "upsert" of several Suppression entities.
 type SuppressionScopedUpsertBulk struct {
-	b       *SuppressionScopedCreateBulk
-	t       *SuppressionScoped
-	columns []string
-	set     []func(*SuppressionUpsertBulk)
+	b        *SuppressionScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SuppressionUpsertBulk)
 }
 
 const (
@@ -75870,7 +74974,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SuppressionScopedCreateBulk) OnConflictColumns(columns ...string) *SuppressionScopedUpsertBulk {
-	return &SuppressionScopedUpsertBulk{b: b, t: &SuppressionScoped{s: b.s}, columns: columns}
+	return &SuppressionScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -75909,7 +75013,7 @@ func (u *SuppressionScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -76735,19 +75839,6 @@ func (u *TagScopedUpsert) UpdateName() *TagScopedUpsert {
 
 const RoleOf_TagScopedUpsert_UpdateName = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *TagScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(tag.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // TagScopedUpsertOne is the "upsert" of one Tag: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type TagScopedUpsertOne struct {
@@ -76778,7 +75869,7 @@ func (x *TagScopedCreate) OnConflictColumns(columns ...string) *TagScopedUpsertO
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *TagScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TagScopedUpsertOne {
-	return &TagScopedUpsertOne{x: x, conflict: (&TagScoped{s: x.s}).conflictOptions(columns, target)}
+	return &TagScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -76849,10 +75940,9 @@ func (u *TagScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // TagScopedUpsertBulk is the "upsert" of several Tag entities.
 type TagScopedUpsertBulk struct {
-	b       *TagScopedCreateBulk
-	t       *TagScoped
-	columns []string
-	set     []func(*TagUpsertBulk)
+	b        *TagScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TagUpsertBulk)
 }
 
 const (
@@ -76868,7 +75958,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TagScopedCreateBulk) OnConflictColumns(columns ...string) *TagScopedUpsertBulk {
-	return &TagScopedUpsertBulk{b: b, t: &TagScoped{s: b.s}, columns: columns}
+	return &TagScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -76911,7 +76001,7 @@ func (u *TagScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -77488,27 +76578,12 @@ func (u *TrackedLinkScopedUpsert) UpdateUpdatedAt() *TrackedLinkScopedUpsert {
 
 const RoleOf_TrackedLinkScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *TrackedLinkScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(trackedlink.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // TrackedLinkScopedUpsertOne is the "upsert" of one TrackedLink: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type TrackedLinkScopedUpsertOne struct {
 	x        *TrackedLinkScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*TrackedLinkUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -77531,7 +76606,7 @@ func (x *TrackedLinkScopedCreate) OnConflictColumns(columns ...string) *TrackedL
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *TrackedLinkScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TrackedLinkScopedUpsertOne {
-	return &TrackedLinkScopedUpsertOne{x: x, conflict: (&TrackedLinkScoped{s: x.s}).conflictOptions(columns, target)}
+	return &TrackedLinkScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -77549,7 +76624,6 @@ func (u *TrackedLinkScopedUpsertOne) Ignore() *TrackedLinkScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *TrackedLinkScopedUpsertOne) DoNothing() *TrackedLinkScopedUpsertOne {
 	u.set = append(u.set, func(r *TrackedLinkUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -77598,10 +76672,9 @@ func (u *TrackedLinkScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // TrackedLinkScopedUpsertBulk is the "upsert" of several TrackedLink entities.
 type TrackedLinkScopedUpsertBulk struct {
-	b       *TrackedLinkScopedCreateBulk
-	t       *TrackedLinkScoped
-	columns []string
-	set     []func(*TrackedLinkUpsertBulk)
+	b        *TrackedLinkScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TrackedLinkUpsertBulk)
 }
 
 const (
@@ -77617,7 +76690,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TrackedLinkScopedCreateBulk) OnConflictColumns(columns ...string) *TrackedLinkScopedUpsertBulk {
-	return &TrackedLinkScopedUpsertBulk{b: b, t: &TrackedLinkScoped{s: b.s}, columns: columns}
+	return &TrackedLinkScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -77656,7 +76729,7 @@ func (u *TrackedLinkScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -78444,19 +77517,6 @@ func (u *TrackingDomainScopedUpsert) ClearStateChangedAt() *TrackingDomainScoped
 
 const RoleOf_TrackingDomainScopedUpsert_ClearStateChangedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *TrackingDomainScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(trackingdomain.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // TrackingDomainScopedUpsertOne is the "upsert" of one TrackingDomain: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type TrackingDomainScopedUpsertOne struct {
@@ -78487,7 +77547,7 @@ func (x *TrackingDomainScopedCreate) OnConflictColumns(columns ...string) *Track
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *TrackingDomainScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TrackingDomainScopedUpsertOne {
-	return &TrackingDomainScopedUpsertOne{x: x, conflict: (&TrackingDomainScoped{s: x.s}).conflictOptions(columns, target)}
+	return &TrackingDomainScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -78558,10 +77618,9 @@ func (u *TrackingDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // TrackingDomainScopedUpsertBulk is the "upsert" of several TrackingDomain entities.
 type TrackingDomainScopedUpsertBulk struct {
-	b       *TrackingDomainScopedCreateBulk
-	t       *TrackingDomainScoped
-	columns []string
-	set     []func(*TrackingDomainUpsertBulk)
+	b        *TrackingDomainScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TrackingDomainUpsertBulk)
 }
 
 const (
@@ -78577,7 +77636,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TrackingDomainScopedCreateBulk) OnConflictColumns(columns ...string) *TrackingDomainScopedUpsertBulk {
-	return &TrackingDomainScopedUpsertBulk{b: b, t: &TrackingDomainScoped{s: b.s}, columns: columns}
+	return &TrackingDomainScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -78620,7 +77679,7 @@ func (u *TrackingDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -79581,27 +78640,12 @@ func (u *UnsubscribeScopedUpsert) ClearContactID() *UnsubscribeScopedUpsert {
 
 const RoleOf_UnsubscribeScopedUpsert_ClearContactID = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *UnsubscribeScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(unsubscribe.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // UnsubscribeScopedUpsertOne is the "upsert" of one Unsubscribe: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type UnsubscribeScopedUpsertOne struct {
 	x        *UnsubscribeScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*UnsubscribeUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -79624,7 +78668,7 @@ func (x *UnsubscribeScopedCreate) OnConflictColumns(columns ...string) *Unsubscr
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *UnsubscribeScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *UnsubscribeScopedUpsertOne {
-	return &UnsubscribeScopedUpsertOne{x: x, conflict: (&UnsubscribeScoped{s: x.s}).conflictOptions(columns, target)}
+	return &UnsubscribeScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -79642,7 +78686,6 @@ func (u *UnsubscribeScopedUpsertOne) Ignore() *UnsubscribeScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *UnsubscribeScopedUpsertOne) DoNothing() *UnsubscribeScopedUpsertOne {
 	u.set = append(u.set, func(r *UnsubscribeUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -79691,10 +78734,9 @@ func (u *UnsubscribeScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // UnsubscribeScopedUpsertBulk is the "upsert" of several Unsubscribe entities.
 type UnsubscribeScopedUpsertBulk struct {
-	b       *UnsubscribeScopedCreateBulk
-	t       *UnsubscribeScoped
-	columns []string
-	set     []func(*UnsubscribeUpsertBulk)
+	b        *UnsubscribeScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*UnsubscribeUpsertBulk)
 }
 
 const (
@@ -79710,7 +78752,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *UnsubscribeScopedCreateBulk) OnConflictColumns(columns ...string) *UnsubscribeScopedUpsertBulk {
-	return &UnsubscribeScopedUpsertBulk{b: b, t: &UnsubscribeScoped{s: b.s}, columns: columns}
+	return &UnsubscribeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -79749,7 +78791,7 @@ func (u *UnsubscribeScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -80613,27 +79655,12 @@ func (u *UsageScopedUpsert) UpdateComputedAt() *UsageScopedUpsert {
 
 const RoleOf_UsageScopedUpsert_UpdateComputedAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *UsageScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(usage.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // UsageScopedUpsertOne is the "upsert" of one Usage: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type UsageScopedUpsertOne struct {
 	x        *UsageScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*UsageUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -80656,7 +79683,7 @@ func (x *UsageScopedCreate) OnConflictColumns(columns ...string) *UsageScopedUps
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *UsageScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *UsageScopedUpsertOne {
-	return &UsageScopedUpsertOne{x: x, conflict: (&UsageScoped{s: x.s}).conflictOptions(columns, target)}
+	return &UsageScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -80674,7 +79701,6 @@ func (u *UsageScopedUpsertOne) Ignore() *UsageScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *UsageScopedUpsertOne) DoNothing() *UsageScopedUpsertOne {
 	u.set = append(u.set, func(r *UsageUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -80723,10 +79749,9 @@ func (u *UsageScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // UsageScopedUpsertBulk is the "upsert" of several Usage entities.
 type UsageScopedUpsertBulk struct {
-	b       *UsageScopedCreateBulk
-	t       *UsageScoped
-	columns []string
-	set     []func(*UsageUpsertBulk)
+	b        *UsageScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*UsageUpsertBulk)
 }
 
 const (
@@ -80742,7 +79767,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *UsageScopedCreateBulk) OnConflictColumns(columns ...string) *UsageScopedUpsertBulk {
-	return &UsageScopedUpsertBulk{b: b, t: &UsageScoped{s: b.s}, columns: columns}
+	return &UsageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -80781,7 +79806,7 @@ func (u *UsageScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -81582,27 +80607,12 @@ func (u *VisitorScopedUpsert) UpdateLastSeenAt() *VisitorScopedUpsert {
 
 const RoleOf_VisitorScopedUpsert_UpdateLastSeenAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *VisitorScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(visitor.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // VisitorScopedUpsertOne is the "upsert" of one Visitor: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type VisitorScopedUpsertOne struct {
 	x        *VisitorScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*VisitorUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -81625,7 +80635,7 @@ func (x *VisitorScopedCreate) OnConflictColumns(columns ...string) *VisitorScope
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *VisitorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *VisitorScopedUpsertOne {
-	return &VisitorScopedUpsertOne{x: x, conflict: (&VisitorScoped{s: x.s}).conflictOptions(columns, target)}
+	return &VisitorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -81643,7 +80653,6 @@ func (u *VisitorScopedUpsertOne) Ignore() *VisitorScopedUpsertOne {
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *VisitorScopedUpsertOne) DoNothing() *VisitorScopedUpsertOne {
 	u.set = append(u.set, func(r *VisitorUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -81692,10 +80701,9 @@ func (u *VisitorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 
 // VisitorScopedUpsertBulk is the "upsert" of several Visitor entities.
 type VisitorScopedUpsertBulk struct {
-	b       *VisitorScopedCreateBulk
-	t       *VisitorScoped
-	columns []string
-	set     []func(*VisitorUpsertBulk)
+	b        *VisitorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*VisitorUpsertBulk)
 }
 
 const (
@@ -81711,7 +80719,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *VisitorScopedCreateBulk) OnConflictColumns(columns ...string) *VisitorScopedUpsertBulk {
-	return &VisitorScopedUpsertBulk{b: b, t: &VisitorScoped{s: b.s}, columns: columns}
+	return &VisitorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -81750,7 +80758,7 @@ func (u *VisitorScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -82902,19 +81910,6 @@ func (u *WebhookEndpointScopedUpsert) ClearDisabledReason() *WebhookEndpointScop
 
 const RoleOf_WebhookEndpointScopedUpsert_ClearDisabledReason = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *WebhookEndpointScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(webhookendpoint.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // WebhookEndpointScopedUpsertOne is the "upsert" of one WebhookEndpoint: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type WebhookEndpointScopedUpsertOne struct {
@@ -82945,7 +81940,7 @@ func (x *WebhookEndpointScopedCreate) OnConflictColumns(columns ...string) *Webh
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *WebhookEndpointScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookEndpointScopedUpsertOne {
-	return &WebhookEndpointScopedUpsertOne{x: x, conflict: (&WebhookEndpointScoped{s: x.s}).conflictOptions(columns, target)}
+	return &WebhookEndpointScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -83016,10 +82011,9 @@ func (u *WebhookEndpointScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 
 // WebhookEndpointScopedUpsertBulk is the "upsert" of several WebhookEndpoint entities.
 type WebhookEndpointScopedUpsertBulk struct {
-	b       *WebhookEndpointScopedCreateBulk
-	t       *WebhookEndpointScoped
-	columns []string
-	set     []func(*WebhookEndpointUpsertBulk)
+	b        *WebhookEndpointScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WebhookEndpointUpsertBulk)
 }
 
 const (
@@ -83035,7 +82029,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *WebhookEndpointScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookEndpointScopedUpsertBulk {
-	return &WebhookEndpointScopedUpsertBulk{b: b, t: &WebhookEndpointScoped{s: b.s}, columns: columns}
+	return &WebhookEndpointScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -83078,7 +82072,7 @@ func (u *WebhookEndpointScopedUpsertBulk) Exec(ctx context.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
@@ -84295,27 +83289,12 @@ func (u *WebhookEndpointHealthScopedUpsert) ClearLastFailureAt() *WebhookEndpoin
 
 const RoleOf_WebhookEndpointHealthScopedUpsert_ClearLastFailureAt = RoleStep
 
-// conflictOptions confines the DO UPDATE part to rows of the Workspace.
-// target, when not nil, is the predicate of a partial unique index the conflict is inferred from.
-func (t *WebhookEndpointHealthScoped) conflictOptions(columns []string, target *sql.Predicate) []sql.ConflictOption {
-	opts := []sql.ConflictOption{
-		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ(webhookendpointhealth.FieldWorkspaceID, t.s.ws)),
-	}
-	if target != nil {
-		opts = append(opts, sql.ConflictWhere(target))
-	}
-	return opts
-}
-
 // WebhookEndpointHealthScopedUpsertOne is the "upsert" of one WebhookEndpointHealth: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type WebhookEndpointHealthScopedUpsertOne struct {
 	x        *WebhookEndpointHealthScopedCreate
 	conflict []sql.ConflictOption
 	set      []func(*WebhookEndpointHealthUpsertOne)
-	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
-	doNothing bool
 }
 
 const (
@@ -84338,7 +83317,7 @@ func (x *WebhookEndpointHealthScopedCreate) OnConflictColumns(columns ...string)
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
 func (x *WebhookEndpointHealthScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookEndpointHealthScopedUpsertOne {
-	return &WebhookEndpointHealthScopedUpsertOne{x: x, conflict: (&WebhookEndpointHealthScoped{s: x.s}).conflictOptions(columns, target)}
+	return &WebhookEndpointHealthScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -84356,7 +83335,6 @@ func (u *WebhookEndpointHealthScopedUpsertOne) Ignore() *WebhookEndpointHealthSc
 // DoNothing configures the conflict_action to `DO NOTHING`.
 func (u *WebhookEndpointHealthScopedUpsertOne) DoNothing() *WebhookEndpointHealthScopedUpsertOne {
 	u.set = append(u.set, func(r *WebhookEndpointHealthUpsertOne) { r.DoNothing() })
-	u.doNothing = true
 	return u
 }
 
@@ -84405,10 +83383,9 @@ func (u *WebhookEndpointHealthScopedUpsertOne) ID(ctx context.Context) (int64, e
 
 // WebhookEndpointHealthScopedUpsertBulk is the "upsert" of several WebhookEndpointHealth entities.
 type WebhookEndpointHealthScopedUpsertBulk struct {
-	b       *WebhookEndpointHealthScopedCreateBulk
-	t       *WebhookEndpointHealthScoped
-	columns []string
-	set     []func(*WebhookEndpointHealthUpsertBulk)
+	b        *WebhookEndpointHealthScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WebhookEndpointHealthUpsertBulk)
 }
 
 const (
@@ -84424,7 +83401,7 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *WebhookEndpointHealthScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookEndpointHealthScopedUpsertBulk {
-	return &WebhookEndpointHealthScopedUpsertBulk{b: b, t: &WebhookEndpointHealthScoped{s: b.s}, columns: columns}
+	return &WebhookEndpointHealthScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -84463,7 +83440,7 @@ func (u *WebhookEndpointHealthScopedUpsertBulk) Exec(ctx context.Context) error 
 		if err != nil {
 			return nil, err
 		}
-		r := raw.OnConflict(u.t.conflictOptions(u.columns, nil)...)
+		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
