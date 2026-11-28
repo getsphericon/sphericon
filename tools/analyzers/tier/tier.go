@@ -4,9 +4,9 @@
 // new driver or a moved tier changes both or fails.
 //
 // The drivers receive input from outside the program: an HTTP handler of a surface or of a public
-// endpoint with the security handlers and the Problem mapping the surfaces share (which easement
-// puts in a row below the other drivers so that they can import them), MCP, the job runners and the
-// command line. The wiring builds the program and handles no input: the composition root, the
+// endpoint with the security handlers, the Problem mapping and the modules the surfaces share (which
+// easement puts in a row below the other drivers so that they can import them), MCP, the job runners
+// and the command line. The wiring builds the program and handles no input: the composition root, the
 // router with its middleware (internal/server) and the Enterprise Edition (ee/ee.go), which easement
 // lists beside the drivers only to fence what it imports.
 //
@@ -50,11 +50,12 @@ var handlers = []string{
 }
 
 // drivers are every package that receives input from outside the program: the handlers with the
-// security handlers and the Problem mapping they share, MCP, the job runners of the core and of the
-// Enterprise Edition, and the command line with its driver package.
+// security handlers, the Problem mapping and the modules they share, MCP, the job runners of the
+// core and of the Enterprise Edition, and the command line with its driver package.
 var drivers = append([]string{
 	"internal/api/auth",
 	"internal/api/problem",
+	"internal/api/surface",
 	"internal/mcpserver",
 	"internal/jobs",
 	"ee/jobs",

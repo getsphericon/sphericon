@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
+	apisurface "github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/api/tlsask"
 	apitracking "github.com/getsphericon/sphericon/internal/api/tracking"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
@@ -1191,6 +1192,7 @@ var surfacesPackage = do.Package(
 		}
 		return db.NewPageMigrations(cfg.DatabaseURL, cfg.MigrateTimeout, do.MustInvoke[*db.SchemaWatch](i)), nil
 	}),
+	do.Lazy(sharedDeps),
 	do.Lazy(externalDeps),
 	do.Lazy(siteDeps),
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
@@ -1246,7 +1248,7 @@ var surfacesPackage = do.Package(
 			return Handler{}, err
 		}
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
-			new(do.MustInvoke[apisite.Deps](i)), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
+			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), linksSurface(i), apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
 			do.MustInvoke[*externalAPI](i).Handler, mcp, staff, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
@@ -1295,88 +1297,19 @@ func linksSurface(i do.Injector) http.Handler {
 	})
 }
 
-// externalDeps is what the /api handlers are built from.
-func externalDeps(i do.Injector) (apiexternal.Deps, error) {
-	edition := do.MustInvoke[*ee.Edition](i)
-	return apiexternal.Deps{
+// sharedDeps is what the /api and the /site handlers are both built from.
+func sharedDeps(i do.Injector) (apisurface.Shared, error) {
+	return apisurface.Shared{
 		Clock:                 do.MustInvoke[Clock](i),
-		Revenues:              do.MustInvoke[*orders.Revenues](i),
-		Workspaces:            do.MustInvoke[*workspaces.Module](i),
-		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
 		Bus:                   do.MustInvoke[*events.Bus](i),
-		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
-		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
-		Segments:              do.MustInvoke[*segments.Module](i),
-		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
-		EventRecording:        do.MustInvoke[*eventrecording.Module](i),
-		Contacts:              do.MustInvoke[*contacts.Module](i),
-		Erasure:               do.MustInvoke[*contacterasure.UseCase](i),
-		Tags:                  do.MustInvoke[*tags.Module](i),
-		TagDeletion:           do.MustInvoke[*tagdeletion.UseCase](i),
-		CustomFieldRetyping:   do.MustInvoke[*customfieldretyping.UseCase](i),
-		Bindings:              do.MustInvoke[*bindings.Module](i),
-		Templates:             do.MustInvoke[*emailtemplates.Module](i),
-		BrandKit:              do.MustInvoke[*brandkits.Module](i),
-		Automations:           do.MustInvoke[*automations.Module](i),
-		Rules:                 do.MustInvoke[*rules.Module](i),
-		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
-		Reputation:            do.MustInvoke[*reputation.Module](i),
-		Integrations:          do.MustInvoke[*integrations.Module](i),
-		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
-		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
-		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
-		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
-		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
-		Tokens:                do.MustInvoke[*apitokens.Module](i),
 		Audit:                 do.MustInvoke[*auditlog.Log](i),
-		Export:                exportstream.New(edition.Export, do.MustInvoke[*auditlog.Log](i), do.MustInvoke[*secrets.Cipher](i)),
-		Suppressions:          do.MustInvoke[*suppressions.Module](i),
-		Confirmations:         do.MustInvoke[*confirmations.Module](i),
-		ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
-		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
-		Exports:               dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
-
-		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
-	}, nil
-}
-
-// siteDeps is what the /site handlers are built from.
-func siteDeps(i do.Injector) (apisite.Deps, error) {
-	cfg := do.MustInvoke[*config.Config](i)
-	bus := do.MustInvoke[*events.Bus](i)
-	accountLink, _, err := accountlink.FromConfig(cfg)
-	if err != nil {
-		return apisite.Deps{}, err
-	}
-	return apisite.Deps{
-		Revenues:              do.MustInvoke[*orders.Revenues](i),
-		SignupSurvey:          do.MustInvoke[*signupsurveyresponses.Module](i),
-		SignupItems:           do.MustInvoke[*signupitems.Module](i),
-		ConsentRecords:        do.MustInvoke[*consentrecords.Module](i),
-		Instance:              do.MustInvoke[*instancestates.Module](i),
-		Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
-		AccountLink:           accountLink,
-		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
-		Attention:             do.MustInvoke[*needsattentionreport.UseCase](i),
-		SetupChecklist:        do.MustInvoke[*setupchecklist.Module](i),
-		SupportEmail:          cfg.SupportEmail,
-		Origins:               apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
-		Users:                 do.MustInvoke[*users.Module](i),
-		Invitations:           do.MustInvoke[*invitations.Module](i),
 		Workspaces:            do.MustInvoke[*workspaces.Module](i),
-		Memberships:           do.MustInvoke[*memberships.Module](i),
-		Attempts:              do.MustInvoke[*throttle.Attempts](i),
-		OAuth:                 do.MustInvoke[*oauthclients.Module](i),
-		APITokens:             do.MustInvoke[*apitokens.Module](i),
-		Bus:                   bus,
-		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
-		IdentityTokens:        do.MustInvoke[*identitytokens.Module](i),
-		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
-		Segments:              do.MustInvoke[*segments.Module](i),
-		ContactsExport:        do.MustInvoke[*contactsexport.Module](i),
-		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
+		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
+		Revenues:              do.MustInvoke[*orders.Revenues](i),
 		Contacts:              do.MustInvoke[*contacts.Module](i),
 		Erasure:               do.MustInvoke[*contacterasure.UseCase](i),
+		Segments:              do.MustInvoke[*segments.Module](i),
+		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
 		Tags:                  do.MustInvoke[*tags.Module](i),
 		TagDeletion:           do.MustInvoke[*tagdeletion.UseCase](i),
 		CustomFieldRetyping:   do.MustInvoke[*customfieldretyping.UseCase](i),
@@ -1385,40 +1318,84 @@ func siteDeps(i do.Injector) (apisite.Deps, error) {
 		Confirmations:         do.MustInvoke[*confirmations.Module](i),
 		ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
 		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
-		ChannelStops:          do.MustInvoke[*channelstop.Module](i),
-		Exports:               dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
-		ContactImports:        do.MustInvoke[*contactimports.Module](i),
-		Bindings:              do.MustInvoke[*bindings.Module](i),
 		Templates:             do.MustInvoke[*emailtemplates.Module](i),
-		TemplateViews:         do.MustInvoke[*emailtemplates.Views](i),
 		BrandKit:              do.MustInvoke[*brandkits.Module](i),
-		Automations:           do.MustInvoke[*automations.Module](i),
-		Rules:                 do.MustInvoke[*rules.Module](i),
-		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
-		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
-		AutomationViews:       do.MustInvoke[*automations.Views](i),
+		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
+		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
+		Bindings:              do.MustInvoke[*bindings.Module](i),
+		Integrations:          do.MustInvoke[*integrations.Module](i),
+		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
 		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
-		JoinDomains:           do.MustInvoke[*joindomains.Module](i),
-		Integrations:          do.MustInvoke[*integrations.Module](i),
-		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
 		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
-		Tokens:                do.MustInvoke[*authtoken.Signer](i),
-		Sessions:              do.MustInvoke[*apiauth.Sessions](i),
-		Tracker:               do.MustInvoke[*messagetoken.Tracker](i),
-		AppURL:                cfg.AppURL,
-		Audit:                 do.MustInvoke[*auditlog.Log](i),
-		SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
-		Admission:             do.MustInvoke[*admission.Module](i),
-		UserLogin:             do.MustInvoke[*userlogin.Module](i),
-		SignUp:                do.MustInvoke[*signup.Module](i),
-		UserDeletion:          do.MustInvoke[*userdeletion.UseCase](i),
-		Passkeys:              do.MustInvoke[*passkeys.Module](i),
-		Analytics:             do.MustInvoke[*analyticsreport.UseCase](i),
-		Clock:                 do.MustInvoke[Clock](i),
-		Signin:                do.MustInvoke[*signinprovider.Providers](i),
-		Migrations:            do.MustInvoke[apisite.Migrations](i),
+		Automations:           do.MustInvoke[*automations.Module](i),
+		Rules:                 do.MustInvoke[*rules.Module](i),
+		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
+	}, nil
+}
+
+// externalDeps is what the /api handlers are built from.
+func externalDeps(i do.Injector) (apiexternal.Deps, error) {
+	edition := do.MustInvoke[*ee.Edition](i)
+	return apiexternal.Deps{
+		Shared:         do.MustInvoke[apisurface.Shared](i),
+		EventRecording: do.MustInvoke[*eventrecording.Module](i),
+		Reputation:     do.MustInvoke[*reputation.Module](i),
+		Tokens:         do.MustInvoke[*apitokens.Module](i),
+		Export:         exportstream.New(edition.Export, do.MustInvoke[*auditlog.Log](i), do.MustInvoke[*secrets.Cipher](i)),
+		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
+	}, nil
+}
+
+// siteDeps is what the /site handlers are built from.
+func siteDeps(i do.Injector) (*apisite.Deps, error) {
+	cfg := do.MustInvoke[*config.Config](i)
+	bus := do.MustInvoke[*events.Bus](i)
+	accountLink, _, err := accountlink.FromConfig(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return &apisite.Deps{
+		Shared:          do.MustInvoke[apisurface.Shared](i),
+		Links:           do.MustInvoke[*users.Links](i),
+		SignupSurvey:    do.MustInvoke[*signupsurveyresponses.Module](i),
+		SignupItems:     do.MustInvoke[*signupitems.Module](i),
+		ConsentRecords:  do.MustInvoke[*consentrecords.Module](i),
+		Instance:        do.MustInvoke[*instancestates.Module](i),
+		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
+		AccountLink:     accountLink,
+		Attention:       do.MustInvoke[*needsattentionreport.UseCase](i),
+		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
+		SupportEmail:    cfg.SupportEmail,
+		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
+		Users:           do.MustInvoke[*users.Module](i),
+		Invitations:     do.MustInvoke[*invitations.Module](i),
+		Memberships:     do.MustInvoke[*memberships.Module](i),
+		Attempts:        do.MustInvoke[*throttle.Attempts](i),
+		OAuth:           do.MustInvoke[*oauthclients.Module](i),
+		APITokens:       do.MustInvoke[*apitokens.Module](i),
+		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),
+		ContactsExport:  do.MustInvoke[*contactsexport.Module](i),
+		ChannelStops:    do.MustInvoke[*channelstop.Module](i),
+		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
+		ContactImports:  do.MustInvoke[*contactimports.Module](i),
+		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
+		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
+		AutomationViews: do.MustInvoke[*automations.Views](i),
+		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
+		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
+		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
+		AppURL:          cfg.AppURL,
+		SecondFactor:    do.MustInvoke[*secondfactors.Module](i),
+		Admission:       do.MustInvoke[*admission.Module](i),
+		UserLogin:       do.MustInvoke[*userlogin.Module](i),
+		SignUp:          do.MustInvoke[*signup.Module](i),
+		UserDeletion:    do.MustInvoke[*userdeletion.UseCase](i),
+		Passkeys:        do.MustInvoke[*passkeys.Module](i),
+		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
+		Signin:          do.MustInvoke[*signinprovider.Providers](i),
+		Migrations:      do.MustInvoke[apisite.Migrations](i),
 	}, nil
 }
 
