@@ -3193,6 +3193,32 @@ func encodeSiteWorkspacesGetConfirmationEmailResponse(response *SiteConfirmation
 	return nil
 }
 
+func encodeSiteWorkspacesGetControlGroupResponse(response *SiteControlGroupResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspacesGetControlGroupReportResponse(response *ControlGroupReport, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteWorkspacesGetRevenueSettingsResponse(response *SiteRevenueSettingsResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -3377,6 +3403,19 @@ func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceResource, w http.
 }
 
 func encodeSiteWorkspacesUpdateConfirmationEmailResponse(response *SiteConfirmationEmailResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspacesUpdateControlGroupResponse(response *SiteControlGroupResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

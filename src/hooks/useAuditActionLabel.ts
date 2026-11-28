@@ -42,6 +42,7 @@ export function useAuditActionLabel() {
       'workspace.abuse_unexempt': t(($) => $.auditActions.workspaceAbuseUnexempt),
       'workspace.send_cap_change': t(($) => $.auditActions.workspaceSendCapChange),
       'workspace.sending_rules_change': t(($) => $.auditActions.workspaceSendingRulesChange),
+      'workspace.control_group_change': t(($) => $.auditActions.workspaceControlGroupChange),
       'contact.import': t(($) => $.auditActions.contactImport),
       'contact.export': t(($) => $.auditActions.contactExport),
       'audit_log.export': t(($) => $.auditActions.auditLogExport),

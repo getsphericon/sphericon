@@ -113,6 +113,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend timestamp
 // goverter:extend revision
+// goverter:extend controlGroupShare
 // goverter:extend nilFloat64
 // goverter:extend optNilString
 // goverter:extend optNilStrings
@@ -283,6 +284,14 @@ type Converter interface {
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
 	// The revenue settings are two columns of the Workspace (ADR 0064).
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
+	// The Workspace's Control group (ADR 0163) with the revision it was read at.
+	ControlGroupToResource(source workspaces.ControlGroup) siteapi.SiteControlGroupResource
+	// The periods of the Control group report, the running one first (ADR 0163).
+	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []siteapi.ControlGroupPeriodReport
+	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
+	// goverter:map Currency ReportingCurrency
+	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
+	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
@@ -1241,6 +1250,10 @@ func nilTimeZone(v *string) siteapi.NilTimeZoneName {
 // nilRegionalFormat is the User's Regional format, null while the app follows the Instance's language.
 func nilRegionalFormat(v *string) siteapi.NilRegionalFormat {
 	return convert.Nil[siteapi.NilRegionalFormat]((*siteapi.RegionalFormat)(v))
+}
+
+func controlGroupShare(v int) siteapi.ControlGroupShare {
+	return siteapi.ControlGroupShare(narrow.Int32(v))
 }
 
 func attributionWindowDays(v int) siteapi.AttributionWindowDays {

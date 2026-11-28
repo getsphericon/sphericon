@@ -96,6 +96,9 @@ const (
 	// ActionWorkspaceSendingRulesChange: an Owner or Admin replaced the Frequency caps and the
 	// Sending windows (ADR 0134, ADR 0137); the diff names each list that changed.
 	ActionWorkspaceSendingRulesChange = "workspace.sending_rules_change"
+	// ActionWorkspaceControlGroupChange: an Owner or Admin turned the Control group on or off,
+	// changed its share or reset it (ADR 0163); the diff names what changed.
+	ActionWorkspaceControlGroupChange = "workspace.control_group_change"
 	ActionContactImport               = "contact.import"
 	// ActionContactExport: a Member took Contacts out: one Contact's Data export (ADR 0021), or a
 	// Segment's or every Contact as CSV (ADR 0138), recorded as the stream starts.
@@ -134,6 +137,7 @@ var ExplicitAuditActions = []string{
 	ActionWorkspaceAbuseUnexempt,
 	ActionWorkspaceSendCapChange,
 	ActionWorkspaceSendingRulesChange,
+	ActionWorkspaceControlGroupChange,
 	ActionContactImport,
 	ActionContactExport,
 	ActionAuditLogExport,

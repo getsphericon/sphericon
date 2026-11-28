@@ -2299,6 +2299,27 @@ func (UnimplementedHandler) SiteWorkspacesGetConfirmationEmail(ctx context.Conte
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWorkspacesGetControlGroup implements SiteWorkspaces_getControlGroup operation.
+//
+// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
+// began. Open to every member.
+//
+// GET /workspaces/{workspaceId}/control-group
+func (UnimplementedHandler) SiteWorkspacesGetControlGroup(ctx context.Context, params SiteWorkspacesGetControlGroupParams) (r *SiteControlGroupResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesGetControlGroupReport implements SiteWorkspaces_getControlGroupReport operation.
+//
+// Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
+// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
+// each difference and its 95% confidence interval. Open to every member.
+//
+// GET /workspaces/{workspaceId}/control-group/report
+func (UnimplementedHandler) SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (r *ControlGroupReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWorkspacesGetRevenueSettings implements SiteWorkspaces_getRevenueSettings operation.
 //
 // Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -2465,6 +2486,20 @@ func (UnimplementedHandler) SiteWorkspacesUpdate(ctx context.Context, req *SiteU
 //
 // PUT /workspaces/{workspaceId}/confirmation-email
 func (UnimplementedHandler) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (r *SiteConfirmationEmailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesUpdateControlGroup implements SiteWorkspaces_updateControlGroup operation.
+//
+// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
+// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
+// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
+// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
+// changes nothing records none.
+//
+// PUT /workspaces/{workspaceId}/control-group
+func (UnimplementedHandler) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (r *SiteControlGroupResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

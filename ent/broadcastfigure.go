@@ -63,6 +63,8 @@ type BroadcastFigure struct {
 	SkippedUnsubscribedEverything int `json:"skipped_unsubscribed_everything,omitempty"`
 	// SkippedUnsubscribedSource holds the value of the "skipped_unsubscribed_source" field.
 	SkippedUnsubscribedSource int `json:"skipped_unsubscribed_source,omitempty"`
+	// SkippedControlGroup holds the value of the "skipped_control_group" field.
+	SkippedControlGroup int `json:"skipped_control_group,omitempty"`
 	// SkippedUnconfirmed holds the value of the "skipped_unconfirmed" field.
 	SkippedUnconfirmed int `json:"skipped_unconfirmed,omitempty"`
 	// SkippedNoDestination holds the value of the "skipped_no_destination" field.
@@ -121,7 +123,7 @@ func (*BroadcastFigure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcastfigure.FieldID, broadcastfigure.FieldWorkspaceID, broadcastfigure.FieldBroadcastID, broadcastfigure.FieldRecipients, broadcastfigure.FieldUnsubscribed, broadcastfigure.FieldSent, broadcastfigure.FieldSkipped, broadcastfigure.FieldFailed, broadcastfigure.FieldPending, broadcastfigure.FieldCancelled, broadcastfigure.FieldDelivered, broadcastfigure.FieldUndelivered, broadcastfigure.FieldBounced, broadcastfigure.FieldComplained, broadcastfigure.FieldOpened, broadcastfigure.FieldClicked, broadcastfigure.FieldCaptured, broadcastfigure.FieldUntracked, broadcastfigure.FieldSkippedSuppressed, broadcastfigure.FieldSkippedUnsubscribedEverything, broadcastfigure.FieldSkippedUnsubscribedSource, broadcastfigure.FieldSkippedUnconfirmed, broadcastfigure.FieldSkippedNoDestination, broadcastfigure.FieldSkippedContactErased, broadcastfigure.FieldSkippedNoLocalTime, broadcastfigure.FieldSkippedFrequencyCap, broadcastfigure.FieldSingleZone:
+		case broadcastfigure.FieldID, broadcastfigure.FieldWorkspaceID, broadcastfigure.FieldBroadcastID, broadcastfigure.FieldRecipients, broadcastfigure.FieldUnsubscribed, broadcastfigure.FieldSent, broadcastfigure.FieldSkipped, broadcastfigure.FieldFailed, broadcastfigure.FieldPending, broadcastfigure.FieldCancelled, broadcastfigure.FieldDelivered, broadcastfigure.FieldUndelivered, broadcastfigure.FieldBounced, broadcastfigure.FieldComplained, broadcastfigure.FieldOpened, broadcastfigure.FieldClicked, broadcastfigure.FieldCaptured, broadcastfigure.FieldUntracked, broadcastfigure.FieldSkippedSuppressed, broadcastfigure.FieldSkippedUnsubscribedEverything, broadcastfigure.FieldSkippedUnsubscribedSource, broadcastfigure.FieldSkippedControlGroup, broadcastfigure.FieldSkippedUnconfirmed, broadcastfigure.FieldSkippedNoDestination, broadcastfigure.FieldSkippedContactErased, broadcastfigure.FieldSkippedNoLocalTime, broadcastfigure.FieldSkippedFrequencyCap, broadcastfigure.FieldSingleZone:
 			values[i] = new(sql.NullInt64)
 		case broadcastfigure.FieldCreatedAt, broadcastfigure.FieldUpdatedAt, broadcastfigure.FieldPrunedAt:
 			values[i] = new(sql.NullTime)
@@ -278,6 +280,12 @@ func (_m *BroadcastFigure) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SkippedUnsubscribedSource = int(value.Int64)
 			}
+		case broadcastfigure.FieldSkippedControlGroup:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field skipped_control_group", values[i])
+			} else if value.Valid {
+				_m.SkippedControlGroup = int(value.Int64)
+			}
 		case broadcastfigure.FieldSkippedUnconfirmed:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field skipped_unconfirmed", values[i])
@@ -432,6 +440,9 @@ func (_m *BroadcastFigure) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("skipped_unsubscribed_source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SkippedUnsubscribedSource))
+	builder.WriteString(", ")
+	builder.WriteString("skipped_control_group=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SkippedControlGroup))
 	builder.WriteString(", ")
 	builder.WriteString("skipped_unconfirmed=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SkippedUnconfirmed))

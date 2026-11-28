@@ -316,6 +316,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend timestamp
 // goverter:extend revision
+// goverter:extend controlGroupShare
 // goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
@@ -336,6 +337,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optNilImageURL
 // goverter:extend optNilDate
 // goverter:extend optNilTimestamp
+// goverter:extend nilTimestamp
 // goverter:extend optNilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -624,6 +626,12 @@ type Converter interface {
 	// attaches them through SendingRulesToResource.
 	// goverter:ignore SendingRules
 	WorkspaceToResource(source *ent.Workspace) externalapi.WorkspaceResource
+	// The periods of the Control group report, the running one first (ADR 0163).
+	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
+	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
+	// goverter:map Currency ReportingCurrency
+	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
+	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) externalapi.SendingRules
@@ -1102,6 +1110,11 @@ func optNilImageURL(v *string) externalapi.OptNilImageUrl {
 
 func optNilDate(v *time.Time) externalapi.OptNilDate { return convert.Opt[externalapi.OptNilDate](v) }
 
+// nilTimestamp is a required time that may be null (the end of the period that runs now).
+func nilTimestamp(v *time.Time) externalapi.NilTimestamp {
+	return convert.Nil[externalapi.NilTimestamp]((*externalapi.Timestamp)(v))
+}
+
 func optNilTimestamp(v *time.Time) externalapi.OptNilTimestamp {
 	return convert.Opt[externalapi.OptNilTimestamp]((*externalapi.Timestamp)(v))
 }
@@ -1532,4 +1545,8 @@ func envelopePermission(v string) externalapi.NilString {
 // envelopeCheckedAt is when an envelope was read, null when it never was.
 func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
 	return convert.Nil[externalapi.NilTimestamp]((*externalapi.Timestamp)(v))
+}
+
+func controlGroupShare(v int) externalapi.ControlGroupShare {
+	return externalapi.ControlGroupShare(narrow.Int32(v))
 }

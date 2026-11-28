@@ -1653,6 +1653,21 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/confirmation-email
 	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// SiteWorkspacesGetControlGroup invokes SiteWorkspaces_getControlGroup operation.
+	//
+	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
+	// began. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/control-group
+	SiteWorkspacesGetControlGroup(ctx context.Context, params SiteWorkspacesGetControlGroupParams) (*SiteControlGroupResource, error)
+	// SiteWorkspacesGetControlGroupReport invokes SiteWorkspaces_getControlGroupReport operation.
+	//
+	// Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
+	// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
+	// each difference and its 95% confidence interval. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/control-group/report
+	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error)
 	// SiteWorkspacesGetRevenueSettings invokes SiteWorkspaces_getRevenueSettings operation.
 	//
 	// Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -1777,6 +1792,17 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/confirmation-email
 	SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// SiteWorkspacesUpdateControlGroup invokes SiteWorkspaces_updateControlGroup operation.
+	//
+	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
+	// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
+	// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+	// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
+	// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
+	// changes nothing records none.
+	//
+	// PUT /workspaces/{workspaceId}/control-group
+	SiteWorkspacesUpdateControlGroup(ctx context.Context, request *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (*SiteControlGroupResource, error)
 	// SiteWorkspacesUpdateRevenueSettings invokes SiteWorkspaces_updateRevenueSettings operation.
 	//
 	// Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
@@ -34292,6 +34318,279 @@ func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, par
 	return result, nil
 }
 
+// SiteWorkspacesGetControlGroup invokes SiteWorkspaces_getControlGroup operation.
+//
+// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
+// began. Open to every member.
+//
+// GET /workspaces/{workspaceId}/control-group
+func (c *Client) SiteWorkspacesGetControlGroup(ctx context.Context, params SiteWorkspacesGetControlGroupParams) (*SiteControlGroupResource, error) {
+	res, err := c.sendSiteWorkspacesGetControlGroup(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetControlGroup(ctx context.Context, params SiteWorkspacesGetControlGroupParams) (res *SiteControlGroupResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getControlGroup"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/control-group"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetControlGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/control-group"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetControlGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetControlGroupResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesGetControlGroupReport invokes SiteWorkspaces_getControlGroupReport operation.
+//
+// Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
+// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
+// each difference and its 95% confidence interval. Open to every member.
+//
+// GET /workspaces/{workspaceId}/control-group/report
+func (c *Client) SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error) {
+	res, err := c.sendSiteWorkspacesGetControlGroupReport(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (res *ControlGroupReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getControlGroupReport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/control-group/report"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetControlGroupReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/control-group/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesGetControlGroupReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetControlGroupReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesGetRevenueSettings invokes SiteWorkspaces_getRevenueSettings operation.
 //
 // Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -36323,6 +36622,149 @@ func (c *Client) sendSiteWorkspacesUpdateConfirmationEmail(ctx context.Context, 
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesUpdateConfirmationEmailResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesUpdateControlGroup invokes SiteWorkspaces_updateControlGroup operation.
+//
+// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
+// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
+// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
+// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
+// changes nothing records none.
+//
+// PUT /workspaces/{workspaceId}/control-group
+func (c *Client) SiteWorkspacesUpdateControlGroup(ctx context.Context, request *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (*SiteControlGroupResource, error) {
+	res, err := c.sendSiteWorkspacesUpdateControlGroup(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesUpdateControlGroup(ctx context.Context, request *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (res *SiteControlGroupResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_updateControlGroup"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/control-group"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesUpdateControlGroupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/control-group"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteWorkspacesUpdateControlGroupRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesUpdateControlGroupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesUpdateControlGroupResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

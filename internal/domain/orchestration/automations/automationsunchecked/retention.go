@@ -115,6 +115,8 @@ func setSkipped(c *ent.AutomationFigureScopedCreate, r skipreason.Reason, n int)
 		c.SetSkippedUnsubscribedEverything(n)
 	case skipreason.UnsubscribedSource:
 		c.SetSkippedUnsubscribedSource(n)
+	case skipreason.ControlGroup:
+		c.SetSkippedControlGroup(n)
 	case skipreason.Unconfirmed:
 		c.SetSkippedUnconfirmed(n)
 	case skipreason.NoDestination:
@@ -136,6 +138,8 @@ func addSkipped(u *ent.AutomationFigureScopedUpsert, r skipreason.Reason, n int)
 		u.AddSkippedUnsubscribedEverything(n)
 	case skipreason.UnsubscribedSource:
 		u.AddSkippedUnsubscribedSource(n)
+	case skipreason.ControlGroup:
+		u.AddSkippedControlGroup(n)
 	case skipreason.Unconfirmed:
 		u.AddSkippedUnconfirmed(n)
 	case skipreason.NoDestination:

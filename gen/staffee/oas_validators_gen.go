@@ -110,6 +110,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "workspace.sending_rules_change":
 		return nil
+	case "workspace.control_group_change":
+		return nil
 	case "contact.import":
 		return nil
 	case "contact.export":

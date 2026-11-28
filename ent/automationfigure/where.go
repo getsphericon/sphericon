@@ -112,6 +112,11 @@ func SkippedUnsubscribedSource(v int) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldEQ(FieldSkippedUnsubscribedSource, v))
 }
 
+// SkippedControlGroup applies equality check predicate on the "skipped_control_group" field. It's identical to SkippedControlGroupEQ.
+func SkippedControlGroup(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldSkippedControlGroup, v))
+}
+
 // SkippedUnconfirmed applies equality check predicate on the "skipped_unconfirmed" field. It's identical to SkippedUnconfirmedEQ.
 func SkippedUnconfirmed(v int) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldEQ(FieldSkippedUnconfirmed, v))
@@ -584,6 +589,46 @@ func SkippedUnsubscribedSourceLT(v int) predicate.AutomationFigure {
 // SkippedUnsubscribedSourceLTE applies the LTE predicate on the "skipped_unsubscribed_source" field.
 func SkippedUnsubscribedSourceLTE(v int) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldLTE(FieldSkippedUnsubscribedSource, v))
+}
+
+// SkippedControlGroupEQ applies the EQ predicate on the "skipped_control_group" field.
+func SkippedControlGroupEQ(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldSkippedControlGroup, v))
+}
+
+// SkippedControlGroupNEQ applies the NEQ predicate on the "skipped_control_group" field.
+func SkippedControlGroupNEQ(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNEQ(FieldSkippedControlGroup, v))
+}
+
+// SkippedControlGroupIn applies the In predicate on the "skipped_control_group" field.
+func SkippedControlGroupIn(vs ...int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldIn(FieldSkippedControlGroup, vs...))
+}
+
+// SkippedControlGroupNotIn applies the NotIn predicate on the "skipped_control_group" field.
+func SkippedControlGroupNotIn(vs ...int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNotIn(FieldSkippedControlGroup, vs...))
+}
+
+// SkippedControlGroupGT applies the GT predicate on the "skipped_control_group" field.
+func SkippedControlGroupGT(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGT(FieldSkippedControlGroup, v))
+}
+
+// SkippedControlGroupGTE applies the GTE predicate on the "skipped_control_group" field.
+func SkippedControlGroupGTE(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGTE(FieldSkippedControlGroup, v))
+}
+
+// SkippedControlGroupLT applies the LT predicate on the "skipped_control_group" field.
+func SkippedControlGroupLT(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLT(FieldSkippedControlGroup, v))
+}
+
+// SkippedControlGroupLTE applies the LTE predicate on the "skipped_control_group" field.
+func SkippedControlGroupLTE(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLTE(FieldSkippedControlGroup, v))
 }
 
 // SkippedUnconfirmedEQ applies the EQ predicate on the "skipped_unconfirmed" field.

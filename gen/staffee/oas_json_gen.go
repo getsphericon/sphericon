@@ -252,6 +252,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWorkspaceSendCapChange
 	case AuditActionWorkspaceSendingRulesChange:
 		*s = AuditActionWorkspaceSendingRulesChange
+	case AuditActionWorkspaceControlGroupChange:
+		*s = AuditActionWorkspaceControlGroupChange
 	case AuditActionContactImport:
 		*s = AuditActionContactImport
 	case AuditActionContactExport:

@@ -188,6 +188,22 @@ func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 	assert.Empty(t, d.box.sent)
 }
 
+// A recipient in the Control group (ADR 0163) is Skipped with control_group: no marketing reaches
+// it. testhelper.HoldoutSalt draws Alice into Acme's group.
+func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
+	d := newDelivery(t, time.Now)
+	d.env.OpenControlGroup(d.t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
+	id := d.recipient(fixtures.ContactAliceID)
+
+	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
+
+	msg := d.messageOf(id)
+	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
+	assert.Equal(t, skipreason.ControlGroup, *msg.SkippedReason)
+	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.ControlGroup: 1}}, d.stats())
+	assert.Empty(t, d.box.sent)
+}
+
 func TestRecipientThatCannotRenderFails(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	id := d.recipient(fixtures.ContactAliceID)

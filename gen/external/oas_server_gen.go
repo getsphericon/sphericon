@@ -834,6 +834,17 @@ type Handler interface {
 	//
 	// PUT /webhooks/{id}
 	WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhookResource, error)
+	// WorkspaceControlGroupReport implements Workspace_controlGroupReport operation.
+	//
+	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
+	// message and the rest, their net revenue per Contact, the share of them that ordered and their Orders
+	// per Contact, with each difference (the rest's minus the Control group's) and its 95% confidence
+	// interval. Use it, not credited revenue, to tell what the marketing adds: a credited Order may have
+	// come anyway. Empty while the Control group was never on; only a person turns it on, resets it or
+	// changes its share, in the console.
+	//
+	// GET /workspace/control-group-report
+	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error)
 	// WorkspaceGet implements Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement

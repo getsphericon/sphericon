@@ -81,6 +81,9 @@ it is how a test puts a row into the state it needs at a chosen moment: the fixt
 and the pending Outbound message are lapsed and stale, and `env.ExtendHold`, `env.ClaimOutbound`,
 `env.ClaimRecipient`, `env.PlaceRecipient` (parked recipients), `env.SuppressDestination` and
 `env.UnsubscribeFromBroadcasts` (the lifted Suppression and a per-Automation opt-out) move them.
+No fixture holds an open Control group period, which would hold back the marketing of every test of
+its Workspace: `env.OpenControlGroup` opens one with a salt of the test's, and `testhelper.HoldoutSalt`
+draws Alice, Tessa and Liam into Acme's group and leaves Carol out (ADR 0163).
 A test that sends through Telegram or Twilio uses the fixture Integrations: `env.AcmeTelegram` and
 `env.AcmeTwilio` add their bot and account to the fakes, and `env.AcmeSecondTelegram` a second bot
 of Acme for a test that needs two. A test of an SMS or Telegram Broadcast sends one of Lacuna's

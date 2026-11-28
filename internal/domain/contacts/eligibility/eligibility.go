@@ -1,13 +1,14 @@
 // Package eligibility derives whether a message on a channel from a sending
 // source may reach a destination (ADR 0001, 0013). Eligibility is never a stored
 // flag on the Contact; it is computed in layers against three destination-keyed
-// stores:
+// stores and the Workspace's Control group:
 //
 //  1. (channel, destination) in Suppression            → never (global hard floor)
 //  2. (channel, destination) unsubscribed "everything"  → never
 //  3. (channel, destination) unsubscribed from source   → never
-//  4. no Confirmation, where the Channel asks for one     → never
-//  5. otherwise                                         → send
+//  4. the Contact in the Workspace's Control group      → never (ADR 0163)
+//  5. no Confirmation, where the Channel asks for one     → never
+//  6. otherwise                                         → send
 //
 // Which Channel asks for a Confirmation (ADR 0077): sms always; email only when the Workspace
 // requires confirmed opt-in; a Channel of Bindings never, the Binding being the opt-in.
@@ -15,10 +16,12 @@
 // The layers are defined exactly once (see layers) and consumed in two shapes that
 // therefore cannot drift: Check decides one (workspace, destination) pair, and
 // Audience narrows a Contact query to the Contacts with an eligible Destination. The rule is
-// keyed by destination, never by Contact — a transactional destination may have no Contact.
+// keyed by destination — a transactional destination may have no Contact — but for the Control
+// group, the one layer keyed by the Contact: a check that names no Contact skips it, and so does a
+// marketing message's Destination checked for itself (Reachable, the Channel states).
 //
 // Which layers apply is the Mode a message is checked in (mode.go): a marketing message all of
-// them under its Sending source; a transactional send (ADR 0005) Suppression only (you cannot opt out
+// them under its Sending source, the Control group included; a transactional send (ADR 0005) Suppression only (you cannot opt out
 // of, nor must you confirm, your own password reset); a confirmation email (ADR 0013) Suppression,
 // and an opt-out of everything when the Workspace asked for it. Whether the workspace requires
 // confirmed opt-in is read inside the rule, so no caller can forget the confirmation gate.
@@ -54,7 +57,7 @@ import (
 type Decision struct {
 	Eligible bool
 	// Reason is empty when Eligible; otherwise the Skipped reason Send-eligibility gives (one of
-	// skipreason's first four).
+	// skipreason's first five).
 	Reason skipreason.Reason
 }
 
@@ -68,6 +71,10 @@ func New() *Module { return &Module{} }
 type CheckInput struct {
 	Channel     channels.Channel
 	Destination string
+	// ContactID is the Contact the Destination reaches, 0 for none (a Transactional address of no
+	// one): a marketing message to a Contact in the Workspace's Control group is Skipped
+	// (skipreason.ControlGroup), and with no Contact that layer is not met.
+	ContactID int64
 	// Mode is what the message is checked for (Marketing, Transactional, a confirmation's).
 	Mode Mode
 }
@@ -94,6 +101,9 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 	r := ref{
 		workspace:   func(b *sql.Builder) { b.Arg(s.WorkspaceID()) },
 		destination: func(b *sql.Builder) { b.Arg(d) },
+	}
+	if in.ContactID != 0 {
+		r.contact = func(b *sql.Builder) { b.Arg(in.ContactID) }
 	}
 	var reason []string
 	err := s.Suppression().Query().
@@ -164,6 +174,7 @@ func (phoneDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate
 	r := ref{
 		workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
 		destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldPhone)) },
+		contact:     contactID(s),
 	}
 	s.Where(sql.And(sql.NotNull(s.C(contact.FieldPhone)), eligible(r)))
 }
@@ -189,6 +200,7 @@ func (d bindingDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predi
 	r := ref{
 		workspace:   func(w *sql.Builder) { w.WriteString(b.C(entbinding.FieldWorkspaceID)) },
 		destination: func(w *sql.Builder) { w.WriteString(b.C(entbinding.FieldDestination)) },
+		contact:     contactID(s),
 	}
 	sub.Where(sql.And(
 		sql.EQ(b.C(entbinding.FieldIntegrationID), d.integration),
@@ -198,16 +210,33 @@ func (d bindingDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predi
 	s.Where(sql.Exists(sub))
 }
 
-// Audience narrows a Contact query to the Contacts reachable at dest on its Channel in mode: they
-// have the Destination and it is eligible. A Mode no constructor made keeps nobody. It composes with
-// a Segment predicate (both are predicate.Contact).
+// Audience narrows a Contact query to the Contacts a message in mode reaches at dest on its
+// Channel: they have the Destination, it is eligible, and a marketing message's Contact is outside
+// the Workspace's Control group. A Mode no constructor made keeps nobody. It composes with a Segment
+// predicate (both are predicate.Contact).
 func Audience(dest Destination, mode Mode) predicate.Contact {
+	return audience(dest, mode, true)
+}
+
+// Reachable is Audience for the Destination alone: the Control group, a layer of the Contact, is
+// left to the send. It is what a Segment condition on a Destination's standing tests (a phone that
+// can be texted), which a Contact keeps whatever group it falls in.
+func Reachable(dest Destination, mode Mode) predicate.Contact {
+	return audience(dest, mode, false)
+}
+
+// audience narrows to the Contacts with an eligible Destination, meeting the Control group when
+// byContact.
+func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 	return func(s *sql.Selector) {
 		if !mode.valid() {
 			s.Where(sql.False())
 			return
 		}
 		dest.reach(s, func(r ref) *sql.Predicate {
+			if !byContact {
+				r.contact = nil
+			}
 			ls := layers(r, dest.channel(), mode)
 			kept := make([]*sql.Predicate, len(ls))
 			for i, l := range ls {
@@ -288,10 +317,13 @@ func UnconfirmedMailable() predicate.Contact {
 
 // ref names the (workspace, destination) a layer is evaluated for, as SQL
 // expression writers: a correlated Contact column pair for the batch form, bound
-// arguments for a single Check.
+// arguments for a single Check. contact names the Contact the Destination reaches, for the one
+// layer keyed by it (the Control group); nil when there is none to name, and that layer is then
+// not met.
 type ref struct {
 	workspace   func(*sql.Builder)
 	destination func(*sql.Builder)
+	contact     func(*sql.Builder)
 }
 
 // contactRef correlates to the outer contacts row and its (lower-cased) email. Writers defer
@@ -301,7 +333,13 @@ func contactRef(s *sql.Selector) ref {
 	return ref{
 		workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
 		destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
+		contact:     contactID(s),
 	}
+}
+
+// contactID writes the outer contacts row's id.
+func contactID(s *sql.Selector) func(*sql.Builder) {
+	return func(b *sql.Builder) { b.WriteString(s.C(contact.FieldID)) }
 }
 
 // layer is one rule of the eligibility model: blocks is true when the layer
@@ -361,13 +399,19 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		return []layer{suppressed, everything}
 	case ModeMarketing:
 	}
-	out := make([]layer, 0, 4)
+	out := make([]layer, 0, 5)
 	out = append(out, suppressed, everything,
 		layer{
 			reason: skipreason.UnsubscribedSource,
 			state:  StateOptedOut,
 			blocks: sql.Exists(match(r, unsubscribes, channel, unsubscribe.FieldSendingSource, mode.Source())),
 		})
+	if r.contact != nil {
+		// Before the Channel's Confirmation, and before a Channel of Bindings returns: no marketing
+		// message reaches the group, on any Channel (ADR 0163). It names no Channel state, being the
+		// Contact's and not the Destination's, and the Channel states name no Contact.
+		out = append(out, layer{reason: skipreason.ControlGroup, blocks: inOpenControlGroup(r)})
+	}
 	unconfirmed := sql.NotExists(match(r, confirmations, channel))
 	switch channel {
 	case channels.Telegram:

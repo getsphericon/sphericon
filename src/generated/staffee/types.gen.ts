@@ -67,6 +67,7 @@ export const AuditAction = {
   WORKSPACE_ABUSE_UNEXEMPT: 'workspace.abuse_unexempt',
   WORKSPACE_SEND_CAP_CHANGE: 'workspace.send_cap_change',
   WORKSPACE_SENDING_RULES_CHANGE: 'workspace.sending_rules_change',
+  WORKSPACE_CONTROL_GROUP_CHANGE: 'workspace.control_group_change',
   CONTACT_IMPORT: 'contact.import',
   CONTACT_EXPORT: 'contact.export',
   AUDIT_LOG_EXPORT: 'audit_log.export',

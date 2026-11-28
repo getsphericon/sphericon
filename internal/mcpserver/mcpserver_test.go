@@ -66,7 +66,7 @@ var (
 		"contacts_list", "contacts_create", "contacts_get", "contacts_update", "contacts_delete", "contacts_erase_by", "contacts_export",
 		"broadcasts_list", "broadcasts_create", "broadcasts_get", "broadcasts_update",
 		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
-		"events_record", "events_actions_list", "whoami", "workspace_get",
+		"events_record", "events_actions_list", "whoami", "workspace_get", "workspace_control_group_report",
 		"custom_fields_list", "custom_fields_update", "sending_domains_list", "sending_domains_create", "sending_domains_get", "sending_domains_update", "sending_domains_delete", "sending_domains_verify", "sending_domains_rates",
 		"tracking_domains_list", "tracking_domains_set", "tracking_domains_verify",
 		"integrations_list", "integrations_create", "integrations_get", "integrations_update", "integrations_delete", "presets_list",
@@ -394,6 +394,26 @@ func TestMCPWorkspaceGetReadsTheSendCap(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &ws))
 	assert.Equal(t, 5000, ws.SendCap.PerDay)
 	assert.Equal(t, 3, ws.SendCap.SentLast24h)
+}
+
+// An agent proves what the marketing adds with the Control group report (ADR 0163), read through
+// the tool projected from GET /workspace/control-group-report.
+func TestMCPReadsTheControlGroupReport(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.HoldoutID)), "workspace_control_group_report", nil)
+
+	require.False(t, res.IsError, text(t, res))
+	var report struct {
+		Periods []struct {
+			ControlGroupContacts int `json:"controlGroupContacts"`
+			RestContacts         int `json:"restContacts"`
+		} `json:"periods"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &report))
+	require.Len(t, report.Periods, 1)
+	assert.Equal(t, 185, report.Periods[0].ControlGroupContacts)
+	assert.Equal(t, 1815, report.Periods[0].RestContacts)
 }
 
 // An agent reads its Workspace's sending rules (ADR 0134, ADR 0137) through the tool projected from

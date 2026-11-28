@@ -213,6 +213,7 @@ var (
 		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
+		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
@@ -235,19 +236,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_figures_automations_automation",
-				Columns:    []*schema.Column{AutomationFiguresColumns[19]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[20]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_figures_automation_versions_version",
-				Columns:    []*schema.Column{AutomationFiguresColumns[20]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[21]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "automation_figures_workspaces_automation_figures",
-				Columns:    []*schema.Column{AutomationFiguresColumns[21]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -256,12 +257,12 @@ var (
 			{
 				Name:    "automation_figures_workspace_automation_version_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationFiguresColumns[21], AutomationFiguresColumns[19], AutomationFiguresColumns[20], AutomationFiguresColumns[3]},
+				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[20], AutomationFiguresColumns[21], AutomationFiguresColumns[3]},
 			},
 			{
 				Name:    "automation_figures_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationFiguresColumns[21], AutomationFiguresColumns[20]},
+				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[21]},
 			},
 		},
 	}
@@ -536,7 +537,7 @@ var (
 		{Name: "reached_at", Type: field.TypeTime},
 		{Name: "left_at", Type: field.TypeTime, Nullable: true},
 		{Name: "outcome", Type: field.TypeEnum, Nullable: true, Enums: []string{"done", "skipped", "path"}},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
 		{Name: "path_id", Type: field.TypeString, Nullable: true},
 		{Name: "path_outcomes", Type: field.TypeJSON, Nullable: true},
 		{Name: "due_at", Type: field.TypeTime, Nullable: true},
@@ -845,6 +846,7 @@ var (
 		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
+		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
@@ -863,13 +865,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_figures_broadcasts_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[28]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[29]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_figures_workspaces_broadcast_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[29]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[30]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -878,7 +880,7 @@ var (
 			{
 				Name:    "broadcast_figures_workspace_id_broadcast_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastFiguresColumns[29], BroadcastFiguresColumns[28]},
+				Columns: []*schema.Column{BroadcastFiguresColumns[30], BroadcastFiguresColumns[29]},
 			},
 		},
 	}
@@ -1438,6 +1440,46 @@ var (
 				Name:    "contacttag_workspace_id_tag_id",
 				Unique:  false,
 				Columns: []*schema.Column{ContactTagsColumns[2], ContactTagsColumns[1]},
+			},
+		},
+	}
+	// ControlGroupPeriodsColumns holds the columns for the "control_group_periods" table.
+	ControlGroupPeriodsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "salt", Type: field.TypeString},
+		{Name: "share", Type: field.TypeInt},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ControlGroupPeriodsTable holds the schema information for the "control_group_periods" table.
+	ControlGroupPeriodsTable = &schema.Table{
+		Name:       "control_group_periods",
+		Columns:    ControlGroupPeriodsColumns,
+		PrimaryKey: []*schema.Column{ControlGroupPeriodsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "control_group_periods_workspaces_control_group_periods",
+				Columns:    []*schema.Column{ControlGroupPeriodsColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "control_group_periods_open",
+				Unique:  true,
+				Columns: []*schema.Column{ControlGroupPeriodsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ended_at IS NULL",
+				},
+			},
+			{
+				Name:    "controlgroupperiod_workspace_id_started_at",
+				Unique:  false,
+				Columns: []*schema.Column{ControlGroupPeriodsColumns[7], ControlGroupPeriodsColumns[5]},
 			},
 		},
 	}
@@ -2573,7 +2615,7 @@ var (
 		{Name: "sending_domain", Type: field.TypeString, Nullable: true},
 		{Name: "provider_message_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"pending", "sent", "skipped", "failed"}, Default: "pending"},
-		{Name: "skipped_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "skipped_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
 		{Name: "failure", Type: field.TypeString, Nullable: true},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "sending_window", "frequency_cap"}},
@@ -4129,6 +4171,7 @@ var (
 		ContactImportChunksTable,
 		ContactImportReportRowsTable,
 		ContactTagsTable,
+		ControlGroupPeriodsTable,
 		CustomFieldsTable,
 		DefaultSendCapTable,
 		DownloadLinksTable,
@@ -4282,7 +4325,7 @@ func init() {
 		"automation_step_records_left_check":         "outcome IS NULL OR left_at IS NOT NULL",
 		"automation_step_records_outcome_check":      "outcome IN ('done', 'skipped', 'path')",
 		"automation_step_records_reason_check":       "outcome IS NOT NULL OR skip_reason IS NULL",
-		"automation_step_records_skip_reason_check":  "skip_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
+		"automation_step_records_skip_reason_check":  "skip_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
 		"automation_step_records_skipped_check":      "(outcome = 'done' AND skip_reason IS NULL AND path_id IS NULL AND path_outcomes IS NULL AND awaited_event_id IS NULL AND awaited_action IS NULL AND awaited_properties IS NULL) OR (outcome = 'skipped' AND skip_reason IS NOT NULL AND http_status IS NULL AND http_body IS NULL AND http_dropped IS NULL AND path_id IS NULL AND path_outcomes IS NULL AND awaited_event_id IS NULL AND awaited_action IS NULL AND awaited_properties IS NULL) OR (outcome = 'path' AND path_id IS NOT NULL AND http_status IS NULL AND http_body IS NULL AND http_dropped IS NULL AND skip_reason IS NULL)",
 		"automation_step_records_wait_check":         "due_at IS NULL OR went_on IS NULL",
 		"automation_step_records_went_on_check":      "went_on IN ('past', 'no_date', 'beyond_bound')",
@@ -4450,6 +4493,14 @@ func init() {
 	ContactTagsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	ContactTagsTable.Annotation = &entsql.Annotation{
 		Table: "contact_tags",
+	}
+	ControlGroupPeriodsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	ControlGroupPeriodsTable.Annotation = &entsql.Annotation{
+		Table: "control_group_periods",
+	}
+	ControlGroupPeriodsTable.Annotation.Checks = map[string]string{
+		"control_group_periods_ended_at_check": "ended_at IS NULL OR ended_at >= started_at",
+		"control_group_periods_share_check":    "share BETWEEN 1 AND 20",
 	}
 	CustomFieldsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	CustomFieldsTable.Annotation = &entsql.Annotation{
@@ -4652,7 +4703,7 @@ func init() {
 		"outbound_messages_kind_check":           "kind IN ('broadcast', 'automation', 'transactional', 'confirmation')",
 		"outbound_messages_outcome_check":        "(status = 'pending' AND skipped_reason IS NULL AND failure IS NULL) OR (status = 'sent' AND skipped_reason IS NULL AND failure IS NULL) OR (status = 'skipped' AND skipped_reason IS NOT NULL AND failure IS NULL) OR (status = 'failed' AND skipped_reason IS NULL)",
 		"outbound_messages_provenance_check":     "(kind = 'broadcast' AND broadcast_id IS NOT NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL AND template_id IS NULL) OR (kind = 'automation' AND automation_id IS NOT NULL AND automation_version_id IS NOT NULL AND automation_step_id IS NOT NULL AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND template_id IS NULL) OR (kind = 'transactional' AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL) OR (kind = 'confirmation' AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL AND template_id IS NULL)",
-		"outbound_messages_skipped_reason_check": "skipped_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
+		"outbound_messages_skipped_reason_check": "skipped_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
 		"outbound_messages_status_check":         "status IN ('pending', 'sent', 'skipped', 'failed')",
 		"outbound_messages_window_zones_check":   "window_zones IN ('unjudged', 'no_zone', 'one_zone', 'several_zones')",
 	}

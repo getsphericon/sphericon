@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -56,6 +57,7 @@ type Handlers struct {
 	// now is the Instance clock (Deps.Clock).
 	now             func() time.Time
 	workspaces      *workspaces.Module
+	revenues        *orders.Revenues
 	workspaceView   *workspaceview.UseCase
 	bus             *events.Bus
 	eventrecording  *eventrecording.Module
@@ -104,6 +106,8 @@ type Handlers struct {
 // cannot diverge on how a module is constructed.
 type Deps struct {
 	Workspaces *workspaces.Module
+	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
+	Revenues *orders.Revenues
 	// WorkspaceView reads the Workspace the token acts in as its agents see it (ADR 0111).
 	WorkspaceView *workspaceview.UseCase
 	Bus           *events.Bus
@@ -164,7 +168,7 @@ func NewHandlers(d Deps) *Handlers {
 	}
 	return &Handlers{
 		now:        d.Clock,
-		workspaces: d.Workspaces, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving,
+		workspaces: d.Workspaces, revenues: d.Revenues, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, bindings: d.Bindings, templates: d.Templates, brandKit: d.BrandKit, automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, reputation: d.Reputation, tokens: d.Tokens,
 		audit: d.Audit, export: d.Export,

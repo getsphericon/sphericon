@@ -806,6 +806,38 @@ func (c *ConverterImpl) ContactsToResources(source []*ent.Contact) []external.Co
 	}
 	return externalapiContactResourceList
 }
+func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Comparison) external.ControlGroupComparison {
+	var externalapiControlGroupComparison external.ControlGroupComparison
+	externalapiControlGroupComparison.ControlGroup = source.ControlGroup
+	externalapiControlGroupComparison.Rest = source.Rest
+	externalapiControlGroupComparison.Difference = source.Difference
+	externalapiControlGroupComparison.Lower = nilFloat64(source.Lower)
+	externalapiControlGroupComparison.Upper = nilFloat64(source.Upper)
+	return externalapiControlGroupComparison
+}
+func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) external.ControlGroupPeriodReport {
+	var externalapiControlGroupPeriodReport external.ControlGroupPeriodReport
+	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
+	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
+	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
+	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
+	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
+	externalapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
+	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
+	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
+	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	return externalapiControlGroupPeriodReport
+}
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []external.ControlGroupPeriodReport {
+	var externalapiControlGroupPeriodReportList []external.ControlGroupPeriodReport
+	if source != nil {
+		externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
+		}
+	}
+	return externalapiControlGroupPeriodReportList
+}
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.CustomFieldResource {
 	var externalapiCustomFieldResource external.CustomFieldResource
 	if source != nil {
@@ -2072,6 +2104,8 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) extern
 	switch source {
 	case skipreason.ContactErased:
 		externalapiSkippedReason = external.SkippedReasonContactErased
+	case skipreason.ControlGroup:
+		externalapiSkippedReason = external.SkippedReasonControlGroup
 	case skipreason.FrequencyCap:
 		externalapiSkippedReason = external.SkippedReasonFrequencyCap
 	case skipreason.NoDestination:

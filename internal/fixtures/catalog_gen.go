@@ -1689,6 +1689,12 @@ const (
 	ContractTokenPrefix = "contractfz01"
 	// ContractTokenSecret is from fixtures/api_tokens.
 	ContractTokenSecret = "contract-token-secret-000000000000000000"
+	// ControlGroupPeriodAcmeJanuaryID is from fixtures/control_group_periods.
+	ControlGroupPeriodAcmeJanuaryID = 1
+	// ControlGroupPeriodGlobexJanuaryID is from fixtures/control_group_periods.
+	ControlGroupPeriodGlobexJanuaryID = 900
+	// ControlGroupPeriodHoldoutMarchID is from fixtures/control_group_periods.
+	ControlGroupPeriodHoldoutMarchID = 1554
 	// CustomFieldAcmePlanID is from fixtures/custom_fields.
 	CustomFieldAcmePlanID = 1
 	// CustomFieldAcmePlanKey is from fixtures/custom_fields.
@@ -2437,6 +2443,14 @@ const (
 	HoldGlobexLapsedID = 900
 	// HoldGlobexLapsedKey is from fixtures/holds.
 	HoldGlobexLapsedKey = "lapsed-globex"
+	// HoldoutCollectKey is from fixtures/workspaces.
+	HoldoutCollectKey = "omck_test_holdout_collect_key"
+	// HoldoutID is from fixtures/workspaces.
+	HoldoutID = 1554
+	// HoldoutName is from fixtures/workspaces.
+	HoldoutName = "Holdout"
+	// HoldoutPublicID is from fixtures/workspaces.
+	HoldoutPublicID = "HoldW154"
 	// HooliCollectKey is from fixtures/workspaces.
 	HooliCollectKey = "omck_test_hooli_collect_key"
 	// HooliID is from fixtures/workspaces.

@@ -1,7 +1,7 @@
 // Package skipreason names why an Outbound send is Skipped (GLOSSARY: Outcome, ADR 0178): the one
 // closed list of reasons a send is final for its Destination, which the Outbound message stores and
 // the contracts' SkippedReason carries. It is a leaf, so the ent schema types its column with it.
-// Send-eligibility gives the first four; Outbound send the rest.
+// Send-eligibility gives the first five; Outbound send the rest.
 package skipreason
 
 import "slices"
@@ -9,7 +9,7 @@ import "slices"
 // Reason is why a send is Skipped.
 type Reason string
 
-// The reasons Send-eligibility gives a Destination (ADR 0001, 0013, 0077).
+// The reasons Send-eligibility gives a Destination (ADR 0001, 0013, 0077, 0163).
 const (
 	// Suppressed: the Destination is on the Workspace's Suppression list.
 	Suppressed Reason = "suppressed"
@@ -17,6 +17,9 @@ const (
 	UnsubscribedEverything Reason = "unsubscribed_everything"
 	// UnsubscribedSource: the Destination unsubscribed from the message's Sending source.
 	UnsubscribedSource Reason = "unsubscribed_source"
+	// ControlGroup: the message is marketing and its Contact is in the Workspace's Control group,
+	// which receives none (ADR 0163).
+	ControlGroup Reason = "control_group"
 	// Unconfirmed: the Channel asks for a Confirmation the Destination does not have.
 	Unconfirmed Reason = "unconfirmed"
 )
@@ -38,7 +41,7 @@ const (
 
 // all is every reason, Send-eligibility's first.
 var all = []Reason{
-	Suppressed, UnsubscribedEverything, UnsubscribedSource, Unconfirmed,
+	Suppressed, UnsubscribedEverything, UnsubscribedSource, ControlGroup, Unconfirmed,
 	NoDestination, ContactErased, NoLocalTime, FrequencyCap,
 }
 

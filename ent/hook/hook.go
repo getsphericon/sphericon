@@ -309,6 +309,18 @@ func (f ContactTagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ContactTagMutation", m)
 }
 
+// The ControlGroupPeriodFunc type is an adapter to allow the use of ordinary
+// function as ControlGroupPeriod mutator.
+type ControlGroupPeriodFunc func(context.Context, *ent.ControlGroupPeriodMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ControlGroupPeriodFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ControlGroupPeriodMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ControlGroupPeriodMutation", m)
+}
+
 // The CustomFieldFunc type is an adapter to allow the use of ordinary
 // function as CustomField mutator.
 type CustomFieldFunc func(context.Context, *ent.CustomFieldMutation) (ent.Value, error)

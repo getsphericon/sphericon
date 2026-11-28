@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
@@ -165,6 +166,8 @@ type Client struct {
 	ContactImportReportRow *ContactImportReportRowClient
 	// ContactTag is the client for interacting with the ContactTag builders.
 	ContactTag *ContactTagClient
+	// ControlGroupPeriod is the client for interacting with the ControlGroupPeriod builders.
+	ControlGroupPeriod *ControlGroupPeriodClient
 	// CustomField is the client for interacting with the CustomField builders.
 	CustomField *CustomFieldClient
 	// DefaultSendCap is the client for interacting with the DefaultSendCap builders.
@@ -333,6 +336,7 @@ func (c *Client) init() {
 	c.ContactImportChunk = NewContactImportChunkClient(c.config)
 	c.ContactImportReportRow = NewContactImportReportRowClient(c.config)
 	c.ContactTag = NewContactTagClient(c.config)
+	c.ControlGroupPeriod = NewControlGroupPeriodClient(c.config)
 	c.CustomField = NewCustomFieldClient(c.config)
 	c.DefaultSendCap = NewDefaultSendCapClient(c.config)
 	c.DownloadLink = NewDownloadLinkClient(c.config)
@@ -516,6 +520,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ContactImportChunk:         NewContactImportChunkClient(cfg),
 		ContactImportReportRow:     NewContactImportReportRowClient(cfg),
 		ContactTag:                 NewContactTagClient(cfg),
+		ControlGroupPeriod:         NewControlGroupPeriodClient(cfg),
 		CustomField:                NewCustomFieldClient(cfg),
 		DefaultSendCap:             NewDefaultSendCapClient(cfg),
 		DownloadLink:               NewDownloadLinkClient(cfg),
@@ -626,6 +631,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ContactImportChunk:         NewContactImportChunkClient(cfg),
 		ContactImportReportRow:     NewContactImportReportRowClient(cfg),
 		ContactTag:                 NewContactTagClient(cfg),
+		ControlGroupPeriod:         NewControlGroupPeriodClient(cfg),
 		CustomField:                NewCustomFieldClient(cfg),
 		DefaultSendCap:             NewDefaultSendCapClient(cfg),
 		DownloadLink:               NewDownloadLinkClient(cfg),
@@ -727,21 +733,22 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Broadcast, c.BroadcastFigure, c.BroadcastRecipient, c.CapturedMessage,
 		c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
 		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.CustomField, c.DefaultSendCap, c.DownloadLink, c.EmailTemplate,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailTemplate, c.EngagementTrackingConsent, c.Erasure, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
+		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -757,21 +764,22 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Broadcast, c.BroadcastFigure, c.BroadcastRecipient, c.CapturedMessage,
 		c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
 		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.CustomField, c.DefaultSendCap, c.DownloadLink, c.EmailTemplate,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailTemplate, c.EngagementTrackingConsent, c.Erasure, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
+		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -830,6 +838,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ContactImportReportRow.mutate(ctx, m)
 	case *ContactTagMutation:
 		return c.ContactTag.mutate(ctx, m)
+	case *ControlGroupPeriodMutation:
+		return c.ControlGroupPeriod.mutate(ctx, m)
 	case *CustomFieldMutation:
 		return c.CustomField.mutate(ctx, m)
 	case *DefaultSendCapMutation:
@@ -5431,6 +5441,155 @@ func (c *ContactTagClient) mutate(ctx context.Context, m *ContactTagMutation) (V
 		return (&ContactTagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ContactTag mutation op: %q", m.Op())
+	}
+}
+
+// ControlGroupPeriodClient is a client for the ControlGroupPeriod schema.
+type ControlGroupPeriodClient struct {
+	config
+}
+
+// NewControlGroupPeriodClient returns a client for the ControlGroupPeriod from the given config.
+func NewControlGroupPeriodClient(c config) *ControlGroupPeriodClient {
+	return &ControlGroupPeriodClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `controlgroupperiod.Hooks(f(g(h())))`.
+func (c *ControlGroupPeriodClient) Use(hooks ...Hook) {
+	c.hooks.ControlGroupPeriod = append(c.hooks.ControlGroupPeriod, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `controlgroupperiod.Intercept(f(g(h())))`.
+func (c *ControlGroupPeriodClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ControlGroupPeriod = append(c.inters.ControlGroupPeriod, interceptors...)
+}
+
+// Create returns a builder for creating a ControlGroupPeriod entity.
+func (c *ControlGroupPeriodClient) Create() *ControlGroupPeriodCreate {
+	mutation := newControlGroupPeriodMutation(c.config, OpCreate)
+	return &ControlGroupPeriodCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ControlGroupPeriod entities.
+func (c *ControlGroupPeriodClient) CreateBulk(builders ...*ControlGroupPeriodCreate) *ControlGroupPeriodCreateBulk {
+	return &ControlGroupPeriodCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ControlGroupPeriodClient) MapCreateBulk(slice any, setFunc func(*ControlGroupPeriodCreate, int)) *ControlGroupPeriodCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ControlGroupPeriodCreateBulk{err: fmt.Errorf("calling to ControlGroupPeriodClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ControlGroupPeriodCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ControlGroupPeriodCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ControlGroupPeriod.
+func (c *ControlGroupPeriodClient) Update() *ControlGroupPeriodUpdate {
+	mutation := newControlGroupPeriodMutation(c.config, OpUpdate)
+	return &ControlGroupPeriodUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ControlGroupPeriodClient) UpdateOne(_m *ControlGroupPeriod) *ControlGroupPeriodUpdateOne {
+	mutation := newControlGroupPeriodMutation(c.config, OpUpdateOne, withControlGroupPeriod(_m))
+	return &ControlGroupPeriodUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ControlGroupPeriodClient) UpdateOneID(id int64) *ControlGroupPeriodUpdateOne {
+	mutation := newControlGroupPeriodMutation(c.config, OpUpdateOne, withControlGroupPeriodID(id))
+	return &ControlGroupPeriodUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ControlGroupPeriod.
+func (c *ControlGroupPeriodClient) Delete() *ControlGroupPeriodDelete {
+	mutation := newControlGroupPeriodMutation(c.config, OpDelete)
+	return &ControlGroupPeriodDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ControlGroupPeriodClient) DeleteOne(_m *ControlGroupPeriod) *ControlGroupPeriodDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ControlGroupPeriodClient) DeleteOneID(id int64) *ControlGroupPeriodDeleteOne {
+	builder := c.Delete().Where(controlgroupperiod.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ControlGroupPeriodDeleteOne{builder}
+}
+
+// Query returns a query builder for ControlGroupPeriod.
+func (c *ControlGroupPeriodClient) Query() *ControlGroupPeriodQuery {
+	return &ControlGroupPeriodQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeControlGroupPeriod},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ControlGroupPeriod entity by its id.
+func (c *ControlGroupPeriodClient) Get(ctx context.Context, id int64) (*ControlGroupPeriod, error) {
+	return c.Query().Where(controlgroupperiod.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ControlGroupPeriodClient) GetX(ctx context.Context, id int64) *ControlGroupPeriod {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ControlGroupPeriod.
+func (c *ControlGroupPeriodClient) QueryWorkspace(_m *ControlGroupPeriod) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlgroupperiod.Table, controlgroupperiod.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, controlgroupperiod.WorkspaceTable, controlgroupperiod.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ControlGroupPeriodClient) Hooks() []Hook {
+	return c.hooks.ControlGroupPeriod
+}
+
+// Interceptors returns the client interceptors.
+func (c *ControlGroupPeriodClient) Interceptors() []Interceptor {
+	return c.inters.ControlGroupPeriod
+}
+
+func (c *ControlGroupPeriodClient) mutate(ctx context.Context, m *ControlGroupPeriodMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ControlGroupPeriodCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ControlGroupPeriodUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ControlGroupPeriodUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ControlGroupPeriodDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ControlGroupPeriod mutation op: %q", m.Op())
 	}
 }
 
@@ -16518,6 +16677,22 @@ func (c *WorkspaceClient) QueryFrequencyCaps(_m *Workspace) *FrequencyCapQuery {
 	return query
 }
 
+// QueryControlGroupPeriods queries the control_group_periods edge of a Workspace.
+func (c *WorkspaceClient) QueryControlGroupPeriods(_m *Workspace) *ControlGroupPeriodQuery {
+	query := (&ControlGroupPeriodClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(controlgroupperiod.Table, controlgroupperiod.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ControlGroupPeriodsTable, workspace.ControlGroupPeriodsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryFrequencyCounts queries the frequency_counts edge of a Workspace.
 func (c *WorkspaceClient) QueryFrequencyCounts(_m *Workspace) *FrequencyCountQuery {
 	query := (&FrequencyCountClient{config: c.config}).Query()
@@ -17340,21 +17515,21 @@ type (
 		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
 		BroadcastFigure, BroadcastRecipient, CapturedMessage, Confirmation,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, CustomField,
-		DefaultSendCap, DownloadLink, EmailTemplate, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdentitySecret, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecoveryCode, Rule, RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState,
-		SecondFactor, Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Hook
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
+		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
+		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
+		Invitation, JoinDomain, LegalDocumentDraft, LegalDocumentVersion, Membership,
+		OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderLimiter, RecoveryCode, Rule, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
+		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationFigure,
@@ -17362,21 +17537,21 @@ type (
 		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
 		BroadcastFigure, BroadcastRecipient, CapturedMessage, Confirmation,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, CustomField,
-		DefaultSendCap, DownloadLink, EmailTemplate, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdentitySecret, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecoveryCode, Rule, RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState,
-		SecondFactor, Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
+		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
+		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
+		Invitation, JoinDomain, LegalDocumentDraft, LegalDocumentVersion, Membership,
+		OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderLimiter, RecoveryCode, Rule, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
+		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

@@ -2235,6 +2235,29 @@ func HasFrequencyCapsWith(preds ...predicate.FrequencyCap) predicate.Workspace {
 	})
 }
 
+// HasControlGroupPeriods applies the HasEdge predicate on the "control_group_periods" edge.
+func HasControlGroupPeriods() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ControlGroupPeriodsTable, ControlGroupPeriodsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasControlGroupPeriodsWith applies the HasEdge predicate on the "control_group_periods" edge with a given conditions (other predicates).
+func HasControlGroupPeriodsWith(preds ...predicate.ControlGroupPeriod) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newControlGroupPeriodsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasFrequencyCounts applies the HasEdge predicate on the "frequency_counts" edge.
 func HasFrequencyCounts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

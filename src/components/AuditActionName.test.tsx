@@ -36,6 +36,7 @@ const names: Record<AnyAuditAction, string> = {
   'workspace.abuse_unexempt': 'Ended the exemption from the abuse detector',
   'workspace.send_cap_change': 'Changed the Send cap',
   'workspace.sending_rules_change': 'Changed the sending rules',
+  'workspace.control_group_change': 'Changed the control group',
   'contact.import': 'Imported contacts',
   'contact.export': 'Exported contacts',
   'audit_log.export': 'Exported the audit log',

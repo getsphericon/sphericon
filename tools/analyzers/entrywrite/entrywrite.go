@@ -60,6 +60,10 @@ const eventsPath = tier.Module + "internal/infra/events"
 // automationsPath is the package of the automations module, which owns several tables.
 const automationsPath = "internal/domain/orchestration/automations"
 
+// workspacesPath is the package of the workspaces module, which owns the Workspace and the settings
+// beside it.
+const workspacesPath = "internal/domain/identity/workspaces"
+
 // owners names, for each ent entity, the package that owns its table: the only one that writes it
 // (ADR 0102). A domain module owns the tables of its domain; the infrastructure owns the few that
 // belong to no domain (the Events of the bus, the Login throttle's attempts, the schema state the
@@ -90,6 +94,7 @@ var owners = map[string]string{
 	"ContactImportChunk":         "internal/domain/contacts/contactimports",
 	"ContactImportReportRow":     "internal/domain/contacts/contactimports",
 	"ContactTag":                 "internal/domain/contacts/contacts",
+	"ControlGroupPeriod":         workspacesPath,
 	"CustomField":                "internal/domain/contacts/contacts",
 	"DefaultSendCap":             "internal/domain/identity/suspension",
 	"DownloadLink":               "internal/domain/identity/downloadlinks",
@@ -99,7 +104,7 @@ var owners = map[string]string{
 	"Event":                      "internal/infra/events",
 	"EventJournalEntry":          "internal/infra/events",
 	"EventReceipt":               "internal/infra/events",
-	"FrequencyCap":               "internal/domain/identity/workspaces",
+	"FrequencyCap":               workspacesPath,
 	"FrequencyCount":             "internal/domain/sending/frequencycap",
 	"HeldOrderEvent":             "internal/domain/contacts/orders",
 	"Hold":                       "internal/domain/sending/holds",
@@ -135,7 +140,7 @@ var owners = map[string]string{
 	"SendCapLimiter":             "internal/domain/sending/providerlimit",
 	"SendingDomain":              "internal/domain/sending/sendingdomains",
 	"SendingDomainEnvelope":      "internal/domain/sending/sendingdomains",
-	"SendingWindow":              "internal/domain/identity/workspaces",
+	"SendingWindow":              workspacesPath,
 	"ServiceCredential":          "ee/domain/identity/servicecredentials",
 	"SignupItem":                 "internal/domain/identity/signupitems",
 	"SignupSurveyResponse":       "internal/domain/identity/signupsurveyresponses",
@@ -154,8 +159,8 @@ var owners = map[string]string{
 	"Visitor":                    "internal/domain/contacts/visitors",
 	"WebhookEndpoint":            "internal/domain/orchestration/webhookendpoints",
 	"WebhookEndpointHealth":      "internal/domain/orchestration/webhookendpoints",
-	"Workspace":                  "internal/domain/identity/workspaces",
-	"WorkspaceStanding":          "internal/domain/identity/workspaces",
+	"Workspace":                  workspacesPath,
+	"WorkspaceStanding":          workspacesPath,
 }
 
 // Owners returns a copy of the ownership map: each ent entity and the package that owns its table.

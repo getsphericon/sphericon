@@ -856,6 +856,17 @@ type Invoker interface {
 	//
 	// PUT /webhooks/{id}
 	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhookResource, error)
+	// WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
+	//
+	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
+	// message and the rest, their net revenue per Contact, the share of them that ordered and their Orders
+	// per Contact, with each difference (the rest's minus the Control group's) and its 95% confidence
+	// interval. Use it, not credited revenue, to tell what the marketing adds: a credited Order may have
+	// come anyway. Empty while the Control group was never on; only a person turns it on, resets it or
+	// changes its share, in the console.
+	//
+	// GET /workspace/control-group-report
+	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error)
 	// WorkspaceGet invokes Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
@@ -17178,6 +17189,124 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksUpdateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
+//
+// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
+// message and the rest, their net revenue per Contact, the share of them that ordered and their Orders
+// per Contact, with each difference (the rest's minus the Control group's) and its 95% confidence
+// interval. Use it, not credited revenue, to tell what the marketing adds: a credited Order may have
+// come anyway. Empty while the Control group was never on; only a person turns it on, resets it or
+// changes its share, in the console.
+//
+// GET /workspace/control-group-report
+func (c *Client) WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error) {
+	res, err := c.sendWorkspaceControlGroupReport(ctx)
+	return res, err
+}
+
+func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *ControlGroupReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Workspace_controlGroupReport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspace/control-group-report"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, WorkspaceControlGroupReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/workspace/control-group-report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, WorkspaceControlGroupReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeWorkspaceControlGroupReportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

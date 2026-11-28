@@ -585,6 +585,16 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	}
 	return contactsUpdateInput
 }
+func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
+	var workspacesSetControlGroupInput workspaces.SetControlGroupInput
+	if source != nil {
+		workspacesSetControlGroupInput.Revision = revisionIn((*source).Revision)
+		workspacesSetControlGroupInput.Enabled = boolPtrIn((*source).Enabled)
+		workspacesSetControlGroupInput.Share = controlGroupSharePtrIn((*source).Share)
+		workspacesSetControlGroupInput.Reset = boolIn((*source).Reset)
+	}
+	return workspacesSetControlGroupInput
+}
 func (c *InputsImpl) CustomFieldUpdate(source *site.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
 	if source != nil {

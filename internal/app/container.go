@@ -518,6 +518,7 @@ var editionPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orders.Module, error) {
 		return orders.New(do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	// The domain-event bus over the main pool: a publish stores the Event and queues its jobs.
 	do.Lazy(func(i do.Injector) (*events.Bus, error) {
 		database := do.MustInvoke[Database](i)
@@ -1273,6 +1274,7 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	edition := do.MustInvoke[*ee.Edition](i)
 	return apiexternal.Deps{
 		Clock:                 do.MustInvoke[Clock](i),
+		Revenues:              do.MustInvoke[*orders.Revenues](i),
 		Workspaces:            do.MustInvoke[*workspaces.Module](i),
 		WorkspaceView:         do.MustInvoke[*workspaceview.UseCase](i),
 		Bus:                   do.MustInvoke[*events.Bus](i),
@@ -1321,6 +1323,7 @@ func siteDeps(i do.Injector) (apisite.Deps, error) {
 		return apisite.Deps{}, err
 	}
 	return apisite.Deps{
+		Revenues:              do.MustInvoke[*orders.Revenues](i),
 		SignupSurvey:          do.MustInvoke[*signupsurveyresponses.Module](i),
 		SignupItems:           do.MustInvoke[*signupitems.Module](i),
 		ConsentRecords:        do.MustInvoke[*consentrecords.Module](i),

@@ -101,6 +101,7 @@ export const zAuditAction = z.enum([
   'workspace.abuse_unexempt',
   'workspace.send_cap_change',
   'workspace.sending_rules_change',
+  'workspace.control_group_change',
   'contact.import',
   'contact.export',
   'audit_log.export',
@@ -794,6 +795,24 @@ export const zContactImportPreviewRow = z.object({
   dropped: z.array(zContactImportIssue),
   warnings: z.array(zContactImportWarning)
 });
+
+/**
+ * One figure of a Control group period, for the Control group and for the rest of the Contacts:
+ * the difference is the rest's minus the Control group's, which is what the marketing adds, with
+ * its 95% confidence interval
+ */
+export const zControlGroupComparison = z.object({
+  controlGroup: z.number(),
+  rest: z.number(),
+  difference: z.number(),
+  lower: z.number().nullable(),
+  upper: z.number().nullable()
+});
+
+/**
+ * The percentage of a Workspace's Contacts in its Control group: 1 to 20
+ */
+export const zControlGroupShare = z.int().gte(1).lte(20);
 
 /**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
@@ -3269,6 +3288,18 @@ export const zSiteUpdateConfirmationEmailInput = z.strictObject({
 });
 
 /**
+ * Change the Control group; a field left out stays as it is. Turning it on starts a period, and
+ * turning it off, changing its share or resetting it ends the running one: each period keeps its
+ * own figures in the report.
+ */
+export const zSiteUpdateControlGroupInput = z.strictObject({
+  revision: zRevision,
+  enabled: z.boolean().exactOptional(),
+  share: zControlGroupShare.exactOptional(),
+  reset: z.boolean().exactOptional()
+});
+
+/**
  * Change a member's role. Only an owner may grant/transfer the owner role.
  */
 export const zSiteUpdateMembershipInput = z.strictObject({
@@ -3335,13 +3366,14 @@ export const zSkippedEntryReason = z.enum([
 ]);
 
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first four
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
  * are Send-eligibility's; a client switches over the list.
  */
 export const zSkippedReason = z.enum([
   'suppressed',
   'unsubscribed_everything',
   'unsubscribed_source',
+  'control_group',
   'unconfirmed',
   'no_destination',
   'contact_erased',
@@ -4495,6 +4527,33 @@ export const zContactExportDocument = z.object({
 });
 
 /**
+ * One period of the Control group, from when it was set until it was reset or turned off (null
+ * while it runs): the Contacts of each side and their Orders over the period, read from the Order
+ * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * created before the period ended.
+ */
+export const zControlGroupPeriodReport = z.object({
+  startedAt: zTimestamp,
+  endedAt: zTimestamp.nullable(),
+  share: zControlGroupShare,
+  reportingCurrency: zCurrencyCode.nullable(),
+  controlGroupContacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  restContacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  revenuePerContact: zControlGroupComparison,
+  orderingShare: zControlGroupComparison,
+  ordersPerContact: zControlGroupComparison
+});
+
+/**
+ * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
+ * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
+ * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ */
+export const zControlGroupReport = z.object({
+  periods: z.array(zControlGroupPeriodReport)
+});
+
+/**
  * A link a browser follows once, in the session that asked for it, within a minute
  */
 export const zDownloadLink = z.object({
@@ -4866,6 +4925,18 @@ export const zSiteContactResource = z.object({
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
+});
+
+/**
+ * The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the
+ * period's salt and each Contact's id, that receives no marketing message on any Channel while it
+ * is on. Every member reads it.
+ */
+export const zSiteControlGroupResource = z.object({
+  enabled: z.boolean(),
+  share: zControlGroupShare,
+  startedAt: zTimestamp.nullable(),
+  revision: zRevision
 });
 
 /**
@@ -8831,6 +8902,35 @@ export const zSiteContactsUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteContactsUpdateResponse = zSiteContactResource;
+
+export const zSiteWorkspacesGetControlGroupPath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesGetControlGroupResponse = zSiteControlGroupResource;
+
+export const zSiteWorkspacesUpdateControlGroupBody = zSiteUpdateControlGroupInput;
+
+export const zSiteWorkspacesUpdateControlGroupPath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesUpdateControlGroupResponse = zSiteControlGroupResource;
+
+export const zSiteWorkspacesGetControlGroupReportPath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesGetControlGroupReportResponse = zControlGroupReport;
 
 export const zSiteCustomFieldsListPath = z.object({
   workspaceId: zWorkspaceId

@@ -159,6 +159,7 @@ const (
 	AuditActionWorkspaceAbuseUnexempt      AuditAction = "workspace.abuse_unexempt"
 	AuditActionWorkspaceSendCapChange      AuditAction = "workspace.send_cap_change"
 	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
 	AuditActionContactImport               AuditAction = "contact.import"
 	AuditActionContactExport               AuditAction = "contact.export"
 	AuditActionAuditLogExport              AuditAction = "audit_log.export"
@@ -255,6 +256,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceAbuseUnexempt,
 		AuditActionWorkspaceSendCapChange,
 		AuditActionWorkspaceSendingRulesChange,
+		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
 		AuditActionContactExport,
 		AuditActionAuditLogExport,
@@ -378,6 +380,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceSendCapChange:
 		return []byte(s), nil
 	case AuditActionWorkspaceSendingRulesChange:
+		return []byte(s), nil
+	case AuditActionWorkspaceControlGroupChange:
 		return []byte(s), nil
 	case AuditActionContactImport:
 		return []byte(s), nil
@@ -595,6 +599,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWorkspaceSendingRulesChange:
 		*s = AuditActionWorkspaceSendingRulesChange
+		return nil
+	case AuditActionWorkspaceControlGroupChange:
+		*s = AuditActionWorkspaceControlGroupChange
 		return nil
 	case AuditActionContactImport:
 		*s = AuditActionContactImport

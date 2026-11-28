@@ -5485,6 +5485,37 @@
         "tags": ["Workspace"],
         "x-required-scopes": []
       }
+    },
+    "/workspace/control-group-report": {
+      "get": {
+        "operationId": "Workspace_controlGroupReport",
+        "description": "Read the Control group report (ADR 0163): per period, the Contacts held back from every\nmarketing message and the rest, their net revenue per Contact, the share of them that ordered\nand their Orders per Contact, with each difference (the rest's minus the Control group's) and\nits 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a\ncredited Order may have come anyway. Empty while the Control group was never on; only a person\nturns it on, resets it or changes its share, in the console.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlGroupReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace"],
+        "x-required-scopes": []
+      }
     }
   },
   "security": [
@@ -6061,6 +6092,7 @@
           "workspace.abuse_unexempt",
           "workspace.send_cap_change",
           "workspace.sending_rules_change",
+          "workspace.control_group_change",
           "contact.import",
           "contact.export",
           "audit_log.export",
@@ -9681,6 +9713,148 @@
           }
         },
         "description": "Contact resource"
+      },
+      "ControlGroupComparison": {
+        "type": "object",
+        "required": ["controlGroup", "rest", "difference", "lower", "upper"],
+        "properties": {
+          "controlGroup": {
+            "type": "number",
+            "format": "double",
+            "description": "The figure over the Contacts of the Control group"
+          },
+          "rest": {
+            "type": "number",
+            "format": "double",
+            "description": "The figure over every other Contact"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double",
+            "description": "`rest` minus `controlGroup`"
+          },
+          "lower": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The lower end of the difference's 95% confidence interval; null while either group has fewer\nthan two Contacts"
+          },
+          "upper": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The upper end of the difference's 95% confidence interval; null while either group has fewer\nthan two Contacts"
+          }
+        },
+        "description": "One figure of a Control group period, for the Control group and for the rest of the Contacts:\nthe difference is the rest's minus the Control group's, which is what the marketing adds, with\nits 95% confidence interval"
+      },
+      "ControlGroupPeriodReport": {
+        "type": "object",
+        "required": [
+          "startedAt",
+          "endedAt",
+          "share",
+          "reportingCurrency",
+          "controlGroupContacts",
+          "restContacts",
+          "revenuePerContact",
+          "orderingShare",
+          "ordersPerContact"
+        ],
+        "properties": {
+          "startedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the period began"
+          },
+          "endedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When it ended; null for the period that runs now"
+          },
+          "share": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ControlGroupShare"
+              }
+            ],
+            "description": "The percentage of the Contacts it held back"
+          },
+          "reportingCurrency": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ],
+            "nullable": true,
+            "description": "The Reporting currency the revenue is in; null until the first Order or an owner or admin\nsets it, and every revenue figure is zero until then"
+          },
+          "controlGroupContacts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contacts in the Control group"
+          },
+          "restContacts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Every other Contact"
+          },
+          "revenuePerContact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ControlGroupComparison"
+              }
+            ],
+            "description": "Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the\nReporting currency (cents for USD); Orders in another currency count nowhere"
+          },
+          "orderingShare": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ControlGroupComparison"
+              }
+            ],
+            "description": "The share of the Contacts with at least one Order completed in the period, 0 to 1"
+          },
+          "ordersPerContact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ControlGroupComparison"
+              }
+            ],
+            "description": "Orders completed in the period per Contact"
+          }
+        },
+        "description": "One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended."
+      },
+      "ControlGroupReport": {
+        "type": "object",
+        "required": ["periods"],
+        "properties": {
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlGroupPeriodReport"
+            },
+            "description": "The periods; empty while the Control group was never turned on"
+          }
+        },
+        "description": "The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders that would come anyway."
+      },
+      "ControlGroupShare": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "The percentage of a Workspace's Contacts in its Control group: 1 to 20"
       },
       "CountryCode": {
         "type": "string",
@@ -16155,13 +16329,14 @@
           "suppressed",
           "unsubscribed_everything",
           "unsubscribed_source",
+          "control_group",
           "unconfirmed",
           "no_destination",
           "contact_erased",
           "no_local_time",
           "frequency_cap"
         ],
-        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first four\nare Send-eligibility's; a client switches over the list."
+        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility's; a client switches over the list."
       },
       "SkippedReasonCount": {
         "type": "object",

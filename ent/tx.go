@@ -64,6 +64,8 @@ type Tx struct {
 	ContactImportReportRow *ContactImportReportRowClient
 	// ContactTag is the client for interacting with the ContactTag builders.
 	ContactTag *ContactTagClient
+	// ControlGroupPeriod is the client for interacting with the ControlGroupPeriod builders.
+	ControlGroupPeriod *ControlGroupPeriodClient
 	// CustomField is the client for interacting with the CustomField builders.
 	CustomField *CustomFieldClient
 	// DefaultSendCap is the client for interacting with the DefaultSendCap builders.
@@ -352,6 +354,7 @@ func (tx *Tx) init() {
 	tx.ContactImportChunk = NewContactImportChunkClient(tx.config)
 	tx.ContactImportReportRow = NewContactImportReportRowClient(tx.config)
 	tx.ContactTag = NewContactTagClient(tx.config)
+	tx.ControlGroupPeriod = NewControlGroupPeriodClient(tx.config)
 	tx.CustomField = NewCustomFieldClient(tx.config)
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)

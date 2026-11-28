@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -268,6 +269,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
 		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),
 		stepOf((*ent.Scoped).SendingWindow, sendingwindow.IDIn),
+		stepOf((*ent.Scoped).ControlGroupPeriod, controlgroupperiod.IDIn),
 		stepOf((*ent.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
 		stepOf((*ent.Scoped).IdentitySecret, identitysecret.IDIn),
 		stepOf((*ent.Scoped).Invitation, invitation.IDIn),

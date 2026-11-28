@@ -231,6 +231,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("send_cap_limiters", SendCapLimiter.Type),
 		edge.To("holds", Hold.Type),
 		edge.To("frequency_caps", FrequencyCap.Type),
+		edge.To("control_group_periods", ControlGroupPeriod.Type),
 		edge.To("frequency_counts", FrequencyCount.Type),
 		edge.To("contact_imports", ContactImport.Type),
 		edge.To("contact_import_chunks", ContactImportChunk.Type),

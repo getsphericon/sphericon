@@ -36,6 +36,8 @@ const (
 	FieldSkippedUnsubscribedEverything = "skipped_unsubscribed_everything"
 	// FieldSkippedUnsubscribedSource holds the string denoting the skipped_unsubscribed_source field in the database.
 	FieldSkippedUnsubscribedSource = "skipped_unsubscribed_source"
+	// FieldSkippedControlGroup holds the string denoting the skipped_control_group field in the database.
+	FieldSkippedControlGroup = "skipped_control_group"
 	// FieldSkippedUnconfirmed holds the string denoting the skipped_unconfirmed field in the database.
 	FieldSkippedUnconfirmed = "skipped_unconfirmed"
 	// FieldSkippedNoDestination holds the string denoting the skipped_no_destination field in the database.
@@ -101,6 +103,7 @@ var Columns = []string{
 	FieldSkippedSuppressed,
 	FieldSkippedUnsubscribedEverything,
 	FieldSkippedUnsubscribedSource,
+	FieldSkippedControlGroup,
 	FieldSkippedUnconfirmed,
 	FieldSkippedNoDestination,
 	FieldSkippedContactErased,
@@ -150,6 +153,10 @@ var (
 	DefaultSkippedUnsubscribedSource int
 	// SkippedUnsubscribedSourceValidator is a validator for the "skipped_unsubscribed_source" field. It is called by the builders before save.
 	SkippedUnsubscribedSourceValidator func(int) error
+	// DefaultSkippedControlGroup holds the default value on creation for the "skipped_control_group" field.
+	DefaultSkippedControlGroup int
+	// SkippedControlGroupValidator is a validator for the "skipped_control_group" field. It is called by the builders before save.
+	SkippedControlGroupValidator func(int) error
 	// DefaultSkippedUnconfirmed holds the default value on creation for the "skipped_unconfirmed" field.
 	DefaultSkippedUnconfirmed int
 	// SkippedUnconfirmedValidator is a validator for the "skipped_unconfirmed" field. It is called by the builders before save.
@@ -253,6 +260,11 @@ func BySkippedUnsubscribedEverything(opts ...sql.OrderTermOption) OrderOption {
 // BySkippedUnsubscribedSource orders the results by the skipped_unsubscribed_source field.
 func BySkippedUnsubscribedSource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSkippedUnsubscribedSource, opts...).ToFunc()
+}
+
+// BySkippedControlGroup orders the results by the skipped_control_group field.
+func BySkippedControlGroup(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSkippedControlGroup, opts...).ToFunc()
 }
 
 // BySkippedUnconfirmed orders the results by the skipped_unconfirmed field.

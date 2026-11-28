@@ -148,6 +148,20 @@ func (_c *AutomationFigureCreate) SetNillableSkippedUnsubscribedSource(v *int) *
 	return _c
 }
 
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (_c *AutomationFigureCreate) SetSkippedControlGroup(v int) *AutomationFigureCreate {
+	_c.mutation.SetSkippedControlGroup(v)
+	return _c
+}
+
+// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
+func (_c *AutomationFigureCreate) SetNillableSkippedControlGroup(v *int) *AutomationFigureCreate {
+	if v != nil {
+		_c.SetSkippedControlGroup(*v)
+	}
+	return _c
+}
+
 // SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
 func (_c *AutomationFigureCreate) SetSkippedUnconfirmed(v int) *AutomationFigureCreate {
 	_c.mutation.SetSkippedUnconfirmed(v)
@@ -372,6 +386,10 @@ func (_c *AutomationFigureCreate) defaults() {
 		v := automationfigure.DefaultSkippedUnsubscribedSource
 		_c.mutation.SetSkippedUnsubscribedSource(v)
 	}
+	if _, ok := _c.mutation.SkippedControlGroup(); !ok {
+		v := automationfigure.DefaultSkippedControlGroup
+		_c.mutation.SetSkippedControlGroup(v)
+	}
 	if _, ok := _c.mutation.SkippedUnconfirmed(); !ok {
 		v := automationfigure.DefaultSkippedUnconfirmed
 		_c.mutation.SetSkippedUnconfirmed(v)
@@ -472,6 +490,14 @@ func (_c *AutomationFigureCreate) check() error {
 	if v, ok := _c.mutation.SkippedUnsubscribedSource(); ok {
 		if err := automationfigure.SkippedUnsubscribedSourceValidator(v); err != nil {
 			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_source": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.SkippedControlGroup(); !ok {
+		return &ValidationError{Name: "skipped_control_group", err: errors.New(`ent: missing required field "AutomationFigure.skipped_control_group"`)}
+	}
+	if v, ok := _c.mutation.SkippedControlGroup(); ok {
+		if err := automationfigure.SkippedControlGroupValidator(v); err != nil {
+			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_control_group": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.SkippedUnconfirmed(); !ok {
@@ -627,6 +653,10 @@ func (_c *AutomationFigureCreate) createSpec() (*AutomationFigure, *sqlgraph.Cre
 	if value, ok := _c.mutation.SkippedUnsubscribedSource(); ok {
 		_spec.SetField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
 		_node.SkippedUnsubscribedSource = value
+	}
+	if value, ok := _c.mutation.SkippedControlGroup(); ok {
+		_spec.SetField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
+		_node.SkippedControlGroup = value
 	}
 	if value, ok := _c.mutation.SkippedUnconfirmed(); ok {
 		_spec.SetField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
@@ -882,6 +912,24 @@ func (u *AutomationFigureUpsert) UpdateSkippedUnsubscribedSource() *AutomationFi
 // AddSkippedUnsubscribedSource adds v to the "skipped_unsubscribed_source" field.
 func (u *AutomationFigureUpsert) AddSkippedUnsubscribedSource(v int) *AutomationFigureUpsert {
 	u.Add(automationfigure.FieldSkippedUnsubscribedSource, v)
+	return u
+}
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (u *AutomationFigureUpsert) SetSkippedControlGroup(v int) *AutomationFigureUpsert {
+	u.Set(automationfigure.FieldSkippedControlGroup, v)
+	return u
+}
+
+// UpdateSkippedControlGroup sets the "skipped_control_group" field to the value that was provided on create.
+func (u *AutomationFigureUpsert) UpdateSkippedControlGroup() *AutomationFigureUpsert {
+	u.SetExcluded(automationfigure.FieldSkippedControlGroup)
+	return u
+}
+
+// AddSkippedControlGroup adds v to the "skipped_control_group" field.
+func (u *AutomationFigureUpsert) AddSkippedControlGroup(v int) *AutomationFigureUpsert {
+	u.Add(automationfigure.FieldSkippedControlGroup, v)
 	return u
 }
 
@@ -1255,6 +1303,27 @@ func (u *AutomationFigureUpsertOne) AddSkippedUnsubscribedSource(v int) *Automat
 func (u *AutomationFigureUpsertOne) UpdateSkippedUnsubscribedSource() *AutomationFigureUpsertOne {
 	return u.Update(func(s *AutomationFigureUpsert) {
 		s.UpdateSkippedUnsubscribedSource()
+	})
+}
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (u *AutomationFigureUpsertOne) SetSkippedControlGroup(v int) *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetSkippedControlGroup(v)
+	})
+}
+
+// AddSkippedControlGroup adds v to the "skipped_control_group" field.
+func (u *AutomationFigureUpsertOne) AddSkippedControlGroup(v int) *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.AddSkippedControlGroup(v)
+	})
+}
+
+// UpdateSkippedControlGroup sets the "skipped_control_group" field to the value that was provided on create.
+func (u *AutomationFigureUpsertOne) UpdateSkippedControlGroup() *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateSkippedControlGroup()
 	})
 }
 
@@ -1824,6 +1893,27 @@ func (u *AutomationFigureUpsertBulk) AddSkippedUnsubscribedSource(v int) *Automa
 func (u *AutomationFigureUpsertBulk) UpdateSkippedUnsubscribedSource() *AutomationFigureUpsertBulk {
 	return u.Update(func(s *AutomationFigureUpsert) {
 		s.UpdateSkippedUnsubscribedSource()
+	})
+}
+
+// SetSkippedControlGroup sets the "skipped_control_group" field.
+func (u *AutomationFigureUpsertBulk) SetSkippedControlGroup(v int) *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetSkippedControlGroup(v)
+	})
+}
+
+// AddSkippedControlGroup adds v to the "skipped_control_group" field.
+func (u *AutomationFigureUpsertBulk) AddSkippedControlGroup(v int) *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.AddSkippedControlGroup(v)
+	})
+}
+
+// UpdateSkippedControlGroup sets the "skipped_control_group" field to the value that was provided on create.
+func (u *AutomationFigureUpsertBulk) UpdateSkippedControlGroup() *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateSkippedControlGroup()
 	})
 }
 

@@ -4,6 +4,8 @@ import { expect, test } from 'vitest'
 import {
   handleSiteWorkspacesDelete,
   handleSiteWorkspacesGet,
+  handleSiteWorkspacesGetControlGroup,
+  handleSiteWorkspacesGetControlGroupReport,
   handleSiteWorkspacesGetRevenueSettings,
   handleSiteWorkspacesGetSendingRules,
   handleSiteWorkspacesLeave,
@@ -31,6 +33,13 @@ const sendingRules = handleSiteWorkspacesGetSendingRules({
   body: { frequencyCaps: [], sendingWindows: [], revision: 1 },
 })
 
+const controlGroup = [
+  handleSiteWorkspacesGetControlGroup({
+    body: { enabled: false, share: 5, startedAt: null, revision: 1 },
+  }),
+  handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
+]
+
 const workspace: SiteWorkspaceResource = {
   ...workspacePayload(),
   postalAddress: '',
@@ -42,6 +51,7 @@ test('renames the workspace', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesUpdate(async ({ request }) => {
@@ -66,6 +76,7 @@ test('without workspace:update the name is read-only', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [{ ...workspace, role: 'member', permissions: [] }] }),
     handleSiteWorkspacesGet({ body: { ...workspace, role: 'member', permissions: [] } }),
   )
@@ -80,6 +91,7 @@ test('workspace:timezone sets the time zone', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
@@ -104,6 +116,7 @@ test('without workspace:timezone the time zone is read-only', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({
       body: [{ ...workspace, role: 'member', permissions: ['workspace:update'] }],
     }),
@@ -121,6 +134,7 @@ test('shows an error alert when the workspaces fail to load', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -133,6 +147,7 @@ test('workspace:delete deletes the workspace only after typing its name', async 
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesDelete(async ({ request }) => {
@@ -165,6 +180,7 @@ test('without workspace:delete the workspace can be left but not deleted', async
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({
       body: [{ ...workspace, role: 'admin', permissions: ['workspace:update'] }],
     }),
@@ -186,6 +202,7 @@ test('leaves the workspace after confirmation', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [{ ...workspace, role: 'member', permissions: [] }] }),
     handleSiteWorkspacesGet({ body: { ...workspace, role: 'member', permissions: [] } }),
     handleSiteWorkspacesLeave(() => {
@@ -207,6 +224,7 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesLeave(() =>
@@ -244,6 +262,7 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   worker.use(
     revenueSettings,
     sendingRules,
+    ...controlGroup,
     handleSiteWorkspacesList(() => HttpResponse.json([stored])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
     handleSiteWorkspacesUpdate(async ({ request }) => {

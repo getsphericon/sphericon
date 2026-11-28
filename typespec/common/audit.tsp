@@ -88,6 +88,9 @@ enum AuditAction {
   /** Changed the sending rules: the Frequency caps and the Sending windows */
   workspaceSendingRulesChange: "workspace.sending_rules_change",
 
+  /** Changed the Control group: turned it on or off, changed its share or reset it */
+  workspaceControlGroupChange: "workspace.control_group_change",
+
   /** Imported contacts */
   contactImport: "contact.import",
 
