@@ -27,6 +27,13 @@ The `migrations/*_river_*.sql` files carry the SQL of [river](https://github.com
 verbatim (river's versions 1 to 8; later versions run river's own migrator). river is licensed under the Mozilla Public
 License 2.0, which applies to those files; the rest of the repository keeps its own license.
 
+`internal/kernel/addresscheck/lists_gen.go` carries the disposable domains and role accounts of
+[email-verifier](https://github.com/AfterShip/email-verifier) (MIT License, Copyright (c) 2020
+AfterShip), whose disposable domains come from
+[disposable-email-domains](https://github.com/disposable/disposable-email-domains) (MIT License,
+Copyright (c) 2017 Andrei Simionescu, Copyright (c) 2017 Stefan Meinecke, greenSec GmbH). The MIT
+License applies to those lists; the file quotes email-verifier's license in full.
+
 ## Questions
 
 For commercial licensing or an Enterprise subscription, contact the sphericon team.
