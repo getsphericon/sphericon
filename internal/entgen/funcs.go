@@ -100,9 +100,12 @@ func (s *Schema) Funcs() template.FuncMap {
 			return verb, nil
 		},
 		"auditFields": s.auditFields,
-		// auditIsKey reports whether an audited field is a reference to another row (an edge
-		// field of int64), which the Audit log records by its public form (ADR 0142).
-		"auditIsKey":     func(f *gen.Field) bool { return f.IsEdgeField() && f.Type.String() == "int64" },
+		// auditIsKey reports whether an audited field is a reference to another row by its id (an edge
+		// field, or a plain field with schema.ScopedRef), which the Audit log records by its public
+		// form (ADR 0142).
+		"auditIsKey": func(f *gen.Field) bool {
+			return f.Type.String() == "int64" && (f.IsEdgeField() || s.scopedRefTarget(f) != nil)
+		},
 		"auditSensitive": func(f *gen.Field) bool { return s.fields[f].sensitive },
 		"stateForm":      s.stateForm,
 		// discardClears lists the bools of n a Discard gives up (schema.GivenUpOnDiscard), which the
