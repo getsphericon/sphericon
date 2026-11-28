@@ -212,7 +212,7 @@ func (AutomationRun) Edges() []ent.Edge {
 func (AutomationRun) Indexes() []ent.Index {
 	return []ent.Index{
 		// One active Enrollment per Automation, Contact and key value (ADR 0127, ADR 0165), a null
-		// key value one value (NullsNotDistinct): the entry checks find none under the Contact's
+		// key value one value (NullsNotDistinctIndexes): the entry checks find none under the Contact's
 		// lock before they make one.
 		index.Fields("workspace_id", "automation_id", "contact_id", "key_value").
 			Unique().

@@ -163,12 +163,14 @@ func setNullActions(ctx context.Context, diffDB *sql.DB) (_ map[string]atlas.Ref
 	return out, rows.Err()
 }
 
-// withNullsNotDistinct makes the unique indexes the ent schema names (entschema.NullsNotDistinct)
-// count their NULLs as one value, which ent's index annotation cannot say.
+// withNullsNotDistinct makes the unique indexes the ent schema names
+// (entschema.NullsNotDistinctIndexes) count their NULLs as one value, which ent's index annotation
+// cannot say.
 func withNullsNotDistinct(s *atlas.Schema) {
+	names := entschema.NullsNotDistinctIndexes()
 	for _, t := range s.Tables {
 		for _, idx := range t.Indexes {
-			if idx.Unique && entschema.NullsNotDistinct(idx.Name) {
+			if idx.Unique && slices.Contains(names, idx.Name) {
 				idx.AddAttrs(&postgres.IndexNullsDistinct{V: false})
 			}
 		}
