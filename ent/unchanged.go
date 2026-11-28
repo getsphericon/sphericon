@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -113,12 +112,6 @@ func sameTime(a, b time.Time) bool {
 	return a.Truncate(time.Microsecond).Equal(b.Truncate(time.Microsecond))
 }
 
-// revisionNoise are the columns an update writes whatever it changes: updated_at, which its default
-// sets, and the revision, which the hook moves.
-func revisionNoise(column string) bool {
-	return column == schema.UpdatedColumn || column == schema.RevisionColumn
-}
-
 // unchanged reports whether m sets every column of the BrandKit it names to what the row holds, and
 // returns the row read by its id and m's predicates when it does.
 func (m *BrandKitMutation) unchanged(ctx context.Context) (*BrandKit, bool, error) {
@@ -140,9 +133,12 @@ func (m *BrandKitMutation) unchanged(ctx context.Context) (*BrandKit, bool, erro
 	if v, ok := m.AddedButtonRadius(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{brandkit.FieldUpdatedAt, brandkit.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().BrandKit.Query().Where(brandkit.ID(id)).Where(m.predicates...).Only(ctx)
@@ -236,9 +232,12 @@ func (m *BroadcastMutation) unchanged(ctx context.Context) (*Broadcast, bool, er
 	if v, ok := m.AppendedDoc(); ok && len(v) > 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{broadcast.FieldUpdatedAt, broadcast.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().Broadcast.Query().Where(broadcast.ID(id)).Where(m.predicates...).Only(ctx)
@@ -539,9 +538,12 @@ func (m *ContactMutation) unchanged(ctx context.Context) (*Contact, bool, error)
 	if v, ok := m.AddedRevision(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{contact.FieldUpdatedAt, contact.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().Contact.Query().Where(contact.ID(id)).Where(m.predicates...).Only(ctx)
@@ -728,9 +730,12 @@ func (m *CustomFieldMutation) unchanged(ctx context.Context) (*CustomField, bool
 	if v, ok := m.AddedRevision(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{customfield.FieldUpdatedAt, customfield.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().CustomField.Query().Where(customfield.ID(id)).Where(m.predicates...).Only(ctx)
@@ -779,9 +784,12 @@ func (m *EmailTemplateMutation) unchanged(ctx context.Context) (*EmailTemplate, 
 	if v, ok := m.AppendedDoc(); ok && len(v) > 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{emailtemplate.FieldUpdatedAt, emailtemplate.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().EmailTemplate.Query().Where(emailtemplate.ID(id)).Where(m.predicates...).Only(ctx)
@@ -859,9 +867,12 @@ func (m *IntegrationMutation) unchanged(ctx context.Context) (*Integration, bool
 	if v, ok := m.AddedMaxPerDay(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{integration.FieldUpdatedAt, integration.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().Integration.Query().Where(integration.ID(id)).Where(m.predicates...).Only(ctx)
@@ -992,9 +1003,12 @@ func (m *SegmentMutation) unchanged(ctx context.Context) (*Segment, bool, error)
 	if v, ok := m.AddedRevision(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{segment.FieldUpdatedAt, segment.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().Segment.Query().Where(segment.ID(id)).Where(m.predicates...).Only(ctx)
@@ -1059,9 +1073,12 @@ func (m *WebhookEndpointMutation) unchanged(ctx context.Context) (*WebhookEndpoi
 	if v, ok := m.AddedHealthGeneration(); ok && v != 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().WebhookEndpoint.Query().Where(webhookendpoint.ID(id)).Where(m.predicates...).Only(ctx)
@@ -1165,9 +1182,12 @@ func (m *WorkspaceMutation) unchanged(ctx context.Context) (*Workspace, bool, er
 	if v, ok := m.AppendedLinkIdentityHosts(); ok && len(v) > 0 {
 		return nil, false, nil
 	}
-	// An update that names no column but the noise is a touch: a write of what an editor shows.
+	// An update that names no column but the noise is a touch: a write of what an editor shows. The
+	// noise is what an update writes whatever it changes (revisionNoiseField): updated_at, which its
+	// default sets, and the revision, which the hook moves.
+	noise := []string{workspace.FieldUpdatedAt, workspace.FieldRevision}
 	written := slices.Concat(m.Fields(), m.ClearedFields())
-	if !slices.ContainsFunc(written, func(c string) bool { return !revisionNoise(c) }) {
+	if !slices.ContainsFunc(written, func(c string) bool { return !slices.Contains(noise, c) }) {
 		return nil, false, nil
 	}
 	row, err := m.Client().Workspace.Query().Where(workspace.ID(id)).Where(m.predicates...).Only(ctx)
