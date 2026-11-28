@@ -44,8 +44,8 @@ func WrapJSON(text []byte, ref *openapi3.SchemaRef) ([]byte, error) {
 
 // Wrap returns v, a decoded JSON value, with every value whose schema in ref carries the
 // `x-untrusted` mark replaced by its marker object. It walks objects (their properties and
-// additional properties), arrays and the allOf, oneOf and anyOf variants, rewriting maps and
-// slices in place. Null stays null: there is no text to be mistaken for an instruction.
+// additional properties), arrays and the allOf, oneOf and anyOf variants (of a discriminated
+// union, only the variant its discriminator names), rewriting maps and slices in place. Null stays null: there is no text to be mistaken for an instruction.
 func Wrap(v any, ref *openapi3.SchemaRef) any {
 	if v == nil || ref == nil || ref.Value == nil {
 		return v
@@ -54,8 +54,11 @@ func Wrap(v any, ref *openapi3.SchemaRef) any {
 	if marked, _ := schema.Extensions[extension].(bool); marked {
 		return map[string]any{Key: v}
 	}
-	for _, variants := range []openapi3.SchemaRefs{schema.AllOf, schema.OneOf, schema.AnyOf} {
-		for _, variant := range variants {
+	for _, variant := range schema.AllOf {
+		v = Wrap(v, variant)
+	}
+	for _, variants := range []openapi3.SchemaRefs{schema.OneOf, schema.AnyOf} {
+		for _, variant := range chosen(v, variants, schema.Discriminator) {
 			v = Wrap(v, variant)
 		}
 	}
@@ -75,4 +78,28 @@ func Wrap(v any, ref *openapi3.SchemaRef) any {
 		}
 	}
 	return v
+}
+
+// chosen is the variants of a oneOf or anyOf that describe v: the one variant the discriminator
+// names, so a field several variants mark is wrapped once, or every variant when there is no
+// discriminator or it names none of them.
+func chosen(v any, variants openapi3.SchemaRefs, d *openapi3.Discriminator) openapi3.SchemaRefs {
+	obj, isObject := v.(map[string]any)
+	if d == nil || !isObject {
+		return variants
+	}
+	value, isText := obj[d.PropertyName].(string)
+	if !isText {
+		return variants
+	}
+	ref := "#/components/schemas/" + value
+	if m, mapped := d.Mapping[value]; mapped {
+		ref = m.Ref
+	}
+	for _, variant := range variants {
+		if variant.Ref == ref {
+			return openapi3.SchemaRefs{variant}
+		}
+	}
+	return variants
 }

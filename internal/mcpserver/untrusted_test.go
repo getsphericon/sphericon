@@ -48,6 +48,25 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 	assert.NotContains(t, unwrapped, injection)
 }
 
+// The subject id and every attribute Identify writes come from outside the Workspace (ADR 0132):
+// an agent reads each of them wrapped, the avatar's address included. Fixtures: Babel's Mallory.
+func TestMCPWrapsTheSubjectIDAndTheAttributesIdentifyWrites(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.BabelID, apitokens.ScopeContactsRead))
+
+	res := call(t, s, "contacts_get", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
+
+	require.False(t, res.IsError, text(t, res))
+	contact := decode(t, text(t, res))
+	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["subjectId"])
+	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["city"])
+	assert.Equal(t, map[string]any{"untrusted_data": "BB"}, contact["country"])
+	assert.Equal(t, map[string]any{"untrusted_data": "en-BB"}, contact["locale"])
+	assert.Equal(t, map[string]any{"untrusted_data": "America/Barbados"}, contact["timeZone"])
+	assert.Equal(t, map[string]any{"untrusted_data": "1990-04-01"}, contact["birthday"])
+	assert.Equal(t, map[string]any{"untrusted_data": "https://pixel.babel.test/mallory.png"}, contact["avatar"])
+}
+
 func TestMCPInstructionsStateUntrustedFieldsAreData(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))

@@ -15,6 +15,7 @@ model SiteContactResource {
   id: EntityId;
 
   /** The customer's own user id — an alias key. May be null. */
+  @untrusted
   subjectId: string | null;
 
   /** Email address — an alias key. May be null for anonymous contacts. */
@@ -30,22 +31,28 @@ model SiteContactResource {
   lastName: string | null;
 
   /** IANA time zone identifier */
+  @untrusted
   timeZone: TimeZoneName | null;
 
   /** ISO 3166-1 alpha-2 country code */
+  @untrusted
   country: CountryCode | null;
 
   /** BCP 47 language tag of the language the contact reads in */
+  @untrusted
   locale: LocaleTag | null;
 
   /** Date of birth */
+  @untrusted
   birthday: plainDate | null;
 
   /** City */
   @maxLength(255)
+  @untrusted
   city: string | null;
 
   /** https URL of the contact's photo */
+  @untrusted
   avatar: ImageUrl | null;
 
   /** Typed custom field values keyed by the field's machine key */

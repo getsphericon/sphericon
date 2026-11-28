@@ -15,12 +15,15 @@ model TemplateResource {
   name: string;
 
   /** Default subject line */
+  @untrusted
   subject: string;
 
   /** HTML body with Liquid merge tags */
+  @untrusted
   body: string;
 
   /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  @untrusted
   doc: EditorDocument | null;
 
   /** Version of the editor that rendered the document; null with it */
