@@ -9006,7 +9006,8 @@
           "subjectId": {
             "type": "string",
             "nullable": true,
-            "description": "Canonical subject identifier"
+            "description": "Canonical subject identifier",
+            "x-untrusted": true
           },
           "email": {
             "type": "string",
@@ -9021,43 +9022,51 @@
           "firstName": {
             "type": "string",
             "nullable": true,
-            "description": "Given name"
+            "description": "Given name",
+            "x-untrusted": true
           },
           "lastName": {
             "type": "string",
             "nullable": true,
-            "description": "Family name"
+            "description": "Family name",
+            "x-untrusted": true
           },
           "timeZone": {
             "type": "string",
             "nullable": true,
-            "description": "IANA time zone identifier"
+            "description": "IANA time zone identifier",
+            "x-untrusted": true
           },
           "country": {
             "type": "string",
             "nullable": true,
-            "description": "ISO 3166-1 alpha-2 country code"
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true
           },
           "locale": {
             "type": "string",
             "nullable": true,
-            "description": "BCP 47 language tag"
+            "description": "BCP 47 language tag",
+            "x-untrusted": true
           },
           "birthday": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Date of birth"
+            "description": "Date of birth",
+            "x-untrusted": true
           },
           "city": {
             "type": "string",
             "nullable": true,
-            "description": "City"
+            "description": "City",
+            "x-untrusted": true
           },
           "avatar": {
             "type": "string",
             "nullable": true,
-            "description": "https URL of the contact's photo"
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true
           },
           "customFields": {
             "type": "object",
@@ -9067,7 +9076,8 @@
               }
             ],
             "nullable": true,
-            "description": "Typed custom field values keyed by the field's machine key"
+            "description": "Typed custom field values keyed by the field's machine key",
+            "x-untrusted": true
           },
           "source": {
             "allOf": [
@@ -9201,7 +9211,8 @@
           },
           "subjectId": {
             "type": "string",
-            "description": "Canonical subject identifier"
+            "description": "Canonical subject identifier",
+            "x-untrusted": true
           },
           "email": {
             "type": "string",
@@ -9215,7 +9226,8 @@
           },
           "action": {
             "type": "string",
-            "description": "Event action"
+            "description": "Event action",
+            "x-untrusted": true
           },
           "properties": {
             "type": "object",
@@ -9225,7 +9237,8 @@
               }
             ],
             "nullable": true,
-            "description": "Event properties"
+            "description": "Event properties",
+            "x-untrusted": true
           },
           "occurredAt": {
             "allOf": [
@@ -9546,7 +9559,8 @@
           },
           "name": {
             "type": "string",
-            "description": "The label"
+            "description": "The label",
+            "x-untrusted": true
           },
           "createdAt": {
             "allOf": [

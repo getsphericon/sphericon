@@ -18,6 +18,7 @@ model ContactExportContact {
   id: EntityId;
 
   /** Canonical subject identifier */
+  @untrusted
   subjectId: string | null;
 
   /** Email address */
@@ -27,30 +28,39 @@ model ContactExportContact {
   phone: string | null;
 
   /** Given name */
+  @untrusted
   firstName: string | null;
 
   /** Family name */
+  @untrusted
   lastName: string | null;
 
   /** IANA time zone identifier */
+  @untrusted
   timeZone: string | null;
 
   /** ISO 3166-1 alpha-2 country code */
+  @untrusted
   country: string | null;
 
   /** BCP 47 language tag */
+  @untrusted
   locale: string | null;
 
   /** Date of birth */
+  @untrusted
   birthday: plainDate | null;
 
   /** City */
+  @untrusted
   city: string | null;
 
   /** https URL of the contact's photo */
+  @untrusted
   avatar: string | null;
 
   /** Typed custom field values keyed by the field's machine key */
+  @untrusted
   customFields: JsonObject | null;
 
   /** The door the contact came through */
@@ -69,6 +79,7 @@ model ContactExportTag {
   id: EntityId;
 
   /** The label */
+  @untrusted
   name: string;
 
   /** Creation timestamp */
@@ -102,6 +113,7 @@ model ContactExportEvent {
   visitorId: string | null;
 
   /** Canonical subject identifier */
+  @untrusted
   subjectId: string;
 
   /** Email address associated with the event */
@@ -111,9 +123,11 @@ model ContactExportEvent {
   phone: string | null;
 
   /** Event action */
+  @untrusted
   action: string;
 
   /** Event properties */
+  @untrusted
   properties: JsonObject | null;
 
   /** When the event happened: the time the source gave, or when it was published if it gave none */
