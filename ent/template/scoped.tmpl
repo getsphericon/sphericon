@@ -107,6 +107,14 @@ const (
 	RoleOf_Scoped_Workspace   = RoleRead
 )
 
+// wrote is what the run of a write reports beyond its error: the ids it created, the rows it read
+// back after the write (an update's), and whether every row it was given is gone (a delete by id).
+type wrote[T any] struct {
+	created []int64
+	rows    []*T
+	gone    bool
+}
+
 // written returns what a write made, or the zero value when it failed, so a row a rolled-back write
 // returned is never handed out.
 func written[T any](v T, err error) (T, error) {
@@ -308,11 +316,11 @@ func (t *{{ $N }}Scoped) Unarchive(ctx context.Context, id int64) error {
 }
 
 func (t *{{ $N }}Scoped) setArchived(ctx context.Context, id int64, where []predicate.{{ $N }}, verb string, set func(*{{ $N }}UpdateOne)) error {
-	return t.s.write{{ $N }}(ctx, verb, where, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	return t.s.write{{ $N }}(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		u := s.c.{{ $N }}.UpdateOneID(id).Where(where...)
 		set(u)
 		row, err := u.Save(ctx)
-		return nil, []*{{ $N }}{row}, err
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{row}}, err
 	})
 }
 {{ end }}{{ if $D }}
@@ -322,9 +330,9 @@ func (t *{{ $N }}Scoped) setArchived(ctx context.Context, id int64, where []pred
 // row is never brought back (ADR 0100): the generated client has no Undiscard.
 func (t *{{ $N }}Scoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.{{ $N }}) error {
 	where := append(t.s.in{{ $N }}({{ $P }}.ID(id), {{ $P }}.DiscardedAtIsNil()), ps...)
-	return t.s.write{{ $N }}(ctx, "{{ verb $n "discard" }}", where, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	return t.s.write{{ $N }}(ctx, "{{ verb $n "discard" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		row, err := s.c.{{ $N }}.UpdateOneID(id).Where(where...).SetDiscardedAt(at){{ range $f := discardClears $n }}.Set{{ $f.StructField }}(false){{ end }}.Save(ctx)
-		return nil, []*{{ $N }}{row}, err
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{row}}, err
 	})
 }
 {{ end }}
@@ -359,8 +367,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *{{ $N }}ScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.in{{ $N }}(x.where...)
-	return x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
-		return nil, nil, s.c.{{ $N }}.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
+		return wrote[{{ $N }}]{gone: true}, s.c.{{ $N }}.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -394,10 +402,10 @@ const (
 func (x *{{ $N }}ScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.in{{ $N }}(x.where...)
 	var n int
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", where, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		var err error
 		n, err = s.c.{{ $N }}.Delete().Where(where...).Exec(ctx)
-		return nil, nil, err
+		return wrote[{{ $N }}]{}, err
 	})
 	return written(n, err)
 }
@@ -449,18 +457,18 @@ const (
 // Save verifies the references against the Workspace, then creates the {{ $N }}.
 func (x *{{ $N }}ScopedCreate) Save(ctx context.Context) (*{{ $N }}, error) {
 	var created *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		{{- if $A }}
-		return []int64{created.ID}, nil, nil
+		return wrote[{{ $N }}]{created: []int64{created.ID}}, nil
 		{{- else }}
-		return nil, nil, nil
+		return wrote[{{ $N }}]{}, nil
 		{{- end }}
 	})
 	return written(created, err)
@@ -516,22 +524,22 @@ func (b *{{ $N }}ScopedCreateBulk) Save(ctx context.Context) ([]*{{ $N }}, error
 		return nil, err
 	}
 	var created []*{{ $N }}
-	err := b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		{{- if $A }}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil, nil
+		return wrote[{{ $N }}]{created: ids}, nil
 		{{- else }}
-		return nil, nil, nil
+		return wrote[{{ $N }}]{}, nil
 		{{- end }}
 	})
 	return written(created, err)
@@ -712,24 +720,24 @@ func (u *{{ $N }}ScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	}
 	{{- end }}
 	var id int64
-	err := u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
-		return []int64{id}, nil, nil
+		return wrote[{{ $N }}]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 	{{- else }}
-	return u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	return u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
-		return nil, nil, r.Exec(ctx)
+		return wrote[{{ $N }}]{}, r.Exec(ctx)
 	})
 	{{- end }}
 }
@@ -794,16 +802,16 @@ func (u *{{ $N }}ScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	return u.b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, nil, r.Exec(ctx)
+		return wrote[{{ $N }}]{}, r.Exec(ctx)
 	})
 }
 
@@ -901,18 +909,18 @@ func (x *{{ $N }}ScopedUpdateOne) save(ctx context.Context, verb string, unchang
 	{{- end }}
 	where := x.s.in{{ $N }}(x.where...)
 	var updated *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, verb, append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := x.s.write{{ $N }}(ctx, verb, append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		updated, err = b.Save(ctx)
 		{{- if $Edit }}
 		if x.at != nil && IsNotFound(err) {
-			return nil, nil, x.missed(ctx, s)
+			return wrote[{{ $N }}]{}, x.missed(ctx, s)
 		}
 		{{- end }}
-		return nil, []*{{ $N }}{updated}, err
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -993,13 +1001,13 @@ func (x *{{ $N }}ScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.in{{ $N }}(x.where...)
 	var n int
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) ([]int64, []*{{ $N }}, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, nil, err
+		return wrote[{{ $N }}]{}, err
 	})
 	return written(n, err)
 }
@@ -1182,7 +1190,7 @@ const RoleOf_{{ $B }}_Remove{{ $e.StructField }} = RoleStep
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope{{ else }}The
 // entity is not audited, so{{ end }} run gets the scope itself.
-func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) ([]int64, []*{{ $N }}, error)) error {
+func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) (wrote[{{ $N }}], error)) error {
 	{{- if $A }}
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
@@ -1193,28 +1201,29 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 					return err
 				}
 			}
-			created, rows, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*{{ $N }}, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			// The rows run read back (an update's) are the rows after it; the others are read.
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
 			afterByID := make(map[int64]*{{ $N }}, len(ids))
-			for _, row := range rows {
+			for _, row := range w.rows {
 				if row != nil {
 					afterByID[row.ID] = row
 				}
 			}
-			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); len(unread) > 0 {
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
 				after, err := ts.c.{{ $N }}.Query().Where({{ $P }}.IDIn(unread...)).All(ctx)
 				if err != nil {
 					return err
@@ -1237,7 +1246,7 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 		})
 	}
 	{{- end }}
-	_, _, err := run(s)
+	_, err := run(s)
 	return err
 }
 {{ end }}

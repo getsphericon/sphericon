@@ -18,7 +18,7 @@ import (
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeWorkspace(ctx context.Context, verb string, where []predicate.Workspace, unchanged unchangedRows, run func(s *Scoped) ([]int64, []*Workspace, error)) error {
+func (s *Scoped) writeWorkspace(ctx context.Context, verb string, where []predicate.Workspace, unchanged unchangedRows, run func(s *Scoped) (wrote[Workspace], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Workspace
@@ -28,28 +28,29 @@ func (s *Scoped) writeWorkspace(ctx context.Context, verb string, where []predic
 					return err
 				}
 			}
-			created, rows, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Workspace, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			// The rows run read back (an update's) are the rows after it; the others are read.
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
 			afterByID := make(map[int64]*Workspace, len(ids))
-			for _, row := range rows {
+			for _, row := range w.rows {
 				if row != nil {
 					afterByID[row.ID] = row
 				}
 			}
-			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); len(unread) > 0 {
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
 				after, err := ts.c.Workspace.Query().Where(workspace.IDIn(unread...)).All(ctx)
 				if err != nil {
 					return err
@@ -71,7 +72,7 @@ func (s *Scoped) writeWorkspace(ctx context.Context, verb string, where []predic
 			return nil
 		})
 	}
-	_, _, err := run(s)
+	_, err := run(s)
 	return err
 }
 
@@ -790,7 +791,7 @@ func (x *WorkspaceScopedUpdateOne) Save(ctx context.Context) (*Workspace, error)
 		where = append(where, workspace.Revision(*x.at))
 	}
 	var updated *Workspace
-	err := x.s.writeWorkspace(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, []*Workspace, error) {
+	err := x.s.writeWorkspace(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Workspace], error) {
 		b := s.c.Workspace.UpdateOneID(s.ws).Where(where...)
 		for _, set := range x.set {
 			set(b)
@@ -798,9 +799,9 @@ func (x *WorkspaceScopedUpdateOne) Save(ctx context.Context) (*Workspace, error)
 		var err error
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, nil, x.missed(ctx, s)
+			return wrote[Workspace]{}, x.missed(ctx, s)
 		}
-		return nil, []*Workspace{updated}, err
+		return wrote[Workspace]{rows: []*Workspace{updated}}, err
 	})
 	return written(updated, err)
 }
