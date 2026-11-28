@@ -9,8 +9,10 @@ import {
   Select,
   Stack,
   Text,
+  ThemeIcon,
   Title,
 } from '@mantine/core'
+import { IconAlertTriangle } from '@tabler/icons-react'
 import { useMutation, useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +24,7 @@ import {
   siteOAuthDescribeOptions,
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { GrantableScope } from '../../generated/site/types.gen.ts'
 import type { SiteOAuthDecisionInput } from '../../generated/site/types.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
@@ -188,6 +191,15 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
               </Badge>
             ))}
           </Group>
+          {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
+          {scopes.includes(GrantableScope.CONTACTS_READ) ? (
+            <Group gap="xs" wrap="nowrap" align="flex-start">
+              <ThemeIcon variant="light" color="yellow" size="sm">
+                <IconAlertTriangle size={14} />
+              </ThemeIcon>
+              <Text size="sm">{t(($) => $.oauthConsent.contactsReadWarning)}</Text>
+            </Group>
+          ) : null}
         </Stack>
       </Paper>
 
