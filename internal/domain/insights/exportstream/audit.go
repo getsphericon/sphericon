@@ -20,21 +20,27 @@ const AuditSchema = "ExportAuditRow"
 // always present, an absent value is null, ids are decimal strings like everywhere in /api.
 // Entries are append-only, so a row is delivered once.
 type AuditRow struct {
-	ID         publicid.ID                `json:"id"`
-	OccurredAt time.Time                  `json:"occurred_at"`
-	ActorKind  string                     `json:"actor_kind"`
-	ActorID    *string                    `json:"actor_id"`
-	ActorName  *string                    `json:"actor_name"`
-	Action     string                     `json:"action"`
-	TargetType string                     `json:"target_type"`
-	TargetID   *string                    `json:"target_id"`
-	TargetName *string                    `json:"target_name"`
-	Diff       map[string]json.RawMessage `json:"diff"`
-	RequestID  *string                    `json:"request_id"`
-	IP         *string                    `json:"ip"`
-	UserAgent  *string                    `json:"user_agent"`
-	CreatedAt  time.Time                  `json:"created_at"`
-	UpdatedAt  time.Time                  `json:"updated_at"`
+	ID         publicid.ID `json:"id"`
+	OccurredAt time.Time   `json:"occurred_at"`
+	ActorKind  string      `json:"actor_kind"`
+	ActorID    *string     `json:"actor_id"`
+	ActorName  *string     `json:"actor_name"`
+	// The credential the actor acted with (ADR 0132), its columns null when it has none.
+	CredentialKind       *string                    `json:"credential_kind"`
+	CredentialTokenID    *string                    `json:"credential_token_id"`
+	CredentialTokenName  *string                    `json:"credential_token_name"`
+	CredentialClientName *string                    `json:"credential_client_name"`
+	CredentialClientHost *string                    `json:"credential_client_host"`
+	Action               string                     `json:"action"`
+	TargetType           string                     `json:"target_type"`
+	TargetID             *string                    `json:"target_id"`
+	TargetName           *string                    `json:"target_name"`
+	Diff                 map[string]json.RawMessage `json:"diff"`
+	RequestID            *string                    `json:"request_id"`
+	IP                   *string                    `json:"ip"`
+	UserAgent            *string                    `json:"user_agent"`
+	CreatedAt            time.Time                  `json:"created_at"`
+	UpdatedAt            time.Time                  `json:"updated_at"`
 }
 
 // Position is the row's (updated_at, id).
@@ -49,7 +55,7 @@ func auditRow(e *ent.AuditEntry) AuditRow {
 	for k, raw := range v.Diff {
 		diff[k] = json.RawMessage(raw)
 	}
-	return AuditRow{
+	row := AuditRow{
 		ID:         publicid.ID(v.ID),
 		OccurredAt: v.OccurredAt.UTC(),
 		ActorKind:  v.ActorKind,
@@ -66,6 +72,11 @@ func auditRow(e *ent.AuditEntry) AuditRow {
 		CreatedAt:  e.CreatedAt.UTC(),
 		UpdatedAt:  e.UpdatedAt.UTC(),
 	}
+	if c := v.Credential; c != nil {
+		row.CredentialKind, row.CredentialTokenID, row.CredentialTokenName = &c.Kind, c.TokenID, c.TokenName
+		row.CredentialClientName, row.CredentialClientHost = c.ClientName, c.ClientHost
+	}
+	return row
 }
 
 // Audit serves a page of the Workspace's Audit stream. It needs the `audit` license as well as

@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -151,14 +152,15 @@ func TestMetadataDocumentClientIsRefusedForUnsafeURLs(t *testing.T) {
 	// The production fetcher: the document lives on a loopback address.
 	env := testhelper.Setup(t)
 
-	for name, clientID := range map[string]string{
+	refused := map[string]string{
 		"private address":  m.ClientID,
 		"plain http":       strings.Replace(m.ClientID, "https://", "http://", 1),
 		"no path":          m.URL,
 		"fragment":         m.ClientID + "#frag",
 		"embedded user":    strings.Replace(m.ClientID, "https://", "https://user:pw@", 1),
 		"unreachable host": "https://metadata.invalid/client.json",
-	} {
+	}
+	for name, clientID := range refused {
 		t.Run(name, func(t *testing.T) {
 			rec := metadataAuthorize(t, env, clientID, metadataRedirectURI)
 
@@ -167,9 +169,9 @@ func TestMetadataDocumentClientIsRefusedForUnsafeURLs(t *testing.T) {
 		})
 	}
 
-	n, err := env.DB.OAuthClient.Query().Count(t.Context())
+	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientIDIn(lo.Values(refused)...)).Count(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "only the fixture client exists: no refused URL was stored")
+	assert.Zero(t, stored, "no refused URL was stored")
 }
 
 func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {

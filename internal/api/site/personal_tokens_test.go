@@ -216,8 +216,8 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 	}
 }
 
-// What a Personal token does is recorded in the Audit log as done by its User, named through the
-// token (ADR 0061).
+// What a Personal token does is recorded in the Audit log as done by its User, with the token as the
+// credential (ADR 0061, ADR 0132).
 func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -229,7 +229,14 @@ func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) bool {
 		return entry.Action == "contact.update"
 	})
-	mel := events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.VehementMemberMelID), Name: fixtures.VehementMemberMelName + " via " + fixtures.VehementMemberPersonalTokenName}
+	mel := events.Actor{
+		Kind: events.ActorUser, ID: testhelper.ID(fixtures.VehementMemberMelID), Name: fixtures.VehementMemberMelName,
+		Credential: events.Credential{
+			Kind:      events.CredentialPersonalToken,
+			TokenID:   testhelper.ID(fixtures.VehementMemberPersonalTokenID),
+			TokenName: fixtures.VehementMemberPersonalTokenName,
+		},
+	}
 	require.Len(t, entries, 1)
 	assert.Equal(t, mel, entries[0].Actor)
 }

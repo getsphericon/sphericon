@@ -140,7 +140,7 @@ func (ms *Module) LockSelfIn(ctx context.Context, ts *ent.Scoped, userID int64) 
 	if err != nil {
 		return Self{}, err
 	}
-	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(userID), Name: target.Edges.User.Name}
+	actor := events.SessionActor(userID, target.Edges.User.Name)
 	return Self{Membership: target, Owners: owners, Actor: actor}, nil
 }
 
