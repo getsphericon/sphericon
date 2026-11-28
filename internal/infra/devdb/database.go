@@ -1,4 +1,4 @@
-// Package devdb holds the database tasks of the development workflow that `cmd/db` runs: it
+// Package devdb holds the database tasks of the development workflow that `tools/db` runs: it
 // creates and drops a checkout's database and writes the next goose migration from the ent schema.
 package devdb
 

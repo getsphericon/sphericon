@@ -1,7 +1,7 @@
 // Package upgradecheck enforces the Upgrade rules of ADR 0033 in CI: a destructive migration needs
 // a breaking pull request, a migration never locks a live table, a migration already on main is
 // never rewritten, and a breaking pull request or commit needs an `Upgrade:` line in its
-// `BREAKING CHANGE:` footer that says what a Self-hoster does. `cmd/upgradecheck` runs it.
+// `BREAKING CHANGE:` footer that says what a Self-hoster does. `tools/upgradecheck` runs it.
 package upgradecheck
 
 import (

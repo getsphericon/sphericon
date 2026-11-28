@@ -24,10 +24,10 @@
 /_typos.toml        @mokevnin
 /.betterleaks.toml  @mokevnin
 /lychee.toml        @mokevnin
-/tools/analyzers/   @mokevnin
-/cmd/upgradecheck/  @mokevnin
-/cmd/contractcopy/  @mokevnin
-/cmd/prcheck/       @mokevnin
+/tools/analyzers/    @mokevnin
+/tools/upgradecheck/ @mokevnin
+/tools/contractcopy/ @mokevnin
+/tools/prcheck/      @mokevnin
 /internal/contractcopy/ @mokevnin
 /internal/upgradecheck/ @mokevnin
 /internal/prcheck/  @mokevnin

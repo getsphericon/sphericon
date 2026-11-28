@@ -150,13 +150,13 @@ fi
 ["db:drop"]
 description = "Drop the dev database"
 depends = ["db:up"]
-run = "go run ./cmd/db drop"
+run = "go run ./tools/db drop"
 
 ["db:drop-test"]
 description = "Drop the test database"
 depends = ["db:up"]
 env = { SPHERICON_ENV = "test", SPHERICON_DATABASE_URL = "{{env.SPHERICON_TEST_DATABASE_URL}}" }
-run = "go run ./cmd/db drop"
+run = "go run ./tools/db drop"
 
 ["db:migrate"]
 description = "Apply the migrations: the app schema and river's tables (`sphericon migrate`: goose, the runner the start guard and the tests read)"
@@ -166,11 +166,11 @@ run = "go run ./cmd/server migrate"
 ["db:seed"]
 description = "Load seed data into the dev database"
 depends = ["db:migrate"]
-run = "go run ./cmd/seed"
+run = "go run ./tools/seed"
 
 ["db:reset"]
 description = "Drop, recreate and migrate the dev database (run once on a dev database made before the goose-only switch)"
-run = [{ task = "db:drop" }, "go run ./cmd/db create", { task = "db:migrate" }]
+run = [{ task = "db:drop" }, "go run ./tools/db create", { task = "db:migrate" }]
 
 ["db:reset-test"]
 description = "Drop and recreate the test database"
@@ -180,7 +180,7 @@ run = [{ task = "db:drop-test" }, { task = "db:up" }]
 description = "Generate the next migration from the ent schema (ent's own diff engine, written as a goose file)"
 depends = ["db:up"]
 usage = 'arg "<name>" help="migration name"'
-run = 'go run ./cmd/db generate "${usage_name}"'
+run = 'go run ./tools/db generate "${usage_name}"'
 
 ["gen:encryption-key"]
 description = "Mint a fresh SPHERICON_ENCRYPTION_KEY (base64 Tink keyset) to set in the environment (.mise.local.toml, a deployment's Secret)"
@@ -406,7 +406,7 @@ usage = 'arg "[packages]" var=#true help="packages to mutate (default: eligibili
 run = 'eval "set -- $usage_packages"; [ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility/... ./internal/domain/sending/providerlimit/...; go tool go-mutesting --workers 3 --quiet --no-diffs --min-msi 75 "$@"'
 
 ["test:fuzz"]
-description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, internal/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
+description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
 # Go fuzzes one target per run, so each target is run on its own. SPHERICON_FUZZTIME is read from the
 # caller's environment (the nightly sets it); a task `env` would override the caller's value.
 usage = 'arg "[targets]" var=#true help="targets to fuzz as <dir>:<Fuzz func> (default: every one test:fuzz:targets lists)"'
@@ -421,17 +421,17 @@ done
 '''
 
 ["test:fuzz:targets"]
-description = "Every Fuzz target of cmd/, internal/ and ee/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
+description = "Every Fuzz target of cmd/, tools/, internal/ and ee/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
 # The targets are found by name, not listed: a new `func Fuzz...` is fuzzed without a change here
 # or in the nightly.
-run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd internal ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
+run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
 ["test:cover"]
-description = "Go tests with coverage over cmd/ and internal/ (ee/ too), failing under the total in .testcoverage.yml"
+description = "Go tests with coverage over cmd/, tools/ and internal/ (ee/ too), failing under the total in .testcoverage.yml"
 depends = ["db:up"]
 env = { SPHERICON_ENV = "test", SPHERICON_DATABASE_URL = "{{env.SPHERICON_TEST_DATABASE_URL}}" }
 run = [
-  "heavy -- go test -shuffle=on ./... -coverpkg=./cmd/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -shuffle=on ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 
@@ -451,8 +451,8 @@ depends = ["db:up"]
 env = { SPHERICON_ENV = "e2e", SPHERICON_DATABASE_URL = "{{env.SPHERICON_E2E_DATABASE_URL}}", SPHERICON_METRICS_ADDR = "" }
 usage = 'arg "[go_test_args]" var=#true default="./e2e/..." help="packages and flags for go test"'
 run = [
-  "go run ./cmd/db drop",
-  "go run ./cmd/db create",
+  "go run ./tools/db drop",
+  "go run ./tools/db create",
   "go run ./cmd/server migrate",
   '''eval "set -- $usage_go_test_args"; heavy -- go test -tags e2e -count=1 -p 1 -shuffle=on "$@"''',
 ]
@@ -581,7 +581,7 @@ description = "OpenAPI/ent -> Go (ent, ogen, goverter)"
 # entc and goverter run with Go 1.27's json v2 experiment off: with it on, json.RawMessage is an
 # alias of jsontext.Value and both write `jsontext.Value` where the committed code (and CI's
 # generate:check) has `json.RawMessage`. A goverter run of its own sets it as well:
-# `GOEXPERIMENT=nojsonv2 go run ./cmd/goverter gen <package>`. ogen (since v1.25) needs it off no
+# `GOEXPERIMENT=nojsonv2 go run ./tools/goverter gen <package>`. ogen (since v1.25) needs it off no
 # longer, but runs with it all the same.
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
@@ -593,7 +593,7 @@ run = [
   "heavy -- go tool ogen --config ogen.yml --target gen/staffee --package staffeeapi --clean openapi/staffee.openapi.json",
   "heavy -- go tool ogen --config ogen.yml --target gen/service --package serviceapi --clean openapi/service.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
-  "heavy -- go run ./cmd/goverter gen ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping",
+  "heavy -- go run ./tools/goverter gen ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping",
 ]
 
 ["generate:mocks"]
@@ -605,11 +605,11 @@ run = [
 
 ["generate:fixtures"]
 description = "fixtures/*.yml -> Go (fixture catalog constants for `# fixture: Name` rows)"
-run = "go run ./cmd/fixturegen"
+run = "go run ./tools/fixturegen"
 
 ["generate:i18n-ids"]
 description = "internal/kernel/i18n/locales/en.json -> Go (one i18n.ID per message of the backend catalog)"
-run = "go run ./cmd/i18ngen"
+run = "go run ./tools/i18ngen"
 
 ["generate:configdoc"]
 description = "config (config.Environment's env tags and doc comments, through envdoc) -> docs/configuration.md (the configuration reference)"
@@ -617,11 +617,11 @@ run = "go generate ./config"
 
 ["generate:scopes"]
 description = "openapi/{service,external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, ServiceScope, user scope and SystemEventAction enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
-run = "go run ./cmd/scopegen"
+run = "go run ./tools/scopegen"
 
 ["generate:bounds"]
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (internal/kernel/bounds) and the tracker's bounds.gen.ts"
-run = "go run ./cmd/boundgen"
+run = "go run ./tools/boundgen"
 
 [generate]
 description = "Full cycle: backend i18n ids -> typespec -> openapi -> backend -> test mocks -> fixture catalog -> configuration reference -> frontend (clients, route tree) -> i18n types -> format"
@@ -691,9 +691,9 @@ fi
 '''
 
 ["check:adr"]
-description = "ADR numbers are unique (parallel integration branches each pick the next free number), and an ADR says whether it is built (its `build:` field, cmd/ticketcheck)"
+description = "ADR numbers are unique (parallel integration branches each pick the next free number), and an ADR says whether it is built (its `build:` field, tools/ticketcheck)"
 run = '''
-go run ./cmd/ticketcheck adrs || exit 1
+go run ./tools/ticketcheck adrs || exit 1
 nums=$(ls docs/adr | sed -n 's/^\([0-9][0-9]*\)-.*/\1/p')
 dup=$(echo "$nums" | sort | uniq -d)
 if [ -n "$dup" ]; then
@@ -704,36 +704,36 @@ fi
 
 ["tickets:check"]
 description = "Each named issue, or every open ready-for-agent issue, is ready for an agent: an ADR it names (by number, or by a term of an ADR no ticket builds, its `terms:`) whose `build:` says it is not built is waited for (a native edge to a ticket that builds it, or to a slice of one) or waived (`Without ADR <NNNN>: <why>`), each open issue its `Blocked by` line names has a native edge, and a spec has slices. Reads the tracker with gh; .github/workflows/tickets.yml runs it with --apply"
-run = "go run ./cmd/ticketcheck issues"
+run = "go run ./tools/ticketcheck issues"
 
 ["tickets:graph"]
 description = "Every open issue with its native blockers, how many tickets it waits for (blockers' blockers included), the edges to a whole spec rather than its slice and the edges another edge already implies, longest wait first; one GraphQL query through gh"
-run = "go run ./cmd/ticketcheck graph"
+run = "go run ./tools/ticketcheck graph"
 
 ["check:arch"]
 description = "Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core imports neither a surface nor ee, no domain module imports a use case and no use case another, only a use case imports an unchecked operation (the `<module>unchecked` subpackages), only the packages of the raw-client list (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only the wiring imports samber/do, a route file never imports a page, shared UI never imports a page, the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every package a file imports is declared in its package.json, and no allowance goes unused (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement; `easement propose <from> <to>` judges an import before it is written, `easement check --format json` for a machine-readable report)"
 run = "easement check --suggest"
 
 ["check:upgrade"]
-description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` line in its `BREAKING CHANGE:` footer (cmd/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"
+description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` line in its `BREAKING CHANGE:` footer (tools/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 base="${SPHERICON_BASE:-origin/main}"
 title="${SPHERICON_PR_TITLE:-$(git log -1 --format=%s)}"
 args=(--title "$title" --base "$base")
-go run ./cmd/upgradecheck migrations "${args[@]}"
-go run ./cmd/upgradecheck breaking "${args[@]}" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
-go run ./cmd/upgradecheck immutable --base "$base" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
+go run ./tools/upgradecheck migrations "${args[@]}"
+go run ./tools/upgradecheck breaking "${args[@]}" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
+go run ./tools/upgradecheck immutable --base "$base" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
 '''
 
 ["check:pr-body"]
-description = "What a pull request body must say: the AI assistance option is checked (cmd/prcheck; SPHERICON_PR_BODY comes from the pull request)"
+description = "What a pull request body must say: the AI assistance option is checked (tools/prcheck; SPHERICON_PR_BODY comes from the pull request)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 : "${SPHERICON_PR_BODY?set SPHERICON_PR_BODY to the pull request body}"
-go run ./cmd/prcheck disclosure
+go run ./tools/prcheck disclosure
 '''
 
 ["check:pr-title"]
@@ -806,8 +806,8 @@ description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, t
 run = ["ast-grep test", "ast-grep scan"]
 
 ["check:copies"]
-description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (cmd/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, cmd/boundgen)"
-run = "go run ./cmd/contractcopy"
+description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen)"
+run = "go run ./tools/contractcopy"
 
 ["check:generated"]
 description = "Generated files and .gitattributes agree: every file with a generated header is marked linguist-generated, every linguist-generated pattern matches a tracked file"
@@ -909,10 +909,10 @@ description = "The e2e database rebuilt and seeded, and the server binary the co
 depends = ["db:up"]
 env = { SPHERICON_ENV = "e2e", SPHERICON_DATABASE_URL = "{{env.SPHERICON_E2E_DATABASE_URL}}", SPHERICON_METRICS_ADDR = "" }
 run = [
-  "go run ./cmd/db drop",
-  "go run ./cmd/db create",
+  "go run ./tools/db drop",
+  "go run ./tools/db create",
   "go run ./cmd/server migrate",
-  "go run ./cmd/seed",
+  "go run ./tools/seed",
   "go build -o .bin/contract-server ./cmd/server",
 ]
 

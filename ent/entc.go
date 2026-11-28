@@ -29,7 +29,7 @@ func main() {
 		// ExecQuery exposes ExecContext on the client: internal/workspacefeed takes
 		// its advisory lock and the next feed position in raw SQL.
 		gen.FeatureExecQuery,
-		// VersionedMigration generates migrate.NamedDiff, which cmd/db uses to write
+		// VersionedMigration generates migrate.NamedDiff, which tools/db uses to write
 		// the next migration straight from the ent schema.
 		gen.FeatureVersionedMigration,
 	}

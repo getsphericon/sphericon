@@ -73,11 +73,11 @@ one under `ee/api/` by `ee-api`, one under `ee/usecase/` by `ee-usecase`, one un
 and one anywhere else under `ee/` by none: it fails the check until it is placed. There
 is no catch-all for the rest of `internal/`: a new package elsewhere there fails the check until
 it is put in a tier, a context or a component of its own (the drivers, the wiring, `tools` for
-the packages of the repository's commands under `cmd/`, `testsupport` for what the tests share
-below the harness). A command under `cmd/` is the driver `cli` (`cmd/server`) or one of the
-repository's own (`commands`: the generators, the CI checks, the development database and the
-seeding), and a new top-level tree must be assigned a component or listed as `unowned`
-in `easement.yml`. Generated Go (`*_gen.go`) is `target_only`: a handler may import
+the packages of the repository's commands under `tools/`, `testsupport` for what the tests share
+below the harness). `cmd/server` is the driver `cli`, the one command of the application; the
+repository's own commands live under `tools/<name>` (`commands`: the generators, the CI checks, the
+development database and the seeding), beside `tools/analyzers`, a Go module of its own. A new
+top-level tree must be assigned a component or listed as `unowned` in `easement.yml`. Generated Go (`*_gen.go`) is `target_only`: a handler may import
 its ogen package, whose own imports are not checked. The same file also holds the raw
 `*ent.Client` list (the `allow` and `allow_in` of `ent.Client` in the top-level `forbid_symbol`,
 see [Workspace scoping](workspace-scoping.md)) and the bans every file shares (the top-level
@@ -163,7 +163,7 @@ image's HEALTHCHECK command), the packages of the repository's own commands (com
 ent generation, which `ent/entc.go` runs) and `fixtures/fixturegen`, which nothing of the
 application imports) and what the tests share below
 the harness (component `testsupport`: `fixtures`, `dnstest` and `telemetryschema`, which only the
-harness and `cmd/seed` import).
+harness and `tools/seed` import).
 To move a module into its context: `git mv` its directory, rewrite the import paths
 (`github.com/getsphericon/sphericon/internal/<module>` to
 `.../internal/domain/<context>/<module>`) and the module-relative paths that name it (the

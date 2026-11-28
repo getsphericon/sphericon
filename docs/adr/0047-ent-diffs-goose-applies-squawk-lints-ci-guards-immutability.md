@@ -12,11 +12,11 @@ the binary, the start guard and the tests (`goose_db_version`). The CLI also own
 
 - **goose is the only runner.** Development, tests and production apply `migrations/` with the same
   function (`internal/db.Migrate`, `sphericon migrate`) and read the same `goose_db_version` table.
-- **ent diffs, through the library.** `cmd/db generate` uses ent's versioned-migration engine (the
+- **ent diffs, through the library.** `tools/db generate` uses ent's versioned-migration engine (the
   Atlas Go library, kept in `go.mod`) against a scratch diff database and writes a goose file. It
   needs no CLI and no checksum file: the file is hidden from the library in memory.
-- **Squawk lints.** `cmd/upgradecheck` runs Squawk over the migrations a PR adds (ADR 0033).
-- **CI guards immutability.** `cmd/upgradecheck immutable` fails a PR that modifies or deletes a
+- **Squawk lints.** `tools/upgradecheck` runs Squawk over the migrations a PR adds (ADR 0033).
+- **CI guards immutability.** `tools/upgradecheck immutable` fails a PR that modifies or deletes a
   migration already on `main`, replacing the checksum's job; only a PR body line
   `History-Collapse: <reason>` may rewrite history.
 - **A migration that touches rows is tested over rows.** One that reads or rewrites rows (an

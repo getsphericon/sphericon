@@ -121,7 +121,7 @@ contacts, content, sending, orchestration, insights and instance
 `internal/domain/orchestration/{broadcasts,automations,rules,...}`,
 `internal/domain/insights/{setupchecklist,auditlog,...}`,
 `internal/domain/instance/{instancestates,upgrade,...}`). Nothing of the core is left flat under
-`internal/`: what is there besides the tiers is a driver, the wiring, a tool of `cmd/` or test
+`internal/`: what is there besides the tiers is a driver, the wiring, a tool of `tools/` or test
 support (`fixtures`, `dnstest`, `telemetryschema`). A module imports only modules of its own context and
 of the contexts below; its tests are not checked, so a test may build what it needs from the harness
 as before. A module moves with its tests, in the same `_test` package and with the same assertions.
@@ -203,7 +203,7 @@ To add a name, put a line comment on the row's first line in `fixtures/*.yml` an
 - id: 1 # fixture: Acme
 ```
 
-The generator (`cmd/fixturegen`, package `internal/fixtures/fixturegen`) reads the raw
+The generator (`tools/fixturegen`, package `internal/fixtures/fixturegen`) reads the raw
 files, so every template expression in fixtures must stay quoted (`'{{daysAgo 1}}'`).
 It emits `<Name>ID` plus one constant per catalogued column the row carries (the
 list is `catalogColumns` in `internal/fixtures/fixturegen/fixturegen.go`); unannotated

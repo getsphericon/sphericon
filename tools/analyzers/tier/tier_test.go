@@ -41,7 +41,7 @@ func TestOfPlacesEachPackageInItsTier(t *testing.T) {
 		"internal/kernel/batch":           tier.None,
 		"internal/serverless":             tier.None,
 		"ee/licensekey":                   tier.None,
-		"cmd/seed":                        tier.None,
+		"tools/seed":                      tier.None,
 	}
 	for rel, want := range cases {
 		assert.Equal(t, want, tier.Of(tier.Module+rel), rel)

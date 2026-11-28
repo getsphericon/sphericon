@@ -7,7 +7,7 @@ const config: KnipConfig = {
     'packages/node/src/generated/**',
     'internal/server/assets/**',
     'internal/kernel/emaildoc/assets/**',
-    // Violating and clean examples for cmd/contractcopy's own tests.
+    // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],
   ignoreDependencies: [

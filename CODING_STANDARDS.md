@@ -65,7 +65,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   API) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
   its reason, assigned by the handler after the call, and a value of the request outside the mapped part (a
   batch's flag on each of its Events) is a `goverter:context` argument.
-- **Rule 6, `check:copies` (`cmd/contractcopy`, in `check`).** It reads the generated `openapi/*.openapi.json`
+- **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `openapi/*.openapi.json`
   and fails on a hand-written copy of its values: a Go list, `case` list or TypeScript array (its
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
   restates an enum (all of its values, or three or more that are a quarter of a larger one),
@@ -76,7 +76,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   and passes), and a fixture scope (`fixtures/*.yml`, which cannot import Go) the contract does not
   declare. A shape is taken from the generated type (`Pick`, `Omit`, an indexed access), a bound from the
   generated zod (`maxPageSize`, `maxLengthOf`, `maxItemsOf` in `src/utils/bounds.ts`), or, in a package
-  that cannot import zod (the tracker), from the constants `cmd/boundgen` writes for it. There is no
+  that cannot import zod (the tracker), from the constants `tools/boundgen` writes for it. There is no
   marker and no baseline file: a list that is the contract's takes its values from the generated
   constants, and a display order is a rank map keyed by the generated type. Typed Go `const` blocks are
   domain vocabulary and are not read. Tests use the generated constants
@@ -89,7 +89,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   for it, and tests are not read. A refusal a caller needs from the owner is a function of the owner
   (`users.RefuseSoleOwner`, `users.RequireVerified`); an adapter of another module's flow reports a
   verdict or a plain signal error the flow words itself (`login.Verdict`, `login.ErrNoChallenge`).
-- **Rule 5, the contract's bounds in Go (`cmd/boundgen`, ADR 0107).** A bound the contract declares on the
+- **Rule 5, the contract's bounds in Go (`tools/boundgen`, ADR 0107).** A bound the contract declares on the
   input of a domain write (a length, a range, an item count, a pattern, a default) is checked by its owner
   against a constant generated into `internal/kernel/bounds`: a line of `boundgen.Bounds` names the bound,
   where the contract declares it and its owner, the ent entity whose table holds the field or the package
@@ -302,7 +302,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the time takes the clock as a required argument (no "nil is `time.Now`" fallback, which lets a
   forgotten wiring read the wall clock unseen), and a package function takes the time from its
   caller. `forbidigo` rejects `time.Now`, `time.Since` and `time.Until` outside tests, the harness,
-  the fixtures, `e2e`, `cmd/seed` and `ent/schema`. The few files that keep the wall clock (the
+  the fixtures, `e2e`, `tools/seed` and `ent/schema`. The few files that keep the wall clock (the
   container that provides `app.Clock`, a measured duration, httprate's reset header, the doctor and
   the CLI's defaults) are excluded by path in `.golangci.yml`, each with its reason.
 - **Pure logic gets property tests.** A function or small type that decides something from its

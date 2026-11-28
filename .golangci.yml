@@ -374,7 +374,7 @@ linters:
         text: no direct SQL in tests
       # The clock rule is for the Instance: a test, the harness, the fixtures, the end-to-end
       # driver, the dev seed and an ent schema's row default read the wall clock (#1172).
-      - path: (_test\.go|^internal/testhelper/.*|^internal/fixtures/.*|^e2e/.*|^cmd/seed/.*|^ent/schema/.*)$
+      - path: (_test\.go|^internal/testhelper/.*|^internal/fixtures/.*|^e2e/.*|^tools/seed/.*|^ent/schema/.*)$
         linters:
           - forbidigo
         text: the Instance reads one clock
@@ -418,7 +418,7 @@ linters:
         text: G124
       # G703: tools and the OTEL_CONFIG_FILE setting read the file the operator names, and tests
       # read and rewrite this repository's own files and temp directories.
-      - path: ^(cmd/upgradecheck/main\.go|internal/infra/telemetry/telemetry\.go|.*_test\.go)$
+      - path: ^(tools/upgradecheck/main\.go|internal/infra/telemetry/telemetry\.go|.*_test\.go)$
         linters:
           - gosec
         text: G703
