@@ -165,10 +165,6 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-var _ = fmt.Sprint
-
-func auditID(id int64) string { return publicid.Encode(id) }
-
 // auditKeyPtr is an optional reference as the log records it: by its public form (ADR 0142), nil
 // for none.
 func auditKeyPtr(id *int64) any {
@@ -214,7 +210,7 @@ func auditChangeApiToken(verb string, before, after *ApiToken) (change AuditChan
 	change = AuditChange{
 		Action:     "api_token." + verb,
 		TargetType: "api_token",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, ApiTokenAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -253,7 +249,7 @@ func auditChangeAutomation(verb string, before, after *Automation) (change Audit
 	change = AuditChange{
 		Action:     "automation." + verb,
 		TargetType: "automation",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, AutomationAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -296,7 +292,7 @@ func auditChangeBrandKit(verb string, before, after *BrandKit) (change AuditChan
 	change = AuditChange{
 		Action:     "brand_kit." + verb,
 		TargetType: "brand_kit",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, BrandKitAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -353,7 +349,7 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 	change = AuditChange{
 		Action:     "broadcast." + verb,
 		TargetType: "broadcast",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, BroadcastAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -413,7 +409,7 @@ func auditChangeContact(verb string, before, after *Contact) (change AuditChange
 	change = AuditChange{
 		Action:     "contact." + verb,
 		TargetType: "contact",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, ContactAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -448,7 +444,7 @@ func auditChangeCustomField(verb string, before, after *CustomField) (change Aud
 	change = AuditChange{
 		Action:     "custom_field." + verb,
 		TargetType: "custom_field",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, CustomFieldAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -486,7 +482,7 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 	change = AuditChange{
 		Action:     "template." + verb,
 		TargetType: "template",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, EmailTemplateAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -525,7 +521,7 @@ func auditChangeHold(verb string, before, after *Hold) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "hold." + verb,
 		TargetType: "hold",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, HoldAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -561,7 +557,7 @@ func auditChangeIdentitySecret(verb string, before, after *IdentitySecret) (chan
 	change = AuditChange{
 		Action:     "identity_secret." + verb,
 		TargetType: "identity_secret",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, IdentitySecretAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -609,7 +605,7 @@ func auditChangeIntegration(verb string, before, after *Integration) (change Aud
 	change = AuditChange{
 		Action:     "integration." + verb,
 		TargetType: "integration",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, IntegrationAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -648,7 +644,7 @@ func auditChangeJoinDomain(verb string, before, after *JoinDomain) (change Audit
 	change = AuditChange{
 		Action:     "join_domain." + verb,
 		TargetType: "join_domain",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, JoinDomainAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -687,7 +683,7 @@ func auditChangeRule(verb string, before, after *Rule) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "rule." + verb,
 		TargetType: "rule",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, RuleAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -723,7 +719,7 @@ func auditChangeSegment(verb string, before, after *Segment) (change AuditChange
 	change = AuditChange{
 		Action:     "segment." + verb,
 		TargetType: "segment",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, SegmentAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -768,7 +764,7 @@ func auditChangeSendingDomain(verb string, before, after *SendingDomain) (change
 	change = AuditChange{
 		Action:     "sending_domain." + verb,
 		TargetType: "sending_domain",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, SendingDomainAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -802,7 +798,7 @@ func auditChangeTag(verb string, before, after *Tag) (change AuditChange, change
 	change = AuditChange{
 		Action:     "tag." + verb,
 		TargetType: "tag",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, TagAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -843,7 +839,7 @@ func auditChangeTrackingDomain(verb string, before, after *TrackingDomain) (chan
 	change = AuditChange{
 		Action:     "tracking_domain." + verb,
 		TargetType: "tracking_domain",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, TrackingDomainAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -884,7 +880,7 @@ func auditChangeWebhookEndpoint(verb string, before, after *WebhookEndpoint) (ch
 	change = AuditChange{
 		Action:     "webhook_endpoint." + verb,
 		TargetType: "webhook_endpoint",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, WebhookEndpointAuditSensitive),
 	}
 	changed = len(change.Diff) > 0
@@ -946,7 +942,7 @@ func auditChangeWorkspace(verb string, before, after *Workspace) (change AuditCh
 	change = AuditChange{
 		Action:     "workspace." + verb,
 		TargetType: "workspace",
-		TargetID:   auditID(target.ID),
+		TargetID:   publicid.Encode(target.ID),
 		Diff:       AuditDiff(b, a, WorkspaceAuditSensitive),
 	}
 	changed = len(change.Diff) > 0

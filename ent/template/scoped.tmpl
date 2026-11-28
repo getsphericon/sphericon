@@ -24,11 +24,6 @@ import (
 	{{- end }}
 )
 
-var (
-	_ = time.Time{}
-	_ predicate.Workspace
-)
-
 // ErrNotInWorkspace: a reference id set on a scoped builder belongs to another Workspace
 // (or does not exist).
 var ErrNotInWorkspace = errors.New("ent: referenced entity is not in the workspace")
@@ -1193,8 +1188,6 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 			return nil
 		})
 	}
-	{{- else }}
-	_, _, _ = verb, where, unchanged
 	{{- end }}
 	_, err := run(s)
 	return err

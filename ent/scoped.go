@@ -92,11 +92,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
-var (
-	_ = time.Time{}
-	_ predicate.Workspace
-)
-
 // ErrNotInWorkspace: a reference id set on a scoped builder belongs to another Workspace
 // (or does not exist).
 var ErrNotInWorkspace = errors.New("ent: referenced entity is not in the workspace")
@@ -2489,7 +2484,6 @@ func (t *AuditEntryScoped) Get(ctx context.Context, id int64) (*AuditEntry, erro
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAuditEntry(ctx context.Context, verb string, where []predicate.AuditEntry, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -5212,7 +5206,6 @@ func (t *AutomationFigureScoped) Get(ctx context.Context, id int64) (*Automation
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where []predicate.AutomationFigure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -7435,7 +7428,6 @@ func (t *AutomationOccurrenceCursorScoped) Get(ctx context.Context, id int64) (*
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationOccurrenceCursor(ctx context.Context, verb string, where []predicate.AutomationOccurrenceCursor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -8455,7 +8447,6 @@ func (t *AutomationRunScoped) Get(ctx context.Context, id int64) (*AutomationRun
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationRun(ctx context.Context, verb string, where []predicate.AutomationRun, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -10531,7 +10522,6 @@ func (t *AutomationSkippedEntryScoped) Get(ctx context.Context, id int64) (*Auto
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationSkippedEntry(ctx context.Context, verb string, where []predicate.AutomationSkippedEntry, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -11329,7 +11319,6 @@ func (t *AutomationStepRecordScoped) Get(ctx context.Context, id int64) (*Automa
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationStepRecord(ctx context.Context, verb string, where []predicate.AutomationStepRecord, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -13191,7 +13180,6 @@ func (t *AutomationVersionScoped) Get(ctx context.Context, id int64) (*Automatio
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where []predicate.AutomationVersion, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -14690,7 +14678,6 @@ func (t *BindingScoped) Get(ctx context.Context, id int64) (*Binding, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeBinding(ctx context.Context, verb string, where []predicate.Binding, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -20652,7 +20639,6 @@ func (t *BroadcastFigureScoped) Get(ctx context.Context, id int64) (*BroadcastFi
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []predicate.BroadcastFigure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -21760,7 +21746,6 @@ func (t *BroadcastRecipientScoped) Get(ctx context.Context, id int64) (*Broadcas
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeBroadcastRecipient(ctx context.Context, verb string, where []predicate.BroadcastRecipient, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -23031,7 +23016,6 @@ func (t *CapturedMessageScoped) Get(ctx context.Context, id int64) (*CapturedMes
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeCapturedMessage(ctx context.Context, verb string, where []predicate.CapturedMessage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -23968,7 +23952,6 @@ func (t *ConfirmationScoped) Get(ctx context.Context, id int64) (*Confirmation, 
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeConfirmation(ctx context.Context, verb string, where []predicate.Confirmation, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -25234,7 +25217,6 @@ func (t *ConsentStampScoped) Get(ctx context.Context, id int64) (*ConsentStamp, 
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeConsentStamp(ctx context.Context, verb string, where []predicate.ConsentStamp, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -29082,7 +29064,6 @@ func (t *ContactDateScoped) Get(ctx context.Context, id int64) (*ContactDate, er
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeContactDate(ctx context.Context, verb string, where []predicate.ContactDate, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -29814,7 +29795,6 @@ func (t *ContactImportScoped) Get(ctx context.Context, id int64) (*ContactImport
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeContactImport(ctx context.Context, verb string, where []predicate.ContactImport, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -32706,7 +32686,6 @@ func (t *ContactImportChunkScoped) Get(ctx context.Context, id int64) (*ContactI
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeContactImportChunk(ctx context.Context, verb string, where []predicate.ContactImportChunk, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -33408,7 +33387,6 @@ func (t *ContactImportReportRowScoped) Get(ctx context.Context, id int64) (*Cont
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeContactImportReportRow(ctx context.Context, verb string, where []predicate.ContactImportReportRow, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -34108,7 +34086,6 @@ func (t *ContactTagScoped) Query() *ContactTagQuery {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeContactTag(ctx context.Context, verb string, where []predicate.ContactTag, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -34725,7 +34702,6 @@ func (t *ControlGroupPeriodScoped) Get(ctx context.Context, id int64) (*ControlG
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeControlGroupPeriod(ctx context.Context, verb string, where []predicate.ControlGroupPeriod, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -36517,7 +36493,6 @@ func (t *DownloadLinkScoped) Get(ctx context.Context, id int64) (*DownloadLink, 
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeDownloadLink(ctx context.Context, verb string, where []predicate.DownloadLink, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -38451,7 +38426,6 @@ func (t *EngagementTrackingConsentScoped) Get(ctx context.Context, id int64) (*E
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeEngagementTrackingConsent(ctx context.Context, verb string, where []predicate.EngagementTrackingConsent, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -39298,7 +39272,6 @@ func (t *ErasureScoped) Get(ctx context.Context, id int64) (*Erasure, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeErasure(ctx context.Context, verb string, where []predicate.Erasure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -40205,7 +40178,6 @@ func (t *EventScoped) Get(ctx context.Context, id int64) (*Event, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.Event, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -41995,7 +41967,6 @@ func (t *FrequencyCapScoped) Get(ctx context.Context, id int64) (*FrequencyCap, 
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeFrequencyCap(ctx context.Context, verb string, where []predicate.FrequencyCap, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -42916,7 +42887,6 @@ func (t *FrequencyCountScoped) Get(ctx context.Context, id int64) (*FrequencyCou
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeFrequencyCount(ctx context.Context, verb string, where []predicate.FrequencyCount, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -43624,7 +43594,6 @@ func (t *HeldOrderEventScoped) Get(ctx context.Context, id int64) (*HeldOrderEve
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeHeldOrderEvent(ctx context.Context, verb string, where []predicate.HeldOrderEvent, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -48636,7 +48605,6 @@ func (t *IntegrationProviderStateScoped) Get(ctx context.Context, id int64) (*In
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeIntegrationProviderState(ctx context.Context, verb string, where []predicate.IntegrationProviderState, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -50020,7 +49988,6 @@ func (t *InvitationScoped) Get(ctx context.Context, id int64) (*Invitation, erro
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeInvitation(ctx context.Context, verb string, where []predicate.Invitation, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -52389,7 +52356,6 @@ func (t *MembershipScoped) Get(ctx context.Context, id int64) (*Membership, erro
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predicate.Membership, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -53677,7 +53643,6 @@ func (t *OAuthCodeScoped) Get(ctx context.Context, id int64) (*OAuthCode, error)
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeOAuthCode(ctx context.Context, verb string, where []predicate.OAuthCode, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -54789,7 +54754,6 @@ func (t *OrderScoped) Get(ctx context.Context, id int64) (*Order, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeOrder(ctx context.Context, verb string, where []predicate.Order, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -56186,7 +56150,6 @@ func (t *OrderMovementScoped) Get(ctx context.Context, id int64) (*OrderMovement
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeOrderMovement(ctx context.Context, verb string, where []predicate.OrderMovement, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -56930,7 +56893,6 @@ func (t *OutboundMessageScoped) Get(ctx context.Context, id int64) (*OutboundMes
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeOutboundMessage(ctx context.Context, verb string, where []predicate.OutboundMessage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -61453,7 +61415,6 @@ func (t *ProviderLimiterScoped) Get(ctx context.Context, id int64) (*ProviderLim
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []predicate.ProviderLimiter, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -64043,7 +64004,6 @@ func (t *RuleFiringScoped) Get(ctx context.Context, id int64) (*RuleFiring, erro
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeRuleFiring(ctx context.Context, verb string, where []predicate.RuleFiring, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -65383,7 +65343,6 @@ func (t *RuleVersionScoped) Get(ctx context.Context, id int64) (*RuleVersion, er
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []predicate.RuleVersion, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -66489,7 +66448,6 @@ func (t *RuleVersionTriggerScoped) Get(ctx context.Context, id int64) (*RuleVers
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where []predicate.RuleVersionTrigger, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -68454,7 +68412,6 @@ func (t *SendCapLimiterScoped) Get(ctx context.Context, id int64) (*SendCapLimit
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeSendCapLimiter(ctx context.Context, verb string, where []predicate.SendCapLimiter, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -70989,7 +70946,6 @@ func (t *SendingDomainEnvelopeScoped) Get(ctx context.Context, id int64) (*Sendi
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeSendingDomainEnvelope(ctx context.Context, verb string, where []predicate.SendingDomainEnvelope, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -72100,7 +72056,6 @@ func (t *SendingWindowScoped) Get(ctx context.Context, id int64) (*SendingWindow
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeSendingWindow(ctx context.Context, verb string, where []predicate.SendingWindow, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -74437,7 +74392,6 @@ func (t *StartTokenScoped) Get(ctx context.Context, id int64) (*StartToken, erro
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeStartToken(ctx context.Context, verb string, where []predicate.StartToken, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -75319,7 +75273,6 @@ func (t *SuppressionScoped) Get(ctx context.Context, id int64) (*Suppression, er
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeSuppression(ctx context.Context, verb string, where []predicate.Suppression, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -77207,7 +77160,6 @@ func (t *TrackedLinkScoped) Get(ctx context.Context, id int64) (*TrackedLink, er
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeTrackedLink(ctx context.Context, verb string, where []predicate.TrackedLink, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -79177,7 +79129,6 @@ func (t *UnsubscribeScoped) Get(ctx context.Context, id int64) (*Unsubscribe, er
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []predicate.Unsubscribe, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -80255,7 +80206,6 @@ func (t *UsageScoped) Get(ctx context.Context, id int64) (*Usage, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeUsage(ctx context.Context, verb string, where []predicate.Usage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -81196,7 +81146,6 @@ func (t *VisitorScoped) Get(ctx context.Context, id int64) (*Visitor, error) {
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeVisitor(ctx context.Context, verb string, where []predicate.Visitor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
@@ -83818,7 +83767,6 @@ func (t *WebhookEndpointHealthScoped) Get(ctx context.Context, id int64) (*Webho
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
 func (s *Scoped) writeWebhookEndpointHealth(ctx context.Context, verb string, where []predicate.WebhookEndpointHealth, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
-	_, _, _ = verb, where, unchanged
 	_, err := run(s)
 	return err
 }
