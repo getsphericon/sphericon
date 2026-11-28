@@ -260,3 +260,24 @@ test('denying never carries the setup opt-in', async () => {
   await expect.poll(() => decisions).toHaveLength(1)
   expect(decisions[0]).toMatchObject({ approve: false, allowSetup: false })
 })
+
+test("warns beside contacts:read that Contacts' personal data reaches the agent", async () => {
+  worker.use(handleSiteWorkspacesList({ body: [workspace] }), describeHandler([]))
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/puts your Contacts' personal data into the agent's context/))
+    .toBeInTheDocument()
+})
+
+test('shows no Contacts warning when the app does not ask for contacts:read', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    describeHandler([], { scopes: ['webhooks:read'] }),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect.element(screen.getByText('webhooks:read', { exact: true })).toBeInTheDocument()
+  expect(screen.getByText(/personal data into the agent's context/).elements()).toHaveLength(0)
+})
