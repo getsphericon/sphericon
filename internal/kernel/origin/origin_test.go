@@ -13,7 +13,7 @@ func TestParseKeepsTheSchemeAndHostOnly(t *testing.T) {
 	cases := map[string]origin.Origin{
 		"https://App.Example.com":       "https://app.example.com",
 		"https://app.example.com/":      "https://app.example.com",
-		" http://localhost:3000 ":       "http://localhost:3000",
+		"http://localhost:3000":         "http://localhost:3000",
 		"HTTPS://[::1]:8443":            "https://[::1]:8443",
 		"https://sphericon.localhost./": "https://sphericon.localhost.",
 	}
@@ -22,6 +22,10 @@ func TestParseKeepsTheSchemeAndHostOnly(t *testing.T) {
 		require.NoError(t, err, raw)
 		assert.Equal(t, want, got, raw)
 	}
+
+	padded, err := origin.Parse(" https://app.example.com ")
+	require.NoError(t, err)
+	assert.Equal(t, origin.Origin("https://app.example.com"), padded, "surrounding space is dropped")
 }
 
 func TestParseRefusesWhatIsNotAnOrigin(t *testing.T) {

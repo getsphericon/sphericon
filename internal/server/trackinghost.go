@@ -116,4 +116,3 @@ func hostname(hostport string) string {
 	}
 	return strings.ToLower(strings.TrimSuffix(h, "."))
 }
-
