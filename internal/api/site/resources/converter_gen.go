@@ -318,6 +318,15 @@ func (c *ConverterImpl) AuditActorToResource(source auditlog.View) site.AuditAct
 	siteapiAuditActor.Name = optNilString(source.ActorName)
 	return siteapiAuditActor
 }
+func (c *ConverterImpl) AuditCredentialToResource(source auditlog.Credential) site.AuditCredential {
+	var siteapiAuditCredential site.AuditCredential
+	siteapiAuditCredential.Kind = site.AuditCredentialKind(source.Kind)
+	siteapiAuditCredential.TokenId = optNilString(source.TokenID)
+	siteapiAuditCredential.TokenName = optNilString(source.TokenName)
+	siteapiAuditCredential.ClientName = optNilString(source.ClientName)
+	siteapiAuditCredential.ClientHost = optNilString(source.ClientHost)
+	return siteapiAuditCredential
+}
 func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.AuditEntryResource {
 	var siteapiAuditEntryResourceList []site.AuditEntryResource
 	siteapiAuditEntryResourceList = make([]site.AuditEntryResource, len(source))
@@ -331,6 +340,7 @@ func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) site.AuditEnt
 	siteapiAuditEntryResource.ID = site.EntityId(source.ID)
 	siteapiAuditEntryResource.OccurredAt = timestamp(source.OccurredAt)
 	siteapiAuditEntryResource.Actor = c.AuditActorToResource(source)
+	siteapiAuditEntryResource.Credential = optAuditCredential(c, source.Credential)
 	siteapiAuditEntryResource.Action = site.AuditAction(source.Action)
 	siteapiAuditEntryResource.Target = c.AuditTargetToResource(source)
 	siteapiAuditEntryResource.Diff = auditDiff(source.Diff)

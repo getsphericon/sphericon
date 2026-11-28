@@ -25,7 +25,7 @@ func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 	require.Len(t, got, 1)
 	e := got[0]
 	assert.Equal(t, "tag.create", e.Action)
-	assert.Equal(t, events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"}, e.Actor)
+	assert.Equal(t, events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John", Credential: events.Credential{Kind: events.CredentialSession}}, e.Actor)
 	assert.Equal(t, "audited-tag", e.TargetName)
 	assert.Equal(t, map[string]any{"name": map[string]any{"to": "audited-tag"}}, e.Diff)
 

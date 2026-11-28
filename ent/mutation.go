@@ -1416,30 +1416,35 @@ func (m *ApiTokenMutation) ResetEdge(name string) error {
 // AuditEntryMutation represents an operation that mutates the AuditEntry nodes in the graph.
 type AuditEntryMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	entry_key        *string
-	occurred_at      *time.Time
-	actor_kind       *auditentry.ActorKind
-	actor_id         *string
-	actor_name       *string
-	action           *string
-	target_type      *string
-	target_id        *string
-	target_name      *string
-	diff             *map[string]interface{}
-	request_id       *string
-	ip               *string
-	user_agent       *string
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	done             bool
-	oldValue         func(context.Context) (*AuditEntry, error)
-	predicates       []predicate.AuditEntry
+	op                     Op
+	typ                    string
+	id                     *int64
+	created_at             *time.Time
+	updated_at             *time.Time
+	entry_key              *string
+	occurred_at            *time.Time
+	actor_kind             *auditentry.ActorKind
+	actor_id               *string
+	actor_name             *string
+	credential_kind        *auditentry.CredentialKind
+	credential_token_id    *string
+	credential_token_name  *string
+	credential_client_name *string
+	credential_client_host *string
+	action                 *string
+	target_type            *string
+	target_id              *string
+	target_name            *string
+	diff                   *map[string]interface{}
+	request_id             *string
+	ip                     *string
+	user_agent             *string
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	done                   bool
+	oldValue               func(context.Context) (*AuditEntry, error)
+	predicates             []predicate.AuditEntry
 }
 
 var _ ent.Mutation = (*AuditEntryMutation)(nil)
@@ -1858,6 +1863,251 @@ func (m *AuditEntryMutation) ActorNameCleared() bool {
 func (m *AuditEntryMutation) ResetActorName() {
 	m.actor_name = nil
 	delete(m.clearedFields, auditentry.FieldActorName)
+}
+
+// SetCredentialKind sets the "credential_kind" field.
+func (m *AuditEntryMutation) SetCredentialKind(ak auditentry.CredentialKind) {
+	m.credential_kind = &ak
+}
+
+// CredentialKind returns the value of the "credential_kind" field in the mutation.
+func (m *AuditEntryMutation) CredentialKind() (r auditentry.CredentialKind, exists bool) {
+	v := m.credential_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialKind returns the old "credential_kind" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldCredentialKind(ctx context.Context) (v *auditentry.CredentialKind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialKind: %w", err)
+	}
+	return oldValue.CredentialKind, nil
+}
+
+// ClearCredentialKind clears the value of the "credential_kind" field.
+func (m *AuditEntryMutation) ClearCredentialKind() {
+	m.credential_kind = nil
+	m.clearedFields[auditentry.FieldCredentialKind] = struct{}{}
+}
+
+// CredentialKindCleared returns if the "credential_kind" field was cleared in this mutation.
+func (m *AuditEntryMutation) CredentialKindCleared() bool {
+	_, ok := m.clearedFields[auditentry.FieldCredentialKind]
+	return ok
+}
+
+// ResetCredentialKind resets all changes to the "credential_kind" field.
+func (m *AuditEntryMutation) ResetCredentialKind() {
+	m.credential_kind = nil
+	delete(m.clearedFields, auditentry.FieldCredentialKind)
+}
+
+// SetCredentialTokenID sets the "credential_token_id" field.
+func (m *AuditEntryMutation) SetCredentialTokenID(s string) {
+	m.credential_token_id = &s
+}
+
+// CredentialTokenID returns the value of the "credential_token_id" field in the mutation.
+func (m *AuditEntryMutation) CredentialTokenID() (r string, exists bool) {
+	v := m.credential_token_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialTokenID returns the old "credential_token_id" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldCredentialTokenID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialTokenID: %w", err)
+	}
+	return oldValue.CredentialTokenID, nil
+}
+
+// ClearCredentialTokenID clears the value of the "credential_token_id" field.
+func (m *AuditEntryMutation) ClearCredentialTokenID() {
+	m.credential_token_id = nil
+	m.clearedFields[auditentry.FieldCredentialTokenID] = struct{}{}
+}
+
+// CredentialTokenIDCleared returns if the "credential_token_id" field was cleared in this mutation.
+func (m *AuditEntryMutation) CredentialTokenIDCleared() bool {
+	_, ok := m.clearedFields[auditentry.FieldCredentialTokenID]
+	return ok
+}
+
+// ResetCredentialTokenID resets all changes to the "credential_token_id" field.
+func (m *AuditEntryMutation) ResetCredentialTokenID() {
+	m.credential_token_id = nil
+	delete(m.clearedFields, auditentry.FieldCredentialTokenID)
+}
+
+// SetCredentialTokenName sets the "credential_token_name" field.
+func (m *AuditEntryMutation) SetCredentialTokenName(s string) {
+	m.credential_token_name = &s
+}
+
+// CredentialTokenName returns the value of the "credential_token_name" field in the mutation.
+func (m *AuditEntryMutation) CredentialTokenName() (r string, exists bool) {
+	v := m.credential_token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialTokenName returns the old "credential_token_name" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldCredentialTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialTokenName: %w", err)
+	}
+	return oldValue.CredentialTokenName, nil
+}
+
+// ClearCredentialTokenName clears the value of the "credential_token_name" field.
+func (m *AuditEntryMutation) ClearCredentialTokenName() {
+	m.credential_token_name = nil
+	m.clearedFields[auditentry.FieldCredentialTokenName] = struct{}{}
+}
+
+// CredentialTokenNameCleared returns if the "credential_token_name" field was cleared in this mutation.
+func (m *AuditEntryMutation) CredentialTokenNameCleared() bool {
+	_, ok := m.clearedFields[auditentry.FieldCredentialTokenName]
+	return ok
+}
+
+// ResetCredentialTokenName resets all changes to the "credential_token_name" field.
+func (m *AuditEntryMutation) ResetCredentialTokenName() {
+	m.credential_token_name = nil
+	delete(m.clearedFields, auditentry.FieldCredentialTokenName)
+}
+
+// SetCredentialClientName sets the "credential_client_name" field.
+func (m *AuditEntryMutation) SetCredentialClientName(s string) {
+	m.credential_client_name = &s
+}
+
+// CredentialClientName returns the value of the "credential_client_name" field in the mutation.
+func (m *AuditEntryMutation) CredentialClientName() (r string, exists bool) {
+	v := m.credential_client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialClientName returns the old "credential_client_name" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldCredentialClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialClientName: %w", err)
+	}
+	return oldValue.CredentialClientName, nil
+}
+
+// ClearCredentialClientName clears the value of the "credential_client_name" field.
+func (m *AuditEntryMutation) ClearCredentialClientName() {
+	m.credential_client_name = nil
+	m.clearedFields[auditentry.FieldCredentialClientName] = struct{}{}
+}
+
+// CredentialClientNameCleared returns if the "credential_client_name" field was cleared in this mutation.
+func (m *AuditEntryMutation) CredentialClientNameCleared() bool {
+	_, ok := m.clearedFields[auditentry.FieldCredentialClientName]
+	return ok
+}
+
+// ResetCredentialClientName resets all changes to the "credential_client_name" field.
+func (m *AuditEntryMutation) ResetCredentialClientName() {
+	m.credential_client_name = nil
+	delete(m.clearedFields, auditentry.FieldCredentialClientName)
+}
+
+// SetCredentialClientHost sets the "credential_client_host" field.
+func (m *AuditEntryMutation) SetCredentialClientHost(s string) {
+	m.credential_client_host = &s
+}
+
+// CredentialClientHost returns the value of the "credential_client_host" field in the mutation.
+func (m *AuditEntryMutation) CredentialClientHost() (r string, exists bool) {
+	v := m.credential_client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialClientHost returns the old "credential_client_host" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldCredentialClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialClientHost: %w", err)
+	}
+	return oldValue.CredentialClientHost, nil
+}
+
+// ClearCredentialClientHost clears the value of the "credential_client_host" field.
+func (m *AuditEntryMutation) ClearCredentialClientHost() {
+	m.credential_client_host = nil
+	m.clearedFields[auditentry.FieldCredentialClientHost] = struct{}{}
+}
+
+// CredentialClientHostCleared returns if the "credential_client_host" field was cleared in this mutation.
+func (m *AuditEntryMutation) CredentialClientHostCleared() bool {
+	_, ok := m.clearedFields[auditentry.FieldCredentialClientHost]
+	return ok
+}
+
+// ResetCredentialClientHost resets all changes to the "credential_client_host" field.
+func (m *AuditEntryMutation) ResetCredentialClientHost() {
+	m.credential_client_host = nil
+	delete(m.clearedFields, auditentry.FieldCredentialClientHost)
 }
 
 // SetAction sets the "action" field.
@@ -2287,7 +2537,7 @@ func (m *AuditEntryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AuditEntryMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, auditentry.FieldCreatedAt)
 	}
@@ -2311,6 +2561,21 @@ func (m *AuditEntryMutation) Fields() []string {
 	}
 	if m.actor_name != nil {
 		fields = append(fields, auditentry.FieldActorName)
+	}
+	if m.credential_kind != nil {
+		fields = append(fields, auditentry.FieldCredentialKind)
+	}
+	if m.credential_token_id != nil {
+		fields = append(fields, auditentry.FieldCredentialTokenID)
+	}
+	if m.credential_token_name != nil {
+		fields = append(fields, auditentry.FieldCredentialTokenName)
+	}
+	if m.credential_client_name != nil {
+		fields = append(fields, auditentry.FieldCredentialClientName)
+	}
+	if m.credential_client_host != nil {
+		fields = append(fields, auditentry.FieldCredentialClientHost)
 	}
 	if m.action != nil {
 		fields = append(fields, auditentry.FieldAction)
@@ -2360,6 +2625,16 @@ func (m *AuditEntryMutation) Field(name string) (ent.Value, bool) {
 		return m.ActorID()
 	case auditentry.FieldActorName:
 		return m.ActorName()
+	case auditentry.FieldCredentialKind:
+		return m.CredentialKind()
+	case auditentry.FieldCredentialTokenID:
+		return m.CredentialTokenID()
+	case auditentry.FieldCredentialTokenName:
+		return m.CredentialTokenName()
+	case auditentry.FieldCredentialClientName:
+		return m.CredentialClientName()
+	case auditentry.FieldCredentialClientHost:
+		return m.CredentialClientHost()
 	case auditentry.FieldAction:
 		return m.Action()
 	case auditentry.FieldTargetType:
@@ -2401,6 +2676,16 @@ func (m *AuditEntryMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldActorID(ctx)
 	case auditentry.FieldActorName:
 		return m.OldActorName(ctx)
+	case auditentry.FieldCredentialKind:
+		return m.OldCredentialKind(ctx)
+	case auditentry.FieldCredentialTokenID:
+		return m.OldCredentialTokenID(ctx)
+	case auditentry.FieldCredentialTokenName:
+		return m.OldCredentialTokenName(ctx)
+	case auditentry.FieldCredentialClientName:
+		return m.OldCredentialClientName(ctx)
+	case auditentry.FieldCredentialClientHost:
+		return m.OldCredentialClientHost(ctx)
 	case auditentry.FieldAction:
 		return m.OldAction(ctx)
 	case auditentry.FieldTargetType:
@@ -2481,6 +2766,41 @@ func (m *AuditEntryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetActorName(v)
+		return nil
+	case auditentry.FieldCredentialKind:
+		v, ok := value.(auditentry.CredentialKind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialKind(v)
+		return nil
+	case auditentry.FieldCredentialTokenID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialTokenID(v)
+		return nil
+	case auditentry.FieldCredentialTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialTokenName(v)
+		return nil
+	case auditentry.FieldCredentialClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialClientName(v)
+		return nil
+	case auditentry.FieldCredentialClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialClientHost(v)
 		return nil
 	case auditentry.FieldAction:
 		v, ok := value.(string)
@@ -2577,6 +2897,21 @@ func (m *AuditEntryMutation) ClearedFields() []string {
 	if m.FieldCleared(auditentry.FieldActorName) {
 		fields = append(fields, auditentry.FieldActorName)
 	}
+	if m.FieldCleared(auditentry.FieldCredentialKind) {
+		fields = append(fields, auditentry.FieldCredentialKind)
+	}
+	if m.FieldCleared(auditentry.FieldCredentialTokenID) {
+		fields = append(fields, auditentry.FieldCredentialTokenID)
+	}
+	if m.FieldCleared(auditentry.FieldCredentialTokenName) {
+		fields = append(fields, auditentry.FieldCredentialTokenName)
+	}
+	if m.FieldCleared(auditentry.FieldCredentialClientName) {
+		fields = append(fields, auditentry.FieldCredentialClientName)
+	}
+	if m.FieldCleared(auditentry.FieldCredentialClientHost) {
+		fields = append(fields, auditentry.FieldCredentialClientHost)
+	}
 	if m.FieldCleared(auditentry.FieldTargetID) {
 		fields = append(fields, auditentry.FieldTargetID)
 	}
@@ -2614,6 +2949,21 @@ func (m *AuditEntryMutation) ClearField(name string) error {
 		return nil
 	case auditentry.FieldActorName:
 		m.ClearActorName()
+		return nil
+	case auditentry.FieldCredentialKind:
+		m.ClearCredentialKind()
+		return nil
+	case auditentry.FieldCredentialTokenID:
+		m.ClearCredentialTokenID()
+		return nil
+	case auditentry.FieldCredentialTokenName:
+		m.ClearCredentialTokenName()
+		return nil
+	case auditentry.FieldCredentialClientName:
+		m.ClearCredentialClientName()
+		return nil
+	case auditentry.FieldCredentialClientHost:
+		m.ClearCredentialClientHost()
 		return nil
 	case auditentry.FieldTargetID:
 		m.ClearTargetID()
@@ -2664,6 +3014,21 @@ func (m *AuditEntryMutation) ResetField(name string) error {
 		return nil
 	case auditentry.FieldActorName:
 		m.ResetActorName()
+		return nil
+	case auditentry.FieldCredentialKind:
+		m.ResetCredentialKind()
+		return nil
+	case auditentry.FieldCredentialTokenID:
+		m.ResetCredentialTokenID()
+		return nil
+	case auditentry.FieldCredentialTokenName:
+		m.ResetCredentialTokenName()
+		return nil
+	case auditentry.FieldCredentialClientName:
+		m.ResetCredentialClientName()
+		return nil
+	case auditentry.FieldCredentialClientHost:
+		m.ResetCredentialClientHost()
 		return nil
 	case auditentry.FieldAction:
 		m.ResetAction()

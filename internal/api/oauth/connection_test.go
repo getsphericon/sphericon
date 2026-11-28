@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -212,8 +213,9 @@ func TestUserDeletionEndsTheUsersConnections(t *testing.T) {
 	assertMelsConnectionEnded(t, env)
 }
 
-// What a Connection does is recorded in the Audit log as done by its User, named through the
-// client the User approved (ADR 0061).
+// What a Connection does is recorded in the Audit log as done by its User, with the Connection as
+// the credential: the token and its client's self-declared name (ADR 0061, ADR 0132). The fixture
+// client registered itself dynamically, so it has no host.
 func TestAConnectionActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -224,8 +226,38 @@ func TestAConnectionActsAsItsUser(t *testing.T) {
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	require.Len(t, got, 1)
-	assert.Equal(t, events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.VehementMemberMelID), Name: fixtures.VehementMemberMelName + " via " + fixtures.VehementMemberConnectionName},
-		got[0].Actor)
+	assert.Equal(t, events.Actor{
+		Kind: events.ActorUser, ID: testhelper.ID(fixtures.VehementMemberMelID), Name: fixtures.VehementMemberMelName,
+		Credential: events.Credential{
+			Kind:       events.CredentialConnection,
+			TokenID:    testhelper.ID(fixtures.VehementMemberConnectionID),
+			TokenName:  fixtures.VehementMemberConnectionName,
+			ClientName: "Fixture Connector",
+		},
+	}, got[0].Actor)
+}
+
+// A Connection of a client whose id is the URL of its Client ID Metadata Document carries the
+// host of that URL beside the client's name.
+func TestAConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) {
+	env := testhelper.Setup(t)
+	lenas := credentials.TokenValue(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
+
+	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
+		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID)))), FirstName: externalapi.NewOptNilString("Renamed")},
+		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactLacunaAdaID)})
+	require.NoError(t, err)
+
+	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	require.Len(t, got, 1)
+	assert.Equal(t, events.Credential{
+		Kind:       events.CredentialConnection,
+		TokenID:    testhelper.ID(fixtures.LacunaOwnerConnectionID),
+		TokenName:  fixtures.LacunaOwnerConnectionName,
+		ClientName: "Example Agent",
+		ClientHost: "agent.example",
+	}, got[0].Actor.Credential)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind, "a Connection acts as its User")
 }
 
 // Each User sees and revokes their own Connections; members:manage sees and revokes anyone's.
