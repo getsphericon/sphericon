@@ -1,9 +1,10 @@
 // Package addresscheck judges an email address before a Contact intake brings it into a
 // Workspace's audience (ADR 0117): whether its domain accepts mail at all, read from DNS, and
 // whether the address is a disposable one or a role's, read from the lists of
-// github.com/AfterShip/email-verifier. Only those lists are taken from the library: its MX check
-// has no context, no implicit MX and no null MX, and its SMTP probe would connect to the
-// recipient's server from the Instance.
+// github.com/AfterShip/email-verifier. Only those lists are taken from the library, generated into
+// lists_gen.go by tools/addresslistgen: its MX check has no context, no implicit MX and no null MX,
+// its SMTP probe would connect to the recipient's server from the Instance, and its init copies the
+// whole disposable list into a sync.Map on every run of the binary, whatever the command.
 package addresscheck
 
 import (
@@ -13,8 +14,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	emailverifier "github.com/AfterShip/email-verifier"
 
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 )
@@ -58,9 +57,21 @@ const lookupBudget = 5 * time.Second
 // lookupWorkers bounds the lookups in flight at once.
 const lookupWorkers = 16
 
-// lists is the library's verifier, used only for its lists (no network: auto-update, SMTP and
-// Gravatar stay off).
-var lists = emailverifier.NewVerifier()
+// disposable and roles are the generated lists as sets, built on the first check, so a run that
+// checks no address does not build them.
+var (
+	disposable = sync.OnceValue(func() map[string]struct{} { return set(disposableDomains) })
+	roles      = sync.OnceValue(func() map[string]struct{} { return set(roleAccounts) })
+)
+
+// set holds the lines of a generated list.
+func set(list string) map[string]struct{} {
+	out := make(map[string]struct{}, strings.Count(list, "\n"))
+	for entry := range strings.FieldsSeq(list) {
+		out[entry] = struct{}{}
+	}
+	return out
+}
 
 // Domain is the domain of an email address in the form DNS reads it (lower-case punycode), or ""
 // when the address has none that is a registrable domain.
@@ -83,10 +94,11 @@ func Flags(address string) []Flag {
 		return nil
 	}
 	var out []Flag
-	if d := Domain(address); d != "" && lists.IsDisposable(d) {
+	if _, ok := disposable()[Domain(address)]; ok {
 		out = append(out, Disposable)
 	}
-	if lists.IsRoleAccount(local) {
+	// The list holds lower-case local parts: Info@ is a role as info@ is.
+	if _, ok := roles()[strings.ToLower(local)]; ok {
 		out = append(out, Role)
 	}
 	return out

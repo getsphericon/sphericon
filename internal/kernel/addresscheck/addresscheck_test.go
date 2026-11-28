@@ -62,6 +62,7 @@ func TestDomainIsTheRegistrableDomainOfAnAddress(t *testing.T) {
 func TestFlagsNameDisposableAndRoleAddresses(t *testing.T) {
 	assert.Equal(t, []addresscheck.Flag{addresscheck.Disposable}, addresscheck.Flags("ann@mailinator.com"))
 	assert.Equal(t, []addresscheck.Flag{addresscheck.Role}, addresscheck.Flags("info@example.com"))
+	assert.Equal(t, []addresscheck.Flag{addresscheck.Role}, addresscheck.Flags("Info@example.com"))
 	assert.Equal(t, []addresscheck.Flag{addresscheck.Disposable, addresscheck.Role}, addresscheck.Flags("sales@mailinator.com"))
 	assert.Empty(t, addresscheck.Flags("ann@gmail.com"))
 }
