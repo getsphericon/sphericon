@@ -1,10 +1,10 @@
 # Hot-reload for the Go dev server (used by the `backend` compose service).
-# Rebuilds and restarts cmd/server on source changes.
+# Rebuilds and restarts cmd/sphericon on source changes.
 root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/server ./cmd/server"
+cmd = "go build -o ./tmp/server ./cmd/sphericon"
 entrypoint = "./tmp/server"
 include_ext = ["go"]
 exclude_dir = [

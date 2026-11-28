@@ -58,7 +58,7 @@ var drivers = append([]string{
 	"internal/mcpserver",
 	"internal/jobs",
 	"ee/jobs",
-	"cmd/server",
+	"cmd/sphericon",
 	"internal/commandline",
 }, handlers...)
 

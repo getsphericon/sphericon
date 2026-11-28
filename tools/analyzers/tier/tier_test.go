@@ -29,7 +29,7 @@ func TestOfPlacesEachPackageInItsTier(t *testing.T) {
 		"internal/jobs":                   tier.Driver,
 		"ee/jobs":                         tier.Driver,
 		"internal/mcpserver":              tier.Driver,
-		"cmd/server":                      tier.Driver,
+		"cmd/sphericon":                   tier.Driver,
 		"internal/commandline":            tier.Driver,
 		"internal/usecase/tagdeletion":    tier.UseCase,
 		"ee/usecase/auditlogretention":    tier.UseCase,
@@ -54,7 +54,7 @@ func TestOnlyHTTPDriversAreHandlers(t *testing.T) {
 	assert.True(t, tier.IsHandler(tier.Module+"ee/api/staff"))
 	assert.False(t, tier.IsHandler(tier.Module+"internal/api/auth"))
 	assert.False(t, tier.IsHandler(tier.Module+"internal/jobs"))
-	assert.False(t, tier.IsHandler(tier.Module+"cmd/server"))
+	assert.False(t, tier.IsHandler(tier.Module+"cmd/sphericon"))
 }
 
 // TestTheTiersAgreeWithEasementLayers reads easement.yml: each root the statement names is a

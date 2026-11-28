@@ -161,7 +161,7 @@ run = "go run ./tools/db drop"
 ["db:migrate"]
 description = "Apply the migrations: the app schema and river's tables (`sphericon migrate`: goose, the runner the start guard and the tests read)"
 depends = ["db:up"]
-run = "go run ./cmd/server migrate"
+run = "go run ./cmd/sphericon migrate"
 
 ["db:seed"]
 description = "Load seed data into the dev database"
@@ -184,7 +184,7 @@ run = 'go run ./tools/db generate "${usage_name}"'
 
 ["gen:encryption-key"]
 description = "Mint a fresh SPHERICON_ENCRYPTION_KEY (base64 Tink keyset) to set in the environment (.mise.local.toml, a deployment's Secret)"
-run = "go run ./cmd/server genkey"
+run = "go run ./cmd/sphericon genkey"
 
 # --- worktrees ----------------------------------------------------------------------
 
@@ -453,7 +453,7 @@ usage = 'arg "[go_test_args]" var=#true default="./e2e/..." help="packages and f
 run = [
   "go run ./tools/db drop",
   "go run ./tools/db create",
-  "go run ./cmd/server migrate",
+  "go run ./cmd/sphericon migrate",
   '''eval "set -- $usage_go_test_args"; heavy -- go test -tags e2e -count=1 -p 1 -shuffle=on "$@"''',
 ]
 
@@ -911,9 +911,9 @@ env = { SPHERICON_ENV = "e2e", SPHERICON_DATABASE_URL = "{{env.SPHERICON_E2E_DAT
 run = [
   "go run ./tools/db drop",
   "go run ./tools/db create",
-  "go run ./cmd/server migrate",
+  "go run ./cmd/sphericon migrate",
   "go run ./tools/seed",
-  "go build -o .bin/contract-server ./cmd/server",
+  "go build -o .bin/contract-server ./cmd/sphericon",
 ]
 
 ["check:contract:stop"]
@@ -990,7 +990,7 @@ depends = ["build:tracker", "build:spa", "build:changelog"]
 run = '''
 commit=$(git rev-parse --short HEAD 2>/dev/null || echo none)
 date=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-go build -tags embed_spa,embed_changelog -ldflags "-s -w -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Version=${SPHERICON_VERSION:-dev} -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Commit=$commit -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Date=$date" -o bin/sphericon ./cmd/server
+go build -tags embed_spa,embed_changelog -ldflags "-s -w -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Version=${SPHERICON_VERSION:-dev} -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Commit=$commit -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Date=$date" -o bin/sphericon ./cmd/sphericon
 '''
 
 [loc]

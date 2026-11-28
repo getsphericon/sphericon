@@ -18,7 +18,7 @@ with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Inges
 middleware), MCP (`internal/mcpserver`,
 component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`), the Enterprise job runner (`ee/jobs`, component
 `ee-runner`, with the runner's rules, ADR 0111) and the command line (the `sphericon` binary's
-commands in `cmd/server` and their driver package `internal/commandline`, which holds what they
+commands in `cmd/sphericon` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
 tier imports one. A domain module
@@ -74,7 +74,7 @@ and one anywhere else under `ee/` by none: it fails the check until it is placed
 is no catch-all for the rest of `internal/`: a new package elsewhere there fails the check until
 it is put in a tier, a context or a component of its own (the drivers, the wiring, `tools` for
 the packages of the repository's commands under `tools/`, `testsupport` for what the tests share
-below the harness). `cmd/server` is the driver `cli`, the one command of the application; the
+below the harness). `cmd/sphericon` is the driver `cli`, the one command of the application; the
 repository's own commands live under `tools/<name>` (`commands`: the generators, the CI checks, the
 development database and the seeding), beside `tools/analyzers`, a Go module of its own. A new
 top-level tree must be assigned a component or listed as `unowned` in `easement.yml`. Generated Go (`*_gen.go`) is `target_only`: a handler may import

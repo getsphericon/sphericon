@@ -322,13 +322,13 @@ components:
     in: internal/jobs
     allow_importers: [wiring]
     because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as a jobextension.Extension
-  # The command line (ADR 0111): the `sphericon` binary's commands (cmd/server), a driver like the
+  # The command line (ADR 0111): the `sphericon` binary's commands (cmd/sphericon), a driver like the
   # surfaces, and its driver package (internal/commandline), which holds what they print. A command
   # reads its arguments, calls one operation of a domain module or a use case and prints the result;
   # the program it calls is the one the wiring builds (the command app of internal/app), so it is
   # the one driver that imports the wiring.
   cli:
-    in: [cmd/server, internal/commandline]
+    in: [cmd/sphericon, internal/commandline]
     allow_importers: []
     because: the command line is a driver (ADR 0111); nothing imports it
 
@@ -529,7 +529,7 @@ components:
   gen-telemetry: { in: gen/telemetry }
 
   # The repository's own commands under tools/, which are not the application: the generators, the CI
-  # checks, the development database and the seeding. The `sphericon` binary (cmd/server) is the
+  # checks, the development database and the seeding. The `sphericon` binary (cmd/sphericon) is the
   # driver `cli`; tools/analyzers is a Go module of its own, the golangci-lint plugin.
   commands:
     in: 'tools/*'

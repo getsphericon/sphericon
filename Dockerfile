@@ -32,7 +32,7 @@ ARG DATE=
 RUN cp CHANGELOG.md internal/domain/instance/upgradenote/CHANGELOG.md \
     && CGO_ENABLED=0 go build -tags embed_spa,embed_changelog \
     -ldflags "-s -w -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Version=${VERSION} -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Commit=${COMMIT} -X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Date=${DATE}" \
-    -o /sphericon ./cmd/server
+    -o /sphericon ./cmd/sphericon
 
 # --- Stage 3: the runtime files scratch lacks ---
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS rootfs

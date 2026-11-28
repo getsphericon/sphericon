@@ -384,7 +384,7 @@ func (a *App) runJobs(ctx context.Context) error {
 	return a.jobs.Start(ctx)
 }
 
-// The modules and use cases the staff member commands call (cmd/server, a driver, ADR 0111), each
+// The modules and use cases the staff member commands call (cmd/sphericon, a driver, ADR 0111), each
 // built by the container only when a command asks for it, so a command constructs only what it
 // uses.
 
