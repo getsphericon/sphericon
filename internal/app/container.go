@@ -429,7 +429,7 @@ var staffPackage = do.Package(
 			Secret: cfg.StaffJWTSecret, SessionTTL: cfg.StaffSessionTTL, SecureCookies: cfg.SecureCookies(), Clock: do.MustInvoke[Clock](i),
 			Attempts: do.MustInvoke[*throttle.Attempts](i), Passwords: do.MustInvoke[*credentials.Hasher](i),
 		}
-		if err := members.Validate(cfg.JWTSecrets()); err != nil {
+		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
 			return nil, err
 		}
 		return staffmembers.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*secrets.Cipher](i), members), nil

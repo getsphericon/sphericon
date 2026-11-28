@@ -438,12 +438,6 @@ func (c *Config) JWTVerifySecrets() []string {
 	return []string{c.JWTSecretSecondary}
 }
 
-// JWTSecrets are every secret a session or a mailed link is accepted under: JWTSecret first,
-// then the verify-only ones.
-func (c *Config) JWTSecrets() []string {
-	return append([]string{c.JWTSecret}, c.JWTVerifySecrets()...)
-}
-
 // SecureCookies reports whether the session cookie is Secure: the public origin is https.
 func (c *Config) SecureCookies() bool { return strings.HasPrefix(c.AppURL, "https://") }
 
