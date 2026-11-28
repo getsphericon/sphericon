@@ -2,14 +2,14 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 import { requiredEnv } from './server/env.ts'
-import { storefrontServer } from './server/plugin.ts'
+import { siteServer } from './server/plugin.ts'
 
-// The storefront is a customer site: it runs on its own origin (brightpath.localhost, or
+// The Brightpath site is a customer site: it runs on its own origin (brightpath.localhost, or
 // brightpath.<dir>.sphericon.localhost in a linked worktree), behind Caddy, which terminates TLS.
 // The mise `demo` daemon exports DEMO_PORT, SPHERICON_DEMO_HOST and CADDY_PORT (.mise.toml); the tracker's
 // collect key and base URL arrive as SPHERICON_DEMO_COLLECT_KEY and SPHERICON_DEMO_COLLECT_URL.
 export default defineConfig({
-  plugins: [react(), storefrontServer()],
+  plugins: [react(), siteServer()],
   envPrefix: 'SPHERICON_DEMO_COLLECT_',
   server: {
     host: true,

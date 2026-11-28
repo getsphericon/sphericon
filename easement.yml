@@ -937,6 +937,7 @@ uncovered_ok:
 unowned:
   - tools/analyzers/**
   - packages/**
+  - demo/**
   - mise/**
   - e2e/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.

@@ -13,14 +13,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// demoAPIToken is the line of .mise.toml that gives the demo storefront its API token.
+// demoAPIToken is the line of .mise.toml that gives the Brightpath site its API token.
 var demoAPIToken = regexp.MustCompile(`(?m)^SPHERICON_DEMO_API_TOKEN = "([^"]*)"$`)
 
-// The demo storefront's server calls the external API with SPHERICON_DEMO_API_TOKEN from
+// The Brightpath site's server calls the external API with SPHERICON_DEMO_API_TOKEN from
 // .mise.toml, and what it writes belongs in Brightpath. The value must be Brightpath's "Demo site"
 // fixture token, its prefix and a secret that hashes to it: another token is refused, or writes
 // into another workspace.
-func TestTheDemoStorefrontTokenIsBrightpathsDemoSiteToken(t *testing.T) {
+func TestTheBrightpathSiteUsesBrightpathsDemoSiteToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	raw, err := os.ReadFile("../../.mise.toml")
