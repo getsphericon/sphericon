@@ -58,7 +58,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		"isRevisionField": s.isRevisionField,
 		// revisionNoiseField reports whether f is written by an update whatever it changes: the
 		// revision, which the hook moves, or a moment of TimeMixin (updated_at, which its default sets),
-		// so ent.Unchanged does not compare it.
+		// so ent.IfChanged does not condition an update on it.
 		"revisionNoiseField": func(f *gen.Field) bool {
 			return s.isRevisionField(f) || slices.ContainsFunc(s.graph.Nodes, func(n *gen.Type) bool {
 				return slices.Contains(s.entities[n].timestamps, f)

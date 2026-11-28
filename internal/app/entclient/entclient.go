@@ -9,6 +9,7 @@ package entclient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -66,6 +67,7 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	for _, l := range c.logs {
 		client.Use(l.guard)
 	}
+	client.Use(unchanged)
 	return client
 }
 
@@ -78,6 +80,7 @@ func (c Clients) NewTx(drv dialect.Driver) *ent.Client {
 	for _, l := range c.logs {
 		client.Use(l.hook)
 	}
+	client.Use(unchanged)
 	return client
 }
 
@@ -85,30 +88,65 @@ func (c Clients) NewTx(drv dialect.Driver) *ent.Client {
 // 0119, the manifest of kinds: ent.Kinds), on every client of the application, so no writer can
 // forget it: an editor's write names the revision it was made on, and any other write in between
 // makes it stale. No write is exempt: state a job writes lives in a table of its own beside the row
-// (ADR 0168). An update of one row that changes nothing (ent.Unchanged, read by the row's id and the
-// update's predicates) is not written at all: it returns the row, and neither the revision nor
-// updated_at moves. It runs outermost, so the hooks after it see no write. A bulk update is always
-// written: a state move is conditioned on the state it leaves (ADR 0109), and an edit of one row goes
-// by id.
+// (ADR 0168). An update of one row that changes nothing is not written at all: it returns the row,
+// and neither the revision nor updated_at moves. ent.IfChanged conditions the UPDATE on changing
+// the row, so a real change reads nothing before it writes; a write that matches no row is told a
+// no-op or a miss by reading the row by its id and the update's own predicates. That read is
+// unchanged's, the innermost hook, so the hooks between them see a no-op as a write that failed
+// and record nothing. A bulk update is always written: a state move is conditioned on the state it
+// leaves (ADR 0109), and an edit of one row goes by id.
 func Revision(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if !ent.Kinds[m.Type()].Revised {
+		if !ent.Kinds[m.Type()].Revised || !m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
 			return next.Mutate(ctx, m)
 		}
-		if m.Op().Is(ent.OpUpdateOne) {
-			row, unchanged, err := ent.Unchanged(ctx, m)
-			if err != nil {
-				return nil, fmt.Errorf("comparing an update of %s with its row: %w", m.Type(), err)
-			}
-			if unchanged {
-				return row, nil
-			}
+		reread, conditioned := ent.IfChanged(m)
+		if err := m.AddField(schema.RevisionColumn, int64(1)); err != nil {
+			return nil, fmt.Errorf("moving the revision of %s: %w", m.Type(), err)
 		}
-		if m.Op().Is(ent.OpUpdate | ent.OpUpdateOne) {
-			if err := m.AddField(schema.RevisionColumn, int64(1)); err != nil {
-				return nil, fmt.Errorf("moving the revision of %s: %w", m.Type(), err)
-			}
+		if !conditioned {
+			return next.Mutate(ctx, m)
 		}
-		return next.Mutate(ctx, m)
+		v, err := next.Mutate(context.WithValue(ctx, conditionKey{}, condition{m: m, reread: reread}), m)
+		if same, ok := errors.AsType[*noOpError](err); ok {
+			return same.row, nil
+		}
+		return v, err
+	})
+}
+
+// conditionKey is the context key of the condition Revision put on an update (condition).
+type conditionKey struct{}
+
+// condition is an update Revision conditioned on changing its row, and the read of that row.
+type condition struct {
+	m      ent.Mutation
+	reread func(context.Context) (ent.Value, error)
+}
+
+// noOpError is the outcome of a conditioned update that changed nothing, carried from unchanged to
+// Revision as a failure, so the hooks between them record no write.
+type noOpError struct{ row ent.Value }
+
+func (e *noOpError) Error() string { return "the update changes nothing" }
+
+// unchanged is the innermost hook of every client: when the update Revision conditioned on
+// changing its row matches no row, it reads the row by its id and the update's own predicates. A
+// row found is a no-op's, handed to Revision as noOpError; none is the miss, the write's not-found.
+func unchanged(next ent.Mutator) ent.Mutator {
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		v, err := next.Mutate(ctx, m)
+		c, ok := ctx.Value(conditionKey{}).(condition)
+		if !ok || c.m != m || !ent.IsNotFound(err) {
+			return v, err
+		}
+		row, rerr := c.reread(ctx)
+		if ent.IsNotFound(rerr) {
+			return v, err
+		}
+		if rerr != nil {
+			return nil, fmt.Errorf("reading the row of a %s update that wrote nothing: %w", m.Type(), rerr)
+		}
+		return nil, &noOpError{row: row}
 	})
 }
