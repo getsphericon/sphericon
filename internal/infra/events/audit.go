@@ -66,23 +66,23 @@ func SessionActor(userID int64, userName string) Actor {
 	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{Kind: CredentialSession}}
 }
 
-// Token is the token an actor acts with: its row id and a snapshot of its name.
-type Token struct {
+// ActorToken is the token an actor acts with: its row id and a snapshot of its name.
+type ActorToken struct {
 	ID   int64
 	Name string
 }
 
 // PersonalTokenActor is the actor of what a Personal token does (ADR 0061): its User, with the
 // token as the credential, so the Audit log tells it apart from what the User did in their session.
-func PersonalTokenActor(userID int64, userName string, token Token) Actor {
+func PersonalTokenActor(userID int64, userName string, token ActorToken) Actor {
 	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
 		Kind: CredentialPersonalToken, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
 	}}
 }
 
-// Client is the OAuth client of a Connection as it declared itself: its name, and the host of its
+// ConnectionClient is the OAuth client of a Connection as it declared itself: its name, and the host of its
 // client id, empty unless that id is the URL of a Client ID Metadata Document.
-type Client struct {
+type ConnectionClient struct {
 	Name string
 	Host string
 }
@@ -90,7 +90,7 @@ type Client struct {
 // ConnectionActor is the actor of what a Connection does (ADR 0061): its User, with the Connection
 // and the client the User approved as the credential. The kind stays the User's, which the Test
 // send rule that mails only the asking User relies on.
-func ConnectionActor(userID int64, userName string, token Token, client Client) Actor {
+func ConnectionActor(userID int64, userName string, token ActorToken, client ConnectionClient) Actor {
 	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
 		Kind: CredentialConnection, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
 		ClientName: client.Name, ClientHost: client.Host,
@@ -99,7 +99,7 @@ func ConnectionActor(userID int64, userName string, token Token, client Client) 
 
 // APITokenActor is the actor of what the Workspace's API token does: the token itself, which is
 // also its credential.
-func APITokenActor(token Token) Actor {
+func APITokenActor(token ActorToken) Actor {
 	id := publicid.Encode(token.ID)
 	return Actor{Kind: ActorAPIToken, ID: id, Name: token.Name, Credential: Credential{
 		Kind: CredentialAPIToken, TokenID: id, TokenName: token.Name,

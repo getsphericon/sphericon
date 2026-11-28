@@ -269,7 +269,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		return ctx, ErrUnauthorized
 	}
 
-	tok := events.Token{ID: token.ID, Name: token.Name}
+	tok := events.ActorToken{ID: token.ID, Name: token.Name}
 	actor := events.APITokenActor(tok)
 	m := token.Edges.Membership
 	if m != nil {
@@ -281,7 +281,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		}
 		actor = events.PersonalTokenActor(m.UserID, m.Edges.User.Name, tok)
 		if c := token.Edges.OauthClient; c != nil {
-			actor = events.ConnectionActor(m.UserID, m.Edges.User.Name, tok, events.Client{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
+			actor = events.ConnectionActor(m.UserID, m.Edges.User.Name, tok, events.ConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
 		}
 	}
 
