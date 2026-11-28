@@ -184,6 +184,26 @@ func written[T any](v T, err error) (T, error) {
 	return v, nil
 }
 
+// refIDs collects the ids the mutations set on one edge.
+func refIDs[M any](ms []M, ids func(M) []int64) []int64 {
+	var out []int64
+	for _, m := range ms {
+		out = append(out, ids(m)...)
+	}
+	return out
+}
+
+// refID collects the ids the mutations set on one reference field, which a mutation sets or not.
+func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
+	var out []int64
+	for _, m := range ms {
+		if v, ok := id(m); ok {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 // uniqueIDs returns the sorted, de-duplicated ids.
 func uniqueIDs(ids []int64) []int64 {
 	s := slices.Clone(ids)
@@ -1290,14 +1310,8 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 // checkApiToken verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkApiToken(ctx context.Context, ms ...*ApiTokenMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.MembershipIDs()...)
-		}
-		if err := s.verifyMembership(ctx, ids); err != nil {
-			return fmt.Errorf("membership: %w", err)
-		}
+	if err := s.verifyMembership(ctx, refIDs(ms, (*ApiTokenMutation).MembershipIDs)); err != nil {
+		return fmt.Errorf("membership: %w", err)
 	}
 	return nil
 }
@@ -3518,50 +3532,20 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 // checkAutomation verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomation(ctx context.Context, ms ...*AutomationMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionsIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("versions: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).VersionsIDs)); err != nil {
+		return fmt.Errorf("versions: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.LiveVersionIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("live_version: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).LiveVersionIDs)); err != nil {
+		return fmt.Errorf("live_version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.DraftVersionIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("draft_version: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).DraftVersionIDs)); err != nil {
+		return fmt.Errorf("draft_version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RunsIDs()...)
-		}
-		if err := s.verifyAutomationRun(ctx, ids); err != nil {
-			return fmt.Errorf("runs: %w", err)
-		}
+	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationMutation).RunsIDs)); err != nil {
+		return fmt.Errorf("runs: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OccurrenceCursorIDs()...)
-		}
-		if err := s.verifyAutomationOccurrenceCursor(ctx, ids); err != nil {
-			return fmt.Errorf("occurrence_cursor: %w", err)
-		}
+	if err := s.verifyAutomationOccurrenceCursor(ctx, refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)); err != nil {
+		return fmt.Errorf("occurrence_cursor: %w", err)
 	}
 	return nil
 }
@@ -5182,23 +5166,11 @@ func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where [
 // checkAutomationFigure verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationFigure(ctx context.Context, ms ...*AutomationFigureMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationFigureMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("version: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationFigureMutation).VersionIDs)); err != nil {
+		return fmt.Errorf("version: %w", err)
 	}
 	return nil
 }
@@ -7387,14 +7359,8 @@ func (s *Scoped) writeAutomationOccurrenceCursor(ctx context.Context, verb strin
 // checkAutomationOccurrenceCursor verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationOccurrenceCursor(ctx context.Context, ms ...*AutomationOccurrenceCursorMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationOccurrenceCursorMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
 	return nil
 }
@@ -8389,50 +8355,20 @@ func (s *Scoped) writeAutomationRun(ctx context.Context, verb string, where []pr
 // checkAutomationRun verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationRun(ctx context.Context, ms ...*AutomationRunMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationRunMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("version: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationRunMutation).VersionIDs)); err != nil {
+		return fmt.Errorf("version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationRunMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FiringIDs()...)
-		}
-		if err := s.verifyRuleFiring(ctx, ids); err != nil {
-			return fmt.Errorf("firing: %w", err)
-		}
+	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationRunMutation).FiringIDs)); err != nil {
+		return fmt.Errorf("firing: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.StepRecordsIDs()...)
-		}
-		if err := s.verifyAutomationStepRecord(ctx, ids); err != nil {
-			return fmt.Errorf("step_records: %w", err)
-		}
+	if err := s.verifyAutomationStepRecord(ctx, refIDs(ms, (*AutomationRunMutation).StepRecordsIDs)); err != nil {
+		return fmt.Errorf("step_records: %w", err)
 	}
 	return nil
 }
@@ -10447,32 +10383,14 @@ func (s *Scoped) writeAutomationSkippedEntry(ctx context.Context, verb string, w
 // checkAutomationSkippedEntry verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationSkippedEntry(ctx context.Context, ms ...*AutomationSkippedEntryMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FiringIDs()...)
-		}
-		if err := s.verifyRuleFiring(ctx, ids); err != nil {
-			return fmt.Errorf("firing: %w", err)
-		}
+	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).FiringIDs)); err != nil {
+		return fmt.Errorf("firing: %w", err)
 	}
 	return nil
 }
@@ -11227,14 +11145,8 @@ func (s *Scoped) writeAutomationStepRecord(ctx context.Context, verb string, whe
 // checkAutomationStepRecord verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationStepRecord(ctx context.Context, ms ...*AutomationStepRecordMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RunIDs()...)
-		}
-		if err := s.verifyAutomationRun(ctx, ids); err != nil {
-			return fmt.Errorf("run: %w", err)
-		}
+	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationStepRecordMutation).RunIDs)); err != nil {
+		return fmt.Errorf("run: %w", err)
 	}
 	return nil
 }
@@ -13071,23 +12983,11 @@ func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where 
 // checkAutomationVersion verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkAutomationVersion(ctx context.Context, ms ...*AutomationVersionMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationVersionMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RunsIDs()...)
-		}
-		if err := s.verifyAutomationRun(ctx, ids); err != nil {
-			return fmt.Errorf("runs: %w", err)
-		}
+	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationVersionMutation).RunsIDs)); err != nil {
+		return fmt.Errorf("runs: %w", err)
 	}
 	return nil
 }
@@ -14552,32 +14452,14 @@ func (s *Scoped) writeBinding(ctx context.Context, verb string, where []predicat
 // checkBinding verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkBinding(ctx context.Context, ms ...*BindingMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*BindingMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*BindingMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VisitorIDs()...)
-		}
-		if err := s.verifyVisitor(ctx, ids); err != nil {
-			return fmt.Errorf("visitor: %w", err)
-		}
+	if err := s.verifyVisitor(ctx, refIDs(ms, (*BindingMutation).VisitorIDs)); err != nil {
+		return fmt.Errorf("visitor: %w", err)
 	}
 	return nil
 }
@@ -17218,41 +17100,17 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 // checkBroadcast verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkBroadcast(ctx context.Context, ms ...*BroadcastMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RecipientsIDs()...)
-		}
-		if err := s.verifyBroadcastRecipient(ctx, ids); err != nil {
-			return fmt.Errorf("recipients: %w", err)
-		}
+	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*BroadcastMutation).RecipientsIDs)); err != nil {
+		return fmt.Errorf("recipients: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FiguresIDs()...)
-		}
-		if err := s.verifyBroadcastFigure(ctx, ids); err != nil {
-			return fmt.Errorf("figures: %w", err)
-		}
+	if err := s.verifyBroadcastFigure(ctx, refIDs(ms, (*BroadcastMutation).FiguresIDs)); err != nil {
+		return fmt.Errorf("figures: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.SegmentIDs()...)
-		}
-		if err := s.verifySegment(ctx, ids); err != nil {
-			return fmt.Errorf("segment: %w", err)
-		}
+	if err := s.verifySegment(ctx, refIDs(ms, (*BroadcastMutation).SegmentIDs)); err != nil {
+		return fmt.Errorf("segment: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*BroadcastMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
 	return nil
 }
@@ -20468,14 +20326,8 @@ func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []
 // checkBroadcastFigure verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkBroadcastFigure(ctx context.Context, ms ...*BroadcastFigureMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastIDs()...)
-		}
-		if err := s.verifyBroadcast(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast: %w", err)
-		}
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
 	}
 	return nil
 }
@@ -21558,23 +21410,11 @@ func (s *Scoped) writeBroadcastRecipient(ctx context.Context, verb string, where
 // checkBroadcastRecipient verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkBroadcastRecipient(ctx context.Context, ms ...*BroadcastRecipientMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastIDs()...)
-		}
-		if err := s.verifyBroadcast(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast: %w", err)
-		}
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastRecipientMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*BroadcastRecipientMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -22811,23 +22651,11 @@ func (s *Scoped) writeCapturedMessage(ctx context.Context, verb string, where []
 // checkCapturedMessage verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkCapturedMessage(ctx context.Context, ms ...*CapturedMessageMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OutboundMessageIDs()...)
-		}
-		if err := s.verifyOutboundMessage(ctx, ids); err != nil {
-			return fmt.Errorf("outbound_message: %w", err)
-		}
+	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)); err != nil {
+		return fmt.Errorf("outbound_message: %w", err)
 	}
 	return nil
 }
@@ -23730,14 +23558,8 @@ func (s *Scoped) writeConfirmation(ctx context.Context, verb string, where []pre
 // checkConfirmation verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkConfirmation(ctx context.Context, ms ...*ConfirmationMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*ConfirmationMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -26258,59 +26080,23 @@ func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicat
 // checkContact verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContact(ctx context.Context, ms ...*ContactMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VisitorsIDs()...)
-		}
-		if err := s.verifyVisitor(ctx, ids); err != nil {
-			return fmt.Errorf("visitors: %w", err)
-		}
+	if err := s.verifyVisitor(ctx, refIDs(ms, (*ContactMutation).VisitorsIDs)); err != nil {
+		return fmt.Errorf("visitors: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BindingsIDs()...)
-		}
-		if err := s.verifyBinding(ctx, ids); err != nil {
-			return fmt.Errorf("bindings: %w", err)
-		}
+	if err := s.verifyBinding(ctx, refIDs(ms, (*ContactMutation).BindingsIDs)); err != nil {
+		return fmt.Errorf("bindings: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.StartTokensIDs()...)
-		}
-		if err := s.verifyStartToken(ctx, ids); err != nil {
-			return fmt.Errorf("start_tokens: %w", err)
-		}
+	if err := s.verifyStartToken(ctx, refIDs(ms, (*ContactMutation).StartTokensIDs)); err != nil {
+		return fmt.Errorf("start_tokens: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.DatesIDs()...)
-		}
-		if err := s.verifyContactDate(ctx, ids); err != nil {
-			return fmt.Errorf("dates: %w", err)
-		}
+	if err := s.verifyContactDate(ctx, refIDs(ms, (*ContactMutation).DatesIDs)); err != nil {
+		return fmt.Errorf("dates: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.EventsIDs()...)
-		}
-		if err := s.verifyEvent(ctx, ids); err != nil {
-			return fmt.Errorf("events: %w", err)
-		}
+	if err := s.verifyEvent(ctx, refIDs(ms, (*ContactMutation).EventsIDs)); err != nil {
+		return fmt.Errorf("events: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OrdersIDs()...)
-		}
-		if err := s.verifyOrder(ctx, ids); err != nil {
-			return fmt.Errorf("orders: %w", err)
-		}
+	if err := s.verifyOrder(ctx, refIDs(ms, (*ContactMutation).OrdersIDs)); err != nil {
+		return fmt.Errorf("orders: %w", err)
 	}
 	return nil
 }
@@ -28794,14 +28580,8 @@ func (s *Scoped) writeContactDate(ctx context.Context, verb string, where []pred
 // checkContactDate verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContactDate(ctx context.Context, ms ...*ContactDateMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*ContactDateMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -29508,32 +29288,14 @@ func (s *Scoped) writeContactImport(ctx context.Context, verb string, where []pr
 // checkContactImport verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContactImport(ctx context.Context, ms ...*ContactImportMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.MembershipIDs()...)
-		}
-		if err := s.verifyMembership(ctx, ids); err != nil {
-			return fmt.Errorf("membership: %w", err)
-		}
+	if err := s.verifyMembership(ctx, refIDs(ms, (*ContactImportMutation).MembershipIDs)); err != nil {
+		return fmt.Errorf("membership: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ChunksIDs()...)
-		}
-		if err := s.verifyContactImportChunk(ctx, ids); err != nil {
-			return fmt.Errorf("chunks: %w", err)
-		}
+	if err := s.verifyContactImportChunk(ctx, refIDs(ms, (*ContactImportMutation).ChunksIDs)); err != nil {
+		return fmt.Errorf("chunks: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ReportRowsIDs()...)
-		}
-		if err := s.verifyContactImportReportRow(ctx, ids); err != nil {
-			return fmt.Errorf("report_rows: %w", err)
-		}
+	if err := s.verifyContactImportReportRow(ctx, refIDs(ms, (*ContactImportMutation).ReportRowsIDs)); err != nil {
+		return fmt.Errorf("report_rows: %w", err)
 	}
 	return nil
 }
@@ -32382,14 +32144,8 @@ func (s *Scoped) writeContactImportChunk(ctx context.Context, verb string, where
 // checkContactImportChunk verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContactImportChunk(ctx context.Context, ms ...*ContactImportChunkMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactImportIDs()...)
-		}
-		if err := s.verifyContactImport(ctx, ids); err != nil {
-			return fmt.Errorf("contact_import: %w", err)
-		}
+	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportChunkMutation).ContactImportIDs)); err != nil {
+		return fmt.Errorf("contact_import: %w", err)
 	}
 	return nil
 }
@@ -33066,14 +32822,8 @@ func (s *Scoped) writeContactImportReportRow(ctx context.Context, verb string, w
 // checkContactImportReportRow verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContactImportReportRow(ctx context.Context, ms ...*ContactImportReportRowMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactImportIDs()...)
-		}
-		if err := s.verifyContactImport(ctx, ids); err != nil {
-			return fmt.Errorf("contact_import: %w", err)
-		}
+	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportReportRowMutation).ContactImportIDs)); err != nil {
+		return fmt.Errorf("contact_import: %w", err)
 	}
 	return nil
 }
@@ -33748,23 +33498,11 @@ func (s *Scoped) writeContactTag(ctx context.Context, verb string, where []predi
 // checkContactTag verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkContactTag(ctx context.Context, ms ...*ContactTagMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*ContactTagMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.TagIDs()...)
-		}
-		if err := s.verifyTag(ctx, ids); err != nil {
-			return fmt.Errorf("tag: %w", err)
-		}
+	if err := s.verifyTag(ctx, refIDs(ms, (*ContactTagMutation).TagIDs)); err != nil {
+		return fmt.Errorf("tag: %w", err)
 	}
 	return nil
 }
@@ -39727,32 +39465,14 @@ func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.
 // checkEvent verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*EventMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastIDs()...)
-		}
-		if err := s.verifyBroadcast(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast: %w", err)
-		}
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*EventMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*EventMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
 	return nil
 }
@@ -42402,14 +42122,8 @@ func (s *Scoped) writeFrequencyCount(ctx context.Context, verb string, where []p
 // checkFrequencyCount verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkFrequencyCount(ctx context.Context, ms ...*FrequencyCountMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OutboundMessageIDs()...)
-		}
-		if err := s.verifyOutboundMessage(ctx, ids); err != nil {
-			return fmt.Errorf("outbound_message: %w", err)
-		}
+	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*FrequencyCountMutation).OutboundMessageIDs)); err != nil {
+		return fmt.Errorf("outbound_message: %w", err)
 	}
 	return nil
 }
@@ -45628,59 +45342,23 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 // checkIntegration verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkIntegration(ctx context.Context, ms ...*IntegrationMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ProviderLimiterIDs()...)
-		}
-		if err := s.verifyProviderLimiter(ctx, ids); err != nil {
-			return fmt.Errorf("provider_limiter: %w", err)
-		}
+	if err := s.verifyProviderLimiter(ctx, refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)); err != nil {
+		return fmt.Errorf("provider_limiter: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ProviderStateIDs()...)
-		}
-		if err := s.verifyIntegrationProviderState(ctx, ids); err != nil {
-			return fmt.Errorf("provider_state: %w", err)
-		}
+	if err := s.verifyIntegrationProviderState(ctx, refIDs(ms, (*IntegrationMutation).ProviderStateIDs)); err != nil {
+		return fmt.Errorf("provider_state: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.CapturedMessagesIDs()...)
-		}
-		if err := s.verifyCapturedMessage(ctx, ids); err != nil {
-			return fmt.Errorf("captured_messages: %w", err)
-		}
+	if err := s.verifyCapturedMessage(ctx, refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)); err != nil {
+		return fmt.Errorf("captured_messages: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BindingsIDs()...)
-		}
-		if err := s.verifyBinding(ctx, ids); err != nil {
-			return fmt.Errorf("bindings: %w", err)
-		}
+	if err := s.verifyBinding(ctx, refIDs(ms, (*IntegrationMutation).BindingsIDs)); err != nil {
+		return fmt.Errorf("bindings: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.StartTokensIDs()...)
-		}
-		if err := s.verifyStartToken(ctx, ids); err != nil {
-			return fmt.Errorf("start_tokens: %w", err)
-		}
+	if err := s.verifyStartToken(ctx, refIDs(ms, (*IntegrationMutation).StartTokensIDs)); err != nil {
+		return fmt.Errorf("start_tokens: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.EnvelopesIDs()...)
-		}
-		if err := s.verifySendingDomainEnvelope(ctx, ids); err != nil {
-			return fmt.Errorf("envelopes: %w", err)
-		}
+	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*IntegrationMutation).EnvelopesIDs)); err != nil {
+		return fmt.Errorf("envelopes: %w", err)
 	}
 	return nil
 }
@@ -48044,14 +47722,8 @@ func (s *Scoped) writeIntegrationProviderState(ctx context.Context, verb string,
 // checkIntegrationProviderState verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkIntegrationProviderState(ctx context.Context, ms ...*IntegrationProviderStateMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*IntegrationProviderStateMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
 	return nil
 }
@@ -51747,32 +51419,14 @@ func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predi
 // checkMembership verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkMembership(ctx context.Context, ms ...*MembershipMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ConnectionsIDs()...)
-		}
-		if err := s.verifyApiToken(ctx, ids); err != nil {
-			return fmt.Errorf("connections: %w", err)
-		}
+	if err := s.verifyApiToken(ctx, refIDs(ms, (*MembershipMutation).ConnectionsIDs)); err != nil {
+		return fmt.Errorf("connections: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OauthCodesIDs()...)
-		}
-		if err := s.verifyOAuthCode(ctx, ids); err != nil {
-			return fmt.Errorf("oauth_codes: %w", err)
-		}
+	if err := s.verifyOAuthCode(ctx, refIDs(ms, (*MembershipMutation).OauthCodesIDs)); err != nil {
+		return fmt.Errorf("oauth_codes: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactImportsIDs()...)
-		}
-		if err := s.verifyContactImport(ctx, ids); err != nil {
-			return fmt.Errorf("contact_imports: %w", err)
-		}
+	if err := s.verifyContactImport(ctx, refIDs(ms, (*MembershipMutation).ContactImportsIDs)); err != nil {
+		return fmt.Errorf("contact_imports: %w", err)
 	}
 	return nil
 }
@@ -53017,14 +52671,8 @@ func (s *Scoped) writeOAuthCode(ctx context.Context, verb string, where []predic
 // checkOAuthCode verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkOAuthCode(ctx context.Context, ms ...*OAuthCodeMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.MembershipIDs()...)
-		}
-		if err := s.verifyMembership(ctx, ids); err != nil {
-			return fmt.Errorf("membership: %w", err)
-		}
+	if err := s.verifyMembership(ctx, refIDs(ms, (*OAuthCodeMutation).MembershipIDs)); err != nil {
+		return fmt.Errorf("membership: %w", err)
 	}
 	return nil
 }
@@ -54111,41 +53759,17 @@ func (s *Scoped) writeOrder(ctx context.Context, verb string, where []predicate.
 // checkOrder verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkOrder(ctx context.Context, ms ...*OrderMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*OrderMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastIDs()...)
-		}
-		if err := s.verifyBroadcast(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast: %w", err)
-		}
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OrderMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*OrderMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.MovementsIDs()...)
-		}
-		if err := s.verifyOrderMovement(ctx, ids); err != nil {
-			return fmt.Errorf("movements: %w", err)
-		}
+	if err := s.verifyOrderMovement(ctx, refIDs(ms, (*OrderMutation).MovementsIDs)); err != nil {
+		return fmt.Errorf("movements: %w", err)
 	}
 	return nil
 }
@@ -55490,14 +55114,8 @@ func (s *Scoped) writeOrderMovement(ctx context.Context, verb string, where []pr
 // checkOrderMovement verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkOrderMovement(ctx context.Context, ms ...*OrderMovementMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OrderIDs()...)
-		}
-		if err := s.verifyOrder(ctx, ids); err != nil {
-			return fmt.Errorf("order: %w", err)
-		}
+	if err := s.verifyOrder(ctx, refIDs(ms, (*OrderMovementMutation).OrderIDs)); err != nil {
+		return fmt.Errorf("order: %w", err)
 	}
 	return nil
 }
@@ -56216,95 +55834,35 @@ func (s *Scoped) writeOutboundMessage(ctx context.Context, verb string, where []
 // checkOutboundMessage verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkOutboundMessage(ctx context.Context, ms ...*OutboundMessageMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.TrackedLinksIDs()...)
-		}
-		if err := s.verifyTrackedLink(ctx, ids); err != nil {
-			return fmt.Errorf("tracked_links: %w", err)
-		}
+	if err := s.verifyTrackedLink(ctx, refIDs(ms, (*OutboundMessageMutation).TrackedLinksIDs)); err != nil {
+		return fmt.Errorf("tracked_links: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FrequencyCountsIDs()...)
-		}
-		if err := s.verifyFrequencyCount(ctx, ids); err != nil {
-			return fmt.Errorf("frequency_counts: %w", err)
-		}
+	if err := s.verifyFrequencyCount(ctx, refIDs(ms, (*OutboundMessageMutation).FrequencyCountsIDs)); err != nil {
+		return fmt.Errorf("frequency_counts: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastIDs()...)
-		}
-		if err := s.verifyBroadcast(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast: %w", err)
-		}
+	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastIDs)); err != nil {
+		return fmt.Errorf("broadcast: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationIDs()...)
-		}
-		if err := s.verifyAutomation(ctx, ids); err != nil {
-			return fmt.Errorf("automation: %w", err)
-		}
+	if err := s.verifyAutomation(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationIDs)); err != nil {
+		return fmt.Errorf("automation: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationVersionIDs()...)
-		}
-		if err := s.verifyAutomationVersion(ctx, ids); err != nil {
-			return fmt.Errorf("automation_version: %w", err)
-		}
+	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationVersionIDs)); err != nil {
+		return fmt.Errorf("automation_version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*OutboundMessageMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BroadcastRecipientIDs()...)
-		}
-		if err := s.verifyBroadcastRecipient(ctx, ids); err != nil {
-			return fmt.Errorf("broadcast_recipient: %w", err)
-		}
+	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastRecipientIDs)); err != nil {
+		return fmt.Errorf("broadcast_recipient: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationRunIDs()...)
-		}
-		if err := s.verifyAutomationRun(ctx, ids); err != nil {
-			return fmt.Errorf("automation_run: %w", err)
-		}
+	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationRunIDs)); err != nil {
+		return fmt.Errorf("automation_run: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*OutboundMessageMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.TemplateIDs()...)
-		}
-		if err := s.verifyEmailTemplate(ctx, ids); err != nil {
-			return fmt.Errorf("template: %w", err)
-		}
+	if err := s.verifyEmailTemplate(ctx, refIDs(ms, (*OutboundMessageMutation).TemplateIDs)); err != nil {
+		return fmt.Errorf("template: %w", err)
 	}
 	return nil
 }
@@ -60721,14 +60279,8 @@ func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []
 // checkProviderLimiter verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkProviderLimiter(ctx context.Context, ms ...*ProviderLimiterMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*ProviderLimiterMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
 	return nil
 }
@@ -61735,41 +61287,17 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 // checkRule verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkRule(ctx context.Context, ms ...*RuleMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionsIDs()...)
-		}
-		if err := s.verifyRuleVersion(ctx, ids); err != nil {
-			return fmt.Errorf("versions: %w", err)
-		}
+	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).VersionsIDs)); err != nil {
+		return fmt.Errorf("versions: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.LiveVersionIDs()...)
-		}
-		if err := s.verifyRuleVersion(ctx, ids); err != nil {
-			return fmt.Errorf("live_version: %w", err)
-		}
+	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).LiveVersionIDs)); err != nil {
+		return fmt.Errorf("live_version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.DraftVersionIDs()...)
-		}
-		if err := s.verifyRuleVersion(ctx, ids); err != nil {
-			return fmt.Errorf("draft_version: %w", err)
-		}
+	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).DraftVersionIDs)); err != nil {
+		return fmt.Errorf("draft_version: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FiringsIDs()...)
-		}
-		if err := s.verifyRuleFiring(ctx, ids); err != nil {
-			return fmt.Errorf("firings: %w", err)
-		}
+	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleMutation).FiringsIDs)); err != nil {
+		return fmt.Errorf("firings: %w", err)
 	}
 	return nil
 }
@@ -63279,32 +62807,14 @@ func (s *Scoped) writeRuleFiring(ctx context.Context, verb string, where []predi
 // checkRuleFiring verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkRuleFiring(ctx context.Context, ms ...*RuleFiringMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RuleIDs()...)
-		}
-		if err := s.verifyRule(ctx, ids); err != nil {
-			return fmt.Errorf("rule: %w", err)
-		}
+	if err := s.verifyRule(ctx, refIDs(ms, (*RuleFiringMutation).RuleIDs)); err != nil {
+		return fmt.Errorf("rule: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*RuleFiringMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionIDs()...)
-		}
-		if err := s.verifyRuleVersion(ctx, ids); err != nil {
-			return fmt.Errorf("version: %w", err)
-		}
+	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleFiringMutation).VersionIDs)); err != nil {
+		return fmt.Errorf("version: %w", err)
 	}
 	return nil
 }
@@ -64601,32 +64111,14 @@ func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []pred
 // checkRuleVersion verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkRuleVersion(ctx context.Context, ms ...*RuleVersionMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.RuleIDs()...)
-		}
-		if err := s.verifyRule(ctx, ids); err != nil {
-			return fmt.Errorf("rule: %w", err)
-		}
+	if err := s.verifyRule(ctx, refIDs(ms, (*RuleVersionMutation).RuleIDs)); err != nil {
+		return fmt.Errorf("rule: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.TriggersIDs()...)
-		}
-		if err := s.verifyRuleVersionTrigger(ctx, ids); err != nil {
-			return fmt.Errorf("triggers: %w", err)
-		}
+	if err := s.verifyRuleVersionTrigger(ctx, refIDs(ms, (*RuleVersionMutation).TriggersIDs)); err != nil {
+		return fmt.Errorf("triggers: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.FiringsIDs()...)
-		}
-		if err := s.verifyRuleFiring(ctx, ids); err != nil {
-			return fmt.Errorf("firings: %w", err)
-		}
+	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleVersionMutation).FiringsIDs)); err != nil {
+		return fmt.Errorf("firings: %w", err)
 	}
 	return nil
 }
@@ -65689,14 +65181,8 @@ func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where
 // checkRuleVersionTrigger verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkRuleVersionTrigger(ctx context.Context, ms ...*RuleVersionTriggerMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VersionIDs()...)
-		}
-		if err := s.verifyRuleVersion(ctx, ids); err != nil {
-			return fmt.Errorf("version: %w", err)
-		}
+	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleVersionTriggerMutation).VersionIDs)); err != nil {
+		return fmt.Errorf("version: %w", err)
 	}
 	return nil
 }
@@ -68493,14 +67979,8 @@ func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []pr
 // checkSendingDomain verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkSendingDomain(ctx context.Context, ms ...*SendingDomainMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.EnvelopesIDs()...)
-		}
-		if err := s.verifySendingDomainEnvelope(ctx, ids); err != nil {
-			return fmt.Errorf("envelopes: %w", err)
-		}
+	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*SendingDomainMutation).EnvelopesIDs)); err != nil {
+		return fmt.Errorf("envelopes: %w", err)
 	}
 	return nil
 }
@@ -70125,23 +69605,11 @@ func (s *Scoped) writeSendingDomainEnvelope(ctx context.Context, verb string, wh
 // checkSendingDomainEnvelope verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkSendingDomainEnvelope(ctx context.Context, ms ...*SendingDomainEnvelopeMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.SendingDomainIDs()...)
-		}
-		if err := s.verifySendingDomain(ctx, ids); err != nil {
-			return fmt.Errorf("sending_domain: %w", err)
-		}
+	if err := s.verifySendingDomain(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).SendingDomainIDs)); err != nil {
+		return fmt.Errorf("sending_domain: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
 	return nil
 }
@@ -73537,32 +73005,14 @@ func (s *Scoped) writeStartToken(ctx context.Context, verb string, where []predi
 // checkStartToken verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkStartToken(ctx context.Context, ms ...*StartTokenMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.IntegrationIDs()...)
-		}
-		if err := s.verifyIntegration(ctx, ids); err != nil {
-			return fmt.Errorf("integration: %w", err)
-		}
+	if err := s.verifyIntegration(ctx, refIDs(ms, (*StartTokenMutation).IntegrationIDs)); err != nil {
+		return fmt.Errorf("integration: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*StartTokenMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.VisitorIDs()...)
-		}
-		if err := s.verifyVisitor(ctx, ids); err != nil {
-			return fmt.Errorf("visitor: %w", err)
-		}
+	if err := s.verifyVisitor(ctx, refIDs(ms, (*StartTokenMutation).VisitorIDs)); err != nil {
+		return fmt.Errorf("visitor: %w", err)
 	}
 	return nil
 }
@@ -74401,14 +73851,8 @@ func (s *Scoped) writeSuppression(ctx context.Context, verb string, where []pred
 // checkSuppression verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkSuppression(ctx context.Context, ms ...*SuppressionMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*SuppressionMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -76257,14 +75701,8 @@ func (s *Scoped) writeTrackedLink(ctx context.Context, verb string, where []pred
 // checkTrackedLink verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkTrackedLink(ctx context.Context, ms ...*TrackedLinkMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.OutboundMessageIDs()...)
-		}
-		if err := s.verifyOutboundMessage(ctx, ids); err != nil {
-			return fmt.Errorf("outbound_message: %w", err)
-		}
+	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*TrackedLinkMutation).OutboundMessageIDs)); err != nil {
+		return fmt.Errorf("outbound_message: %w", err)
 	}
 	return nil
 }
@@ -78195,14 +77633,8 @@ func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []pred
 // checkUnsubscribe verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkUnsubscribe(ctx context.Context, ms ...*UnsubscribeMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*UnsubscribeMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -80178,32 +79610,14 @@ func (s *Scoped) writeVisitor(ctx context.Context, verb string, where []predicat
 // checkVisitor verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkVisitor(ctx context.Context, ms ...*VisitorMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.BindingsIDs()...)
-		}
-		if err := s.verifyBinding(ctx, ids); err != nil {
-			return fmt.Errorf("bindings: %w", err)
-		}
+	if err := s.verifyBinding(ctx, refIDs(ms, (*VisitorMutation).BindingsIDs)); err != nil {
+		return fmt.Errorf("bindings: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.StartTokensIDs()...)
-		}
-		if err := s.verifyStartToken(ctx, ids); err != nil {
-			return fmt.Errorf("start_tokens: %w", err)
-		}
+	if err := s.verifyStartToken(ctx, refIDs(ms, (*VisitorMutation).StartTokensIDs)); err != nil {
+		return fmt.Errorf("start_tokens: %w", err)
 	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ContactIDs()...)
-		}
-		if err := s.verifyContact(ctx, ids); err != nil {
-			return fmt.Errorf("contact: %w", err)
-		}
+	if err := s.verifyContact(ctx, refIDs(ms, (*VisitorMutation).ContactIDs)); err != nil {
+		return fmt.Errorf("contact: %w", err)
 	}
 	return nil
 }
@@ -81339,14 +80753,8 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 // checkWebhookEndpoint verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkWebhookEndpoint(ctx context.Context, ms ...*WebhookEndpointMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.HealthIDs()...)
-		}
-		if err := s.verifyWebhookEndpointHealth(ctx, ids); err != nil {
-			return fmt.Errorf("health: %w", err)
-		}
+	if err := s.verifyWebhookEndpointHealth(ctx, refIDs(ms, (*WebhookEndpointMutation).HealthIDs)); err != nil {
+		return fmt.Errorf("health: %w", err)
 	}
 	return nil
 }
@@ -82768,14 +82176,8 @@ func (s *Scoped) writeWebhookEndpointHealth(ctx context.Context, verb string, wh
 // checkWebhookEndpointHealth verifies every reference the mutations set against the Workspace of s, one query per
 // reference for all of them.
 func (s *Scoped) checkWebhookEndpointHealth(ctx context.Context, ms ...*WebhookEndpointHealthMutation) error {
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.WebhookEndpointIDs()...)
-		}
-		if err := s.verifyWebhookEndpoint(ctx, ids); err != nil {
-			return fmt.Errorf("webhook_endpoint: %w", err)
-		}
+	if err := s.verifyWebhookEndpoint(ctx, refIDs(ms, (*WebhookEndpointHealthMutation).WebhookEndpointIDs)); err != nil {
+		return fmt.Errorf("webhook_endpoint: %w", err)
 	}
 	return nil
 }

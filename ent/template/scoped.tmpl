@@ -116,6 +116,26 @@ func written[T any](v T, err error) (T, error) {
 	return v, nil
 }
 
+// refIDs collects the ids the mutations set on one edge.
+func refIDs[M any](ms []M, ids func(M) []int64) []int64 {
+	var out []int64
+	for _, m := range ms {
+		out = append(out, ids(m)...)
+	}
+	return out
+}
+
+// refID collects the ids the mutations set on one reference field, which a mutation sets or not.
+func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
+	var out []int64
+	for _, m := range ms {
+		if v, ok := id(m); ok {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 // uniqueIDs returns the sorted, de-duplicated ids.
 func uniqueIDs(ids []int64) []int64 {
 	s := slices.Clone(ids)
@@ -229,27 +249,13 @@ func (t *{{ $N }}Scoped) Get(ctx context.Context, id int64) (*{{ $N }}, error) {
 // reference for all of them.
 func (s *Scoped) check{{ $N }}(ctx context.Context, ms ...*{{ $N }}Mutation) error {
 	{{- range $e := scopedEdges $n }}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.{{ $e.StructField }}IDs()...)
-		}
-		if err := s.verify{{ $e.Type.Name }}(ctx, ids); err != nil {
-			return fmt.Errorf("{{ $e.Name }}: %w", err)
-		}
+	if err := s.verify{{ $e.Type.Name }}(ctx, refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)); err != nil {
+		return fmt.Errorf("{{ $e.Name }}: %w", err)
 	}
 	{{- end }}
 	{{- range $r := scopedFieldRefs $n }}
-	{
-		var ids []int64
-		for _, m := range ms {
-			if v, ok := m.{{ $r.Field.MutationGet }}(); ok {
-				ids = append(ids, v)
-			}
-		}
-		if err := s.verify{{ $r.Target.Name }}(ctx, ids); err != nil {
-			return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
-		}
+	if err := s.verify{{ $r.Target.Name }}(ctx, refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})); err != nil {
+		return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
 	}
 	{{- end }}
 	return nil
