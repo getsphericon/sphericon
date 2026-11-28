@@ -221,6 +221,21 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ActorName != nil {
 					b.SetActorName(*src.ActorName)
 				}
+				if src.CredentialKind != nil {
+					b.SetCredentialKind(*src.CredentialKind)
+				}
+				if src.CredentialTokenID != nil {
+					b.SetCredentialTokenID(*src.CredentialTokenID)
+				}
+				if src.CredentialTokenName != nil {
+					b.SetCredentialTokenName(*src.CredentialTokenName)
+				}
+				if src.CredentialClientName != nil {
+					b.SetCredentialClientName(*src.CredentialClientName)
+				}
+				if src.CredentialClientHost != nil {
+					b.SetCredentialClientHost(*src.CredentialClientHost)
+				}
 				b.SetAction(src.Action)
 				b.SetTargetType(src.TargetType)
 				if src.TargetID != nil {

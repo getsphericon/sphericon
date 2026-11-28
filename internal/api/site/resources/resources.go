@@ -200,6 +200,7 @@ import (
 // goverter:extend timestampOf
 // goverter:extend tagNames
 // goverter:extend auditDiff
+// goverter:extend optAuditCredential
 // goverter:extend optWebhookDisabledReason
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
@@ -823,6 +824,7 @@ type Converter interface {
 	// goverter:map ActorID ID
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) siteapi.AuditActor
+	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -1998,4 +2000,9 @@ func envelopePermission(v string) siteapi.NilString {
 // envelopeCheckedAt is when an envelope was read, null when it never was.
 func envelopeCheckedAt(v *time.Time) siteapi.NilTimestamp {
 	return convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v))
+}
+
+// optAuditCredential is an entry's credential, absent when the entry stores none.
+func optAuditCredential(c Converter, v *auditlog.Credential) siteapi.OptNilAuditCredential {
+	return convert.OptVia[siteapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
 }

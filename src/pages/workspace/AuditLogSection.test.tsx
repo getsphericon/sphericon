@@ -66,6 +66,55 @@ test('lists who changed what, with the change', async () => {
   await expect.element(screen.getByText('membership Mary')).toBeInTheDocument()
 })
 
+test('names the credential an agent or a script acted with beside its User', async () => {
+  worker.use(
+    handleSiteAuditList({
+      body: {
+        items: [
+          entry({
+            id: testId(4),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: {
+              kind: 'connection',
+              tokenId: testId(9),
+              tokenName: 'Example Agent',
+              clientName: 'Example Agent',
+              clientHost: 'agent.example',
+            },
+          }),
+          entry({
+            id: testId(5),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: { kind: 'connection', tokenId: testId(8), clientName: 'Fixture Connector' },
+          }),
+          entry({
+            id: testId(6),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: { kind: 'personal_token', tokenId: testId(7), tokenName: 'import script' },
+          }),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      onFilterChange={vi.fn<() => void>()}
+      canConfigureRetention
+    />,
+  )
+
+  await expect
+    .element(screen.getByText('via Example Agent (agent.example)', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText('via Fixture Connector (no host)', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText('via Personal token import script', { exact: true }))
+    .toBeInTheDocument()
+})
+
 test('expands an entry to its before/after diff', async () => {
   worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
   const { screen } = await renderWithRouter(

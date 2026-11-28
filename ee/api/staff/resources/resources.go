@@ -44,6 +44,7 @@ const PeriodLayout = "2006-01"
 // goverter:extend nilableString
 // goverter:extend optNilTimestamp
 // goverter:extend staffAuditDiff
+// goverter:extend staffAuditCredential
 // goverter:extend nilFloat64
 // goverter:extend count
 // goverter:extend optNilSource
@@ -104,6 +105,7 @@ type StaffConverter interface {
 	// goverter:map ActorID ID
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) staffeeapi.StaffAuditActor
+	AuditCredentialToResource(source auditlog.Credential) staffeeapi.AuditCredential
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -333,3 +335,8 @@ func optNilSource(c StaffConverter, v *signupsurveyresponse.HeardFrom) staffeeap
 }
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
+
+// staffAuditCredential is an entry's credential, absent when the entry stores none.
+func staffAuditCredential(c StaffConverter, v *auditlog.Credential) staffeeapi.OptNilAuditCredential {
+	return convert.OptVia[staffeeapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
+}

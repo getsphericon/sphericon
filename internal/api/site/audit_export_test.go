@@ -47,8 +47,9 @@ func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 	require.Len(t, rows, 3, "header, the new entry, the fixture entry")
 	header := rows[0]
 	assert.Equal(t, []string{
-		"id", "occurred_at", "actor_kind", "actor_id", "actor_name", "action",
-		"target_type", "target_id", "target_name", "diff", "request_id", "ip", "user_agent",
+		"id", "occurred_at", "actor_kind", "actor_id", "actor_name",
+		"credential_kind", "credential_token_id", "credential_token_name", "credential_client_name", "credential_client_host",
+		"action", "target_type", "target_id", "target_name", "diff", "request_id", "ip", "user_agent",
 	}, header)
 
 	col := func(row []string, name string) string {
@@ -62,6 +63,8 @@ func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 	}
 	assert.Equal(t, "membership.update", col(rows[1], "action"), "newest first")
 	assert.Equal(t, "John", col(rows[1], "actor_name"))
+	assert.Equal(t, "session", col(rows[1], "credential_kind"), "John acted in his session")
+	assert.Empty(t, col(rows[2], "credential_kind"), "the fixture entry stores no credential")
 	assert.JSONEq(t, `{"role":{"from":"member","to":"admin"}}`, col(rows[1], "diff"))
 	assert.JSONEq(t, `{"role":{"from":"admin","to":"member"}}`, col(rows[2], "diff"))
 }

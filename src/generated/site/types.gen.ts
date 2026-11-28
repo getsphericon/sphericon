@@ -317,6 +317,47 @@ export const AuditActorKind = {
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 
 /**
+ * The credential an audited change was made with, which tells an agent from a person
+ */
+export type AuditCredential = {
+  /**
+   * What the actor acted with; a Personal token and a Connection act as their User
+   */
+  kind: AuditCredentialKind;
+  /**
+   * The token's id; absent for a session
+   */
+  tokenId?: string | null;
+  /**
+   * Name snapshot of the token taken when the entry was written; absent for a session
+   */
+  tokenName?: string | null;
+  /**
+   * A Connection's client name, as the client declared it when the entry was written
+   */
+  clientName?: string | null;
+  /**
+   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client
+   */
+  clientHost?: string | null;
+};
+
+/**
+ * What the actor of an audited change acted with
+ */
+export const AuditCredentialKind = {
+  SESSION: 'session',
+  PERSONAL_TOKEN: 'personal_token',
+  CONNECTION: 'connection',
+  API_TOKEN: 'api_token'
+} as const;
+
+/**
+ * What the actor of an audited change acted with
+ */
+export type AuditCredentialKind = typeof AuditCredentialKind[keyof typeof AuditCredentialKind];
+
+/**
  * A page of Audit entries, newest first
  */
 export type AuditEntryList = {
@@ -343,6 +384,10 @@ export type AuditEntryResource = {
    * Who did it
    */
   actor: AuditActor;
+  /**
+   * What the actor acted with; absent for the system, a staff member and work the server does for a User
+   */
+  credential?: AuditCredential | null;
   /**
    * What was done
    */

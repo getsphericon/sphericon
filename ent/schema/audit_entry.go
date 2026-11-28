@@ -20,10 +20,25 @@ type AuditEntry struct {
 }
 
 func (AuditEntry) Annotations() []schema.Annotation {
-	return []schema.Annotation{
-		TableWithEnumChecks("audit_entries", AuditEntry{}.Fields()),
-	}
+	a := TableWithEnumChecks("audit_entries", AuditEntry{}.Fields())
+	a.Checks["audit_entries_credential_check"] = credentialCheck
+	return []schema.Annotation{a}
 }
+
+// credentialColumns are the columns each credential kind of an entry keeps: a token its id and
+// name, a Connection also its client's name and, when it has one, its host. A session keeps none.
+var credentialColumns = []variant{
+	{value: "session"},
+	{value: "personal_token", required: []string{"credential_token_id", "credential_token_name"}},
+	{value: "connection", required: []string{"credential_token_id", "credential_token_name", "credential_client_name"}, optional: []string{"credential_client_host"}},
+	{value: "api_token", required: []string{"credential_token_id", "credential_token_name"}},
+}
+
+// credentialCheck holds an entry with no credential to none of the credential columns, and one with
+// a credential to the columns of its kind.
+var credentialCheck = "(credential_kind IS NULL AND credential_token_id IS NULL AND credential_token_name IS NULL" +
+	" AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind IS NOT NULL AND (" +
+	variantCheck("credential_kind", credentialColumns) + "))"
 
 func (AuditEntry) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "audit_entries"}}
@@ -56,6 +71,40 @@ func (AuditEntry) Fields() []ent.Field {
 		// Snapshot of the actor's display name (a User's name), so the entry stays
 		// readable after the actor is gone.
 		field.String("actor_name").
+			Optional().
+			Nillable().
+			Immutable(),
+		// The credential the actor acted with (ADR 0132), so the log tells an agent from a person
+		// without parsing a name: the User's own session, a Personal token or a Connection of theirs
+		// (actor_kind user), or the Workspace's API token. Absent for the system, Staff, a Service
+		// credential and a job acting for a User; credentialColumns says which columns each kind owns.
+		field.Enum("credential_kind").
+			Values("session", "personal_token", "connection", "api_token").
+			Optional().
+			Nillable().
+			Immutable(),
+		// The token's public id: the Personal token, the Connection or the Workspace's API token.
+		field.String("credential_token_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(ScopedRef{
+				Unchecked: true,
+				Reason:    "snapshot of the token's id: the entry outlives the token that acted, and the id is the token's public id",
+			}),
+		// Snapshot of the token's name.
+		field.String("credential_token_name").
+			Optional().
+			Nillable().
+			Immutable(),
+		// A Connection's client, as it declared itself when the entry was written (untrusted text):
+		// its name, and the host of its client id when that id is the URL of a Client ID Metadata
+		// Document; a dynamically registered client has no host.
+		field.String("credential_client_name").
+			Optional().
+			Nillable().
+			Immutable(),
+		field.String("credential_client_host").
 			Optional().
 			Nillable().
 			Immutable(),

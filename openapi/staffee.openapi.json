@@ -695,6 +695,48 @@
         ],
         "description": "What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object"
       },
+      "AuditCredential": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditCredentialKind"
+              }
+            ],
+            "description": "What the actor acted with; a Personal token and a Connection act as their User"
+          },
+          "tokenId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The token's id; absent for a session"
+          },
+          "tokenName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name snapshot of the token taken when the entry was written; absent for a session"
+          },
+          "clientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Connection's client name, as the client declared it when the entry was written",
+            "x-untrusted": true
+          },
+          "clientHost": {
+            "type": "string",
+            "nullable": true,
+            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client",
+            "x-untrusted": true
+          }
+        },
+        "description": "The credential an audited change was made with, which tells an agent from a person"
+      },
+      "AuditCredentialKind": {
+        "type": "string",
+        "enum": ["session", "personal_token", "connection", "api_token"],
+        "description": "What the actor of an audited change acted with"
+      },
       "AuditTarget": {
         "type": "object",
         "required": ["type"],
@@ -1080,6 +1122,16 @@
               }
             ],
             "description": "Who did it"
+          },
+          "credential": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditCredential"
+              }
+            ],
+            "nullable": true,
+            "description": "What the actor acted with; absent for the system, a staff member and work the server does for a User"
           },
           "action": {
             "allOf": [
