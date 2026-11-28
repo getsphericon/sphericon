@@ -1875,6 +1875,7 @@
   "oauthConsent": {
     "allow": "Allow access",
     "clientHost": "Requested by the app at {{host}}",
+    "contactsReadWarning": "contacts:read puts your Contacts' personal data into the agent's context and its AI provider's. Grant it only to an agent you trust with that data.",
     "deny": "Deny",
     "errorMessage": "We couldn't complete the authorization. Please try again.",
     "errorTitle": "Authorization failed",
