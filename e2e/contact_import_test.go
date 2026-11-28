@@ -6,8 +6,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // A CSV import brings its Contacts in as history (ADR 0138): they exist with the file's Tags and the
@@ -18,7 +16,7 @@ func TestACSVImportBringsContactsInAndStartsNothing(t *testing.T) {
 	w := env.NewWorkspace(t).Ready()
 	imported, other, signedUp := w.NewRecipient(), w.NewRecipient(), w.NewRecipient()
 	w.PublishAutomation(Automation{
-		TriggerEvent: systemevent.ContactCreated,
+		TriggerEvent: "contact.created",
 		Subject:      "Welcome aboard",
 		Body:         HTML("Glad to have you"),
 	})
@@ -30,8 +28,7 @@ func TestACSVImportBringsContactsInAndStartsNothing(t *testing.T) {
 	// A Contact the API creates enrolls: once its welcome arrives, the imported Contacts' would have.
 	w.ImportContacts(signedUp)
 	w.Inbox.Wait(Match{To: signedUp, Subject: "Welcome aboard"})
-	w.Inbox.RequireNone(Match{To: imported})
-	w.Inbox.RequireNone(Match{To: other})
+	w.Inbox.RequireNone(Match{To: imported}, Match{To: other})
 }
 
 // With "treat them as new sign-ups" ticked, a CSV import's Contacts start what a sign-up starts
@@ -41,7 +38,7 @@ func TestACSVImportOfNewSignUpsStartsTheirAutomations(t *testing.T) {
 	w := env.NewWorkspace(t).Ready()
 	imported := w.NewRecipient()
 	w.PublishAutomation(Automation{
-		TriggerEvent: systemevent.ContactCreated,
+		TriggerEvent: "contact.created",
 		Subject:      "Welcome aboard",
 		Body:         HTML("Glad to have you"),
 	})

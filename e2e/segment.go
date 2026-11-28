@@ -23,7 +23,7 @@ func (w *Workspace) SaveSegment(condition string) Segment {
 	res, err := w.site.SiteSegmentsCreate(w.t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name("e2e segment " + uniq()),
 		Condition: conditionOf[siteapi.SegmentConditionInput](w.t, condition),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: w.workspaceID})
 	saved := ok[siteapi.SiteSegmentResource](w.t, "create segment", res, err)
 	requireCondition(w.t, condition, &saved.Condition)
 	return Segment{ID: saved.ID}
@@ -33,13 +33,12 @@ func (w *Workspace) SaveSegment(condition string) Segment {
 func (w *Workspace) EditSegment(s Segment, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	ws := siteapi.WorkspaceId(w.publicID)
-	read, err := w.site.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: ws, ID: s.ID})
+	read, err := w.site.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: w.workspaceID, ID: s.ID})
 	current := ok[siteapi.SiteSegmentResource](w.t, "read segment", read, err)
 	res, err := w.site.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
 		Revision:  current.Revision,
 		Condition: siteapi.NewOptSegmentConditionInput(conditionOf[siteapi.SegmentConditionInput](w.t, condition)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: s.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: w.workspaceID, ID: s.ID})
 	saved := ok[siteapi.SiteSegmentResource](w.t, "edit segment", res, err)
 	requireCondition(w.t, condition, &saved.Condition)
 }

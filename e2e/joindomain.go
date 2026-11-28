@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -31,14 +32,14 @@ type Colleague struct {
 func (w *Workspace) AddVerifiedJoinDomain() string {
 	w.t.Helper()
 	ctx := w.t.Context()
-	domain := "join-" + uniq() + ".e2e.test"
+	domain := "join-" + uniq() + "." + ownersDomain
 	res, err := w.site.SiteJoinDomainsAdd(ctx, &siteapi.SiteAddJoinDomainInput{Domain: domain},
-		siteapi.SiteJoinDomainsAddParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
+		siteapi.SiteJoinDomainsAddParams{WorkspaceId: w.workspaceID})
 	added := ok[siteapi.SiteJoinDomainResource](w.t, "add join domain", res, err)
 	require.NoError(w.t, w.env.dns.PublishTXT(added.Record.Host, added.Record.Value))
 
 	verified, err := w.site.SiteJoinDomainsVerify(ctx,
-		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: siteapi.WorkspaceId(w.publicID), ID: added.ID})
+		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: w.workspaceID, ID: added.ID})
 	row := ok[siteapi.SiteJoinDomainResource](w.t, "verify join domain", verified, err)
 	require.True(w.t, row.Verified, "the domain %s reads as verified", domain)
 	return domain
@@ -48,10 +49,10 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 func (w *Workspace) EnableDomainJoin() {
 	w.t.Helper()
 	// The switch names the revision it shows (ADR 0119), so the section reads it first.
-	read, err := w.site.SiteDomainJoinGet(w.t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
+	read, err := w.site.SiteDomainJoinGet(w.t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: w.workspaceID})
 	shown := ok[siteapi.SiteDomainJoinResource](w.t, "read domain join", read, err)
 	res, err := w.site.SiteDomainJoinSet(w.t.Context(), &siteapi.SiteSetDomainJoinInput{Revision: shown.Revision, Enabled: true},
-		siteapi.SiteDomainJoinSetParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
+		siteapi.SiteDomainJoinSetParams{WorkspaceId: w.workspaceID})
 	got := ok[siteapi.SiteDomainJoinResource](w.t, "switch domain join on", res, err)
 	require.True(w.t, got.Enabled)
 }
@@ -84,9 +85,7 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 
 	cookie, err := http.ParseSetCookie(landed.SetCookie)
 	require.NoError(w.t, err)
-	session, err := siteapi.NewClient(w.env.BaseURL+"/site", cookieSource(cookie.Value))
-	require.NoError(w.t, err)
-	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceId, site: session}
+	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceId, site: w.siteAs(cookie.Value)}
 }
 
 // RequireJoinedByDomain asserts that the Colleague landed in this Workspace and that the
@@ -94,18 +93,15 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 func (w *Workspace) RequireJoinedByDomain(c *Colleague) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	require.Equal(w.t, siteapi.WorkspaceId(w.publicID), c.Landing, "the verify link opens the joined Workspace")
+	require.Equal(w.t, w.workspaceID, c.Landing, "the verify link opens the joined Workspace")
 
 	listed, err := c.site.SiteWorkspacesList(ctx)
 	require.NoError(w.t, err)
-	ids := make([]string, len(listed))
-	for i := range listed {
-		ids[i] = string(listed[i].ID)
-	}
-	require.Contains(w.t, ids, w.publicID, "the Colleague reaches the Workspace")
+	ids := lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.WorkspaceId { return ws.ID })
+	require.Contains(w.t, ids, w.workspaceID, "the Colleague reaches the Workspace")
 	require.Len(w.t, ids, 2, "and still has a personal Workspace of their own")
 
-	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: siteapi.WorkspaceId(w.publicID)})
+	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err)
 	var joined *siteapi.SiteMembershipResource
 	for i := range members {

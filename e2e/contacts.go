@@ -15,21 +15,27 @@ func (w *Workspace) ImportContacts(emails ...string) {
 	for i, e := range emails {
 		items[i] = externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(e))}
 	}
-	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items})
-	out := ok[externalapi.UpsertContactsResult](w.t, "import contacts", res, err)
-	for _, r := range out.Results {
-		require.NotEqual(w.t, externalapi.ContactBatchStatusFailed, r.Status, "import contact #%d: %s", r.Index, r.Error.Value)
-	}
+	w.upsertContacts(items...)
 }
 
 // ImportContactNamed upserts one Contact with a first name, which a message can merge in.
 func (w *Workspace) ImportContactNamed(email, firstName string) {
 	w.t.Helper()
-	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+	w.upsertContacts(externalapi.UpsertContactInput{
 		Email:     externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		FirstName: externalapi.NewOptNilString(firstName),
-	}}})
-	out := ok[externalapi.UpsertContactsResult](w.t, "import contact", res, err)
-	require.Len(w.t, out.Results, 1)
-	require.NotEqual(w.t, externalapi.ContactBatchStatusFailed, out.Results[0].Status, "import contact: %s", out.Results[0].Error.Value)
+	})
+}
+
+// upsertContacts upserts the Contacts through the batch endpoint, requires that none failed and
+// returns a result per Contact, in order.
+func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []externalapi.ContactBatchItemResult {
+	w.t.Helper()
+	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items})
+	out := ok[externalapi.UpsertContactsResult](w.t, "upsert contacts", res, err)
+	require.Len(w.t, out.Results, len(items))
+	for _, r := range out.Results {
+		require.NotEqual(w.t, externalapi.ContactBatchStatusFailed, r.Status, "upsert contact #%d: %s", r.Index, r.Error.Value)
+	}
+	return out.Results
 }

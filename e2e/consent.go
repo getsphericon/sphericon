@@ -8,7 +8,6 @@ import (
 	"mime/multipart"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -16,7 +15,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 )
 
 // OneClickEncoding is how a mailbox provider encodes the one-click POST body. RFC 8058 §3.1
@@ -71,15 +69,12 @@ func (w *Workspace) PrefetchUnsubscribe(msg Message) {
 	w.t.Helper()
 	target := msg.UnsubscribeURL()
 	require.NotEmpty(w.t, target, "List-Unsubscribe carries an http(s) URL")
-	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for _, method := range []string{http.MethodHead, http.MethodGet} {
 		req, err := http.NewRequestWithContext(w.t.Context(), method, target, http.NoBody)
 		require.NoError(w.t, err)
-		res, err := client.Do(req)
+		res, err := noRedirects.Do(req)
 		require.NoError(w.t, err)
-		_, err = io.Copy(io.Discard, res.Body)
-		require.NoError(w.t, err)
-		require.NoError(w.t, res.Body.Close())
+		drain(w.t, res)
 		require.Less(w.t, res.StatusCode, http.StatusBadRequest, "%s %s answered %d", method, target, res.StatusCode)
 	}
 }
@@ -89,10 +84,7 @@ func (w *Workspace) PrefetchUnsubscribe(msg Message) {
 // page's Confirm button performs the opt-out through the site API, as a visitor who is not signed in.
 func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 	w.t.Helper()
-	link := msg.Link("/e/u/")
-	require.NotEmpty(w.t, link, "the email %q carries an unsubscribe link in its footer", msg.Subject)
-	page := w.openLink(link, http.StatusSeeOther)
-	token := w.pageToken(page, "/unsubscribe")
+	token := w.linkedPageToken(msg, "/e/u/", "/unsubscribe")
 	err := w.anonymousSite().SitePublicUnsubscribesPerform(w.t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(w.t, err, "the confirmation page's Confirm")
 }
@@ -102,32 +94,35 @@ func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 // (its opt-outs); the opt-out is recorded asynchronously, so it is polled.
 func (w *Workspace) RequireUnsubscribed(email string) {
 	w.t.Helper()
-	require.Eventually(w.t, func() bool {
-		doc, found := w.contactExport(email)
+	eventually(w.t, func() (bool, error) {
+		doc, found, err := w.contactExport(email)
 		return found && lo.ContainsBy(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe) bool {
-			return strings.EqualFold(u.Destination, email) && u.SendingSource == eligibility.SourceBroadcasts
-		})
-	}, EmailTimeout, 100*time.Millisecond, "%s never read as unsubscribed from broadcasts", email)
+			return strings.EqualFold(u.Destination, email) && u.SendingSource == "broadcasts"
+		}), err
+	}, "%s never read as unsubscribed from broadcasts", email)
 }
 
 // contactExport reads the data export of the Contact with this email through the external API.
-// It reports false while the Contact cannot be read yet.
-func (w *Workspace) contactExport(email string) (externalapi.ContactExportDocument, bool) {
+// It reports not found while the API answers anything but the export (the Contact cannot be read
+// yet), and an error when the call or the export itself fails.
+func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDocument, found bool, err error) {
 	w.t.Helper()
-	var doc externalapi.ContactExportDocument
 	res, err := w.api.ContactsExport(w.t.Context(), externalapi.ContactsExportParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(email))})
 	if err != nil {
-		return doc, false
+		return doc, false, err
 	}
 	dl, isDL := res.(*externalapi.ContactsExportOKApplicationOctetStreamHeaders)
 	if !isDL {
-		return doc, false
+		return doc, false, nil
 	}
 	raw, err := io.ReadAll(dl.Response)
 	if err != nil {
-		return doc, false
+		return doc, false, err
 	}
-	return doc, doc.Decode(jx.DecodeBytes(raw)) == nil
+	if err := doc.Decode(jx.DecodeBytes(raw)); err != nil {
+		return doc, false, err
+	}
+	return doc, true, nil
 }
 
 // RequireConfirmedOptIn sets up the Workspace's confirmation email, from its own From and with
@@ -136,18 +131,12 @@ func (w *Workspace) contactExport(email string) (externalapi.ContactExportDocume
 func (w *Workspace) RequireConfirmedOptIn(subject string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	id := siteapi.WorkspaceId(w.publicID)
-	revision := func() siteapi.Revision {
-		read, err := w.site.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: id})
-		require.NoError(w.t, err, "read the workspace")
-		return read.Revision
-	}
 	_, err := w.site.SiteWorkspacesUpdateConfirmationEmail(ctx, &siteapi.SiteUpdateConfirmationEmailInput{
-		Revision: revision(), FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: id})
+		Revision: w.readWorkspace().Revision, FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
+	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set up the confirmation email")
-	_, err = w.site.SiteWorkspacesSetConfirmedOptIn(ctx, &siteapi.SiteSetConfirmedOptInInput{Revision: revision(), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: id})
+	_, err = w.site.SiteWorkspacesSetConfirmedOptIn(ctx, &siteapi.SiteSetConfirmedOptInInput{Revision: w.readWorkspace().Revision, Enabled: true},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "turn confirmed opt-in on")
 }
 
@@ -155,12 +144,8 @@ func (w *Workspace) RequireConfirmedOptIn(subject string) {
 // this email, which ImportContacts made.
 func (w *Workspace) RequestConfirmation(email string) {
 	w.t.Helper()
-	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
-		Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-	}}})
-	out := ok[externalapi.UpsertContactsResult](w.t, "find the contact", res, err)
-	require.Len(w.t, out.Results, 1)
-	contactID, found := out.Results[0].ContactId.Get()
+	result := w.upsertContacts(externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))})
+	contactID, found := result[0].ContactId.Get()
 	require.True(w.t, found, "the contact of %s", email)
 	asked, err := w.api.ConfirmationRequestsCreate(w.t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: contactID})
 	ok[externalapi.ConfirmationRequestsCreateAccepted](w.t, "request a confirmation email", asked, err)
@@ -171,10 +156,7 @@ func (w *Workspace) RequestConfirmation(email string) {
 // Confirm button performs the confirmation through the site API, as a visitor who is not signed in.
 func (w *Workspace) ConfirmFromEmail(msg Message) {
 	w.t.Helper()
-	link := msg.Link("/e/confirm/")
-	require.NotEmpty(w.t, link, "the email %q carries a confirmation link", msg.Subject)
-	page := w.openLink(link, http.StatusSeeOther)
-	token := w.pageToken(page, "/confirm")
+	token := w.linkedPageToken(msg, "/e/confirm/", "/confirm")
 	err := w.anonymousSite().SitePublicConfirmationsPerform(w.t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: token})
 	require.NoError(w.t, err, "the confirmation page's Confirm")
 }

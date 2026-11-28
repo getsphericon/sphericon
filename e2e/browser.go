@@ -3,9 +3,11 @@
 package e2e
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
+	"testing"
 
 	"github.com/stretchr/testify/require"
 
@@ -22,19 +24,48 @@ const browserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKi
 // the suite serves.
 func (w *Workspace) openLink(link string, status int) *url.URL {
 	w.t.Helper()
+	got, location := w.browse(noRedirects, link)
+	require.Equal(w.t, status, got, "GET %s", link)
+	require.NotNil(w.t, location, "GET %s names where it goes", link)
+	return location
+}
+
+// noRedirects answers with the first response instead of following where it redirects.
+var noRedirects = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+// browse is a person's browser loading link through client. It returns the status of the
+// response client ends on and, when it names one, the Location it sends the browser on to.
+func (w *Workspace) browse(client *http.Client, link string) (status int, location *url.URL) {
+	w.t.Helper()
 	req, err := http.NewRequestWithContext(w.t.Context(), http.MethodGet, link, http.NoBody)
 	require.NoError(w.t, err)
 	req.Header.Set("User-Agent", browserAgent)
-	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, err := client.Do(req)
 	require.NoError(w.t, err)
-	_, err = io.Copy(io.Discard, res.Body)
+	drain(w.t, res)
+	location, err = res.Location()
+	if errors.Is(err, http.ErrNoLocation) {
+		return res.StatusCode, nil
+	}
 	require.NoError(w.t, err)
-	require.NoError(w.t, res.Body.Close())
-	require.Equal(w.t, status, res.StatusCode, "GET %s", link)
-	location, err := res.Location()
-	require.NoError(w.t, err, "GET %s names where it goes", link)
-	return location
+	return res.StatusCode, location
+}
+
+// drain reads the response's body to the end and closes it.
+func drain(tb testing.TB, res *http.Response) {
+	tb.Helper()
+	_, err := io.Copy(io.Discard, res.Body)
+	require.NoError(tb, err)
+	require.NoError(tb, res.Body.Close())
+}
+
+// linkedPageToken is the recipient pressing the link to linkPath in the email: it answers 303 to
+// the app's page at pagePath, and the token that page reads from its own address is returned.
+func (w *Workspace) linkedPageToken(msg Message, linkPath, pagePath string) string {
+	w.t.Helper()
+	link := msg.Link(linkPath)
+	require.NotEmpty(w.t, link, "the email %q carries a link to %s", msg.Subject, linkPath)
+	return w.pageToken(w.openLink(link, http.StatusSeeOther), pagePath)
 }
 
 // pageToken is the token a page of the app reads from its own address: the page must be the
@@ -56,7 +87,19 @@ func (w *Workspace) pageToken(page *url.URL, path string) string {
 // email, on a page reached from a link in it.
 func (w *Workspace) anonymousSite() *siteapi.Client {
 	w.t.Helper()
-	site, err := siteapi.NewClient(w.env.BaseURL+"/site", cookieSource(""))
-	require.NoError(w.t, err)
+	return w.siteAs("")
+}
+
+// siteAs is the SPA's API under the session cookie, none when it is empty.
+func (w *Workspace) siteAs(cookie string) *siteapi.Client {
+	w.t.Helper()
+	return newSite(w.t, w.env.BaseURL, cookie)
+}
+
+// newSite is the SPA's API at the app's baseURL under the session cookie, none when it is empty.
+func newSite(tb testing.TB, baseURL, cookie string) *siteapi.Client {
+	tb.Helper()
+	site, err := siteapi.NewClient(baseURL+"/site", cookieSource(cookie))
+	require.NoError(tb, err)
 	return site
 }

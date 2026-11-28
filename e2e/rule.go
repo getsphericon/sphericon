@@ -5,7 +5,6 @@ package e2e
 import (
 	"encoding/json"
 	"strings"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -23,7 +22,7 @@ type Rule struct {
 	Tag string
 	// EnrollIn is the id of an Automation (from PublishAutomation) the Contact is enrolled in;
 	// zero adds no enroll Action.
-	EnrollIn int64
+	EnrollIn externalapi.EntityId
 	// Condition is the typed tree of a Rule (ADR 0181), written as JSON; empty sends none, and the
 	// Rule fires for every Contact.
 	Condition string
@@ -40,13 +39,12 @@ type PublishedRule struct {
 func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	w.t.Helper()
 	ctx := w.t.Context()
-	ws := siteapi.WorkspaceId(w.publicID)
 	res, err := w.site.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
 		Name:          siteapi.Name("e2e rule " + uniq()),
 		TriggerEvents: []string{r.TriggerEvent},
 		Condition:     w.ruleCondition(r.Condition),
 		Actions:       ruleActions(r),
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: w.workspaceID})
 	created := ok[siteapi.SiteRuleResource](w.t, "create rule", res, err)
 	w.requireRuleCondition(r.Condition, created.Draft)
 
@@ -59,15 +57,14 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	ws := siteapi.WorkspaceId(w.publicID)
-	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, ID: p.ID})
+	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, ID: p.ID})
 	current := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
 	res, err := w.site.SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
 		Revision:      current.Revision,
 		TriggerEvents: []string{p.Rule.TriggerEvent},
 		Condition:     w.ruleCondition(condition),
 		Actions:       ruleActions(p.Rule),
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: p.ID})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, ID: p.ID})
 	edited := ok[siteapi.SiteRuleResource](w.t, "edit rule", res, err)
 	w.requireRuleCondition(condition, edited.Draft)
 
@@ -77,7 +74,7 @@ func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 // publishRule publishes the Rule's draft and checks that the Rule is active.
 func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 	w.t.Helper()
-	params := siteapi.SiteRulesPublishParams{WorkspaceId: siteapi.WorkspaceId(w.publicID), ID: r.ID}
+	params := siteapi.SiteRulesPublishParams{WorkspaceId: w.workspaceID, ID: r.ID}
 	published, err := w.site.SiteRulesPublish(w.t.Context(), &siteapi.RevisionInput{Revision: r.Revision}, params)
 	got := ok[siteapi.SiteRuleResource](w.t, "publish rule", published, err)
 	require.Equal(w.t, siteapi.RuleStatusActive, got.Status)
@@ -151,10 +148,10 @@ func (w *Workspace) visit(email, action string, properties collectapi.OptNilJson
 // the Tag. A Rule acts on a queue after the Event is recorded, so the Tag arrives asynchronously.
 func (w *Workspace) RequireTagged(email, tag string) {
 	w.t.Helper()
-	require.Eventually(w.t, func() bool {
-		doc, found := w.contactExport(email)
-		return found && lo.ContainsBy(doc.Tags, func(t externalapi.ContactExportTag) bool { return strings.EqualFold(t.Name, tag) })
-	}, EmailTimeout, 100*time.Millisecond, "%s was never tagged %q", email, tag)
+	eventually(w.t, func() (bool, error) {
+		doc, found, err := w.contactExport(email)
+		return found && lo.ContainsBy(doc.Tags, func(t externalapi.ContactExportTag) bool { return strings.EqualFold(t.Name, tag) }), err
+	}, "%s was never tagged %q", email, tag)
 }
 
 // RequireNotTagged asserts the Contact has no such Tag right now. Call it after RequireTagged has
@@ -162,7 +159,8 @@ func (w *Workspace) RequireTagged(email, tag string) {
 // the same pipeline.
 func (w *Workspace) RequireNotTagged(email, tag string) {
 	w.t.Helper()
-	doc, found := w.contactExport(email)
+	doc, found, err := w.contactExport(email)
+	require.NoError(w.t, err, "export of %s", email)
 	require.True(w.t, found, "export of %s", email)
 	names := lo.Map(doc.Tags, func(t externalapi.ContactExportTag, _ int) string { return t.Name })
 	require.NotContains(w.t, names, tag, "%s must not carry the Tag", email)

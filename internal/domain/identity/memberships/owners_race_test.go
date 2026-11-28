@@ -1,0 +1,62 @@
+package memberships_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// Two changes to Initech's two Owners at the same moment: each locks the Workspace's Owner rows
+// first, so the second reads what the first committed and is refused, instead of both counting two
+// Owners and leaving the Workspace ownerless. The writers queue behind a transaction that holds
+// those locks, and meet in their order once it lets go.
+func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Role: membership.RoleOwner}
+	demote := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
+		return func() error {
+			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: membership.RoleMember})
+			return err
+		}
+	}
+	remove := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
+		return func() error { return ms.Remove(t.Context(), s, owner, id) }
+	}
+	type change func(ms *memberships.Module, s *ent.Scoped, id int64) func() error
+
+	for name, changes := range map[string][2]change{
+		"two demotions":            {demote, demote},
+		"two removals":             {remove, remove},
+		"a demotion and a removal": {demote, remove},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.Committed())
+			ms := testhelper.Module[*memberships.Module](env)
+			s := env.DB.Scoped(fixtures.InitechID)
+			release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+				_, err := ms.LockSelfIn(t.Context(), ts, fixtures.InitechAdminAdaID)
+				return err
+			})
+
+			errs := env.QueueBehind(t, release,
+				testhelper.Writer{Name: "first", Run: changes[0](ms, s, fixtures.InitechOwnerMembershipID)},
+				testhelper.Writer{Name: "second", Run: changes[1](ms, s, fixtures.InitechCoOwnerMembershipID)},
+			)
+
+			require.NoError(t, errs["first"])
+			lastOwner := errors.Is(errs["second"], memberships.ErrDemoteLastOwner) || errors.Is(errs["second"], memberships.ErrRemoveLastOwner)
+			assert.Truef(t, lastOwner, "the second change is refused as the last Owner's, got %v", errs["second"])
+			owners, err := ms.Owners(t.Context(), s)
+			require.NoError(t, err)
+			assert.Len(t, owners, 1, "Initech keeps an Owner")
+		})
+	}
+}

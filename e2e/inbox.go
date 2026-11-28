@@ -16,9 +16,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// EmailTimeout bounds every wait for an email; asynchronous steps are polled, never slept.
-const EmailTimeout = 60 * time.Second
-
 // absenceWindow is how long RequireNone watches by default.
 const absenceWindow = 3 * time.Second
 
@@ -49,48 +46,55 @@ func newInbox(tb testing.TB, mp *Mailpit) *Inbox {
 	return in
 }
 
-// Wait polls (bounded by EmailTimeout) until a message matching m is in the inbox and
+// Wait polls (bounded by Timeout) until a message matching m is in the inbox and
 // returns it with its headers. On a miss it fails the test, printing what the inbox held.
 func (in *Inbox) Wait(m Match) Message {
 	in.t.Helper()
-	msg, err := in.wait(in.t.Context(), m, EmailTimeout)
+	msg, err := in.wait(in.t.Context(), m, Timeout)
 	require.NoError(in.t, err)
 	return msg
 }
 
-// RequireNone asserts that nothing matching m arrives within the window (default 3 s).
-// Absence cannot be awaited: callers first Wait for a sibling delivery of the same
-// send, so the pipeline has provably caught up, then check absence.
-func (in *Inbox) RequireNone(m Match, window ...time.Duration) {
+// RequireNone asserts that nothing matching any of matches arrives within the window (3 s), all of
+// them watched over the one window. Absence cannot be awaited: callers first Wait for a sibling
+// delivery of the same send, so the pipeline has provably caught up, then check absence.
+func (in *Inbox) RequireNone(matches ...Match) {
 	in.t.Helper()
-	w := absenceWindow
-	if len(window) > 0 {
-		w = window[0]
-	}
+	in.requireNoneWithin(absenceWindow, matches...)
+}
+
+// requireNoneWithin is RequireNone over a window of its own.
+func (in *Inbox) requireNoneWithin(window time.Duration, matches ...Match) {
+	in.t.Helper()
 	// A failing lookup fails the test: an unreachable Mailpit must not read as absence.
 	// Never runs the condition on its own goroutine and returns without waiting for one still
-	// in flight, so the condition must not touch in.t: the error is handed back through lookupErr.
+	// in flight, so the condition must not touch in.t: what it found is handed back under mu.
 	var (
 		mu        sync.Mutex
+		hit       Match
 		lookupErr error
 	)
 	ok := assert.Never(in.t, func() bool {
-		found, err := in.seen(m)
-		if err != nil {
-			mu.Lock()
-			lookupErr = err
-			mu.Unlock()
-			return true
+		for _, m := range matches {
+			found, err := in.seen(m)
+			if err != nil || found {
+				mu.Lock()
+				hit, lookupErr = m, err
+				mu.Unlock()
+				return true
+			}
 		}
-		return found
-	}, w, in.mp.poll, "unexpected email %q for %s (or the inbox could not be checked)", m.Subject, m.To)
+		return false
+	}, window, in.mp.poll, "unexpected email (or the inbox could not be checked)")
 	if ok {
 		return
 	}
 	mu.Lock()
 	defer mu.Unlock()
 	if lookupErr != nil {
-		in.t.Errorf("could not check the inbox for absence of %q for %s: %v", m.Subject, m.To, lookupErr)
+		in.t.Errorf("could not check the inbox for absence of %q for %s: %v", hit.Subject, hit.To, lookupErr)
+	} else {
+		in.t.Errorf("unexpected email %q for %s", hit.Subject, hit.To)
 	}
 	in.t.FailNow()
 }

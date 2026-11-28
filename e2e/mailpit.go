@@ -54,18 +54,6 @@ func NewMailpit(base string) *Mailpit {
 // URL is the base URL of the Mailpit web UI and HTTP API.
 func (m *Mailpit) URL() string { return m.base }
 
-type apiAddress struct{ Name, Address string }
-
-func (a apiAddress) toAddress() Address { return Address(a) }
-
-func addresses(in []apiAddress) []Address {
-	out := make([]Address, len(in))
-	for i, a := range in {
-		out[i] = a.toAddress()
-	}
-	return out
-}
-
 func (m *Mailpit) do(ctx context.Context, method, path string, body, out any) error {
 	var rd io.Reader
 	if body != nil {
@@ -112,32 +100,21 @@ func (m *Mailpit) search(ctx context.Context, query string) ([]summary, error) {
 
 func (m *Mailpit) summaries(ctx context.Context, path string, q url.Values) ([]summary, error) {
 	var resp struct {
-		Messages []struct {
-			ID      string `json:"ID"`
-			From    apiAddress
-			To      []apiAddress
-			Subject string
-		} `json:"messages"`
+		Messages []summary `json:"messages"`
 	}
 	if err := m.do(ctx, http.MethodGet, path+"?"+q.Encode(), nil, &resp); err != nil {
 		return nil, err
 	}
-	out := make([]summary, len(resp.Messages))
-	for i, s := range resp.Messages {
-		out[i] = summary{ID: s.ID, From: s.From.toAddress(), To: addresses(s.To), Subject: s.Subject}
-	}
-	return out, nil
+	return resp.Messages, nil
 }
 
 // get loads one message with its body and raw headers.
 func (m *Mailpit) get(ctx context.Context, id string) (Message, error) {
 	var msg struct {
-		ID      string `json:"ID"`
-		From    apiAddress
-		To      []apiAddress
-		Subject string
-		Text    string
-		HTML    string
+		summary
+
+		Text string
+		HTML string
 	}
 	if err := m.do(ctx, http.MethodGet, "/api/v1/message/"+url.PathEscape(id), nil, &msg); err != nil {
 		return Message{}, err
@@ -150,7 +127,7 @@ func (m *Mailpit) get(ctx context.Context, id string) (Message, error) {
 	for k, v := range raw {
 		headers[http.CanonicalHeaderKey(k)] = v
 	}
-	return Message{ID: msg.ID, From: msg.From.toAddress(), To: addresses(msg.To), Subject: msg.Subject, Text: msg.Text, HTML: msg.HTML, Headers: headers}, nil
+	return Message{ID: msg.ID, From: msg.From, To: msg.To, Subject: msg.Subject, Text: msg.Text, HTML: msg.HTML, Headers: headers}, nil
 }
 
 // remove deletes the given messages. Parallel tests delete only their own ids, never
