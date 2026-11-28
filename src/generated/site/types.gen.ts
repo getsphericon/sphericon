@@ -842,6 +842,20 @@ export type AutomationStepInput = ({
 } & WaitForEventStepInput);
 
 /**
+ * The lint warnings of one email step of an automation (ADR 0040)
+ */
+export type AutomationStepWarnings = {
+  /**
+   * The email step they are about
+   */
+  stepId: StepId;
+  /**
+   * Its warnings, never empty
+   */
+  warnings: Array<LintFinding>;
+};
+
+/**
  * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
  */
 export type AutomationTrigger = ({
@@ -1389,8 +1403,9 @@ export type BranchUnknownPathResult = {
 };
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, button style and footer. It sets
- * the palette the editor offers and what an agent is told to use: write a message in these values.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * It sets the palette the editor offers and what an agent is told to use: write a message in these
+ * values.
  * Its values are written into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false.
  */
@@ -1423,6 +1438,10 @@ export type BrandKitResource = {
    * Address (http or https) of the logo image; empty for none
    */
   logoUrl: string;
+  /**
+   * Address (https) of the business's website, where the starter Templates' buttons link; empty for none. Link a message there rather than to a placeholder
+   */
+  websiteUrl: string;
   /**
    * Color of the text on a button, `#rrggbb`
    */
@@ -4839,7 +4858,14 @@ export const LintCode = {
   MISSING_ALT: 'missing_alt',
   LOW_CONTRAST: 'low_contrast',
   OFF_BRAND_COLOR: 'off_brand_color',
-  OFF_BRAND_FONT: 'off_brand_font'
+  OFF_BRAND_FONT: 'off_brand_font',
+  NO_REPLY_SENDER: 'no_reply_sender',
+  RESERVED_HOST: 'reserved_host',
+  HIDDEN_TEXT: 'hidden_text',
+  HIDDEN_CHARACTERS: 'hidden_characters',
+  IMAGES_ONLY: 'images_only',
+  INSECURE_URL: 'insecure_url',
+  URL_SHORTENER: 'url_shortener'
 } as const;
 
 /**
@@ -7304,6 +7330,12 @@ export type SiteAutomationResource = {
    */
   revenue?: MessageRevenue;
   /**
+   * Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the
+   * steps that have any, in no particular order. Set on the single read and on the response of a
+   * save; they never block a save or Publish
+   */
+  warnings?: Array<AutomationStepWarnings>;
+  /**
    * The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
    */
   revision: Revision;
@@ -7474,7 +7506,7 @@ export type SiteBroadcastResource = {
    */
   content: BroadcastContent;
   /**
-   * Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks it
+   * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
    */
   warnings?: Array<LintFinding>;
   /**
@@ -8511,7 +8543,7 @@ export type SiteEmailTemplateResource = {
    */
   editorVersion?: string | null;
   /**
-   * Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks it
+   * Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it
    */
   warnings?: Array<LintFinding>;
   /**
@@ -9792,6 +9824,10 @@ export type SiteSaveBrandKitInput = {
    * Address (http or https) of the logo image; empty for none
    */
   logoUrl: string;
+  /**
+   * Absolute https address of the business's website, where the starter Templates' buttons link; empty for none
+   */
+  websiteUrl: string;
   /**
    * Color of the text on a button, `#rrggbb`
    */

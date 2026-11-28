@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 
@@ -212,28 +213,44 @@ var hidingDeclarations = map[string][]string{
 // zeroLengths are the values of a zero max-height.
 var zeroLengths = []string{"0", "0px", "0pt", "0em"}
 
-// hidesElement reports whether an inline style hides its element: one of the hiding
-// declarations, or a zero max-height that clips its content (overflow:hidden), the shape of a
-// preheader. A zero max-height alone clips nothing. The values are compared lower-case.
+// hidesElement reports whether an inline style hides its element (hidingProperties).
 func hidesElement(style string) bool {
+	hiding := hidingProperties(style)
+	return len(hiding) > 0
+}
+
+// hidingProperties are the properties by which an inline style hides its element, in name order:
+// each of the hiding declarations it holds, and max-height for a zero max-height that clips its
+// content (overflow:hidden), the shape of a preheader. A zero max-height alone clips nothing. The
+// values are compared lower-case.
+func hidingProperties(style string) []string {
 	parsed := parseStyle(style)
-	for prop, hiding := range hidingDeclarations {
+	var out []string
+	for _, prop := range slices.Sorted(maps.Keys(hidingDeclarations)) {
 		value := strings.ToLower(parsed[prop])
-		if slices.Contains(hiding, value) {
-			return true
+		if slices.Contains(hidingDeclarations[prop], value) {
+			out = append(out, prop)
 		}
 	}
 	maxHeight, overflow := strings.ToLower(parsed["max-height"]), strings.ToLower(parsed["overflow"])
-	return slices.Contains(zeroLengths, maxHeight) && overflow == "hidden"
+	if slices.Contains(zeroLengths, maxHeight) && overflow == "hidden" {
+		out = append(out, "max-height")
+	}
+	return out
+}
+
+// hiddenByStyle reports whether n is an element whose inline style hides it (hidesElement).
+func hiddenByStyle(n *html.Node) bool {
+	return n.Type == html.ElementNode && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
+		return a.Key == "style" && hidesElement(a.Val)
+	})
 }
 
 // dropHidden removes, in place, every element whose inline style hides it.
 func dropHidden(n *html.Node) {
 	for c := n.FirstChild; c != nil; {
 		next := c.NextSibling
-		if c.Type == html.ElementNode && slices.ContainsFunc(c.Attr, func(a html.Attribute) bool {
-			return a.Key == "style" && hidesElement(a.Val)
-		}) {
+		if hiddenByStyle(c) {
 			n.RemoveChild(c)
 		} else {
 			dropHidden(c)
@@ -246,12 +263,12 @@ func dropHidden(n *html.Node) {
 // the broadcasts and templates modules): it refuses content that cannot render (Lint). The body is
 // stored as it was written (ADR 0118). A nil field is not provided, so it is not checked.
 func CheckFields(subject, body *string) error {
-	var s, b string
+	var msg Message
 	if subject != nil {
-		s = *subject
+		msg.Subject = *subject
 	}
 	if body != nil {
-		b = *body
+		msg.Body = *body
 	}
-	return Lint(s, b, nil).Error
+	return Lint(msg).Error
 }

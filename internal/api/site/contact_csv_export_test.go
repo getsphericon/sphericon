@@ -23,7 +23,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// csvExportLink asks for a CSV export of Contacts and returns the token of its link.
+// csvExportLink asks for a CSV export of Contacts and returns the token of its link. The link is
+// bound to the session token that asked for it, so a test that follows it holds one token
+// (SiteWithToken): SiteActor mints a token per request, and two requests either side of a second
+// carry different ones.
 func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExportInput) string {
 	t.Helper()
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmePublicID})
@@ -67,7 +70,7 @@ func byEmail(t *testing.T, rows [][]string, email string) map[string]string {
 // attributes under the contract's names, a column per Custom field, and the Tags as one record.
 func TestContactCsvExportOfASegmentHasTheChosenColumns(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentProPlanID),
@@ -99,7 +102,7 @@ func TestContactCsvExportOfASegmentHasTheChosenColumns(t *testing.T) {
 // record of their names.
 func TestContactCsvExportOfAllContactsHasEachContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
 		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnSubjectId, siteapi.ContactCsvColumnTags},
@@ -117,7 +120,7 @@ func TestContactCsvExportOfAllContactsHasEachContact(t *testing.T) {
 // The link works once.
 func TestContactCsvExportLinkWorksOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}})
 	_, err := followCSVExport(t, owner, token)
 	require.NoError(t, err)
@@ -199,7 +202,7 @@ func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 // rows, before the first row leaves; asking for the link records nothing.
 func TestContactCsvExportIsAuditedAsItStarts(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentProPlanID),
 		Columns:   []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnEmailChannel},

@@ -3514,6 +3514,35 @@ func NewWaitForEventStepAutomationStepSum(v WaitForEventStep) AutomationStepSum 
 	return s
 }
 
+// The lint warnings of one email step of an automation (ADR 0040).
+// Ref: #/components/schemas/AutomationStepWarnings
+type AutomationStepWarnings struct {
+	// The email step they are about.
+	StepId StepId `json:"stepId"`
+	// Its warnings, never empty.
+	Warnings []LintFinding `json:"warnings"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationStepWarnings) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *AutomationStepWarnings) GetWarnings() []LintFinding {
+	return s.Warnings
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationStepWarnings) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *AutomationStepWarnings) SetWarnings(val []LintFinding) {
+	s.Warnings = val
+}
+
 // What enrolls a Contact in an automation, by `kind`: an Event matcher or a date.
 // Ref: #/components/schemas/AutomationTrigger
 type AutomationTrigger struct {
@@ -6300,10 +6329,11 @@ func (s *BranchUnknownPathResult) SetNeeded(val bool) {
 	s.Needed = val
 }
 
-// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, button style and footer. It sets the
-// palette the editor offers and what an agent is told to use: write a message in these values. Its
-// values are written into a message when the message is authored, so saving it never changes a message
-// already written. A Workspace that has not saved one has the defaults and `saved` false.
+// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer. It
+// sets the palette the editor offers and what an agent is told to use: write a message in these
+// values. Its values are written into a message when the message is authored, so saving it never
+// changes a message already written. A Workspace that has not saved one has the defaults and `saved`
+// false.
 // Ref: #/components/schemas/BrandKitResource
 type BrandKitResource struct {
 	// False until the Brand kit is first saved; the values are then the defaults.
@@ -6320,6 +6350,9 @@ type BrandKitResource struct {
 	BodyFont string `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
 	LogoUrl string `json:"logoUrl"`
+	// Address (https) of the business's website, where the starter Templates' buttons link; empty for
+	// none. Link a message there rather than to a placeholder.
+	WebsiteUrl string `json:"websiteUrl"`
 	// Color of the text on a button, `#rrggbb`.
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
@@ -6366,6 +6399,11 @@ func (s *BrandKitResource) GetBodyFont() string {
 // GetLogoUrl returns the value of LogoUrl.
 func (s *BrandKitResource) GetLogoUrl() string {
 	return s.LogoUrl
+}
+
+// GetWebsiteUrl returns the value of WebsiteUrl.
+func (s *BrandKitResource) GetWebsiteUrl() string {
+	return s.WebsiteUrl
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
@@ -6426,6 +6464,11 @@ func (s *BrandKitResource) SetBodyFont(val string) {
 // SetLogoUrl sets the value of LogoUrl.
 func (s *BrandKitResource) SetLogoUrl(val string) {
 	s.LogoUrl = val
+}
+
+// SetWebsiteUrl sets the value of WebsiteUrl.
+func (s *BrandKitResource) SetWebsiteUrl(val string) {
+	s.WebsiteUrl = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
@@ -19046,11 +19089,18 @@ type LinkIdentityHost string
 type LintCode string
 
 const (
-	LintCodeInvalidContent LintCode = "invalid_content"
-	LintCodeMissingAlt     LintCode = "missing_alt"
-	LintCodeLowContrast    LintCode = "low_contrast"
-	LintCodeOffBrandColor  LintCode = "off_brand_color"
-	LintCodeOffBrandFont   LintCode = "off_brand_font"
+	LintCodeInvalidContent   LintCode = "invalid_content"
+	LintCodeMissingAlt       LintCode = "missing_alt"
+	LintCodeLowContrast      LintCode = "low_contrast"
+	LintCodeOffBrandColor    LintCode = "off_brand_color"
+	LintCodeOffBrandFont     LintCode = "off_brand_font"
+	LintCodeNoReplySender    LintCode = "no_reply_sender"
+	LintCodeReservedHost     LintCode = "reserved_host"
+	LintCodeHiddenText       LintCode = "hidden_text"
+	LintCodeHiddenCharacters LintCode = "hidden_characters"
+	LintCodeImagesOnly       LintCode = "images_only"
+	LintCodeInsecureURL      LintCode = "insecure_url"
+	LintCodeURLShortener     LintCode = "url_shortener"
 )
 
 // AllValues returns all LintCode values.
@@ -19061,6 +19111,13 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeLowContrast,
 		LintCodeOffBrandColor,
 		LintCodeOffBrandFont,
+		LintCodeNoReplySender,
+		LintCodeReservedHost,
+		LintCodeHiddenText,
+		LintCodeHiddenCharacters,
+		LintCodeImagesOnly,
+		LintCodeInsecureURL,
+		LintCodeURLShortener,
 	}
 }
 
@@ -19076,6 +19133,20 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeOffBrandColor:
 		return []byte(s), nil
 	case LintCodeOffBrandFont:
+		return []byte(s), nil
+	case LintCodeNoReplySender:
+		return []byte(s), nil
+	case LintCodeReservedHost:
+		return []byte(s), nil
+	case LintCodeHiddenText:
+		return []byte(s), nil
+	case LintCodeHiddenCharacters:
+		return []byte(s), nil
+	case LintCodeImagesOnly:
+		return []byte(s), nil
+	case LintCodeInsecureURL:
+		return []byte(s), nil
+	case LintCodeURLShortener:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -19099,6 +19170,27 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 		return nil
 	case LintCodeOffBrandFont:
 		*s = LintCodeOffBrandFont
+		return nil
+	case LintCodeNoReplySender:
+		*s = LintCodeNoReplySender
+		return nil
+	case LintCodeReservedHost:
+		*s = LintCodeReservedHost
+		return nil
+	case LintCodeHiddenText:
+		*s = LintCodeHiddenText
+		return nil
+	case LintCodeHiddenCharacters:
+		*s = LintCodeHiddenCharacters
+		return nil
+	case LintCodeImagesOnly:
+		*s = LintCodeImagesOnly
+		return nil
+	case LintCodeInsecureURL:
+		*s = LintCodeInsecureURL
+		return nil
+	case LintCodeURLShortener:
+		*s = LintCodeURLShortener
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -34281,6 +34373,10 @@ type SiteAutomationResource struct {
 	// Orders credited to the automation and their net revenue (ADR 0064); set on the list and on the
 	// single read, absent on the responses of a change.
 	Revenue OptMessageRevenue `json:"revenue"`
+	// Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the steps
+	// that have any, in no particular order. Set on the single read and on the response of a save; they
+	// never block a save or Publish.
+	Warnings []AutomationStepWarnings `json:"warnings"`
 	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -34322,6 +34418,11 @@ func (s *SiteAutomationResource) GetArchivedAt() OptNilTimestamp {
 // GetRevenue returns the value of Revenue.
 func (s *SiteAutomationResource) GetRevenue() OptMessageRevenue {
 	return s.Revenue
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteAutomationResource) GetWarnings() []AutomationStepWarnings {
+	return s.Warnings
 }
 
 // GetRevision returns the value of Revision.
@@ -34372,6 +34473,11 @@ func (s *SiteAutomationResource) SetArchivedAt(val OptNilTimestamp) {
 // SetRevenue sets the value of Revenue.
 func (s *SiteAutomationResource) SetRevenue(val OptMessageRevenue) {
 	s.Revenue = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteAutomationResource) SetWarnings(val []AutomationStepWarnings) {
+	s.Warnings = val
 }
 
 // SetRevision sets the value of Revision.
@@ -34826,8 +34932,8 @@ type SiteBroadcastResource struct {
 	Channel BroadcastChannel `json:"channel"`
 	// What the broadcast says, in the shape of its Channel.
 	Content BroadcastContent `json:"content"`
-	// Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks
-	// it.
+	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
+	// on the response of a save, never block a save or Schedule.
 	Warnings []LintFinding `json:"warnings"`
 	// Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of the
 	// segment's condition taken then, and this names the segment only as where its audience came from.
@@ -37885,8 +37991,8 @@ type SiteEmailTemplateResource struct {
 	Doc OptNilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
 	EditorVersion OptNilString `json:"editorVersion"`
-	// Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks
-	// it.
+	// Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response
+	// of a save, never block it.
 	Warnings []LintFinding `json:"warnings"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
@@ -42008,6 +42114,9 @@ type SiteSaveBrandKitInput struct {
 	BodyFont string `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
 	LogoUrl string `json:"logoUrl"`
+	// Absolute https address of the business's website, where the starter Templates' buttons link; empty
+	// for none.
+	WebsiteUrl string `json:"websiteUrl"`
 	// Color of the text on a button, `#rrggbb`.
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
@@ -42049,6 +42158,11 @@ func (s *SiteSaveBrandKitInput) GetBodyFont() string {
 // GetLogoUrl returns the value of LogoUrl.
 func (s *SiteSaveBrandKitInput) GetLogoUrl() string {
 	return s.LogoUrl
+}
+
+// GetWebsiteUrl returns the value of WebsiteUrl.
+func (s *SiteSaveBrandKitInput) GetWebsiteUrl() string {
+	return s.WebsiteUrl
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
@@ -42099,6 +42213,11 @@ func (s *SiteSaveBrandKitInput) SetBodyFont(val string) {
 // SetLogoUrl sets the value of LogoUrl.
 func (s *SiteSaveBrandKitInput) SetLogoUrl(val string) {
 	s.LogoUrl = val
+}
+
+// SetWebsiteUrl sets the value of WebsiteUrl.
+func (s *SiteSaveBrandKitInput) SetWebsiteUrl(val string) {
+	s.WebsiteUrl = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.

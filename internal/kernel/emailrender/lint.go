@@ -28,6 +28,25 @@ const (
 	CodeOffBrandColor Code = "off_brand_color"
 	// CodeOffBrandFont: a font is not one of the Brand kit's.
 	CodeOffBrandFont Code = "off_brand_font"
+	// CodeNoReplySender: the From's local part is a no-reply word (ADR 0188).
+	CodeNoReplySender Code = "no_reply_sender"
+	// CodeReservedHost: a link or an image is at a name reserved for examples and tests
+	// (RFC 2606, RFC 6761), such as example.com, unless a merge tag gives its host (ADR 0188).
+	CodeReservedHost Code = "reserved_host"
+	// CodeHiddenText: an element hidden by inline style holds text, other than the preheader and a
+	// block a media query of the message shows (hidden.go).
+	CodeHiddenText Code = "hidden_text"
+	// CodeHiddenCharacters: the subject or the visible text holds an invisible character used to
+	// hide text (hidden.go).
+	CodeHiddenCharacters Code = "hidden_characters"
+	// CodeInsecureURL: a link or an image is on plain http, not https (ADR 0130, lint_urls.go).
+	CodeInsecureURL Code = "insecure_url"
+	// CodeURLShortener: a link goes through a URL shortening service, which hides where it goes
+	// (ADR 0130, lint_urls.go).
+	CodeURLShortener Code = "url_shortener"
+	// CodeImagesOnly: the message's visible content is images with no text of its own, the
+	// preheader and the footer left out (ADR 0130, lint_images.go).
+	CodeImagesOnly Code = "images_only"
 )
 
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
@@ -52,6 +71,23 @@ type Brand struct {
 	// TextColor and BackgroundColor are what text and a page get when the message names none,
 	// for the contrast check.
 	TextColor, BackgroundColor string
+	// FooterText is the kit's footer, which the starter Templates print under the message: the
+	// images-only check leaves it out of the message's text. Empty for none.
+	FooterText string
+}
+
+// Message is what Lint reads of one message: its content as the author wrote it, who sends it and
+// the Brand kit it is compared to. A check reads the field it needs; a field that is empty has
+// nothing to check.
+type Message struct {
+	// Subject and Body are the message as written, with Liquid merge tags; Body is HTML.
+	Subject, Body string
+	// From is the address the message goes out with: its own From, else its Integration's
+	// default (a Broadcast, an Automation's email step). "" when it has none to check: a Template,
+	// whose sender is its sender's to choose at send time.
+	From string
+	// Brand is the Workspace's Brand kit; nil switches the brand warnings off.
+	Brand *Brand
 }
 
 // Report is the result of Lint over one message.
@@ -68,9 +104,13 @@ const maxWarnings = 50
 
 // Lint is the one lint of a message (ADR 0040), over its rendered HTML: the save paths and
 // the send planner use its Error, the editor's responses and the MCP tool email_lint return its
-// Warnings too. Error is a Liquid syntax error or HTML that does not parse; the warnings are a
-// missing image description, low contrast, and a color or font outside the Brand kit. It runs on
-// the message as the author wrote it, with no recipient data: unbound merge tags render empty.
+// Warnings too. Error is a Liquid syntax error or HTML that does not parse; the warnings are the
+// Content checks (ADR 0188): of the message itself (a no-reply sender), then of its HTML (a missing
+// image description, low contrast, a color or font outside the Brand kit, text the reader cannot
+// see: hidden text and invisible characters, hidden.go, a link or an image at a name reserved for
+// examples or not on https and a link through a URL shortener, lint_urls.go, and a message of
+// images with no text, lint_images.go). It runs on the message as the author wrote it, with no
+// recipient data: unbound merge tags render empty.
 //
 // Message weight is deliberately not checked: no first-party source gives a size at which a mail
 // client clips or penalizes a message (the only figure found is Beefree's own 80 KB setting).
@@ -79,8 +119,8 @@ const maxWarnings = 50
 // text, 3:1 for large text (at least 18 pt, or 14 pt bold), with the relative luminance and
 // contrast ratio formulas of https://www.w3.org/TR/WCAG22/#dfn-relative-luminance and
 // https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio.
-func Lint(subject, body string, brand *Brand) Report {
-	_, rendered, err := renderBoth(subject, body, map[string]any{})
+func Lint(msg Message) Report {
+	renderedSubject, rendered, err := renderBoth(msg.Subject, msg.Body, map[string]any{})
 	if err != nil {
 		return Report{Error: fmt.Errorf("%w: %w", ErrInvalidContent, err)}
 	}
@@ -91,15 +131,37 @@ func Lint(subject, body string, brand *Brand) Report {
 	if err != nil {
 		return Report{Error: fmt.Errorf("%w: %w", ErrInvalidContent, err)}
 	}
-	l := linter{brand: brand.normalized(), seen: map[Finding]bool{}}
+	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}}
+	l.sender()
 	l.walk(root)
+	seen := view{pre: preheader(root), shown: shownClasses(root)}
+	l.hiddenContent(renderedSubject, root, seen)
+	l.imagesOnly(root, seen)
 	return Report{Warnings: l.found}
 }
 
 type linter struct {
+	// msg is the message linted; brand is its Brand kit normalized.
+	msg   Message
 	brand *Brand
 	found []Finding
 	seen  map[Finding]bool
+}
+
+// noReplyWords are the local parts of a From that refuses replies, lower-case (ADR 0188).
+var noReplyWords = []string{"noreply", "no-reply", "donotreply", "do-not-reply"}
+
+// sender checks the message's From, which is beside its HTML. It runs before the walk, so a body
+// that fills the report cannot crowd it out.
+func (l *linter) sender() {
+	at := strings.LastIndex(l.msg.From, "@")
+	if at <= 0 {
+		return
+	}
+	local := strings.ToLower(l.msg.From[:at])
+	if slices.Contains(noReplyWords, local) {
+		l.add(Finding{Code: CodeNoReplySender, Message: "the From address refuses replies; replies tell mailbox providers the message is wanted", Element: "From", Detail: l.msg.From})
+	}
 }
 
 func (l *linter) add(f Finding) {
@@ -130,6 +192,7 @@ func (l *linter) element(n *html.Node) {
 	if hasOwnText(n) {
 		l.contrast(n, el)
 	}
+	l.urlChecks(n, el)
 }
 
 func (l *linter) brandCheck(n *html.Node, el string) {
@@ -452,5 +515,6 @@ func (b *Brand) normalized() *Brand {
 	}
 	out.TextColor, _ = normalizeColor(b.TextColor)
 	out.BackgroundColor, _ = normalizeColor(b.BackgroundColor)
+	out.FooterText = strings.Join(strings.FieldsFunc(b.FooterText, isFiller), " ")
 	return out
 }

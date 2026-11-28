@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -24,28 +25,25 @@ func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	a, err := h.automations.Create(ctx, ws, in)
+	view, err := h.automationViews.Create(ctx, ws, in)
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return savedAutomation(view)
 }
 
 func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAutomationsGetParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
-	a, err := h.automations.GetWithRevenue(ctx, ws, int64(params.ID))
+	view, err := h.automationViews.Get(ctx, ws, int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationWithRevenueToResource(a)
+	res, err := mapper.AutomationWithRevenueToResource(view.WithRevenue)
 	if err != nil {
 		return nil, err
 	}
+	res.Warnings = mapper.AutomationStepsWarningsToResource(view.Warnings)
 	return &res, nil
 }
 
@@ -57,14 +55,21 @@ func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	a, err := h.automations.Update(ctx, ws, id, in)
+	view, err := h.automationViews.Update(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
+	return savedAutomation(view)
+}
+
+// savedAutomation maps a saved Automation, which a change answers without its revenue, and attaches
+// the lint warnings of its email steps (ADR 0040).
+func savedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResource, error) {
+	res, err := mapper.AutomationToResource(view.Automation)
 	if err != nil {
 		return nil, err
 	}
+	res.Warnings = mapper.AutomationStepsWarningsToResource(view.Warnings)
 	return &res, nil
 }
 

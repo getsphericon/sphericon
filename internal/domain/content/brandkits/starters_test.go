@@ -3,6 +3,7 @@ package brandkits_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,7 +19,8 @@ func brandedKit() brandkits.Kit {
 	k.BackgroundColor = "#f0f4f8"
 	k.HeadingFont = "Georgia, serif"
 	k.BodyFont = "Verdana, sans-serif"
-	k.LogoURL = "https://cdn.example.com/logo.png"
+	k.LogoURL = "https://cdn.acme.co/logo.png"
+	k.WebsiteURL = "https://acme.co/shop"
 	k.ButtonTextColor = "#fefefe"
 	k.ButtonRadius = 12
 	k.FooterText = "Acme Inc, 1 Main St"
@@ -39,13 +41,13 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 
 			kit := brandedKit()
 			kit.Saved = true
-			report := emailrender.Lint(subject, got.Body, kit.Brand())
+			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body, Brand: kit.Brand()})
 			require.NoError(t, report.Error)
 			for _, w := range report.Warnings {
 				assert.Equal(t, emailrender.CodeLowContrast, w.Code, "a starter is made of its own Brand kit: only the test kit's orange button can warn: %v", w)
 			}
 			for _, brand := range []string{
-				"#f0f4f8", "#102030", "Verdana, sans-serif", "https://cdn.example.com/logo.png", "Acme Inc, 1 Main St",
+				"#f0f4f8", "#102030", "Verdana, sans-serif", "https://cdn.acme.co/logo.png", "Acme Inc, 1 Main St",
 			} {
 				assert.Contains(t, got.Body, brand)
 			}
@@ -57,9 +59,54 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 		assert.Contains(t, bodies[name], "#ff5500", name)
 		assert.Contains(t, bodies[name], "#fefefe", name)
 		assert.Contains(t, bodies[name], "border-radius:12px", name)
+		assert.Contains(t, bodies[name], `href="https://acme.co/shop"`, name+" links its button to the website")
 	}
 	assert.Contains(t, bodies["Welcome"], "Georgia, serif")
 	assert.Contains(t, bodies["Welcome"], "{{ first_name }}")
+}
+
+// ADR 0188: a check that fires on what the app itself produces is wrong.
+func TestStartersHoldNoHiddenTextOrInvisibleCharacters(t *testing.T) {
+	for _, s := range append(brandkits.Starters(brandedKit()), brandkits.Starters(brandkits.Defaults())...) {
+		t.Run(s.Name, func(t *testing.T) {
+			subject := s.Subject
+			got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
+			require.NoError(t, err)
+
+			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body})
+
+			require.NoError(t, report.Error)
+			assert.NotContains(t, codesOf(report), emailrender.CodeHiddenText)
+			assert.NotContains(t, codesOf(report), emailrender.CodeHiddenCharacters)
+		})
+	}
+}
+
+// ADR 0188: no starter is a message of images, and none links or loads off https or through a
+// shortener, with a logo, a footer and a website or with none of them.
+func TestStartersAreMoreThanImagesAndLinkOnlyOverHTTPS(t *testing.T) {
+	branded := brandedKit()
+	branded.Saved = true
+	for _, kit := range []brandkits.Kit{branded, brandkits.Defaults()} {
+		for _, s := range brandkits.Starters(kit) {
+			t.Run(s.Name, func(t *testing.T) {
+				subject := s.Subject
+				got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
+				require.NoError(t, err)
+
+				report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body, Brand: kit.Brand()})
+
+				require.NoError(t, report.Error)
+				assert.NotContains(t, codesOf(report), emailrender.CodeImagesOnly)
+				assert.NotContains(t, codesOf(report), emailrender.CodeInsecureURL)
+				assert.NotContains(t, codesOf(report), emailrender.CodeURLShortener)
+			})
+		}
+	}
+}
+
+func codesOf(report emailrender.Report) []emailrender.Code {
+	return lo.Map(report.Warnings, func(w emailrender.Finding, _ int) emailrender.Code { return w.Code })
 }
 
 func TestStartersWithoutALogoOrFooterOmitThem(t *testing.T) {

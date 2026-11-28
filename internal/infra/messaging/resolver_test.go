@@ -65,3 +65,23 @@ func TestResolverNoDefault(t *testing.T) {
 	_, err = messaging.Integration(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, &acme)
 	require.ErrorIs(t, err, messaging.ErrNoProvider, "a disabled Integration")
 }
+
+// A stored configuration that builds no sender is ErrUnusableConfig, whichever step refuses it: one
+// that does not decrypt under the Instance's key, and one that decrypts to what the provider cannot
+// read.
+func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	integ, err := messaging.Integration(ctx, s, channels.Email, nil)
+	require.NoError(t, err)
+	unreadable, err := env.Cipher.Encrypt([]byte("not a configuration"))
+	require.NoError(t, err)
+
+	_, otherKey := messaging.NewResolver(newTestCipher(t), registry.Default()).EmailSender(ctx, s, integ)
+	integ.ConfigEncrypted = unreadable
+	_, unread := messaging.NewResolver(env.Cipher, registry.Default()).EmailSender(ctx, s, integ)
+
+	require.ErrorIs(t, otherKey, messaging.ErrUnusableConfig, "a configuration of another key")
+	require.ErrorIs(t, unread, messaging.ErrUnusableConfig, "a configuration the provider cannot read")
+}

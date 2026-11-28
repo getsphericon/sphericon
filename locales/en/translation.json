@@ -480,6 +480,10 @@
     "pathWeightLabel": "Path {{number}} weight",
     "pendingDetails": "It runs its last published version: the changes made since then are not published yet.",
     "publish": "Publish",
+    "publishReview": {
+      "description": "Some of its email steps have content warnings. They do not stop it from being published.",
+      "title": "Publish this automation?"
+    },
     "removeConfirm": "Remove",
     "removePath": "Remove path",
     "removeStep": "Remove step",
@@ -656,7 +660,7 @@
     "bodyFontLabel": "Body font",
     "buttonRadiusLabel": "Button corner radius (px)",
     "buttonTextColorLabel": "Button text color",
-    "description": "Your colors, fonts, logo, button style and footer. The editor offers them, and they are written into a message when it is written: changing them later never changes a message that already exists.",
+    "description": "Your colors, fonts, logo, website, button style and footer. The editor offers them, and they are written into a message when it is written: changing them later never changes a message that already exists.",
     "errorTitle": "Could not save the Brand kit",
     "firstSaveHint": "The first save also creates four starter templates in your brand: a welcome, a receipt, a digest and a one-button message.",
     "fontDescription": "Font families separated by commas, for example Georgia, serif",
@@ -676,7 +680,9 @@
     "recreateTitle": "Recreate the starter templates?",
     "saved": "Brand kit saved",
     "textColorLabel": "Text color",
-    "title": "Brand kit"
+    "title": "Brand kit",
+    "websiteUrlDescription": "The https address of your site, where the starter templates' buttons link",
+    "websiteUrlLabel": "Website"
   },
   "broadcasts": {
     "addBroadcast": "New broadcast",
@@ -1732,6 +1738,10 @@
   "linkExpired": {
     "body": "It leads nowhere now. The message it came in may be too old.",
     "title": "This link is no longer available"
+  },
+  "lintWarnings": {
+    "title_one": "{{count, number}} content warning",
+    "title_other": "{{count, number}} content warnings"
   },
   "login": {
     "codeLabel": "Authentication code",

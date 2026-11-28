@@ -27,7 +27,7 @@ import (
 // acmeExport is the CSV export of every Acme Contact with every column, as its owner downloads it.
 func acmeExport(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{Columns: siteapi.ContactCsvColumn("").AllValues()})
 	res, err := followCSVExport(t, owner, token)
 	require.NoError(t, err)

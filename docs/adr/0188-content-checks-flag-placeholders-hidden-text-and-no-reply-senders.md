@@ -7,7 +7,8 @@ build: [1759, 1760, 1761, 1762, 1763]
 
 > **Revised before it was built:** Content checks are the lint's warnings; the ADR 0130 checks that
 > read the message are folded in; the preheader and its padding, mobile-only blocks, emoji, scripts'
-> joiners and flags are exempt; the sender and preview text rules apply where those exist.
+> joiners and flags are exempt; the sender rule applies where a message has a From; the preview text
+> rule is dropped until a message has a preview text to compare.
 
 > Amends [[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]
 > (the list of Content checks) and [[0040-email-content-is-html-authored-in-an-embedded-editor]] (the
@@ -37,15 +38,21 @@ message, and a preview text that repeats the subject wastes the line.
     `.localhost`); a host that comes from a merge tag is decided per recipient and is not checked;
   - text hidden from the reader by inline style, other than the preheader (the first hidden element
     before any visible content, with what it contains) and other than an element that a media query of
-    the message's own stylesheet shows (a block for small screens only);
+    the message's own stylesheet shows (a block for small screens only): a rule of one of its classes
+    sets each property that hides it to a value that does not, `mso-hide` aside, which only Outlook
+    reads, and Outlook reads no media query;
   - invisible characters used to hide text, in the subject or the visible text: Unicode tag characters
     (U+E0000–U+E007F) outside an emoji flag's tag sequence, and the zero-width space, the word joiner
     and the zero-width no-break space (U+200B, U+2060, U+FEFF) anywhere but in the preheader; the
-    joiners of emoji and of scripts (U+200C, U+200D) and the direction marks are left alone;
+    joiners of emoji and of scripts (U+200C, U+200D) and the direction marks are left alone, and so is
+    the zero-width space of the editor's code block, which writes each space of code as U+00A0 U+200D
+    U+200B: a U+200B right after U+00A0 U+200D is not listed;
   - a From whose local part is a no-reply word (`noreply`, `no-reply`, `donotreply`, `do-not-reply`),
     where the message has a From (a Broadcast, an Automation's email step); a Reply-To once there is
-    one to read (ADR 0131);
-  - a document's preview text equal to its subject; a raw HTML body has no preview text to compare.
+    one to read (ADR 0131).
+- **A preview text equal to its subject is not checked** until a message has a preview text to
+  compare: the editor's document has no field for one and renders none, and a raw HTML body has none
+  either, so the rule could never fire.
 - **Every starter Template and every export of the editor yields no finding**, its own preheader
   padding included: a check that fires on what the app itself produces is wrong.
 - **Weight is not checked**, and the 102 KB rule goes: a rule needs a first-party source.
