@@ -46,12 +46,8 @@ func TestEveryVariantCheckHasAnArmPerValue(t *testing.T) {
 func checkOf(t *testing.T, annotations []schema.Annotation, name string) string {
 	t.Helper()
 	for _, a := range annotations {
-		var checks map[string]string
-		switch sql := a.(type) {
-		case entsql.Annotation:
-			checks = sql.Checks
-		}
-		if expr, ok := checks[name]; ok {
+		sql, _ := a.(entsql.Annotation)
+		if expr, ok := sql.Checks[name]; ok {
 			return expr
 		}
 	}
