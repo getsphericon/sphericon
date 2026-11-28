@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -70,9 +71,8 @@ type Deps struct {
 // New is the handler of the links (`/e/` and `/c/`).
 func New(d Deps) http.Handler {
 	mux := http.NewServeMux()
-	appURL := d.AppURL.String()
 
-	mux.HandleFunc("GET "+paths.LinkOpen+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.OpenEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		err := d.Engagement.Open(r.Context(), r.PathValue("token"), hit(r, d.Limiter))
 		switch {
 		case errors.Is(err, engagement.ErrNotFound):
@@ -88,7 +88,7 @@ func New(d Deps) http.Handler {
 		_, _ = w.Write(pixelGIF)
 	})
 
-	mux.HandleFunc("GET "+paths.LinkClick+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.ClickEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		dest, err := d.Engagement.Click(r.Context(), r.PathValue("token"), hit(r, d.Limiter))
 		switch {
 		case errors.Is(err, engagement.ErrInvalidToken):
@@ -103,13 +103,13 @@ func New(d Deps) http.Handler {
 		}
 	})
 
-	mux.HandleFunc("GET "+paths.ShortLink+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.ShortLinkEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		dest, err := d.Engagement.ShortLink(r.Context(), r.PathValue("token"), hit(r, d.Limiter))
 		switch {
 		case errors.Is(err, engagement.ErrNotFound):
 			// Its URL went with the link (message retention, ADR 0143) or it never was: a neutral
 			// page of the app, naming neither sender nor message.
-			http.Redirect(w, r, appURL+"/link-expired", http.StatusFound)
+			http.Redirect(w, r, pagelinks.LinkExpired().On(d.AppURL), http.StatusFound)
 		case err != nil:
 			slog.ErrorContext(r.Context(), "tracking: short link lookup failed", "err", err)
 			http.Error(w, "lookup failed", http.StatusInternalServerError)
@@ -118,7 +118,7 @@ func New(d Deps) http.Handler {
 		}
 	})
 
-	mux.HandleFunc("GET "+paths.LinkUnsubscribe+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
 		target, err := d.Tracker.DecodeUnsub(tokenStr)
 		if err != nil {
@@ -133,10 +133,10 @@ func New(d Deps) http.Handler {
 		// button POSTs back to this same URL to perform the opt-out. For a per-source
 		// opt-out we pass the deliberate "unsubscribe from everything" escalation link
 		// so the page can offer it (a click, never an auto-fired request).
-		http.Redirect(w, r, confirmRedirect(d.Tracker, appURL, tokenStr, target), http.StatusSeeOther)
+		http.Redirect(w, r, confirmRedirect(d.Tracker, d.AppURL, tokenStr, target), http.StatusSeeOther)
 	})
 
-	mux.HandleFunc("POST "+paths.LinkUnsubscribe+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 		target, err := d.Tracker.DecodeUnsub(r.PathValue("token"))
 		if err != nil {
 			http.Error(w, "invalid token", http.StatusBadRequest)
@@ -159,7 +159,7 @@ func New(d Deps) http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 	})
 
-	mux.HandleFunc("GET "+paths.LinkConfirm+"{token}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc(paths.ConfirmEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
 		// An expired link still names its Workspace and Contact: its page reads that it expired and
 		// offers a new one (ADR 0013).
@@ -170,13 +170,13 @@ func New(d Deps) http.Handler {
 		}
 		if err != nil {
 			// Not a link of ours: the page, with no token, says the link leads nowhere.
-			http.Redirect(w, r, appURL+"/confirm", http.StatusSeeOther)
+			http.Redirect(w, r, pagelinks.Confirm().On(d.AppURL), http.StatusSeeOther)
 			return
 		}
 		// Safe method: record nothing, render the SPA confirmation page. The page's
 		// button performs the confirmation through the site API, or, for an expired link,
 		// asks for a new one.
-		http.Redirect(w, r, appURL+"/confirm?token="+url.QueryEscape(tokenStr), http.StatusSeeOther)
+		http.Redirect(w, r, pagelinks.Confirm().With(url.Values{"token": {tokenStr}}).On(d.AppURL), http.StatusSeeOther)
 	})
 
 	return mux
@@ -207,10 +207,10 @@ func onHost(r *http.Request, workspaceID int64) bool {
 // page's button can POST it back, the Channel the link came on so the page speaks of emails, texts
 // or Telegram messages, and for a per-source opt-out the everything-scoped escalation URL (built
 // from the same destination) so the page can offer it after confirming.
-func confirmRedirect(tracker *messagetoken.Tracker, appURL, tokenStr string, target linktarget.Unsubscribe) string {
-	base := appURL + "/unsubscribe?token=" + url.QueryEscape(tokenStr) + "&channel=" + url.QueryEscape(string(target.Channel))
+func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe) string {
+	page := pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
 	if target.Source == eligibility.SourceEverything {
-		return base
+		return page.On(app)
 	}
 	allURL, err := tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel:     target.Channel,
@@ -222,7 +222,7 @@ func confirmRedirect(tracker *messagetoken.Tracker, appURL, tokenStr string, tar
 		OutboundMessageID: target.OutboundMessageID,
 	})
 	if err != nil {
-		return base
+		return page.On(app)
 	}
-	return base + "&all=" + url.QueryEscape(allURL)
+	return page.With(url.Values{"all": {allURL}}).On(app)
 }

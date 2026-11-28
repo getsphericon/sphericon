@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -28,11 +29,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -151,8 +154,12 @@ func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64,
 	if err := create.Exec(ctx); err != nil {
 		return StartLink{}, fmt.Errorf("store start token: %w", err)
 	}
-	return StartLink{URL: "https://t.me/" + cfg.Telegram.Username + "?start=" + token, ExpiresAt: expires}, nil
+	link := applink.At("", cfg.Telegram.Username).With(url.Values{"start": {token}})
+	return StartLink{URL: link.On(telegramLinks), ExpiresAt: expires}, nil
 }
+
+// telegramLinks is Telegram's origin of a bot's deep link (t.me/<bot>?start=<token>).
+var telegramLinks = origin.Origin("https://t.me")
 
 // bot is the Integration a link is issued for: the named one, or the default Telegram one.
 func (m *Module) bot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {

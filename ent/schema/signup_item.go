@@ -2,12 +2,13 @@ package schema
 
 import (
 	"entgo.io/ent"
-	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 )
 
 // SignupItem is one thing the Instance asks or tells a person at sign-up (ADR 0062): a required
@@ -33,14 +34,12 @@ func (SignupItem) Mixin() []ent.Mixin {
 
 func (SignupItem) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The item's address: its public page is served at a fixed path of the key.
 		field.String("key").
 			NotEmpty().
-			MaxLen(64).
-			SchemaType(map[string]string{dialect.Postgres: "varchar(64)"}).
+			MaxLen(bounds.SignupItemKeyMaxLength).
+			SchemaType(varchar(bounds.SignupItemKeyMaxLength)).
 			Unique().
 			Immutable().
 			Annotations(UniqueOverAll{
@@ -48,8 +47,8 @@ func (SignupItem) Fields() []ent.Field {
 			}),
 		field.String("title").
 			NotEmpty().
-			MaxLen(200).
-			SchemaType(map[string]string{dialect.Postgres: "varchar(200)"}),
+			MaxLen(bounds.SignupItemTitleMaxLength).
+			SchemaType(varchar(bounds.SignupItemTitleMaxLength)),
 		field.Enum("kind").
 			Values("required_acceptance", "optional_consent", "notice").
 			Immutable(),

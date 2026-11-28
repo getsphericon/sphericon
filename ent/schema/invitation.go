@@ -19,9 +19,7 @@ type Invitation struct {
 }
 
 func (Invitation) Annotations() []schema.Annotation {
-	table := TableWithEnumChecks("invitations", Invitation{}.Fields())
-	name, expr := LowerCheck("invitations", "email")
-	table.Checks[name] = expr
+	table := WithLowerCheck(TableWithEnumChecks("invitations", Invitation{}.Fields()), "email")
 	// A pending Invitation has its address and an accepted one has none.
 	table.Checks["invitations_email_check"] = "(accepted_at IS NULL) = (email IS NOT NULL)"
 	return []schema.Annotation{table}
@@ -33,9 +31,7 @@ func (Invitation) Mixin() []ent.Mixin {
 
 func (Invitation) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The address the offer goes to, only while it is pending: acceptance clears it with the
 		// latch, since the Membership and the Audit entry are what remain of the offer, and an
 		// address kept there would outlive a User who deletes themself (ADR 0050).

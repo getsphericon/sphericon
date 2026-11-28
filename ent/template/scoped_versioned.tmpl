@@ -196,6 +196,7 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
     } else {
         u.Where({{ $P }}.DraftVersionIDEQ(before.DraftID))
     }
+    verb := "{{ verb $n "update" }}"
     {{- if $R }}
     if before.Archived {
         u.Where({{ $P }}.ArchivedAtNotNil())
@@ -204,8 +205,12 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
     }
     if after.Archived && !before.Archived {
         u.SetArchivedAt(at)
+        verb = "{{ verb $n "archive" }}"
     } else if !after.Archived {
         u.ClearArchivedAt()
+        if before.Archived {
+            verb = "{{ verb $n "unarchive" }}"
+        }
     }
     {{- else }}
     if before.Discarded {
@@ -215,6 +220,7 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
     }
     if after.Discarded && !before.Discarded {
         u.SetDiscardedAt(at)
+        verb = "{{ verb $n "discard" }}"
     }
     {{- end }}
     if after.Active {
@@ -235,18 +241,6 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
     } else {
         u.SetDraftVersionID(after.DraftID)
     }
-    verb := "{{ verb $n "update" }}"
-    {{- if $R }}
-    if after.Archived && !before.Archived {
-        verb = "{{ verb $n "archive" }}"
-    } else if before.Archived && !after.Archived {
-        verb = "{{ verb $n "unarchive" }}"
-    }
-    {{- else }}
-    if after.Discarded && !before.Discarded {
-        verb = "{{ verb $n "discard" }}"
-    }
-    {{- end }}
     _, err := u.move(ctx, verb)
     if IsNotFound(err) {
         return false, nil

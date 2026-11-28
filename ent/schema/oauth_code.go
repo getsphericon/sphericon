@@ -31,9 +31,7 @@ func (OAuthCode) Mixin() []ent.Mixin {
 
 func (OAuthCode) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// SHA-256 of the code; the plaintext is only ever in the redirect.
 		field.String("code_hash").
 			NotEmpty().

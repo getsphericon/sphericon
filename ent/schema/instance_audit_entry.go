@@ -32,9 +32,7 @@ func (InstanceAuditEntry) Mixin() []ent.Mixin {
 
 func (InstanceAuditEntry) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The Staff member who made the change.
 		field.Int64("staff_member_id").
 			Immutable(),

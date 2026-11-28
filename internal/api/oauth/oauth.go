@@ -21,32 +21,34 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Paths served by the Go binary. The consent screen is the SPA route ConsentPath.
-const (
-	protectedResourcePath = "/.well-known/oauth-protected-resource"
-	authServerPath        = "/.well-known/oauth-authorization-server"
-	registerPath          = "/oauth/register"
-	authorizePath         = "/oauth/authorize"
-	tokenPath             = "/oauth/token"
-
-	// ConsentPath is the SPA route that renders the consent screen.
-	ConsentPath = "/oauth/consent"
-
-	mcpPath = "/mcp"
+// The endpoints the Go binary serves, each registered and linked to from the one value. The
+// consent screen is the SPA's page pagelinks.OauthConsent.
+var (
+	resourceMetadataEndpoint = applink.NewEndpoint("/.well-known/oauth-protected-resource")
+	// mcpResourceMetadataEndpoint is the protected resource metadata of /mcp: RFC 9728 inserts the
+	// resource's path after the well-known prefix.
+	mcpResourceMetadataEndpoint = applink.NewEndpoint("/.well-known/oauth-protected-resource" + paths.MCP)
+	authServerEndpoint          = applink.NewEndpoint("/.well-known/oauth-authorization-server")
+	registerEndpoint            = applink.NewEndpoint("/oauth/register")
+	authorizeEndpoint           = applink.NewEndpoint("/oauth/authorize")
+	tokenEndpoint               = applink.NewEndpoint("/oauth/token")
 )
 
 // ResourceURL is the canonical URI of the protected MCP resource, served from
 // the MCP origin (the app origin unless SPHERICON_MCP_URL gives MCP its own host).
-func ResourceURL(mcpOrigin origin.Origin) string { return mcpOrigin.String() + mcpPath }
+func ResourceURL(mcpOrigin origin.Origin) string { return applink.At(paths.MCP).On(mcpOrigin) }
 
 // ResourceMetadataURL is where /mcp points unauthenticated clients (RFC 9728),
 // on the MCP origin.
 func ResourceMetadataURL(mcpOrigin origin.Origin) string {
-	return mcpOrigin.String() + protectedResourcePath + mcpPath
+	return mcpResourceMetadataEndpoint.Link().On(mcpOrigin)
 }
 
 const (
@@ -58,7 +60,7 @@ const (
 type Server struct {
 	connections *apitokens.Module
 	clients     *oauthclients.Module
-	issuer      string
+	issuer      origin.Origin
 	resource    string
 }
 
@@ -66,34 +68,34 @@ type Server struct {
 // the OAuth clients module; appURL is the public origin and the OAuth issuer, and mcpURL the origin
 // of the MCP resource (the same as appURL on a single host).
 func New(connections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
-	return &Server{connections: connections, clients: clients, issuer: appURL.String(), resource: ResourceURL(mcpURL)}
+	return &Server{connections: connections, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
 }
 
 // Mount registers discovery, registration, authorize and token endpoints.
 func (s *Server) Mount(mux *http.ServeMux) {
 	prm := auth.ProtectedResourceMetadataHandler(&oauthex.ProtectedResourceMetadata{
 		Resource:               s.resource,
-		AuthorizationServers:   []string{s.issuer},
+		AuthorizationServers:   []string{s.issuer.String()},
 		ScopesSupported:        oauthclients.SupportedScopes(),
 		BearerMethodsSupported: []string{"header"},
 		ResourceName:           "sphericon",
 	})
 	// RFC 9728 inserts the resource path after the well-known prefix; the bare
 	// path is served too for clients that probe the origin.
-	mux.Handle("GET "+protectedResourcePath, prm)
-	mux.Handle("GET "+protectedResourcePath+mcpPath, prm)
-	mux.HandleFunc("GET "+authServerPath, s.authServerMetadata)
-	mux.HandleFunc("POST "+registerPath, s.register)
-	mux.HandleFunc("GET "+authorizePath, s.authorize)
-	mux.HandleFunc("POST "+tokenPath, s.token)
+	mux.Handle(resourceMetadataEndpoint.Pattern(http.MethodGet), prm)
+	mux.Handle(mcpResourceMetadataEndpoint.Pattern(http.MethodGet), prm)
+	mux.HandleFunc(authServerEndpoint.Pattern(http.MethodGet), s.authServerMetadata)
+	mux.HandleFunc(registerEndpoint.Pattern(http.MethodPost), s.register)
+	mux.HandleFunc(authorizeEndpoint.Pattern(http.MethodGet), s.authorize)
+	mux.HandleFunc(tokenEndpoint.Pattern(http.MethodPost), s.token)
 }
 
 func (s *Server) authServerMetadata(w http.ResponseWriter, r *http.Request) {
 	meta := oauthex.AuthServerMeta{
-		Issuer:                            s.issuer,
-		AuthorizationEndpoint:             s.issuer + authorizePath,
-		TokenEndpoint:                     s.issuer + tokenPath,
-		RegistrationEndpoint:              s.issuer + registerPath,
+		Issuer:                            s.issuer.String(),
+		AuthorizationEndpoint:             authorizeEndpoint.Link().On(s.issuer),
+		TokenEndpoint:                     tokenEndpoint.Link().On(s.issuer),
+		RegistrationEndpoint:              registerEndpoint.Link().On(s.issuer),
 		ScopesSupported:                   oauthclients.SupportedScopes(),
 		ResponseTypesSupported:            []string{oauthclients.ResponseTypeCode},
 		GrantTypesSupported:               []string{grantAuthorizationCode, grantRefreshToken},
@@ -169,7 +171,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, target, http.StatusFound)
 		return
 	}
-	http.Redirect(w, r, s.issuer+ConsentPath+"?"+q.Encode(), http.StatusFound)
+	http.Redirect(w, r, pagelinks.OauthConsent().With(q).On(s.issuer), http.StatusFound)
 }
 
 // checkAuthorizeParams returns the OAuth error code and description for an

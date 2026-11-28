@@ -6,6 +6,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 )
 
 // SiteInvitationsList returns the workspace's pending (unaccepted) invitations.
@@ -39,7 +40,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 
 	// The copy-link is the invite's own delivery, so an Instance without outbound mail still
 	// invites; the Invitation's event mails the link too.
-	inviteURL := h.appURL.String() + "/invitations/" + issued.Token
+	inviteURL := pagelinks.InvitationsToken(issued.Token).On(h.appURL)
 
 	inv.Edges.Inviter = a.User
 	return &siteapi.SiteCreateInvitationResponse{

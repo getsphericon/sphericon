@@ -30,9 +30,7 @@ func (Erasure) Mixin() []ent.Mixin {
 
 func (Erasure) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The bus envelope id: the dedupe key that makes at-least-once redelivery write
 		// the row once.
 		field.String("erasure_key").

@@ -18,7 +18,6 @@ func (s *Schema) Funcs() template.FuncMap {
 		"entities": s.Entities,
 		// scopedNodes lists the Workspace-owned entities.
 		"scopedNodes": func() []*gen.Type { return s.nodes(func(k schema.Kind) bool { return k.WorkspaceOwned }) },
-		"scopedIs":    func(t *gen.Type) bool { return s.kind(t).WorkspaceOwned },
 		// kindOf is the kind of n.
 		"kindOf": s.kind,
 		// discardable reports whether n is a Workspace-owned entity with DiscardMixin (ADR 0049,
@@ -28,13 +27,22 @@ func (s *Schema) Funcs() template.FuncMap {
 		// scoped wrapper gets Archive, Unarchive and Purge instead of Delete.
 		"archivable": func(n *gen.Type) bool { k := s.kind(n); return k.WorkspaceOwned && k.Archivable },
 		// versioned reports whether n is a Versioned definition (ADR 0065): its scoped wrapper gets
-		// the pointer operations (<N>Pointers) that internal/drafts runs the lifecycle on.
+		// the pointer operations (<N>Pointers) that internal/domain/content/versioneddefinition runs the lifecycle on.
 		"versioned": func(n *gen.Type) bool { return s.kind(n).Versioned },
 		// unchangedNodes lists the types with a revision whose update that changes nothing writes
 		// nothing (ADR 0119): all but the Versioned definitions, whose compare-and-swap names the
 		// revision with the rest of their position.
-		"unchangedNodes": func() []*gen.Type {
-			return s.nodes(func(k schema.Kind) bool { return k.Revised && !k.Versioned })
+		"unchangedNodes": func() []*gen.Type { return s.nodes(editable) },
+		// editable reports whether n is one of unchangedNodes: its scoped update takes the revision it
+		// was made on (EditAt).
+		"editable": func(n *gen.Type) bool { return editable(s.kind(n)) },
+		// removeVerb names the scoped removal of n: Purge for an entity put aside first (Archive,
+		// Discard), Delete for the rest.
+		"removeVerb": func(n *gen.Type) string {
+			if s.kind(n).PutAside() {
+				return "Purge"
+			}
+			return "Delete"
 		},
 		// versionedNodes lists the Versioned definitions.
 		"versionedNodes": func() []*gen.Type { return s.nodes(func(k schema.Kind) bool { return k.Versioned }) },
@@ -58,6 +66,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		},
 		"replantFields":     s.replantFields,
 		"scopedEdges":       s.scopedEdges,
+		"builderEdge":       s.builderEdge,
 		"scopedEdgeMutable": scopedEdgeMutable,
 		// auditOf returns the Audited annotation of n (ADR 0022), or nil when the entity has not
 		// opted into the Audit log.
@@ -194,17 +203,29 @@ func (s *Schema) replantFields(n *gen.Type) []*gen.Field {
 }
 
 // scopedEdges lists the edges of n that point at another Workspace-owned entity and are set on n's
-// builders: not a many-to-many edge through a Workspace-owned edge table, whose rows are written as
-// rows of their own.
+// builders (builderEdge).
 func (s *Schema) scopedEdges(n *gen.Type) []*gen.Edge {
 	var out []*gen.Edge
 	for _, e := range n.EdgesWithID() {
-		if s.kind(e.Type).WorkspaceOwned && (e.Through == nil || !s.kind(e.Through).WorkspaceOwned) {
+		if s.kind(e.Type).WorkspaceOwned && s.builderEdge(e) {
 			out = append(out, e)
 		}
 	}
 	return out
 }
+
+// builderEdge reports whether a scoped builder sets the edge: not the Workspace edge, which the
+// scoped client sets itself, nor a many-to-many edge through a Workspace-owned edge table, whose rows
+// carry workspace_id, which ent's edge setters cannot fill, so they are written as rows of their own.
+func (s *Schema) builderEdge(e *gen.Edge) bool {
+	f := e.Field()
+	return (f == nil || !s.isWorkspaceField(f)) && (e.Through == nil || !s.kind(e.Through).WorkspaceOwned)
+}
+
+// editable is the kind whose update that changes nothing writes nothing (ADR 0119): a type with a
+// revision, but not a Versioned definition, whose compare-and-swap names the revision with the rest
+// of its position.
+func editable(k schema.Kind) bool { return k.Revised && !k.Versioned }
 
 // scopedEdgeMutable reports whether the edge can be changed on update.
 func scopedEdgeMutable(e *gen.Edge) bool {

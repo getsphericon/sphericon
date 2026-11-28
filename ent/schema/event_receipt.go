@@ -27,7 +27,7 @@ func (EventReceipt) Indexes() []ent.Index {
 
 func (EventReceipt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").StorageKey("id").Immutable(),
+		field.Int64("id").Immutable(),
 		field.String("receipt_key").NotEmpty().Immutable().Unique(),
 	}
 }

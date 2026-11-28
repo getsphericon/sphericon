@@ -155,7 +155,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ApiToken().Create()
 				b.SetName(src.Name)
 				b.SetPrefix(src.Prefix + "-replanted")
@@ -212,7 +211,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AuditEntry().Create()
 				b.SetEntryKey(src.EntryKey)
 				b.SetOccurredAt(src.OccurredAt)
@@ -294,7 +292,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Automation().Create()
 				if src.ArchivedAt != nil {
 					b.SetArchivedAt(*src.ArchivedAt)
@@ -378,7 +375,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationFigure().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetVersionID(remap("AutomationVersion", src.VersionID))
@@ -435,7 +431,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationOccurrenceCursor().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetSpanStart(src.SpanStart)
@@ -482,7 +477,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationRun().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetContactID(remap("Contact", src.ContactID))
@@ -594,7 +588,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationSkippedEntry().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetContactID(remap("Contact", src.ContactID))
@@ -645,7 +638,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationStepRecord().Create()
 				b.SetRunID(remap("AutomationRun", src.RunID))
 				b.SetStepID(src.StepID)
@@ -731,7 +723,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.AutomationVersion().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetVersion(src.Version)
@@ -801,7 +792,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Binding().Create()
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
 				b.SetChannel(src.Channel)
@@ -865,7 +855,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.BrandKit().Create()
 				b.SetRevision(src.Revision)
 				b.SetAccentColor(src.AccentColor)
@@ -914,7 +903,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Broadcast().Create()
 				if src.ArchivedAt != nil {
 					b.SetArchivedAt(*src.ArchivedAt)
@@ -1043,7 +1031,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.BroadcastFigure().Create()
 				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
 				b.SetRecipients(src.Recipients)
@@ -1110,10 +1097,9 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.BroadcastRecipient().Create()
 				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
-				if src.ContactID != 0 {
+				if !reflect.ValueOf(src.ContactID).IsZero() {
 					b.SetContactID(remap("Contact", src.ContactID))
 				}
 				if src.DeferredUntil != nil {
@@ -1177,7 +1163,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.CapturedMessage().Create()
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
 				if src.OutboundMessageID != nil {
@@ -1241,7 +1226,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Confirmation().Create()
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
@@ -1301,7 +1285,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ConsentStamp().Create()
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
@@ -1357,7 +1340,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Contact().Create()
 				b.SetRevision(src.Revision)
 				if src.SubjectID != nil {
@@ -1470,7 +1452,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ContactDate().Create()
 				b.SetContactID(remap("Contact", src.ContactID))
 				b.SetKind(src.Kind)
@@ -1515,7 +1496,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ContactImport().Create()
 				if src.MembershipID != nil {
 					b.SetMembershipID(remap("Membership", *src.MembershipID))
@@ -1611,7 +1591,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ContactImportChunk().Create()
 				b.SetContactImportID(remap("ContactImport", src.ContactImportID))
 				b.SetSeq(src.Seq)
@@ -1652,7 +1631,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ContactImportReportRow().Create()
 				b.SetContactImportID(remap("ContactImport", src.ContactImportID))
 				b.SetRow(src.Row)
@@ -1694,7 +1672,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ControlGroupPeriod().Create()
 				b.SetSalt(src.Salt)
 				b.SetShare(src.Share)
@@ -1738,7 +1715,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.CustomField().Create()
 				b.SetRevision(src.Revision)
 				b.SetKey(src.Key)
@@ -1780,7 +1756,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.DownloadLink().Create()
 				b.SetPurpose(src.Purpose)
 				b.SetTokenHash(src.TokenHash)
@@ -1823,7 +1798,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.EmailTemplate().Create()
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
@@ -1878,7 +1852,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.EmailTemplateTransactionalUse().Create()
 				b.SetTemplateID(remap("EmailTemplate", src.TemplateID))
 				created, err := b.Save(ctx)
@@ -1917,7 +1890,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.EngagementTrackingConsent().Create()
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
@@ -1959,7 +1931,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Erasure().Create()
 				b.SetErasureKey(src.ErasureKey)
 				if src.ContactID != nil {
@@ -2010,7 +1981,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Event().Create()
 				if src.SourceID != nil {
 					b.SetSourceID(*src.SourceID)
@@ -2103,7 +2073,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.FrequencyCap().Create()
 				b.SetChannel(src.Channel)
 				if src.Country != nil {
@@ -2151,7 +2120,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.FrequencyCount().Create()
 				b.SetOutboundMessageID(remap("OutboundMessage", src.OutboundMessageID))
 				b.SetChannel(src.Channel)
@@ -2193,7 +2161,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.HeldOrderEvent().Create()
 				b.SetOrderID(src.OrderID)
 				b.SetKind(src.Kind)
@@ -2236,7 +2203,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Hold().Create()
 				b.SetKey(src.Key)
 				b.SetReasonCode(src.ReasonCode)
@@ -2282,7 +2248,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.IdentitySecret().Create()
 				b.SetSecretEncrypted(src.SecretEncrypted)
 				created, err := b.Save(ctx)
@@ -2321,7 +2286,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Integration().Create()
 				if src.DiscardedAt != nil {
 					b.SetDiscardedAt(*src.DiscardedAt)
@@ -2419,7 +2383,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.IntegrationProviderState().Create()
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
 				if src.ProviderMaxPerSecond != nil {
@@ -2477,7 +2440,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Invitation().Create()
 				if src.Email != nil {
 					b.SetEmail(*src.Email)
@@ -2527,7 +2489,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.JoinDomain().Create()
 				b.SetDomain(src.Domain)
 				b.SetToken(src.Token)
@@ -2573,7 +2534,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Membership().Create()
 				b.SetUserID(src.UserID)
 				b.SetRole(src.Role)
@@ -2636,7 +2596,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.OAuthCode().Create()
 				b.SetCodeHash(src.CodeHash + "-replanted")
 				b.SetRedirectURI(src.RedirectURI)
@@ -2691,7 +2650,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Order().Create()
 				b.SetOrderID(src.OrderID)
 				if src.ContactID != nil {
@@ -2771,7 +2729,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.OrderMovement().Create()
 				b.SetOrderID(remap("Order", src.OrderID))
 				b.SetKind(src.Kind)
@@ -2819,7 +2776,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.OutboundMessage().Create()
 				b.SetKind(src.Kind)
 				b.SetIdempotencyKey(src.IdempotencyKey)
@@ -3019,7 +2975,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.ProviderLimiter().Create()
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
 				if src.SecondTokens != nil {
@@ -3065,7 +3020,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Rule().Create()
 				if src.DiscardedAt != nil {
 					b.SetDiscardedAt(*src.DiscardedAt)
@@ -3143,7 +3097,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.RuleFiring().Create()
 				b.SetRuleID(remap("Rule", src.RuleID))
 				b.SetContactID(remap("Contact", src.ContactID))
@@ -3212,7 +3165,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.RuleVersion().Create()
 				b.SetRuleID(remap("Rule", src.RuleID))
 				b.SetVersion(src.Version)
@@ -3273,7 +3225,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.RuleVersionTrigger().Create()
 				b.SetVersionID(remap("RuleVersion", src.VersionID))
 				b.SetAction(src.Action)
@@ -3320,7 +3271,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Segment().Create()
 				if src.ArchivedAt != nil {
 					b.SetArchivedAt(*src.ArchivedAt)
@@ -3364,7 +3314,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.SendCapLimiter().Create()
 				if src.DayTokens != nil {
 					b.SetDayTokens(*src.DayTokens)
@@ -3406,7 +3355,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.SendingDomain().Create()
 				if src.DiscardedAt != nil {
 					b.SetDiscardedAt(*src.DiscardedAt)
@@ -3473,7 +3421,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.SendingDomainEnvelope().Create()
 				b.SetSendingDomainID(remap("SendingDomain", src.SendingDomainID))
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
@@ -3524,7 +3471,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.SendingWindow().Create()
 				b.SetChannel(src.Channel)
 				if src.Country != nil {
@@ -3608,7 +3554,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.StartToken().Create()
 				b.SetIntegrationID(remap("Integration", src.IntegrationID))
 				if src.ContactID != nil {
@@ -3658,7 +3603,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Suppression().Create()
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
@@ -3712,7 +3656,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Tag().Create()
 				b.SetName(src.Name)
 				b.SetNameKey(src.NameKey)
@@ -3752,7 +3695,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.TrackedLink().Create()
 				if src.OutboundMessageID != nil {
 					b.SetOutboundMessageID(remap("OutboundMessage", *src.OutboundMessageID))
@@ -3795,7 +3737,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.TrackingDomain().Create()
 				b.SetHost(src.Host)
 				b.SetOwnershipToken(src.OwnershipToken)
@@ -3849,7 +3790,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Unsubscribe().Create()
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
@@ -3903,7 +3843,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Usage().Create()
 				b.SetPeriodStart(src.PeriodStart)
 				b.SetMetric(src.Metric)
@@ -3948,7 +3887,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.Visitor().Create()
 				b.SetVisitorID(src.VisitorID)
 				if src.ContactID != nil {
@@ -4010,7 +3948,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.WebhookEndpoint().Create()
 				b.SetRevision(src.Revision)
 				b.SetURL(src.URL)
@@ -4070,7 +4007,6 @@ func ScopedEntities() []*ScopedEntity {
 				if err != nil {
 					return 0, err
 				}
-				_ = remap
 				b := s.WebhookEndpointHealth().Create()
 				b.SetWebhookEndpointID(remap("WebhookEndpoint", src.WebhookEndpointID))
 				if src.ConsecutiveFailures != nil {

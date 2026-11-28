@@ -40,9 +40,7 @@ func (Event) Mixin() []ent.Mixin {
 
 func (Event) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// source_id is the event's natural upstream id (its DedupKey), else its envelope id
 		// (ULID), written by Publish. Unique within a Workspace, so a redelivery finds its row
 		// and is not published again. Nillable: rows written outside the bus (fixtures)
@@ -167,7 +165,6 @@ func (Event) Indexes() []ent.Index {
 		index.Fields("workspace_id", "action", "occurred_at"),
 		// Backs stitching anonymous events onto a Contact at Identify time.
 		index.Fields("workspace_id", "visitor_id"),
-		index.Fields("contact_id"),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by
 		// link) and the foreign keys' check when either is deleted. Partial: most Events are about
 		// no email.

@@ -29,9 +29,7 @@ func (AutomationOccurrenceCursor) Mixin() []ent.Mixin {
 
 func (AutomationOccurrenceCursor) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("automation_id").
 			Immutable(),
 		// The start of the active span of the live version (decision 1 of #1613): the later of the

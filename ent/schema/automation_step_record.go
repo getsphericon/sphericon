@@ -56,9 +56,7 @@ func (AutomationStepRecord) Mixin() []ent.Mixin {
 
 func (AutomationStepRecord) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The Enrollment that reached the Step.
 		field.Int64("run_id").
 			Immutable(),

@@ -418,11 +418,6 @@ var (
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[21]},
 			},
 			{
-				Name:    "automation_runs_contact_id",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[21]},
-			},
-			{
 				Name:    "automationrun_workspace_id_version_id",
 				Unique:  false,
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[23]},
@@ -635,11 +630,6 @@ var (
 				Name:    "automation_versions_workspace_id_automation_id_version",
 				Unique:  true,
 				Columns: []*schema.Column{AutomationVersionsColumns[14], AutomationVersionsColumns[13], AutomationVersionsColumns[3]},
-			},
-			{
-				Name:    "automationversion_automation_id",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[13]},
 			},
 			{
 				Name:    "automationversion_workspace_id_trigger_action",
@@ -1787,11 +1777,6 @@ var (
 				Columns: []*schema.Column{EventsColumns[19], EventsColumns[4]},
 			},
 			{
-				Name:    "event_contact_id",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[16]},
-			},
-			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[19], EventsColumns[17]},
@@ -2815,16 +2800,6 @@ var (
 				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[38]},
 			},
 			{
-				Name:    "outbound_messages_broadcast_id",
-				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[34]},
-			},
-			{
-				Name:    "outbound_messages_integration_id",
-				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[37]},
-			},
-			{
 				Name:    "outbound_messages_workspace_id_automation_id",
 				Unique:  false,
 				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[35]},
@@ -3185,11 +3160,6 @@ var (
 				Name:    "rule_versions_workspace_id_rule_id_version",
 				Unique:  true,
 				Columns: []*schema.Column{RuleVersionsColumns[7], RuleVersionsColumns[6], RuleVersionsColumns[3]},
-			},
-			{
-				Name:    "ruleversion_rule_id",
-				Unique:  false,
-				Columns: []*schema.Column{RuleVersionsColumns[6]},
 			},
 		},
 	}
@@ -3680,11 +3650,6 @@ var (
 				Name:    "suppressions_workspace_id_contact_id",
 				Unique:  false,
 				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[7]},
-			},
-			{
-				Name:    "suppressions_contact_id",
-				Unique:  false,
-				Columns: []*schema.Column{SuppressionsColumns[7]},
 			},
 		},
 	}
