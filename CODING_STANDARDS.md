@@ -167,8 +167,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   client; a write through an entity is rule 18's). It refuses a constructor `New…` that takes
   functional options. In the use case tier it refuses any exported function other than `New`, a `New`
   that returns anything but `*UseCase`, an exported type other than `UseCase` with a method that takes
-  a context, a method that returns `*UseCase` (a builder), the result and argument shapes above on every
-  exported method of `UseCase`, and any use of `time.Now`. In the domain tier it refuses an exported
+  a context, a method that returns `*UseCase` (a builder), and the result and argument shapes above on every
+  exported method of `UseCase` (a read of `time.Now` is forbidigo's, below). In the domain tier it refuses an exported
   function that takes a context (a constructor `New…` and a function without one are allowed) and an
   exported type with operations that no `New` or `New<Type>` returns as `*Type` alone; a module may
   have several such types. The fix is the shape the ADRs state: a dependency, a client or the clock is
