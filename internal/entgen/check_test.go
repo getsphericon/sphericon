@@ -59,6 +59,7 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		{"uniquenotpartial", []string{
 			"Thing.code unique-not-partial", "Thing.token unique-not-partial", "Thing index things_name unique-not-partial",
 		}},
+		{"m2mthroughowned", []string{"Contact.tags m2m-through-owned"}},
 		{"workspaceoutsidemixin", []string{
 			"Journal.workspace_id workspace-outside-mixin", "Trace.workspace_id workspace-outside-mixin",
 			"Claim.workspace_id workspace-outside-mixin", "Claim marker-without-mixin",
@@ -132,4 +133,21 @@ func TestEachKindHasTheVerbsOfItsWrites(t *testing.T) {
 	assert.Equal(t, "archive", got)
 	_, err = verb(nodes["Owned"], "archive")
 	assert.ErrorContains(t, err, `Owned has no verb "archive"`)
+}
+
+// Every entity of the real schema but an edge table keeps when it was made and last changed with
+// TimeMixin (ADR 0017): a moment declared by hand is not one the generation treats as TimeMixin's
+// (replanted, audited, compared on an update).
+func TestEveryEntityTakesTimeMixin(t *testing.T) {
+	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
+	require.NoError(t, err)
+
+	entities := lo.Reject(graph.Nodes, func(n *gen.Type, _ int) bool { return n.IsEdgeSchema() })
+	require.Len(t, entities, len(graph.Nodes)-1, "contact_tags is the one edge table")
+	for _, n := range entities {
+		mixedIn := lo.FilterMap(n.Fields, func(f *gen.Field, _ int) (string, bool) {
+			return f.Name, f.Position != nil && f.Position.MixedIn
+		})
+		assert.Subset(t, mixedIn, []string{schema.CreatedColumn, schema.UpdatedColumn}, "%s takes TimeMixin", n.Name)
+	}
 }
