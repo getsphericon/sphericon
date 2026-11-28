@@ -5,53 +5,37 @@
 // The release itself is read from mise by `build:lint` (`golangci-lint custom --version`).
 import { execFileSync } from 'node:child_process'
 
+import { z } from 'zod'
+
 const shared = ['golang.org/x/tools', 'github.com/golangci/plugin-module-register']
 
 function output(command: string, args: string[], cwd?: string): string {
   return execFileSync(command, args, { encoding: 'utf8', cwd }).trim()
 }
 
+const goModJson = z.object({
+  Require: z.array(z.object({ Path: z.string(), Version: z.string() })).default([]),
+})
+
 // The version each module a go.mod requires is required at, as `go mod edit -json` reads the file.
 function requirements(goMod: string): Map<string, string> {
-  const parsed: unknown = JSON.parse(output('go', ['mod', 'edit', '-json', goMod]))
-  const requires: unknown[] =
-    typeof parsed === 'object' &&
-    parsed !== null &&
-    'Require' in parsed &&
-    Array.isArray(parsed.Require)
-      ? parsed.Require
-      : []
-  return new Map(
-    requires.flatMap((req): [string, string][] =>
-      typeof req === 'object' &&
-      req !== null &&
-      'Path' in req &&
-      typeof req.Path === 'string' &&
-      'Version' in req &&
-      typeof req.Version === 'string'
-        ? [[req.Path, req.Version]]
-        : [],
-    ),
-  )
+  const { Require } = goModJson.parse(JSON.parse(output('go', ['mod', 'edit', '-json', goMod])))
+  return new Map(Require.map((req) => [req.Path, req.Version]))
 }
 
 const release = output('mise', ['current', 'golangci-lint'])
-const download: unknown = JSON.parse(
-  output('go', ['mod', 'download', '-json', `github.com/golangci/golangci-lint/v2@v${release}`]),
-)
-const lintGoMod =
-  typeof download === 'object' &&
-  download !== null &&
-  'GoMod' in download &&
-  typeof download.GoMod === 'string'
-    ? download.GoMod
-    : undefined
-if (lintGoMod === undefined) {
-  process.stderr.write(
-    `error: go mod download did not return the go.mod of golangci-lint v${release}\n`,
+const { GoMod: lintGoMod } = z
+  .object({ GoMod: z.string() })
+  .parse(
+    JSON.parse(
+      output('go', [
+        'mod',
+        'download',
+        '-json',
+        `github.com/golangci/golangci-lint/v2@v${release}`,
+      ]),
+    ),
   )
-  process.exit(1)
-}
 
 const lintRequires = requirements(lintGoMod)
 // --fix moves the analyzers to golangci-lint's versions instead of failing: `update:go` runs it

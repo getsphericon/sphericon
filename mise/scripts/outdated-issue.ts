@@ -31,7 +31,7 @@ function isOutdated(value: unknown): value is Outdated {
 }
 
 function outdatedTools(): Outdated[] {
-  const parsed: unknown = JSON.parse(output('mise', ['outdated', '--local', '--json']))
+  const parsed: unknown = JSON.parse(output('mise', ['outdated', '--no-global', '--json']))
   if (typeof parsed !== 'object' || parsed === null) {
     throw new Error('mise outdated --json did not return an object')
   }

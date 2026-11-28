@@ -265,6 +265,11 @@ ready_cmd = "nc -z 127.0.0.1 $CADDY_PORT"
 depends = ["frontend", "backend", "demo"]
 proxy = false
 
+# This checkout's dev stack: what dev:down stops. db is the shared Postgres and contract the
+# nightly's server, so neither is in it.
+[daemon_groups]
+stack = ["caddy", "backend", "frontend", "demo", "mailpit", "dns"]
+
 # Resources shipped by packslip tools (hk, pitchfork, ...): agent skills are linked into
 # .agents/skills, next to the ones `mise run skills` copies, and kept in sync with the pinned tool
 # versions. .claude/skills is a link to it, so Claude Code reads both. In a linked worktree mise
@@ -276,3 +281,15 @@ prune = true
 
 [task_config]
 includes = ["mise/tasks.toml"]
+
+# What the tasks over the test and e2e databases share (`extends`; a task's own env is merged on
+# top). mise reads [task_templates] here only, not from an included file.
+[task_templates.test-db]
+depends = ["db:up"]
+env = { SPHERICON_ENV = "test", SPHERICON_DATABASE_URL = "{{env.SPHERICON_TEST_DATABASE_URL}}" }
+
+# The dedicated e2e database; each task names its SPHERICON_ENV (test:e2e test, the contract server
+# production).
+[task_templates.e2e-db]
+depends = ["db:up"]
+env = { SPHERICON_DATABASE_URL = "{{env.SPHERICON_E2E_DATABASE_URL}}", SPHERICON_METRICS_ADDR = "" }

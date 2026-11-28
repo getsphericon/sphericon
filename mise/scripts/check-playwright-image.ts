@@ -4,20 +4,15 @@
 // until the image follows it, instead of testing with a browser the package did not ship with.
 import { readFileSync } from 'node:fs'
 
+import { z } from 'zod'
+
 const workflow = '.github/workflows/ci.yml'
 
-const manifest: unknown = JSON.parse(readFileSync('package.json', 'utf8'))
-const pinned =
-  typeof manifest === 'object' &&
-  manifest !== null &&
-  'devDependencies' in manifest &&
-  typeof manifest.devDependencies === 'object' &&
-  manifest.devDependencies !== null &&
-  'playwright' in manifest.devDependencies &&
-  typeof manifest.devDependencies.playwright === 'string'
-    ? manifest.devDependencies.playwright
-    : undefined
-if (pinned === undefined || !/^\d+\.\d+\.\d+$/.test(pinned)) {
+const manifest = z
+  .object({ devDependencies: z.object({ playwright: z.string() }) })
+  .parse(JSON.parse(readFileSync('package.json', 'utf8')))
+const pinned = manifest.devDependencies.playwright
+if (!/^\d+\.\d+\.\d+$/.test(pinned)) {
   process.stderr.write(`error: package.json pins playwright to an exact version, not ${pinned}\n`)
   process.exit(1)
 }
