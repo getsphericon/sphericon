@@ -96,6 +96,9 @@ type DownloadLink func(*sql.Selector)
 // EmailTemplate is the predicate function for emailtemplate builders.
 type EmailTemplate func(*sql.Selector)
 
+// EmailTemplateTransactionalUse is the predicate function for emailtemplatetransactionaluse builders.
+type EmailTemplateTransactionalUse func(*sql.Selector)
+
 // EngagementTrackingConsent is the predicate function for engagementtrackingconsent builders.
 type EngagementTrackingConsent func(*sql.Selector)
 

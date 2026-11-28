@@ -369,6 +369,18 @@ func (f EmailTemplateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailTemplateMutation", m)
 }
 
+// The EmailTemplateTransactionalUseFunc type is an adapter to allow the use of ordinary
+// function as EmailTemplateTransactionalUse mutator.
+type EmailTemplateTransactionalUseFunc func(context.Context, *ent.EmailTemplateTransactionalUseMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EmailTemplateTransactionalUseFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.EmailTemplateTransactionalUseMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailTemplateTransactionalUseMutation", m)
+}
+
 // The EngagementTrackingConsentFunc type is an adapter to allow the use of ordinary
 // function as EngagementTrackingConsent mutator.
 type EngagementTrackingConsentFunc func(context.Context, *ent.EngagementTrackingConsentMutation) (ent.Value, error)

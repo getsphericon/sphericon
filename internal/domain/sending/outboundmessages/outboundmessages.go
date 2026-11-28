@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -301,6 +302,8 @@ type Module struct {
 	caps *frequencycap.Module
 	// windows reads the Sending window of a marketing text (stateless, built by New).
 	windows *sendingwindow.Module
+	// templates latches the Template a Transactional message references (ADR 0132, built by New).
+	templates *emailtemplates.TransactionalUses
 }
 
 // TrackingHosts names the host a Workspace's links are built on: its current Tracking domain
@@ -389,7 +392,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,
 		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,
-		windows: sendingwindow.New(),
+		windows: sendingwindow.New(), templates: emailtemplates.NewTransactionalUses(),
 	}
 	m.channels = map[channels.Channel]channel{channels.Email: emailChannel{m: m}, channels.Telegram: telegramChannel{m: m}, channels.SMS: smsChannel{m: m}}
 	return m

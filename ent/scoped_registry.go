@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -1808,6 +1809,51 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EditorVersion != nil {
 					b.SetEditorVersion(*src.EditorVersion)
 				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "transactional_use", Target: "EmailTemplateTransactionalUse",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EmailTemplate().UpdateOneID(id).SetTransactionalUseID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["EmailTemplateTransactionalUse"],
+			Name:         "EmailTemplateTransactionalUse",
+			Wrapper:      reflect.TypeFor[*EmailTemplateTransactionalUseScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.EmailTemplateTransactionalUse.Query().Where(emailtemplatetransactionaluse.WorkspaceID(ws)).Order(Asc(emailtemplatetransactionaluse.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.EmailTemplateTransactionalUse().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EmailTemplateTransactionalUse().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EmailTemplateTransactionalUse().Update().Where(emailtemplatetransactionaluse.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EmailTemplateTransactionalUse().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EmailTemplateTransactionalUse().Delete().Where(emailtemplatetransactionaluse.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.EmailTemplateTransactionalUse.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.EmailTemplateTransactionalUse().Create()
+				b.SetTemplateID(remap("EmailTemplate", src.TemplateID))
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

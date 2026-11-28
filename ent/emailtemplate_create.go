@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -135,6 +136,25 @@ func (_c *EmailTemplateCreate) SetID(v int64) *EmailTemplateCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *EmailTemplateCreate) SetWorkspace(v *Workspace) *EmailTemplateCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (_c *EmailTemplateCreate) SetTransactionalUseID(id int64) *EmailTemplateCreate {
+	_c.mutation.SetTransactionalUseID(id)
+	return _c
+}
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (_c *EmailTemplateCreate) SetNillableTransactionalUseID(id *int64) *EmailTemplateCreate {
+	if id != nil {
+		_c = _c.SetTransactionalUseID(*id)
+	}
+	return _c
+}
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (_c *EmailTemplateCreate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateCreate {
+	return _c.SetTransactionalUseID(v.ID)
 }
 
 // Mutation returns the EmailTemplateMutation object of the builder.
@@ -310,6 +330,22 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TransactionalUseIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   emailtemplate.TransactionalUseTable,
+			Columns: []string{emailtemplate.TransactionalUseColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

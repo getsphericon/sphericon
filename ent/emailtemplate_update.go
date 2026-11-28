@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -158,6 +159,25 @@ func (_u *EmailTemplateUpdate) SetWorkspace(v *Workspace) *EmailTemplateUpdate {
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (_u *EmailTemplateUpdate) SetTransactionalUseID(id int64) *EmailTemplateUpdate {
+	_u.mutation.SetTransactionalUseID(id)
+	return _u
+}
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (_u *EmailTemplateUpdate) SetNillableTransactionalUseID(id *int64) *EmailTemplateUpdate {
+	if id != nil {
+		_u = _u.SetTransactionalUseID(*id)
+	}
+	return _u
+}
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (_u *EmailTemplateUpdate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateUpdate {
+	return _u.SetTransactionalUseID(v.ID)
+}
+
 // Mutation returns the EmailTemplateMutation object of the builder.
 func (_u *EmailTemplateUpdate) Mutation() *EmailTemplateMutation {
 	return _u.mutation
@@ -166,6 +186,12 @@ func (_u *EmailTemplateUpdate) Mutation() *EmailTemplateMutation {
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (_u *EmailTemplateUpdate) ClearWorkspace() *EmailTemplateUpdate {
 	_u.mutation.ClearWorkspace()
+	return _u
+}
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (_u *EmailTemplateUpdate) ClearTransactionalUse() *EmailTemplateUpdate {
+	_u.mutation.ClearTransactionalUse()
 	return _u
 }
 
@@ -298,6 +324,35 @@ func (_u *EmailTemplateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TransactionalUseCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   emailtemplate.TransactionalUseTable,
+			Columns: []string{emailtemplate.TransactionalUseColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TransactionalUseIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   emailtemplate.TransactionalUseTable,
+			Columns: []string{emailtemplate.TransactionalUseColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -453,6 +508,25 @@ func (_u *EmailTemplateUpdateOne) SetWorkspace(v *Workspace) *EmailTemplateUpdat
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (_u *EmailTemplateUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateUpdateOne {
+	_u.mutation.SetTransactionalUseID(id)
+	return _u
+}
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (_u *EmailTemplateUpdateOne) SetNillableTransactionalUseID(id *int64) *EmailTemplateUpdateOne {
+	if id != nil {
+		_u = _u.SetTransactionalUseID(*id)
+	}
+	return _u
+}
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (_u *EmailTemplateUpdateOne) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateUpdateOne {
+	return _u.SetTransactionalUseID(v.ID)
+}
+
 // Mutation returns the EmailTemplateMutation object of the builder.
 func (_u *EmailTemplateUpdateOne) Mutation() *EmailTemplateMutation {
 	return _u.mutation
@@ -461,6 +535,12 @@ func (_u *EmailTemplateUpdateOne) Mutation() *EmailTemplateMutation {
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (_u *EmailTemplateUpdateOne) ClearWorkspace() *EmailTemplateUpdateOne {
 	_u.mutation.ClearWorkspace()
+	return _u
+}
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (_u *EmailTemplateUpdateOne) ClearTransactionalUse() *EmailTemplateUpdateOne {
+	_u.mutation.ClearTransactionalUse()
 	return _u
 }
 
@@ -623,6 +703,35 @@ func (_u *EmailTemplateUpdateOne) sqlSave(ctx context.Context) (_node *EmailTemp
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TransactionalUseCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   emailtemplate.TransactionalUseTable,
+			Columns: []string{emailtemplate.TransactionalUseColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TransactionalUseIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   emailtemplate.TransactionalUseTable,
+			Columns: []string{emailtemplate.TransactionalUseColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
