@@ -4,35 +4,33 @@ import {
   siteWorkspacesLiftSecondFactorRequirementMutation,
   siteWorkspacesRequireSecondFactorMutation,
 } from '../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from './useResourceMutation.ts'
+import { useWorkspaceSettingMutation } from './useWorkspaceSettingMutation.ts'
 
 // useRequireSecondFactor switches a Workspace's Two-factor requirement (ADR 0020) on and
 // refreshes the Workspace list, which carries the requirement and the signed-in User's grace.
 // Owner and Admin only; the server refuses a Member.
 export function useRequireSecondFactor() {
-  return useResourceMutation({
+  return useWorkspaceSettingMutation({
     mutation: siteWorkspacesRequireSecondFactorMutation(),
-    ...useRequirementFeedback(),
+    ...useRequirementTexts(),
   })
 }
 
 // useLiftSecondFactorRequirement switches the requirement off: the one operation a User the
 // requirement withholds may still perform in the Workspace.
 export function useLiftSecondFactorRequirement() {
-  return useResourceMutation({
+  return useWorkspaceSettingMutation({
     mutation: siteWorkspacesLiftSecondFactorRequirementMutation(),
-    ...useRequirementFeedback(),
+    ...useRequirementTexts(),
   })
 }
 
-// useRequirementFeedback is what both switches refresh and tell the User. A refused switch (the
-// Workspace changed since it was read, ADR 0119) still says why, and reads the Workspaces again.
-function useRequirementFeedback() {
+// useRequirementTexts is what both switches tell the User.
+function useRequirementTexts() {
   const { t } = useTranslation()
   return {
     successMessage: t(($) => $.secondFactorRequirement.saved),
     errorTitle: t(($) => $.secondFactorRequirement.errorTitle),
     forbiddenMessage: t(($) => $.secondFactorRequirement.forbidden),
-    rereadOnError: true,
   }
 }

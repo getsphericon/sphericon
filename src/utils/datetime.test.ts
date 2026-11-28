@@ -7,6 +7,7 @@ import {
   formatRelative,
   minutesUntil,
   secondsFromNow,
+  weekdayName,
 } from './datetime.ts'
 
 afterEach(() => {
@@ -15,6 +16,12 @@ afterEach(() => {
 
 test('a moment in the past reads as how long ago it was', () => {
   expect(formatRelative(Date.now() - 5 * 60 * 1000, 'en')).toBe('5 minutes ago')
+})
+
+test('a weekday is named in the language it is given', () => {
+  expect(weekdayName('monday', 'en')).toBe('Monday')
+  expect(weekdayName('sunday', 'en')).toBe('Sunday')
+  expect(weekdayName('monday', 'de')).toBe('Montag')
 })
 
 test('a long date is spelled out in the given locale', () => {

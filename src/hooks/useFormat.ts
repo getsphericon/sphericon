@@ -1,5 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { hashKey, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useSyncExternalStore } from 'react'
 
 import { siteUserGetMeQueryKey } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../generated/site/types.gen.ts'
@@ -27,15 +27,23 @@ const regionalFormatOf = (me: SiteUserResource) => me.regionalFormat ?? undefine
 // its way cancels that request (it is the last observer and the request took the abort signal),
 // and the guard awaiting it fails the route. StrictMode leaves and comes back on every mount in
 // development, so the readers at the root did it on every page load. `pick` returns a primitive,
-// so a change elsewhere in the cache re-renders nothing.
+// so a change elsewhere in the cache re-renders nothing. Only the profile's own events are listened
+// to: every query's events reach a cache subscriber, and the pages hold many readers.
 function useCachedProfile(pick: (me: SiteUserResource) => string | undefined): string | undefined {
   const queryClient = useQueryClient()
+  // The key carries the client's base URL, set once the app starts: hashed here, not at import.
+  const profileHash = hashKey(siteUserGetMeQueryKey())
   const subscribe = useCallback(
-    (onChange: () => void) => queryClient.getQueryCache().subscribe(onChange),
-    [queryClient],
+    (onChange: () => void) =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (event.query.queryHash === profileHash) {
+          onChange()
+        }
+      }),
+    [queryClient, profileHash],
   )
   const read = () => {
-    const me = queryClient.getQueryData<SiteUserResource>(siteUserGetMeQueryKey())
+    const me = queryClient.getQueryCache().get<SiteUserResource>(profileHash)?.state.data
     return me === undefined ? undefined : pick(me)
   }
   return useSyncExternalStore(subscribe, read)
@@ -69,25 +77,22 @@ export function useFormat() {
   const timeZone = useTimeZone()
   const locale = useLocale()
 
-  return useMemo(
-    () => ({
-      locale,
-      formatDateTime: (value: DateInput) => formatDateTime(value, locale, timeZone),
-      formatDate: (value: DateInput) => formatDate(value, locale, timeZone),
-      formatLongDate: (value: DateInput) => formatLongDate(value, locale),
-      formatRelative: (value: DateInput) => formatRelative(value, locale),
-      formatDay: (day: string) => formatDay(day, locale),
-      formatNumber: (value: number) => formatNumber(value, locale),
-      formatPercent: (rate: number) => formatPercent(rate, locale),
-      // A rate over nothing is undefined (null): shown as a dash, never as 0%.
-      formatRate: (rate: number | null) => (rate === null ? '–' : formatPercent(rate, locale)),
-      formatMoney: (minorUnits: number, currency: string) =>
-        formatMoney(minorUnits, currency, locale),
-      formatDuration: (totalSeconds: number) => formatDuration(totalSeconds, locale),
-      formatChange: (current: number, previous: number) => formatChange(current, previous, locale),
-      formatPointChange: (current: number, previous: number) =>
-        formatPointChange(current, previous, locale),
-    }),
-    [timeZone, locale],
-  )
+  return {
+    locale,
+    formatDateTime: (value: DateInput) => formatDateTime(value, locale, timeZone),
+    formatDate: (value: DateInput) => formatDate(value, locale, timeZone),
+    formatLongDate: (value: DateInput) => formatLongDate(value, locale),
+    formatRelative: (value: DateInput) => formatRelative(value, locale),
+    formatDay: (day: string) => formatDay(day, locale),
+    formatNumber: (value: number) => formatNumber(value, locale),
+    formatPercent: (rate: number) => formatPercent(rate, locale),
+    // A rate over nothing is undefined (null): shown as a dash, never as 0%.
+    formatRate: (rate: number | null) => (rate === null ? '–' : formatPercent(rate, locale)),
+    formatMoney: (minorUnits: number, currency: string) =>
+      formatMoney(minorUnits, currency, locale),
+    formatDuration: (totalSeconds: number) => formatDuration(totalSeconds, locale),
+    formatChange: (current: number, previous: number) => formatChange(current, previous, locale),
+    formatPointChange: (current: number, previous: number) =>
+      formatPointChange(current, previous, locale),
+  }
 }

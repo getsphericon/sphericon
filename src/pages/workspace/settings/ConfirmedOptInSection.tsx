@@ -20,7 +20,7 @@ import { CanEdit } from './workspaceSettingsForm.ts'
 function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const mutation = useWorkspaceSettingMutation(workspace.id, {
+  const mutation = useWorkspaceSettingMutation({
     mutation: siteWorkspacesSetConfirmedOptInMutation(),
     successMessage: t(($) => $.settings.confirmedOptIn.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.errorTitle),

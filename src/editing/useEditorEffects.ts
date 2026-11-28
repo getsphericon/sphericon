@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
-import { invalidateOwn } from '../hooks/useResourceMutation.ts'
+import { invalidateOwn } from '../utils/queryTags.ts'
 import type { EditorEffects } from './editorSession.ts'
 
 // The toasts of an operation's outcome. `failedMessage` stands in when the API gives no detail.

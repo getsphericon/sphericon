@@ -32,7 +32,6 @@ export function useDeleteResource<TData, TError, TCtx>({
   })
 
   return (id: string, typedName?: string) => {
-    deletion.reset()
     confirmDelete({
       description: consequence,
       typedName,

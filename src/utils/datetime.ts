@@ -62,6 +62,24 @@ const SHORT_DATE: Intl.DateTimeFormatOptions = {
 // The locale's own medium time: "09:00:00" in de-DE and en-GB, "9:00:00 AM" in en-US.
 const TIME: Intl.DateTimeFormatOptions = { timeStyle: 'medium' }
 
+// A day of the week of 2024 (it began on a Monday) for each weekday, named as the contract names
+// them, at noon UTC.
+const WEEK_OF_2024 = {
+  monday: Date.UTC(2024, 0, 1, 12),
+  tuesday: Date.UTC(2024, 0, 2, 12),
+  wednesday: Date.UTC(2024, 0, 3, 12),
+  thursday: Date.UTC(2024, 0, 4, 12),
+  friday: Date.UTC(2024, 0, 5, 12),
+  saturday: Date.UTC(2024, 0, 6, 12),
+  sunday: Date.UTC(2024, 0, 7, 12),
+}
+
+// weekdayName names a day of the week in the language it is given: a word of the UI, so the UI's
+// language, never the Regional format.
+export function weekdayName(day: keyof typeof WEEK_OF_2024, language: string): string {
+  return dateFormat(language, 'UTC', { weekday: 'long' }).format(WEEK_OF_2024[day])
+}
+
 // A calendar day ("2026-12-31", a chart's day or a birthday) written in the locale, the same day
 // whatever zone the User or the browser is in.
 export function formatDay(day: string, locale: string): string {

@@ -3226,7 +3226,6 @@ export default interface Resources {
     "usedByKind": {
       "automation": "Automation",
       "broadcast": "Broadcast",
-      "enrollment": "Enrollment",
       "rule": "Rule",
       "segment": "Segment"
     },
@@ -3260,15 +3259,6 @@ export default interface Resources {
       "submitButton": "Set password",
       "title": "Set your password",
       "verifying": "Confirming your email…"
-    },
-    "weekday": {
-      "friday": "Friday",
-      "monday": "Monday",
-      "saturday": "Saturday",
-      "sunday": "Sunday",
-      "thursday": "Thursday",
-      "tuesday": "Tuesday",
-      "wednesday": "Wednesday"
     },
     "workspaceHold": {
       "actionContact": "To resolve it, contact an Owner or Admin of this workspace.",

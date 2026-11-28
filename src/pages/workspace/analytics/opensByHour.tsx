@@ -8,8 +8,8 @@ import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { siteAnalyticsOpensByHourOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { zWeekday } from '../../../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
-import { useWeekdayNames } from '../../../hooks/useWeekdayNames.ts'
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
+import { weekdayName } from '../../../utils/datetime.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // ISO weekdays, Monday first, in the contract's order: the report's `weekday` 1 to 7.
@@ -28,10 +28,9 @@ export function OpensByHourPage() {
 }
 
 function OpensByHourReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { workspaceId } = opensByHourRoute.useParams()
   const range = useAnalyticsRange()
-  const names = useWeekdayNames()
 
   const report = useSuspenseQuery(
     siteAnalyticsOpensByHourOptions({ path: { workspaceId }, query: { range } }),
@@ -43,7 +42,7 @@ function OpensByHourReport() {
     )
   }
 
-  const days = WEEKDAYS.map((key) => names[key])
+  const days = WEEKDAYS.map((key) => weekdayName(key, i18n.language))
   // A cell of the report as the chart takes it: the hour is the column, the weekday the row. An
   // hour without opens is an empty cell, drawn in the theme's empty gray rather than the palest blue.
   const data = report.cells.map((cell) => ({

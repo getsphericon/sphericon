@@ -17,7 +17,7 @@ export function EngagementTrackingDefaultSection({
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const mutation = useWorkspaceSettingMutation(workspace.id, {
+  const mutation = useWorkspaceSettingMutation({
     mutation: siteWorkspacesSetEngagementTrackingDefaultMutation(),
     successMessage: t(($) => $.settings.engagementTrackingDefault.saved),
     errorTitle: t(($) => $.settings.engagementTrackingDefault.errorTitle),
