@@ -36,12 +36,6 @@ func (*UseCase) At(_ context.Context, _ *ent.Scoped, now time.Time) error { retu
 
 func (*UseCase) Clocked(context.Context, func() time.Time) error { return nil } // want `rule 5: Clocked takes a clock`
 
-func (*UseCase) Stamp(context.Context) time.Time {
-	return time.Now() // want `rule 5: the use case reads time.Now`
-}
-
-var clock = time.Now // want `rule 5: the use case reads time.Now`
-
 func (*UseCase) Fetching(context.Context, *ent.Scoped, *http.Client) error { return nil } // want `rule 5: Fetching takes a client \(\*http.Client\); .*\(ADR 0104\)`
 
 func (*UseCase) unexported(context.Context) (int, int, error) { return 0, 0, nil }

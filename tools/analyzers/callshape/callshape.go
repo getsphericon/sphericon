@@ -1,7 +1,7 @@
 // Package callshape checks the call contract of an operation (review rule 5): the use case tier's
 // (ADR 0104) and the domain tier's (ADR 0167), which share their rules. The use case tier adds its
-// own: it exports New and the methods of its UseCase, and reads no time.Now. That neither tier
-// writes to an io.Writer is nowriter's.
+// own: it exports New and the methods of its UseCase. That neither tier reads the wall clock is
+// forbidigo's (.golangci.yml), and that neither writes to an io.Writer is nowriter's.
 package callshape
 
 import (
@@ -54,23 +54,11 @@ func run(pass *analysis.Pass) (any, error) {
 				c.checkFunc(fn)
 			}
 		}
-		if c.useCase {
-			c.checkNow(file)
-		}
 	}
 	if !c.useCase {
 		c.checkConstructors()
 	}
 	return nil, nil
-}
-
-// checkNow refuses a read of time.Now in a use case.
-func (c *checker) checkNow(file *ast.File) {
-	for n := range ast.Preorder(file) {
-		if sel, ok := n.(*ast.SelectorExpr); ok && analysisx.IsFunc(c.pass.TypesInfo.Uses[sel.Sel], "time", "Now") {
-			c.add(sel.Pos(), "the use case reads time.Now", "read the clock the wiring gives to New (app.Clock)")
-		}
-	}
 }
 
 func (c *checker) checkFunc(fn *ast.FuncDecl) {
