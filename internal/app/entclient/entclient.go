@@ -28,6 +28,17 @@ type Clients struct {
 	hooks, guards []ent.Hook
 }
 
+// recordedLog is a log a write moves in its own transaction: the hook a client bound to a
+// transaction runs, and the guard any other client runs in its place.
+type recordedLog struct{ hook, guard ent.Hook }
+
+// coreLogs are the core's recorded logs: the Workspace and User feeds and the Tracking host log.
+var coreLogs = []recordedLog{
+	{workspacefeed.Hook, workspacefeed.Guard},
+	{usertombstones.Hook, usertombstones.Guard},
+	{trackinghostchanges.Hook, trackinghostchanges.Guard},
+}
+
 // Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
 var Core Clients
@@ -44,7 +55,9 @@ func WithEdition(hooks, guards []ent.Hook) Clients {
 func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
 	client.Use(Revision)
-	client.Use(workspacefeed.Guard, usertombstones.Guard, trackinghostchanges.Guard)
+	for _, l := range coreLogs {
+		client.Use(l.guard)
+	}
 	client.Use(c.guards...)
 	return client
 }
@@ -55,7 +68,9 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 func (c Clients) NewTx(drv dialect.Driver) *ent.Client {
 	client := ent.NewClient(ent.Driver(drv))
 	client.Use(Revision)
-	client.Use(workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook)
+	for _, l := range coreLogs {
+		client.Use(l.hook)
+	}
 	client.Use(c.hooks...)
 	return client
 }

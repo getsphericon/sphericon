@@ -4,7 +4,6 @@ import (
 	"context"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -80,9 +79,7 @@ func closeCtx(t *testing.T) context.Context {
 type inProcess struct{ handler http.Handler }
 
 func (c inProcess) Do(r *http.Request) (*http.Response, error) {
-	rec := httptest.NewRecorder()
-	c.handler.ServeHTTP(rec, r)
-	return rec.Result(), nil
+	return testhelper.ServeHandler(c.handler, r).Result(), nil
 }
 
 // bearer is the fixture token that carries every scope.

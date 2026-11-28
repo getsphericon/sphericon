@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestNewWiresConfigAndServer(t *testing.T) {
@@ -22,8 +23,7 @@ func TestNewWiresConfigAndServer(t *testing.T) {
 	require.NotNil(t, a.Server.Handler)
 
 	// The wired handler is the real server: the SPA API refuses an anonymous caller.
-	rec := httptest.NewRecorder()
-	a.Server.Handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil))
+	rec := testhelper.ServeHandler(a.Server.Handler, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 
