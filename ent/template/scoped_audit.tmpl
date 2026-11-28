@@ -186,8 +186,8 @@ func auditKeyPtr(id *int64) any {
 {{- $A := auditOf $n }}
 {{ $N := $n.Name }}
 
-// {{ $N }}AuditSensitive lists the {{ $N }} fields whose values never reach the Audit log{{ if $A.NamesOnly }} (all of them: names only){{ end }}.
-var {{ $N }}AuditSensitive = map[string]bool{
+// auditSensitive{{ $N }} lists the {{ $N }} fields whose values never reach the Audit log{{ if $A.NamesOnly }} (all of them: names only){{ end }}.
+var auditSensitive{{ $N }} = map[string]bool{
 	{{- range $f := auditFields $n }}
 	{{- if or $A.NamesOnly (auditSensitive $f) }}
 	"{{ $f.Name }}": true,
@@ -229,7 +229,7 @@ func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChan
 		Action:     "{{ $A.Action }}." + verb,
 		TargetType: "{{ $A.Action }}",
 		TargetID:   publicid.Encode(target.ID),
-		Diff:       AuditDiff(b, a, {{ $N }}AuditSensitive),
+		Diff:       AuditDiff(b, a, auditSensitive{{ $N }}),
 	}
 	changed = len(change.Diff) > 0
 	{{- range $name := $A.Always }}
