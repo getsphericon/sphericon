@@ -800,15 +800,138 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	}
 }
 
+// The credential an audited change was made with, which tells an agent from a person.
+// Ref: #/components/schemas/AuditCredential
+type AuditCredential struct {
+	// What the actor acted with; a Personal token and a Connection act as their User.
+	Kind AuditCredentialKind `json:"kind"`
+	// The token's id; absent for a session.
+	TokenId OptNilString `json:"tokenId"`
+	// Name snapshot of the token taken when the entry was written; absent for a session.
+	TokenName OptNilString `json:"tokenName"`
+	// A Connection's client name, as the client declared it when the entry was written.
+	ClientName OptNilString `json:"clientName"`
+	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
+	// Document; absent for a dynamically registered client.
+	ClientHost OptNilString `json:"clientHost"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AuditCredential) GetKind() AuditCredentialKind {
+	return s.Kind
+}
+
+// GetTokenId returns the value of TokenId.
+func (s *AuditCredential) GetTokenId() OptNilString {
+	return s.TokenId
+}
+
+// GetTokenName returns the value of TokenName.
+func (s *AuditCredential) GetTokenName() OptNilString {
+	return s.TokenName
+}
+
+// GetClientName returns the value of ClientName.
+func (s *AuditCredential) GetClientName() OptNilString {
+	return s.ClientName
+}
+
+// GetClientHost returns the value of ClientHost.
+func (s *AuditCredential) GetClientHost() OptNilString {
+	return s.ClientHost
+}
+
+// SetKind sets the value of Kind.
+func (s *AuditCredential) SetKind(val AuditCredentialKind) {
+	s.Kind = val
+}
+
+// SetTokenId sets the value of TokenId.
+func (s *AuditCredential) SetTokenId(val OptNilString) {
+	s.TokenId = val
+}
+
+// SetTokenName sets the value of TokenName.
+func (s *AuditCredential) SetTokenName(val OptNilString) {
+	s.TokenName = val
+}
+
+// SetClientName sets the value of ClientName.
+func (s *AuditCredential) SetClientName(val OptNilString) {
+	s.ClientName = val
+}
+
+// SetClientHost sets the value of ClientHost.
+func (s *AuditCredential) SetClientHost(val OptNilString) {
+	s.ClientHost = val
+}
+
+// What the actor of an audited change acted with.
+// Ref: #/components/schemas/AuditCredentialKind
+type AuditCredentialKind string
+
+const (
+	AuditCredentialKindSession       AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
+	AuditCredentialKindConnection    AuditCredentialKind = "connection"
+	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+)
+
+// AllValues returns all AuditCredentialKind values.
+func (AuditCredentialKind) AllValues() []AuditCredentialKind {
+	return []AuditCredentialKind{
+		AuditCredentialKindSession,
+		AuditCredentialKindPersonalToken,
+		AuditCredentialKindConnection,
+		AuditCredentialKindAPIToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuditCredentialKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AuditCredentialKindSession:
+		return []byte(s), nil
+	case AuditCredentialKindPersonalToken:
+		return []byte(s), nil
+	case AuditCredentialKindConnection:
+		return []byte(s), nil
+	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
+	switch AuditCredentialKind(data) {
+	case AuditCredentialKindSession:
+		*s = AuditCredentialKindSession
+		return nil
+	case AuditCredentialKindPersonalToken:
+		*s = AuditCredentialKindPersonalToken
+		return nil
+	case AuditCredentialKindConnection:
+		*s = AuditCredentialKindConnection
+		return nil
+	case AuditCredentialKindAPIToken:
+		*s = AuditCredentialKindAPIToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an audited change was done to.
 // Ref: #/components/schemas/AuditTarget
 type AuditTarget struct {
 	// Entity type, e.g. membership.
 	Type string `json:"type"`
 	// The target's id.
-	ID NilString `json:"id"`
-	// Name snapshot taken when the entry was written; null for a Contact.
-	Name NilString `json:"name"`
+	ID OptNilString `json:"id"`
+	// Name snapshot taken when the entry was written; absent for a Contact.
+	Name OptNilString `json:"name"`
 }
 
 // GetType returns the value of Type.
@@ -817,12 +940,12 @@ func (s *AuditTarget) GetType() string {
 }
 
 // GetID returns the value of ID.
-func (s *AuditTarget) GetID() NilString {
+func (s *AuditTarget) GetID() OptNilString {
 	return s.ID
 }
 
 // GetName returns the value of Name.
-func (s *AuditTarget) GetName() NilString {
+func (s *AuditTarget) GetName() OptNilString {
 	return s.Name
 }
 
@@ -832,12 +955,12 @@ func (s *AuditTarget) SetType(val string) {
 }
 
 // SetID sets the value of ID.
-func (s *AuditTarget) SetID(val NilString) {
+func (s *AuditTarget) SetID(val OptNilString) {
 	s.ID = val
 }
 
 // SetName sets the value of Name.
-func (s *AuditTarget) SetName(val NilString) {
+func (s *AuditTarget) SetName(val OptNilString) {
 	s.Name = val
 }
 
@@ -859,51 +982,6 @@ func (s *JsonObject) init() JsonObject {
 }
 
 type MaxPerDay int32
-
-// NewNilAbuseWarning returns new NilAbuseWarning with value set to v.
-func NewNilAbuseWarning(v AbuseWarning) NilAbuseWarning {
-	return NilAbuseWarning{
-		Value: v,
-	}
-}
-
-// NilAbuseWarning is nullable AbuseWarning.
-type NilAbuseWarning struct {
-	Value AbuseWarning
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilAbuseWarning) SetTo(v AbuseWarning) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilAbuseWarning) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilAbuseWarning) SetToNull() {
-	o.Null = true
-	var v AbuseWarning
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilAbuseWarning) Get() (v AbuseWarning, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
 
 // NewNilFloat64 returns new NilFloat64 with value set to v.
 func NewNilFloat64(v float64) NilFloat64 {
@@ -944,51 +1022,6 @@ func (o NilFloat64) Get() (v float64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilFloat64) Or(d float64) float64 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilJsonObject returns new NilJsonObject with value set to v.
-func NewNilJsonObject(v JsonObject) NilJsonObject {
-	return NilJsonObject{
-		Value: v,
-	}
-}
-
-// NilJsonObject is nullable JsonObject.
-type NilJsonObject struct {
-	Value JsonObject
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilJsonObject) SetTo(v JsonObject) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilJsonObject) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilJsonObject) SetToNull() {
-	o.Null = true
-	var v JsonObject
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilJsonObject) Get() (v JsonObject, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilJsonObject) Or(d JsonObject) JsonObject {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1040,186 +1073,6 @@ func (o NilMaxPerDay) Or(d MaxPerDay) MaxPerDay {
 	return d
 }
 
-// NewNilSignupSource returns new NilSignupSource with value set to v.
-func NewNilSignupSource(v SignupSource) NilSignupSource {
-	return NilSignupSource{
-		Value: v,
-	}
-}
-
-// NilSignupSource is nullable SignupSource.
-type NilSignupSource struct {
-	Value SignupSource
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSignupSource) SetTo(v SignupSource) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSignupSource) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSignupSource) SetToNull() {
-	o.Null = true
-	var v SignupSource
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSignupSource) Get() (v SignupSource, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSignupSource) Or(d SignupSource) SignupSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilStaffSuspension returns new NilStaffSuspension with value set to v.
-func NewNilStaffSuspension(v StaffSuspension) NilStaffSuspension {
-	return NilStaffSuspension{
-		Value: v,
-	}
-}
-
-// NilStaffSuspension is nullable StaffSuspension.
-type NilStaffSuspension struct {
-	Value StaffSuspension
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilStaffSuspension) SetTo(v StaffSuspension) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilStaffSuspension) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilStaffSuspension) SetToNull() {
-	o.Null = true
-	var v StaffSuspension
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilStaffSuspension) Get() (v StaffSuspension, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilStaffSuspension) Or(d StaffSuspension) StaffSuspension {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilString returns new NilString with value set to v.
-func NewNilString(v string) NilString {
-	return NilString{
-		Value: v,
-	}
-}
-
-// NilString is nullable string.
-type NilString struct {
-	Value string
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilString) SetTo(v string) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilString) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilString) SetToNull() {
-	o.Null = true
-	var v string
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilString) Get() (v string, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilTimestamp returns new NilTimestamp with value set to v.
-func NewNilTimestamp(v Timestamp) NilTimestamp {
-	return NilTimestamp{
-		Value: v,
-	}
-}
-
-// NilTimestamp is nullable Timestamp.
-type NilTimestamp struct {
-	Value Timestamp
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilTimestamp) SetTo(v Timestamp) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilTimestamp) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilTimestamp) SetToNull() {
-	o.Null = true
-	var v Timestamp
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilTimestamp) Get() (v Timestamp, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilTimestamp) Or(d Timestamp) Timestamp {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptInt32 returns new OptInt32 with value set to v.
 func NewOptInt32(v int32) OptInt32 {
 	return OptInt32{
@@ -1260,6 +1113,482 @@ func (o OptInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAbuseWarning returns new OptNilAbuseWarning with value set to v.
+func NewOptNilAbuseWarning(v AbuseWarning) OptNilAbuseWarning {
+	return OptNilAbuseWarning{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAbuseWarning is optional nullable AbuseWarning.
+type OptNilAbuseWarning struct {
+	Value AbuseWarning
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAbuseWarning was set.
+func (o OptNilAbuseWarning) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAbuseWarning) Reset() {
+	var v AbuseWarning
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAbuseWarning) SetTo(v AbuseWarning) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAbuseWarning) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAbuseWarning) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AbuseWarning
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAbuseWarning) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAbuseWarning) Get() (v AbuseWarning, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAuditCredential returns new OptNilAuditCredential with value set to v.
+func NewOptNilAuditCredential(v AuditCredential) OptNilAuditCredential {
+	return OptNilAuditCredential{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAuditCredential is optional nullable AuditCredential.
+type OptNilAuditCredential struct {
+	Value AuditCredential
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAuditCredential was set.
+func (o OptNilAuditCredential) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAuditCredential) Reset() {
+	var v AuditCredential
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAuditCredential) SetTo(v AuditCredential) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAuditCredential) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAuditCredential) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AuditCredential
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAuditCredential) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAuditCredential) Get() (v AuditCredential, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAuditCredential) Or(d AuditCredential) AuditCredential {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilJsonObject returns new OptNilJsonObject with value set to v.
+func NewOptNilJsonObject(v JsonObject) OptNilJsonObject {
+	return OptNilJsonObject{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilJsonObject is optional nullable JsonObject.
+type OptNilJsonObject struct {
+	Value JsonObject
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilJsonObject was set.
+func (o OptNilJsonObject) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilJsonObject) Reset() {
+	var v JsonObject
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilJsonObject) SetTo(v JsonObject) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilJsonObject) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilJsonObject) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v JsonObject
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilJsonObject) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilJsonObject) Get() (v JsonObject, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilJsonObject) Or(d JsonObject) JsonObject {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSignupSource returns new OptNilSignupSource with value set to v.
+func NewOptNilSignupSource(v SignupSource) OptNilSignupSource {
+	return OptNilSignupSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSignupSource is optional nullable SignupSource.
+type OptNilSignupSource struct {
+	Value SignupSource
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSignupSource was set.
+func (o OptNilSignupSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSignupSource) Reset() {
+	var v SignupSource
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSignupSource) SetTo(v SignupSource) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSignupSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSignupSource) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SignupSource
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSignupSource) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSignupSource) Get() (v SignupSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSignupSource) Or(d SignupSource) SignupSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilStaffSuspension returns new OptNilStaffSuspension with value set to v.
+func NewOptNilStaffSuspension(v StaffSuspension) OptNilStaffSuspension {
+	return OptNilStaffSuspension{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilStaffSuspension is optional nullable StaffSuspension.
+type OptNilStaffSuspension struct {
+	Value StaffSuspension
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilStaffSuspension was set.
+func (o OptNilStaffSuspension) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilStaffSuspension) Reset() {
+	var v StaffSuspension
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilStaffSuspension) SetTo(v StaffSuspension) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilStaffSuspension) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilStaffSuspension) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v StaffSuspension
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilStaffSuspension) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilStaffSuspension) Get() (v StaffSuspension, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilStaffSuspension) Or(d StaffSuspension) StaffSuspension {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilString returns new OptNilString with value set to v.
+func NewOptNilString(v string) OptNilString {
+	return OptNilString{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilString is optional nullable string.
+type OptNilString struct {
+	Value string
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilString was set.
+func (o OptNilString) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilString) Reset() {
+	var v string
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilString) SetTo(v string) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilString) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilString) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilTimestamp returns new OptNilTimestamp with value set to v.
+func NewOptNilTimestamp(v Timestamp) OptNilTimestamp {
+	return OptNilTimestamp{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilTimestamp is optional nullable Timestamp.
+type OptNilTimestamp struct {
+	Value Timestamp
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilTimestamp was set.
+func (o OptNilTimestamp) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilTimestamp) Reset() {
+	var v Timestamp
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilTimestamp) SetTo(v Timestamp) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilTimestamp) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilTimestamp) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v Timestamp
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilTimestamp) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilTimestamp) Get() (v Timestamp, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilTimestamp) Or(d Timestamp) Timestamp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2257,13 +2586,13 @@ type StaffAbuse struct {
 	// Exempt from the detector: neither warned nor frozen automatically.
 	Exempt bool `json:"exempt"`
 	// When a Staff member last lifted a suspension; the detector counts only Events after it.
-	ClearedAt NilTimestamp `json:"clearedAt"`
-	// When the owners were told of the current warning; null outside an episode.
-	WarningNotifiedAt NilTimestamp `json:"warningNotifiedAt"`
+	ClearedAt OptNilTimestamp `json:"clearedAt"`
+	// When the owners were told of the current warning; absent outside an episode.
+	WarningNotifiedAt OptNilTimestamp `json:"warningNotifiedAt"`
 	// When the owners were last told of a suspension.
-	FreezeNotifiedAt NilTimestamp `json:"freezeNotifiedAt"`
+	FreezeNotifiedAt OptNilTimestamp `json:"freezeNotifiedAt"`
 	// Present while the Workspace is in the warning tier, computed now.
-	Warning NilAbuseWarning `json:"warning"`
+	Warning OptNilAbuseWarning `json:"warning"`
 }
 
 // GetExempt returns the value of Exempt.
@@ -2272,22 +2601,22 @@ func (s *StaffAbuse) GetExempt() bool {
 }
 
 // GetClearedAt returns the value of ClearedAt.
-func (s *StaffAbuse) GetClearedAt() NilTimestamp {
+func (s *StaffAbuse) GetClearedAt() OptNilTimestamp {
 	return s.ClearedAt
 }
 
 // GetWarningNotifiedAt returns the value of WarningNotifiedAt.
-func (s *StaffAbuse) GetWarningNotifiedAt() NilTimestamp {
+func (s *StaffAbuse) GetWarningNotifiedAt() OptNilTimestamp {
 	return s.WarningNotifiedAt
 }
 
 // GetFreezeNotifiedAt returns the value of FreezeNotifiedAt.
-func (s *StaffAbuse) GetFreezeNotifiedAt() NilTimestamp {
+func (s *StaffAbuse) GetFreezeNotifiedAt() OptNilTimestamp {
 	return s.FreezeNotifiedAt
 }
 
 // GetWarning returns the value of Warning.
-func (s *StaffAbuse) GetWarning() NilAbuseWarning {
+func (s *StaffAbuse) GetWarning() OptNilAbuseWarning {
 	return s.Warning
 }
 
@@ -2297,22 +2626,22 @@ func (s *StaffAbuse) SetExempt(val bool) {
 }
 
 // SetClearedAt sets the value of ClearedAt.
-func (s *StaffAbuse) SetClearedAt(val NilTimestamp) {
+func (s *StaffAbuse) SetClearedAt(val OptNilTimestamp) {
 	s.ClearedAt = val
 }
 
 // SetWarningNotifiedAt sets the value of WarningNotifiedAt.
-func (s *StaffAbuse) SetWarningNotifiedAt(val NilTimestamp) {
+func (s *StaffAbuse) SetWarningNotifiedAt(val OptNilTimestamp) {
 	s.WarningNotifiedAt = val
 }
 
 // SetFreezeNotifiedAt sets the value of FreezeNotifiedAt.
-func (s *StaffAbuse) SetFreezeNotifiedAt(val NilTimestamp) {
+func (s *StaffAbuse) SetFreezeNotifiedAt(val OptNilTimestamp) {
 	s.FreezeNotifiedAt = val
 }
 
 // SetWarning sets the value of Warning.
-func (s *StaffAbuse) SetWarning(val NilAbuseWarning) {
+func (s *StaffAbuse) SetWarning(val OptNilAbuseWarning) {
 	s.Warning = val
 }
 
@@ -2322,10 +2651,10 @@ type StaffAuditActor struct {
 	// The kind of actor; a staff member carries no id and the name "Sphericon staff"; a service is a
 	// Service credential, named as the Staff member who issued it chose.
 	Kind StaffAuditActorKind `json:"kind"`
-	// The actor's id (a User id or an API token id); null for the system and a staff member.
-	ID NilString `json:"id"`
+	// The actor's id (a User id or an API token id); absent for the system and a staff member.
+	ID OptNilString `json:"id"`
 	// Display name snapshot taken when the entry was written.
-	Name NilString `json:"name"`
+	Name OptNilString `json:"name"`
 }
 
 // GetKind returns the value of Kind.
@@ -2334,12 +2663,12 @@ func (s *StaffAuditActor) GetKind() StaffAuditActorKind {
 }
 
 // GetID returns the value of ID.
-func (s *StaffAuditActor) GetID() NilString {
+func (s *StaffAuditActor) GetID() OptNilString {
 	return s.ID
 }
 
 // GetName returns the value of Name.
-func (s *StaffAuditActor) GetName() NilString {
+func (s *StaffAuditActor) GetName() OptNilString {
 	return s.Name
 }
 
@@ -2349,12 +2678,12 @@ func (s *StaffAuditActor) SetKind(val StaffAuditActorKind) {
 }
 
 // SetID sets the value of ID.
-func (s *StaffAuditActor) SetID(val NilString) {
+func (s *StaffAuditActor) SetID(val OptNilString) {
 	s.ID = val
 }
 
 // SetName sets the value of Name.
-func (s *StaffAuditActor) SetName(val NilString) {
+func (s *StaffAuditActor) SetName(val OptNilString) {
 	s.Name = val
 }
 
@@ -2426,8 +2755,8 @@ func (s *StaffAuditActorKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/StaffAuditEntryList
 type StaffAuditEntryList struct {
 	Items []StaffAuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// Pass as `cursor` for the next page; absent on the last page.
+	NextCursor OptNilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -2436,7 +2765,7 @@ func (s *StaffAuditEntryList) GetItems() []StaffAuditEntryResource {
 }
 
 // GetNextCursor returns the value of NextCursor.
-func (s *StaffAuditEntryList) GetNextCursor() NilString {
+func (s *StaffAuditEntryList) GetNextCursor() OptNilString {
 	return s.NextCursor
 }
 
@@ -2446,7 +2775,7 @@ func (s *StaffAuditEntryList) SetItems(val []StaffAuditEntryResource) {
 }
 
 // SetNextCursor sets the value of NextCursor.
-func (s *StaffAuditEntryList) SetNextCursor(val NilString) {
+func (s *StaffAuditEntryList) SetNextCursor(val OptNilString) {
 	s.NextCursor = val
 }
 
@@ -2459,18 +2788,20 @@ type StaffAuditEntryResource struct {
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Who did it.
 	Actor StaffAuditActor `json:"actor"`
+	// What the actor acted with; absent for the system, a staff member and work the server does for a User.
+	Credential OptNilAuditCredential `json:"credential"`
 	// What was done.
 	Action AuditAction `json:"action"`
 	// What it was done to.
 	Target AuditTarget `json:"target"`
 	// Before/after of the changed fields; secrets appear as changed only.
-	Diff NilJsonObject `json:"diff"`
+	Diff OptNilJsonObject `json:"diff"`
 	// Request id of the change.
-	RequestId NilString `json:"requestId"`
+	RequestId OptNilString `json:"requestId"`
 	// Client address of the change.
-	IP NilString `json:"ip"`
+	IP OptNilString `json:"ip"`
 	// Client user agent of the change.
-	UserAgent NilString `json:"userAgent"`
+	UserAgent OptNilString `json:"userAgent"`
 }
 
 // GetID returns the value of ID.
@@ -2488,6 +2819,11 @@ func (s *StaffAuditEntryResource) GetActor() StaffAuditActor {
 	return s.Actor
 }
 
+// GetCredential returns the value of Credential.
+func (s *StaffAuditEntryResource) GetCredential() OptNilAuditCredential {
+	return s.Credential
+}
+
 // GetAction returns the value of Action.
 func (s *StaffAuditEntryResource) GetAction() AuditAction {
 	return s.Action
@@ -2499,22 +2835,22 @@ func (s *StaffAuditEntryResource) GetTarget() AuditTarget {
 }
 
 // GetDiff returns the value of Diff.
-func (s *StaffAuditEntryResource) GetDiff() NilJsonObject {
+func (s *StaffAuditEntryResource) GetDiff() OptNilJsonObject {
 	return s.Diff
 }
 
 // GetRequestId returns the value of RequestId.
-func (s *StaffAuditEntryResource) GetRequestId() NilString {
+func (s *StaffAuditEntryResource) GetRequestId() OptNilString {
 	return s.RequestId
 }
 
 // GetIP returns the value of IP.
-func (s *StaffAuditEntryResource) GetIP() NilString {
+func (s *StaffAuditEntryResource) GetIP() OptNilString {
 	return s.IP
 }
 
 // GetUserAgent returns the value of UserAgent.
-func (s *StaffAuditEntryResource) GetUserAgent() NilString {
+func (s *StaffAuditEntryResource) GetUserAgent() OptNilString {
 	return s.UserAgent
 }
 
@@ -2533,6 +2869,11 @@ func (s *StaffAuditEntryResource) SetActor(val StaffAuditActor) {
 	s.Actor = val
 }
 
+// SetCredential sets the value of Credential.
+func (s *StaffAuditEntryResource) SetCredential(val OptNilAuditCredential) {
+	s.Credential = val
+}
+
 // SetAction sets the value of Action.
 func (s *StaffAuditEntryResource) SetAction(val AuditAction) {
 	s.Action = val
@@ -2544,22 +2885,22 @@ func (s *StaffAuditEntryResource) SetTarget(val AuditTarget) {
 }
 
 // SetDiff sets the value of Diff.
-func (s *StaffAuditEntryResource) SetDiff(val NilJsonObject) {
+func (s *StaffAuditEntryResource) SetDiff(val OptNilJsonObject) {
 	s.Diff = val
 }
 
 // SetRequestId sets the value of RequestId.
-func (s *StaffAuditEntryResource) SetRequestId(val NilString) {
+func (s *StaffAuditEntryResource) SetRequestId(val OptNilString) {
 	s.RequestId = val
 }
 
 // SetIP sets the value of IP.
-func (s *StaffAuditEntryResource) SetIP(val NilString) {
+func (s *StaffAuditEntryResource) SetIP(val OptNilString) {
 	s.IP = val
 }
 
 // SetUserAgent sets the value of UserAgent.
-func (s *StaffAuditEntryResource) SetUserAgent(val NilString) {
+func (s *StaffAuditEntryResource) SetUserAgent(val OptNilString) {
 	s.UserAgent = val
 }
 
@@ -2685,8 +3026,8 @@ type StaffHold struct {
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// Who set it: the name of its Service credential.
 	SetBy string `json:"setBy"`
-	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
-	ActionUrl NilString `json:"actionUrl"`
+	// Where an Owner or Admin can resolve the hold, as the setter gave it; absent when none was given.
+	ActionUrl OptNilString `json:"actionUrl"`
 }
 
 // GetKey returns the value of Key.
@@ -2720,7 +3061,7 @@ func (s *StaffHold) GetSetBy() string {
 }
 
 // GetActionUrl returns the value of ActionUrl.
-func (s *StaffHold) GetActionUrl() NilString {
+func (s *StaffHold) GetActionUrl() OptNilString {
 	return s.ActionUrl
 }
 
@@ -2755,7 +3096,7 @@ func (s *StaffHold) SetSetBy(val string) {
 }
 
 // SetActionUrl sets the value of ActionUrl.
-func (s *StaffHold) SetActionUrl(val NilString) {
+func (s *StaffHold) SetActionUrl(val OptNilString) {
 	s.ActionUrl = val
 }
 
@@ -3127,19 +3468,19 @@ type StaffSignupSurveyResponseResource struct {
 	// What the User does.
 	Role SignupRole `json:"role"`
 	// What the User does, when `role` is `other`.
-	RoleOtherText NilString `json:"roleOtherText"`
+	RoleOtherText OptNilString `json:"roleOtherText"`
 	// How many people work at the User's company.
 	CompanySize SignupCompanySize `json:"companySize"`
 	// The company size, when `companySize` is `other`.
-	CompanySizeOtherText NilString `json:"companySizeOtherText"`
+	CompanySizeOtherText OptNilString `json:"companySizeOtherText"`
 	// What the User mainly wants to do with the product.
 	MainGoal SignupGoal `json:"mainGoal"`
 	// The main goal, when `mainGoal` is `other`.
-	MainGoalOtherText NilString `json:"mainGoalOtherText"`
-	// Where the User heard about the product; null when the optional question was skipped.
-	HeardFrom NilSignupSource `json:"heardFrom"`
+	MainGoalOtherText OptNilString `json:"mainGoalOtherText"`
+	// Where the User heard about the product; absent when the optional question was skipped.
+	HeardFrom OptNilSignupSource `json:"heardFrom"`
 	// Where the User heard about the product, when `heardFrom` is `other`.
-	HeardFromOtherText NilString `json:"heardFromOtherText"`
+	HeardFromOtherText OptNilString `json:"heardFromOtherText"`
 	// When the User answered.
 	AnsweredAt Timestamp `json:"answeredAt"`
 }
@@ -3155,7 +3496,7 @@ func (s *StaffSignupSurveyResponseResource) GetRole() SignupRole {
 }
 
 // GetRoleOtherText returns the value of RoleOtherText.
-func (s *StaffSignupSurveyResponseResource) GetRoleOtherText() NilString {
+func (s *StaffSignupSurveyResponseResource) GetRoleOtherText() OptNilString {
 	return s.RoleOtherText
 }
 
@@ -3165,7 +3506,7 @@ func (s *StaffSignupSurveyResponseResource) GetCompanySize() SignupCompanySize {
 }
 
 // GetCompanySizeOtherText returns the value of CompanySizeOtherText.
-func (s *StaffSignupSurveyResponseResource) GetCompanySizeOtherText() NilString {
+func (s *StaffSignupSurveyResponseResource) GetCompanySizeOtherText() OptNilString {
 	return s.CompanySizeOtherText
 }
 
@@ -3175,17 +3516,17 @@ func (s *StaffSignupSurveyResponseResource) GetMainGoal() SignupGoal {
 }
 
 // GetMainGoalOtherText returns the value of MainGoalOtherText.
-func (s *StaffSignupSurveyResponseResource) GetMainGoalOtherText() NilString {
+func (s *StaffSignupSurveyResponseResource) GetMainGoalOtherText() OptNilString {
 	return s.MainGoalOtherText
 }
 
 // GetHeardFrom returns the value of HeardFrom.
-func (s *StaffSignupSurveyResponseResource) GetHeardFrom() NilSignupSource {
+func (s *StaffSignupSurveyResponseResource) GetHeardFrom() OptNilSignupSource {
 	return s.HeardFrom
 }
 
 // GetHeardFromOtherText returns the value of HeardFromOtherText.
-func (s *StaffSignupSurveyResponseResource) GetHeardFromOtherText() NilString {
+func (s *StaffSignupSurveyResponseResource) GetHeardFromOtherText() OptNilString {
 	return s.HeardFromOtherText
 }
 
@@ -3205,7 +3546,7 @@ func (s *StaffSignupSurveyResponseResource) SetRole(val SignupRole) {
 }
 
 // SetRoleOtherText sets the value of RoleOtherText.
-func (s *StaffSignupSurveyResponseResource) SetRoleOtherText(val NilString) {
+func (s *StaffSignupSurveyResponseResource) SetRoleOtherText(val OptNilString) {
 	s.RoleOtherText = val
 }
 
@@ -3215,7 +3556,7 @@ func (s *StaffSignupSurveyResponseResource) SetCompanySize(val SignupCompanySize
 }
 
 // SetCompanySizeOtherText sets the value of CompanySizeOtherText.
-func (s *StaffSignupSurveyResponseResource) SetCompanySizeOtherText(val NilString) {
+func (s *StaffSignupSurveyResponseResource) SetCompanySizeOtherText(val OptNilString) {
 	s.CompanySizeOtherText = val
 }
 
@@ -3225,17 +3566,17 @@ func (s *StaffSignupSurveyResponseResource) SetMainGoal(val SignupGoal) {
 }
 
 // SetMainGoalOtherText sets the value of MainGoalOtherText.
-func (s *StaffSignupSurveyResponseResource) SetMainGoalOtherText(val NilString) {
+func (s *StaffSignupSurveyResponseResource) SetMainGoalOtherText(val OptNilString) {
 	s.MainGoalOtherText = val
 }
 
 // SetHeardFrom sets the value of HeardFrom.
-func (s *StaffSignupSurveyResponseResource) SetHeardFrom(val NilSignupSource) {
+func (s *StaffSignupSurveyResponseResource) SetHeardFrom(val OptNilSignupSource) {
 	s.HeardFrom = val
 }
 
 // SetHeardFromOtherText sets the value of HeardFromOtherText.
-func (s *StaffSignupSurveyResponseResource) SetHeardFromOtherText(val NilString) {
+func (s *StaffSignupSurveyResponseResource) SetHeardFromOtherText(val OptNilString) {
 	s.HeardFromOtherText = val
 }
 
@@ -3269,7 +3610,7 @@ type StaffSuspension struct {
 	// Who suspended it.
 	Actor StaffSuspensionActor `json:"actor"`
 	// Why, as given by the actor.
-	Reason NilString `json:"reason"`
+	Reason OptNilString `json:"reason"`
 }
 
 // GetAt returns the value of At.
@@ -3283,7 +3624,7 @@ func (s *StaffSuspension) GetActor() StaffSuspensionActor {
 }
 
 // GetReason returns the value of Reason.
-func (s *StaffSuspension) GetReason() NilString {
+func (s *StaffSuspension) GetReason() OptNilString {
 	return s.Reason
 }
 
@@ -3298,7 +3639,7 @@ func (s *StaffSuspension) SetActor(val StaffSuspensionActor) {
 }
 
 // SetReason sets the value of Reason.
-func (s *StaffSuspension) SetReason(val NilString) {
+func (s *StaffSuspension) SetReason(val OptNilString) {
 	s.Reason = val
 }
 
@@ -3307,7 +3648,7 @@ func (s *StaffSuspension) SetReason(val NilString) {
 type StaffSuspensionActor struct {
 	Kind StaffSuspensionActorKind `json:"kind"`
 	// The Staff member id; present only for the `staff` kind.
-	ID NilString `json:"id"`
+	ID OptNilString `json:"id"`
 }
 
 // GetKind returns the value of Kind.
@@ -3316,7 +3657,7 @@ func (s *StaffSuspensionActor) GetKind() StaffSuspensionActorKind {
 }
 
 // GetID returns the value of ID.
-func (s *StaffSuspensionActor) GetID() NilString {
+func (s *StaffSuspensionActor) GetID() OptNilString {
 	return s.ID
 }
 
@@ -3326,7 +3667,7 @@ func (s *StaffSuspensionActor) SetKind(val StaffSuspensionActorKind) {
 }
 
 // SetID sets the value of ID.
-func (s *StaffSuspensionActor) SetID(val NilString) {
+func (s *StaffSuspensionActor) SetID(val OptNilString) {
 	s.ID = val
 }
 
@@ -3418,11 +3759,11 @@ type StaffWorkspaceDetailResource struct {
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
-	DiscardedAt NilTimestamp `json:"discardedAt"`
+	DiscardedAt OptNilTimestamp `json:"discardedAt"`
 	// When the Workspace's data was erased; the row stays as a tombstone.
-	ErasedAt NilTimestamp `json:"erasedAt"`
+	ErasedAt OptNilTimestamp `json:"erasedAt"`
 	// Present only while sending is suspended.
-	Suspension NilStaffSuspension `json:"suspension"`
+	Suspension OptNilStaffSuspension `json:"suspension"`
 	// Exempt from the abuse detector (set by a Staff member).
 	Exempt bool `json:"exempt"`
 	// The owners were warned and the Workspace has not left the warning tier since.
@@ -3451,17 +3792,17 @@ func (s *StaffWorkspaceDetailResource) GetCreatedAt() Timestamp {
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *StaffWorkspaceDetailResource) GetDiscardedAt() NilTimestamp {
+func (s *StaffWorkspaceDetailResource) GetDiscardedAt() OptNilTimestamp {
 	return s.DiscardedAt
 }
 
 // GetErasedAt returns the value of ErasedAt.
-func (s *StaffWorkspaceDetailResource) GetErasedAt() NilTimestamp {
+func (s *StaffWorkspaceDetailResource) GetErasedAt() OptNilTimestamp {
 	return s.ErasedAt
 }
 
 // GetSuspension returns the value of Suspension.
-func (s *StaffWorkspaceDetailResource) GetSuspension() NilStaffSuspension {
+func (s *StaffWorkspaceDetailResource) GetSuspension() OptNilStaffSuspension {
 	return s.Suspension
 }
 
@@ -3511,17 +3852,17 @@ func (s *StaffWorkspaceDetailResource) SetCreatedAt(val Timestamp) {
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *StaffWorkspaceDetailResource) SetDiscardedAt(val NilTimestamp) {
+func (s *StaffWorkspaceDetailResource) SetDiscardedAt(val OptNilTimestamp) {
 	s.DiscardedAt = val
 }
 
 // SetErasedAt sets the value of ErasedAt.
-func (s *StaffWorkspaceDetailResource) SetErasedAt(val NilTimestamp) {
+func (s *StaffWorkspaceDetailResource) SetErasedAt(val OptNilTimestamp) {
 	s.ErasedAt = val
 }
 
 // SetSuspension sets the value of Suspension.
-func (s *StaffWorkspaceDetailResource) SetSuspension(val NilStaffSuspension) {
+func (s *StaffWorkspaceDetailResource) SetSuspension(val OptNilStaffSuspension) {
 	s.Suspension = val
 }
 
@@ -3565,11 +3906,11 @@ type StaffWorkspaceResource struct {
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
-	DiscardedAt NilTimestamp `json:"discardedAt"`
+	DiscardedAt OptNilTimestamp `json:"discardedAt"`
 	// When the Workspace's data was erased; the row stays as a tombstone.
-	ErasedAt NilTimestamp `json:"erasedAt"`
+	ErasedAt OptNilTimestamp `json:"erasedAt"`
 	// Present only while sending is suspended.
-	Suspension NilStaffSuspension `json:"suspension"`
+	Suspension OptNilStaffSuspension `json:"suspension"`
 	// Exempt from the abuse detector (set by a Staff member).
 	Exempt bool `json:"exempt"`
 	// The owners were warned and the Workspace has not left the warning tier since.
@@ -3592,17 +3933,17 @@ func (s *StaffWorkspaceResource) GetCreatedAt() Timestamp {
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *StaffWorkspaceResource) GetDiscardedAt() NilTimestamp {
+func (s *StaffWorkspaceResource) GetDiscardedAt() OptNilTimestamp {
 	return s.DiscardedAt
 }
 
 // GetErasedAt returns the value of ErasedAt.
-func (s *StaffWorkspaceResource) GetErasedAt() NilTimestamp {
+func (s *StaffWorkspaceResource) GetErasedAt() OptNilTimestamp {
 	return s.ErasedAt
 }
 
 // GetSuspension returns the value of Suspension.
-func (s *StaffWorkspaceResource) GetSuspension() NilStaffSuspension {
+func (s *StaffWorkspaceResource) GetSuspension() OptNilStaffSuspension {
 	return s.Suspension
 }
 
@@ -3632,17 +3973,17 @@ func (s *StaffWorkspaceResource) SetCreatedAt(val Timestamp) {
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *StaffWorkspaceResource) SetDiscardedAt(val NilTimestamp) {
+func (s *StaffWorkspaceResource) SetDiscardedAt(val OptNilTimestamp) {
 	s.DiscardedAt = val
 }
 
 // SetErasedAt sets the value of ErasedAt.
-func (s *StaffWorkspaceResource) SetErasedAt(val NilTimestamp) {
+func (s *StaffWorkspaceResource) SetErasedAt(val OptNilTimestamp) {
 	s.ErasedAt = val
 }
 
 // SetSuspension sets the value of Suspension.
-func (s *StaffWorkspaceResource) SetSuspension(val NilStaffSuspension) {
+func (s *StaffWorkspaceResource) SetSuspension(val OptNilStaffSuspension) {
 	s.Suspension = val
 }
 

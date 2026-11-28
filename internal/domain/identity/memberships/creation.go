@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -55,7 +54,7 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, creator
 	if err != nil {
 		return nil, err
 	}
-	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(creator.ID), Name: creator.Name}
+	actor := events.SessionActor(creator.ID, creator.Name)
 	if err := ms.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceCreate, nil)); err != nil {
 		return nil, err
 	}

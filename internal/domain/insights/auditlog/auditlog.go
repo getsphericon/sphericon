@@ -43,6 +43,9 @@ type View struct {
 	ActorKind  string
 	ActorID    *string
 	ActorName  *string
+	// Credential is what the actor acted with (ADR 0132); nil for the system, a staff identity and
+	// work the server does for a User.
+	Credential *Credential
 	Action     string
 	TargetType string
 	TargetID   *string
@@ -51,6 +54,31 @@ type View struct {
 	RequestID  *string
 	IP         *string
 	UserAgent  *string
+}
+
+// Credential is the credential an entry's actor acted with: a session, a Personal token, a
+// Connection (with its client's self-declared name and, when its client id is a URL, host) or the
+// Workspace's API token.
+type Credential struct {
+	Kind       string
+	TokenID    *string
+	TokenName  *string
+	ClientName *string
+	ClientHost *string
+}
+
+// credentialOf is the credential an entry stores, nil when it stores none.
+func credentialOf(e *ent.AuditEntry) *Credential {
+	if e.CredentialKind == nil {
+		return nil
+	}
+	return &Credential{
+		Kind:       string(*e.CredentialKind),
+		TokenID:    e.CredentialTokenID,
+		TokenName:  e.CredentialTokenName,
+		ClientName: e.CredentialClientName,
+		ClientHost: e.CredentialClientHost,
+	}
 }
 
 // ViewOf builds the customer-facing view of a stored entry: every platform staff identity, a
@@ -62,6 +90,7 @@ func ViewOf(e *ent.AuditEntry) View {
 		ActorKind:  string(e.ActorKind),
 		ActorID:    e.ActorID,
 		ActorName:  e.ActorName,
+		Credential: credentialOf(e),
 		Action:     e.Action,
 		TargetType: e.TargetType,
 		TargetID:   e.TargetID,
@@ -72,7 +101,7 @@ func ViewOf(e *ent.AuditEntry) View {
 	}
 	if events.IsStaff(string(e.ActorKind)) {
 		label := events.StaffLabel
-		v.ActorKind, v.ActorID, v.ActorName = events.ActorStaff, nil, &label
+		v.ActorKind, v.ActorID, v.ActorName, v.Credential = events.ActorStaff, nil, &label, nil
 	}
 	if len(e.Diff) > 0 {
 		v.Diff = make(map[string]jx.Raw, len(e.Diff))

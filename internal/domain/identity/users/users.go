@@ -571,7 +571,7 @@ type ActionOnUser struct {
 // RecordUserAction publishes, in the bus transaction tx is bound to, one Audit entry per Workspace
 // the User holds a Membership in, and none anywhere else. The User is the actor and the target.
 func (a *Module) RecordUserAction(ctx context.Context, tx *ent.Client, in UserAction) error {
-	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(in.User.ID), Name: in.User.Name}
+	actor := events.SessionActor(in.User.ID, in.User.Name)
 	return a.RecordActionOnUser(ctx, tx, ActionOnUser{Actor: actor, User: in.User, Action: in.Action, Diff: in.Diff})
 }
 

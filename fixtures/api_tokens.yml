@@ -195,3 +195,15 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# A Connection of the metadata document client (id 2), Lena's in Lacuna: its client has a host.
+- id: 7614 # fixture: LacunaOwnerConnection
+  name: Example Agent
+  prefix: laclenconn01
+  secret_hash: '{{secretHash "lacuna-owner-connection-secret-000000000"}}'
+  scopes: '["contacts:read","contacts:write"]'
+  workspace_id: 96
+  membership_id: 7740
+  oauth_client_id: 2
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

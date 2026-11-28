@@ -6199,6 +6199,48 @@
         "enum": ["user", "api_token", "staff", "system"],
         "description": "Who performed an audited change"
       },
+      "AuditCredential": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditCredentialKind"
+              }
+            ],
+            "description": "What the actor acted with; a Personal token and a Connection act as their User"
+          },
+          "tokenId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The token's id; absent for a session"
+          },
+          "tokenName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name snapshot of the token taken when the entry was written; absent for a session"
+          },
+          "clientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Connection's client name, as the client declared it when the entry was written",
+            "x-untrusted": true
+          },
+          "clientHost": {
+            "type": "string",
+            "nullable": true,
+            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client",
+            "x-untrusted": true
+          }
+        },
+        "description": "The credential an audited change was made with, which tells an agent from a person"
+      },
+      "AuditCredentialKind": {
+        "type": "string",
+        "enum": ["session", "personal_token", "connection", "api_token"],
+        "description": "What the actor of an audited change acted with"
+      },
       "AuditEntryList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -6254,6 +6296,16 @@
               }
             ],
             "description": "Who did it"
+          },
+          "credential": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditCredential"
+              }
+            ],
+            "nullable": true,
+            "description": "What the actor acted with; absent for the system, a staff member and work the server does for a User"
           },
           "action": {
             "allOf": [
@@ -12311,6 +12363,11 @@
           "actor_kind",
           "actor_id",
           "actor_name",
+          "credential_kind",
+          "credential_token_id",
+          "credential_token_name",
+          "credential_client_name",
+          "credential_client_host",
           "action",
           "target_type",
           "target_id",
@@ -12352,6 +12409,37 @@
             "type": "string",
             "nullable": true,
             "description": "Display name of the actor when the entry was written"
+          },
+          "credential_kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditCredentialKind"
+              }
+            ],
+            "nullable": true,
+            "description": "What the actor acted with: `session`, `personal_token`, `connection` or `api_token`; absent for the system, Staff and work the server does for a User"
+          },
+          "credential_token_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The id of the token the actor acted with; absent for a session"
+          },
+          "credential_token_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of that token when the entry was written"
+          },
+          "credential_client_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Connection's client name, as the client declared it when the entry was written",
+            "x-untrusted": true
+          },
+          "credential_client_host": {
+            "type": "string",
+            "nullable": true,
+            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document",
+            "x-untrusted": true
           },
           "action": {
             "allOf": [

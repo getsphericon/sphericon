@@ -119,6 +119,27 @@ export const zAuditAction = z.enum([
 ]);
 
 /**
+ * What the actor of an audited change acted with
+ */
+export const zAuditCredentialKind = z.enum([
+  'session',
+  'personal_token',
+  'connection',
+  'api_token'
+]);
+
+/**
+ * The credential an audited change was made with, which tells an agent from a person
+ */
+export const zAuditCredential = z.object({
+  kind: zAuditCredentialKind,
+  tokenId: z.string().nullable().exactOptional(),
+  tokenName: z.string().nullable().exactOptional(),
+  clientName: z.string().nullable().exactOptional(),
+  clientHost: z.string().nullable().exactOptional()
+});
+
+/**
  * What an audited change was done to
  */
 export const zAuditTarget = z.object({
@@ -460,6 +481,7 @@ export const zStaffAuditEntryResource = z.object({
   id: zEntityId,
   occurredAt: zTimestamp,
   actor: zStaffAuditActor,
+  credential: zAuditCredential.nullable().exactOptional(),
   action: zAuditAction,
   target: zAuditTarget,
   diff: zJsonObject.nullable(),

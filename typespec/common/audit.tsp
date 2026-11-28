@@ -1,3 +1,5 @@
+import "../lib/main.tsp";
+
 // The actions, targets and entries of a Workspace's Audit log: /site, /staff and /api show the
 // same, and filter by action. An entry is a template, as the Staff console names one more kind of
 // actor; the actor /site and /api share is in audit-log.tsp.
@@ -296,6 +298,41 @@ model AuditTarget {
   name: string | null;
 }
 
+/** What the actor of an audited change acted with */
+enum AuditCredentialKind {
+  /** The User's own session in the app */
+  session,
+
+  /** A Personal token of the User */
+  personal_token,
+
+  /** A Connection: an application the User approved, acting for them */
+  connection,
+
+  /** The Workspace's API token */
+  api_token,
+}
+
+/** The credential an audited change was made with, which tells an agent from a person */
+model AuditCredential {
+  /** What the actor acted with; a Personal token and a Connection act as their User */
+  kind: AuditCredentialKind;
+
+  /** The token's id; absent for a session */
+  tokenId?: string | null;
+
+  /** Name snapshot of the token taken when the entry was written; absent for a session */
+  tokenName?: string | null;
+
+  /** A Connection's client name, as the client declared it when the entry was written */
+  @untrusted
+  clientName?: string | null;
+
+  /** The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client */
+  @untrusted
+  clientHost?: string | null;
+}
+
 /** One immutable Audit entry, by the actor model of the surface that shows it */
 model AuditEntryOf<Actor> {
   /** Unique identifier */
@@ -306,6 +343,9 @@ model AuditEntryOf<Actor> {
 
   /** Who did it */
   actor: Actor;
+
+  /** What the actor acted with; absent for the system, a staff member and work the server does for a User */
+  credential?: AuditCredential | null;
 
   /** What was done */
   action: AuditAction;

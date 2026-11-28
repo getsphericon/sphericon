@@ -31,6 +31,16 @@ const (
 	FieldActorID = "actor_id"
 	// FieldActorName holds the string denoting the actor_name field in the database.
 	FieldActorName = "actor_name"
+	// FieldCredentialKind holds the string denoting the credential_kind field in the database.
+	FieldCredentialKind = "credential_kind"
+	// FieldCredentialTokenID holds the string denoting the credential_token_id field in the database.
+	FieldCredentialTokenID = "credential_token_id"
+	// FieldCredentialTokenName holds the string denoting the credential_token_name field in the database.
+	FieldCredentialTokenName = "credential_token_name"
+	// FieldCredentialClientName holds the string denoting the credential_client_name field in the database.
+	FieldCredentialClientName = "credential_client_name"
+	// FieldCredentialClientHost holds the string denoting the credential_client_host field in the database.
+	FieldCredentialClientHost = "credential_client_host"
 	// FieldAction holds the string denoting the action field in the database.
 	FieldAction = "action"
 	// FieldTargetType holds the string denoting the target_type field in the database.
@@ -71,6 +81,11 @@ var Columns = []string{
 	FieldActorKind,
 	FieldActorID,
 	FieldActorName,
+	FieldCredentialKind,
+	FieldCredentialTokenID,
+	FieldCredentialTokenName,
+	FieldCredentialClientName,
+	FieldCredentialClientHost,
 	FieldAction,
 	FieldTargetType,
 	FieldTargetID,
@@ -132,6 +147,31 @@ func ActorKindValidator(ak ActorKind) error {
 	}
 }
 
+// CredentialKind defines the type for the "credential_kind" enum field.
+type CredentialKind string
+
+// CredentialKind values.
+const (
+	CredentialKindSession       CredentialKind = "session"
+	CredentialKindPersonalToken CredentialKind = "personal_token"
+	CredentialKindConnection    CredentialKind = "connection"
+	CredentialKindAPIToken      CredentialKind = "api_token"
+)
+
+func (ck CredentialKind) String() string {
+	return string(ck)
+}
+
+// CredentialKindValidator is a validator for the "credential_kind" field enum values. It is called by the builders before save.
+func CredentialKindValidator(ck CredentialKind) error {
+	switch ck {
+	case CredentialKindSession, CredentialKindPersonalToken, CredentialKindConnection, CredentialKindAPIToken:
+		return nil
+	default:
+		return fmt.Errorf("auditentry: invalid enum value for credential_kind field: %q", ck)
+	}
+}
+
 // OrderOption defines the ordering options for the AuditEntry queries.
 type OrderOption func(*sql.Selector)
 
@@ -178,6 +218,31 @@ func ByActorID(opts ...sql.OrderTermOption) OrderOption {
 // ByActorName orders the results by the actor_name field.
 func ByActorName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActorName, opts...).ToFunc()
+}
+
+// ByCredentialKind orders the results by the credential_kind field.
+func ByCredentialKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialKind, opts...).ToFunc()
+}
+
+// ByCredentialTokenID orders the results by the credential_token_id field.
+func ByCredentialTokenID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialTokenID, opts...).ToFunc()
+}
+
+// ByCredentialTokenName orders the results by the credential_token_name field.
+func ByCredentialTokenName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialTokenName, opts...).ToFunc()
+}
+
+// ByCredentialClientName orders the results by the credential_client_name field.
+func ByCredentialClientName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialClientName, opts...).ToFunc()
+}
+
+// ByCredentialClientHost orders the results by the credential_client_host field.
+func ByCredentialClientHost(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialClientHost, opts...).ToFunc()
 }
 
 // ByAction orders the results by the action field.
@@ -232,4 +297,9 @@ func newWorkspaceStep() *sqlgraph.Step {
 // Values is every value of the ActorKind enum, in the schema's order.
 func (ActorKind) Values() []string {
 	return []string{"user", "api_token", "staff", "service", "system"}
+}
+
+// Values is every value of the CredentialKind enum, in the schema's order.
+func (CredentialKind) Values() []string {
+	return []string{"session", "personal_token", "connection", "api_token"}
 }

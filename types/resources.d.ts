@@ -2315,6 +2315,9 @@ export default interface Resources {
         "targetType": "Target type",
         "time": "Time",
         "today": "Today",
+        "viaConnection": "via {{client}} ({{host}})",
+        "viaConnectionNoHost": "via {{client}} (no host)",
+        "viaPersonalToken": "via Personal token {{name}}",
         "viewHistory": "View history"
       },
       "backToWorkspace": "Back to workspace",

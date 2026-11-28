@@ -35,6 +35,16 @@ type AuditEntry struct {
 	ActorID *string `json:"actor_id,omitempty"`
 	// ActorName holds the value of the "actor_name" field.
 	ActorName *string `json:"actor_name,omitempty"`
+	// CredentialKind holds the value of the "credential_kind" field.
+	CredentialKind *auditentry.CredentialKind `json:"credential_kind,omitempty"`
+	// CredentialTokenID holds the value of the "credential_token_id" field.
+	CredentialTokenID *string `json:"credential_token_id,omitempty"`
+	// CredentialTokenName holds the value of the "credential_token_name" field.
+	CredentialTokenName *string `json:"credential_token_name,omitempty"`
+	// CredentialClientName holds the value of the "credential_client_name" field.
+	CredentialClientName *string `json:"credential_client_name,omitempty"`
+	// CredentialClientHost holds the value of the "credential_client_host" field.
+	CredentialClientHost *string `json:"credential_client_host,omitempty"`
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
 	// TargetType holds the value of the "target_type" field.
@@ -86,7 +96,7 @@ func (*AuditEntry) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case auditentry.FieldID, auditentry.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case auditentry.FieldEntryKey, auditentry.FieldActorKind, auditentry.FieldActorID, auditentry.FieldActorName, auditentry.FieldAction, auditentry.FieldTargetType, auditentry.FieldTargetID, auditentry.FieldTargetName, auditentry.FieldRequestID, auditentry.FieldIP, auditentry.FieldUserAgent:
+		case auditentry.FieldEntryKey, auditentry.FieldActorKind, auditentry.FieldActorID, auditentry.FieldActorName, auditentry.FieldCredentialKind, auditentry.FieldCredentialTokenID, auditentry.FieldCredentialTokenName, auditentry.FieldCredentialClientName, auditentry.FieldCredentialClientHost, auditentry.FieldAction, auditentry.FieldTargetType, auditentry.FieldTargetID, auditentry.FieldTargetName, auditentry.FieldRequestID, auditentry.FieldIP, auditentry.FieldUserAgent:
 			values[i] = new(sql.NullString)
 		case auditentry.FieldCreatedAt, auditentry.FieldUpdatedAt, auditentry.FieldOccurredAt:
 			values[i] = new(sql.NullTime)
@@ -160,6 +170,41 @@ func (_m *AuditEntry) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActorName = new(string)
 				*_m.ActorName = value.String
+			}
+		case auditentry.FieldCredentialKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_kind", values[i])
+			} else if value.Valid {
+				_m.CredentialKind = new(auditentry.CredentialKind)
+				*_m.CredentialKind = auditentry.CredentialKind(value.String)
+			}
+		case auditentry.FieldCredentialTokenID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_token_id", values[i])
+			} else if value.Valid {
+				_m.CredentialTokenID = new(string)
+				*_m.CredentialTokenID = value.String
+			}
+		case auditentry.FieldCredentialTokenName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_token_name", values[i])
+			} else if value.Valid {
+				_m.CredentialTokenName = new(string)
+				*_m.CredentialTokenName = value.String
+			}
+		case auditentry.FieldCredentialClientName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_client_name", values[i])
+			} else if value.Valid {
+				_m.CredentialClientName = new(string)
+				*_m.CredentialClientName = value.String
+			}
+		case auditentry.FieldCredentialClientHost:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_client_host", values[i])
+			} else if value.Valid {
+				_m.CredentialClientHost = new(string)
+				*_m.CredentialClientHost = value.String
 			}
 		case auditentry.FieldAction:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -282,6 +327,31 @@ func (_m *AuditEntry) String() string {
 	builder.WriteString(", ")
 	if v := _m.ActorName; v != nil {
 		builder.WriteString("actor_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.CredentialKind; v != nil {
+		builder.WriteString("credential_kind=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CredentialTokenID; v != nil {
+		builder.WriteString("credential_token_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.CredentialTokenName; v != nil {
+		builder.WriteString("credential_token_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.CredentialClientName; v != nil {
+		builder.WriteString("credential_client_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.CredentialClientHost; v != nil {
+		builder.WriteString("credential_client_host=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

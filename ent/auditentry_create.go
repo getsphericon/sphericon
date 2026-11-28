@@ -103,6 +103,76 @@ func (_c *AuditEntryCreate) SetNillableActorName(v *string) *AuditEntryCreate {
 	return _c
 }
 
+// SetCredentialKind sets the "credential_kind" field.
+func (_c *AuditEntryCreate) SetCredentialKind(v auditentry.CredentialKind) *AuditEntryCreate {
+	_c.mutation.SetCredentialKind(v)
+	return _c
+}
+
+// SetNillableCredentialKind sets the "credential_kind" field if the given value is not nil.
+func (_c *AuditEntryCreate) SetNillableCredentialKind(v *auditentry.CredentialKind) *AuditEntryCreate {
+	if v != nil {
+		_c.SetCredentialKind(*v)
+	}
+	return _c
+}
+
+// SetCredentialTokenID sets the "credential_token_id" field.
+func (_c *AuditEntryCreate) SetCredentialTokenID(v string) *AuditEntryCreate {
+	_c.mutation.SetCredentialTokenID(v)
+	return _c
+}
+
+// SetNillableCredentialTokenID sets the "credential_token_id" field if the given value is not nil.
+func (_c *AuditEntryCreate) SetNillableCredentialTokenID(v *string) *AuditEntryCreate {
+	if v != nil {
+		_c.SetCredentialTokenID(*v)
+	}
+	return _c
+}
+
+// SetCredentialTokenName sets the "credential_token_name" field.
+func (_c *AuditEntryCreate) SetCredentialTokenName(v string) *AuditEntryCreate {
+	_c.mutation.SetCredentialTokenName(v)
+	return _c
+}
+
+// SetNillableCredentialTokenName sets the "credential_token_name" field if the given value is not nil.
+func (_c *AuditEntryCreate) SetNillableCredentialTokenName(v *string) *AuditEntryCreate {
+	if v != nil {
+		_c.SetCredentialTokenName(*v)
+	}
+	return _c
+}
+
+// SetCredentialClientName sets the "credential_client_name" field.
+func (_c *AuditEntryCreate) SetCredentialClientName(v string) *AuditEntryCreate {
+	_c.mutation.SetCredentialClientName(v)
+	return _c
+}
+
+// SetNillableCredentialClientName sets the "credential_client_name" field if the given value is not nil.
+func (_c *AuditEntryCreate) SetNillableCredentialClientName(v *string) *AuditEntryCreate {
+	if v != nil {
+		_c.SetCredentialClientName(*v)
+	}
+	return _c
+}
+
+// SetCredentialClientHost sets the "credential_client_host" field.
+func (_c *AuditEntryCreate) SetCredentialClientHost(v string) *AuditEntryCreate {
+	_c.mutation.SetCredentialClientHost(v)
+	return _c
+}
+
+// SetNillableCredentialClientHost sets the "credential_client_host" field if the given value is not nil.
+func (_c *AuditEntryCreate) SetNillableCredentialClientHost(v *string) *AuditEntryCreate {
+	if v != nil {
+		_c.SetCredentialClientHost(*v)
+	}
+	return _c
+}
+
 // SetAction sets the "action" field.
 func (_c *AuditEntryCreate) SetAction(v string) *AuditEntryCreate {
 	_c.mutation.SetAction(v)
@@ -277,6 +347,11 @@ func (_c *AuditEntryCreate) check() error {
 			return &ValidationError{Name: "actor_kind", err: fmt.Errorf(`ent: validator failed for field "AuditEntry.actor_kind": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.CredentialKind(); ok {
+		if err := auditentry.CredentialKindValidator(v); err != nil {
+			return &ValidationError{Name: "credential_kind", err: fmt.Errorf(`ent: validator failed for field "AuditEntry.credential_kind": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Action(); !ok {
 		return &ValidationError{Name: "action", err: errors.New(`ent: missing required field "AuditEntry.action"`)}
 	}
@@ -356,6 +431,26 @@ func (_c *AuditEntryCreate) createSpec() (*AuditEntry, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ActorName(); ok {
 		_spec.SetField(auditentry.FieldActorName, field.TypeString, value)
 		_node.ActorName = &value
+	}
+	if value, ok := _c.mutation.CredentialKind(); ok {
+		_spec.SetField(auditentry.FieldCredentialKind, field.TypeEnum, value)
+		_node.CredentialKind = &value
+	}
+	if value, ok := _c.mutation.CredentialTokenID(); ok {
+		_spec.SetField(auditentry.FieldCredentialTokenID, field.TypeString, value)
+		_node.CredentialTokenID = &value
+	}
+	if value, ok := _c.mutation.CredentialTokenName(); ok {
+		_spec.SetField(auditentry.FieldCredentialTokenName, field.TypeString, value)
+		_node.CredentialTokenName = &value
+	}
+	if value, ok := _c.mutation.CredentialClientName(); ok {
+		_spec.SetField(auditentry.FieldCredentialClientName, field.TypeString, value)
+		_node.CredentialClientName = &value
+	}
+	if value, ok := _c.mutation.CredentialClientHost(); ok {
+		_spec.SetField(auditentry.FieldCredentialClientHost, field.TypeString, value)
+		_node.CredentialClientHost = &value
 	}
 	if value, ok := _c.mutation.Action(); ok {
 		_spec.SetField(auditentry.FieldAction, field.TypeString, value)
@@ -552,6 +647,21 @@ func (u *AuditEntryUpsertOne) UpdateNewValues() *AuditEntryUpsertOne {
 		}
 		if _, exists := u.create.mutation.ActorName(); exists {
 			s.SetIgnore(auditentry.FieldActorName)
+		}
+		if _, exists := u.create.mutation.CredentialKind(); exists {
+			s.SetIgnore(auditentry.FieldCredentialKind)
+		}
+		if _, exists := u.create.mutation.CredentialTokenID(); exists {
+			s.SetIgnore(auditentry.FieldCredentialTokenID)
+		}
+		if _, exists := u.create.mutation.CredentialTokenName(); exists {
+			s.SetIgnore(auditentry.FieldCredentialTokenName)
+		}
+		if _, exists := u.create.mutation.CredentialClientName(); exists {
+			s.SetIgnore(auditentry.FieldCredentialClientName)
+		}
+		if _, exists := u.create.mutation.CredentialClientHost(); exists {
+			s.SetIgnore(auditentry.FieldCredentialClientHost)
 		}
 		if _, exists := u.create.mutation.Action(); exists {
 			s.SetIgnore(auditentry.FieldAction)
@@ -871,6 +981,21 @@ func (u *AuditEntryUpsertBulk) UpdateNewValues() *AuditEntryUpsertBulk {
 			}
 			if _, exists := b.mutation.ActorName(); exists {
 				s.SetIgnore(auditentry.FieldActorName)
+			}
+			if _, exists := b.mutation.CredentialKind(); exists {
+				s.SetIgnore(auditentry.FieldCredentialKind)
+			}
+			if _, exists := b.mutation.CredentialTokenID(); exists {
+				s.SetIgnore(auditentry.FieldCredentialTokenID)
+			}
+			if _, exists := b.mutation.CredentialTokenName(); exists {
+				s.SetIgnore(auditentry.FieldCredentialTokenName)
+			}
+			if _, exists := b.mutation.CredentialClientName(); exists {
+				s.SetIgnore(auditentry.FieldCredentialClientName)
+			}
+			if _, exists := b.mutation.CredentialClientHost(); exists {
+				s.SetIgnore(auditentry.FieldCredentialClientHost)
 			}
 			if _, exists := b.mutation.Action(); exists {
 				s.SetIgnore(auditentry.FieldAction)
