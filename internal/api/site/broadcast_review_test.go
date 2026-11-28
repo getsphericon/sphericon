@@ -77,7 +77,11 @@ func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T)
 	require.NoError(t, err)
 	id := int64(created.ID)
 
-	renameInApp(t, env, fixtures.OwnerJohnEmail, id, "Agent's draft, edited")
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
+		Content:  testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Bigger news")}),
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 
 	got := shownAuthors(reviewOf(t, env, id))
 	assert.Equal(t, []shown{
