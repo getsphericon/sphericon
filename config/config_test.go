@@ -64,10 +64,11 @@ func TestConfigLoadModeDecidesWhatDiffers(t *testing.T) {
 	require.False(t, *cfg.Telemetry, "saas keeps the Telemetry report off")
 }
 
+// The test binary is not a release build, so the dev license follows the environment alone.
 func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
-	cases := map[string][2]bool{
-		config.EnvDevelopment: {true, false},
-		config.EnvTest:        {true, false},
+	cases := map[string]struct{ dev, devLicense bool }{
+		config.EnvDevelopment: {true, true},
+		config.EnvTest:        {true, true},
 		config.EnvE2E:         {false, true},
 		config.EnvProduction:  {false, false},
 		"":                    {false, false},
@@ -75,7 +76,8 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 	for envName, want := range cases {
 		cfg, err := config.Load(envName)
 		require.NoError(t, err)
-		require.Equal(t, want, [2]bool{cfg.IsDev, cfg.IsE2E}, "SPHERICON_ENV=%q", envName)
+		require.Equal(t, want.dev, cfg.IsDev, "SPHERICON_ENV=%q", envName)
+		require.Equal(t, want.devLicense, cfg.TrustsDevLicense(), "SPHERICON_ENV=%q", envName)
 	}
 }
 
