@@ -18,7 +18,7 @@ func appURL(t *testing.T) string {
 	t.Helper()
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	return cfg.AppURL
+	return cfg.AppURL.String()
 }
 
 func getJSON(t *testing.T, env *testhelper.TestEnv, path string) map[string]any {
@@ -76,7 +76,7 @@ func TestDiscoveryDocuments(t *testing.T) {
 }
 
 func TestSplitHostDiscovery(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL + "/" }))
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL }))
 	issuer := appURL(t)
 
 	for _, path := range []string{

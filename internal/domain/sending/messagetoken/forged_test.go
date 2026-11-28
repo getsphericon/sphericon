@@ -126,7 +126,7 @@ func TestDecodeConfirmRejectsMalformedClaims(t *testing.T) {
 }
 
 func TestURLsCarryDecodableTokens(t *testing.T) {
-	tr := messagetoken.New(forgeSecret, "https://app.test/", time.Now)
+	tr := messagetoken.New(forgeSecret, "https://app.test", time.Now)
 
 	u, err := tr.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "a@b.com", WorkspaceID: 1})
 	require.NoError(t, err)

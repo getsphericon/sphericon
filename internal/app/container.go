@@ -8,10 +8,8 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -589,7 +587,7 @@ var jobsPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{urlHost(cfg.AppURL), urlHost(cfg.TrackerURL)},
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerURL.Host()},
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
@@ -886,7 +884,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*passkeys.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		party, err := passkeys.NewRelyingParty(cfg.AppURL, cfg.JWTSecret)
+		party, err := passkeys.NewRelyingParty(cfg.AppURL.String(), cfg.JWTSecret)
 		if err != nil {
 			return nil, err
 		}
@@ -1408,14 +1406,4 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
-}
-
-// urlHost is the lower-case hostname of an origin such as https://app.example.com:8443, "" for
-// an empty or malformed one.
-func urlHost(origin string) string {
-	u, err := url.Parse(origin)
-	if err != nil {
-		return ""
-	}
-	return strings.ToLower(u.Hostname())
 }

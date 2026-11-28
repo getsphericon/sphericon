@@ -251,11 +251,11 @@ func TestTheCrossOriginGuardPassesEverythingElse(t *testing.T) {
 	}
 }
 
-// The app origin (SPHERICON_APP_URL may carry a trailing slash or a path; only its origin counts)
-// and the credentialed-CORS allowlist may write cross-origin; any other origin may not.
+// The app origin and the credentialed-CORS allowlist may write cross-origin; any other origin may
+// not.
 func TestTheCrossOriginGuardTrustsTheAppAndAllowlistedOrigins(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
-		c.AppURL = "https://sphericon.example/"
+		c.AppURL = "https://sphericon.example"
 		c.CORSOrigins = []string{"https://app.example"}
 	}))
 

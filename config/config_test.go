@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // unset removes a variable for the test and restores it afterwards.
@@ -98,6 +99,9 @@ func TestConfigLoadRefusesAnUnknownValueOfOurTypes(t *testing.T) {
 	cases := map[string]string{
 		"SPHERICON_LOG_FORMAT":     "xml",
 		"SPHERICON_OUTBOUND_ALLOW": "n8n",
+		"SPHERICON_APP_URL":        "https://app.example/app",
+		"SPHERICON_MCP_URL":        "mcp.example",
+		"SPHERICON_TRACKER_URL":    "https://t.example?x=1",
 	}
 	for name, value := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -135,14 +139,22 @@ func TestConfigLoadSigninProvidersReadTheirPrefixes(t *testing.T) {
 	}, cfg.Signin)
 }
 
-func TestConfigTrackerOrigin(t *testing.T) {
-	cfg := config.Config{AppURL: "https://app.example"}
-	onAppOrigin := cfg.TrackerOrigin()
-	cfg.TrackerURL = "https://t.example/"
-	onOwnHost := cfg.TrackerOrigin()
+func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
+	t.Setenv("SPHERICON_APP_URL", "https://App.Example/")
+	unset(t, "SPHERICON_MCP_URL")
+	t.Setenv("SPHERICON_TRACKER_URL", "")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, origin.Origin("https://app.example"), cfg.AppURL)
+	require.Equal(t, cfg.AppURL, cfg.MCPOrigin(), "an unset MCP URL serves MCP on the app origin")
+	require.Equal(t, cfg.AppURL, cfg.TrackerOrigin(), "an empty tracker URL serves the tracker on the app origin")
 
-	require.Equal(t, "https://app.example", onAppOrigin)
-	require.Equal(t, "https://t.example", onOwnHost)
+	t.Setenv("SPHERICON_TRACKER_URL", "https://t.example/")
+	t.Setenv("SPHERICON_MCP_URL", "https://mcp.example")
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, origin.Origin("https://t.example"), cfg.TrackerOrigin())
+	require.Equal(t, origin.Origin("https://mcp.example"), cfg.MCPOrigin())
 }
 
 func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {

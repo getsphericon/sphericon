@@ -525,7 +525,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	}
 
 	env := &TestEnv{
-		AppURL:          cfg.AppURL,
+		AppURL:          cfg.AppURL.String(),
 		DB:              do.MustInvoke[*ent.Client](injector),
 		SQLDB:           txDB,
 		Bus:             do.MustInvoke[*events.Bus](injector),

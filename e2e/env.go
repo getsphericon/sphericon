@@ -196,7 +196,7 @@ func Boot() (*Env, func(), error) {
 		stopMailpit()
 	}
 	return &Env{
-		BaseURL:     a.Config.AppURL,
+		BaseURL:     a.Config.AppURL.String(),
 		mailpit:     mp,
 		hooks:       hooks,
 		users:       acc,

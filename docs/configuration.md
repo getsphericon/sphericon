@@ -37,12 +37,13 @@ or a pool in session mode, never transaction mode.
 tracking and unsubscribe links are built on it, an `https://` origin makes the session cookie
 Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
+A value with a path, a query or no http(s) scheme stops the start.
  - `SPHERICON_MCP_URL` - The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
 is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
-Empty serves MCP on `SPHERICON_APP_URL`.
+Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.
  - `SPHERICON_TRACKER_URL` - The public origin the tracker snippet loads `/t.js` from and posts `/collect` to, such as
 `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
-Empty uses `SPHERICON_APP_URL`.
+Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
  - `SPHERICON_BOOTSTRAP_TOKEN` - The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces

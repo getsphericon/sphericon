@@ -78,7 +78,7 @@ func FromConfig(cfg *config.Config) (link *Link, configured bool, err error) {
 	if cfg.AccountLinkURL == "" {
 		return nil, false, nil
 	}
-	link, err = New(cfg.AccountLinkURL, cfg.AccountLinkSigningKey, cfg.AppURL)
+	link, err = New(cfg.AccountLinkURL, cfg.AccountLinkSigningKey, cfg.AppURL.String())
 	return link, err == nil, err
 }
 

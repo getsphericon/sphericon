@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -104,7 +105,7 @@ type Module struct {
 	cipher  *secrets.Cipher
 	catalog *messaging.Catalog
 	presets *preset.Registry
-	appURL  string
+	appURL  origin.Origin
 	confirm Confirmer
 	limits  *providerlimit.Module
 	now     func() time.Time
@@ -137,7 +138,7 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 // hook URLs are built from, confirm performs a Preset's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, and now
 // the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL string, confirm Confirmer, limits *providerlimit.Module, now func() time.Time) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, now func() time.Time) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, presets: presets, appURL: appURL, confirm: confirm,
 		limits: limits, now: now,

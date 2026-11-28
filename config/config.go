@@ -17,12 +17,12 @@ import (
 	"os"
 	"regexp"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/caarlos0/env/v11"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -72,15 +72,16 @@ type Environment struct {
 	// tracking and unsubscribe links are built on it, an `https://` origin makes the session cookie
 	// Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 	// invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
-	AppURL string `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
+	// A value with a path, a query or no http(s) scheme stops the start.
+	AppURL origin.Origin `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
 	// The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
 	// is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
-	// Empty serves MCP on `SPHERICON_APP_URL`.
-	MCPURL string `env:"SPHERICON_MCP_URL"`
+	// Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.
+	MCPURL origin.Origin `env:"SPHERICON_MCP_URL"`
 	// The public origin the tracker snippet loads `/t.js` from and posts `/collect` to, such as
 	// `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
-	// Empty uses `SPHERICON_APP_URL`.
-	TrackerURL string `env:"SPHERICON_TRACKER_URL"`
+	// Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
+	TrackerURL origin.Origin `env:"SPHERICON_TRACKER_URL"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
@@ -439,7 +440,7 @@ func (c *Config) JWTVerifySecrets() []string {
 }
 
 // SecureCookies reports whether the session cookie is Secure: the public origin is https.
-func (c *Config) SecureCookies() bool { return strings.HasPrefix(c.AppURL, "https://") }
+func (c *Config) SecureCookies() bool { return c.AppURL.Secure() }
 
 // SystemMailConfigured reports whether the Instance has outbound mail, that is, a System
 // sender: the SES provider, or SMTP with a host. Without it there is none (ADR 0041).
@@ -449,18 +450,16 @@ func (c *Config) SystemMailConfigured() bool {
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.
-func (c *Config) MCPOrigin() string { return cmp.Or(c.MCPURL, c.AppURL) }
+func (c *Config) MCPOrigin() origin.Origin { return cmp.Or(c.MCPURL, c.AppURL) }
 
 // TrackerOrigin is the public origin of the tracker: SPHERICON_TRACKER_URL when the deployment serves
 // /t.js and /collect on a host of its own, otherwise AppURL.
-func (c *Config) TrackerOrigin() string {
-	return cmp.Or(strings.TrimRight(c.TrackerURL, "/"), c.AppURL)
-}
+func (c *Config) TrackerOrigin() origin.Origin { return cmp.Or(c.TrackerURL, c.AppURL) }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
 // links built from AppURL reach that listener.
 func (c *Config) UseListener(addr net.Addr) {
-	c.AppURL = "http://" + addr.String()
+	c.AppURL = origin.Origin("http://" + addr.String())
 	if _, port, err := net.SplitHostPort(addr.String()); err == nil {
 		c.Port = port
 	}

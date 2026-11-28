@@ -119,7 +119,6 @@ func TestOnlyConfiguredProvidersAreListed(t *testing.T) {
 
 func TestRedirectURLDerivesFromTheAppURL(t *testing.T) {
 	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", signinprovider.RedirectURL("https://app.test", "google"))
-	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", signinprovider.RedirectURL("https://app.test/", "google"))
 }
 
 func TestStartDrawsAFreshFlowAndSendsPKCEAndTheRedirectURI(t *testing.T) {

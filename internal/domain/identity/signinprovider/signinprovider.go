@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -24,6 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -145,7 +145,7 @@ type Config struct {
 	Credentials config.SigninProviders
 	// AppURL is the public address of the Instance, which the redirect URI each provider is told to
 	// use derives from.
-	AppURL string
+	AppURL origin.Origin
 	// Endpoints replace where a provider is reached, by name. A test points a provider at its fake;
 	// nothing else does, so it is nil in production.
 	Endpoints map[string]Endpoints
@@ -216,8 +216,8 @@ func (p *Providers) OpenFlow(raw, provider string) (Flow, error) { return p.flow
 // RedirectURL is the redirect URI a provider is told to send the browser back to: the
 // callback operation under the public app URL. It is what an operator registers with the
 // provider.
-func RedirectURL(appURL, name string) string {
-	return strings.TrimRight(appURL, "/") + paths.Site + "/auth/signin/" + name + "/callback"
+func RedirectURL(appURL origin.Origin, name string) string {
+	return appURL.String() + paths.Site + "/auth/signin/" + name + "/callback"
 }
 
 // Enabled lists the enabled providers in catalog order.

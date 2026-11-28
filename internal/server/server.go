@@ -145,7 +145,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// specific pattern wins, so this never shadows the API prefixes above.
 	mux.Handle("/", spaHandler(spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
-	guard, err := crossOriginGuard(cfg.AppURL, cfg.CORSOrigins)
+	guard, err := crossOriginGuard(cfg.AppURL.String(), cfg.CORSOrigins)
 	if err != nil {
 		return nil, err
 	}
