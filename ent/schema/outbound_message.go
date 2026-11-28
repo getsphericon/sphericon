@@ -313,10 +313,7 @@ func (OutboundMessage) Indexes() []ent.Index {
 		index.Fields("workspace_id", "broadcast_recipient_id").
 			StorageKey("outbound_messages_workspace_id_broadcast_recipient_id"),
 		// The keys that need a lookup by the referenced row: its delete or its restriction check.
-		index.Fields("broadcast_id").
-			StorageKey("outbound_messages_broadcast_id"),
-		index.Fields("integration_id").
-			StorageKey("outbound_messages_integration_id"),
+		// The Broadcast's and the Integration's are served by the indexes above that lead with them.
 		index.Fields("workspace_id", "automation_id").
 			StorageKey("outbound_messages_workspace_id_automation_id"),
 		index.Fields("workspace_id", "automation_run_id").

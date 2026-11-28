@@ -238,11 +238,8 @@ func (AutomationRun) Indexes() []ent.Index {
 			StorageKey(OccurrenceEnrollmentIndex),
 		// The firing foreign key's index.
 		index.Fields("workspace_id", "firing_id"),
-		// Erasure reaches runs by contact; the leading workspace_id also serves workspace scans.
+		// Erasure reaches runs by contact, and deleting a Contact finds its runs by its foreign key.
 		index.Fields("workspace_id", "contact_id"),
-		// The contact foreign key's index: deleting a Contact finds its runs by it.
-		index.Fields("contact_id").
-			StorageKey("automation_runs_contact_id"),
 		// "Does an Enrollment stand on this version" decides rewrite or supersede.
 		index.Fields("workspace_id", "version_id"),
 		// Back an Automation's Results: its Enrollments that began, and those that ended, in a

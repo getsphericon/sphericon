@@ -50,8 +50,6 @@ func checkOf(t *testing.T, annotations []schema.Annotation, name string) string 
 		switch sql := a.(type) {
 		case entsql.Annotation:
 			checks = sql.Checks
-		case *entsql.Annotation:
-			checks = sql.Checks
 		}
 		if expr, ok := checks[name]; ok {
 			return expr

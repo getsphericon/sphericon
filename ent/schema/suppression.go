@@ -89,8 +89,5 @@ func (Suppression) Indexes() []ent.Index {
 		// above is, so this one is also the workspace_id foreign key's index.
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("suppressions_workspace_id_contact_id"),
-		// The contact foreign key's index: deleting a Contact finds its rows by it.
-		index.Fields("contact_id").
-			StorageKey("suppressions_contact_id"),
 	}
 }
