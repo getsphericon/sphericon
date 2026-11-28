@@ -58,7 +58,7 @@ func TestSiteLoginStartsASessionThatAuthorizes(t *testing.T) {
 	assert.Equal(t, "/", cookie.Path)
 	assert.True(t, cookie.HttpOnly)
 	assert.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
-	assert.Equal(t, strings.HasPrefix(cfg.AppURL, "https://"), cookie.Secure, "Secure whenever the instance is served over HTTPS")
+	assert.Equal(t, cfg.SecureCookies(), cookie.Secure, "Secure whenever the instance is served over HTTPS")
 	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
 
 	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, cookie.Value), "the cookie authorizes /site")

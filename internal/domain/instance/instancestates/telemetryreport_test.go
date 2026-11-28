@@ -71,14 +71,14 @@ func newRig(t *testing.T, version string, edit func(*config.Config)) *rig {
 	t.Helper()
 	env := testhelper.Setup(t)
 	recv := newReceiver(t, http.StatusNoContent)
-	cfg := &config.Config{TelemetryReceiverURL: recv.URL}
+	cfg := &config.Config{}
 	if edit != nil {
 		edit(cfg)
 	}
 	clk := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
 	host := testHost
 	host.AppVersion = version
-	client, err := telemetryapi.NewClient(cfg.TelemetryReceiverURL)
+	client, err := telemetryapi.NewClient(recv.URL)
 	require.NoError(t, err)
 	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}), clk.Now,
 		nil, nil, nil, host, client, slog.Default())

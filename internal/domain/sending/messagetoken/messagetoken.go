@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -50,10 +51,10 @@ type Tracker struct {
 	baseURL    string
 }
 
-// New builds a Tracker. baseURL is the public origin (e.g. https://sphericon.localhost);
-// a trailing slash is trimmed. now is the Instance clock a confirmation link expires by.
-func New(secret, baseURL string, now func() time.Time, verifyWith ...string) *Tracker {
-	t := &Tracker{secret: []byte(secret), now: now, baseURL: strings.TrimRight(baseURL, "/")}
+// New builds a Tracker. base is the public origin (e.g. https://sphericon.localhost). now is the
+// Instance clock a confirmation link expires by.
+func New(secret string, base origin.Origin, now func() time.Time, verifyWith ...string) *Tracker {
+	t := &Tracker{secret: []byte(secret), now: now, baseURL: base.String()}
 	for _, v := range verifyWith {
 		t.verifyWith = append(t.verifyWith, []byte(v))
 	}

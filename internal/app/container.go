@@ -8,10 +8,8 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -429,7 +427,7 @@ var staffPackage = do.Package(
 			Secret: cfg.StaffJWTSecret, SessionTTL: cfg.StaffSessionTTL, SecureCookies: cfg.SecureCookies(), Clock: do.MustInvoke[Clock](i),
 			Attempts: do.MustInvoke[*throttle.Attempts](i), Passwords: do.MustInvoke[*credentials.Hasher](i),
 		}
-		if err := members.Validate(cfg.JWTSecrets()); err != nil {
+		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
 			return nil, err
 		}
 		return staffmembers.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*secrets.Cipher](i), members), nil
@@ -589,7 +587,7 @@ var jobsPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{urlHost(cfg.AppURL), urlHost(cfg.TrackerURL)},
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerURL.Host()},
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
@@ -842,7 +840,7 @@ var identityPackage = do.Package(
 			return nil, err
 		}
 		source := upgrade.NewGitHub(endpoint)
-		receiver, err := telemetryapi.NewClient(cfg.TelemetryReceiverURL)
+		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err
 		}
@@ -886,7 +884,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*passkeys.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		party, err := passkeys.NewRelyingParty(cfg.AppURL, cfg.JWTSecret)
+		party, err := passkeys.NewRelyingParty(cfg.AppURL.String(), cfg.JWTSecret)
 		if err != nil {
 			return nil, err
 		}
@@ -1154,7 +1152,7 @@ var surfacesPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
-			signinprovider.Config{Credentials: cfg.Signin.Enabled(), AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
+			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
 			&http.Client{Timeout: signinprovider.ProviderTimeout},
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
@@ -1408,14 +1406,4 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
-}
-
-// urlHost is the lower-case hostname of an origin such as https://app.example.com:8443, "" for
-// an empty or malformed one.
-func urlHost(origin string) string {
-	u, err := url.Parse(origin)
-	if err != nil {
-		return ""
-	}
-	return strings.ToLower(u.Hostname())
 }

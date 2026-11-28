@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -56,7 +57,7 @@ func healthy(t *testing.T) doctor.Input {
 
 	return doctor.Input{
 		Config: &config.Config{
-			AppURL:                   app.URL,
+			AppURL:                   origin.Origin(app.URL),
 			EncryptionKey:            key,
 			JWTSecret:                strings.Repeat("k3", 20),
 			SMTPHost:                 "smtp.example.test",
@@ -165,18 +166,14 @@ func TestMissingSMTPHostFailsOnlyWhileVerificationNeedsMail(t *testing.T) {
 
 func TestAppURLChecks(t *testing.T) {
 	for name, tc := range map[string]struct {
-		url          string
-		wellFormed   doctor.Status
+		url          origin.Origin
 		https        doctor.Status
 		reachable    doctor.Status
 		reachableURL bool
 	}{
-		"path":           {url: "https://sphericon.example.com/app", wellFormed: doctor.Fail, https: doctor.Skip, reachable: doctor.Skip},
-		"no scheme":      {url: "sphericon.example.com", wellFormed: doctor.Fail, https: doctor.Skip, reachable: doctor.Skip},
-		"plain http":     {url: "http://sphericon.example.com", wellFormed: doctor.Pass, https: doctor.Fail, reachable: doctor.Fail},
-		"local http":     {url: "http://localhost:3000", wellFormed: doctor.Pass, https: doctor.Warn, reachable: doctor.Fail},
-		"unreachable":    {url: "https://sphericon.example.com", wellFormed: doctor.Pass, https: doctor.Pass, reachable: doctor.Fail},
-		"trailing slash": {url: "https://sphericon.example.com/", wellFormed: doctor.Pass, https: doctor.Pass, reachable: doctor.Fail},
+		"plain http":  {url: "http://sphericon.example.com", https: doctor.Fail, reachable: doctor.Fail},
+		"local http":  {url: "http://localhost:3000", https: doctor.Warn, reachable: doctor.Fail},
+		"unreachable": {url: "https://sphericon.example.com", https: doctor.Pass, reachable: doctor.Fail},
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := healthy(t)
@@ -186,7 +183,6 @@ func TestAppURLChecks(t *testing.T) {
 			})}
 			r := doctor.Run(t.Context(), in)
 
-			assert.Equal(t, tc.wellFormed, find(t, r, "app url").Status)
 			assert.Equal(t, tc.https, find(t, r, "app url https").Status)
 			assert.Equal(t, tc.reachable, find(t, r, "app url reachable").Status)
 		})
@@ -197,7 +193,7 @@ func TestAppURLThatAnswersNon200FailsReachability(t *testing.T) {
 	in := healthy(t)
 	down := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusBadGateway) }))
 	t.Cleanup(down.Close)
-	in.Config.AppURL, in.HTTP = down.URL, down.Client()
+	in.Config.AppURL, in.HTTP = origin.Origin(down.URL), down.Client()
 
 	c := find(t, doctor.Run(t.Context(), in), "app url reachable")
 	assert.Equal(t, doctor.Fail, c.Status)
@@ -293,7 +289,7 @@ func TestMailSentFromAnotherOriginWarns(t *testing.T) {
 	assert.Contains(t, moved.Fix, "redirect")
 
 	// Pointing the Instance back at that origin clears the warning.
-	in.Config.AppURL = "https://OLD.initech.test/"
+	in.Config.AppURL = "https://old.initech.test"
 	assert.Equal(t, doctor.Pass, find(t, doctor.Run(t.Context(), in), "app url in sent mail").Status)
 }
 

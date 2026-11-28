@@ -32,7 +32,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -42,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -64,13 +64,13 @@ type Deps struct {
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter
 	// AppURL is the Instance's own address, where the SPA's confirmation pages are.
-	AppURL string
+	AppURL origin.Origin
 }
 
 // New is the handler of the links (`/e/` and `/c/`).
 func New(d Deps) http.Handler {
 	mux := http.NewServeMux()
-	appURL := strings.TrimRight(d.AppURL, "/")
+	appURL := d.AppURL.String()
 
 	mux.HandleFunc("GET "+paths.LinkOpen+"{token}", func(w http.ResponseWriter, r *http.Request) {
 		err := d.Engagement.Open(r.Context(), r.PathValue("token"), hit(r, d.Limiter))

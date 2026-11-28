@@ -15,13 +15,14 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/caarlos0/env/v11"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -36,18 +37,12 @@ type Config struct {
 	// IsDev is true in the development and test environments (SPHERICON_ENV): it relaxes
 	// production-only behaviour locally.
 	IsDev bool
-	// IsE2E is true in the end-to-end environment (EnvE2E), a non-production env of its own.
-	IsE2E bool
+	// isE2E is true in the end-to-end environment (EnvE2E), a non-production env of its own.
+	isE2E bool
 
 	// Telemetry is false in the saas Mode, which sends no Telemetry report and locks the setting
 	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to the Instance's Owner.
 	Telemetry *bool
-	// TelemetryReceiverURL is where the daily Telemetry report goes. It is a constant of the
-	// binary with no environment variable (ADR 0032): a test points it at its own receiver.
-	TelemetryReceiverURL string
-	// TelemetrySchemaURL is the page that documents the Telemetry report's schema; the SPA
-	// links to it. A constant of the binary with no environment variable.
-	TelemetrySchemaURL string
 	// ReleaseCheck is the daily Release check for a newer release (ADR 0032): on in selfhosted,
 	// off in saas (ADR 0060). It sends nothing about the Instance and is independent of the
 	// Telemetry report and DO_NOT_TRACK.
@@ -77,15 +72,16 @@ type Environment struct {
 	// tracking and unsubscribe links are built on it, an `https://` origin makes the session cookie
 	// Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 	// invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
-	AppURL string `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
+	// A value with a path, a query or no http(s) scheme stops the start.
+	AppURL origin.Origin `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
 	// The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
 	// is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
-	// Empty serves MCP on `SPHERICON_APP_URL`.
-	MCPURL string `env:"SPHERICON_MCP_URL"`
+	// Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.
+	MCPURL origin.Origin `env:"SPHERICON_MCP_URL"`
 	// The public origin the tracker snippet loads `/t.js` from and posts `/collect` to, such as
 	// `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
-	// Empty uses `SPHERICON_APP_URL`.
-	TrackerURL string `env:"SPHERICON_TRACKER_URL"`
+	// Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
+	TrackerURL origin.Origin `env:"SPHERICON_TRACKER_URL"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
@@ -379,20 +375,19 @@ type DBPool struct {
 	RiverMaxConns int32 `env:"SPHERICON_RIVER_DB_MAX_CONNS" envDefault:"25"`
 }
 
-// telemetryReceiverURL is the address of the Telemetry report receiver, fixed in the binary.
-const telemetryReceiverURL = "https://telemetry.getsphericon.com"
+// TelemetryReceiverURL is where the daily Telemetry report goes, fixed in the binary with no
+// environment variable (ADR 0032).
+const TelemetryReceiverURL = "https://telemetry.getsphericon.com"
 
-// telemetrySchemaURL is the page that documents the Telemetry report's schema.
-const telemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
+// TelemetrySchemaURL is the page that documents the Telemetry report's schema; the SPA links to it.
+const TelemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
 
 // Load reads the configuration from the process environment. envName is the environment the
-// process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev and IsE2E.
+// process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev and isE2E.
 func Load(envName string) (*Config, error) {
 	cfg := &Config{
-		IsDev:                envName == EnvDevelopment || envName == EnvTest,
-		IsE2E:                envName == EnvE2E,
-		TelemetryReceiverURL: telemetryReceiverURL,
-		TelemetrySchemaURL:   telemetrySchemaURL,
+		IsDev: envName == EnvDevelopment || envName == EnvTest,
+		isE2E: envName == EnvE2E,
 	}
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
@@ -444,14 +439,8 @@ func (c *Config) JWTVerifySecrets() []string {
 	return []string{c.JWTSecretSecondary}
 }
 
-// JWTSecrets are every secret a session or a mailed link is accepted under: JWTSecret first,
-// then the verify-only ones.
-func (c *Config) JWTSecrets() []string {
-	return append([]string{c.JWTSecret}, c.JWTVerifySecrets()...)
-}
-
 // SecureCookies reports whether the session cookie is Secure: the public origin is https.
-func (c *Config) SecureCookies() bool { return strings.HasPrefix(c.AppURL, "https://") }
+func (c *Config) SecureCookies() bool { return c.AppURL.Secure() }
 
 // SystemMailConfigured reports whether the Instance has outbound mail, that is, a System
 // sender: the SES provider, or SMTP with a host. Without it there is none (ADR 0041).
@@ -461,26 +450,16 @@ func (c *Config) SystemMailConfigured() bool {
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.
-func (c *Config) MCPOrigin() string {
-	if c.MCPURL != "" {
-		return c.MCPURL
-	}
-	return c.AppURL
-}
+func (c *Config) MCPOrigin() origin.Origin { return cmp.Or(c.MCPURL, c.AppURL) }
 
 // TrackerOrigin is the public origin of the tracker: SPHERICON_TRACKER_URL when the deployment serves
 // /t.js and /collect on a host of its own, otherwise AppURL.
-func (c *Config) TrackerOrigin() string {
-	if c.TrackerURL != "" {
-		return strings.TrimRight(c.TrackerURL, "/")
-	}
-	return c.AppURL
-}
+func (c *Config) TrackerOrigin() origin.Origin { return cmp.Or(c.TrackerURL, c.AppURL) }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
 // links built from AppURL reach that listener.
 func (c *Config) UseListener(addr net.Addr) {
-	c.AppURL = "http://" + addr.String()
+	c.AppURL = origin.Origin("http://" + addr.String())
 	if _, port, err := net.SplitHostPort(addr.String()); err == nil {
 		c.Port = port
 	}
@@ -505,32 +484,21 @@ const (
 	EnvE2E = "e2e"
 )
 
-// secretVariables are the variables whose values `sphericon doctor` redacts.
-var secretVariables = []string{
-	"SPHERICON_DATABASE_URL",
-	"SPHERICON_JWT_SECRET",
-	"SPHERICON_JWT_SECRET_SECONDARY",
-	"SPHERICON_STAFF_JWT_SECRET",
-	"SPHERICON_ENCRYPTION_KEY",
-	"SPHERICON_SMTP_PASS",
-	"SPHERICON_LICENSE_KEY",
-	"SPHERICON_SES_ACCESS_KEY_ID",
-	"SPHERICON_SES_SECRET_ACCESS_KEY",
-	"SPHERICON_ACCOUNT_LINK_SIGNING_KEY",
-	"SPHERICON_BOOTSTRAP_TOKEN",
-	"SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET",
-	"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
-}
+// secretVariable matches the names of the variables that hold a secret, whose values `sphericon
+// doctor` redacts. A new secret variable is named to match it.
+var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
 
 // SecretValues lists every secret value of the process environment, plus the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
 // everything it prints.
 func SecretValues() []string {
 	var values []string
-	for _, name := range secretVariables {
-		values = append(values, os.Getenv(name))
-	}
-	for _, v := range slices.Clone(values) {
+	for _, name := range Variables() {
+		if !secretVariable.MatchString(name) {
+			continue
+		}
+		v := os.Getenv(name)
+		values = append(values, v)
 		if u, err := url.Parse(v); err == nil && u.User != nil {
 			if pw, ok := u.User.Password(); ok {
 				values = append(values, pw, url.QueryEscape(pw), url.PathEscape(pw))

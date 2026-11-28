@@ -42,7 +42,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 
 func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
 	a, base := lifecycleApp(t)
-	assert.Equal(t, base, a.Config.AppURL, "the public URL is derived from the listener")
+	assert.Equal(t, base, a.Config.AppURL.String(), "the public URL is derived from the listener")
 
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })

@@ -21,6 +21,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -40,12 +41,12 @@ const (
 
 // ResourceURL is the canonical URI of the protected MCP resource, served from
 // the MCP origin (the app origin unless SPHERICON_MCP_URL gives MCP its own host).
-func ResourceURL(mcpOrigin string) string { return strings.TrimSuffix(mcpOrigin, "/") + mcpPath }
+func ResourceURL(mcpOrigin origin.Origin) string { return mcpOrigin.String() + mcpPath }
 
 // ResourceMetadataURL is where /mcp points unauthenticated clients (RFC 9728),
 // on the MCP origin.
-func ResourceMetadataURL(mcpOrigin string) string {
-	return strings.TrimSuffix(mcpOrigin, "/") + protectedResourcePath + mcpPath
+func ResourceMetadataURL(mcpOrigin origin.Origin) string {
+	return mcpOrigin.String() + protectedResourcePath + mcpPath
 }
 
 const (
@@ -64,8 +65,8 @@ type Server struct {
 // New builds the server over the API tokens module, which exchanges a grant for a Connection, and
 // the OAuth clients module; appURL is the public origin and the OAuth issuer, and mcpURL the origin
 // of the MCP resource (the same as appURL on a single host).
-func New(connections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL string) *Server {
-	return &Server{connections: connections, clients: clients, issuer: strings.TrimSuffix(appURL, "/"), resource: ResourceURL(mcpURL)}
+func New(connections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
+	return &Server{connections: connections, clients: clients, issuer: appURL.String(), resource: ResourceURL(mcpURL)}
 }
 
 // Mount registers discovery, registration, authorize and token endpoints.

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -20,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -116,22 +116,16 @@ func checkSMTP(ctx context.Context, r *Report, in Input) {
 	r.add("system mail", Pass, detail, "")
 }
 
-// checkAppURL covers SPHERICON_APP_URL: well formed, https, and answering.
+// checkAppURL covers SPHERICON_APP_URL: https, and answering. Load already refused a value that
+// is not an origin.
 func checkAppURL(ctx context.Context, r *Report, in Input) {
 	cfg := in.Config
-	u, err := parseOrigin(cfg.AppURL)
-	if err != nil {
-		r.add("app url", Fail, fmt.Sprintf("SPHERICON_APP_URL %q is not an origin: %v", cfg.AppURL, err),
-			"Set it to the public origin of the Instance, for example https://sphericon.example.com (no path).")
-		r.add("app url https", Skip, "needs a well formed SPHERICON_APP_URL", "")
-		r.add("app url reachable", Skip, "needs a well formed SPHERICON_APP_URL", "")
-		return
-	}
+	u := cfg.AppURL
 	r.add("app url", Pass, u.String(), "")
 
-	loopback := isLoopback(u.Hostname())
+	loopback := isLoopback(u.Host())
 	switch {
-	case u.Scheme == "https":
+	case u.Secure():
 		r.add("app url https", Pass, "links and cookies use https", "")
 	case loopback || cfg.IsDev:
 		r.add("app url https", Warn, "SPHERICON_APP_URL is http: fine for local use only",
@@ -279,11 +273,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 		r.add(name, Fail, "not checked: the database is unreachable", "Fix the database check above first.")
 		return
 	}
-	current, err := parseOrigin(in.Config.AppURL)
-	if err != nil {
-		r.add(name, Skip, "needs a well formed SPHERICON_APP_URL", "")
-		return
-	}
+	current := in.Config.AppURL
 	origins, err := in.Ent.OutboundMessage.Query().
 		Where(outboundmessage.AppOriginNotNil(), outboundmessage.StatusEQ(outboundmessage.StatusSent),
 			outboundmessage.HasWorkspaceWith(workspaces.Live())).
@@ -302,7 +292,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	var other []string
 	stale := 0
 	for _, o := range origins {
-		if parsed, err := parseOrigin(o); err != nil || parsed.String() != current.String() {
+		if parsed, err := origin.Parse(o); err != nil || parsed != current {
 			stale++
 			if !slices.Contains(other, o) {
 				other = append(other, o)
@@ -316,25 +306,6 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	r.add(name, Warn, fmt.Sprintf("%d of the last %d sent messages carry links on %s, but SPHERICON_APP_URL is %s",
 		stale, len(origins), strings.Join(other, ", "), current),
 		"Unsubscribe, confirm and tracking links in mail already delivered still point at the old origin: keep a redirect from it to the new one at the reverse proxy, or restore SPHERICON_APP_URL (ADR 0036).")
-}
-
-// parseOrigin reads a public origin: http or https, a host, and nothing else but an optional
-// trailing slash. The result is normalized (lowercase scheme and host, no trailing slash).
-func parseOrigin(raw string) (*url.URL, error) {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	switch {
-	case err != nil:
-		return nil, err
-	case u.Scheme != "http" && u.Scheme != "https":
-		return nil, errors.New("the scheme must be http or https")
-	case u.Hostname() == "":
-		return nil, errors.New("the host is missing")
-	case u.User != nil:
-		return nil, errors.New("it must not carry a user name or password")
-	case (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "":
-		return nil, errors.New("it must have no path, query or fragment")
-	}
-	return &url.URL{Scheme: strings.ToLower(u.Scheme), Host: strings.ToLower(u.Host)}, nil
 }
 
 func isLoopback(host string) bool {

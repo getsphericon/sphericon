@@ -25,7 +25,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -39,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
@@ -53,7 +53,7 @@ type Notice struct {
 // Config is what the copy of the Notices needs from the Instance's configuration.
 type Config struct {
 	// AppURL is the address of the app, which every link of a Notice opens.
-	AppURL string
+	AppURL origin.Origin
 	// Support is where an Owner appeals a suspension or a warning, "" for none.
 	Support string
 	// TrackingTarget is the CNAME target a Tracking host points at, which the Tracking host
@@ -119,7 +119,7 @@ func accountFooter() string { return i18n.T(i18n.EmailAuthFooter, nil) }
 
 // appLink is the app's page path, with query q when it is not empty.
 func (u *Module) appLink(path string, q url.Values) string {
-	link := strings.TrimRight(u.cfg.AppURL, "/") + path
+	link := u.cfg.AppURL.String() + path
 	if len(q) > 0 {
 		link += "?" + q.Encode()
 	}

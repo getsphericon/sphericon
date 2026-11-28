@@ -242,11 +242,11 @@ func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 
 	foreign := hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, path)
 	assert.Equal(t, http.StatusFound, foreign.Code)
-	assert.Equal(t, cfg.AppURL+"/link-expired", foreign.Header().Get("Location"), "Umbrella's Tracking host does not serve Acme's link")
+	assert.Equal(t, cfg.AppURL.String()+"/link-expired", foreign.Header().Get("Location"), "Umbrella's Tracking host does not serve Acme's link")
 
 	gone := hostReq(env, http.MethodGet, "", "/c/no-such-token")
 	assert.Equal(t, http.StatusFound, gone.Code)
-	assert.Equal(t, cfg.AppURL+"/link-expired", gone.Header().Get("Location"))
+	assert.Equal(t, cfg.AppURL.String()+"/link-expired", gone.Header().Get("Location"))
 }
 
 // An email's click link carries its destination and its Workspace, so it still redirects on its own

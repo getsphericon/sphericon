@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -282,13 +283,13 @@ func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
 
 func TestResourceIndicatorMustBeTheMCPResource(t *testing.T) {
 	env := testhelper.Setup(t)
-	assertResourceIndicator(t, env, oauth.ResourceURL(appURL(t)), "https://elsewhere.example/mcp")
+	assertResourceIndicator(t, env, oauth.ResourceURL(origin.Origin(appURL(t))), "https://elsewhere.example/mcp")
 }
 
 func TestSplitHostResourceIndicatorIsTheMCPHostResource(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL }))
 	// the issuer-host resource is no longer the protected resource
-	assertResourceIndicator(t, env, oauth.ResourceURL(splitMCPURL), oauth.ResourceURL(appURL(t)))
+	assertResourceIndicator(t, env, oauth.ResourceURL(splitMCPURL), oauth.ResourceURL(origin.Origin(appURL(t))))
 }
 
 func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, mcpResource, wrong string) {

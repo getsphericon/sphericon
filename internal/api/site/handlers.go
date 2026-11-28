@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -101,7 +102,7 @@ type Handlers struct {
 	links           *users.Links
 	requests        *users.Requests
 	tracker         *messagetoken.Tracker
-	appURL          string
+	appURL          origin.Origin
 	outbound        *outboundmessages.Module
 	segments        *segments.Module
 	segmentSaving   *segmentsaving.UseCase
@@ -170,8 +171,8 @@ type Handlers struct {
 // AI agent connects (config.MCPOrigin) and where the tracker snippet loads from and posts to
 // (config.TrackerOrigin). A new one is a field here, one line in the resource and one in the wiring.
 type Origins struct {
-	MCP     string
-	Tracker string
+	MCP     origin.Origin
+	Tracker origin.Origin
 }
 
 // Deps is everything the /site handlers are built from. The domain modules are
@@ -232,7 +233,7 @@ type Deps struct {
 	CapturedMessages *capturedmessages.Module
 	Tokens           *authtoken.Signer
 	Tracker          *messagetoken.Tracker
-	AppURL           string
+	AppURL           origin.Origin
 	Audit            *auditlog.Log
 	// Attention reads what in a Workspace needs a member's action now.
 	Attention *needsattentionreport.UseCase

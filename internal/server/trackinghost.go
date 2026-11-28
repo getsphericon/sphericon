@@ -24,8 +24,8 @@ import (
 // learns the host's Workspace from auth.HostWorkspace. The well-known probe value is keyed by
 // cfg.JWTSecret.
 func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next, link http.Handler) http.Handler {
-	appHost := appHostname(cfg.AppURL)
-	trackerHost := appHostname(cfg.TrackerURL)
+	appHost := cfg.AppURL.Host()
+	trackerHost := cfg.TrackerURL.Host()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
 		if host == appHost {
@@ -115,12 +115,4 @@ func hostname(hostport string) string {
 		h = sh
 	}
 	return strings.ToLower(strings.TrimSuffix(h, "."))
-}
-
-func appHostname(appURL string) string {
-	h := strings.TrimPrefix(strings.TrimPrefix(appURL, "https://"), "http://")
-	if i := strings.IndexAny(h, "/?#"); i >= 0 {
-		h = h[:i]
-	}
-	return hostname(h)
 }

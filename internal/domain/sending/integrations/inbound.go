@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"slices"
-	"strings"
 
 	"github.com/go-faster/jx"
 
@@ -56,7 +55,7 @@ func (m *Module) HookURL(row *ent.Integration) string { return m.hookURL(row.Ing
 
 // hookURL is the hook URL of an ingest key.
 func (m *Module) hookURL(key string) string {
-	return strings.TrimRight(m.appURL, "/") + paths.Hooks + key
+	return m.appURL.String() + paths.Hooks + key
 }
 
 // RawOf renders params as the opaque object of a response.

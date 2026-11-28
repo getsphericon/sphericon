@@ -3,15 +3,14 @@ package config_test
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // unset removes a variable for the test and restores it afterwards.
@@ -66,10 +65,11 @@ func TestConfigLoadModeDecidesWhatDiffers(t *testing.T) {
 	require.False(t, *cfg.Telemetry, "saas keeps the Telemetry report off")
 }
 
+// The test binary is not a release build, so the dev license follows the environment alone.
 func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
-	cases := map[string][2]bool{
-		config.EnvDevelopment: {true, false},
-		config.EnvTest:        {true, false},
+	cases := map[string]struct{ dev, devLicense bool }{
+		config.EnvDevelopment: {true, true},
+		config.EnvTest:        {true, true},
 		config.EnvE2E:         {false, true},
 		config.EnvProduction:  {false, false},
 		"":                    {false, false},
@@ -77,7 +77,8 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 	for envName, want := range cases {
 		cfg, err := config.Load(envName)
 		require.NoError(t, err)
-		require.Equal(t, want, [2]bool{cfg.IsDev, cfg.IsE2E}, "SPHERICON_ENV=%q", envName)
+		require.Equal(t, want.dev, cfg.IsDev, "SPHERICON_ENV=%q", envName)
+		require.Equal(t, want.devLicense, cfg.TrustsDevLicense(), "SPHERICON_ENV=%q", envName)
 	}
 }
 
@@ -98,6 +99,9 @@ func TestConfigLoadRefusesAnUnknownValueOfOurTypes(t *testing.T) {
 	cases := map[string]string{
 		"SPHERICON_LOG_FORMAT":     "xml",
 		"SPHERICON_OUTBOUND_ALLOW": "n8n",
+		"SPHERICON_APP_URL":        "https://app.example/app",
+		"SPHERICON_MCP_URL":        "mcp.example",
+		"SPHERICON_TRACKER_URL":    "https://t.example?x=1",
 	}
 	for name, value := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -122,7 +126,7 @@ func TestConfigLoadOutboundAllowIsEmptyUnlessSet(t *testing.T) {
 	require.Equal(t, want, cfg.OutboundAllow)
 }
 
-func TestConfigLoadSigninProviderIsEnabledByItsClientID(t *testing.T) {
+func TestConfigLoadSigninProvidersReadTheirPrefixes(t *testing.T) {
 	unset(t, "SPHERICON_SIGNIN_GOOGLE_CLIENT_ID")
 	unset(t, "SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET")
 	t.Setenv("SPHERICON_SIGNIN_GITHUB_CLIENT_ID", "gh-id")
@@ -130,34 +134,51 @@ func TestConfigLoadSigninProviderIsEnabledByItsClientID(t *testing.T) {
 
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	require.Equal(t, map[string]config.SigninCredentials{
-		"github": {ClientID: "gh-id", ClientSecret: "gh-secret"},
-	}, cfg.Signin.Enabled())
+	require.Equal(t, config.SigninProviders{
+		GitHub: config.SigninCredentials{ClientID: "gh-id", ClientSecret: "gh-secret"},
+	}, cfg.Signin)
 }
 
-func TestConfigTrackerOrigin(t *testing.T) {
-	cfg := config.Config{AppURL: "https://app.example"}
-	onAppOrigin := cfg.TrackerOrigin()
-	cfg.TrackerURL = "https://t.example/"
-	onOwnHost := cfg.TrackerOrigin()
+func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
+	t.Setenv("SPHERICON_APP_URL", "https://App.Example/")
+	unset(t, "SPHERICON_MCP_URL")
+	t.Setenv("SPHERICON_TRACKER_URL", "")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, origin.Origin("https://app.example"), cfg.AppURL)
+	require.Equal(t, cfg.AppURL, cfg.MCPOrigin(), "an unset MCP URL serves MCP on the app origin")
+	require.Equal(t, cfg.AppURL, cfg.TrackerOrigin(), "an empty tracker URL serves the tracker on the app origin")
 
-	require.Equal(t, "https://app.example", onAppOrigin)
-	require.Equal(t, "https://t.example", onOwnHost)
+	t.Setenv("SPHERICON_TRACKER_URL", "https://t.example/")
+	t.Setenv("SPHERICON_MCP_URL", "https://mcp.example")
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, origin.Origin("https://t.example"), cfg.TrackerOrigin())
+	require.Equal(t, origin.Origin("https://mcp.example"), cfg.MCPOrigin())
 }
 
-// secretLooking matches the names of the variables that hold a secret.
-var secretLooking = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
-
-func TestEverySecretVariableIsRedacted(t *testing.T) {
-	secrets := lo.Filter(config.Variables(), func(name string, _ int) bool { return secretLooking.MatchString(name) })
-	require.NotEmpty(t, secrets)
-	for _, name := range secrets {
+func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
+	secrets := []string{
+		"SPHERICON_DATABASE_URL",
+		"SPHERICON_JWT_SECRET",
+		"SPHERICON_ENCRYPTION_KEY",
+		"SPHERICON_SMTP_PASS",
+		"SPHERICON_SES_ACCESS_KEY_ID",
+		"SPHERICON_BOOTSTRAP_TOKEN",
+		"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
+	}
+	public := []string{"SPHERICON_APP_URL", "SPHERICON_SMTP_USER", "SPHERICON_SIGNIN_GITHUB_CLIENT_ID"}
+	for _, name := range append(secrets, public...) {
+		require.Contains(t, config.Variables(), name)
 		t.Setenv(name, "value-of-"+name)
 	}
 
 	values := config.SecretValues()
 	for _, name := range secrets {
 		require.Containsf(t, values, "value-of-"+name, "%s is not redacted", name)
+	}
+	for _, name := range public {
+		require.NotContainsf(t, values, "value-of-"+name, "%s is redacted", name)
 	}
 }
 

@@ -102,7 +102,7 @@ func TestGoogleTrustRefusesAnUnverifiedAddressWhateverItsDomain(t *testing.T) {
 }
 
 func TestTrustRefusesAProviderThatIsNotEnabled(t *testing.T) {
-	p := newProvidersOf(nil)
+	p := newProvidersOf(config.SigninProviders{})
 
 	got := p.Trust("google", signinprovider.Profile{Email: "ann@gmail.com", EmailVerified: true})
 
@@ -110,7 +110,7 @@ func TestTrustRefusesAProviderThatIsNotEnabled(t *testing.T) {
 }
 
 func TestOnlyConfiguredProvidersAreListed(t *testing.T) {
-	none := newProvidersOf(nil)
+	none := newProvidersOf(config.SigninProviders{})
 	some := newProviders()
 
 	assert.Empty(t, none.Enabled())
@@ -119,7 +119,6 @@ func TestOnlyConfiguredProvidersAreListed(t *testing.T) {
 
 func TestRedirectURLDerivesFromTheAppURL(t *testing.T) {
 	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", signinprovider.RedirectURL("https://app.test", "google"))
-	assert.Equal(t, "https://app.test/site/auth/signin/google/callback", signinprovider.RedirectURL("https://app.test/", "google"))
 }
 
 func TestStartDrawsAFreshFlowAndSendsPKCEAndTheRedirectURI(t *testing.T) {
@@ -225,11 +224,11 @@ func FuzzOpenFlow(f *testing.F) {
 }
 
 func newProviders() *signinprovider.Providers {
-	return newProvidersOf(map[string]config.SigninCredentials{"google": {ClientID: "client-id", ClientSecret: "client-secret"}})
+	return newProvidersOf(config.SigninProviders{Google: config.SigninCredentials{ClientID: "client-id", ClientSecret: "client-secret"}})
 }
 
 // newProvidersOf enables the providers that have credentials, on the address https://app.test.
-func newProvidersOf(creds map[string]config.SigninCredentials) *signinprovider.Providers {
+func newProvidersOf(creds config.SigninProviders) *signinprovider.Providers {
 	return signinprovider.New(signinprovider.Config{Credentials: creds, AppURL: "https://app.test"},
 		http.DefaultClient, signinprovider.NewFlowCodec("secret-0123456789", time.Now))
 }

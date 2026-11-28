@@ -77,10 +77,10 @@ type Config struct {
 // SignIn reports whether the Staff sign-in is on: the Instance has a Staff member secret.
 func (c Config) SignIn() bool { return c.Secret != "" }
 
-// Validate refuses a configuration the Staff member cannot run on, against the site's JWT secrets:
-// the wiring checks it before it builds the module (New). The clock is always required; with no
+// Validate refuses a configuration the Staff member cannot run on, against the site's JWT secret
+// and its verify-only ones: the wiring checks it before it builds the module (New). The clock is always required; with no
 // secret the sign-in is off and there is nothing else to check.
-func (c Config) Validate(siteSecrets []string) error {
+func (c Config) Validate(siteSecret string, siteVerifyWith ...string) error {
 	if c.Clock == nil {
 		return errors.New("staffmembers: Config.Clock is required: the module reads the Instance clock")
 	}
@@ -90,8 +90,8 @@ func (c Config) Validate(siteSecrets []string) error {
 	if len(c.Secret) < minSecretLength {
 		return fmt.Errorf("SPHERICON_STAFF_JWT_SECRET must be at least %d characters (e.g. `openssl rand -hex 32`)", minSecretLength)
 	}
-	for _, siteSecret := range siteSecrets {
-		if subtle.ConstantTimeCompare([]byte(c.Secret), []byte(siteSecret)) == 1 {
+	for _, s := range append([]string{siteSecret}, siteVerifyWith...) {
+		if subtle.ConstantTimeCompare([]byte(c.Secret), []byte(s)) == 1 {
 			return errors.New("SPHERICON_STAFF_JWT_SECRET must differ from SPHERICON_JWT_SECRET and SPHERICON_JWT_SECRET_SECONDARY: a StaffMember session must never verify as a User's")
 		}
 	}

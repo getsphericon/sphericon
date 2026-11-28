@@ -1,7 +1,5 @@
 package config
 
-import "fmt"
-
 // LogFormat is how a log line is written: JSON for a machine, or coloured text for a person.
 type LogFormat string
 
@@ -15,11 +13,5 @@ const (
 // UnmarshalText reads SPHERICON_LOG_FORMAT: anything but a known format is an error, so a typo
 // never quietly means JSON.
 func (f *LogFormat) UnmarshalText(text []byte) error {
-	switch v := LogFormat(text); v {
-	case LogFormatJSON, LogFormatText:
-		*f = v
-		return nil
-	default:
-		return fmt.Errorf("must be %q or %q, got %q", LogFormatJSON, LogFormatText, text)
-	}
+	return oneOf(f, string(text), LogFormatJSON, LogFormatText)
 }

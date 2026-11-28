@@ -47,8 +47,8 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	if suspension.Is(sum.Workspace) && h.supportEmail != "" {
 		r.SupportEmail = siteapi.NewOptNilString(h.supportEmail)
 	}
-	r.McpUrl = h.origins.MCP
-	r.TrackerUrl = h.origins.Tracker
+	r.McpUrl = h.origins.MCP.String()
+	r.TrackerUrl = h.origins.Tracker.String()
 	if sum.TrackingTarget != "" {
 		r.TrackingTarget = siteapi.NewOptString(sum.TrackingTarget)
 	}

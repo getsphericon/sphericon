@@ -2,7 +2,6 @@ package site
 
 import (
 	"context"
-	"strings"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -40,7 +39,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 
 	// The copy-link is the invite's own delivery, so an Instance without outbound mail still
 	// invites; the Invitation's event mails the link too.
-	inviteURL := strings.TrimRight(h.appURL, "/") + "/invitations/" + issued.Token
+	inviteURL := h.appURL.String() + "/invitations/" + issued.Token
 
 	inv.Edges.Inviter = a.User
 	return &siteapi.SiteCreateInvitationResponse{
