@@ -9,7 +9,9 @@
 the domain modules, the surfaces' `Deps`, the handlers) as a lazy provider in a `do.Package`;
 a provider takes what it needs with `do.MustInvoke` while it builds and keeps no injector for a
 later lookup (a deferred lookup hides a cycle from the container, fails once the order of
-building changes and undoes the shutdown order). The server (`app.New`), the commands
+building changes and undoes the shutdown order). The modules `/site` and `/api` both call are
+one `surface.Shared` (`internal/api/surface`), which both surfaces' `Deps` embed and one provider builds,
+so a module both call is added there once. The server (`app.New`), the commands
 (`app.NewCommandApp`) and the test harness (`testhelper.Setup`) all build from it, the harness
 replacing only the seams `Container` names (`do.Override`) and setting the rest through the
 config. A new dependency is a provider there, never a constructor call in a handler, the

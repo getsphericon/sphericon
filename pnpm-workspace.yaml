@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - 'demo/*'
 # Install platform-native binaries (oxlint, oxfmt, tsgo, esbuild…) for every target: the
 # glibc dev container, the darwin host (so host LSP/CLI works), and both CPUs / CI.
 supportedArchitectures:

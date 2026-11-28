@@ -1,4 +1,4 @@
-import { Avatar, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -9,6 +9,7 @@ import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -132,13 +133,7 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
             title: t(($) => $.table.email),
             render: (record) => (
               <Group gap="sm" wrap="nowrap">
-                <Avatar
-                  size="sm"
-                  color="initials"
-                  name={contactName(record)}
-                  src={record.avatar ?? null}
-                  alt={contactName(record)}
-                />
+                <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                 <Text size="sm">{record.email}</Text>
               </Group>
             ),

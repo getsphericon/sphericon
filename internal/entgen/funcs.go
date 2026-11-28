@@ -58,7 +58,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		"isRevisionField": s.isRevisionField,
 		// revisionNoiseField reports whether f is written by an update whatever it changes: the
 		// revision, which the hook moves, or a moment of TimeMixin (updated_at, which its default sets),
-		// so ent.Unchanged does not compare it.
+		// so ent.IfChanged does not condition an update on it.
 		"revisionNoiseField": func(f *gen.Field) bool {
 			return s.isRevisionField(f) || slices.ContainsFunc(s.graph.Nodes, func(n *gen.Type) bool {
 				return slices.Contains(s.entities[n].timestamps, f)
@@ -74,6 +74,8 @@ func (s *Schema) Funcs() template.FuncMap {
 		// tenant is the Workspace, the tenant root every Workspace-owned entity belongs to: the scoped
 		// client edits its own row of it (scoped_tenant.tmpl).
 		"tenant": s.tenant,
+		// workspaceColumn is the column of the tenant every Workspace-owned row carries.
+		"workspaceColumn": func() string { return schema.WorkspaceColumn },
 		// auditedNodes lists the entities the scoped client records in the Audit log: the audited
 		// Workspace-owned ones, then the tenant when it is audited.
 		"auditedNodes": func() []*gen.Type {
@@ -113,9 +115,12 @@ func (s *Schema) Funcs() template.FuncMap {
 		"authoredFields": func(n *gen.Type) []*gen.Field {
 			return s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })
 		},
-		// auditIsKey reports whether an audited field is a reference to another row (an edge
-		// field of int64), which the Audit log records by its public form (ADR 0142).
-		"auditIsKey":     func(f *gen.Field) bool { return f.IsEdgeField() && f.Type.String() == "int64" },
+		// auditIsKey reports whether an audited field is a reference to another row by its id (an edge
+		// field, or a plain field with schema.ScopedRef), which the Audit log records by its public
+		// form (ADR 0142).
+		"auditIsKey": func(f *gen.Field) bool {
+			return f.Type.String() == "int64" && (f.IsEdgeField() || s.scopedRefTarget(f) != nil)
+		},
 		"auditSensitive": func(f *gen.Field) bool { return s.fields[f].sensitive },
 		"stateForm":      s.stateForm,
 		// discardClears lists the bools of n a Discard gives up (schema.GivenUpOnDiscard), which the

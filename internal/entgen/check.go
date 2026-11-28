@@ -69,6 +69,9 @@ const (
 	// RuleWorkspaceOutsideMixin: the Workspace column comes from WorkspaceMixin, or says with
 	// schema.NotWorkspaceOwned why it does not make its entity Workspace-owned.
 	RuleWorkspaceOutsideMixin Rule = "workspace-outside-mixin"
+	// RuleM2MThroughOwned: a many-to-many edge between two Workspace-owned entities goes through an
+	// edge table that is Workspace-owned too, whose rows carry workspace_id and composite keys.
+	RuleM2MThroughOwned Rule = "m2m-through-owned"
 )
 
 // Problem is one rule the schema breaks: where, which rule and what to do.
@@ -113,6 +116,14 @@ func (c *checker) check(n *gen.Type) {
 		c.add(Problem{Entity: n.Name, Rule: RuleAuthoredWithoutAuthors, Message: fmt.Sprintf(
 			"an entity with schema.Authored fields records its authors in a table of its own: add an entity with "+
 				"schema.AuthorMixin{Of: %s.Type}, TimeMixin and WorkspaceMixin, or drop the annotations", n.Name)})
+	}
+	for _, edge := range n.Edges {
+		if k.WorkspaceOwned && edge.M2M() && !edge.IsInverse() && c.s.kind(edge.Type).WorkspaceOwned &&
+			(edge.Through == nil || !c.s.kind(edge.Through).WorkspaceOwned) {
+			c.add(Problem{Entity: n.Name, Field: edge.Name, Rule: RuleM2MThroughOwned, Message: "a many-to-many edge " +
+				"between Workspace-owned entities goes through an edge table with WorkspaceMixin (edge.Through, contact_tag.go): " +
+				"an implicit join table has no workspace_id, so its keys cannot be composite (ADR 0017)"})
+		}
 	}
 	if k.PutAside() {
 		for _, idx := range n.Indexes {

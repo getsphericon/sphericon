@@ -1,0 +1,66 @@
+id: remote-image-loads-on-click
+snapshots:
+  '<Avatar size="sm" name={contactName(record)} src={record.avatar ?? null} />':
+    labels:
+      - source: src={record.avatar ?? null}
+        style: primary
+        start: 45
+        end: 72
+      - source: src
+        style: secondary
+        start: 45
+        end: 48
+      - source: avatar
+        style: secondary
+        start: 57
+        end: 63
+      - source: '{record.avatar ?? null}'
+        style: secondary
+        start: 49
+        end: 72
+  '<Box component="iframe" srcDoc={message.html} sandbox="" />':
+    labels:
+      - source: srcDoc={message.html}
+        style: primary
+        start: 24
+        end: 45
+      - source: srcDoc
+        style: secondary
+        start: 24
+        end: 30
+  '<Image srcSet={`${avatar} 2x`} />':
+    labels:
+      - source: srcSet={`${avatar} 2x`}
+        style: primary
+        start: 7
+        end: 30
+      - source: srcSet
+        style: secondary
+        start: 7
+        end: 13
+      - source: avatar
+        style: secondary
+        start: 18
+        end: 24
+      - source: '{`${avatar} 2x`}'
+        style: secondary
+        start: 14
+        end: 30
+  '<img src={contact.avatar} alt="" />':
+    labels:
+      - source: src={contact.avatar}
+        style: primary
+        start: 5
+        end: 25
+      - source: src
+        style: secondary
+        start: 5
+        end: 8
+      - source: avatar
+        style: secondary
+        start: 18
+        end: 24
+      - source: '{contact.avatar}'
+        style: secondary
+        start: 9
+        end: 25

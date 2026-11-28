@@ -48,15 +48,20 @@ overwrite a person, and a person overwrites them, the same way.
   and imports (`contacts` enrichment), a Rule's Tag action, an Automation's Tag step, the Tag
   endpoints of both surfaces, `PUT /broadcasts/{id}/segment`. Each of these changes what an editor of the row shows, so a save made
   over it is a real conflict. A write that changes nothing writes nothing: it moves neither
-  `revision` nor `updated_at`. The hook enforces it for every writer, before it moves the revision:
-  on an update of one row of a type with a revision (`UpdateOne`), it asks a generated comparison
-  (`ent.Unchanged`) that reads the row by its id and the update's own predicates and compares every
-  column the update writes, and when nothing differs it returns the row and does not write, so the
-  hooks after it see nothing. The predicates come first: a no-op over a stale revision, or over a
-  row a state predicate excludes, is refused like any other write. A JSON column compares by value
-  (jsonb reorders keys), a time at the microseconds Postgres keeps; an edge change, an added number
-  and a sealed column (its ciphertext is new each time) are changes, as is an update that names no
-  column (a touch, as a Contact's Tag change makes); in doubt, a change. An edit at a revision that
+  `revision` nor `updated_at`. The hook enforces it for every writer, in the write itself: on an
+  update of one row of a type with a revision (`UpdateOne`), a generated condition
+  (`ent.IfChanged`) adds to the UPDATE that some column it sets `IS DISTINCT FROM` the value (or one
+  it clears `IS NOT NULL`), so a real change reads nothing before it writes.
+  An UPDATE that matches no row is told apart by a read of the row by its id and the update's own
+  predicates, in the innermost hook: the row found is returned as the no-op's, and its absence is
+  the miss. The predicates come first: a no-op over a stale revision, or over a row a state
+  predicate excludes, is refused like any other write. The hooks between the two see a no-op as a
+  write that failed and record nothing; a guard, which decides before looking at any row, refuses
+  outside a transaction a no-op of a column its hook keeps, as it refuses that column's write.
+  Postgres compares what it would store: a JSON column as jsonb (by value, whatever the order of
+  its keys), a time at the microseconds it keeps, a sealed column by its ciphertext, which is new
+  each time. An edge change and an added number are changes, as is an update that names no column
+  (a touch, as a Contact's Tag change makes); in doubt, a change. An edit at a revision that
   sets nothing is no touch: it reads the row at its revision and writes nothing, refused as its
   write would be. A bulk `Update` is outside the rule: a state move is
   conditioned on the state it leaves (ADR 0109). A Versioned definition is outside it too: its

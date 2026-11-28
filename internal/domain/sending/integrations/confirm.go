@@ -24,18 +24,21 @@ type Confirmer interface {
 }
 
 // WebConfirmer is the Confirmer of an Instance: a GET through the SSRF-guarded client.
-type WebConfirmer struct{}
+type WebConfirmer struct{ client webhook.Doer }
 
-// NewWebConfirmer builds the Confirmer the wiring hands New.
-func NewWebConfirmer() *WebConfirmer { return &WebConfirmer{} }
+// NewWebConfirmer builds the Confirmer the wiring hands New, with the one client its
+// confirmations share.
+func NewWebConfirmer() *WebConfirmer {
+	return &WebConfirmer{client: webhook.NewClient(10 * time.Second)}
+}
 
 // Confirm fetches url and drains its answer; a status other than 2xx is an error.
-func (*WebConfirmer) Confirm(ctx context.Context, url string) error {
+func (c *WebConfirmer) Confirm(ctx context.Context, url string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return err
 	}
-	resp, err := webhook.NewClient(10 * time.Second).Do(req)
+	resp, err := c.client.Do(req)
 	if err != nil {
 		return err
 	}

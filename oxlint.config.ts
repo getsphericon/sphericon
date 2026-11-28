@@ -149,13 +149,13 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['src/**', 'packages/**'],
+      files: ['src/**', 'packages/**', 'demo/**'],
       rules: { 'react-hooks/rules-of-hooks': 'error' },
     },
     // Application code has named exports and reads its settings through the config module; the tool
     // configs at the repo root (vite, knip, oxlint, ...) must default-export and read process.env.
     {
-      files: ['src/**', 'packages/*/src/**'],
+      files: ['src/**', 'packages/*/src/**', 'demo/*/src/**'],
       rules: { 'import/no-default-export': 'error', 'node/no-process-env': 'error' },
     },
     // Text shown to a person comes from the catalog; the punctuation joining translated pieces is not text.

@@ -11,7 +11,8 @@ imports neither a surface nor `ee/`, and only the wiring packages (`internal/app
 component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client
 nor the container, and only the Edition (`ee/ee.go`, component `ee-edition`) builds them: no
 Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.md#enterprise-edition-layout)). The drivers (ADR 0102) are the API surfaces, their shared security
-handlers and Problem mapping (`internal/api/auth`, `internal/api/problem`), the public endpoints
+handlers and Problem mapping (`internal/api/auth`, `internal/api/problem`) and the modules `/site`
+and `/api` are both built from (`internal/api/surface`, component `api-surface`), the public endpoints
 with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Ingest hook
 `internal/api/hooks` and the edge's TLS question `internal/api/tlsask`, components `api-tracking`,
 `api-hooks` and `api-tlsask`, with the surfaces' rules; `internal/server` keeps the router and the

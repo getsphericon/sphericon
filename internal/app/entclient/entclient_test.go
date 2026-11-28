@@ -3,15 +3,22 @@ package entclient_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/app/entclient"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -126,6 +133,34 @@ func TestWhatAnUnchangedWriteIs(t *testing.T) {
 			},
 		},
 		{
+			name: "a column cleared that holds nothing",
+			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
+				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().ExecX(ctx)
+			},
+			write: func(ctx context.Context, env *testhelper.TestEnv) error {
+				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().Exec(ctx)
+			},
+			unchanged: true,
+		},
+		{
+			name: "a column cleared that holds a value",
+			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
+				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).ExecX(ctx)
+			},
+			write: func(ctx context.Context, env *testhelper.TestEnv) error {
+				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().Exec(ctx)
+			},
+		},
+		{
+			name: "a value set where the row holds nothing",
+			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
+				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().ExecX(ctx)
+			},
+			write: func(ctx context.Context, env *testhelper.TestEnv) error {
+				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).Exec(ctx)
+			},
+		},
+		{
 			name:    "an edge change, even one that moves no row",
 			prepare: func(context.Context, *testhelper.TestEnv) {},
 			write: func(ctx context.Context, env *testhelper.TestEnv) error {
@@ -158,6 +193,95 @@ func TestANoOpOverAStaleRevisionIsRefused(t *testing.T) {
 	err := env.DB.EmailTemplate.UpdateOneID(before.ID).Where(emailtemplate.Revision(before.Revision - 1)).SetName(before.Name).Exec(ctx)
 
 	assert.True(t, ent.IsNotFound(err), "%v", err)
+}
+
+// A write that changes something is the one statement: it is not preceded by a read of the row,
+// since the UPDATE itself is conditioned on changing it.
+func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	var statements []string
+	// A client with the application's hooks over a driver that logs each statement.
+	client := entclient.Core.NewTx(dialect.DebugWithContext(entsql.OpenDB(dialect.Postgres, env.SQLDB), func(_ context.Context, v ...any) {
+		if _, query, ok := strings.Cut(fmt.Sprint(v...), "query="); ok {
+			statements = append(statements, query)
+		}
+	}))
+
+	client.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
+
+	require.NotEmpty(t, statements)
+	assert.True(t, strings.HasPrefix(statements[0], "UPDATE"), "the first statement is the write: %s", statements[0])
+}
+
+// The condition is the update's own: a write of several columns, each of which another row holds
+// otherwise, moves only the row it names.
+func TestAConditionedWriteMovesOnlyItsRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	other := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision
+	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+
+	env.DB.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).SetSubject("Renamed").ExecX(ctx)
+
+	assert.Equal(t, welcome.Revision+1, env.DB.EmailTemplate.GetX(ctx, welcome.ID).Revision)
+	assert.Equal(t, other, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision)
+}
+
+// A write that changes nothing inside a transaction leaves the transaction's other writes, before
+// and after it, to commit with it.
+func TestANoOpInsideATransactionKeepsItsOtherWrites(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+
+	env.Feed(t, func(tx *ent.Client) error {
+		tx.EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetName("Before").ExecX(ctx)
+		tx.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).ExecX(ctx)
+		return tx.EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetSubject("After").Exec(ctx)
+	})
+
+	authored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID)
+	assert.Equal(t, []string{"Before", "After"}, []string{authored.Name, authored.Subject})
+	assert.Equal(t, welcome.Revision, env.DB.EmailTemplate.GetX(ctx, welcome.ID).Revision)
+}
+
+// The hooks after Revision record nothing for a write that changes nothing: it reaches them as a
+// write that failed, so a Workspace discarded again at the moment it holds takes no new position in
+// the Service feed.
+func TestANoOpTakesNoPositionInTheFeed(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	discard := func(tx *ent.Client) error {
+		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
+	}
+	position := func() int64 {
+		return env.DB.WorkspaceStanding.Query().Where(workspacestanding.WorkspaceID(fixtures.AcmeID)).OnlyX(ctx).FeedPosition
+	}
+	start := position()
+	env.Feed(t, discard)
+	before := position()
+	require.Greater(t, before, start, "a discard takes a position")
+
+	env.Feed(t, discard)
+
+	assert.Equal(t, before, position())
+}
+
+// A guard decides before looking at any row: outside a transaction it refuses a write of a column
+// its hook keeps even when the write would change nothing, as it refuses the write itself.
+func TestAGuardRefusesANoOpOfAColumnItKeeps(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	env.Feed(t, func(tx *ent.Client) error {
+		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
+	})
+
+	err := env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
+
+	assert.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 }
 
 // stamp is what moves on a write of the rows the cases touch: the revision and updated_at of each.

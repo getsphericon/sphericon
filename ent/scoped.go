@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -181,6 +182,14 @@ const (
 	RoleOf_Scoped_Workspace   = RoleRead
 )
 
+// wrote is what the run of a write reports beyond its error: the ids it created, the rows it read
+// back after the write (an update's), and whether every row it was given is gone (a delete by id).
+type wrote[T any] struct {
+	created []int64
+	rows    []*T
+	gone    bool
+}
+
 // written returns what a write made, or the zero value when it failed, so a row a rolled-back write
 // returned is never handed out.
 func written[T any](v T, err error) (T, error) {
@@ -211,1051 +220,52 @@ func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
 	return out
 }
 
-// uniqueIDs returns the sorted, de-duplicated ids.
-func uniqueIDs(ids []int64) []int64 {
-	s := slices.Clone(ids)
-	slices.Sort(s)
-	return slices.Compact(s)
+// scopedRef is the ids a write sets on one reference: name is the edge or field, entity and table
+// what it references.
+type scopedRef struct {
+	name, entity, table string
+	ids                 []int64
 }
 
-// verifyApiToken fails with ErrNotInWorkspace unless every id is a ApiToken of the Workspace.
-func (s *Scoped) verifyApiToken(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ApiToken.Query().Where(s.inApiToken(apitoken.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ApiToken: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAuditEntry fails with ErrNotInWorkspace unless every id is a AuditEntry of the Workspace.
-func (s *Scoped) verifyAuditEntry(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AuditEntry.Query().Where(s.inAuditEntry(auditentry.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AuditEntry: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomation fails with ErrNotInWorkspace unless every id is a Automation of the Workspace.
-func (s *Scoped) verifyAutomation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Automation.Query().Where(s.inAutomation(automation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Automation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationFigure fails with ErrNotInWorkspace unless every id is a AutomationFigure of the Workspace.
-func (s *Scoped) verifyAutomationFigure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationFigure.Query().Where(s.inAutomationFigure(automationfigure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationFigure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationOccurrenceCursor fails with ErrNotInWorkspace unless every id is a AutomationOccurrenceCursor of the Workspace.
-func (s *Scoped) verifyAutomationOccurrenceCursor(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationOccurrenceCursor.Query().Where(s.inAutomationOccurrenceCursor(automationoccurrencecursor.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationOccurrenceCursor: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationRun fails with ErrNotInWorkspace unless every id is a AutomationRun of the Workspace.
-func (s *Scoped) verifyAutomationRun(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationRun.Query().Where(s.inAutomationRun(automationrun.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationRun: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationSkippedEntry fails with ErrNotInWorkspace unless every id is a AutomationSkippedEntry of the Workspace.
-func (s *Scoped) verifyAutomationSkippedEntry(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationSkippedEntry.Query().Where(s.inAutomationSkippedEntry(automationskippedentry.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationSkippedEntry: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationStepRecord fails with ErrNotInWorkspace unless every id is a AutomationStepRecord of the Workspace.
-func (s *Scoped) verifyAutomationStepRecord(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationStepRecord.Query().Where(s.inAutomationStepRecord(automationsteprecord.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationStepRecord: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyAutomationVersion fails with ErrNotInWorkspace unless every id is a AutomationVersion of the Workspace.
-func (s *Scoped) verifyAutomationVersion(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.AutomationVersion.Query().Where(s.inAutomationVersion(automationversion.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("AutomationVersion: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBinding fails with ErrNotInWorkspace unless every id is a Binding of the Workspace.
-func (s *Scoped) verifyBinding(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Binding.Query().Where(s.inBinding(binding.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Binding: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBrandKit fails with ErrNotInWorkspace unless every id is a BrandKit of the Workspace.
-func (s *Scoped) verifyBrandKit(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BrandKit.Query().Where(s.inBrandKit(brandkit.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BrandKit: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcast fails with ErrNotInWorkspace unless every id is a Broadcast of the Workspace.
-func (s *Scoped) verifyBroadcast(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Broadcast.Query().Where(s.inBroadcast(broadcast.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Broadcast: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcastAuthor fails with ErrNotInWorkspace unless every id is a BroadcastAuthor of the Workspace.
-func (s *Scoped) verifyBroadcastAuthor(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BroadcastAuthor.Query().Where(s.inBroadcastAuthor(broadcastauthor.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BroadcastAuthor: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcastFigure fails with ErrNotInWorkspace unless every id is a BroadcastFigure of the Workspace.
-func (s *Scoped) verifyBroadcastFigure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BroadcastFigure.Query().Where(s.inBroadcastFigure(broadcastfigure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BroadcastFigure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyBroadcastRecipient fails with ErrNotInWorkspace unless every id is a BroadcastRecipient of the Workspace.
-func (s *Scoped) verifyBroadcastRecipient(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.BroadcastRecipient.Query().Where(s.inBroadcastRecipient(broadcastrecipient.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("BroadcastRecipient: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyCapturedMessage fails with ErrNotInWorkspace unless every id is a CapturedMessage of the Workspace.
-func (s *Scoped) verifyCapturedMessage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.CapturedMessage.Query().Where(s.inCapturedMessage(capturedmessage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("CapturedMessage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyConfirmation fails with ErrNotInWorkspace unless every id is a Confirmation of the Workspace.
-func (s *Scoped) verifyConfirmation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Confirmation.Query().Where(s.inConfirmation(confirmation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Confirmation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyConsentStamp fails with ErrNotInWorkspace unless every id is a ConsentStamp of the Workspace.
-func (s *Scoped) verifyConsentStamp(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ConsentStamp.Query().Where(s.inConsentStamp(consentstamp.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ConsentStamp: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContact fails with ErrNotInWorkspace unless every id is a Contact of the Workspace.
-func (s *Scoped) verifyContact(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Contact.Query().Where(s.inContact(contact.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Contact: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactDate fails with ErrNotInWorkspace unless every id is a ContactDate of the Workspace.
-func (s *Scoped) verifyContactDate(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactDate.Query().Where(s.inContactDate(contactdate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactDate: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImport fails with ErrNotInWorkspace unless every id is a ContactImport of the Workspace.
-func (s *Scoped) verifyContactImport(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImport.Query().Where(s.inContactImport(contactimport.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImport: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImportChunk fails with ErrNotInWorkspace unless every id is a ContactImportChunk of the Workspace.
-func (s *Scoped) verifyContactImportChunk(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImportChunk.Query().Where(s.inContactImportChunk(contactimportchunk.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImportChunk: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyContactImportReportRow fails with ErrNotInWorkspace unless every id is a ContactImportReportRow of the Workspace.
-func (s *Scoped) verifyContactImportReportRow(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ContactImportReportRow.Query().Where(s.inContactImportReportRow(contactimportreportrow.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ContactImportReportRow: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyControlGroupPeriod fails with ErrNotInWorkspace unless every id is a ControlGroupPeriod of the Workspace.
-func (s *Scoped) verifyControlGroupPeriod(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ControlGroupPeriod.Query().Where(s.inControlGroupPeriod(controlgroupperiod.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ControlGroupPeriod: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyCustomField fails with ErrNotInWorkspace unless every id is a CustomField of the Workspace.
-func (s *Scoped) verifyCustomField(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.CustomField.Query().Where(s.inCustomField(customfield.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("CustomField: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyDownloadLink fails with ErrNotInWorkspace unless every id is a DownloadLink of the Workspace.
-func (s *Scoped) verifyDownloadLink(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.DownloadLink.Query().Where(s.inDownloadLink(downloadlink.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("DownloadLink: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEmailTemplate fails with ErrNotInWorkspace unless every id is a EmailTemplate of the Workspace.
-func (s *Scoped) verifyEmailTemplate(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.EmailTemplate.Query().Where(s.inEmailTemplate(emailtemplate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("EmailTemplate: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEmailTemplateTransactionalUse fails with ErrNotInWorkspace unless every id is a EmailTemplateTransactionalUse of the Workspace.
-func (s *Scoped) verifyEmailTemplateTransactionalUse(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.EmailTemplateTransactionalUse.Query().Where(s.inEmailTemplateTransactionalUse(emailtemplatetransactionaluse.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("EmailTemplateTransactionalUse: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEngagementTrackingConsent fails with ErrNotInWorkspace unless every id is a EngagementTrackingConsent of the Workspace.
-func (s *Scoped) verifyEngagementTrackingConsent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.EngagementTrackingConsent.Query().Where(s.inEngagementTrackingConsent(engagementtrackingconsent.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("EngagementTrackingConsent: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyErasure fails with ErrNotInWorkspace unless every id is a Erasure of the Workspace.
-func (s *Scoped) verifyErasure(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Erasure.Query().Where(s.inErasure(erasure.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Erasure: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyEvent fails with ErrNotInWorkspace unless every id is a Event of the Workspace.
-func (s *Scoped) verifyEvent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Event.Query().Where(s.inEvent(event.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Event: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyFrequencyCap fails with ErrNotInWorkspace unless every id is a FrequencyCap of the Workspace.
-func (s *Scoped) verifyFrequencyCap(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.FrequencyCap.Query().Where(s.inFrequencyCap(frequencycap.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("FrequencyCap: %w", ErrNotInWorkspace)
+// verifyRefs fails with ErrNotInWorkspace, naming the first of refs that holds an id of no row of
+// its entity in the Workspace. It counts the rows of every reference in one statement, a scalar
+// subquery each, so a write that sets several references pays one round trip for all of them.
+func (s *Scoped) verifyRefs(ctx context.Context, refs ...scopedRef) error {
+	for i := range refs {
+		refs[i].ids = slices.Compact(slices.Sorted(slices.Values(refs[i].ids)))
 	}
-	return nil
-}
-
-// verifyFrequencyCount fails with ErrNotInWorkspace unless every id is a FrequencyCount of the Workspace.
-func (s *Scoped) verifyFrequencyCount(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.FrequencyCount.Query().Where(s.inFrequencyCount(frequencycount.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("FrequencyCount: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyHeldOrderEvent fails with ErrNotInWorkspace unless every id is a HeldOrderEvent of the Workspace.
-func (s *Scoped) verifyHeldOrderEvent(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.HeldOrderEvent.Query().Where(s.inHeldOrderEvent(heldorderevent.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("HeldOrderEvent: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyHold fails with ErrNotInWorkspace unless every id is a Hold of the Workspace.
-func (s *Scoped) verifyHold(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Hold.Query().Where(s.inHold(hold.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Hold: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIdentitySecret fails with ErrNotInWorkspace unless every id is a IdentitySecret of the Workspace.
-func (s *Scoped) verifyIdentitySecret(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.IdentitySecret.Query().Where(s.inIdentitySecret(identitysecret.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("IdentitySecret: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIntegration fails with ErrNotInWorkspace unless every id is a Integration of the Workspace.
-func (s *Scoped) verifyIntegration(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Integration.Query().Where(s.inIntegration(integration.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Integration: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyIntegrationProviderState fails with ErrNotInWorkspace unless every id is a IntegrationProviderState of the Workspace.
-func (s *Scoped) verifyIntegrationProviderState(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.IntegrationProviderState.Query().Where(s.inIntegrationProviderState(integrationproviderstate.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("IntegrationProviderState: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyInvitation fails with ErrNotInWorkspace unless every id is a Invitation of the Workspace.
-func (s *Scoped) verifyInvitation(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Invitation.Query().Where(s.inInvitation(invitation.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Invitation: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyJoinDomain fails with ErrNotInWorkspace unless every id is a JoinDomain of the Workspace.
-func (s *Scoped) verifyJoinDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.JoinDomain.Query().Where(s.inJoinDomain(joindomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("JoinDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyMembership fails with ErrNotInWorkspace unless every id is a Membership of the Workspace.
-func (s *Scoped) verifyMembership(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Membership.Query().Where(s.inMembership(membership.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Membership: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOAuthCode fails with ErrNotInWorkspace unless every id is a OAuthCode of the Workspace.
-func (s *Scoped) verifyOAuthCode(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OAuthCode.Query().Where(s.inOAuthCode(oauthcode.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OAuthCode: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOrder fails with ErrNotInWorkspace unless every id is a Order of the Workspace.
-func (s *Scoped) verifyOrder(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Order.Query().Where(s.inOrder(order.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Order: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOrderMovement fails with ErrNotInWorkspace unless every id is a OrderMovement of the Workspace.
-func (s *Scoped) verifyOrderMovement(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OrderMovement.Query().Where(s.inOrderMovement(ordermovement.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OrderMovement: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyOutboundMessage fails with ErrNotInWorkspace unless every id is a OutboundMessage of the Workspace.
-func (s *Scoped) verifyOutboundMessage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.OutboundMessage.Query().Where(s.inOutboundMessage(outboundmessage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("OutboundMessage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyProviderLimiter fails with ErrNotInWorkspace unless every id is a ProviderLimiter of the Workspace.
-func (s *Scoped) verifyProviderLimiter(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.ProviderLimiter.Query().Where(s.inProviderLimiter(providerlimiter.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("ProviderLimiter: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRule fails with ErrNotInWorkspace unless every id is a Rule of the Workspace.
-func (s *Scoped) verifyRule(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Rule.Query().Where(s.inRule(rule.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Rule: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleFiring fails with ErrNotInWorkspace unless every id is a RuleFiring of the Workspace.
-func (s *Scoped) verifyRuleFiring(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleFiring.Query().Where(s.inRuleFiring(rulefiring.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleFiring: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleVersion fails with ErrNotInWorkspace unless every id is a RuleVersion of the Workspace.
-func (s *Scoped) verifyRuleVersion(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleVersion.Query().Where(s.inRuleVersion(ruleversion.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleVersion: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyRuleVersionTrigger fails with ErrNotInWorkspace unless every id is a RuleVersionTrigger of the Workspace.
-func (s *Scoped) verifyRuleVersionTrigger(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.RuleVersionTrigger.Query().Where(s.inRuleVersionTrigger(ruleversiontrigger.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("RuleVersionTrigger: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySegment fails with ErrNotInWorkspace unless every id is a Segment of the Workspace.
-func (s *Scoped) verifySegment(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Segment.Query().Where(s.inSegment(segment.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Segment: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendCapLimiter fails with ErrNotInWorkspace unless every id is a SendCapLimiter of the Workspace.
-func (s *Scoped) verifySendCapLimiter(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendCapLimiter.Query().Where(s.inSendCapLimiter(sendcaplimiter.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendCapLimiter: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingDomain fails with ErrNotInWorkspace unless every id is a SendingDomain of the Workspace.
-func (s *Scoped) verifySendingDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingDomain.Query().Where(s.inSendingDomain(sendingdomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingDomainEnvelope fails with ErrNotInWorkspace unless every id is a SendingDomainEnvelope of the Workspace.
-func (s *Scoped) verifySendingDomainEnvelope(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingDomainEnvelope.Query().Where(s.inSendingDomainEnvelope(sendingdomainenvelope.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingDomainEnvelope: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySendingWindow fails with ErrNotInWorkspace unless every id is a SendingWindow of the Workspace.
-func (s *Scoped) verifySendingWindow(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.SendingWindow.Query().Where(s.inSendingWindow(sendingwindow.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("SendingWindow: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyStartToken fails with ErrNotInWorkspace unless every id is a StartToken of the Workspace.
-func (s *Scoped) verifyStartToken(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.StartToken.Query().Where(s.inStartToken(starttoken.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("StartToken: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifySuppression fails with ErrNotInWorkspace unless every id is a Suppression of the Workspace.
-func (s *Scoped) verifySuppression(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Suppression.Query().Where(s.inSuppression(suppression.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Suppression: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTag fails with ErrNotInWorkspace unless every id is a Tag of the Workspace.
-func (s *Scoped) verifyTag(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Tag.Query().Where(s.inTag(tag.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Tag: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTrackedLink fails with ErrNotInWorkspace unless every id is a TrackedLink of the Workspace.
-func (s *Scoped) verifyTrackedLink(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.TrackedLink.Query().Where(s.inTrackedLink(trackedlink.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("TrackedLink: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyTrackingDomain fails with ErrNotInWorkspace unless every id is a TrackingDomain of the Workspace.
-func (s *Scoped) verifyTrackingDomain(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.TrackingDomain.Query().Where(s.inTrackingDomain(trackingdomain.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("TrackingDomain: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyUnsubscribe fails with ErrNotInWorkspace unless every id is a Unsubscribe of the Workspace.
-func (s *Scoped) verifyUnsubscribe(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Unsubscribe.Query().Where(s.inUnsubscribe(unsubscribe.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Unsubscribe: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyUsage fails with ErrNotInWorkspace unless every id is a Usage of the Workspace.
-func (s *Scoped) verifyUsage(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.Usage.Query().Where(s.inUsage(usage.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
-	}
-	if n != len(ids) {
-		return fmt.Errorf("Usage: %w", ErrNotInWorkspace)
-	}
-	return nil
-}
-
-// verifyVisitor fails with ErrNotInWorkspace unless every id is a Visitor of the Workspace.
-func (s *Scoped) verifyVisitor(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
+	refs = slices.DeleteFunc(refs, func(r scopedRef) bool { return len(r.ids) == 0 })
+	if len(refs) == 0 {
 		return nil
-	}
-	n, err := s.c.Visitor.Query().Where(s.inVisitor(visitor.IDIn(ids...))...).Count(ctx)
-	if err != nil {
-		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("Visitor: %w", ErrNotInWorkspace)
+	counts := make([]string, len(refs))
+	args := []any{s.ws}
+	for i, r := range refs {
+		args = append(args, r.ids)
+		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "workspace_id" = $1 AND "id" = ANY($%d))`, r.table, len(args))
 	}
-	return nil
-}
-
-// verifyWebhookEndpoint fails with ErrNotInWorkspace unless every id is a WebhookEndpoint of the Workspace.
-func (s *Scoped) verifyWebhookEndpoint(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
-	}
-	n, err := s.c.WebhookEndpoint.Query().Where(s.inWebhookEndpoint(webhookendpoint.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	var rows sql.Rows
+	if err := s.c.driver.Query(ctx, "SELECT "+strings.Join(counts, ", "), args, &rows); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("WebhookEndpoint: %w", ErrNotInWorkspace)
+	defer rows.Close()
+	found := make([]int, len(refs))
+	dest := make([]any, len(refs))
+	for i := range found {
+		dest[i] = &found[i]
 	}
-	return nil
-}
-
-// verifyWebhookEndpointHealth fails with ErrNotInWorkspace unless every id is a WebhookEndpointHealth of the Workspace.
-func (s *Scoped) verifyWebhookEndpointHealth(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
-		return nil
+	if !rows.Next() {
+		return errors.Join(errors.New("ent: no row counting the references"), rows.Err())
 	}
-	n, err := s.c.WebhookEndpointHealth.Query().Where(s.inWebhookEndpointHealth(webhookendpointhealth.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	if err := rows.Scan(dest...); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("WebhookEndpointHealth: %w", ErrNotInWorkspace)
+	for i, r := range refs {
+		if found[i] != len(r.ids) {
+			return fmt.Errorf("%s: %s: %w", r.name, r.entity, ErrNotInWorkspace)
+		}
 	}
-	return nil
+	return rows.Close()
 }
 
 // ApiTokenScoped reaches ApiToken entities of one Workspace.
@@ -1298,9 +308,9 @@ func (t *ApiTokenScoped) Get(ctx context.Context, id int64) (*ApiToken, error) {
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predicate.ApiToken, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predicate.ApiToken, unchanged unchangedRows, run func(s *Scoped) (wrote[ApiToken], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*ApiToken
@@ -1310,27 +320,36 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*ApiToken, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.ApiToken.Query().Where(apitoken.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*ApiToken, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*ApiToken, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.ApiToken.Query().Where(apitoken.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -1349,13 +368,12 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 	return err
 }
 
-// checkApiToken verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkApiToken verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkApiToken(ctx context.Context, ms ...*ApiTokenMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*ApiTokenMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ApiTokenMutation).MembershipIDs)},
+	)
 }
 
 // ApiTokenScopedDeleteOne deletes one ApiToken: it keeps the row's id and its fences, and builds the
@@ -1387,8 +405,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ApiTokenScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inApiToken(x.where...)
-	return x.s.writeApiToken(ctx, "delete", append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ApiToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeApiToken(ctx, "delete", append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+		return wrote[ApiToken]{gone: true}, s.c.ApiToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -1421,10 +439,10 @@ const (
 func (x *ApiTokenScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inApiToken(x.where...)
 	var n int
-	err := x.s.writeApiToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeApiToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		var err error
 		n, err = s.c.ApiToken.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ApiToken]{}, err
 	})
 	return written(n, err)
 }
@@ -1646,15 +664,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ApiToken.
 func (x *ApiTokenScopedCreate) Save(ctx context.Context) (*ApiToken, error) {
 	var created *ApiToken
-	err := x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[ApiToken]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -1709,19 +727,19 @@ func (b *ApiTokenScopedCreateBulk) Save(ctx context.Context) ([]*ApiToken, error
 		return nil, err
 	}
 	var created []*ApiToken
-	err := b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[ApiToken]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -1979,15 +997,15 @@ func (u *ApiTokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ApiToken]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -2050,16 +1068,16 @@ func (u *ApiTokenScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ApiToken]{}, r.Exec(ctx)
 	})
 }
 
@@ -2248,13 +1266,13 @@ func (x *ApiTokenScopedUpdateOne) build(ctx context.Context, s *Scoped) (*ApiTok
 func (x *ApiTokenScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ApiToken, error) {
 	where := x.s.inApiToken(x.where...)
 	var updated *ApiToken
-	err := x.s.writeApiToken(ctx, verb, append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeApiToken(ctx, verb, append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ApiToken]{rows: []*ApiToken{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -2474,13 +1492,13 @@ func (x *ApiTokenScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inApiToken(x.where...)
 	var n int
-	err := x.s.writeApiToken(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeApiToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ApiToken]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ApiToken]{}, err
 	})
 	return written(n, err)
 }
@@ -2539,13 +1557,13 @@ func (t *AuditEntryScoped) Get(ctx context.Context, id int64) (*AuditEntry, erro
 // writeAuditEntry runs a write of AuditEntry rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAuditEntry(ctx context.Context, verb string, where []predicate.AuditEntry, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAuditEntry(ctx context.Context, verb string, where []predicate.AuditEntry, unchanged unchangedRows, run func(s *Scoped) (wrote[AuditEntry], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAuditEntry verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAuditEntry verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAuditEntry(ctx context.Context, ms ...*AuditEntryMutation) error {
 	return nil
 }
@@ -2579,8 +1597,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AuditEntryScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAuditEntry(x.where...)
-	return x.s.writeAuditEntry(ctx, "delete", append([]predicate.AuditEntry{auditentry.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AuditEntry.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAuditEntry(ctx, "delete", append([]predicate.AuditEntry{auditentry.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
+		return wrote[AuditEntry]{gone: true}, s.c.AuditEntry.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -2613,10 +1631,10 @@ const (
 func (x *AuditEntryScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAuditEntry(x.where...)
 	var n int
-	err := x.s.writeAuditEntry(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAuditEntry(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		var err error
 		n, err = s.c.AuditEntry.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AuditEntry]{}, err
 	})
 	return written(n, err)
 }
@@ -2964,15 +1982,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AuditEntry.
 func (x *AuditEntryScopedCreate) Save(ctx context.Context) (*AuditEntry, error) {
 	var created *AuditEntry
-	err := x.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
-		return nil, nil
+		return wrote[AuditEntry]{}, nil
 	})
 	return written(created, err)
 }
@@ -3027,15 +2045,15 @@ func (b *AuditEntryScopedCreateBulk) Save(ctx context.Context) ([]*AuditEntry, e
 		return nil, err
 	}
 	var created []*AuditEntry
-	err := b.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
-		return nil, nil
+		return wrote[AuditEntry]{}, nil
 	})
 	return written(created, err)
 }
@@ -3208,15 +2226,15 @@ func (u *AuditEntryScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *AuditEntryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AuditEntry]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -3275,16 +2293,16 @@ func (u *AuditEntryScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAuditEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AuditEntry]{}, r.Exec(ctx)
 	})
 }
 
@@ -3389,13 +2407,13 @@ func (x *AuditEntryScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Audi
 func (x *AuditEntryScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AuditEntry, error) {
 	where := x.s.inAuditEntry(x.where...)
 	var updated *AuditEntry
-	err := x.s.writeAuditEntry(ctx, verb, append([]predicate.AuditEntry{auditentry.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAuditEntry(ctx, verb, append([]predicate.AuditEntry{auditentry.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AuditEntry]{rows: []*AuditEntry{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -3531,13 +2549,13 @@ func (x *AuditEntryScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inAuditEntry(x.where...)
 	var n int
-	err := x.s.writeAuditEntry(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAuditEntry(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AuditEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AuditEntry]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AuditEntry]{}, err
 	})
 	return written(n, err)
 }
@@ -3593,29 +2611,32 @@ func (t *AutomationScoped) Query() *AutomationQuery {
 	return t.s.c.Automation.Query().Where(t.s.inAutomation(automation.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Automation query confined to the Workspace that also sees archived rows.
-func (t *AutomationScoped) QueryWithArchived() *AutomationQuery {
+// all returns a Automation query confined to the Workspace that also sees the rows put aside.
+func (t *AutomationScoped) all() *AutomationQuery {
 	return t.s.c.Automation.Query().Where(t.s.inAutomation()...)
 }
+
+// QueryWithArchived returns a Automation query confined to the Workspace that also sees archived rows.
+func (t *AutomationScoped) QueryWithArchived() *AutomationQuery { return t.all() }
 
 // QueryArchived returns a Automation query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *AutomationScoped) QueryArchived() *AutomationQuery {
-	return t.QueryWithArchived().Where(automation.ArchivedAtNotNil())
+	return t.all().Where(automation.ArchivedAtNotNil())
 }
 
 // Get returns the Automation with the id, archived or not; a row of another Workspace is not found.
 func (t *AutomationScoped) Get(ctx context.Context, id int64) (*Automation, error) {
-	return t.QueryWithArchived().Where(automation.ID(id)).Only(ctx)
+	return t.all().Where(automation.ID(id)).Only(ctx)
 }
 
 // writeAutomation runs a write of Automation rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predicate.Automation, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predicate.Automation, unchanged unchangedRows, run func(s *Scoped) (wrote[Automation], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Automation
@@ -3625,27 +2646,36 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Automation, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Automation.Query().Where(automation.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Automation, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Automation, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Automation.Query().Where(automation.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -3664,25 +2694,16 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkAutomation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomation(ctx context.Context, ms ...*AutomationMutation) error {
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).VersionsIDs)); err != nil {
-		return fmt.Errorf("versions: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).LiveVersionIDs)); err != nil {
-		return fmt.Errorf("live_version: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationMutation).DraftVersionIDs)); err != nil {
-		return fmt.Errorf("draft_version: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationMutation).RunsIDs)); err != nil {
-		return fmt.Errorf("runs: %w", err)
-	}
-	if err := s.verifyAutomationOccurrenceCursor(ctx, refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)); err != nil {
-		return fmt.Errorf("occurrence_cursor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "versions", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).VersionsIDs)},
+		scopedRef{name: "live_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).LiveVersionIDs)},
+		scopedRef{name: "draft_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).DraftVersionIDs)},
+		scopedRef{name: "runs", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationMutation).RunsIDs)},
+		scopedRef{name: "occurrence_cursor", entity: "AutomationOccurrenceCursor", table: "automation_occurrence_cursors", ids: refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept Automation with the id (ps fence it further); a row of
@@ -3705,11 +2726,11 @@ func (t *AutomationScoped) Unarchive(ctx context.Context, id int64) error {
 }
 
 func (t *AutomationScoped) setArchived(ctx context.Context, id int64, where []predicate.Automation, verb string, set func(*AutomationUpdateOne)) error {
-	return t.s.writeAutomation(ctx, verb, where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return t.s.writeAutomation(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		u := s.c.Automation.UpdateOneID(id).Where(where...)
 		set(u)
-		_, err := u.Save(ctx)
-		return nil, err
+		row, err := u.Save(ctx)
+		return wrote[Automation]{rows: []*Automation{row}}, err
 	})
 }
 
@@ -3742,8 +2763,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomation(x.where...)
-	return x.s.writeAutomation(ctx, "delete", append([]predicate.Automation{automation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Automation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomation(ctx, "delete", append([]predicate.Automation{automation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
+		return wrote[Automation]{gone: true}, s.c.Automation.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -3776,10 +2797,10 @@ const (
 func (x *AutomationScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomation(x.where...)
 	var n int
-	err := x.s.writeAutomation(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		var err error
 		n, err = s.c.Automation.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Automation]{}, err
 	})
 	return written(n, err)
 }
@@ -4053,15 +3074,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Automation.
 func (x *AutomationScopedCreate) Save(ctx context.Context) (*Automation, error) {
 	var created *Automation
-	err := x.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Automation]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -4116,19 +3137,19 @@ func (b *AutomationScopedCreateBulk) Save(ctx context.Context) ([]*Automation, e
 		return nil, err
 	}
 	var created []*Automation
-	err := b.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Automation]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -4406,15 +3427,15 @@ func (u *AutomationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Automation]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -4477,16 +3498,16 @@ func (u *AutomationScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Automation]{}, r.Exec(ctx)
 	})
 }
 
@@ -4842,13 +3863,13 @@ func (x *AutomationScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Auto
 func (x *AutomationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Automation, error) {
 	where := x.s.inAutomation(x.where...)
 	var updated *Automation
-	err := x.s.writeAutomation(ctx, verb, append([]predicate.Automation{automation.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomation(ctx, verb, append([]predicate.Automation{automation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Automation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Automation]{rows: []*Automation{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -5228,13 +4249,13 @@ func (x *AutomationScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inAutomation(x.where...)
 	var n int
-	err := x.s.writeAutomation(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Automation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Automation]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Automation]{}, err
 	})
 	return written(n, err)
 }
@@ -5293,21 +4314,18 @@ func (t *AutomationFigureScoped) Get(ctx context.Context, id int64) (*Automation
 // writeAutomationFigure runs a write of AutomationFigure rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where []predicate.AutomationFigure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where []predicate.AutomationFigure, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationFigure], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationFigure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationFigure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationFigure(ctx context.Context, ms ...*AutomationFigureMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationFigureMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationFigureMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationFigureMutation).AutomationIDs)},
+		scopedRef{name: "version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationFigureMutation).VersionIDs)},
+	)
 }
 
 // AutomationFigureScopedDeleteOne deletes one AutomationFigure: it keeps the row's id and its fences, and builds the
@@ -5339,8 +4357,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationFigureScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationFigure(x.where...)
-	return x.s.writeAutomationFigure(ctx, "delete", append([]predicate.AutomationFigure{automationfigure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationFigure.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationFigure(ctx, "delete", append([]predicate.AutomationFigure{automationfigure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
+		return wrote[AutomationFigure]{gone: true}, s.c.AutomationFigure.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -5373,10 +4391,10 @@ const (
 func (x *AutomationFigureScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationFigure(x.where...)
 	var n int
-	err := x.s.writeAutomationFigure(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationFigure(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		var err error
 		n, err = s.c.AutomationFigure.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationFigure]{}, err
 	})
 	return written(n, err)
 }
@@ -5788,15 +4806,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationFigure.
 func (x *AutomationFigureScopedCreate) Save(ctx context.Context) (*AutomationFigure, error) {
 	var created *AutomationFigure
-	err := x.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationFigure]{}, nil
 	})
 	return written(created, err)
 }
@@ -5851,15 +4869,15 @@ func (b *AutomationFigureScopedCreateBulk) Save(ctx context.Context) ([]*Automat
 		return nil, err
 	}
 	var created []*AutomationFigure
-	err := b.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationFigure]{}, nil
 	})
 	return written(created, err)
 }
@@ -6368,15 +5386,15 @@ func (u *AutomationFigureScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationFigureScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationFigure]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -6435,16 +5453,16 @@ func (u *AutomationFigureScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationFigure]{}, r.Exec(ctx)
 	})
 }
 
@@ -6913,13 +5931,13 @@ func (x *AutomationFigureScopedUpdateOne) build(ctx context.Context, s *Scoped) 
 func (x *AutomationFigureScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationFigure, error) {
 	where := x.s.inAutomationFigure(x.where...)
 	var updated *AutomationFigure
-	err := x.s.writeAutomationFigure(ctx, verb, append([]predicate.AutomationFigure{automationfigure.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationFigure(ctx, verb, append([]predicate.AutomationFigure{automationfigure.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationFigure]{rows: []*AutomationFigure{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -7419,13 +6437,13 @@ func (x *AutomationFigureScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inAutomationFigure(x.where...)
 	var n int
-	err := x.s.writeAutomationFigure(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationFigure(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationFigure]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationFigure]{}, err
 	})
 	return written(n, err)
 }
@@ -7486,18 +6504,17 @@ func (t *AutomationOccurrenceCursorScoped) Get(ctx context.Context, id int64) (*
 // writeAutomationOccurrenceCursor runs a write of AutomationOccurrenceCursor rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationOccurrenceCursor(ctx context.Context, verb string, where []predicate.AutomationOccurrenceCursor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationOccurrenceCursor(ctx context.Context, verb string, where []predicate.AutomationOccurrenceCursor, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationOccurrenceCursor], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationOccurrenceCursor verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationOccurrenceCursor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationOccurrenceCursor(ctx context.Context, ms ...*AutomationOccurrenceCursorMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationOccurrenceCursorMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationOccurrenceCursorMutation).AutomationIDs)},
+	)
 }
 
 // AutomationOccurrenceCursorScopedDeleteOne deletes one AutomationOccurrenceCursor: it keeps the row's id and its fences, and builds the
@@ -7529,8 +6546,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationOccurrenceCursorScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationOccurrenceCursor(x.where...)
-	return x.s.writeAutomationOccurrenceCursor(ctx, "delete", append([]predicate.AutomationOccurrenceCursor{automationoccurrencecursor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationOccurrenceCursor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationOccurrenceCursor(ctx, "delete", append([]predicate.AutomationOccurrenceCursor{automationoccurrencecursor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
+		return wrote[AutomationOccurrenceCursor]{gone: true}, s.c.AutomationOccurrenceCursor.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -7563,10 +6580,10 @@ const (
 func (x *AutomationOccurrenceCursorScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationOccurrenceCursor(x.where...)
 	var n int
-	err := x.s.writeAutomationOccurrenceCursor(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationOccurrenceCursor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		var err error
 		n, err = s.c.AutomationOccurrenceCursor.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationOccurrenceCursor]{}, err
 	})
 	return written(n, err)
 }
@@ -7718,15 +6735,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationOccurrenceCursor.
 func (x *AutomationOccurrenceCursorScopedCreate) Save(ctx context.Context) (*AutomationOccurrenceCursor, error) {
 	var created *AutomationOccurrenceCursor
-	err := x.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationOccurrenceCursor]{}, nil
 	})
 	return written(created, err)
 }
@@ -7781,15 +6798,15 @@ func (b *AutomationOccurrenceCursorScopedCreateBulk) Save(ctx context.Context) (
 		return nil, err
 	}
 	var created []*AutomationOccurrenceCursor
-	err := b.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationOccurrenceCursor]{}, nil
 	})
 	return written(created, err)
 }
@@ -8004,15 +7021,15 @@ func (u *AutomationOccurrenceCursorScopedUpsertOne) Exec(ctx context.Context) er
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationOccurrenceCursorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationOccurrenceCursor]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -8073,16 +7090,16 @@ func (u *AutomationOccurrenceCursorScopedUpsertBulk) Exec(ctx context.Context) e
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationOccurrenceCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationOccurrenceCursor]{}, r.Exec(ctx)
 	})
 }
 
@@ -8231,13 +7248,13 @@ func (x *AutomationOccurrenceCursorScopedUpdateOne) build(ctx context.Context, s
 func (x *AutomationOccurrenceCursorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationOccurrenceCursor, error) {
 	where := x.s.inAutomationOccurrenceCursor(x.where...)
 	var updated *AutomationOccurrenceCursor
-	err := x.s.writeAutomationOccurrenceCursor(ctx, verb, append([]predicate.AutomationOccurrenceCursor{automationoccurrencecursor.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationOccurrenceCursor(ctx, verb, append([]predicate.AutomationOccurrenceCursor{automationoccurrencecursor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationOccurrenceCursor]{rows: []*AutomationOccurrenceCursor{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -8417,13 +7434,13 @@ func (x *AutomationOccurrenceCursorScopedUpdate) Save(ctx context.Context) (int,
 	}
 	where := x.s.inAutomationOccurrenceCursor(x.where...)
 	var n int
-	err := x.s.writeAutomationOccurrenceCursor(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationOccurrenceCursor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationOccurrenceCursor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationOccurrenceCursor]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationOccurrenceCursor]{}, err
 	})
 	return written(n, err)
 }
@@ -8482,30 +7499,21 @@ func (t *AutomationRunScoped) Get(ctx context.Context, id int64) (*AutomationRun
 // writeAutomationRun runs a write of AutomationRun rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationRun(ctx context.Context, verb string, where []predicate.AutomationRun, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationRun(ctx context.Context, verb string, where []predicate.AutomationRun, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationRun], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationRun verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationRun verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationRun(ctx context.Context, ms ...*AutomationRunMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationRunMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*AutomationRunMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationRunMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationRunMutation).FiringIDs)); err != nil {
-		return fmt.Errorf("firing: %w", err)
-	}
-	if err := s.verifyAutomationStepRecord(ctx, refIDs(ms, (*AutomationRunMutation).StepRecordsIDs)); err != nil {
-		return fmt.Errorf("step_records: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationRunMutation).AutomationIDs)},
+		scopedRef{name: "version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationRunMutation).VersionIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*AutomationRunMutation).ContactIDs)},
+		scopedRef{name: "firing", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*AutomationRunMutation).FiringIDs)},
+		scopedRef{name: "step_records", entity: "AutomationStepRecord", table: "automation_step_records", ids: refIDs(ms, (*AutomationRunMutation).StepRecordsIDs)},
+	)
 }
 
 // AutomationRunScopedDeleteOne deletes one AutomationRun: it keeps the row's id and its fences, and builds the
@@ -8537,8 +7545,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationRunScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationRun(x.where...)
-	return x.s.writeAutomationRun(ctx, "delete", append([]predicate.AutomationRun{automationrun.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationRun.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationRun(ctx, "delete", append([]predicate.AutomationRun{automationrun.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
+		return wrote[AutomationRun]{gone: true}, s.c.AutomationRun.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -8571,10 +7579,10 @@ const (
 func (x *AutomationRunScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationRun(x.where...)
 	var n int
-	err := x.s.writeAutomationRun(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationRun(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		var err error
 		n, err = s.c.AutomationRun.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationRun]{}, err
 	})
 	return written(n, err)
 }
@@ -9024,15 +8032,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationRun.
 func (x *AutomationRunScopedCreate) Save(ctx context.Context) (*AutomationRun, error) {
 	var created *AutomationRun
-	err := x.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationRun]{}, nil
 	})
 	return written(created, err)
 }
@@ -9087,15 +8095,15 @@ func (b *AutomationRunScopedCreateBulk) Save(ctx context.Context) ([]*Automation
 		return nil, err
 	}
 	var created []*AutomationRun
-	err := b.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationRun]{}, nil
 	})
 	return written(created, err)
 }
@@ -9464,15 +8472,15 @@ func (u *AutomationRunScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationRunScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationRun]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -9531,16 +8539,16 @@ func (u *AutomationRunScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationRun(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationRun]{}, r.Exec(ctx)
 	})
 }
 
@@ -9973,13 +8981,13 @@ func (x *AutomationRunScopedUpdateOne) build(ctx context.Context, s *Scoped) (*A
 func (x *AutomationRunScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationRun, error) {
 	where := x.s.inAutomationRun(x.where...)
 	var updated *AutomationRun
-	err := x.s.writeAutomationRun(ctx, verb, append([]predicate.AutomationRun{automationrun.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationRun(ctx, verb, append([]predicate.AutomationRun{automationrun.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationRun]{rows: []*AutomationRun{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -10443,13 +9451,13 @@ func (x *AutomationRunScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inAutomationRun(x.where...)
 	var n int
-	err := x.s.writeAutomationRun(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationRun(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationRun], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationRun]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationRun]{}, err
 	})
 	return written(n, err)
 }
@@ -10510,24 +9518,19 @@ func (t *AutomationSkippedEntryScoped) Get(ctx context.Context, id int64) (*Auto
 // writeAutomationSkippedEntry runs a write of AutomationSkippedEntry rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationSkippedEntry(ctx context.Context, verb string, where []predicate.AutomationSkippedEntry, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationSkippedEntry(ctx context.Context, verb string, where []predicate.AutomationSkippedEntry, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationSkippedEntry], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationSkippedEntry verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationSkippedEntry verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationSkippedEntry(ctx context.Context, ms ...*AutomationSkippedEntryMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*AutomationSkippedEntryMutation).FiringIDs)); err != nil {
-		return fmt.Errorf("firing: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationSkippedEntryMutation).AutomationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*AutomationSkippedEntryMutation).ContactIDs)},
+		scopedRef{name: "firing", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*AutomationSkippedEntryMutation).FiringIDs)},
+	)
 }
 
 // AutomationSkippedEntryScopedDeleteOne deletes one AutomationSkippedEntry: it keeps the row's id and its fences, and builds the
@@ -10559,8 +9562,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationSkippedEntryScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationSkippedEntry(x.where...)
-	return x.s.writeAutomationSkippedEntry(ctx, "delete", append([]predicate.AutomationSkippedEntry{automationskippedentry.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationSkippedEntry.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationSkippedEntry(ctx, "delete", append([]predicate.AutomationSkippedEntry{automationskippedentry.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
+		return wrote[AutomationSkippedEntry]{gone: true}, s.c.AutomationSkippedEntry.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -10593,10 +9596,10 @@ const (
 func (x *AutomationSkippedEntryScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationSkippedEntry(x.where...)
 	var n int
-	err := x.s.writeAutomationSkippedEntry(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationSkippedEntry(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		var err error
 		n, err = s.c.AutomationSkippedEntry.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationSkippedEntry]{}, err
 	})
 	return written(n, err)
 }
@@ -10790,15 +9793,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationSkippedEntry.
 func (x *AutomationSkippedEntryScopedCreate) Save(ctx context.Context) (*AutomationSkippedEntry, error) {
 	var created *AutomationSkippedEntry
-	err := x.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationSkippedEntry]{}, nil
 	})
 	return written(created, err)
 }
@@ -10853,15 +9856,15 @@ func (b *AutomationSkippedEntryScopedCreateBulk) Save(ctx context.Context) ([]*A
 		return nil, err
 	}
 	var created []*AutomationSkippedEntry
-	err := b.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationSkippedEntry]{}, nil
 	})
 	return written(created, err)
 }
@@ -10986,15 +9989,15 @@ func (u *AutomationSkippedEntryScopedUpsertOne) Exec(ctx context.Context) error 
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationSkippedEntryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationSkippedEntry]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -11053,16 +10056,16 @@ func (u *AutomationSkippedEntryScopedUpsertBulk) Exec(ctx context.Context) error
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationSkippedEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationSkippedEntry]{}, r.Exec(ctx)
 	})
 }
 
@@ -11115,13 +10118,13 @@ func (x *AutomationSkippedEntryScopedUpdateOne) build(ctx context.Context, s *Sc
 func (x *AutomationSkippedEntryScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationSkippedEntry, error) {
 	where := x.s.inAutomationSkippedEntry(x.where...)
 	var updated *AutomationSkippedEntry
-	err := x.s.writeAutomationSkippedEntry(ctx, verb, append([]predicate.AutomationSkippedEntry{automationskippedentry.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationSkippedEntry(ctx, verb, append([]predicate.AutomationSkippedEntry{automationskippedentry.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationSkippedEntry]{rows: []*AutomationSkippedEntry{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -11205,13 +10208,13 @@ func (x *AutomationSkippedEntryScopedUpdate) Save(ctx context.Context) (int, err
 	}
 	where := x.s.inAutomationSkippedEntry(x.where...)
 	var n int
-	err := x.s.writeAutomationSkippedEntry(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationSkippedEntry(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationSkippedEntry], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationSkippedEntry]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationSkippedEntry]{}, err
 	})
 	return written(n, err)
 }
@@ -11272,18 +10275,17 @@ func (t *AutomationStepRecordScoped) Get(ctx context.Context, id int64) (*Automa
 // writeAutomationStepRecord runs a write of AutomationStepRecord rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationStepRecord(ctx context.Context, verb string, where []predicate.AutomationStepRecord, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationStepRecord(ctx context.Context, verb string, where []predicate.AutomationStepRecord, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationStepRecord], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationStepRecord verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationStepRecord verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationStepRecord(ctx context.Context, ms ...*AutomationStepRecordMutation) error {
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationStepRecordMutation).RunIDs)); err != nil {
-		return fmt.Errorf("run: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "run", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationStepRecordMutation).RunIDs)},
+	)
 }
 
 // AutomationStepRecordScopedDeleteOne deletes one AutomationStepRecord: it keeps the row's id and its fences, and builds the
@@ -11315,8 +10317,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationStepRecordScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationStepRecord(x.where...)
-	return x.s.writeAutomationStepRecord(ctx, "delete", append([]predicate.AutomationStepRecord{automationsteprecord.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationStepRecord.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationStepRecord(ctx, "delete", append([]predicate.AutomationStepRecord{automationsteprecord.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
+		return wrote[AutomationStepRecord]{gone: true}, s.c.AutomationStepRecord.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -11349,10 +10351,10 @@ const (
 func (x *AutomationStepRecordScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationStepRecord(x.where...)
 	var n int
-	err := x.s.writeAutomationStepRecord(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationStepRecord(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		var err error
 		n, err = s.c.AutomationStepRecord.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationStepRecord]{}, err
 	})
 	return written(n, err)
 }
@@ -11698,15 +10700,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationStepRecord.
 func (x *AutomationStepRecordScopedCreate) Save(ctx context.Context) (*AutomationStepRecord, error) {
 	var created *AutomationStepRecord
-	err := x.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationStepRecord]{}, nil
 	})
 	return written(created, err)
 }
@@ -11761,15 +10763,15 @@ func (b *AutomationStepRecordScopedCreateBulk) Save(ctx context.Context) ([]*Aut
 		return nil, err
 	}
 	var created []*AutomationStepRecord
-	err := b.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationStepRecord]{}, nil
 	})
 	return written(created, err)
 }
@@ -12210,15 +11212,15 @@ func (u *AutomationStepRecordScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationStepRecordScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationStepRecord]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -12277,16 +11279,16 @@ func (u *AutomationStepRecordScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationStepRecord(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationStepRecord]{}, r.Exec(ctx)
 	})
 }
 
@@ -12647,13 +11649,13 @@ func (x *AutomationStepRecordScopedUpdateOne) build(ctx context.Context, s *Scop
 func (x *AutomationStepRecordScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationStepRecord, error) {
 	where := x.s.inAutomationStepRecord(x.where...)
 	var updated *AutomationStepRecord
-	err := x.s.writeAutomationStepRecord(ctx, verb, append([]predicate.AutomationStepRecord{automationsteprecord.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationStepRecord(ctx, verb, append([]predicate.AutomationStepRecord{automationsteprecord.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationStepRecord]{rows: []*AutomationStepRecord{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -13045,13 +12047,13 @@ func (x *AutomationStepRecordScopedUpdate) Save(ctx context.Context) (int, error
 	}
 	where := x.s.inAutomationStepRecord(x.where...)
 	var n int
-	err := x.s.writeAutomationStepRecord(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationStepRecord(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationStepRecord], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationStepRecord]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationStepRecord]{}, err
 	})
 	return written(n, err)
 }
@@ -13110,21 +12112,18 @@ func (t *AutomationVersionScoped) Get(ctx context.Context, id int64) (*Automatio
 // writeAutomationVersion runs a write of AutomationVersion rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where []predicate.AutomationVersion, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where []predicate.AutomationVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationVersion], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkAutomationVersion verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkAutomationVersion verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationVersion(ctx context.Context, ms ...*AutomationVersionMutation) error {
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*AutomationVersionMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*AutomationVersionMutation).RunsIDs)); err != nil {
-		return fmt.Errorf("runs: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationVersionMutation).AutomationIDs)},
+		scopedRef{name: "runs", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationVersionMutation).RunsIDs)},
+	)
 }
 
 // AutomationVersionScopedDeleteOne deletes one AutomationVersion: it keeps the row's id and its fences, and builds the
@@ -13156,8 +12155,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *AutomationVersionScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inAutomationVersion(x.where...)
-	return x.s.writeAutomationVersion(ctx, "delete", append([]predicate.AutomationVersion{automationversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.AutomationVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeAutomationVersion(ctx, "delete", append([]predicate.AutomationVersion{automationversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
+		return wrote[AutomationVersion]{gone: true}, s.c.AutomationVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -13190,10 +12189,10 @@ const (
 func (x *AutomationVersionScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inAutomationVersion(x.where...)
 	var n int
-	err := x.s.writeAutomationVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		var err error
 		n, err = s.c.AutomationVersion.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[AutomationVersion]{}, err
 	})
 	return written(n, err)
 }
@@ -13419,15 +12418,15 @@ const (
 // Save verifies the references against the Workspace, then creates the AutomationVersion.
 func (x *AutomationVersionScopedCreate) Save(ctx context.Context) (*AutomationVersion, error) {
 	var created *AutomationVersion
-	err := x.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationVersion]{}, nil
 	})
 	return written(created, err)
 }
@@ -13482,15 +12481,15 @@ func (b *AutomationVersionScopedCreateBulk) Save(ctx context.Context) ([]*Automa
 		return nil, err
 	}
 	var created []*AutomationVersion
-	err := b.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
-		return nil, nil
+		return wrote[AutomationVersion]{}, nil
 	})
 	return written(created, err)
 }
@@ -13807,15 +12806,15 @@ func (u *AutomationVersionScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *AutomationVersionScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[AutomationVersion]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -13874,16 +12873,16 @@ func (u *AutomationVersionScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeAutomationVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[AutomationVersion]{}, r.Exec(ctx)
 	})
 }
 
@@ -14180,13 +13179,13 @@ func (x *AutomationVersionScopedUpdateOne) build(ctx context.Context, s *Scoped)
 func (x *AutomationVersionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationVersion, error) {
 	where := x.s.inAutomationVersion(x.where...)
 	var updated *AutomationVersion
-	err := x.s.writeAutomationVersion(ctx, verb, append([]predicate.AutomationVersion{automationversion.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationVersion(ctx, verb, append([]predicate.AutomationVersion{automationversion.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationVersion]{rows: []*AutomationVersion{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -14514,13 +13513,13 @@ func (x *AutomationVersionScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inAutomationVersion(x.where...)
 	var n int
-	err := x.s.writeAutomationVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeAutomationVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[AutomationVersion]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[AutomationVersion]{}, err
 	})
 	return written(n, err)
 }
@@ -14579,24 +13578,19 @@ func (t *BindingScoped) Get(ctx context.Context, id int64) (*Binding, error) {
 // writeBinding runs a write of Binding rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeBinding(ctx context.Context, verb string, where []predicate.Binding, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBinding(ctx context.Context, verb string, where []predicate.Binding, unchanged unchangedRows, run func(s *Scoped) (wrote[Binding], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkBinding verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBinding verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBinding(ctx context.Context, ms ...*BindingMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*BindingMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*BindingMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*BindingMutation).VisitorIDs)); err != nil {
-		return fmt.Errorf("visitor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*BindingMutation).IntegrationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*BindingMutation).ContactIDs)},
+		scopedRef{name: "visitor", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*BindingMutation).VisitorIDs)},
+	)
 }
 
 // BindingScopedDeleteOne deletes one Binding: it keeps the row's id and its fences, and builds the
@@ -14628,8 +13622,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BindingScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBinding(x.where...)
-	return x.s.writeBinding(ctx, "delete", append([]predicate.Binding{binding.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Binding.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBinding(ctx, "delete", append([]predicate.Binding{binding.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
+		return wrote[Binding]{gone: true}, s.c.Binding.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -14662,10 +13656,10 @@ const (
 func (x *BindingScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBinding(x.where...)
 	var n int
-	err := x.s.writeBinding(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBinding(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		var err error
 		n, err = s.c.Binding.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Binding]{}, err
 	})
 	return written(n, err)
 }
@@ -14859,15 +13853,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Binding.
 func (x *BindingScopedCreate) Save(ctx context.Context) (*Binding, error) {
 	var created *Binding
-	err := x.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
-		return nil, nil
+		return wrote[Binding]{}, nil
 	})
 	return written(created, err)
 }
@@ -14922,15 +13916,15 @@ func (b *BindingScopedCreateBulk) Save(ctx context.Context) ([]*Binding, error) 
 		return nil, err
 	}
 	var created []*Binding
-	err := b.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
-		return nil, nil
+		return wrote[Binding]{}, nil
 	})
 	return written(created, err)
 }
@@ -15127,15 +14121,15 @@ func (u *BindingScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *BindingScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Binding]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -15194,16 +14188,16 @@ func (u *BindingScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBinding(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Binding]{}, r.Exec(ctx)
 	})
 }
 
@@ -15384,13 +14378,13 @@ func (x *BindingScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Binding
 func (x *BindingScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Binding, error) {
 	where := x.s.inBinding(x.where...)
 	var updated *Binding
-	err := x.s.writeBinding(ctx, verb, append([]predicate.Binding{binding.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBinding(ctx, verb, append([]predicate.Binding{binding.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Binding], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Binding]{rows: []*Binding{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -15602,13 +14596,13 @@ func (x *BindingScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inBinding(x.where...)
 	var n int
-	err := x.s.writeBinding(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBinding(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Binding], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Binding]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Binding]{}, err
 	})
 	return written(n, err)
 }
@@ -15669,9 +14663,9 @@ func (t *BrandKitScoped) Get(ctx context.Context, id int64) (*BrandKit, error) {
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predicate.BrandKit, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predicate.BrandKit, unchanged unchangedRows, run func(s *Scoped) (wrote[BrandKit], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*BrandKit
@@ -15681,27 +14675,36 @@ func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predica
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*BrandKit, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.BrandKit.Query().Where(brandkit.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*BrandKit, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*BrandKit, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.BrandKit.Query().Where(brandkit.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -15720,8 +14723,8 @@ func (s *Scoped) writeBrandKit(ctx context.Context, verb string, where []predica
 	return err
 }
 
-// checkBrandKit verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBrandKit verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBrandKit(ctx context.Context, ms ...*BrandKitMutation) error {
 	return nil
 }
@@ -15755,8 +14758,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BrandKitScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBrandKit(x.where...)
-	return x.s.writeBrandKit(ctx, "delete", append([]predicate.BrandKit{brandkit.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.BrandKit.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBrandKit(ctx, "delete", append([]predicate.BrandKit{brandkit.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
+		return wrote[BrandKit]{gone: true}, s.c.BrandKit.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -15789,10 +14792,10 @@ const (
 func (x *BrandKitScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBrandKit(x.where...)
 	var n int
-	err := x.s.writeBrandKit(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBrandKit(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		var err error
 		n, err = s.c.BrandKit.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[BrandKit]{}, err
 	})
 	return written(n, err)
 }
@@ -16004,15 +15007,15 @@ const (
 // Save verifies the references against the Workspace, then creates the BrandKit.
 func (x *BrandKitScopedCreate) Save(ctx context.Context) (*BrandKit, error) {
 	var created *BrandKit
-	err := x.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[BrandKit]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -16067,19 +15070,19 @@ func (b *BrandKitScopedCreateBulk) Save(ctx context.Context) ([]*BrandKit, error
 		return nil, err
 	}
 	var created []*BrandKit
-	err := b.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[BrandKit]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -16403,15 +15406,15 @@ func (u *BrandKitScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[BrandKit]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -16474,16 +15477,16 @@ func (u *BrandKitScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBrandKit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[BrandKit]{}, r.Exec(ctx)
 	})
 }
 
@@ -16823,16 +15826,16 @@ func (x *BrandKitScopedUpdateOne) save(ctx context.Context, verb string, unchang
 	}
 	where := x.s.inBrandKit(x.where...)
 	var updated *BrandKit
-	err := x.s.writeBrandKit(ctx, verb, append([]predicate.BrandKit{brandkit.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBrandKit(ctx, verb, append([]predicate.BrandKit{brandkit.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[BrandKit]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[BrandKit]{rows: []*BrandKit{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -17104,13 +16107,13 @@ func (x *BrandKitScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inBrandKit(x.where...)
 	var n int
-	err := x.s.writeBrandKit(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBrandKit(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BrandKit], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BrandKit]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[BrandKit]{}, err
 	})
 	return written(n, err)
 }
@@ -17167,31 +16170,34 @@ func (t *BroadcastScoped) Query() *BroadcastQuery {
 	return t.s.c.Broadcast.Query().Where(t.s.inBroadcast(broadcast.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Broadcast query confined to the Workspace that also sees archived rows.
-func (t *BroadcastScoped) QueryWithArchived() *BroadcastQuery {
+// all returns a Broadcast query confined to the Workspace that also sees the rows put aside.
+func (t *BroadcastScoped) all() *BroadcastQuery {
 	return t.s.c.Broadcast.Query().Where(t.s.inBroadcast()...)
 }
+
+// QueryWithArchived returns a Broadcast query confined to the Workspace that also sees archived rows.
+func (t *BroadcastScoped) QueryWithArchived() *BroadcastQuery { return t.all() }
 
 // QueryArchived returns a Broadcast query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *BroadcastScoped) QueryArchived() *BroadcastQuery {
-	return t.QueryWithArchived().Where(broadcast.ArchivedAtNotNil())
+	return t.all().Where(broadcast.ArchivedAtNotNil())
 }
 
 // Get returns the Broadcast with the id, archived or not; a row of another Workspace is not found.
 func (t *BroadcastScoped) Get(ctx context.Context, id int64) (*Broadcast, error) {
-	return t.QueryWithArchived().Where(broadcast.ID(id)).Only(ctx)
+	return t.all().Where(broadcast.ID(id)).Only(ctx)
 }
 
 // writeBroadcast runs a write of Broadcast rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
 // one of whose Authored fields it changes, records the scope's Author in the BroadcastAuthor rows, in
 // the same transaction (ADR 0132).
-func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predicate.Broadcast, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predicate.Broadcast, unchanged unchangedRows, run func(s *Scoped) (wrote[Broadcast], error)) error {
 	if s.auditing() {
 		author, err := s.Author()
 		if err != nil {
@@ -17205,27 +16211,36 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Broadcast, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Broadcast.Query().Where(broadcast.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Broadcast, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Broadcast, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Broadcast.Query().Where(broadcast.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -17249,22 +16264,15 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 	return err
 }
 
-// checkBroadcast verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcast verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcast(ctx context.Context, ms ...*BroadcastMutation) error {
-	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*BroadcastMutation).RecipientsIDs)); err != nil {
-		return fmt.Errorf("recipients: %w", err)
-	}
-	if err := s.verifyBroadcastFigure(ctx, refIDs(ms, (*BroadcastMutation).FiguresIDs)); err != nil {
-		return fmt.Errorf("figures: %w", err)
-	}
-	if err := s.verifySegment(ctx, refIDs(ms, (*BroadcastMutation).SegmentIDs)); err != nil {
-		return fmt.Errorf("segment: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*BroadcastMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "recipients", entity: "BroadcastRecipient", table: "broadcast_recipients", ids: refIDs(ms, (*BroadcastMutation).RecipientsIDs)},
+		scopedRef{name: "figures", entity: "BroadcastFigure", table: "broadcast_figures", ids: refIDs(ms, (*BroadcastMutation).FiguresIDs)},
+		scopedRef{name: "segment", entity: "Segment", table: "segments", ids: refIDs(ms, (*BroadcastMutation).SegmentIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*BroadcastMutation).IntegrationIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept Broadcast with the id (ps fence it further); a row of
@@ -17287,11 +16295,11 @@ func (t *BroadcastScoped) Unarchive(ctx context.Context, id int64) error {
 }
 
 func (t *BroadcastScoped) setArchived(ctx context.Context, id int64, where []predicate.Broadcast, verb string, set func(*BroadcastUpdateOne)) error {
-	return t.s.writeBroadcast(ctx, verb, where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return t.s.writeBroadcast(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		u := s.c.Broadcast.UpdateOneID(id).Where(where...)
 		set(u)
-		_, err := u.Save(ctx)
-		return nil, err
+		row, err := u.Save(ctx)
+		return wrote[Broadcast]{rows: []*Broadcast{row}}, err
 	})
 }
 
@@ -17324,8 +16332,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BroadcastScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBroadcast(x.where...)
-	return x.s.writeBroadcast(ctx, "delete", append([]predicate.Broadcast{broadcast.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Broadcast.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBroadcast(ctx, "delete", append([]predicate.Broadcast{broadcast.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
+		return wrote[Broadcast]{gone: true}, s.c.Broadcast.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -17358,10 +16366,10 @@ const (
 func (x *BroadcastScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBroadcast(x.where...)
 	var n int
-	err := x.s.writeBroadcast(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcast(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		var err error
 		n, err = s.c.Broadcast.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Broadcast]{}, err
 	})
 	return written(n, err)
 }
@@ -17911,15 +16919,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Broadcast.
 func (x *BroadcastScopedCreate) Save(ctx context.Context) (*Broadcast, error) {
 	var created *Broadcast
-	err := x.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Broadcast]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -17974,19 +16982,19 @@ func (b *BroadcastScopedCreateBulk) Save(ctx context.Context) ([]*Broadcast, err
 		return nil, err
 	}
 	var created []*Broadcast
-	err := b.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Broadcast]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -18680,15 +17688,15 @@ func (u *BroadcastScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Broadcast]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -18751,16 +17759,16 @@ func (u *BroadcastScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBroadcast(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Broadcast]{}, r.Exec(ctx)
 	})
 }
 
@@ -19612,16 +18620,16 @@ func (x *BroadcastScopedUpdateOne) save(ctx context.Context, verb string, unchan
 	}
 	where := x.s.inBroadcast(x.where...)
 	var updated *Broadcast
-	err := x.s.writeBroadcast(ctx, verb, append([]predicate.Broadcast{broadcast.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcast(ctx, verb, append([]predicate.Broadcast{broadcast.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[Broadcast]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[Broadcast]{rows: []*Broadcast{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -20405,13 +19413,13 @@ func (x *BroadcastScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inBroadcast(x.where...)
 	var n int
-	err := x.s.writeBroadcast(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcast(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Broadcast], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Broadcast]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Broadcast]{}, err
 	})
 	return written(n, err)
 }
@@ -20470,21 +19478,18 @@ func (t *BroadcastAuthorScoped) Get(ctx context.Context, id int64) (*BroadcastAu
 // writeBroadcastAuthor runs a write of BroadcastAuthor rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeBroadcastAuthor(ctx context.Context, verb string, where []predicate.BroadcastAuthor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBroadcastAuthor(ctx context.Context, verb string, where []predicate.BroadcastAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastAuthor], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkBroadcastAuthor verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcastAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastAuthor(ctx context.Context, ms ...*BroadcastAuthorMutation) error {
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastAuthorMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyApiToken(ctx, refIDs(ms, (*BroadcastAuthorMutation).TokenIDs)); err != nil {
-		return fmt.Errorf("token: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastAuthorMutation).BroadcastIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*BroadcastAuthorMutation).TokenIDs)},
+	)
 }
 
 // BroadcastAuthorScopedDeleteOne deletes one BroadcastAuthor: it keeps the row's id and its fences, and builds the
@@ -20516,8 +19521,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BroadcastAuthorScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBroadcastAuthor(x.where...)
-	return x.s.writeBroadcastAuthor(ctx, "delete", append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.BroadcastAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBroadcastAuthor(ctx, "delete", append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		return wrote[BroadcastAuthor]{gone: true}, s.c.BroadcastAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -20550,10 +19555,10 @@ const (
 func (x *BroadcastAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBroadcastAuthor(x.where...)
 	var n int
-	err := x.s.writeBroadcastAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		var err error
 		n, err = s.c.BroadcastAuthor.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[BroadcastAuthor]{}, err
 	})
 	return written(n, err)
 }
@@ -20803,15 +19808,15 @@ const (
 // Save verifies the references against the Workspace, then creates the BroadcastAuthor.
 func (x *BroadcastAuthorScopedCreate) Save(ctx context.Context) (*BroadcastAuthor, error) {
 	var created *BroadcastAuthor
-	err := x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastAuthor]{}, nil
 	})
 	return written(created, err)
 }
@@ -20866,15 +19871,15 @@ func (b *BroadcastAuthorScopedCreateBulk) Save(ctx context.Context) ([]*Broadcas
 		return nil, err
 	}
 	var created []*BroadcastAuthor
-	err := b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastAuthor]{}, nil
 	})
 	return written(created, err)
 }
@@ -21165,15 +20170,15 @@ func (u *BroadcastAuthorScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *BroadcastAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[BroadcastAuthor]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -21232,16 +20237,16 @@ func (u *BroadcastAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[BroadcastAuthor]{}, r.Exec(ctx)
 	})
 }
 
@@ -21514,13 +20519,13 @@ func (x *BroadcastAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 func (x *BroadcastAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastAuthor, error) {
 	where := x.s.inBroadcastAuthor(x.where...)
 	var updated *BroadcastAuthor
-	err := x.s.writeBroadcastAuthor(ctx, verb, append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastAuthor(ctx, verb, append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastAuthor]{rows: []*BroadcastAuthor{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -21824,13 +20829,13 @@ func (x *BroadcastAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inBroadcastAuthor(x.where...)
 	var n int
-	err := x.s.writeBroadcastAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastAuthor]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastAuthor]{}, err
 	})
 	return written(n, err)
 }
@@ -21889,18 +20894,17 @@ func (t *BroadcastFigureScoped) Get(ctx context.Context, id int64) (*BroadcastFi
 // writeBroadcastFigure runs a write of BroadcastFigure rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []predicate.BroadcastFigure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []predicate.BroadcastFigure, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastFigure], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkBroadcastFigure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcastFigure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastFigure(ctx context.Context, ms ...*BroadcastFigureMutation) error {
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)},
+	)
 }
 
 // BroadcastFigureScopedDeleteOne deletes one BroadcastFigure: it keeps the row's id and its fences, and builds the
@@ -21932,8 +20936,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BroadcastFigureScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBroadcastFigure(x.where...)
-	return x.s.writeBroadcastFigure(ctx, "delete", append([]predicate.BroadcastFigure{broadcastfigure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.BroadcastFigure.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBroadcastFigure(ctx, "delete", append([]predicate.BroadcastFigure{broadcastfigure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
+		return wrote[BroadcastFigure]{gone: true}, s.c.BroadcastFigure.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -21966,10 +20970,10 @@ const (
 func (x *BroadcastFigureScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBroadcastFigure(x.where...)
 	var n int
-	err := x.s.writeBroadcastFigure(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastFigure(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		var err error
 		n, err = s.c.BroadcastFigure.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[BroadcastFigure]{}, err
 	})
 	return written(n, err)
 }
@@ -22397,15 +21401,15 @@ const (
 // Save verifies the references against the Workspace, then creates the BroadcastFigure.
 func (x *BroadcastFigureScopedCreate) Save(ctx context.Context) (*BroadcastFigure, error) {
 	var created *BroadcastFigure
-	err := x.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastFigure]{}, nil
 	})
 	return written(created, err)
 }
@@ -22460,15 +21464,15 @@ func (b *BroadcastFigureScopedCreateBulk) Save(ctx context.Context) ([]*Broadcas
 		return nil, err
 	}
 	var created []*BroadcastFigure
-	err := b.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastFigure]{}, nil
 	})
 	return written(created, err)
 }
@@ -22623,15 +21627,15 @@ func (u *BroadcastFigureScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *BroadcastFigureScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[BroadcastFigure]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -22690,16 +21694,16 @@ func (u *BroadcastFigureScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBroadcastFigure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[BroadcastFigure]{}, r.Exec(ctx)
 	})
 }
 
@@ -22784,13 +21788,13 @@ func (x *BroadcastFigureScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 func (x *BroadcastFigureScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastFigure, error) {
 	where := x.s.inBroadcastFigure(x.where...)
 	var updated *BroadcastFigure
-	err := x.s.writeBroadcastFigure(ctx, verb, append([]predicate.BroadcastFigure{broadcastfigure.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastFigure(ctx, verb, append([]predicate.BroadcastFigure{broadcastfigure.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastFigure]{rows: []*BroadcastFigure{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -22906,13 +21910,13 @@ func (x *BroadcastFigureScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inBroadcastFigure(x.where...)
 	var n int
-	err := x.s.writeBroadcastFigure(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastFigure(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastFigure]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastFigure]{}, err
 	})
 	return written(n, err)
 }
@@ -22973,21 +21977,18 @@ func (t *BroadcastRecipientScoped) Get(ctx context.Context, id int64) (*Broadcas
 // writeBroadcastRecipient runs a write of BroadcastRecipient rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeBroadcastRecipient(ctx context.Context, verb string, where []predicate.BroadcastRecipient, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeBroadcastRecipient(ctx context.Context, verb string, where []predicate.BroadcastRecipient, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastRecipient], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkBroadcastRecipient verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkBroadcastRecipient verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastRecipient(ctx context.Context, ms ...*BroadcastRecipientMutation) error {
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*BroadcastRecipientMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*BroadcastRecipientMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastRecipientMutation).BroadcastIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*BroadcastRecipientMutation).ContactIDs)},
+	)
 }
 
 // BroadcastRecipientScopedDeleteOne deletes one BroadcastRecipient: it keeps the row's id and its fences, and builds the
@@ -23019,8 +22020,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *BroadcastRecipientScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inBroadcastRecipient(x.where...)
-	return x.s.writeBroadcastRecipient(ctx, "delete", append([]predicate.BroadcastRecipient{broadcastrecipient.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.BroadcastRecipient.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeBroadcastRecipient(ctx, "delete", append([]predicate.BroadcastRecipient{broadcastrecipient.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
+		return wrote[BroadcastRecipient]{gone: true}, s.c.BroadcastRecipient.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -23053,10 +22054,10 @@ const (
 func (x *BroadcastRecipientScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inBroadcastRecipient(x.where...)
 	var n int
-	err := x.s.writeBroadcastRecipient(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastRecipient(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		var err error
 		n, err = s.c.BroadcastRecipient.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[BroadcastRecipient]{}, err
 	})
 	return written(n, err)
 }
@@ -23254,15 +22255,15 @@ const (
 // Save verifies the references against the Workspace, then creates the BroadcastRecipient.
 func (x *BroadcastRecipientScopedCreate) Save(ctx context.Context) (*BroadcastRecipient, error) {
 	var created *BroadcastRecipient
-	err := x.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastRecipient]{}, nil
 	})
 	return written(created, err)
 }
@@ -23317,15 +22318,15 @@ func (b *BroadcastRecipientScopedCreateBulk) Save(ctx context.Context) ([]*Broad
 		return nil, err
 	}
 	var created []*BroadcastRecipient
-	err := b.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
-		return nil, nil
+		return wrote[BroadcastRecipient]{}, nil
 	})
 	return written(created, err)
 }
@@ -23570,15 +22571,15 @@ func (u *BroadcastRecipientScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *BroadcastRecipientScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[BroadcastRecipient]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -23637,16 +22638,16 @@ func (u *BroadcastRecipientScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeBroadcastRecipient(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[BroadcastRecipient]{}, r.Exec(ctx)
 	})
 }
 
@@ -23879,13 +22880,13 @@ func (x *BroadcastRecipientScopedUpdateOne) build(ctx context.Context, s *Scoped
 func (x *BroadcastRecipientScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastRecipient, error) {
 	where := x.s.inBroadcastRecipient(x.where...)
 	var updated *BroadcastRecipient
-	err := x.s.writeBroadcastRecipient(ctx, verb, append([]predicate.BroadcastRecipient{broadcastrecipient.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastRecipient(ctx, verb, append([]predicate.BroadcastRecipient{broadcastrecipient.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastRecipient]{rows: []*BroadcastRecipient{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -24149,13 +23150,13 @@ func (x *BroadcastRecipientScopedUpdate) Save(ctx context.Context) (int, error) 
 	}
 	where := x.s.inBroadcastRecipient(x.where...)
 	var n int
-	err := x.s.writeBroadcastRecipient(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeBroadcastRecipient(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastRecipient], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[BroadcastRecipient]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[BroadcastRecipient]{}, err
 	})
 	return written(n, err)
 }
@@ -24214,21 +23215,18 @@ func (t *CapturedMessageScoped) Get(ctx context.Context, id int64) (*CapturedMes
 // writeCapturedMessage runs a write of CapturedMessage rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeCapturedMessage(ctx context.Context, verb string, where []predicate.CapturedMessage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeCapturedMessage(ctx context.Context, verb string, where []predicate.CapturedMessage, unchanged unchangedRows, run func(s *Scoped) (wrote[CapturedMessage], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkCapturedMessage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkCapturedMessage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkCapturedMessage(ctx context.Context, ms ...*CapturedMessageMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)},
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)},
+	)
 }
 
 // CapturedMessageScopedDeleteOne deletes one CapturedMessage: it keeps the row's id and its fences, and builds the
@@ -24260,8 +23258,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *CapturedMessageScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inCapturedMessage(x.where...)
-	return x.s.writeCapturedMessage(ctx, "delete", append([]predicate.CapturedMessage{capturedmessage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.CapturedMessage.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeCapturedMessage(ctx, "delete", append([]predicate.CapturedMessage{capturedmessage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
+		return wrote[CapturedMessage]{gone: true}, s.c.CapturedMessage.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -24294,10 +23292,10 @@ const (
 func (x *CapturedMessageScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inCapturedMessage(x.where...)
 	var n int
-	err := x.s.writeCapturedMessage(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCapturedMessage(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		var err error
 		n, err = s.c.CapturedMessage.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[CapturedMessage]{}, err
 	})
 	return written(n, err)
 }
@@ -24541,15 +23539,15 @@ const (
 // Save verifies the references against the Workspace, then creates the CapturedMessage.
 func (x *CapturedMessageScopedCreate) Save(ctx context.Context) (*CapturedMessage, error) {
 	var created *CapturedMessage
-	err := x.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
-		return nil, nil
+		return wrote[CapturedMessage]{}, nil
 	})
 	return written(created, err)
 }
@@ -24604,15 +23602,15 @@ func (b *CapturedMessageScopedCreateBulk) Save(ctx context.Context) ([]*Captured
 		return nil, err
 	}
 	var created []*CapturedMessage
-	err := b.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
-		return nil, nil
+		return wrote[CapturedMessage]{}, nil
 	})
 	return written(created, err)
 }
@@ -24753,15 +23751,15 @@ func (u *CapturedMessageScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *CapturedMessageScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[CapturedMessage]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -24820,16 +23818,16 @@ func (u *CapturedMessageScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeCapturedMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[CapturedMessage]{}, r.Exec(ctx)
 	})
 }
 
@@ -24924,13 +23922,13 @@ func (x *CapturedMessageScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 func (x *CapturedMessageScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*CapturedMessage, error) {
 	where := x.s.inCapturedMessage(x.where...)
 	var updated *CapturedMessage
-	err := x.s.writeCapturedMessage(ctx, verb, append([]predicate.CapturedMessage{capturedmessage.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCapturedMessage(ctx, verb, append([]predicate.CapturedMessage{capturedmessage.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[CapturedMessage]{rows: []*CapturedMessage{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -25056,13 +24054,13 @@ func (x *CapturedMessageScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inCapturedMessage(x.where...)
 	var n int
-	err := x.s.writeCapturedMessage(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCapturedMessage(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[CapturedMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CapturedMessage]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[CapturedMessage]{}, err
 	})
 	return written(n, err)
 }
@@ -25121,18 +24119,17 @@ func (t *ConfirmationScoped) Get(ctx context.Context, id int64) (*Confirmation, 
 // writeConfirmation runs a write of Confirmation rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeConfirmation(ctx context.Context, verb string, where []predicate.Confirmation, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeConfirmation(ctx context.Context, verb string, where []predicate.Confirmation, unchanged unchangedRows, run func(s *Scoped) (wrote[Confirmation], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkConfirmation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkConfirmation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkConfirmation(ctx context.Context, ms ...*ConfirmationMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ConfirmationMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ConfirmationMutation).ContactIDs)},
+	)
 }
 
 // ConfirmationScopedDeleteOne deletes one Confirmation: it keeps the row's id and its fences, and builds the
@@ -25164,8 +24161,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ConfirmationScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inConfirmation(x.where...)
-	return x.s.writeConfirmation(ctx, "delete", append([]predicate.Confirmation{confirmation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Confirmation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeConfirmation(ctx, "delete", append([]predicate.Confirmation{confirmation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
+		return wrote[Confirmation]{gone: true}, s.c.Confirmation.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -25198,10 +24195,10 @@ const (
 func (x *ConfirmationScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inConfirmation(x.where...)
 	var n int
-	err := x.s.writeConfirmation(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConfirmation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		var err error
 		n, err = s.c.Confirmation.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Confirmation]{}, err
 	})
 	return written(n, err)
 }
@@ -25399,15 +24396,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Confirmation.
 func (x *ConfirmationScopedCreate) Save(ctx context.Context) (*Confirmation, error) {
 	var created *Confirmation
-	err := x.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
-		return nil, nil
+		return wrote[Confirmation]{}, nil
 	})
 	return written(created, err)
 }
@@ -25462,15 +24459,15 @@ func (b *ConfirmationScopedCreateBulk) Save(ctx context.Context) ([]*Confirmatio
 		return nil, err
 	}
 	var created []*Confirmation
-	err := b.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
-		return nil, nil
+		return wrote[Confirmation]{}, nil
 	})
 	return written(created, err)
 }
@@ -25731,15 +24728,15 @@ func (u *ConfirmationScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ConfirmationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Confirmation]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -25798,16 +24795,16 @@ func (u *ConfirmationScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeConfirmation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Confirmation]{}, r.Exec(ctx)
 	})
 }
 
@@ -26034,13 +25031,13 @@ func (x *ConfirmationScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Co
 func (x *ConfirmationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Confirmation, error) {
 	where := x.s.inConfirmation(x.where...)
 	var updated *Confirmation
-	err := x.s.writeConfirmation(ctx, verb, append([]predicate.Confirmation{confirmation.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConfirmation(ctx, verb, append([]predicate.Confirmation{confirmation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Confirmation]{rows: []*Confirmation{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -26298,13 +25295,13 @@ func (x *ConfirmationScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inConfirmation(x.where...)
 	var n int
-	err := x.s.writeConfirmation(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConfirmation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Confirmation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Confirmation]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Confirmation]{}, err
 	})
 	return written(n, err)
 }
@@ -26363,13 +25360,13 @@ func (t *ConsentStampScoped) Get(ctx context.Context, id int64) (*ConsentStamp, 
 // writeConsentStamp runs a write of ConsentStamp rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeConsentStamp(ctx context.Context, verb string, where []predicate.ConsentStamp, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeConsentStamp(ctx context.Context, verb string, where []predicate.ConsentStamp, unchanged unchangedRows, run func(s *Scoped) (wrote[ConsentStamp], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkConsentStamp verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkConsentStamp verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkConsentStamp(ctx context.Context, ms ...*ConsentStampMutation) error {
 	return nil
 }
@@ -26403,8 +25400,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ConsentStampScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inConsentStamp(x.where...)
-	return x.s.writeConsentStamp(ctx, "delete", append([]predicate.ConsentStamp{consentstamp.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ConsentStamp.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeConsentStamp(ctx, "delete", append([]predicate.ConsentStamp{consentstamp.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
+		return wrote[ConsentStamp]{gone: true}, s.c.ConsentStamp.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -26437,10 +25434,10 @@ const (
 func (x *ConsentStampScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inConsentStamp(x.where...)
 	var n int
-	err := x.s.writeConsentStamp(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConsentStamp(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		var err error
 		n, err = s.c.ConsentStamp.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ConsentStamp]{}, err
 	})
 	return written(n, err)
 }
@@ -26638,15 +25635,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ConsentStamp.
 func (x *ConsentStampScopedCreate) Save(ctx context.Context) (*ConsentStamp, error) {
 	var created *ConsentStamp
-	err := x.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
-		return nil, nil
+		return wrote[ConsentStamp]{}, nil
 	})
 	return written(created, err)
 }
@@ -26701,15 +25698,15 @@ func (b *ConsentStampScopedCreateBulk) Save(ctx context.Context) ([]*ConsentStam
 		return nil, err
 	}
 	var created []*ConsentStamp
-	err := b.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
-		return nil, nil
+		return wrote[ConsentStamp]{}, nil
 	})
 	return written(created, err)
 }
@@ -26986,15 +25983,15 @@ func (u *ConsentStampScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ConsentStampScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ConsentStamp]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -27053,16 +26050,16 @@ func (u *ConsentStampScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeConsentStamp(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ConsentStamp]{}, r.Exec(ctx)
 	})
 }
 
@@ -27279,13 +26276,13 @@ func (x *ConsentStampScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Co
 func (x *ConsentStampScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ConsentStamp, error) {
 	where := x.s.inConsentStamp(x.where...)
 	var updated *ConsentStamp
-	err := x.s.writeConsentStamp(ctx, verb, append([]predicate.ConsentStamp{consentstamp.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConsentStamp(ctx, verb, append([]predicate.ConsentStamp{consentstamp.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ConsentStamp]{rows: []*ConsentStamp{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -27533,13 +26530,13 @@ func (x *ConsentStampScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inConsentStamp(x.where...)
 	var n int
-	err := x.s.writeConsentStamp(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeConsentStamp(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ConsentStamp], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ConsentStamp]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ConsentStamp]{}, err
 	})
 	return written(n, err)
 }
@@ -27600,9 +26597,9 @@ func (t *ContactScoped) Get(ctx context.Context, id int64) (*Contact, error) {
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicate.Contact, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicate.Contact, unchanged unchangedRows, run func(s *Scoped) (wrote[Contact], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Contact
@@ -27612,27 +26609,36 @@ func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicat
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Contact, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Contact.Query().Where(contact.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Contact, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Contact, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Contact.Query().Where(contact.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -27651,28 +26657,17 @@ func (s *Scoped) writeContact(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkContact verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContact verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContact(ctx context.Context, ms ...*ContactMutation) error {
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*ContactMutation).VisitorsIDs)); err != nil {
-		return fmt.Errorf("visitors: %w", err)
-	}
-	if err := s.verifyBinding(ctx, refIDs(ms, (*ContactMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*ContactMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifyContactDate(ctx, refIDs(ms, (*ContactMutation).DatesIDs)); err != nil {
-		return fmt.Errorf("dates: %w", err)
-	}
-	if err := s.verifyEvent(ctx, refIDs(ms, (*ContactMutation).EventsIDs)); err != nil {
-		return fmt.Errorf("events: %w", err)
-	}
-	if err := s.verifyOrder(ctx, refIDs(ms, (*ContactMutation).OrdersIDs)); err != nil {
-		return fmt.Errorf("orders: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "visitors", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*ContactMutation).VisitorsIDs)},
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*ContactMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*ContactMutation).StartTokensIDs)},
+		scopedRef{name: "dates", entity: "ContactDate", table: "contact_dates", ids: refIDs(ms, (*ContactMutation).DatesIDs)},
+		scopedRef{name: "events", entity: "Event", table: "events", ids: refIDs(ms, (*ContactMutation).EventsIDs)},
+		scopedRef{name: "orders", entity: "Order", table: "orders", ids: refIDs(ms, (*ContactMutation).OrdersIDs)},
+	)
 }
 
 // ContactScopedDeleteOne deletes one Contact: it keeps the row's id and its fences, and builds the
@@ -27704,8 +26699,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ContactScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inContact(x.where...)
-	return x.s.writeContact(ctx, "delete", append([]predicate.Contact{contact.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Contact.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeContact(ctx, "delete", append([]predicate.Contact{contact.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
+		return wrote[Contact]{gone: true}, s.c.Contact.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -27738,10 +26733,10 @@ const (
 func (x *ContactScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContact(x.where...)
 	var n int
-	err := x.s.writeContact(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContact(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		var err error
 		n, err = s.c.Contact.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Contact]{}, err
 	})
 	return written(n, err)
 }
@@ -28153,15 +27148,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Contact.
 func (x *ContactScopedCreate) Save(ctx context.Context) (*Contact, error) {
 	var created *Contact
-	err := x.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Contact]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -28216,19 +27211,19 @@ func (b *ContactScopedCreateBulk) Save(ctx context.Context) ([]*Contact, error) 
 		return nil, err
 	}
 	var created []*Contact
-	err := b.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Contact]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -28672,15 +27667,15 @@ func (u *ContactScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Contact]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -28743,16 +27738,16 @@ func (u *ContactScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Contact]{}, r.Exec(ctx)
 	})
 }
 
@@ -29446,16 +28441,16 @@ func (x *ContactScopedUpdateOne) save(ctx context.Context, verb string, unchange
 	}
 	where := x.s.inContact(x.where...)
 	var updated *Contact
-	err := x.s.writeContact(ctx, verb, append([]predicate.Contact{contact.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContact(ctx, verb, append([]predicate.Contact{contact.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Contact], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[Contact]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[Contact]{rows: []*Contact{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -30081,13 +29076,13 @@ func (x *ContactScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inContact(x.where...)
 	var n int
-	err := x.s.writeContact(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContact(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Contact], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Contact]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Contact]{}, err
 	})
 	return written(n, err)
 }
@@ -30146,18 +29141,17 @@ func (t *ContactDateScoped) Get(ctx context.Context, id int64) (*ContactDate, er
 // writeContactDate runs a write of ContactDate rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeContactDate(ctx context.Context, verb string, where []predicate.ContactDate, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContactDate(ctx context.Context, verb string, where []predicate.ContactDate, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactDate], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkContactDate verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactDate verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactDate(ctx context.Context, ms ...*ContactDateMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ContactDateMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ContactDateMutation).ContactIDs)},
+	)
 }
 
 // ContactDateScopedDeleteOne deletes one ContactDate: it keeps the row's id and its fences, and builds the
@@ -30189,8 +29183,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ContactDateScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inContactDate(x.where...)
-	return x.s.writeContactDate(ctx, "delete", append([]predicate.ContactDate{contactdate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ContactDate.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeContactDate(ctx, "delete", append([]predicate.ContactDate{contactdate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
+		return wrote[ContactDate]{gone: true}, s.c.ContactDate.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -30223,10 +29217,10 @@ const (
 func (x *ContactDateScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContactDate(x.where...)
 	var n int
-	err := x.s.writeContactDate(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactDate(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		var err error
 		n, err = s.c.ContactDate.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ContactDate]{}, err
 	})
 	return written(n, err)
 }
@@ -30374,15 +29368,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ContactDate.
 func (x *ContactDateScopedCreate) Save(ctx context.Context) (*ContactDate, error) {
 	var created *ContactDate
-	err := x.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
-		return nil, nil
+		return wrote[ContactDate]{}, nil
 	})
 	return written(created, err)
 }
@@ -30437,15 +29431,15 @@ func (b *ContactDateScopedCreateBulk) Save(ctx context.Context) ([]*ContactDate,
 		return nil, err
 	}
 	var created []*ContactDate
-	err := b.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
-		return nil, nil
+		return wrote[ContactDate]{}, nil
 	})
 	return written(created, err)
 }
@@ -30570,15 +29564,15 @@ func (u *ContactDateScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ContactDateScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ContactDate]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -30637,16 +29631,16 @@ func (u *ContactDateScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContactDate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactDate]{}, r.Exec(ctx)
 	})
 }
 
@@ -30699,13 +29693,13 @@ func (x *ContactDateScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Con
 func (x *ContactDateScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ContactDate, error) {
 	where := x.s.inContactDate(x.where...)
 	var updated *ContactDate
-	err := x.s.writeContactDate(ctx, verb, append([]predicate.ContactDate{contactdate.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactDate(ctx, verb, append([]predicate.ContactDate{contactdate.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactDate]{rows: []*ContactDate{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -30789,13 +29783,13 @@ func (x *ContactDateScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inContactDate(x.where...)
 	var n int
-	err := x.s.writeContactDate(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactDate(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactDate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactDate]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactDate]{}, err
 	})
 	return written(n, err)
 }
@@ -30854,24 +29848,19 @@ func (t *ContactImportScoped) Get(ctx context.Context, id int64) (*ContactImport
 // writeContactImport runs a write of ContactImport rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeContactImport(ctx context.Context, verb string, where []predicate.ContactImport, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContactImport(ctx context.Context, verb string, where []predicate.ContactImport, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactImport], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkContactImport verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImport verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImport(ctx context.Context, ms ...*ContactImportMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*ContactImportMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	if err := s.verifyContactImportChunk(ctx, refIDs(ms, (*ContactImportMutation).ChunksIDs)); err != nil {
-		return fmt.Errorf("chunks: %w", err)
-	}
-	if err := s.verifyContactImportReportRow(ctx, refIDs(ms, (*ContactImportMutation).ReportRowsIDs)); err != nil {
-		return fmt.Errorf("report_rows: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ContactImportMutation).MembershipIDs)},
+		scopedRef{name: "chunks", entity: "ContactImportChunk", table: "contact_import_chunks", ids: refIDs(ms, (*ContactImportMutation).ChunksIDs)},
+		scopedRef{name: "report_rows", entity: "ContactImportReportRow", table: "contact_import_report_rows", ids: refIDs(ms, (*ContactImportMutation).ReportRowsIDs)},
+	)
 }
 
 // ContactImportScopedDeleteOne deletes one ContactImport: it keeps the row's id and its fences, and builds the
@@ -30903,8 +29892,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ContactImportScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inContactImport(x.where...)
-	return x.s.writeContactImport(ctx, "delete", append([]predicate.ContactImport{contactimport.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ContactImport.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeContactImport(ctx, "delete", append([]predicate.ContactImport{contactimport.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
+		return wrote[ContactImport]{gone: true}, s.c.ContactImport.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -30937,10 +29926,10 @@ const (
 func (x *ContactImportScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContactImport(x.where...)
 	var n int
-	err := x.s.writeContactImport(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImport(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		var err error
 		n, err = s.c.ContactImport.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ContactImport]{}, err
 	})
 	return written(n, err)
 }
@@ -31490,15 +30479,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ContactImport.
 func (x *ContactImportScopedCreate) Save(ctx context.Context) (*ContactImport, error) {
 	var created *ContactImport
-	err := x.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImport]{}, nil
 	})
 	return written(created, err)
 }
@@ -31553,15 +30542,15 @@ func (b *ContactImportScopedCreateBulk) Save(ctx context.Context) ([]*ContactImp
 		return nil, err
 	}
 	var created []*ContactImport
-	err := b.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImport]{}, nil
 	})
 	return written(created, err)
 }
@@ -32168,15 +31157,15 @@ func (u *ContactImportScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ContactImportScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ContactImport]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -32235,16 +31224,16 @@ func (u *ContactImportScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContactImport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactImport]{}, r.Exec(ctx)
 	})
 }
 
@@ -32925,13 +31914,13 @@ func (x *ContactImportScopedUpdateOne) build(ctx context.Context, s *Scoped) (*C
 func (x *ContactImportScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ContactImport, error) {
 	where := x.s.inContactImport(x.where...)
 	var updated *ContactImport
-	err := x.s.writeContactImport(ctx, verb, append([]predicate.ContactImport{contactimport.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImport(ctx, verb, append([]predicate.ContactImport{contactimport.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImport]{rows: []*ContactImport{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -33643,13 +32632,13 @@ func (x *ContactImportScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inContactImport(x.where...)
 	var n int
-	err := x.s.writeContactImport(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImport(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactImport], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImport]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImport]{}, err
 	})
 	return written(n, err)
 }
@@ -33710,18 +32699,17 @@ func (t *ContactImportChunkScoped) Get(ctx context.Context, id int64) (*ContactI
 // writeContactImportChunk runs a write of ContactImportChunk rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeContactImportChunk(ctx context.Context, verb string, where []predicate.ContactImportChunk, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContactImportChunk(ctx context.Context, verb string, where []predicate.ContactImportChunk, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactImportChunk], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkContactImportChunk verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImportChunk verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImportChunk(ctx context.Context, ms ...*ContactImportChunkMutation) error {
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportChunkMutation).ContactImportIDs)); err != nil {
-		return fmt.Errorf("contact_import: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact_import", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*ContactImportChunkMutation).ContactImportIDs)},
+	)
 }
 
 // ContactImportChunkScopedDeleteOne deletes one ContactImportChunk: it keeps the row's id and its fences, and builds the
@@ -33753,8 +32741,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ContactImportChunkScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inContactImportChunk(x.where...)
-	return x.s.writeContactImportChunk(ctx, "delete", append([]predicate.ContactImportChunk{contactimportchunk.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ContactImportChunk.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeContactImportChunk(ctx, "delete", append([]predicate.ContactImportChunk{contactimportchunk.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
+		return wrote[ContactImportChunk]{gone: true}, s.c.ContactImportChunk.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -33787,10 +32775,10 @@ const (
 func (x *ContactImportChunkScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContactImportChunk(x.where...)
 	var n int
-	err := x.s.writeContactImportChunk(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportChunk(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		var err error
 		n, err = s.c.ContactImportChunk.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ContactImportChunk]{}, err
 	})
 	return written(n, err)
 }
@@ -33906,15 +32894,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ContactImportChunk.
 func (x *ContactImportChunkScopedCreate) Save(ctx context.Context) (*ContactImportChunk, error) {
 	var created *ContactImportChunk
-	err := x.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImportChunk]{}, nil
 	})
 	return written(created, err)
 }
@@ -33969,15 +32957,15 @@ func (b *ContactImportChunkScopedCreateBulk) Save(ctx context.Context) ([]*Conta
 		return nil, err
 	}
 	var created []*ContactImportChunk
-	err := b.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImportChunk]{}, nil
 	})
 	return written(created, err)
 }
@@ -34102,15 +33090,15 @@ func (u *ContactImportChunkScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ContactImportChunkScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ContactImportChunk]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -34169,16 +33157,16 @@ func (u *ContactImportChunkScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContactImportChunk(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactImportChunk]{}, r.Exec(ctx)
 	})
 }
 
@@ -34231,13 +33219,13 @@ func (x *ContactImportChunkScopedUpdateOne) build(ctx context.Context, s *Scoped
 func (x *ContactImportChunkScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ContactImportChunk, error) {
 	where := x.s.inContactImportChunk(x.where...)
 	var updated *ContactImportChunk
-	err := x.s.writeContactImportChunk(ctx, verb, append([]predicate.ContactImportChunk{contactimportchunk.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportChunk(ctx, verb, append([]predicate.ContactImportChunk{contactimportchunk.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImportChunk]{rows: []*ContactImportChunk{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -34321,13 +33309,13 @@ func (x *ContactImportChunkScopedUpdate) Save(ctx context.Context) (int, error) 
 	}
 	where := x.s.inContactImportChunk(x.where...)
 	var n int
-	err := x.s.writeContactImportChunk(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportChunk(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactImportChunk], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportChunk]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImportChunk]{}, err
 	})
 	return written(n, err)
 }
@@ -34388,18 +33376,17 @@ func (t *ContactImportReportRowScoped) Get(ctx context.Context, id int64) (*Cont
 // writeContactImportReportRow runs a write of ContactImportReportRow rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeContactImportReportRow(ctx context.Context, verb string, where []predicate.ContactImportReportRow, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContactImportReportRow(ctx context.Context, verb string, where []predicate.ContactImportReportRow, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactImportReportRow], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkContactImportReportRow verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactImportReportRow verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactImportReportRow(ctx context.Context, ms ...*ContactImportReportRowMutation) error {
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*ContactImportReportRowMutation).ContactImportIDs)); err != nil {
-		return fmt.Errorf("contact_import: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact_import", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*ContactImportReportRowMutation).ContactImportIDs)},
+	)
 }
 
 // ContactImportReportRowScopedDeleteOne deletes one ContactImportReportRow: it keeps the row's id and its fences, and builds the
@@ -34431,8 +33418,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ContactImportReportRowScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inContactImportReportRow(x.where...)
-	return x.s.writeContactImportReportRow(ctx, "delete", append([]predicate.ContactImportReportRow{contactimportreportrow.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ContactImportReportRow.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeContactImportReportRow(ctx, "delete", append([]predicate.ContactImportReportRow{contactimportreportrow.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
+		return wrote[ContactImportReportRow]{gone: true}, s.c.ContactImportReportRow.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -34465,10 +33452,10 @@ const (
 func (x *ContactImportReportRowScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContactImportReportRow(x.where...)
 	var n int
-	err := x.s.writeContactImportReportRow(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportReportRow(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		var err error
 		n, err = s.c.ContactImportReportRow.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ContactImportReportRow]{}, err
 	})
 	return written(n, err)
 }
@@ -34592,15 +33579,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ContactImportReportRow.
 func (x *ContactImportReportRowScopedCreate) Save(ctx context.Context) (*ContactImportReportRow, error) {
 	var created *ContactImportReportRow
-	err := x.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImportReportRow]{}, nil
 	})
 	return written(created, err)
 }
@@ -34655,15 +33642,15 @@ func (b *ContactImportReportRowScopedCreateBulk) Save(ctx context.Context) ([]*C
 		return nil, err
 	}
 	var created []*ContactImportReportRow
-	err := b.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
-		return nil, nil
+		return wrote[ContactImportReportRow]{}, nil
 	})
 	return written(created, err)
 }
@@ -34788,15 +33775,15 @@ func (u *ContactImportReportRowScopedUpsertOne) Exec(ctx context.Context) error 
 // ID is like Exec, returning the inserted or updated id.
 func (u *ContactImportReportRowScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ContactImportReportRow]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -34855,16 +33842,16 @@ func (u *ContactImportReportRowScopedUpsertBulk) Exec(ctx context.Context) error
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContactImportReportRow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactImportReportRow]{}, r.Exec(ctx)
 	})
 }
 
@@ -34917,13 +33904,13 @@ func (x *ContactImportReportRowScopedUpdateOne) build(ctx context.Context, s *Sc
 func (x *ContactImportReportRowScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ContactImportReportRow, error) {
 	where := x.s.inContactImportReportRow(x.where...)
 	var updated *ContactImportReportRow
-	err := x.s.writeContactImportReportRow(ctx, verb, append([]predicate.ContactImportReportRow{contactimportreportrow.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportReportRow(ctx, verb, append([]predicate.ContactImportReportRow{contactimportreportrow.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImportReportRow]{rows: []*ContactImportReportRow{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -35007,13 +33994,13 @@ func (x *ContactImportReportRowScopedUpdate) Save(ctx context.Context) (int, err
 	}
 	where := x.s.inContactImportReportRow(x.where...)
 	var n int
-	err := x.s.writeContactImportReportRow(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactImportReportRow(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactImportReportRow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactImportReportRow]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactImportReportRow]{}, err
 	})
 	return written(n, err)
 }
@@ -35064,21 +34051,18 @@ func (t *ContactTagScoped) Query() *ContactTagQuery {
 // writeContactTag runs a write of ContactTag rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeContactTag(ctx context.Context, verb string, where []predicate.ContactTag, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeContactTag(ctx context.Context, verb string, where []predicate.ContactTag, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactTag], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkContactTag verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkContactTag verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkContactTag(ctx context.Context, ms ...*ContactTagMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*ContactTagMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyTag(ctx, refIDs(ms, (*ContactTagMutation).TagIDs)); err != nil {
-		return fmt.Errorf("tag: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*ContactTagMutation).ContactIDs)},
+		scopedRef{name: "tag", entity: "Tag", table: "tags", ids: refIDs(ms, (*ContactTagMutation).TagIDs)},
+	)
 }
 
 // ContactTagScopedDelete deletes the ContactTag rows of one Workspace that match its predicates, which it
@@ -35110,10 +34094,10 @@ const (
 func (x *ContactTagScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inContactTag(x.where...)
 	var n int
-	err := x.s.writeContactTag(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactTag(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		var err error
 		n, err = s.c.ContactTag.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ContactTag]{}, err
 	})
 	return written(n, err)
 }
@@ -35193,15 +34177,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ContactTag.
 func (x *ContactTagScopedCreate) Save(ctx context.Context) (*ContactTag, error) {
 	var created *ContactTag
-	err := x.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
-		return nil, nil
+		return wrote[ContactTag]{}, nil
 	})
 	return written(created, err)
 }
@@ -35256,15 +34240,15 @@ func (b *ContactTagScopedCreateBulk) Save(ctx context.Context) ([]*ContactTag, e
 		return nil, err
 	}
 	var created []*ContactTag
-	err := b.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
-		return nil, nil
+		return wrote[ContactTag]{}, nil
 	})
 	return written(created, err)
 }
@@ -35381,12 +34365,12 @@ func (u *ContactTagScopedUpsertOne) build(ctx context.Context, s *Scoped) (*Cont
 
 // Exec verifies the references, then executes the upsert.
 func (u *ContactTagScopedUpsertOne) Exec(ctx context.Context) error {
-	return u.x.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.x.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactTag]{}, r.Exec(ctx)
 	})
 }
 
@@ -35444,16 +34428,16 @@ func (u *ContactTagScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeContactTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ContactTag]{}, r.Exec(ctx)
 	})
 }
 
@@ -35584,13 +34568,13 @@ func (x *ContactTagScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inContactTag(x.where...)
 	var n int
-	err := x.s.writeContactTag(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeContactTag(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactTag], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ContactTag]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ContactTag]{}, err
 	})
 	return written(n, err)
 }
@@ -35651,13 +34635,13 @@ func (t *ControlGroupPeriodScoped) Get(ctx context.Context, id int64) (*ControlG
 // writeControlGroupPeriod runs a write of ControlGroupPeriod rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeControlGroupPeriod(ctx context.Context, verb string, where []predicate.ControlGroupPeriod, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeControlGroupPeriod(ctx context.Context, verb string, where []predicate.ControlGroupPeriod, unchanged unchangedRows, run func(s *Scoped) (wrote[ControlGroupPeriod], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkControlGroupPeriod verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkControlGroupPeriod verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkControlGroupPeriod(ctx context.Context, ms ...*ControlGroupPeriodMutation) error {
 	return nil
 }
@@ -35691,8 +34675,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ControlGroupPeriodScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inControlGroupPeriod(x.where...)
-	return x.s.writeControlGroupPeriod(ctx, "delete", append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ControlGroupPeriod.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeControlGroupPeriod(ctx, "delete", append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
+		return wrote[ControlGroupPeriod]{gone: true}, s.c.ControlGroupPeriod.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -35725,10 +34709,10 @@ const (
 func (x *ControlGroupPeriodScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inControlGroupPeriod(x.where...)
 	var n int
-	err := x.s.writeControlGroupPeriod(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeControlGroupPeriod(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		var err error
 		n, err = s.c.ControlGroupPeriod.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ControlGroupPeriod]{}, err
 	})
 	return written(n, err)
 }
@@ -35854,15 +34838,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ControlGroupPeriod.
 func (x *ControlGroupPeriodScopedCreate) Save(ctx context.Context) (*ControlGroupPeriod, error) {
 	var created *ControlGroupPeriod
-	err := x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
-		return nil, nil
+		return wrote[ControlGroupPeriod]{}, nil
 	})
 	return written(created, err)
 }
@@ -35917,15 +34901,15 @@ func (b *ControlGroupPeriodScopedCreateBulk) Save(ctx context.Context) ([]*Contr
 		return nil, err
 	}
 	var created []*ControlGroupPeriod
-	err := b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
-		return nil, nil
+		return wrote[ControlGroupPeriod]{}, nil
 	})
 	return written(created, err)
 }
@@ -36080,15 +35064,15 @@ func (u *ControlGroupPeriodScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ControlGroupPeriodScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ControlGroupPeriod]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -36147,16 +35131,16 @@ func (u *ControlGroupPeriodScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeControlGroupPeriod(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ControlGroupPeriod]{}, r.Exec(ctx)
 	})
 }
 
@@ -36241,13 +35225,13 @@ func (x *ControlGroupPeriodScopedUpdateOne) build(ctx context.Context, s *Scoped
 func (x *ControlGroupPeriodScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ControlGroupPeriod, error) {
 	where := x.s.inControlGroupPeriod(x.where...)
 	var updated *ControlGroupPeriod
-	err := x.s.writeControlGroupPeriod(ctx, verb, append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeControlGroupPeriod(ctx, verb, append([]predicate.ControlGroupPeriod{controlgroupperiod.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ControlGroupPeriod]{rows: []*ControlGroupPeriod{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -36363,13 +35347,13 @@ func (x *ControlGroupPeriodScopedUpdate) Save(ctx context.Context) (int, error) 
 	}
 	where := x.s.inControlGroupPeriod(x.where...)
 	var n int
-	err := x.s.writeControlGroupPeriod(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeControlGroupPeriod(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ControlGroupPeriod], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ControlGroupPeriod]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ControlGroupPeriod]{}, err
 	})
 	return written(n, err)
 }
@@ -36430,9 +35414,9 @@ func (t *CustomFieldScoped) Get(ctx context.Context, id int64) (*CustomField, er
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []predicate.CustomField, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []predicate.CustomField, unchanged unchangedRows, run func(s *Scoped) (wrote[CustomField], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*CustomField
@@ -36442,27 +35426,36 @@ func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []pred
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*CustomField, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.CustomField.Query().Where(customfield.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*CustomField, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*CustomField, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.CustomField.Query().Where(customfield.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -36481,8 +35474,8 @@ func (s *Scoped) writeCustomField(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkCustomField verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkCustomField verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkCustomField(ctx context.Context, ms ...*CustomFieldMutation) error {
 	return nil
 }
@@ -36516,8 +35509,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *CustomFieldScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inCustomField(x.where...)
-	return x.s.writeCustomField(ctx, "delete", append([]predicate.CustomField{customfield.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.CustomField.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeCustomField(ctx, "delete", append([]predicate.CustomField{customfield.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
+		return wrote[CustomField]{gone: true}, s.c.CustomField.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -36550,10 +35543,10 @@ const (
 func (x *CustomFieldScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inCustomField(x.where...)
 	var n int
-	err := x.s.writeCustomField(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCustomField(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		var err error
 		n, err = s.c.CustomField.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[CustomField]{}, err
 	})
 	return written(n, err)
 }
@@ -36689,15 +35682,15 @@ const (
 // Save verifies the references against the Workspace, then creates the CustomField.
 func (x *CustomFieldScopedCreate) Save(ctx context.Context) (*CustomField, error) {
 	var created *CustomField
-	err := x.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[CustomField]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -36752,19 +35745,19 @@ func (b *CustomFieldScopedCreateBulk) Save(ctx context.Context) ([]*CustomField,
 		return nil, err
 	}
 	var created []*CustomField
-	err := b.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[CustomField]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -36952,15 +35945,15 @@ func (u *CustomFieldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[CustomField]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -37023,16 +36016,16 @@ func (u *CustomFieldScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeCustomField(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[CustomField]{}, r.Exec(ctx)
 	})
 }
 
@@ -37220,16 +36213,16 @@ func (x *CustomFieldScopedUpdateOne) save(ctx context.Context, verb string, unch
 	}
 	where := x.s.inCustomField(x.where...)
 	var updated *CustomField
-	err := x.s.writeCustomField(ctx, verb, append([]predicate.CustomField{customfield.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCustomField(ctx, verb, append([]predicate.CustomField{customfield.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[CustomField], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[CustomField]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[CustomField]{rows: []*CustomField{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -37349,13 +36342,13 @@ func (x *CustomFieldScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inCustomField(x.where...)
 	var n int
-	err := x.s.writeCustomField(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeCustomField(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[CustomField], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[CustomField]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[CustomField]{}, err
 	})
 	return written(n, err)
 }
@@ -37414,13 +36407,13 @@ func (t *DownloadLinkScoped) Get(ctx context.Context, id int64) (*DownloadLink, 
 // writeDownloadLink runs a write of DownloadLink rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeDownloadLink(ctx context.Context, verb string, where []predicate.DownloadLink, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeDownloadLink(ctx context.Context, verb string, where []predicate.DownloadLink, unchanged unchangedRows, run func(s *Scoped) (wrote[DownloadLink], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkDownloadLink verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkDownloadLink verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkDownloadLink(ctx context.Context, ms ...*DownloadLinkMutation) error {
 	return nil
 }
@@ -37454,8 +36447,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *DownloadLinkScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inDownloadLink(x.where...)
-	return x.s.writeDownloadLink(ctx, "delete", append([]predicate.DownloadLink{downloadlink.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.DownloadLink.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeDownloadLink(ctx, "delete", append([]predicate.DownloadLink{downloadlink.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
+		return wrote[DownloadLink]{gone: true}, s.c.DownloadLink.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -37488,10 +36481,10 @@ const (
 func (x *DownloadLinkScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inDownloadLink(x.where...)
 	var n int
-	err := x.s.writeDownloadLink(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeDownloadLink(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		var err error
 		n, err = s.c.DownloadLink.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[DownloadLink]{}, err
 	})
 	return written(n, err)
 }
@@ -37615,15 +36608,15 @@ const (
 // Save verifies the references against the Workspace, then creates the DownloadLink.
 func (x *DownloadLinkScopedCreate) Save(ctx context.Context) (*DownloadLink, error) {
 	var created *DownloadLink
-	err := x.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
-		return nil, nil
+		return wrote[DownloadLink]{}, nil
 	})
 	return written(created, err)
 }
@@ -37678,15 +36671,15 @@ func (b *DownloadLinkScopedCreateBulk) Save(ctx context.Context) ([]*DownloadLin
 		return nil, err
 	}
 	var created []*DownloadLink
-	err := b.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
-		return nil, nil
+		return wrote[DownloadLink]{}, nil
 	})
 	return written(created, err)
 }
@@ -37811,15 +36804,15 @@ func (u *DownloadLinkScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *DownloadLinkScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[DownloadLink]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -37878,16 +36871,16 @@ func (u *DownloadLinkScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeDownloadLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[DownloadLink]{}, r.Exec(ctx)
 	})
 }
 
@@ -37940,13 +36933,13 @@ func (x *DownloadLinkScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Do
 func (x *DownloadLinkScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*DownloadLink, error) {
 	where := x.s.inDownloadLink(x.where...)
 	var updated *DownloadLink
-	err := x.s.writeDownloadLink(ctx, verb, append([]predicate.DownloadLink{downloadlink.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeDownloadLink(ctx, verb, append([]predicate.DownloadLink{downloadlink.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[DownloadLink]{rows: []*DownloadLink{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -38030,13 +37023,13 @@ func (x *DownloadLinkScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inDownloadLink(x.where...)
 	var n int
-	err := x.s.writeDownloadLink(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeDownloadLink(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[DownloadLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[DownloadLink]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[DownloadLink]{}, err
 	})
 	return written(n, err)
 }
@@ -38097,9 +37090,9 @@ func (t *EmailTemplateScoped) Get(ctx context.Context, id int64) (*EmailTemplate
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []predicate.EmailTemplate, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []predicate.EmailTemplate, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplate], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*EmailTemplate
@@ -38109,27 +37102,36 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*EmailTemplate, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.EmailTemplate.Query().Where(emailtemplate.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*EmailTemplate, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*EmailTemplate, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.EmailTemplate.Query().Where(emailtemplate.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -38148,13 +37150,12 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkEmailTemplate verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEmailTemplate verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEmailTemplate(ctx context.Context, ms ...*EmailTemplateMutation) error {
-	if err := s.verifyEmailTemplateTransactionalUse(ctx, refIDs(ms, (*EmailTemplateMutation).TransactionalUseIDs)); err != nil {
-		return fmt.Errorf("transactional_use: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "transactional_use", entity: "EmailTemplateTransactionalUse", table: "email_template_transactional_uses", ids: refIDs(ms, (*EmailTemplateMutation).TransactionalUseIDs)},
+	)
 }
 
 // EmailTemplateScopedDeleteOne deletes one EmailTemplate: it keeps the row's id and its fences, and builds the
@@ -38186,8 +37187,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *EmailTemplateScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inEmailTemplate(x.where...)
-	return x.s.writeEmailTemplate(ctx, "delete", append([]predicate.EmailTemplate{emailtemplate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.EmailTemplate.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeEmailTemplate(ctx, "delete", append([]predicate.EmailTemplate{emailtemplate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
+		return wrote[EmailTemplate]{gone: true}, s.c.EmailTemplate.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -38220,10 +37221,10 @@ const (
 func (x *EmailTemplateScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inEmailTemplate(x.where...)
 	var n int
-	err := x.s.writeEmailTemplate(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplate(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		var err error
 		n, err = s.c.EmailTemplate.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[EmailTemplate]{}, err
 	})
 	return written(n, err)
 }
@@ -38421,15 +37422,15 @@ const (
 // Save verifies the references against the Workspace, then creates the EmailTemplate.
 func (x *EmailTemplateScopedCreate) Save(ctx context.Context) (*EmailTemplate, error) {
 	var created *EmailTemplate
-	err := x.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[EmailTemplate]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -38484,19 +37485,19 @@ func (b *EmailTemplateScopedCreateBulk) Save(ctx context.Context) ([]*EmailTempl
 		return nil, err
 	}
 	var created []*EmailTemplate
-	err := b.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[EmailTemplate]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -38748,15 +37749,15 @@ func (u *EmailTemplateScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[EmailTemplate]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -38819,16 +37820,16 @@ func (u *EmailTemplateScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeEmailTemplate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[EmailTemplate]{}, r.Exec(ctx)
 	})
 }
 
@@ -39118,16 +38119,16 @@ func (x *EmailTemplateScopedUpdateOne) save(ctx context.Context, verb string, un
 	}
 	where := x.s.inEmailTemplate(x.where...)
 	var updated *EmailTemplate
-	err := x.s.writeEmailTemplate(ctx, verb, append([]predicate.EmailTemplate{emailtemplate.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplate(ctx, verb, append([]predicate.EmailTemplate{emailtemplate.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[EmailTemplate]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[EmailTemplate]{rows: []*EmailTemplate{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -39349,13 +38350,13 @@ func (x *EmailTemplateScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inEmailTemplate(x.where...)
 	var n int
-	err := x.s.writeEmailTemplate(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplate(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplate]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[EmailTemplate]{}, err
 	})
 	return written(n, err)
 }
@@ -39416,18 +38417,17 @@ func (t *EmailTemplateTransactionalUseScoped) Get(ctx context.Context, id int64)
 // writeEmailTemplateTransactionalUse runs a write of EmailTemplateTransactionalUse rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeEmailTemplateTransactionalUse(ctx context.Context, verb string, where []predicate.EmailTemplateTransactionalUse, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeEmailTemplateTransactionalUse(ctx context.Context, verb string, where []predicate.EmailTemplateTransactionalUse, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkEmailTemplateTransactionalUse verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEmailTemplateTransactionalUse verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEmailTemplateTransactionalUse(ctx context.Context, ms ...*EmailTemplateTransactionalUseMutation) error {
-	if err := s.verifyEmailTemplate(ctx, refIDs(ms, (*EmailTemplateTransactionalUseMutation).TemplateIDs)); err != nil {
-		return fmt.Errorf("template: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "template", entity: "EmailTemplate", table: "email_templates", ids: refIDs(ms, (*EmailTemplateTransactionalUseMutation).TemplateIDs)},
+	)
 }
 
 // EmailTemplateTransactionalUseScopedDeleteOne deletes one EmailTemplateTransactionalUse: it keeps the row's id and its fences, and builds the
@@ -39459,8 +38459,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *EmailTemplateTransactionalUseScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inEmailTemplateTransactionalUse(x.where...)
-	return x.s.writeEmailTemplateTransactionalUse(ctx, "delete", append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.EmailTemplateTransactionalUse.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeEmailTemplateTransactionalUse(ctx, "delete", append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		return wrote[EmailTemplateTransactionalUse]{gone: true}, s.c.EmailTemplateTransactionalUse.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -39493,10 +38493,10 @@ const (
 func (x *EmailTemplateTransactionalUseScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inEmailTemplateTransactionalUse(x.where...)
 	var n int
-	err := x.s.writeEmailTemplateTransactionalUse(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		var err error
 		n, err = s.c.EmailTemplateTransactionalUse.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[EmailTemplateTransactionalUse]{}, err
 	})
 	return written(n, err)
 }
@@ -39596,15 +38596,15 @@ const (
 // Save verifies the references against the Workspace, then creates the EmailTemplateTransactionalUse.
 func (x *EmailTemplateTransactionalUseScopedCreate) Save(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
 	var created *EmailTemplateTransactionalUse
-	err := x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
-		return nil, nil
+		return wrote[EmailTemplateTransactionalUse]{}, nil
 	})
 	return written(created, err)
 }
@@ -39659,15 +38659,15 @@ func (b *EmailTemplateTransactionalUseScopedCreateBulk) Save(ctx context.Context
 		return nil, err
 	}
 	var created []*EmailTemplateTransactionalUse
-	err := b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
-		return nil, nil
+		return wrote[EmailTemplateTransactionalUse]{}, nil
 	})
 	return written(created, err)
 }
@@ -39794,15 +38794,15 @@ func (u *EmailTemplateTransactionalUseScopedUpsertOne) Exec(ctx context.Context)
 // ID is like Exec, returning the inserted or updated id.
 func (u *EmailTemplateTransactionalUseScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[EmailTemplateTransactionalUse]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -39863,16 +38863,16 @@ func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Exec(ctx context.Context
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[EmailTemplateTransactionalUse]{}, r.Exec(ctx)
 	})
 }
 
@@ -39925,13 +38925,13 @@ func (x *EmailTemplateTransactionalUseScopedUpdateOne) build(ctx context.Context
 func (x *EmailTemplateTransactionalUseScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EmailTemplateTransactionalUse, error) {
 	where := x.s.inEmailTemplateTransactionalUse(x.where...)
 	var updated *EmailTemplateTransactionalUse
-	err := x.s.writeEmailTemplateTransactionalUse(ctx, verb, append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, verb, append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[EmailTemplateTransactionalUse]{rows: []*EmailTemplateTransactionalUse{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -40015,13 +39015,13 @@ func (x *EmailTemplateTransactionalUseScopedUpdate) Save(ctx context.Context) (i
 	}
 	where := x.s.inEmailTemplateTransactionalUse(x.where...)
 	var n int
-	err := x.s.writeEmailTemplateTransactionalUse(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EmailTemplateTransactionalUse]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[EmailTemplateTransactionalUse]{}, err
 	})
 	return written(n, err)
 }
@@ -40082,13 +39082,13 @@ func (t *EngagementTrackingConsentScoped) Get(ctx context.Context, id int64) (*E
 // writeEngagementTrackingConsent runs a write of EngagementTrackingConsent rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeEngagementTrackingConsent(ctx context.Context, verb string, where []predicate.EngagementTrackingConsent, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeEngagementTrackingConsent(ctx context.Context, verb string, where []predicate.EngagementTrackingConsent, unchanged unchangedRows, run func(s *Scoped) (wrote[EngagementTrackingConsent], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkEngagementTrackingConsent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEngagementTrackingConsent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEngagementTrackingConsent(ctx context.Context, ms ...*EngagementTrackingConsentMutation) error {
 	return nil
 }
@@ -40122,8 +39122,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *EngagementTrackingConsentScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inEngagementTrackingConsent(x.where...)
-	return x.s.writeEngagementTrackingConsent(ctx, "delete", append([]predicate.EngagementTrackingConsent{engagementtrackingconsent.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.EngagementTrackingConsent.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeEngagementTrackingConsent(ctx, "delete", append([]predicate.EngagementTrackingConsent{engagementtrackingconsent.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
+		return wrote[EngagementTrackingConsent]{gone: true}, s.c.EngagementTrackingConsent.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -40156,10 +39156,10 @@ const (
 func (x *EngagementTrackingConsentScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inEngagementTrackingConsent(x.where...)
 	var n int
-	err := x.s.writeEngagementTrackingConsent(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEngagementTrackingConsent(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		var err error
 		n, err = s.c.EngagementTrackingConsent.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[EngagementTrackingConsent]{}, err
 	})
 	return written(n, err)
 }
@@ -40275,15 +39275,15 @@ const (
 // Save verifies the references against the Workspace, then creates the EngagementTrackingConsent.
 func (x *EngagementTrackingConsentScopedCreate) Save(ctx context.Context) (*EngagementTrackingConsent, error) {
 	var created *EngagementTrackingConsent
-	err := x.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
-		return nil, nil
+		return wrote[EngagementTrackingConsent]{}, nil
 	})
 	return written(created, err)
 }
@@ -40338,15 +39338,15 @@ func (b *EngagementTrackingConsentScopedCreateBulk) Save(ctx context.Context) ([
 		return nil, err
 	}
 	var created []*EngagementTrackingConsent
-	err := b.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
-		return nil, nil
+		return wrote[EngagementTrackingConsent]{}, nil
 	})
 	return written(created, err)
 }
@@ -40519,15 +39519,15 @@ func (u *EngagementTrackingConsentScopedUpsertOne) Exec(ctx context.Context) err
 // ID is like Exec, returning the inserted or updated id.
 func (u *EngagementTrackingConsentScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[EngagementTrackingConsent]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -40586,16 +39586,16 @@ func (u *EngagementTrackingConsentScopedUpsertBulk) Exec(ctx context.Context) er
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeEngagementTrackingConsent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[EngagementTrackingConsent]{}, r.Exec(ctx)
 	})
 }
 
@@ -40702,13 +39702,13 @@ func (x *EngagementTrackingConsentScopedUpdateOne) build(ctx context.Context, s 
 func (x *EngagementTrackingConsentScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EngagementTrackingConsent, error) {
 	where := x.s.inEngagementTrackingConsent(x.where...)
 	var updated *EngagementTrackingConsent
-	err := x.s.writeEngagementTrackingConsent(ctx, verb, append([]predicate.EngagementTrackingConsent{engagementtrackingconsent.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEngagementTrackingConsent(ctx, verb, append([]predicate.EngagementTrackingConsent{engagementtrackingconsent.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[EngagementTrackingConsent]{rows: []*EngagementTrackingConsent{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -40846,13 +39846,13 @@ func (x *EngagementTrackingConsentScopedUpdate) Save(ctx context.Context) (int, 
 	}
 	where := x.s.inEngagementTrackingConsent(x.where...)
 	var n int
-	err := x.s.writeEngagementTrackingConsent(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEngagementTrackingConsent(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EngagementTrackingConsent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[EngagementTrackingConsent]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[EngagementTrackingConsent]{}, err
 	})
 	return written(n, err)
 }
@@ -40911,13 +39911,13 @@ func (t *ErasureScoped) Get(ctx context.Context, id int64) (*Erasure, error) {
 // writeErasure runs a write of Erasure rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeErasure(ctx context.Context, verb string, where []predicate.Erasure, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeErasure(ctx context.Context, verb string, where []predicate.Erasure, unchanged unchangedRows, run func(s *Scoped) (wrote[Erasure], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkErasure verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkErasure verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkErasure(ctx context.Context, ms ...*ErasureMutation) error {
 	return nil
 }
@@ -40951,8 +39951,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ErasureScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inErasure(x.where...)
-	return x.s.writeErasure(ctx, "delete", append([]predicate.Erasure{erasure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Erasure.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeErasure(ctx, "delete", append([]predicate.Erasure{erasure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
+		return wrote[Erasure]{gone: true}, s.c.Erasure.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -40985,10 +39985,10 @@ const (
 func (x *ErasureScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inErasure(x.where...)
 	var n int
-	err := x.s.writeErasure(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeErasure(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		var err error
 		n, err = s.c.Erasure.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Erasure]{}, err
 	})
 	return written(n, err)
 }
@@ -41168,15 +40168,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Erasure.
 func (x *ErasureScopedCreate) Save(ctx context.Context) (*Erasure, error) {
 	var created *Erasure
-	err := x.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
-		return nil, nil
+		return wrote[Erasure]{}, nil
 	})
 	return written(created, err)
 }
@@ -41231,15 +40231,15 @@ func (b *ErasureScopedCreateBulk) Save(ctx context.Context) ([]*Erasure, error) 
 		return nil, err
 	}
 	var created []*Erasure
-	err := b.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
-		return nil, nil
+		return wrote[Erasure]{}, nil
 	})
 	return written(created, err)
 }
@@ -41412,15 +40412,15 @@ func (u *ErasureScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ErasureScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Erasure]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -41479,16 +40479,16 @@ func (u *ErasureScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Erasure]{}, r.Exec(ctx)
 	})
 }
 
@@ -41593,13 +40593,13 @@ func (x *ErasureScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Erasure
 func (x *ErasureScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Erasure, error) {
 	where := x.s.inErasure(x.where...)
 	var updated *Erasure
-	err := x.s.writeErasure(ctx, verb, append([]predicate.Erasure{erasure.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeErasure(ctx, verb, append([]predicate.Erasure{erasure.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Erasure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Erasure]{rows: []*Erasure{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -41735,13 +40735,13 @@ func (x *ErasureScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inErasure(x.where...)
 	var n int
-	err := x.s.writeErasure(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeErasure(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Erasure], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Erasure]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Erasure]{}, err
 	})
 	return written(n, err)
 }
@@ -41800,24 +40800,19 @@ func (t *EventScoped) Get(ctx context.Context, id int64) (*Event, error) {
 // writeEvent runs a write of Event rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.Event, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.Event, unchanged unchangedRows, run func(s *Scoped) (wrote[Event], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkEvent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkEvent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*EventMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*EventMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*EventMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*EventMutation).ContactIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*EventMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*EventMutation).AutomationIDs)},
+	)
 }
 
 // EventScopedDeleteOne deletes one Event: it keeps the row's id and its fences, and builds the
@@ -41849,8 +40844,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *EventScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inEvent(x.where...)
-	return x.s.writeEvent(ctx, "delete", append([]predicate.Event{event.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Event.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeEvent(ctx, "delete", append([]predicate.Event{event.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Event], error) {
+		return wrote[Event]{gone: true}, s.c.Event.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -41883,10 +40878,10 @@ const (
 func (x *EventScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inEvent(x.where...)
 	var n int
-	err := x.s.writeEvent(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEvent(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		var err error
 		n, err = s.c.Event.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Event]{}, err
 	})
 	return written(n, err)
 }
@@ -42262,15 +41257,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Event.
 func (x *EventScopedCreate) Save(ctx context.Context) (*Event, error) {
 	var created *Event
-	err := x.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
-		return nil, nil
+		return wrote[Event]{}, nil
 	})
 	return written(created, err)
 }
@@ -42325,15 +41320,15 @@ func (b *EventScopedCreateBulk) Save(ctx context.Context) ([]*Event, error) {
 		return nil, err
 	}
 	var created []*Event
-	err := b.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
-		return nil, nil
+		return wrote[Event]{}, nil
 	})
 	return written(created, err)
 }
@@ -42674,15 +41669,15 @@ func (u *EventScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *EventScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Event]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -42741,16 +41736,16 @@ func (u *EventScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Event]{}, r.Exec(ctx)
 	})
 }
 
@@ -43101,13 +42096,13 @@ func (x *EventScopedUpdateOne) build(ctx context.Context, s *Scoped) (*EventUpda
 func (x *EventScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Event, error) {
 	where := x.s.inEvent(x.where...)
 	var updated *Event
-	err := x.s.writeEvent(ctx, verb, append([]predicate.Event{event.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEvent(ctx, verb, append([]predicate.Event{event.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Event], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Event]{rows: []*Event{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -43489,13 +42484,13 @@ func (x *EventScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inEvent(x.where...)
 	var n int
-	err := x.s.writeEvent(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeEvent(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Event], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Event]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Event]{}, err
 	})
 	return written(n, err)
 }
@@ -43554,13 +42549,13 @@ func (t *FrequencyCapScoped) Get(ctx context.Context, id int64) (*FrequencyCap, 
 // writeFrequencyCap runs a write of FrequencyCap rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeFrequencyCap(ctx context.Context, verb string, where []predicate.FrequencyCap, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeFrequencyCap(ctx context.Context, verb string, where []predicate.FrequencyCap, unchanged unchangedRows, run func(s *Scoped) (wrote[FrequencyCap], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkFrequencyCap verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkFrequencyCap verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkFrequencyCap(ctx context.Context, ms ...*FrequencyCapMutation) error {
 	return nil
 }
@@ -43594,8 +42589,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *FrequencyCapScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inFrequencyCap(x.where...)
-	return x.s.writeFrequencyCap(ctx, "delete", append([]predicate.FrequencyCap{frequencycap.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.FrequencyCap.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeFrequencyCap(ctx, "delete", append([]predicate.FrequencyCap{frequencycap.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
+		return wrote[FrequencyCap]{gone: true}, s.c.FrequencyCap.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -43628,10 +42623,10 @@ const (
 func (x *FrequencyCapScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inFrequencyCap(x.where...)
 	var n int
-	err := x.s.writeFrequencyCap(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCap(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		var err error
 		n, err = s.c.FrequencyCap.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[FrequencyCap]{}, err
 	})
 	return written(n, err)
 }
@@ -43777,15 +42772,15 @@ const (
 // Save verifies the references against the Workspace, then creates the FrequencyCap.
 func (x *FrequencyCapScopedCreate) Save(ctx context.Context) (*FrequencyCap, error) {
 	var created *FrequencyCap
-	err := x.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
-		return nil, nil
+		return wrote[FrequencyCap]{}, nil
 	})
 	return written(created, err)
 }
@@ -43840,15 +42835,15 @@ func (b *FrequencyCapScopedCreateBulk) Save(ctx context.Context) ([]*FrequencyCa
 		return nil, err
 	}
 	var created []*FrequencyCap
-	err := b.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
-		return nil, nil
+		return wrote[FrequencyCap]{}, nil
 	})
 	return written(created, err)
 }
@@ -44037,15 +43032,15 @@ func (u *FrequencyCapScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *FrequencyCapScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[FrequencyCap]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -44104,16 +43099,16 @@ func (u *FrequencyCapScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeFrequencyCap(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[FrequencyCap]{}, r.Exec(ctx)
 	})
 }
 
@@ -44234,13 +43229,13 @@ func (x *FrequencyCapScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Fr
 func (x *FrequencyCapScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*FrequencyCap, error) {
 	where := x.s.inFrequencyCap(x.where...)
 	var updated *FrequencyCap
-	err := x.s.writeFrequencyCap(ctx, verb, append([]predicate.FrequencyCap{frequencycap.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCap(ctx, verb, append([]predicate.FrequencyCap{frequencycap.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[FrequencyCap]{rows: []*FrequencyCap{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -44392,13 +43387,13 @@ func (x *FrequencyCapScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inFrequencyCap(x.where...)
 	var n int
-	err := x.s.writeFrequencyCap(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCap(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[FrequencyCap], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCap]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[FrequencyCap]{}, err
 	})
 	return written(n, err)
 }
@@ -44457,18 +43452,17 @@ func (t *FrequencyCountScoped) Get(ctx context.Context, id int64) (*FrequencyCou
 // writeFrequencyCount runs a write of FrequencyCount rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeFrequencyCount(ctx context.Context, verb string, where []predicate.FrequencyCount, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeFrequencyCount(ctx context.Context, verb string, where []predicate.FrequencyCount, unchanged unchangedRows, run func(s *Scoped) (wrote[FrequencyCount], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkFrequencyCount verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkFrequencyCount verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkFrequencyCount(ctx context.Context, ms ...*FrequencyCountMutation) error {
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*FrequencyCountMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*FrequencyCountMutation).OutboundMessageIDs)},
+	)
 }
 
 // FrequencyCountScopedDeleteOne deletes one FrequencyCount: it keeps the row's id and its fences, and builds the
@@ -44500,8 +43494,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *FrequencyCountScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inFrequencyCount(x.where...)
-	return x.s.writeFrequencyCount(ctx, "delete", append([]predicate.FrequencyCount{frequencycount.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.FrequencyCount.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeFrequencyCount(ctx, "delete", append([]predicate.FrequencyCount{frequencycount.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
+		return wrote[FrequencyCount]{gone: true}, s.c.FrequencyCount.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -44534,10 +43528,10 @@ const (
 func (x *FrequencyCountScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inFrequencyCount(x.where...)
 	var n int
-	err := x.s.writeFrequencyCount(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCount(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		var err error
 		n, err = s.c.FrequencyCount.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[FrequencyCount]{}, err
 	})
 	return written(n, err)
 }
@@ -44661,15 +43655,15 @@ const (
 // Save verifies the references against the Workspace, then creates the FrequencyCount.
 func (x *FrequencyCountScopedCreate) Save(ctx context.Context) (*FrequencyCount, error) {
 	var created *FrequencyCount
-	err := x.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
-		return nil, nil
+		return wrote[FrequencyCount]{}, nil
 	})
 	return written(created, err)
 }
@@ -44724,15 +43718,15 @@ func (b *FrequencyCountScopedCreateBulk) Save(ctx context.Context) ([]*Frequency
 		return nil, err
 	}
 	var created []*FrequencyCount
-	err := b.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
-		return nil, nil
+		return wrote[FrequencyCount]{}, nil
 	})
 	return written(created, err)
 }
@@ -44857,15 +43851,15 @@ func (u *FrequencyCountScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *FrequencyCountScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[FrequencyCount]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -44924,16 +43918,16 @@ func (u *FrequencyCountScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeFrequencyCount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[FrequencyCount]{}, r.Exec(ctx)
 	})
 }
 
@@ -44986,13 +43980,13 @@ func (x *FrequencyCountScopedUpdateOne) build(ctx context.Context, s *Scoped) (*
 func (x *FrequencyCountScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*FrequencyCount, error) {
 	where := x.s.inFrequencyCount(x.where...)
 	var updated *FrequencyCount
-	err := x.s.writeFrequencyCount(ctx, verb, append([]predicate.FrequencyCount{frequencycount.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCount(ctx, verb, append([]predicate.FrequencyCount{frequencycount.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[FrequencyCount]{rows: []*FrequencyCount{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -45076,13 +44070,13 @@ func (x *FrequencyCountScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inFrequencyCount(x.where...)
 	var n int
-	err := x.s.writeFrequencyCount(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeFrequencyCount(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[FrequencyCount], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[FrequencyCount]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[FrequencyCount]{}, err
 	})
 	return written(n, err)
 }
@@ -45141,13 +44135,13 @@ func (t *HeldOrderEventScoped) Get(ctx context.Context, id int64) (*HeldOrderEve
 // writeHeldOrderEvent runs a write of HeldOrderEvent rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeHeldOrderEvent(ctx context.Context, verb string, where []predicate.HeldOrderEvent, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeHeldOrderEvent(ctx context.Context, verb string, where []predicate.HeldOrderEvent, unchanged unchangedRows, run func(s *Scoped) (wrote[HeldOrderEvent], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkHeldOrderEvent verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkHeldOrderEvent verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkHeldOrderEvent(ctx context.Context, ms ...*HeldOrderEventMutation) error {
 	return nil
 }
@@ -45181,8 +44175,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *HeldOrderEventScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inHeldOrderEvent(x.where...)
-	return x.s.writeHeldOrderEvent(ctx, "delete", append([]predicate.HeldOrderEvent{heldorderevent.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.HeldOrderEvent.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeHeldOrderEvent(ctx, "delete", append([]predicate.HeldOrderEvent{heldorderevent.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
+		return wrote[HeldOrderEvent]{gone: true}, s.c.HeldOrderEvent.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -45215,10 +44209,10 @@ const (
 func (x *HeldOrderEventScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inHeldOrderEvent(x.where...)
 	var n int
-	err := x.s.writeHeldOrderEvent(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHeldOrderEvent(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		var err error
 		n, err = s.c.HeldOrderEvent.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[HeldOrderEvent]{}, err
 	})
 	return written(n, err)
 }
@@ -45342,15 +44336,15 @@ const (
 // Save verifies the references against the Workspace, then creates the HeldOrderEvent.
 func (x *HeldOrderEventScopedCreate) Save(ctx context.Context) (*HeldOrderEvent, error) {
 	var created *HeldOrderEvent
-	err := x.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
-		return nil, nil
+		return wrote[HeldOrderEvent]{}, nil
 	})
 	return written(created, err)
 }
@@ -45405,15 +44399,15 @@ func (b *HeldOrderEventScopedCreateBulk) Save(ctx context.Context) ([]*HeldOrder
 		return nil, err
 	}
 	var created []*HeldOrderEvent
-	err := b.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
-		return nil, nil
+		return wrote[HeldOrderEvent]{}, nil
 	})
 	return written(created, err)
 }
@@ -45538,15 +44532,15 @@ func (u *HeldOrderEventScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *HeldOrderEventScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[HeldOrderEvent]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -45605,16 +44599,16 @@ func (u *HeldOrderEventScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeHeldOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[HeldOrderEvent]{}, r.Exec(ctx)
 	})
 }
 
@@ -45667,13 +44661,13 @@ func (x *HeldOrderEventScopedUpdateOne) build(ctx context.Context, s *Scoped) (*
 func (x *HeldOrderEventScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*HeldOrderEvent, error) {
 	where := x.s.inHeldOrderEvent(x.where...)
 	var updated *HeldOrderEvent
-	err := x.s.writeHeldOrderEvent(ctx, verb, append([]predicate.HeldOrderEvent{heldorderevent.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHeldOrderEvent(ctx, verb, append([]predicate.HeldOrderEvent{heldorderevent.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[HeldOrderEvent]{rows: []*HeldOrderEvent{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -45757,13 +44751,13 @@ func (x *HeldOrderEventScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inHeldOrderEvent(x.where...)
 	var n int
-	err := x.s.writeHeldOrderEvent(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHeldOrderEvent(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[HeldOrderEvent], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[HeldOrderEvent]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[HeldOrderEvent]{}, err
 	})
 	return written(n, err)
 }
@@ -45823,9 +44817,9 @@ func (t *HoldScoped) Get(ctx context.Context, id int64) (*Hold, error) {
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.Hold, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.Hold, unchanged unchangedRows, run func(s *Scoped) (wrote[Hold], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Hold
@@ -45835,27 +44829,36 @@ func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.H
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Hold, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Hold.Query().Where(hold.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Hold, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Hold, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Hold.Query().Where(hold.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -45874,8 +44877,8 @@ func (s *Scoped) writeHold(ctx context.Context, verb string, where []predicate.H
 	return err
 }
 
-// checkHold verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkHold verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkHold(ctx context.Context, ms ...*HoldMutation) error {
 	return nil
 }
@@ -45909,8 +44912,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *HoldScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inHold(x.where...)
-	return x.s.writeHold(ctx, "delete", append([]predicate.Hold{hold.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Hold.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeHold(ctx, "delete", append([]predicate.Hold{hold.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
+		return wrote[Hold]{gone: true}, s.c.Hold.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -45943,10 +44946,10 @@ const (
 func (x *HoldScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inHold(x.where...)
 	var n int
-	err := x.s.writeHold(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHold(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		var err error
 		n, err = s.c.Hold.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Hold]{}, err
 	})
 	return written(n, err)
 }
@@ -46088,15 +45091,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Hold.
 func (x *HoldScopedCreate) Save(ctx context.Context) (*Hold, error) {
 	var created *Hold
-	err := x.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Hold]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -46151,19 +45154,19 @@ func (b *HoldScopedCreateBulk) Save(ctx context.Context) ([]*Hold, error) {
 		return nil, err
 	}
 	var created []*Hold
-	err := b.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Hold]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -46383,15 +45386,15 @@ func (u *HoldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Hold]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -46454,16 +45457,16 @@ func (u *HoldScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Hold]{}, r.Exec(ctx)
 	})
 }
 
@@ -46614,13 +45617,13 @@ func (x *HoldScopedUpdateOne) build(ctx context.Context, s *Scoped) (*HoldUpdate
 func (x *HoldScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Hold, error) {
 	where := x.s.inHold(x.where...)
 	var updated *Hold
-	err := x.s.writeHold(ctx, verb, append([]predicate.Hold{hold.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHold(ctx, verb, append([]predicate.Hold{hold.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Hold], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Hold]{rows: []*Hold{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -46802,13 +45805,13 @@ func (x *HoldScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inHold(x.where...)
 	var n int
-	err := x.s.writeHold(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeHold(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Hold], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Hold]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Hold]{}, err
 	})
 	return written(n, err)
 }
@@ -46868,9 +45871,9 @@ func (t *IdentitySecretScoped) Get(ctx context.Context, id int64) (*IdentitySecr
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []predicate.IdentitySecret, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []predicate.IdentitySecret, unchanged unchangedRows, run func(s *Scoped) (wrote[IdentitySecret], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*IdentitySecret
@@ -46880,27 +45883,36 @@ func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []p
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*IdentitySecret, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.IdentitySecret.Query().Where(identitysecret.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*IdentitySecret, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*IdentitySecret, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.IdentitySecret.Query().Where(identitysecret.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -46919,8 +45931,8 @@ func (s *Scoped) writeIdentitySecret(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkIdentitySecret verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIdentitySecret verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIdentitySecret(ctx context.Context, ms ...*IdentitySecretMutation) error {
 	return nil
 }
@@ -46954,8 +45966,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *IdentitySecretScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inIdentitySecret(x.where...)
-	return x.s.writeIdentitySecret(ctx, "delete", append([]predicate.IdentitySecret{identitysecret.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.IdentitySecret.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeIdentitySecret(ctx, "delete", append([]predicate.IdentitySecret{identitysecret.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
+		return wrote[IdentitySecret]{gone: true}, s.c.IdentitySecret.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -46988,10 +46000,10 @@ const (
 func (x *IdentitySecretScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inIdentitySecret(x.where...)
 	var n int
-	err := x.s.writeIdentitySecret(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIdentitySecret(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		var err error
 		n, err = s.c.IdentitySecret.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[IdentitySecret]{}, err
 	})
 	return written(n, err)
 }
@@ -47083,15 +46095,15 @@ const (
 // Save verifies the references against the Workspace, then creates the IdentitySecret.
 func (x *IdentitySecretScopedCreate) Save(ctx context.Context) (*IdentitySecret, error) {
 	var created *IdentitySecret
-	err := x.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[IdentitySecret]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -47146,19 +46158,19 @@ func (b *IdentitySecretScopedCreateBulk) Save(ctx context.Context) ([]*IdentityS
 		return nil, err
 	}
 	var created []*IdentitySecret
-	err := b.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[IdentitySecret]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -47306,15 +46318,15 @@ func (u *IdentitySecretScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[IdentitySecret]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -47377,16 +46389,16 @@ func (u *IdentitySecretScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeIdentitySecret(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[IdentitySecret]{}, r.Exec(ctx)
 	})
 }
 
@@ -47457,13 +46469,13 @@ func (x *IdentitySecretScopedUpdateOne) build(ctx context.Context, s *Scoped) (*
 func (x *IdentitySecretScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IdentitySecret, error) {
 	where := x.s.inIdentitySecret(x.where...)
 	var updated *IdentitySecret
-	err := x.s.writeIdentitySecret(ctx, verb, append([]predicate.IdentitySecret{identitysecret.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIdentitySecret(ctx, verb, append([]predicate.IdentitySecret{identitysecret.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[IdentitySecret]{rows: []*IdentitySecret{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -47565,13 +46577,13 @@ func (x *IdentitySecretScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inIdentitySecret(x.where...)
 	var n int
-	err := x.s.writeIdentitySecret(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIdentitySecret(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IdentitySecret], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IdentitySecret]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[IdentitySecret]{}, err
 	})
 	return written(n, err)
 }
@@ -47626,23 +46638,26 @@ func (t *IntegrationScoped) Query() *IntegrationQuery {
 	return t.s.c.Integration.Query().Where(t.s.inIntegration(integration.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a Integration query confined to the Workspace that also sees discarded rows.
-func (t *IntegrationScoped) QueryWithDiscarded() *IntegrationQuery {
+// all returns a Integration query confined to the Workspace that also sees the rows put aside.
+func (t *IntegrationScoped) all() *IntegrationQuery {
 	return t.s.c.Integration.Query().Where(t.s.inIntegration()...)
 }
 
+// QueryWithDiscarded returns a Integration query confined to the Workspace that also sees discarded rows.
+func (t *IntegrationScoped) QueryWithDiscarded() *IntegrationQuery { return t.all() }
+
 // Get returns the Integration with the id, discarded or not; a row of another Workspace is not found.
 func (t *IntegrationScoped) Get(ctx context.Context, id int64) (*Integration, error) {
-	return t.QueryWithDiscarded().Where(integration.ID(id)).Only(ctx)
+	return t.all().Where(integration.ID(id)).Only(ctx)
 }
 
 // writeIntegration runs a write of Integration rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []predicate.Integration, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []predicate.Integration, unchanged unchangedRows, run func(s *Scoped) (wrote[Integration], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Integration
@@ -47652,27 +46667,36 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Integration, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Integration.Query().Where(integration.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Integration, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Integration, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Integration.Query().Where(integration.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -47691,28 +46715,17 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 	return err
 }
 
-// checkIntegration verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIntegration verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIntegration(ctx context.Context, ms ...*IntegrationMutation) error {
-	if err := s.verifyProviderLimiter(ctx, refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)); err != nil {
-		return fmt.Errorf("provider_limiter: %w", err)
-	}
-	if err := s.verifyIntegrationProviderState(ctx, refIDs(ms, (*IntegrationMutation).ProviderStateIDs)); err != nil {
-		return fmt.Errorf("provider_state: %w", err)
-	}
-	if err := s.verifyCapturedMessage(ctx, refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)); err != nil {
-		return fmt.Errorf("captured_messages: %w", err)
-	}
-	if err := s.verifyBinding(ctx, refIDs(ms, (*IntegrationMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*IntegrationMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*IntegrationMutation).EnvelopesIDs)); err != nil {
-		return fmt.Errorf("envelopes: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "provider_limiter", entity: "ProviderLimiter", table: "provider_limiters", ids: refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)},
+		scopedRef{name: "provider_state", entity: "IntegrationProviderState", table: "integration_provider_state", ids: refIDs(ms, (*IntegrationMutation).ProviderStateIDs)},
+		scopedRef{name: "captured_messages", entity: "CapturedMessage", table: "captured_messages", ids: refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)},
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*IntegrationMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*IntegrationMutation).StartTokensIDs)},
+		scopedRef{name: "envelopes", entity: "SendingDomainEnvelope", table: "sending_domain_envelopes", ids: refIDs(ms, (*IntegrationMutation).EnvelopesIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept Integration with the id (ps fence it further)
@@ -47721,9 +46734,9 @@ func (s *Scoped) checkIntegration(ctx context.Context, ms ...*IntegrationMutatio
 // row is never brought back (ADR 0100): the generated client has no Undiscard.
 func (t *IntegrationScoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.Integration) error {
 	where := append(t.s.inIntegration(integration.ID(id), integration.DiscardedAtIsNil()), ps...)
-	return t.s.writeIntegration(ctx, "discard", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
-		_, err := s.c.Integration.UpdateOneID(id).Where(where...).SetDiscardedAt(at).SetIsDefault(false).Save(ctx)
-		return nil, err
+	return t.s.writeIntegration(ctx, "discard", where, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
+		row, err := s.c.Integration.UpdateOneID(id).Where(where...).SetDiscardedAt(at).SetIsDefault(false).Save(ctx)
+		return wrote[Integration]{rows: []*Integration{row}}, err
 	})
 }
 
@@ -47756,8 +46769,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *IntegrationScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inIntegration(x.where...)
-	return x.s.writeIntegration(ctx, "delete", append([]predicate.Integration{integration.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Integration.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeIntegration(ctx, "delete", append([]predicate.Integration{integration.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
+		return wrote[Integration]{gone: true}, s.c.Integration.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -47790,10 +46803,10 @@ const (
 func (x *IntegrationScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inIntegration(x.where...)
 	var n int
-	err := x.s.writeIntegration(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegration(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		var err error
 		n, err = s.c.Integration.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Integration]{}, err
 	})
 	return written(n, err)
 }
@@ -48177,15 +47190,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Integration.
 func (x *IntegrationScopedCreate) Save(ctx context.Context) (*Integration, error) {
 	var created *Integration
-	err := x.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Integration]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -48240,19 +47253,19 @@ func (b *IntegrationScopedCreateBulk) Save(ctx context.Context) ([]*Integration,
 		return nil, err
 	}
 	var created []*Integration
-	err := b.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Integration]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -48662,15 +47675,15 @@ func (u *IntegrationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Integration]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -48733,16 +47746,16 @@ func (u *IntegrationScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeIntegration(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Integration]{}, r.Exec(ctx)
 	})
 }
 
@@ -49400,16 +48413,16 @@ func (x *IntegrationScopedUpdateOne) save(ctx context.Context, verb string, unch
 	}
 	where := x.s.inIntegration(x.where...)
 	var updated *Integration
-	err := x.s.writeIntegration(ctx, verb, append([]predicate.Integration{integration.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegration(ctx, verb, append([]predicate.Integration{integration.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Integration], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[Integration]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[Integration]{rows: []*Integration{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -49999,13 +49012,13 @@ func (x *IntegrationScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inIntegration(x.where...)
 	var n int
-	err := x.s.writeIntegration(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegration(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Integration], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Integration]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Integration]{}, err
 	})
 	return written(n, err)
 }
@@ -50066,18 +49079,17 @@ func (t *IntegrationProviderStateScoped) Get(ctx context.Context, id int64) (*In
 // writeIntegrationProviderState runs a write of IntegrationProviderState rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeIntegrationProviderState(ctx context.Context, verb string, where []predicate.IntegrationProviderState, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeIntegrationProviderState(ctx context.Context, verb string, where []predicate.IntegrationProviderState, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationProviderState], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkIntegrationProviderState verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkIntegrationProviderState verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkIntegrationProviderState(ctx context.Context, ms ...*IntegrationProviderStateMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*IntegrationProviderStateMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*IntegrationProviderStateMutation).IntegrationIDs)},
+	)
 }
 
 // IntegrationProviderStateScopedDeleteOne deletes one IntegrationProviderState: it keeps the row's id and its fences, and builds the
@@ -50109,8 +49121,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *IntegrationProviderStateScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inIntegrationProviderState(x.where...)
-	return x.s.writeIntegrationProviderState(ctx, "delete", append([]predicate.IntegrationProviderState{integrationproviderstate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.IntegrationProviderState.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeIntegrationProviderState(ctx, "delete", append([]predicate.IntegrationProviderState{integrationproviderstate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
+		return wrote[IntegrationProviderState]{gone: true}, s.c.IntegrationProviderState.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -50143,10 +49155,10 @@ const (
 func (x *IntegrationProviderStateScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inIntegrationProviderState(x.where...)
 	var n int
-	err := x.s.writeIntegrationProviderState(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegrationProviderState(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		var err error
 		n, err = s.c.IntegrationProviderState.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[IntegrationProviderState]{}, err
 	})
 	return written(n, err)
 }
@@ -50372,15 +49384,15 @@ const (
 // Save verifies the references against the Workspace, then creates the IntegrationProviderState.
 func (x *IntegrationProviderStateScopedCreate) Save(ctx context.Context) (*IntegrationProviderState, error) {
 	var created *IntegrationProviderState
-	err := x.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
-		return nil, nil
+		return wrote[IntegrationProviderState]{}, nil
 	})
 	return written(created, err)
 }
@@ -50435,15 +49447,15 @@ func (b *IntegrationProviderStateScopedCreateBulk) Save(ctx context.Context) ([]
 		return nil, err
 	}
 	var created []*IntegrationProviderState
-	err := b.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
-		return nil, nil
+		return wrote[IntegrationProviderState]{}, nil
 	})
 	return written(created, err)
 }
@@ -50750,15 +49762,15 @@ func (u *IntegrationProviderStateScopedUpsertOne) Exec(ctx context.Context) erro
 // ID is like Exec, returning the inserted or updated id.
 func (u *IntegrationProviderStateScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[IntegrationProviderState]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -50817,16 +49829,16 @@ func (u *IntegrationProviderStateScopedUpsertBulk) Exec(ctx context.Context) err
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeIntegrationProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[IntegrationProviderState]{}, r.Exec(ctx)
 	})
 }
 
@@ -51075,13 +50087,13 @@ func (x *IntegrationProviderStateScopedUpdateOne) build(ctx context.Context, s *
 func (x *IntegrationProviderStateScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IntegrationProviderState, error) {
 	where := x.s.inIntegrationProviderState(x.where...)
 	var updated *IntegrationProviderState
-	err := x.s.writeIntegrationProviderState(ctx, verb, append([]predicate.IntegrationProviderState{integrationproviderstate.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegrationProviderState(ctx, verb, append([]predicate.IntegrationProviderState{integrationproviderstate.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[IntegrationProviderState]{rows: []*IntegrationProviderState{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -51361,13 +50373,13 @@ func (x *IntegrationProviderStateScopedUpdate) Save(ctx context.Context) (int, e
 	}
 	where := x.s.inIntegrationProviderState(x.where...)
 	var n int
-	err := x.s.writeIntegrationProviderState(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeIntegrationProviderState(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationProviderState], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[IntegrationProviderState]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[IntegrationProviderState]{}, err
 	})
 	return written(n, err)
 }
@@ -51426,13 +50438,13 @@ func (t *InvitationScoped) Get(ctx context.Context, id int64) (*Invitation, erro
 // writeInvitation runs a write of Invitation rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeInvitation(ctx context.Context, verb string, where []predicate.Invitation, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeInvitation(ctx context.Context, verb string, where []predicate.Invitation, unchanged unchangedRows, run func(s *Scoped) (wrote[Invitation], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkInvitation verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkInvitation verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkInvitation(ctx context.Context, ms ...*InvitationMutation) error {
 	return nil
 }
@@ -51466,8 +50478,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *InvitationScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inInvitation(x.where...)
-	return x.s.writeInvitation(ctx, "delete", append([]predicate.Invitation{invitation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Invitation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeInvitation(ctx, "delete", append([]predicate.Invitation{invitation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
+		return wrote[Invitation]{gone: true}, s.c.Invitation.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -51500,10 +50512,10 @@ const (
 func (x *InvitationScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inInvitation(x.where...)
 	var n int
-	err := x.s.writeInvitation(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeInvitation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		var err error
 		n, err = s.c.Invitation.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Invitation]{}, err
 	})
 	return written(n, err)
 }
@@ -51707,15 +50719,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Invitation.
 func (x *InvitationScopedCreate) Save(ctx context.Context) (*Invitation, error) {
 	var created *Invitation
-	err := x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
-		return nil, nil
+		return wrote[Invitation]{}, nil
 	})
 	return written(created, err)
 }
@@ -51770,15 +50782,15 @@ func (b *InvitationScopedCreateBulk) Save(ctx context.Context) ([]*Invitation, e
 		return nil, err
 	}
 	var created []*Invitation
-	err := b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
-		return nil, nil
+		return wrote[Invitation]{}, nil
 	})
 	return written(created, err)
 }
@@ -52029,15 +51041,15 @@ func (u *InvitationScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *InvitationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Invitation]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -52096,16 +51108,16 @@ func (u *InvitationScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Invitation]{}, r.Exec(ctx)
 	})
 }
 
@@ -52370,13 +51382,13 @@ func (x *InvitationScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Invi
 func (x *InvitationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Invitation, error) {
 	where := x.s.inInvitation(x.where...)
 	var updated *Invitation
-	err := x.s.writeInvitation(ctx, verb, append([]predicate.Invitation{invitation.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeInvitation(ctx, verb, append([]predicate.Invitation{invitation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Invitation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Invitation]{rows: []*Invitation{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -52672,13 +51684,13 @@ func (x *InvitationScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inInvitation(x.where...)
 	var n int
-	err := x.s.writeInvitation(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeInvitation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Invitation]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Invitation]{}, err
 	})
 	return written(n, err)
 }
@@ -52738,9 +51750,9 @@ func (t *JoinDomainScoped) Get(ctx context.Context, id int64) (*JoinDomain, erro
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predicate.JoinDomain, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predicate.JoinDomain, unchanged unchangedRows, run func(s *Scoped) (wrote[JoinDomain], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*JoinDomain
@@ -52750,27 +51762,36 @@ func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predi
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*JoinDomain, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.JoinDomain.Query().Where(joindomain.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*JoinDomain, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*JoinDomain, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.JoinDomain.Query().Where(joindomain.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -52789,8 +51810,8 @@ func (s *Scoped) writeJoinDomain(ctx context.Context, verb string, where []predi
 	return err
 }
 
-// checkJoinDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkJoinDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkJoinDomain(ctx context.Context, ms ...*JoinDomainMutation) error {
 	return nil
 }
@@ -52824,8 +51845,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *JoinDomainScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inJoinDomain(x.where...)
-	return x.s.writeJoinDomain(ctx, "delete", append([]predicate.JoinDomain{joindomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.JoinDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeJoinDomain(ctx, "delete", append([]predicate.JoinDomain{joindomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
+		return wrote[JoinDomain]{gone: true}, s.c.JoinDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -52858,10 +51879,10 @@ const (
 func (x *JoinDomainScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inJoinDomain(x.where...)
 	var n int
-	err := x.s.writeJoinDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeJoinDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		var err error
 		n, err = s.c.JoinDomain.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[JoinDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -52997,15 +52018,15 @@ const (
 // Save verifies the references against the Workspace, then creates the JoinDomain.
 func (x *JoinDomainScopedCreate) Save(ctx context.Context) (*JoinDomain, error) {
 	var created *JoinDomain
-	err := x.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[JoinDomain]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -53060,19 +52081,19 @@ func (b *JoinDomainScopedCreateBulk) Save(ctx context.Context) ([]*JoinDomain, e
 		return nil, err
 	}
 	var created []*JoinDomain
-	err := b.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[JoinDomain]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -53290,15 +52311,15 @@ func (u *JoinDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[JoinDomain]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -53361,16 +52382,16 @@ func (u *JoinDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeJoinDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[JoinDomain]{}, r.Exec(ctx)
 	})
 }
 
@@ -53517,13 +52538,13 @@ func (x *JoinDomainScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Join
 func (x *JoinDomainScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*JoinDomain, error) {
 	where := x.s.inJoinDomain(x.where...)
 	var updated *JoinDomain
-	err := x.s.writeJoinDomain(ctx, verb, append([]predicate.JoinDomain{joindomain.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeJoinDomain(ctx, verb, append([]predicate.JoinDomain{joindomain.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[JoinDomain]{rows: []*JoinDomain{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -53701,13 +52722,13 @@ func (x *JoinDomainScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inJoinDomain(x.where...)
 	var n int
-	err := x.s.writeJoinDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeJoinDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[JoinDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[JoinDomain]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[JoinDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -53766,24 +52787,19 @@ func (t *MembershipScoped) Get(ctx context.Context, id int64) (*Membership, erro
 // writeMembership runs a write of Membership rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predicate.Membership, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predicate.Membership, unchanged unchangedRows, run func(s *Scoped) (wrote[Membership], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkMembership verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkMembership verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkMembership(ctx context.Context, ms ...*MembershipMutation) error {
-	if err := s.verifyApiToken(ctx, refIDs(ms, (*MembershipMutation).ConnectionsIDs)); err != nil {
-		return fmt.Errorf("connections: %w", err)
-	}
-	if err := s.verifyOAuthCode(ctx, refIDs(ms, (*MembershipMutation).OauthCodesIDs)); err != nil {
-		return fmt.Errorf("oauth_codes: %w", err)
-	}
-	if err := s.verifyContactImport(ctx, refIDs(ms, (*MembershipMutation).ContactImportsIDs)); err != nil {
-		return fmt.Errorf("contact_imports: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "connections", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*MembershipMutation).ConnectionsIDs)},
+		scopedRef{name: "oauth_codes", entity: "OAuthCode", table: "oauth_codes", ids: refIDs(ms, (*MembershipMutation).OauthCodesIDs)},
+		scopedRef{name: "contact_imports", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*MembershipMutation).ContactImportsIDs)},
+	)
 }
 
 // MembershipScopedDeleteOne deletes one Membership: it keeps the row's id and its fences, and builds the
@@ -53815,8 +52831,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *MembershipScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inMembership(x.where...)
-	return x.s.writeMembership(ctx, "delete", append([]predicate.Membership{membership.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Membership.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeMembership(ctx, "delete", append([]predicate.Membership{membership.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
+		return wrote[Membership]{gone: true}, s.c.Membership.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -53849,10 +52865,10 @@ const (
 func (x *MembershipScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inMembership(x.where...)
 	var n int
-	err := x.s.writeMembership(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeMembership(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		var err error
 		n, err = s.c.Membership.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Membership]{}, err
 	})
 	return written(n, err)
 }
@@ -54034,15 +53050,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Membership.
 func (x *MembershipScopedCreate) Save(ctx context.Context) (*Membership, error) {
 	var created *Membership
-	err := x.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
-		return nil, nil
+		return wrote[Membership]{}, nil
 	})
 	return written(created, err)
 }
@@ -54097,15 +53113,15 @@ func (b *MembershipScopedCreateBulk) Save(ctx context.Context) ([]*Membership, e
 		return nil, err
 	}
 	var created []*Membership
-	err := b.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
-		return nil, nil
+		return wrote[Membership]{}, nil
 	})
 	return written(created, err)
 }
@@ -54302,15 +53318,15 @@ func (u *MembershipScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *MembershipScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Membership]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -54369,16 +53385,16 @@ func (u *MembershipScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeMembership(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Membership]{}, r.Exec(ctx)
 	})
 }
 
@@ -54647,13 +53663,13 @@ func (x *MembershipScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Memb
 func (x *MembershipScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Membership, error) {
 	where := x.s.inMembership(x.where...)
 	var updated *Membership
-	err := x.s.writeMembership(ctx, verb, append([]predicate.Membership{membership.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeMembership(ctx, verb, append([]predicate.Membership{membership.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Membership], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Membership]{rows: []*Membership{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -54953,13 +53969,13 @@ func (x *MembershipScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inMembership(x.where...)
 	var n int
-	err := x.s.writeMembership(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeMembership(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Membership], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Membership]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Membership]{}, err
 	})
 	return written(n, err)
 }
@@ -55018,18 +54034,17 @@ func (t *OAuthCodeScoped) Get(ctx context.Context, id int64) (*OAuthCode, error)
 // writeOAuthCode runs a write of OAuthCode rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeOAuthCode(ctx context.Context, verb string, where []predicate.OAuthCode, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeOAuthCode(ctx context.Context, verb string, where []predicate.OAuthCode, unchanged unchangedRows, run func(s *Scoped) (wrote[OAuthCode], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkOAuthCode verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOAuthCode verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOAuthCode(ctx context.Context, ms ...*OAuthCodeMutation) error {
-	if err := s.verifyMembership(ctx, refIDs(ms, (*OAuthCodeMutation).MembershipIDs)); err != nil {
-		return fmt.Errorf("membership: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*OAuthCodeMutation).MembershipIDs)},
+	)
 }
 
 // OAuthCodeScopedDeleteOne deletes one OAuthCode: it keeps the row's id and its fences, and builds the
@@ -55061,8 +54076,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *OAuthCodeScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inOAuthCode(x.where...)
-	return x.s.writeOAuthCode(ctx, "delete", append([]predicate.OAuthCode{oauthcode.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.OAuthCode.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeOAuthCode(ctx, "delete", append([]predicate.OAuthCode{oauthcode.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
+		return wrote[OAuthCode]{gone: true}, s.c.OAuthCode.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -55095,10 +54110,10 @@ const (
 func (x *OAuthCodeScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inOAuthCode(x.where...)
 	var n int
-	err := x.s.writeOAuthCode(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOAuthCode(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		var err error
 		n, err = s.c.OAuthCode.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[OAuthCode]{}, err
 	})
 	return written(n, err)
 }
@@ -55272,15 +54287,15 @@ const (
 // Save verifies the references against the Workspace, then creates the OAuthCode.
 func (x *OAuthCodeScopedCreate) Save(ctx context.Context) (*OAuthCode, error) {
 	var created *OAuthCode
-	err := x.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
-		return nil, nil
+		return wrote[OAuthCode]{}, nil
 	})
 	return written(created, err)
 }
@@ -55335,15 +54350,15 @@ func (b *OAuthCodeScopedCreateBulk) Save(ctx context.Context) ([]*OAuthCode, err
 		return nil, err
 	}
 	var created []*OAuthCode
-	err := b.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
-		return nil, nil
+		return wrote[OAuthCode]{}, nil
 	})
 	return written(created, err)
 }
@@ -55554,15 +54569,15 @@ func (u *OAuthCodeScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *OAuthCodeScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[OAuthCode]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -55621,16 +54636,16 @@ func (u *OAuthCodeScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeOAuthCode(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[OAuthCode]{}, r.Exec(ctx)
 	})
 }
 
@@ -55817,13 +54832,13 @@ func (x *OAuthCodeScopedUpdateOne) build(ctx context.Context, s *Scoped) (*OAuth
 func (x *OAuthCodeScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OAuthCode, error) {
 	where := x.s.inOAuthCode(x.where...)
 	var updated *OAuthCode
-	err := x.s.writeOAuthCode(ctx, verb, append([]predicate.OAuthCode{oauthcode.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOAuthCode(ctx, verb, append([]predicate.OAuthCode{oauthcode.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[OAuthCode]{rows: []*OAuthCode{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -56041,13 +55056,13 @@ func (x *OAuthCodeScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inOAuthCode(x.where...)
 	var n int
-	err := x.s.writeOAuthCode(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOAuthCode(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OAuthCode], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OAuthCode]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[OAuthCode]{}, err
 	})
 	return written(n, err)
 }
@@ -56106,27 +55121,20 @@ func (t *OrderScoped) Get(ctx context.Context, id int64) (*Order, error) {
 // writeOrder runs a write of Order rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeOrder(ctx context.Context, verb string, where []predicate.Order, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeOrder(ctx context.Context, verb string, where []predicate.Order, unchanged unchangedRows, run func(s *Scoped) (wrote[Order], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkOrder verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOrder verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOrder(ctx context.Context, ms ...*OrderMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*OrderMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OrderMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*OrderMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyOrderMovement(ctx, refIDs(ms, (*OrderMutation).MovementsIDs)); err != nil {
-		return fmt.Errorf("movements: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OrderMutation).ContactIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OrderMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OrderMutation).AutomationIDs)},
+		scopedRef{name: "movements", entity: "OrderMovement", table: "order_movements", ids: refIDs(ms, (*OrderMutation).MovementsIDs)},
+	)
 }
 
 // OrderScopedDeleteOne deletes one Order: it keeps the row's id and its fences, and builds the
@@ -56158,8 +55166,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *OrderScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inOrder(x.where...)
-	return x.s.writeOrder(ctx, "delete", append([]predicate.Order{order.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Order.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeOrder(ctx, "delete", append([]predicate.Order{order.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Order], error) {
+		return wrote[Order]{gone: true}, s.c.Order.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -56192,10 +55200,10 @@ const (
 func (x *OrderScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inOrder(x.where...)
 	var n int
-	err := x.s.writeOrder(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrder(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		var err error
 		n, err = s.c.Order.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Order]{}, err
 	})
 	return written(n, err)
 }
@@ -56425,15 +55433,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Order.
 func (x *OrderScopedCreate) Save(ctx context.Context) (*Order, error) {
 	var created *Order
-	err := x.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
-		return nil, nil
+		return wrote[Order]{}, nil
 	})
 	return written(created, err)
 }
@@ -56488,15 +55496,15 @@ func (b *OrderScopedCreateBulk) Save(ctx context.Context) ([]*Order, error) {
 		return nil, err
 	}
 	var created []*Order
-	err := b.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
-		return nil, nil
+		return wrote[Order]{}, nil
 	})
 	return written(created, err)
 }
@@ -56725,15 +55733,15 @@ func (u *OrderScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *OrderScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Order]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -56792,16 +55800,16 @@ func (u *OrderScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeOrder(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Order]{}, r.Exec(ctx)
 	})
 }
 
@@ -57080,13 +56088,13 @@ func (x *OrderScopedUpdateOne) build(ctx context.Context, s *Scoped) (*OrderUpda
 func (x *OrderScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Order, error) {
 	where := x.s.inOrder(x.where...)
 	var updated *Order
-	err := x.s.writeOrder(ctx, verb, append([]predicate.Order{order.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrder(ctx, verb, append([]predicate.Order{order.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Order], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Order]{rows: []*Order{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -57396,13 +56404,13 @@ func (x *OrderScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inOrder(x.where...)
 	var n int
-	err := x.s.writeOrder(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrder(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Order], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Order]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Order]{}, err
 	})
 	return written(n, err)
 }
@@ -57461,18 +56469,17 @@ func (t *OrderMovementScoped) Get(ctx context.Context, id int64) (*OrderMovement
 // writeOrderMovement runs a write of OrderMovement rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeOrderMovement(ctx context.Context, verb string, where []predicate.OrderMovement, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeOrderMovement(ctx context.Context, verb string, where []predicate.OrderMovement, unchanged unchangedRows, run func(s *Scoped) (wrote[OrderMovement], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkOrderMovement verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOrderMovement verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOrderMovement(ctx context.Context, ms ...*OrderMovementMutation) error {
-	if err := s.verifyOrder(ctx, refIDs(ms, (*OrderMovementMutation).OrderIDs)); err != nil {
-		return fmt.Errorf("order: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "order", entity: "Order", table: "orders", ids: refIDs(ms, (*OrderMovementMutation).OrderIDs)},
+	)
 }
 
 // OrderMovementScopedDeleteOne deletes one OrderMovement: it keeps the row's id and its fences, and builds the
@@ -57504,8 +56511,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *OrderMovementScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inOrderMovement(x.where...)
-	return x.s.writeOrderMovement(ctx, "delete", append([]predicate.OrderMovement{ordermovement.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.OrderMovement.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeOrderMovement(ctx, "delete", append([]predicate.OrderMovement{ordermovement.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
+		return wrote[OrderMovement]{gone: true}, s.c.OrderMovement.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -57538,10 +56545,10 @@ const (
 func (x *OrderMovementScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inOrderMovement(x.where...)
 	var n int
-	err := x.s.writeOrderMovement(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrderMovement(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		var err error
 		n, err = s.c.OrderMovement.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[OrderMovement]{}, err
 	})
 	return written(n, err)
 }
@@ -57701,15 +56708,15 @@ const (
 // Save verifies the references against the Workspace, then creates the OrderMovement.
 func (x *OrderMovementScopedCreate) Save(ctx context.Context) (*OrderMovement, error) {
 	var created *OrderMovement
-	err := x.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
-		return nil, nil
+		return wrote[OrderMovement]{}, nil
 	})
 	return written(created, err)
 }
@@ -57764,15 +56771,15 @@ func (b *OrderMovementScopedCreateBulk) Save(ctx context.Context) ([]*OrderMovem
 		return nil, err
 	}
 	var created []*OrderMovement
-	err := b.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
-		return nil, nil
+		return wrote[OrderMovement]{}, nil
 	})
 	return written(created, err)
 }
@@ -57897,15 +56904,15 @@ func (u *OrderMovementScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *OrderMovementScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[OrderMovement]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -57964,16 +56971,16 @@ func (u *OrderMovementScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeOrderMovement(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[OrderMovement]{}, r.Exec(ctx)
 	})
 }
 
@@ -58026,13 +57033,13 @@ func (x *OrderMovementScopedUpdateOne) build(ctx context.Context, s *Scoped) (*O
 func (x *OrderMovementScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OrderMovement, error) {
 	where := x.s.inOrderMovement(x.where...)
 	var updated *OrderMovement
-	err := x.s.writeOrderMovement(ctx, verb, append([]predicate.OrderMovement{ordermovement.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrderMovement(ctx, verb, append([]predicate.OrderMovement{ordermovement.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[OrderMovement]{rows: []*OrderMovement{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -58116,13 +57123,13 @@ func (x *OrderMovementScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inOrderMovement(x.where...)
 	var n int
-	err := x.s.writeOrderMovement(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOrderMovement(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OrderMovement], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OrderMovement]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[OrderMovement]{}, err
 	})
 	return written(n, err)
 }
@@ -58181,45 +57188,26 @@ func (t *OutboundMessageScoped) Get(ctx context.Context, id int64) (*OutboundMes
 // writeOutboundMessage runs a write of OutboundMessage rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeOutboundMessage(ctx context.Context, verb string, where []predicate.OutboundMessage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeOutboundMessage(ctx context.Context, verb string, where []predicate.OutboundMessage, unchanged unchangedRows, run func(s *Scoped) (wrote[OutboundMessage], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkOutboundMessage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkOutboundMessage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkOutboundMessage(ctx context.Context, ms ...*OutboundMessageMutation) error {
-	if err := s.verifyTrackedLink(ctx, refIDs(ms, (*OutboundMessageMutation).TrackedLinksIDs)); err != nil {
-		return fmt.Errorf("tracked_links: %w", err)
-	}
-	if err := s.verifyFrequencyCount(ctx, refIDs(ms, (*OutboundMessageMutation).FrequencyCountsIDs)); err != nil {
-		return fmt.Errorf("frequency_counts: %w", err)
-	}
-	if err := s.verifyBroadcast(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastIDs)); err != nil {
-		return fmt.Errorf("broadcast: %w", err)
-	}
-	if err := s.verifyAutomation(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationIDs)); err != nil {
-		return fmt.Errorf("automation: %w", err)
-	}
-	if err := s.verifyAutomationVersion(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationVersionIDs)); err != nil {
-		return fmt.Errorf("automation_version: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*OutboundMessageMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyBroadcastRecipient(ctx, refIDs(ms, (*OutboundMessageMutation).BroadcastRecipientIDs)); err != nil {
-		return fmt.Errorf("broadcast_recipient: %w", err)
-	}
-	if err := s.verifyAutomationRun(ctx, refIDs(ms, (*OutboundMessageMutation).AutomationRunIDs)); err != nil {
-		return fmt.Errorf("automation_run: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*OutboundMessageMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyEmailTemplate(ctx, refIDs(ms, (*OutboundMessageMutation).TemplateIDs)); err != nil {
-		return fmt.Errorf("template: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "tracked_links", entity: "TrackedLink", table: "tracked_links", ids: refIDs(ms, (*OutboundMessageMutation).TrackedLinksIDs)},
+		scopedRef{name: "frequency_counts", entity: "FrequencyCount", table: "frequency_counts", ids: refIDs(ms, (*OutboundMessageMutation).FrequencyCountsIDs)},
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OutboundMessageMutation).BroadcastIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OutboundMessageMutation).AutomationIDs)},
+		scopedRef{name: "automation_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*OutboundMessageMutation).AutomationVersionIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*OutboundMessageMutation).IntegrationIDs)},
+		scopedRef{name: "broadcast_recipient", entity: "BroadcastRecipient", table: "broadcast_recipients", ids: refIDs(ms, (*OutboundMessageMutation).BroadcastRecipientIDs)},
+		scopedRef{name: "automation_run", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*OutboundMessageMutation).AutomationRunIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OutboundMessageMutation).ContactIDs)},
+		scopedRef{name: "template", entity: "EmailTemplate", table: "email_templates", ids: refIDs(ms, (*OutboundMessageMutation).TemplateIDs)},
+	)
 }
 
 // OutboundMessageScopedDeleteOne deletes one OutboundMessage: it keeps the row's id and its fences, and builds the
@@ -58251,8 +57239,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *OutboundMessageScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inOutboundMessage(x.where...)
-	return x.s.writeOutboundMessage(ctx, "delete", append([]predicate.OutboundMessage{outboundmessage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.OutboundMessage.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeOutboundMessage(ctx, "delete", append([]predicate.OutboundMessage{outboundmessage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
+		return wrote[OutboundMessage]{gone: true}, s.c.OutboundMessage.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -58285,10 +57273,10 @@ const (
 func (x *OutboundMessageScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inOutboundMessage(x.where...)
 	var n int
-	err := x.s.writeOutboundMessage(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOutboundMessage(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		var err error
 		n, err = s.c.OutboundMessage.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[OutboundMessage]{}, err
 	})
 	return written(n, err)
 }
@@ -59140,15 +58128,15 @@ const (
 // Save verifies the references against the Workspace, then creates the OutboundMessage.
 func (x *OutboundMessageScopedCreate) Save(ctx context.Context) (*OutboundMessage, error) {
 	var created *OutboundMessage
-	err := x.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
-		return nil, nil
+		return wrote[OutboundMessage]{}, nil
 	})
 	return written(created, err)
 }
@@ -59203,15 +58191,15 @@ func (b *OutboundMessageScopedCreateBulk) Save(ctx context.Context) ([]*Outbound
 		return nil, err
 	}
 	var created []*OutboundMessage
-	err := b.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
-		return nil, nil
+		return wrote[OutboundMessage]{}, nil
 	})
 	return written(created, err)
 }
@@ -60110,15 +59098,15 @@ func (u *OutboundMessageScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *OutboundMessageScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[OutboundMessage]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -60177,16 +59165,16 @@ func (u *OutboundMessageScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeOutboundMessage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[OutboundMessage]{}, r.Exec(ctx)
 	})
 }
 
@@ -61355,13 +60343,13 @@ func (x *OutboundMessageScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 func (x *OutboundMessageScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OutboundMessage, error) {
 	where := x.s.inOutboundMessage(x.where...)
 	var updated *OutboundMessage
-	err := x.s.writeOutboundMessage(ctx, verb, append([]predicate.OutboundMessage{outboundmessage.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOutboundMessage(ctx, verb, append([]predicate.OutboundMessage{outboundmessage.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[OutboundMessage]{rows: []*OutboundMessage{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -62561,13 +61549,13 @@ func (x *OutboundMessageScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inOutboundMessage(x.where...)
 	var n int
-	err := x.s.writeOutboundMessage(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeOutboundMessage(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OutboundMessage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[OutboundMessage]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[OutboundMessage]{}, err
 	})
 	return written(n, err)
 }
@@ -62626,18 +61614,17 @@ func (t *ProviderLimiterScoped) Get(ctx context.Context, id int64) (*ProviderLim
 // writeProviderLimiter runs a write of ProviderLimiter rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []predicate.ProviderLimiter, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []predicate.ProviderLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[ProviderLimiter], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkProviderLimiter verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkProviderLimiter verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkProviderLimiter(ctx context.Context, ms ...*ProviderLimiterMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*ProviderLimiterMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*ProviderLimiterMutation).IntegrationIDs)},
+	)
 }
 
 // ProviderLimiterScopedDeleteOne deletes one ProviderLimiter: it keeps the row's id and its fences, and builds the
@@ -62669,8 +61656,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *ProviderLimiterScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inProviderLimiter(x.where...)
-	return x.s.writeProviderLimiter(ctx, "delete", append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.ProviderLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeProviderLimiter(ctx, "delete", append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
+		return wrote[ProviderLimiter]{gone: true}, s.c.ProviderLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -62703,10 +61690,10 @@ const (
 func (x *ProviderLimiterScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inProviderLimiter(x.where...)
 	var n int
-	err := x.s.writeProviderLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeProviderLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		var err error
 		n, err = s.c.ProviderLimiter.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[ProviderLimiter]{}, err
 	})
 	return written(n, err)
 }
@@ -62850,15 +61837,15 @@ const (
 // Save verifies the references against the Workspace, then creates the ProviderLimiter.
 func (x *ProviderLimiterScopedCreate) Save(ctx context.Context) (*ProviderLimiter, error) {
 	var created *ProviderLimiter
-	err := x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
-		return nil, nil
+		return wrote[ProviderLimiter]{}, nil
 	})
 	return written(created, err)
 }
@@ -62913,15 +61900,15 @@ func (b *ProviderLimiterScopedCreateBulk) Save(ctx context.Context) ([]*Provider
 		return nil, err
 	}
 	var created []*ProviderLimiter
-	err := b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
-		return nil, nil
+		return wrote[ProviderLimiter]{}, nil
 	})
 	return written(created, err)
 }
@@ -63126,15 +62113,15 @@ func (u *ProviderLimiterScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *ProviderLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[ProviderLimiter]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -63193,16 +62180,16 @@ func (u *ProviderLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[ProviderLimiter]{}, r.Exec(ctx)
 	})
 }
 
@@ -63341,13 +62328,13 @@ func (x *ProviderLimiterScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 func (x *ProviderLimiterScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ProviderLimiter, error) {
 	where := x.s.inProviderLimiter(x.where...)
 	var updated *ProviderLimiter
-	err := x.s.writeProviderLimiter(ctx, verb, append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeProviderLimiter(ctx, verb, append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[ProviderLimiter]{rows: []*ProviderLimiter{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -63517,13 +62504,13 @@ func (x *ProviderLimiterScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inProviderLimiter(x.where...)
 	var n int
-	err := x.s.writeProviderLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeProviderLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[ProviderLimiter]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[ProviderLimiter]{}, err
 	})
 	return written(n, err)
 }
@@ -63577,23 +62564,26 @@ func (t *RuleScoped) Query() *RuleQuery {
 	return t.s.c.Rule.Query().Where(t.s.inRule(rule.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a Rule query confined to the Workspace that also sees discarded rows.
-func (t *RuleScoped) QueryWithDiscarded() *RuleQuery {
+// all returns a Rule query confined to the Workspace that also sees the rows put aside.
+func (t *RuleScoped) all() *RuleQuery {
 	return t.s.c.Rule.Query().Where(t.s.inRule()...)
 }
 
+// QueryWithDiscarded returns a Rule query confined to the Workspace that also sees discarded rows.
+func (t *RuleScoped) QueryWithDiscarded() *RuleQuery { return t.all() }
+
 // Get returns the Rule with the id, discarded or not; a row of another Workspace is not found.
 func (t *RuleScoped) Get(ctx context.Context, id int64) (*Rule, error) {
-	return t.QueryWithDiscarded().Where(rule.ID(id)).Only(ctx)
+	return t.all().Where(rule.ID(id)).Only(ctx)
 }
 
 // writeRule runs a write of Rule rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.Rule, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.Rule, unchanged unchangedRows, run func(s *Scoped) (wrote[Rule], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Rule
@@ -63603,27 +62593,36 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Rule, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Rule.Query().Where(rule.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Rule, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Rule, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Rule.Query().Where(rule.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -63642,22 +62641,15 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 	return err
 }
 
-// checkRule verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRule verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRule(ctx context.Context, ms ...*RuleMutation) error {
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).VersionsIDs)); err != nil {
-		return fmt.Errorf("versions: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).LiveVersionIDs)); err != nil {
-		return fmt.Errorf("live_version: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleMutation).DraftVersionIDs)); err != nil {
-		return fmt.Errorf("draft_version: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleMutation).FiringsIDs)); err != nil {
-		return fmt.Errorf("firings: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "versions", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).VersionsIDs)},
+		scopedRef{name: "live_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).LiveVersionIDs)},
+		scopedRef{name: "draft_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).DraftVersionIDs)},
+		scopedRef{name: "firings", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*RuleMutation).FiringsIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept Rule with the id (ps fence it further); a row of
@@ -63665,9 +62657,9 @@ func (s *Scoped) checkRule(ctx context.Context, ms ...*RuleMutation) error {
 // row is never brought back (ADR 0100): the generated client has no Undiscard.
 func (t *RuleScoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.Rule) error {
 	where := append(t.s.inRule(rule.ID(id), rule.DiscardedAtIsNil()), ps...)
-	return t.s.writeRule(ctx, "discard", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
-		_, err := s.c.Rule.UpdateOneID(id).Where(where...).SetDiscardedAt(at).Save(ctx)
-		return nil, err
+	return t.s.writeRule(ctx, "discard", where, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
+		row, err := s.c.Rule.UpdateOneID(id).Where(where...).SetDiscardedAt(at).Save(ctx)
+		return wrote[Rule]{rows: []*Rule{row}}, err
 	})
 }
 
@@ -63700,8 +62692,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *RuleScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inRule(x.where...)
-	return x.s.writeRule(ctx, "delete", append([]predicate.Rule{rule.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Rule.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeRule(ctx, "delete", append([]predicate.Rule{rule.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
+		return wrote[Rule]{gone: true}, s.c.Rule.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -63734,10 +62726,10 @@ const (
 func (x *RuleScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inRule(x.where...)
 	var n int
-	err := x.s.writeRule(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRule(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		var err error
 		n, err = s.c.Rule.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Rule]{}, err
 	})
 	return written(n, err)
 }
@@ -63985,15 +62977,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Rule.
 func (x *RuleScopedCreate) Save(ctx context.Context) (*Rule, error) {
 	var created *Rule
-	err := x.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Rule]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -64048,19 +63040,19 @@ func (b *RuleScopedCreateBulk) Save(ctx context.Context) ([]*Rule, error) {
 		return nil, err
 	}
 	var created []*Rule
-	err := b.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Rule]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -64338,15 +63330,15 @@ func (u *RuleScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Rule]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -64409,16 +63401,16 @@ func (u *RuleScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeRule(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Rule]{}, r.Exec(ctx)
 	})
 }
 
@@ -64740,13 +63732,13 @@ func (x *RuleScopedUpdateOne) build(ctx context.Context, s *Scoped) (*RuleUpdate
 func (x *RuleScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Rule, error) {
 	where := x.s.inRule(x.where...)
 	var updated *Rule
-	err := x.s.writeRule(ctx, verb, append([]predicate.Rule{rule.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRule(ctx, verb, append([]predicate.Rule{rule.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Rule], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Rule]{rows: []*Rule{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -65092,13 +64084,13 @@ func (x *RuleScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inRule(x.where...)
 	var n int
-	err := x.s.writeRule(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRule(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Rule], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Rule]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Rule]{}, err
 	})
 	return written(n, err)
 }
@@ -65157,24 +64149,19 @@ func (t *RuleFiringScoped) Get(ctx context.Context, id int64) (*RuleFiring, erro
 // writeRuleFiring runs a write of RuleFiring rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeRuleFiring(ctx context.Context, verb string, where []predicate.RuleFiring, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeRuleFiring(ctx context.Context, verb string, where []predicate.RuleFiring, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleFiring], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkRuleFiring verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleFiring verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleFiring(ctx context.Context, ms ...*RuleFiringMutation) error {
-	if err := s.verifyRule(ctx, refIDs(ms, (*RuleFiringMutation).RuleIDs)); err != nil {
-		return fmt.Errorf("rule: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*RuleFiringMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleFiringMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "rule", entity: "Rule", table: "rules", ids: refIDs(ms, (*RuleFiringMutation).RuleIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*RuleFiringMutation).ContactIDs)},
+		scopedRef{name: "version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleFiringMutation).VersionIDs)},
+	)
 }
 
 // RuleFiringScopedDeleteOne deletes one RuleFiring: it keeps the row's id and its fences, and builds the
@@ -65206,8 +64193,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *RuleFiringScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inRuleFiring(x.where...)
-	return x.s.writeRuleFiring(ctx, "delete", append([]predicate.RuleFiring{rulefiring.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.RuleFiring.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeRuleFiring(ctx, "delete", append([]predicate.RuleFiring{rulefiring.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
+		return wrote[RuleFiring]{gone: true}, s.c.RuleFiring.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -65240,10 +64227,10 @@ const (
 func (x *RuleFiringScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inRuleFiring(x.where...)
 	var n int
-	err := x.s.writeRuleFiring(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleFiring(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		var err error
 		n, err = s.c.RuleFiring.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[RuleFiring]{}, err
 	})
 	return written(n, err)
 }
@@ -65445,15 +64432,15 @@ const (
 // Save verifies the references against the Workspace, then creates the RuleFiring.
 func (x *RuleFiringScopedCreate) Save(ctx context.Context) (*RuleFiring, error) {
 	var created *RuleFiring
-	err := x.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
-		return nil, nil
+		return wrote[RuleFiring]{}, nil
 	})
 	return written(created, err)
 }
@@ -65508,15 +64495,15 @@ func (b *RuleFiringScopedCreateBulk) Save(ctx context.Context) ([]*RuleFiring, e
 		return nil, err
 	}
 	var created []*RuleFiring
-	err := b.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
-		return nil, nil
+		return wrote[RuleFiring]{}, nil
 	})
 	return written(created, err)
 }
@@ -65761,15 +64748,15 @@ func (u *RuleFiringScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *RuleFiringScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[RuleFiring]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -65828,16 +64815,16 @@ func (u *RuleFiringScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeRuleFiring(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[RuleFiring]{}, r.Exec(ctx)
 	})
 }
 
@@ -66098,13 +65085,13 @@ func (x *RuleFiringScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Rule
 func (x *RuleFiringScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*RuleFiring, error) {
 	where := x.s.inRuleFiring(x.where...)
 	var updated *RuleFiring
-	err := x.s.writeRuleFiring(ctx, verb, append([]predicate.RuleFiring{rulefiring.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleFiring(ctx, verb, append([]predicate.RuleFiring{rulefiring.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleFiring]{rows: []*RuleFiring{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -66396,13 +65383,13 @@ func (x *RuleFiringScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inRuleFiring(x.where...)
 	var n int
-	err := x.s.writeRuleFiring(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleFiring(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[RuleFiring], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleFiring]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleFiring]{}, err
 	})
 	return written(n, err)
 }
@@ -66461,24 +65448,19 @@ func (t *RuleVersionScoped) Get(ctx context.Context, id int64) (*RuleVersion, er
 // writeRuleVersion runs a write of RuleVersion rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []predicate.RuleVersion, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []predicate.RuleVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleVersion], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkRuleVersion verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleVersion verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleVersion(ctx context.Context, ms ...*RuleVersionMutation) error {
-	if err := s.verifyRule(ctx, refIDs(ms, (*RuleVersionMutation).RuleIDs)); err != nil {
-		return fmt.Errorf("rule: %w", err)
-	}
-	if err := s.verifyRuleVersionTrigger(ctx, refIDs(ms, (*RuleVersionMutation).TriggersIDs)); err != nil {
-		return fmt.Errorf("triggers: %w", err)
-	}
-	if err := s.verifyRuleFiring(ctx, refIDs(ms, (*RuleVersionMutation).FiringsIDs)); err != nil {
-		return fmt.Errorf("firings: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "rule", entity: "Rule", table: "rules", ids: refIDs(ms, (*RuleVersionMutation).RuleIDs)},
+		scopedRef{name: "triggers", entity: "RuleVersionTrigger", table: "rule_version_triggers", ids: refIDs(ms, (*RuleVersionMutation).TriggersIDs)},
+		scopedRef{name: "firings", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*RuleVersionMutation).FiringsIDs)},
+	)
 }
 
 // RuleVersionScopedDeleteOne deletes one RuleVersion: it keeps the row's id and its fences, and builds the
@@ -66510,8 +65492,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *RuleVersionScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inRuleVersion(x.where...)
-	return x.s.writeRuleVersion(ctx, "delete", append([]predicate.RuleVersion{ruleversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.RuleVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeRuleVersion(ctx, "delete", append([]predicate.RuleVersion{ruleversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
+		return wrote[RuleVersion]{gone: true}, s.c.RuleVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -66544,10 +65526,10 @@ const (
 func (x *RuleVersionScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inRuleVersion(x.where...)
 	var n int
-	err := x.s.writeRuleVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		var err error
 		n, err = s.c.RuleVersion.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[RuleVersion]{}, err
 	})
 	return written(n, err)
 }
@@ -66713,15 +65695,15 @@ const (
 // Save verifies the references against the Workspace, then creates the RuleVersion.
 func (x *RuleVersionScopedCreate) Save(ctx context.Context) (*RuleVersion, error) {
 	var created *RuleVersion
-	err := x.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
-		return nil, nil
+		return wrote[RuleVersion]{}, nil
 	})
 	return written(created, err)
 }
@@ -66776,15 +65758,15 @@ func (b *RuleVersionScopedCreateBulk) Save(ctx context.Context) ([]*RuleVersion,
 		return nil, err
 	}
 	var created []*RuleVersion
-	err := b.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
-		return nil, nil
+		return wrote[RuleVersion]{}, nil
 	})
 	return written(created, err)
 }
@@ -66949,15 +65931,15 @@ func (u *RuleVersionScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *RuleVersionScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[RuleVersion]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -67016,16 +65998,16 @@ func (u *RuleVersionScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeRuleVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[RuleVersion]{}, r.Exec(ctx)
 	})
 }
 
@@ -67226,13 +66208,13 @@ func (x *RuleVersionScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Rul
 func (x *RuleVersionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*RuleVersion, error) {
 	where := x.s.inRuleVersion(x.where...)
 	var updated *RuleVersion
-	err := x.s.writeRuleVersion(ctx, verb, append([]predicate.RuleVersion{ruleversion.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersion(ctx, verb, append([]predicate.RuleVersion{ruleversion.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleVersion]{rows: []*RuleVersion{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -67464,13 +66446,13 @@ func (x *RuleVersionScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inRuleVersion(x.where...)
 	var n int
-	err := x.s.writeRuleVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[RuleVersion], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersion]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleVersion]{}, err
 	})
 	return written(n, err)
 }
@@ -67531,18 +66513,17 @@ func (t *RuleVersionTriggerScoped) Get(ctx context.Context, id int64) (*RuleVers
 // writeRuleVersionTrigger runs a write of RuleVersionTrigger rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where []predicate.RuleVersionTrigger, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where []predicate.RuleVersionTrigger, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleVersionTrigger], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkRuleVersionTrigger verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkRuleVersionTrigger verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkRuleVersionTrigger(ctx context.Context, ms ...*RuleVersionTriggerMutation) error {
-	if err := s.verifyRuleVersion(ctx, refIDs(ms, (*RuleVersionTriggerMutation).VersionIDs)); err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleVersionTriggerMutation).VersionIDs)},
+	)
 }
 
 // RuleVersionTriggerScopedDeleteOne deletes one RuleVersionTrigger: it keeps the row's id and its fences, and builds the
@@ -67574,8 +66555,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *RuleVersionTriggerScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inRuleVersionTrigger(x.where...)
-	return x.s.writeRuleVersionTrigger(ctx, "delete", append([]predicate.RuleVersionTrigger{ruleversiontrigger.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.RuleVersionTrigger.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeRuleVersionTrigger(ctx, "delete", append([]predicate.RuleVersionTrigger{ruleversiontrigger.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
+		return wrote[RuleVersionTrigger]{gone: true}, s.c.RuleVersionTrigger.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -67608,10 +66589,10 @@ const (
 func (x *RuleVersionTriggerScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inRuleVersionTrigger(x.where...)
 	var n int
-	err := x.s.writeRuleVersionTrigger(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersionTrigger(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		var err error
 		n, err = s.c.RuleVersionTrigger.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[RuleVersionTrigger]{}, err
 	})
 	return written(n, err)
 }
@@ -67719,15 +66700,15 @@ const (
 // Save verifies the references against the Workspace, then creates the RuleVersionTrigger.
 func (x *RuleVersionTriggerScopedCreate) Save(ctx context.Context) (*RuleVersionTrigger, error) {
 	var created *RuleVersionTrigger
-	err := x.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
-		return nil, nil
+		return wrote[RuleVersionTrigger]{}, nil
 	})
 	return written(created, err)
 }
@@ -67782,15 +66763,15 @@ func (b *RuleVersionTriggerScopedCreateBulk) Save(ctx context.Context) ([]*RuleV
 		return nil, err
 	}
 	var created []*RuleVersionTrigger
-	err := b.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
-		return nil, nil
+		return wrote[RuleVersionTrigger]{}, nil
 	})
 	return written(created, err)
 }
@@ -67939,15 +66920,15 @@ func (u *RuleVersionTriggerScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *RuleVersionTriggerScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[RuleVersionTrigger]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -68006,16 +66987,16 @@ func (u *RuleVersionTriggerScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeRuleVersionTrigger(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[RuleVersionTrigger]{}, r.Exec(ctx)
 	})
 }
 
@@ -68120,13 +67101,13 @@ func (x *RuleVersionTriggerScopedUpdateOne) build(ctx context.Context, s *Scoped
 func (x *RuleVersionTriggerScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*RuleVersionTrigger, error) {
 	where := x.s.inRuleVersionTrigger(x.where...)
 	var updated *RuleVersionTrigger
-	err := x.s.writeRuleVersionTrigger(ctx, verb, append([]predicate.RuleVersionTrigger{ruleversiontrigger.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersionTrigger(ctx, verb, append([]predicate.RuleVersionTrigger{ruleversiontrigger.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleVersionTrigger]{rows: []*RuleVersionTrigger{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -68262,13 +67243,13 @@ func (x *RuleVersionTriggerScopedUpdate) Save(ctx context.Context) (int, error) 
 	}
 	where := x.s.inRuleVersionTrigger(x.where...)
 	var n int
-	err := x.s.writeRuleVersionTrigger(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeRuleVersionTrigger(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[RuleVersionTrigger], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[RuleVersionTrigger]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[RuleVersionTrigger]{}, err
 	})
 	return written(n, err)
 }
@@ -68325,29 +67306,32 @@ func (t *SegmentScoped) Query() *SegmentQuery {
 	return t.s.c.Segment.Query().Where(t.s.inSegment(segment.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Segment query confined to the Workspace that also sees archived rows.
-func (t *SegmentScoped) QueryWithArchived() *SegmentQuery {
+// all returns a Segment query confined to the Workspace that also sees the rows put aside.
+func (t *SegmentScoped) all() *SegmentQuery {
 	return t.s.c.Segment.Query().Where(t.s.inSegment()...)
 }
+
+// QueryWithArchived returns a Segment query confined to the Workspace that also sees archived rows.
+func (t *SegmentScoped) QueryWithArchived() *SegmentQuery { return t.all() }
 
 // QueryArchived returns a Segment query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *SegmentScoped) QueryArchived() *SegmentQuery {
-	return t.QueryWithArchived().Where(segment.ArchivedAtNotNil())
+	return t.all().Where(segment.ArchivedAtNotNil())
 }
 
 // Get returns the Segment with the id, archived or not; a row of another Workspace is not found.
 func (t *SegmentScoped) Get(ctx context.Context, id int64) (*Segment, error) {
-	return t.QueryWithArchived().Where(segment.ID(id)).Only(ctx)
+	return t.all().Where(segment.ID(id)).Only(ctx)
 }
 
 // writeSegment runs a write of Segment rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicate.Segment, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicate.Segment, unchanged unchangedRows, run func(s *Scoped) (wrote[Segment], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Segment
@@ -68357,27 +67341,36 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Segment, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Segment.Query().Where(segment.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Segment, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Segment, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Segment.Query().Where(segment.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -68396,8 +67389,8 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 	return err
 }
 
-// checkSegment verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSegment verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSegment(ctx context.Context, ms ...*SegmentMutation) error {
 	return nil
 }
@@ -68422,11 +67415,11 @@ func (t *SegmentScoped) Unarchive(ctx context.Context, id int64) error {
 }
 
 func (t *SegmentScoped) setArchived(ctx context.Context, id int64, where []predicate.Segment, verb string, set func(*SegmentUpdateOne)) error {
-	return t.s.writeSegment(ctx, verb, where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return t.s.writeSegment(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		u := s.c.Segment.UpdateOneID(id).Where(where...)
 		set(u)
-		_, err := u.Save(ctx)
-		return nil, err
+		row, err := u.Save(ctx)
+		return wrote[Segment]{rows: []*Segment{row}}, err
 	})
 }
 
@@ -68459,8 +67452,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SegmentScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSegment(x.where...)
-	return x.s.writeSegment(ctx, "delete", append([]predicate.Segment{segment.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Segment.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSegment(ctx, "delete", append([]predicate.Segment{segment.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
+		return wrote[Segment]{gone: true}, s.c.Segment.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -68493,10 +67486,10 @@ const (
 func (x *SegmentScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSegment(x.where...)
 	var n int
-	err := x.s.writeSegment(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSegment(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		var err error
 		n, err = s.c.Segment.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Segment]{}, err
 	})
 	return written(n, err)
 }
@@ -68642,15 +67635,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Segment.
 func (x *SegmentScopedCreate) Save(ctx context.Context) (*Segment, error) {
 	var created *Segment
-	err := x.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Segment]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -68705,19 +67698,19 @@ func (b *SegmentScopedCreateBulk) Save(ctx context.Context) ([]*Segment, error) 
 		return nil, err
 	}
 	var created []*Segment
-	err := b.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Segment]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -68935,15 +67928,15 @@ func (u *SegmentScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Segment]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -69006,16 +67999,16 @@ func (u *SegmentScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSegment(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Segment]{}, r.Exec(ctx)
 	})
 }
 
@@ -69235,16 +68228,16 @@ func (x *SegmentScopedUpdateOne) save(ctx context.Context, verb string, unchange
 	}
 	where := x.s.inSegment(x.where...)
 	var updated *Segment
-	err := x.s.writeSegment(ctx, verb, append([]predicate.Segment{segment.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSegment(ctx, verb, append([]predicate.Segment{segment.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Segment], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[Segment]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[Segment]{rows: []*Segment{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -69396,13 +68389,13 @@ func (x *SegmentScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inSegment(x.where...)
 	var n int
-	err := x.s.writeSegment(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSegment(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Segment], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Segment]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Segment]{}, err
 	})
 	return written(n, err)
 }
@@ -69461,13 +68454,13 @@ func (t *SendCapLimiterScoped) Get(ctx context.Context, id int64) (*SendCapLimit
 // writeSendCapLimiter runs a write of SendCapLimiter rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeSendCapLimiter(ctx context.Context, verb string, where []predicate.SendCapLimiter, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSendCapLimiter(ctx context.Context, verb string, where []predicate.SendCapLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[SendCapLimiter], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkSendCapLimiter verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendCapLimiter verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendCapLimiter(ctx context.Context, ms ...*SendCapLimiterMutation) error {
 	return nil
 }
@@ -69501,8 +68494,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SendCapLimiterScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSendCapLimiter(x.where...)
-	return x.s.writeSendCapLimiter(ctx, "delete", append([]predicate.SendCapLimiter{sendcaplimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.SendCapLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSendCapLimiter(ctx, "delete", append([]predicate.SendCapLimiter{sendcaplimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
+		return wrote[SendCapLimiter]{gone: true}, s.c.SendCapLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -69535,10 +68528,10 @@ const (
 func (x *SendCapLimiterScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSendCapLimiter(x.where...)
 	var n int
-	err := x.s.writeSendCapLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendCapLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		var err error
 		n, err = s.c.SendCapLimiter.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[SendCapLimiter]{}, err
 	})
 	return written(n, err)
 }
@@ -69648,15 +68641,15 @@ const (
 // Save verifies the references against the Workspace, then creates the SendCapLimiter.
 func (x *SendCapLimiterScopedCreate) Save(ctx context.Context) (*SendCapLimiter, error) {
 	var created *SendCapLimiter
-	err := x.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
-		return nil, nil
+		return wrote[SendCapLimiter]{}, nil
 	})
 	return written(created, err)
 }
@@ -69711,15 +68704,15 @@ func (b *SendCapLimiterScopedCreateBulk) Save(ctx context.Context) ([]*SendCapLi
 		return nil, err
 	}
 	var created []*SendCapLimiter
-	err := b.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
-		return nil, nil
+		return wrote[SendCapLimiter]{}, nil
 	})
 	return written(created, err)
 }
@@ -69892,15 +68885,15 @@ func (u *SendCapLimiterScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *SendCapLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[SendCapLimiter]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -69959,16 +68952,16 @@ func (u *SendCapLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSendCapLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[SendCapLimiter]{}, r.Exec(ctx)
 	})
 }
 
@@ -70073,13 +69066,13 @@ func (x *SendCapLimiterScopedUpdateOne) build(ctx context.Context, s *Scoped) (*
 func (x *SendCapLimiterScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SendCapLimiter, error) {
 	where := x.s.inSendCapLimiter(x.where...)
 	var updated *SendCapLimiter
-	err := x.s.writeSendCapLimiter(ctx, verb, append([]predicate.SendCapLimiter{sendcaplimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendCapLimiter(ctx, verb, append([]predicate.SendCapLimiter{sendcaplimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendCapLimiter]{rows: []*SendCapLimiter{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -70215,13 +69208,13 @@ func (x *SendCapLimiterScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inSendCapLimiter(x.where...)
 	var n int
-	err := x.s.writeSendCapLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendCapLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SendCapLimiter], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendCapLimiter]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendCapLimiter]{}, err
 	})
 	return written(n, err)
 }
@@ -70275,23 +69268,26 @@ func (t *SendingDomainScoped) Query() *SendingDomainQuery {
 	return t.s.c.SendingDomain.Query().Where(t.s.inSendingDomain(sendingdomain.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a SendingDomain query confined to the Workspace that also sees discarded rows.
-func (t *SendingDomainScoped) QueryWithDiscarded() *SendingDomainQuery {
+// all returns a SendingDomain query confined to the Workspace that also sees the rows put aside.
+func (t *SendingDomainScoped) all() *SendingDomainQuery {
 	return t.s.c.SendingDomain.Query().Where(t.s.inSendingDomain()...)
 }
 
+// QueryWithDiscarded returns a SendingDomain query confined to the Workspace that also sees discarded rows.
+func (t *SendingDomainScoped) QueryWithDiscarded() *SendingDomainQuery { return t.all() }
+
 // Get returns the SendingDomain with the id, discarded or not; a row of another Workspace is not found.
 func (t *SendingDomainScoped) Get(ctx context.Context, id int64) (*SendingDomain, error) {
-	return t.QueryWithDiscarded().Where(sendingdomain.ID(id)).Only(ctx)
+	return t.all().Where(sendingdomain.ID(id)).Only(ctx)
 }
 
 // writeSendingDomain runs a write of SendingDomain rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []predicate.SendingDomain, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []predicate.SendingDomain, unchanged unchangedRows, run func(s *Scoped) (wrote[SendingDomain], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*SendingDomain
@@ -70301,27 +69297,36 @@ func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []pr
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*SendingDomain, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.SendingDomain.Query().Where(sendingdomain.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*SendingDomain, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*SendingDomain, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.SendingDomain.Query().Where(sendingdomain.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -70340,13 +69345,12 @@ func (s *Scoped) writeSendingDomain(ctx context.Context, verb string, where []pr
 	return err
 }
 
-// checkSendingDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingDomain(ctx context.Context, ms ...*SendingDomainMutation) error {
-	if err := s.verifySendingDomainEnvelope(ctx, refIDs(ms, (*SendingDomainMutation).EnvelopesIDs)); err != nil {
-		return fmt.Errorf("envelopes: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "envelopes", entity: "SendingDomainEnvelope", table: "sending_domain_envelopes", ids: refIDs(ms, (*SendingDomainMutation).EnvelopesIDs)},
+	)
 }
 
 // Discard stamps discarded_at, at `at`, on the kept SendingDomain with the id (ps fence it further); a row of
@@ -70354,9 +69358,9 @@ func (s *Scoped) checkSendingDomain(ctx context.Context, ms ...*SendingDomainMut
 // row is never brought back (ADR 0100): the generated client has no Undiscard.
 func (t *SendingDomainScoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.SendingDomain) error {
 	where := append(t.s.inSendingDomain(sendingdomain.ID(id), sendingdomain.DiscardedAtIsNil()), ps...)
-	return t.s.writeSendingDomain(ctx, "discard", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
-		_, err := s.c.SendingDomain.UpdateOneID(id).Where(where...).SetDiscardedAt(at).Save(ctx)
-		return nil, err
+	return t.s.writeSendingDomain(ctx, "discard", where, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
+		row, err := s.c.SendingDomain.UpdateOneID(id).Where(where...).SetDiscardedAt(at).Save(ctx)
+		return wrote[SendingDomain]{rows: []*SendingDomain{row}}, err
 	})
 }
 
@@ -70389,8 +69393,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SendingDomainScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSendingDomain(x.where...)
-	return x.s.writeSendingDomain(ctx, "delete", append([]predicate.SendingDomain{sendingdomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.SendingDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSendingDomain(ctx, "delete", append([]predicate.SendingDomain{sendingdomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
+		return wrote[SendingDomain]{gone: true}, s.c.SendingDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -70423,10 +69427,10 @@ const (
 func (x *SendingDomainScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSendingDomain(x.where...)
 	var n int
-	err := x.s.writeSendingDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		var err error
 		n, err = s.c.SendingDomain.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[SendingDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -70666,15 +69670,15 @@ const (
 // Save verifies the references against the Workspace, then creates the SendingDomain.
 func (x *SendingDomainScopedCreate) Save(ctx context.Context) (*SendingDomain, error) {
 	var created *SendingDomain
-	err := x.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[SendingDomain]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -70729,19 +69733,19 @@ func (b *SendingDomainScopedCreateBulk) Save(ctx context.Context) ([]*SendingDom
 		return nil, err
 	}
 	var created []*SendingDomain
-	err := b.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[SendingDomain]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -71099,15 +70103,15 @@ func (u *SendingDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[SendingDomain]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -71170,16 +70174,16 @@ func (u *SendingDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSendingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[SendingDomain]{}, r.Exec(ctx)
 	})
 }
 
@@ -71518,13 +70522,13 @@ func (x *SendingDomainScopedUpdateOne) build(ctx context.Context, s *Scoped) (*S
 func (x *SendingDomainScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SendingDomain, error) {
 	where := x.s.inSendingDomain(x.where...)
 	var updated *SendingDomain
-	err := x.s.writeSendingDomain(ctx, verb, append([]predicate.SendingDomain{sendingdomain.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomain(ctx, verb, append([]predicate.SendingDomain{sendingdomain.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingDomain]{rows: []*SendingDomain{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -71894,13 +70898,13 @@ func (x *SendingDomainScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inSendingDomain(x.where...)
 	var n int
-	err := x.s.writeSendingDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SendingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomain]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -71961,21 +70965,18 @@ func (t *SendingDomainEnvelopeScoped) Get(ctx context.Context, id int64) (*Sendi
 // writeSendingDomainEnvelope runs a write of SendingDomainEnvelope rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeSendingDomainEnvelope(ctx context.Context, verb string, where []predicate.SendingDomainEnvelope, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSendingDomainEnvelope(ctx context.Context, verb string, where []predicate.SendingDomainEnvelope, unchanged unchangedRows, run func(s *Scoped) (wrote[SendingDomainEnvelope], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkSendingDomainEnvelope verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingDomainEnvelope verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingDomainEnvelope(ctx context.Context, ms ...*SendingDomainEnvelopeMutation) error {
-	if err := s.verifySendingDomain(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).SendingDomainIDs)); err != nil {
-		return fmt.Errorf("sending_domain: %w", err)
-	}
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*SendingDomainEnvelopeMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "sending_domain", entity: "SendingDomain", table: "sending_domains", ids: refIDs(ms, (*SendingDomainEnvelopeMutation).SendingDomainIDs)},
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*SendingDomainEnvelopeMutation).IntegrationIDs)},
+	)
 }
 
 // SendingDomainEnvelopeScopedDeleteOne deletes one SendingDomainEnvelope: it keeps the row's id and its fences, and builds the
@@ -72007,8 +71008,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SendingDomainEnvelopeScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSendingDomainEnvelope(x.where...)
-	return x.s.writeSendingDomainEnvelope(ctx, "delete", append([]predicate.SendingDomainEnvelope{sendingdomainenvelope.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.SendingDomainEnvelope.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSendingDomainEnvelope(ctx, "delete", append([]predicate.SendingDomainEnvelope{sendingdomainenvelope.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
+		return wrote[SendingDomainEnvelope]{gone: true}, s.c.SendingDomainEnvelope.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -72041,10 +71042,10 @@ const (
 func (x *SendingDomainEnvelopeScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSendingDomainEnvelope(x.where...)
 	var n int
-	err := x.s.writeSendingDomainEnvelope(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomainEnvelope(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		var err error
 		n, err = s.c.SendingDomainEnvelope.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[SendingDomainEnvelope]{}, err
 	})
 	return written(n, err)
 }
@@ -72230,15 +71231,15 @@ const (
 // Save verifies the references against the Workspace, then creates the SendingDomainEnvelope.
 func (x *SendingDomainEnvelopeScopedCreate) Save(ctx context.Context) (*SendingDomainEnvelope, error) {
 	var created *SendingDomainEnvelope
-	err := x.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
-		return nil, nil
+		return wrote[SendingDomainEnvelope]{}, nil
 	})
 	return written(created, err)
 }
@@ -72293,15 +71294,15 @@ func (b *SendingDomainEnvelopeScopedCreateBulk) Save(ctx context.Context) ([]*Se
 		return nil, err
 	}
 	var created []*SendingDomainEnvelope
-	err := b.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
-		return nil, nil
+		return wrote[SendingDomainEnvelope]{}, nil
 	})
 	return written(created, err)
 }
@@ -72530,15 +71531,15 @@ func (u *SendingDomainEnvelopeScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *SendingDomainEnvelopeScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[SendingDomainEnvelope]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -72597,16 +71598,16 @@ func (u *SendingDomainEnvelopeScopedUpsertBulk) Exec(ctx context.Context) error 
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSendingDomainEnvelope(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[SendingDomainEnvelope]{}, r.Exec(ctx)
 	})
 }
 
@@ -72773,13 +71774,13 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) build(ctx context.Context, s *Sco
 func (x *SendingDomainEnvelopeScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SendingDomainEnvelope, error) {
 	where := x.s.inSendingDomainEnvelope(x.where...)
 	var updated *SendingDomainEnvelope
-	err := x.s.writeSendingDomainEnvelope(ctx, verb, append([]predicate.SendingDomainEnvelope{sendingdomainenvelope.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomainEnvelope(ctx, verb, append([]predicate.SendingDomainEnvelope{sendingdomainenvelope.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingDomainEnvelope]{rows: []*SendingDomainEnvelope{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -72977,13 +71978,13 @@ func (x *SendingDomainEnvelopeScopedUpdate) Save(ctx context.Context) (int, erro
 	}
 	where := x.s.inSendingDomainEnvelope(x.where...)
 	var n int
-	err := x.s.writeSendingDomainEnvelope(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingDomainEnvelope(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SendingDomainEnvelope], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingDomainEnvelope]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingDomainEnvelope]{}, err
 	})
 	return written(n, err)
 }
@@ -73042,13 +72043,13 @@ func (t *SendingWindowScoped) Get(ctx context.Context, id int64) (*SendingWindow
 // writeSendingWindow runs a write of SendingWindow rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeSendingWindow(ctx context.Context, verb string, where []predicate.SendingWindow, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSendingWindow(ctx context.Context, verb string, where []predicate.SendingWindow, unchanged unchangedRows, run func(s *Scoped) (wrote[SendingWindow], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkSendingWindow verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSendingWindow verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSendingWindow(ctx context.Context, ms ...*SendingWindowMutation) error {
 	return nil
 }
@@ -73082,8 +72083,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SendingWindowScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSendingWindow(x.where...)
-	return x.s.writeSendingWindow(ctx, "delete", append([]predicate.SendingWindow{sendingwindow.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.SendingWindow.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSendingWindow(ctx, "delete", append([]predicate.SendingWindow{sendingwindow.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
+		return wrote[SendingWindow]{gone: true}, s.c.SendingWindow.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -73116,10 +72117,10 @@ const (
 func (x *SendingWindowScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSendingWindow(x.where...)
 	var n int
-	err := x.s.writeSendingWindow(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingWindow(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		var err error
 		n, err = s.c.SendingWindow.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[SendingWindow]{}, err
 	})
 	return written(n, err)
 }
@@ -73481,15 +72482,15 @@ const (
 // Save verifies the references against the Workspace, then creates the SendingWindow.
 func (x *SendingWindowScopedCreate) Save(ctx context.Context) (*SendingWindow, error) {
 	var created *SendingWindow
-	err := x.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
-		return nil, nil
+		return wrote[SendingWindow]{}, nil
 	})
 	return written(created, err)
 }
@@ -73544,15 +72545,15 @@ func (b *SendingWindowScopedCreateBulk) Save(ctx context.Context) ([]*SendingWin
 		return nil, err
 	}
 	var created []*SendingWindow
-	err := b.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
-		return nil, nil
+		return wrote[SendingWindow]{}, nil
 	})
 	return written(created, err)
 }
@@ -74125,15 +73126,15 @@ func (u *SendingWindowScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *SendingWindowScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[SendingWindow]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -74192,16 +73193,16 @@ func (u *SendingWindowScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSendingWindow(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[SendingWindow]{}, r.Exec(ctx)
 	})
 }
 
@@ -74730,13 +73731,13 @@ func (x *SendingWindowScopedUpdateOne) build(ctx context.Context, s *Scoped) (*S
 func (x *SendingWindowScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SendingWindow, error) {
 	where := x.s.inSendingWindow(x.where...)
 	var updated *SendingWindow
-	err := x.s.writeSendingWindow(ctx, verb, append([]predicate.SendingWindow{sendingwindow.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingWindow(ctx, verb, append([]predicate.SendingWindow{sendingwindow.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingWindow]{rows: []*SendingWindow{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -75296,13 +74297,13 @@ func (x *SendingWindowScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inSendingWindow(x.where...)
 	var n int
-	err := x.s.writeSendingWindow(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSendingWindow(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SendingWindow], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[SendingWindow]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[SendingWindow]{}, err
 	})
 	return written(n, err)
 }
@@ -75361,24 +74362,19 @@ func (t *StartTokenScoped) Get(ctx context.Context, id int64) (*StartToken, erro
 // writeStartToken runs a write of StartToken rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeStartToken(ctx context.Context, verb string, where []predicate.StartToken, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeStartToken(ctx context.Context, verb string, where []predicate.StartToken, unchanged unchangedRows, run func(s *Scoped) (wrote[StartToken], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkStartToken verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkStartToken verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkStartToken(ctx context.Context, ms ...*StartTokenMutation) error {
-	if err := s.verifyIntegration(ctx, refIDs(ms, (*StartTokenMutation).IntegrationIDs)); err != nil {
-		return fmt.Errorf("integration: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*StartTokenMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	if err := s.verifyVisitor(ctx, refIDs(ms, (*StartTokenMutation).VisitorIDs)); err != nil {
-		return fmt.Errorf("visitor: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*StartTokenMutation).IntegrationIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*StartTokenMutation).ContactIDs)},
+		scopedRef{name: "visitor", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*StartTokenMutation).VisitorIDs)},
+	)
 }
 
 // StartTokenScopedDeleteOne deletes one StartToken: it keeps the row's id and its fences, and builds the
@@ -75410,8 +74406,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *StartTokenScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inStartToken(x.where...)
-	return x.s.writeStartToken(ctx, "delete", append([]predicate.StartToken{starttoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.StartToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeStartToken(ctx, "delete", append([]predicate.StartToken{starttoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
+		return wrote[StartToken]{gone: true}, s.c.StartToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -75444,10 +74440,10 @@ const (
 func (x *StartTokenScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inStartToken(x.where...)
 	var n int
-	err := x.s.writeStartToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeStartToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		var err error
 		n, err = s.c.StartToken.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[StartToken]{}, err
 	})
 	return written(n, err)
 }
@@ -75633,15 +74629,15 @@ const (
 // Save verifies the references against the Workspace, then creates the StartToken.
 func (x *StartTokenScopedCreate) Save(ctx context.Context) (*StartToken, error) {
 	var created *StartToken
-	err := x.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
-		return nil, nil
+		return wrote[StartToken]{}, nil
 	})
 	return written(created, err)
 }
@@ -75696,15 +74692,15 @@ func (b *StartTokenScopedCreateBulk) Save(ctx context.Context) ([]*StartToken, e
 		return nil, err
 	}
 	var created []*StartToken
-	err := b.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
-		return nil, nil
+		return wrote[StartToken]{}, nil
 	})
 	return written(created, err)
 }
@@ -75859,15 +74855,15 @@ func (u *StartTokenScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *StartTokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[StartToken]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -75926,16 +74922,16 @@ func (u *StartTokenScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeStartToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[StartToken]{}, r.Exec(ctx)
 	})
 }
 
@@ -76020,13 +75016,13 @@ func (x *StartTokenScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Star
 func (x *StartTokenScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*StartToken, error) {
 	where := x.s.inStartToken(x.where...)
 	var updated *StartToken
-	err := x.s.writeStartToken(ctx, verb, append([]predicate.StartToken{starttoken.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeStartToken(ctx, verb, append([]predicate.StartToken{starttoken.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[StartToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[StartToken]{rows: []*StartToken{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -76142,13 +75138,13 @@ func (x *StartTokenScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inStartToken(x.where...)
 	var n int
-	err := x.s.writeStartToken(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeStartToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[StartToken], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[StartToken]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[StartToken]{}, err
 	})
 	return written(n, err)
 }
@@ -76207,18 +75203,17 @@ func (t *SuppressionScoped) Get(ctx context.Context, id int64) (*Suppression, er
 // writeSuppression runs a write of Suppression rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeSuppression(ctx context.Context, verb string, where []predicate.Suppression, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeSuppression(ctx context.Context, verb string, where []predicate.Suppression, unchanged unchangedRows, run func(s *Scoped) (wrote[Suppression], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkSuppression verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkSuppression verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkSuppression(ctx context.Context, ms ...*SuppressionMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*SuppressionMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*SuppressionMutation).ContactIDs)},
+	)
 }
 
 // SuppressionScopedDeleteOne deletes one Suppression: it keeps the row's id and its fences, and builds the
@@ -76250,8 +75245,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *SuppressionScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inSuppression(x.where...)
-	return x.s.writeSuppression(ctx, "delete", append([]predicate.Suppression{suppression.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Suppression.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeSuppression(ctx, "delete", append([]predicate.Suppression{suppression.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
+		return wrote[Suppression]{gone: true}, s.c.Suppression.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -76284,10 +75279,10 @@ const (
 func (x *SuppressionScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inSuppression(x.where...)
 	var n int
-	err := x.s.writeSuppression(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSuppression(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		var err error
 		n, err = s.c.Suppression.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Suppression]{}, err
 	})
 	return written(n, err)
 }
@@ -76459,15 +75454,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Suppression.
 func (x *SuppressionScopedCreate) Save(ctx context.Context) (*Suppression, error) {
 	var created *Suppression
-	err := x.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
-		return nil, nil
+		return wrote[Suppression]{}, nil
 	})
 	return written(created, err)
 }
@@ -76522,15 +75517,15 @@ func (b *SuppressionScopedCreateBulk) Save(ctx context.Context) ([]*Suppression,
 		return nil, err
 	}
 	var created []*Suppression
-	err := b.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
-		return nil, nil
+		return wrote[Suppression]{}, nil
 	})
 	return written(created, err)
 }
@@ -76749,15 +75744,15 @@ func (u *SuppressionScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *SuppressionScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Suppression]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -76816,16 +75811,16 @@ func (u *SuppressionScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeSuppression(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Suppression]{}, r.Exec(ctx)
 	})
 }
 
@@ -77006,13 +76001,13 @@ func (x *SuppressionScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Sup
 func (x *SuppressionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Suppression, error) {
 	where := x.s.inSuppression(x.where...)
 	var updated *Suppression
-	err := x.s.writeSuppression(ctx, verb, append([]predicate.Suppression{suppression.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSuppression(ctx, verb, append([]predicate.Suppression{suppression.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Suppression], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Suppression]{rows: []*Suppression{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -77224,13 +76219,13 @@ func (x *SuppressionScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inSuppression(x.where...)
 	var n int
-	err := x.s.writeSuppression(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeSuppression(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Suppression], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Suppression]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Suppression]{}, err
 	})
 	return written(n, err)
 }
@@ -77290,9 +76285,9 @@ func (t *TagScoped) Get(ctx context.Context, id int64) (*Tag, error) {
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Tag, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Tag, unchanged unchangedRows, run func(s *Scoped) (wrote[Tag], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Tag
@@ -77302,27 +76297,36 @@ func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Ta
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*Tag, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.Tag.Query().Where(tag.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Tag, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*Tag, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Tag.Query().Where(tag.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -77341,8 +76345,8 @@ func (s *Scoped) writeTag(ctx context.Context, verb string, where []predicate.Ta
 	return err
 }
 
-// checkTag verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTag verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTag(ctx context.Context, ms ...*TagMutation) error {
 	return nil
 }
@@ -77376,8 +76380,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *TagScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inTag(x.where...)
-	return x.s.writeTag(ctx, "delete", append([]predicate.Tag{tag.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Tag.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeTag(ctx, "delete", append([]predicate.Tag{tag.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
+		return wrote[Tag]{gone: true}, s.c.Tag.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -77410,10 +76414,10 @@ const (
 func (x *TagScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inTag(x.where...)
 	var n int
-	err := x.s.writeTag(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTag(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		var err error
 		n, err = s.c.Tag.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Tag]{}, err
 	})
 	return written(n, err)
 }
@@ -77513,15 +76517,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Tag.
 func (x *TagScopedCreate) Save(ctx context.Context) (*Tag, error) {
 	var created *Tag
-	err := x.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[Tag]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -77576,19 +76580,19 @@ func (b *TagScopedCreateBulk) Save(ctx context.Context) ([]*Tag, error) {
 		return nil, err
 	}
 	var created []*Tag
-	err := b.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[Tag]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -77736,15 +76740,15 @@ func (u *TagScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Tag]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -77807,16 +76811,16 @@ func (u *TagScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeTag(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Tag]{}, r.Exec(ctx)
 	})
 }
 
@@ -77887,13 +76891,13 @@ func (x *TagScopedUpdateOne) build(ctx context.Context, s *Scoped) (*TagUpdateOn
 func (x *TagScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Tag, error) {
 	where := x.s.inTag(x.where...)
 	var updated *Tag
-	err := x.s.writeTag(ctx, verb, append([]predicate.Tag{tag.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTag(ctx, verb, append([]predicate.Tag{tag.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Tag], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Tag]{rows: []*Tag{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -77995,13 +76999,13 @@ func (x *TagScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inTag(x.where...)
 	var n int
-	err := x.s.writeTag(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTag(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Tag], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Tag]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Tag]{}, err
 	})
 	return written(n, err)
 }
@@ -78060,18 +77064,17 @@ func (t *TrackedLinkScoped) Get(ctx context.Context, id int64) (*TrackedLink, er
 // writeTrackedLink runs a write of TrackedLink rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeTrackedLink(ctx context.Context, verb string, where []predicate.TrackedLink, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeTrackedLink(ctx context.Context, verb string, where []predicate.TrackedLink, unchanged unchangedRows, run func(s *Scoped) (wrote[TrackedLink], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkTrackedLink verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTrackedLink verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTrackedLink(ctx context.Context, ms ...*TrackedLinkMutation) error {
-	if err := s.verifyOutboundMessage(ctx, refIDs(ms, (*TrackedLinkMutation).OutboundMessageIDs)); err != nil {
-		return fmt.Errorf("outbound_message: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*TrackedLinkMutation).OutboundMessageIDs)},
+	)
 }
 
 // TrackedLinkScopedDeleteOne deletes one TrackedLink: it keeps the row's id and its fences, and builds the
@@ -78103,8 +77106,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *TrackedLinkScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inTrackedLink(x.where...)
-	return x.s.writeTrackedLink(ctx, "delete", append([]predicate.TrackedLink{trackedlink.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.TrackedLink.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeTrackedLink(ctx, "delete", append([]predicate.TrackedLink{trackedlink.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
+		return wrote[TrackedLink]{gone: true}, s.c.TrackedLink.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -78137,10 +77140,10 @@ const (
 func (x *TrackedLinkScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inTrackedLink(x.where...)
 	var n int
-	err := x.s.writeTrackedLink(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackedLink(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		var err error
 		n, err = s.c.TrackedLink.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[TrackedLink]{}, err
 	})
 	return written(n, err)
 }
@@ -78266,15 +77269,15 @@ const (
 // Save verifies the references against the Workspace, then creates the TrackedLink.
 func (x *TrackedLinkScopedCreate) Save(ctx context.Context) (*TrackedLink, error) {
 	var created *TrackedLink
-	err := x.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
-		return nil, nil
+		return wrote[TrackedLink]{}, nil
 	})
 	return written(created, err)
 }
@@ -78329,15 +77332,15 @@ func (b *TrackedLinkScopedCreateBulk) Save(ctx context.Context) ([]*TrackedLink,
 		return nil, err
 	}
 	var created []*TrackedLink
-	err := b.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
-		return nil, nil
+		return wrote[TrackedLink]{}, nil
 	})
 	return written(created, err)
 }
@@ -78462,15 +77465,15 @@ func (u *TrackedLinkScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *TrackedLinkScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[TrackedLink]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -78529,16 +77532,16 @@ func (u *TrackedLinkScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeTrackedLink(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[TrackedLink]{}, r.Exec(ctx)
 	})
 }
 
@@ -78591,13 +77594,13 @@ func (x *TrackedLinkScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Tra
 func (x *TrackedLinkScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TrackedLink, error) {
 	where := x.s.inTrackedLink(x.where...)
 	var updated *TrackedLink
-	err := x.s.writeTrackedLink(ctx, verb, append([]predicate.TrackedLink{trackedlink.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackedLink(ctx, verb, append([]predicate.TrackedLink{trackedlink.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[TrackedLink]{rows: []*TrackedLink{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -78681,13 +77684,13 @@ func (x *TrackedLinkScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inTrackedLink(x.where...)
 	var n int
-	err := x.s.writeTrackedLink(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackedLink(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TrackedLink], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackedLink]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[TrackedLink]{}, err
 	})
 	return written(n, err)
 }
@@ -78747,9 +77750,9 @@ func (t *TrackingDomainScoped) Get(ctx context.Context, id int64) (*TrackingDoma
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []predicate.TrackingDomain, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []predicate.TrackingDomain, unchanged unchangedRows, run func(s *Scoped) (wrote[TrackingDomain], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*TrackingDomain
@@ -78759,27 +77762,36 @@ func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []p
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*TrackingDomain, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*TrackingDomain, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*TrackingDomain, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.TrackingDomain.Query().Where(trackingdomain.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -78798,8 +77810,8 @@ func (s *Scoped) writeTrackingDomain(ctx context.Context, verb string, where []p
 	return err
 }
 
-// checkTrackingDomain verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkTrackingDomain verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkTrackingDomain(ctx context.Context, ms ...*TrackingDomainMutation) error {
 	return nil
 }
@@ -78833,8 +77845,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *TrackingDomainScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inTrackingDomain(x.where...)
-	return x.s.writeTrackingDomain(ctx, "delete", append([]predicate.TrackingDomain{trackingdomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.TrackingDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeTrackingDomain(ctx, "delete", append([]predicate.TrackingDomain{trackingdomain.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
+		return wrote[TrackingDomain]{gone: true}, s.c.TrackingDomain.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -78867,10 +77879,10 @@ const (
 func (x *TrackingDomainScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inTrackingDomain(x.where...)
 	var n int
-	err := x.s.writeTrackingDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackingDomain(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		var err error
 		n, err = s.c.TrackingDomain.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[TrackingDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -79068,15 +78080,15 @@ const (
 // Save verifies the references against the Workspace, then creates the TrackingDomain.
 func (x *TrackingDomainScopedCreate) Save(ctx context.Context) (*TrackingDomain, error) {
 	var created *TrackingDomain
-	err := x.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[TrackingDomain]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -79131,19 +78143,19 @@ func (b *TrackingDomainScopedCreateBulk) Save(ctx context.Context) ([]*TrackingD
 		return nil, err
 	}
 	var created []*TrackingDomain
-	err := b.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[TrackingDomain]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -79411,15 +78423,15 @@ func (u *TrackingDomainScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[TrackingDomain]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -79482,16 +78494,16 @@ func (u *TrackingDomainScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeTrackingDomain(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[TrackingDomain]{}, r.Exec(ctx)
 	})
 }
 
@@ -79692,13 +78704,13 @@ func (x *TrackingDomainScopedUpdateOne) build(ctx context.Context, s *Scoped) (*
 func (x *TrackingDomainScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TrackingDomain, error) {
 	where := x.s.inTrackingDomain(x.where...)
 	var updated *TrackingDomain
-	err := x.s.writeTrackingDomain(ctx, verb, append([]predicate.TrackingDomain{trackingdomain.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackingDomain(ctx, verb, append([]predicate.TrackingDomain{trackingdomain.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[TrackingDomain]{rows: []*TrackingDomain{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -79930,13 +78942,13 @@ func (x *TrackingDomainScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inTrackingDomain(x.where...)
 	var n int
-	err := x.s.writeTrackingDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeTrackingDomain(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TrackingDomain], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[TrackingDomain]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[TrackingDomain]{}, err
 	})
 	return written(n, err)
 }
@@ -79995,18 +79007,17 @@ func (t *UnsubscribeScoped) Get(ctx context.Context, id int64) (*Unsubscribe, er
 // writeUnsubscribe runs a write of Unsubscribe rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []predicate.Unsubscribe, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []predicate.Unsubscribe, unchanged unchangedRows, run func(s *Scoped) (wrote[Unsubscribe], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkUnsubscribe verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkUnsubscribe verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkUnsubscribe(ctx context.Context, ms ...*UnsubscribeMutation) error {
-	if err := s.verifyContact(ctx, refIDs(ms, (*UnsubscribeMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*UnsubscribeMutation).ContactIDs)},
+	)
 }
 
 // UnsubscribeScopedDeleteOne deletes one Unsubscribe: it keeps the row's id and its fences, and builds the
@@ -80038,8 +79049,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *UnsubscribeScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inUnsubscribe(x.where...)
-	return x.s.writeUnsubscribe(ctx, "delete", append([]predicate.Unsubscribe{unsubscribe.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Unsubscribe.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeUnsubscribe(ctx, "delete", append([]predicate.Unsubscribe{unsubscribe.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
+		return wrote[Unsubscribe]{gone: true}, s.c.Unsubscribe.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -80072,10 +79083,10 @@ const (
 func (x *UnsubscribeScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inUnsubscribe(x.where...)
 	var n int
-	err := x.s.writeUnsubscribe(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUnsubscribe(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		var err error
 		n, err = s.c.Unsubscribe.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Unsubscribe]{}, err
 	})
 	return written(n, err)
 }
@@ -80237,15 +79248,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Unsubscribe.
 func (x *UnsubscribeScopedCreate) Save(ctx context.Context) (*Unsubscribe, error) {
 	var created *Unsubscribe
-	err := x.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
-		return nil, nil
+		return wrote[Unsubscribe]{}, nil
 	})
 	return written(created, err)
 }
@@ -80300,15 +79311,15 @@ func (b *UnsubscribeScopedCreateBulk) Save(ctx context.Context) ([]*Unsubscribe,
 		return nil, err
 	}
 	var created []*Unsubscribe
-	err := b.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
-		return nil, nil
+		return wrote[Unsubscribe]{}, nil
 	})
 	return written(created, err)
 }
@@ -80521,15 +79532,15 @@ func (u *UnsubscribeScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *UnsubscribeScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Unsubscribe]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -80588,16 +79599,16 @@ func (u *UnsubscribeScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeUnsubscribe(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Unsubscribe]{}, r.Exec(ctx)
 	})
 }
 
@@ -80772,13 +79783,13 @@ func (x *UnsubscribeScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Uns
 func (x *UnsubscribeScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Unsubscribe, error) {
 	where := x.s.inUnsubscribe(x.where...)
 	var updated *Unsubscribe
-	err := x.s.writeUnsubscribe(ctx, verb, append([]predicate.Unsubscribe{unsubscribe.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUnsubscribe(ctx, verb, append([]predicate.Unsubscribe{unsubscribe.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Unsubscribe]{rows: []*Unsubscribe{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -80984,13 +79995,13 @@ func (x *UnsubscribeScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inUnsubscribe(x.where...)
 	var n int
-	err := x.s.writeUnsubscribe(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUnsubscribe(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Unsubscribe], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Unsubscribe]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Unsubscribe]{}, err
 	})
 	return written(n, err)
 }
@@ -81049,13 +80060,13 @@ func (t *UsageScoped) Get(ctx context.Context, id int64) (*Usage, error) {
 // writeUsage runs a write of Usage rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeUsage(ctx context.Context, verb string, where []predicate.Usage, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeUsage(ctx context.Context, verb string, where []predicate.Usage, unchanged unchangedRows, run func(s *Scoped) (wrote[Usage], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkUsage verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkUsage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkUsage(ctx context.Context, ms ...*UsageMutation) error {
 	return nil
 }
@@ -81089,8 +80100,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *UsageScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inUsage(x.where...)
-	return x.s.writeUsage(ctx, "delete", append([]predicate.Usage{usage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Usage.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeUsage(ctx, "delete", append([]predicate.Usage{usage.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
+		return wrote[Usage]{gone: true}, s.c.Usage.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -81123,10 +80134,10 @@ const (
 func (x *UsageScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inUsage(x.where...)
 	var n int
-	err := x.s.writeUsage(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUsage(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		var err error
 		n, err = s.c.Usage.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Usage]{}, err
 	})
 	return written(n, err)
 }
@@ -81270,15 +80281,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Usage.
 func (x *UsageScopedCreate) Save(ctx context.Context) (*Usage, error) {
 	var created *Usage
-	err := x.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
-		return nil, nil
+		return wrote[Usage]{}, nil
 	})
 	return written(created, err)
 }
@@ -81333,15 +80344,15 @@ func (b *UsageScopedCreateBulk) Save(ctx context.Context) ([]*Usage, error) {
 		return nil, err
 	}
 	var created []*Usage
-	err := b.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
-		return nil, nil
+		return wrote[Usage]{}, nil
 	})
 	return written(created, err)
 }
@@ -81536,15 +80547,15 @@ func (u *UsageScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *UsageScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Usage]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -81603,16 +80614,16 @@ func (u *UsageScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeUsage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Usage]{}, r.Exec(ctx)
 	})
 }
 
@@ -81741,13 +80752,13 @@ func (x *UsageScopedUpdateOne) build(ctx context.Context, s *Scoped) (*UsageUpda
 func (x *UsageScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Usage, error) {
 	where := x.s.inUsage(x.where...)
 	var updated *Usage
-	err := x.s.writeUsage(ctx, verb, append([]predicate.Usage{usage.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUsage(ctx, verb, append([]predicate.Usage{usage.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Usage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Usage]{rows: []*Usage{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -81907,13 +80918,13 @@ func (x *UsageScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inUsage(x.where...)
 	var n int
-	err := x.s.writeUsage(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeUsage(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Usage], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Usage]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Usage]{}, err
 	})
 	return written(n, err)
 }
@@ -81972,24 +80983,19 @@ func (t *VisitorScoped) Get(ctx context.Context, id int64) (*Visitor, error) {
 // writeVisitor runs a write of Visitor rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeVisitor(ctx context.Context, verb string, where []predicate.Visitor, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeVisitor(ctx context.Context, verb string, where []predicate.Visitor, unchanged unchangedRows, run func(s *Scoped) (wrote[Visitor], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkVisitor verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkVisitor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkVisitor(ctx context.Context, ms ...*VisitorMutation) error {
-	if err := s.verifyBinding(ctx, refIDs(ms, (*VisitorMutation).BindingsIDs)); err != nil {
-		return fmt.Errorf("bindings: %w", err)
-	}
-	if err := s.verifyStartToken(ctx, refIDs(ms, (*VisitorMutation).StartTokensIDs)); err != nil {
-		return fmt.Errorf("start_tokens: %w", err)
-	}
-	if err := s.verifyContact(ctx, refIDs(ms, (*VisitorMutation).ContactIDs)); err != nil {
-		return fmt.Errorf("contact: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*VisitorMutation).BindingsIDs)},
+		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*VisitorMutation).StartTokensIDs)},
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*VisitorMutation).ContactIDs)},
+	)
 }
 
 // VisitorScopedDeleteOne deletes one Visitor: it keeps the row's id and its fences, and builds the
@@ -82021,8 +81027,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *VisitorScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inVisitor(x.where...)
-	return x.s.writeVisitor(ctx, "delete", append([]predicate.Visitor{visitor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.Visitor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeVisitor(ctx, "delete", append([]predicate.Visitor{visitor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
+		return wrote[Visitor]{gone: true}, s.c.Visitor.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -82055,10 +81061,10 @@ const (
 func (x *VisitorScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inVisitor(x.where...)
 	var n int
-	err := x.s.writeVisitor(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeVisitor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		var err error
 		n, err = s.c.Visitor.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[Visitor]{}, err
 	})
 	return written(n, err)
 }
@@ -82226,15 +81232,15 @@ const (
 // Save verifies the references against the Workspace, then creates the Visitor.
 func (x *VisitorScopedCreate) Save(ctx context.Context) (*Visitor, error) {
 	var created *Visitor
-	err := x.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
-		return nil, nil
+		return wrote[Visitor]{}, nil
 	})
 	return written(created, err)
 }
@@ -82289,15 +81295,15 @@ func (b *VisitorScopedCreateBulk) Save(ctx context.Context) ([]*Visitor, error) 
 		return nil, err
 	}
 	var created []*Visitor
-	err := b.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
-		return nil, nil
+		return wrote[Visitor]{}, nil
 	})
 	return written(created, err)
 }
@@ -82470,15 +81476,15 @@ func (u *VisitorScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *VisitorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[Visitor]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -82537,16 +81543,16 @@ func (u *VisitorScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeVisitor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[Visitor]{}, r.Exec(ctx)
 	})
 }
 
@@ -82757,13 +81763,13 @@ func (x *VisitorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Visitor
 func (x *VisitorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Visitor, error) {
 	where := x.s.inVisitor(x.where...)
 	var updated *Visitor
-	err := x.s.writeVisitor(ctx, verb, append([]predicate.Visitor{visitor.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeVisitor(ctx, verb, append([]predicate.Visitor{visitor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Visitor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[Visitor]{rows: []*Visitor{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -83005,13 +82011,13 @@ func (x *VisitorScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inVisitor(x.where...)
 	var n int
-	err := x.s.writeVisitor(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeVisitor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Visitor], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[Visitor]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[Visitor]{}, err
 	})
 	return written(n, err)
 }
@@ -83072,9 +82078,9 @@ func (t *WebhookEndpointScoped) Get(ctx context.Context, id int64) (*WebhookEndp
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []predicate.WebhookEndpoint, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []predicate.WebhookEndpoint, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpoint], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*WebhookEndpoint
@@ -83084,27 +82090,36 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*WebhookEndpoint, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.WebhookEndpoint.Query().Where(webhookendpoint.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*WebhookEndpoint, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*WebhookEndpoint, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.WebhookEndpoint.Query().Where(webhookendpoint.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {
@@ -83123,13 +82138,12 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 	return err
 }
 
-// checkWebhookEndpoint verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkWebhookEndpoint verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkWebhookEndpoint(ctx context.Context, ms ...*WebhookEndpointMutation) error {
-	if err := s.verifyWebhookEndpointHealth(ctx, refIDs(ms, (*WebhookEndpointMutation).HealthIDs)); err != nil {
-		return fmt.Errorf("health: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "health", entity: "WebhookEndpointHealth", table: "webhook_endpoint_health", ids: refIDs(ms, (*WebhookEndpointMutation).HealthIDs)},
+	)
 }
 
 // WebhookEndpointScopedDeleteOne deletes one WebhookEndpoint: it keeps the row's id and its fences, and builds the
@@ -83161,8 +82175,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *WebhookEndpointScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inWebhookEndpoint(x.where...)
-	return x.s.writeWebhookEndpoint(ctx, "delete", append([]predicate.WebhookEndpoint{webhookendpoint.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.WebhookEndpoint.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeWebhookEndpoint(ctx, "delete", append([]predicate.WebhookEndpoint{webhookendpoint.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
+		return wrote[WebhookEndpoint]{gone: true}, s.c.WebhookEndpoint.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -83195,10 +82209,10 @@ const (
 func (x *WebhookEndpointScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inWebhookEndpoint(x.where...)
 	var n int
-	err := x.s.writeWebhookEndpoint(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpoint(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		var err error
 		n, err = s.c.WebhookEndpoint.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[WebhookEndpoint]{}, err
 	})
 	return written(n, err)
 }
@@ -83404,15 +82418,15 @@ const (
 // Save verifies the references against the Workspace, then creates the WebhookEndpoint.
 func (x *WebhookEndpointScopedCreate) Save(ctx context.Context) (*WebhookEndpoint, error) {
 	var created *WebhookEndpoint
-	err := x.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
-		return []int64{created.ID}, nil
+		return wrote[WebhookEndpoint]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -83467,19 +82481,19 @@ func (b *WebhookEndpointScopedCreateBulk) Save(ctx context.Context) ([]*WebhookE
 		return nil, err
 	}
 	var created []*WebhookEndpoint
-	err := b.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[WebhookEndpoint]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -83777,15 +82791,15 @@ func (u *WebhookEndpointScopedUpsertOne) ID(ctx context.Context) (int64, error) 
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[WebhookEndpoint]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -83848,16 +82862,16 @@ func (u *WebhookEndpointScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeWebhookEndpoint(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[WebhookEndpoint]{}, r.Exec(ctx)
 	})
 }
 
@@ -84195,16 +83209,16 @@ func (x *WebhookEndpointScopedUpdateOne) save(ctx context.Context, verb string, 
 	}
 	where := x.s.inWebhookEndpoint(x.where...)
 	var updated *WebhookEndpoint
-	err := x.s.writeWebhookEndpoint(ctx, verb, append([]predicate.WebhookEndpoint{webhookendpoint.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpoint(ctx, verb, append([]predicate.WebhookEndpoint{webhookendpoint.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		updated, err = b.Save(ctx)
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[WebhookEndpoint]{}, x.missed(ctx, s)
 		}
-		return nil, err
+		return wrote[WebhookEndpoint]{rows: []*WebhookEndpoint{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -84474,13 +83488,13 @@ func (x *WebhookEndpointScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.inWebhookEndpoint(x.where...)
 	var n int
-	err := x.s.writeWebhookEndpoint(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpoint(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpoint], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpoint]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[WebhookEndpoint]{}, err
 	})
 	return written(n, err)
 }
@@ -84541,18 +83555,17 @@ func (t *WebhookEndpointHealthScoped) Get(ctx context.Context, id int64) (*Webho
 // writeWebhookEndpointHealth runs a write of WebhookEndpointHealth rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeWebhookEndpointHealth(ctx context.Context, verb string, where []predicate.WebhookEndpointHealth, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) writeWebhookEndpointHealth(ctx context.Context, verb string, where []predicate.WebhookEndpointHealth, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpointHealth], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// checkWebhookEndpointHealth verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// checkWebhookEndpointHealth verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) checkWebhookEndpointHealth(ctx context.Context, ms ...*WebhookEndpointHealthMutation) error {
-	if err := s.verifyWebhookEndpoint(ctx, refIDs(ms, (*WebhookEndpointHealthMutation).WebhookEndpointIDs)); err != nil {
-		return fmt.Errorf("webhook_endpoint: %w", err)
-	}
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "webhook_endpoint", entity: "WebhookEndpoint", table: "webhook_endpoints", ids: refIDs(ms, (*WebhookEndpointHealthMutation).WebhookEndpointIDs)},
+	)
 }
 
 // WebhookEndpointHealthScopedDeleteOne deletes one WebhookEndpointHealth: it keeps the row's id and its fences, and builds the
@@ -84584,8 +83597,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *WebhookEndpointHealthScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.inWebhookEndpointHealth(x.where...)
-	return x.s.writeWebhookEndpointHealth(ctx, "delete", append([]predicate.WebhookEndpointHealth{webhookendpointhealth.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.WebhookEndpointHealth.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.writeWebhookEndpointHealth(ctx, "delete", append([]predicate.WebhookEndpointHealth{webhookendpointhealth.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
+		return wrote[WebhookEndpointHealth]{gone: true}, s.c.WebhookEndpointHealth.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -84618,10 +83631,10 @@ const (
 func (x *WebhookEndpointHealthScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.inWebhookEndpointHealth(x.where...)
 	var n int
-	err := x.s.writeWebhookEndpointHealth(ctx, "delete", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpointHealth(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		var err error
 		n, err = s.c.WebhookEndpointHealth.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[WebhookEndpointHealth]{}, err
 	})
 	return written(n, err)
 }
@@ -84811,15 +83824,15 @@ const (
 // Save verifies the references against the Workspace, then creates the WebhookEndpointHealth.
 func (x *WebhookEndpointHealthScopedCreate) Save(ctx context.Context) (*WebhookEndpointHealth, error) {
 	var created *WebhookEndpointHealth
-	err := x.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
-		return nil, nil
+		return wrote[WebhookEndpointHealth]{}, nil
 	})
 	return written(created, err)
 }
@@ -84874,15 +83887,15 @@ func (b *WebhookEndpointHealthScopedCreateBulk) Save(ctx context.Context) ([]*We
 		return nil, err
 	}
 	var created []*WebhookEndpointHealth
-	err := b.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
-		return nil, nil
+		return wrote[WebhookEndpointHealth]{}, nil
 	})
 	return written(created, err)
 }
@@ -85143,15 +84156,15 @@ func (u *WebhookEndpointHealthScopedUpsertOne) Exec(ctx context.Context) error {
 // ID is like Exec, returning the inserted or updated id.
 func (u *WebhookEndpointHealthScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	var id int64
-	err := u.x.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[WebhookEndpointHealth]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
@@ -85210,16 +84223,16 @@ func (u *WebhookEndpointHealthScopedUpsertBulk) Exec(ctx context.Context) error 
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.writeWebhookEndpointHealth(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[WebhookEndpointHealth]{}, r.Exec(ctx)
 	})
 }
 
@@ -85418,13 +84431,13 @@ func (x *WebhookEndpointHealthScopedUpdateOne) build(ctx context.Context, s *Sco
 func (x *WebhookEndpointHealthScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WebhookEndpointHealth, error) {
 	where := x.s.inWebhookEndpointHealth(x.where...)
 	var updated *WebhookEndpointHealth
-	err := x.s.writeWebhookEndpointHealth(ctx, verb, append([]predicate.WebhookEndpointHealth{webhookendpointhealth.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpointHealth(ctx, verb, append([]predicate.WebhookEndpointHealth{webhookendpointhealth.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		updated, err = b.Save(ctx)
-		return nil, err
+		return wrote[WebhookEndpointHealth]{rows: []*WebhookEndpointHealth{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -85654,13 +84667,13 @@ func (x *WebhookEndpointHealthScopedUpdate) Save(ctx context.Context) (int, erro
 	}
 	where := x.s.inWebhookEndpointHealth(x.where...)
 	var n int
-	err := x.s.writeWebhookEndpointHealth(ctx, "update", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.writeWebhookEndpointHealth(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointHealth], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[WebhookEndpointHealth]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[WebhookEndpointHealth]{}, err
 	})
 	return written(n, err)
 }

@@ -205,6 +205,12 @@ components:
     allow_importers:
       [api-site, api-external, api-collect, api-staff, api-hooks, mcp, ee-api, wiring]
     because: the Problem mapping is the surfaces' own code (it imports every surface's generated package); a core package returns its refusal and never decides the answer
+  # What /site and /api are both built from (surface.Shared, which each surface's Deps embeds):
+  # shared surface code like the security handlers, so it sits among the drivers.
+  api-surface:
+    in: internal/api/surface
+    allow_importers: [api-site, api-external, wiring]
+    because: the modules /site and /api are both built from are those two surfaces' own code; no other driver and no core package is built from them
 
   # The wiring: the places that may build the whole program, and so may reach the Enterprise Edition.
   wiring:
@@ -350,6 +356,7 @@ components:
         api-oauth,
         api-tracking,
         api-hooks,
+        api-surface,
         runner,
         cli,
         wiring,
@@ -600,7 +607,7 @@ layers:
       ee-runner,
       ee-edition,
     ]
-  - [api-auth, api-problem]
+  - [api-auth, api-problem, api-surface]
   - gen-surfaces
   - [usecase, ee-usecase]
   # Instance, the top context.
@@ -652,7 +659,7 @@ target_only: ['src/generated/**', '**/*.gen.ts', '**/*_gen.go']
 # give. samber/do, dayjs and the global i18next instance are banned for every file above.
 rules:
   'api-{site,external,collect}':
-    because: a surface depends on the shared auth handlers, the Problem mapping and the core, never on another surface
+    because: a surface depends on the shared auth handlers, the Problem mapping, the modules /site and /api share (internal/api/surface) and the core, never on another surface
   api-staff:
     because: the Staff surface depends on the Problem mapping and the core (its session check is the Staff member module's), never on another surface
   api-oauth:
@@ -669,6 +676,8 @@ rules:
     because: the security handlers sit below every surface
   api-problem:
     because: the Problem mapping sits below every surface and reads only the refusals the core returns
+  api-surface:
+    because: the modules /site and /api are both built from sit below those two surfaces and hold the core's modules and use cases, never a handler
   runner:
     because: the job runner calls the core and the use cases, never a surface or the Enterprise Edition; the Enterprise runner (ee/jobs) hands its jobs in through the wiring
   cli:
@@ -928,6 +937,7 @@ uncovered_ok:
 unowned:
   - tools/analyzers/**
   - packages/**
+  - demo/**
   - mise/**
   - e2e/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.

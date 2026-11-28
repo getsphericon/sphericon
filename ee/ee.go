@@ -152,7 +152,8 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 
 // Hooks are the Edition's ent hooks for a license and a clock, which internal/app/entclient
 // installs with the core's (entclient.WithEdition): hooks on a client bound to a transaction,
-// and guards, which refuse the change a hook would record, on any other. The one pair keeps the
+// and guards, which refuse the change a hook would record, on any other; the guard of each hook
+// is at the same index. The one pair keeps the
 // contacts peak of Usage as Contacts change (ADR 0009). Each hook is a no-op without the
 // `staff` license.
 func Hooks(lic *licensekey.License, now func() time.Time) (hooks, guards []entgo.Hook) {

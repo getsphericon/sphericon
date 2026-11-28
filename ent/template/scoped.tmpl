@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -30,7 +31,7 @@ import (
 func (s *Scoped) conflict(columns []string, target *sql.Predicate) []sql.ConflictOption {
 	opts := []sql.ConflictOption{
 		sql.ConflictColumns(columns...),
-		sql.UpdateWhere(sql.EQ("workspace_id", s.ws)),
+		sql.UpdateWhere(sql.EQ("{{ workspaceColumn }}", s.ws)),
 	}
 	if target != nil {
 		opts = append(opts, sql.ConflictWhere(target))
@@ -57,7 +58,7 @@ type ScopedAssign struct {
 // Set assigns a column. An assignment to workspace_id is refused (Save returns
 // ErrWorkspaceAssign) and never reaches the statement.
 func (a *ScopedAssign) Set(column string, v any) *ScopedAssign {
-	if column == "workspace_id" {
+	if column == "{{ workspaceColumn }}" {
 		a.workspace = true
 		return a
 	}
@@ -97,18 +98,26 @@ func (s *Scoped) WorkspaceID() int64 { return s.ws }
 // Workspace loads the Workspace row the client is confined to. The Workspace is the
 // tenant root, not a Workspace-owned entity, so it has no wrapper of its own: this
 // read is the one way in, and EditWorkspaceAt the edit of its settings (scoped_tenant.tmpl).
-func (s *Scoped) Workspace(ctx context.Context) (*Workspace, error) {
-	return s.c.Workspace.Get(ctx, s.ws)
+func (s *Scoped) Workspace(ctx context.Context) (*{{ (tenant).Name }}, error) {
+	return s.c.{{ (tenant).Name }}.Get(ctx, s.ws)
 }
 
 // The scope belongs to its Workspace.
 const (
 	TypeOf_Scoped             = TypeOther
-	EntityOf_Scoped           = "Workspace"
+	EntityOf_Scoped           = "{{ (tenant).Name }}"
 	RoleOf_Client_Scoped      = RoleNone
 	RoleOf_Scoped_WorkspaceID = RoleNone
 	RoleOf_Scoped_Workspace   = RoleRead
 )
+
+// wrote is what the run of a write reports beyond its error: the ids it created, the rows it read
+// back after the write (an update's), and whether every row it was given is gone (a delete by id).
+type wrote[T any] struct {
+	created []int64
+	rows    []*T
+	gone    bool
+}
 
 // written returns what a write made, or the zero value when it failed, so a row a rolled-back write
 // returned is never handed out.
@@ -140,30 +149,53 @@ func refID[M any](ms []M, id func(M) (int64, bool)) []int64 {
 	return out
 }
 
-// uniqueIDs returns the sorted, de-duplicated ids.
-func uniqueIDs(ids []int64) []int64 {
-	s := slices.Clone(ids)
-	slices.Sort(s)
-	return slices.Compact(s)
+// scopedRef is the ids a write sets on one reference: name is the edge or field, entity and table
+// what it references.
+type scopedRef struct {
+	name, entity, table string
+	ids                 []int64
 }
 
-{{ range $n := scopedNodes }}{{ if $n.HasOneFieldID }}
-// verify{{ $n.Name }} fails with ErrNotInWorkspace unless every id is a {{ $n.Name }} of the Workspace.
-func (s *Scoped) verify{{ $n.Name }}(ctx context.Context, ids []int64) error {
-	ids = uniqueIDs(ids)
-	if len(ids) == 0 {
+// verifyRefs fails with ErrNotInWorkspace, naming the first of refs that holds an id of no row of
+// its entity in the Workspace. It counts the rows of every reference in one statement, a scalar
+// subquery each, so a write that sets several references pays one round trip for all of them.
+func (s *Scoped) verifyRefs(ctx context.Context, refs ...scopedRef) error {
+	for i := range refs {
+		refs[i].ids = slices.Compact(slices.Sorted(slices.Values(refs[i].ids)))
+	}
+	refs = slices.DeleteFunc(refs, func(r scopedRef) bool { return len(r.ids) == 0 })
+	if len(refs) == 0 {
 		return nil
 	}
-	n, err := s.c.{{ $n.Name }}.Query().Where(s.in{{ $n.Name }}({{ $n.Package }}.IDIn(ids...))...).Count(ctx)
-	if err != nil {
+	counts := make([]string, len(refs))
+	args := []any{s.ws}
+	for i, r := range refs {
+		args = append(args, r.ids)
+		counts[i] = fmt.Sprintf(`(SELECT count(*) FROM %q WHERE "{{ workspaceColumn }}" = $1 AND "id" = ANY($%d))`, r.table, len(args))
+	}
+	var rows sql.Rows
+	if err := s.c.driver.Query(ctx, "SELECT "+strings.Join(counts, ", "), args, &rows); err != nil {
 		return err
 	}
-	if n != len(ids) {
-		return fmt.Errorf("{{ $n.Name }}: %w", ErrNotInWorkspace)
+	defer rows.Close()
+	found := make([]int, len(refs))
+	dest := make([]any, len(refs))
+	for i := range found {
+		dest[i] = &found[i]
 	}
-	return nil
+	if !rows.Next() {
+		return errors.Join(errors.New("ent: no row counting the references"), rows.Err())
+	}
+	if err := rows.Scan(dest...); err != nil {
+		return err
+	}
+	for i, r := range refs {
+		if found[i] != len(r.ids) {
+			return fmt.Errorf("%s: %s: %w", r.name, r.entity, ErrNotInWorkspace)
+		}
+	}
+	return rows.Close()
 }
-{{ end }}{{ end }}
 
 {{ range $n := scopedNodes }}
 {{ $N := $n.Name }}
@@ -222,47 +254,50 @@ func (s *Scoped) in{{ $N }}(ps ...predicate.{{ $N }}) []predicate.{{ $N }} {
 func (t *{{ $N }}Scoped) Query() *{{ $N }}Query {
 	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}({{ if $D }}{{ $P }}.DiscardedAtIsNil(){{ end }}{{ if $R }}{{ $P }}.ArchivedAtIsNil(){{ end }})...)
 }
-{{ if $D }}
-// QueryWithDiscarded returns a {{ $N }} query confined to the Workspace that also sees discarded rows.
-func (t *{{ $N }}Scoped) QueryWithDiscarded() *{{ $N }}Query {
+{{ if $Aside }}
+// all returns a {{ $N }} query confined to the Workspace that also sees the rows put aside.
+func (t *{{ $N }}Scoped) all() *{{ $N }}Query {
 	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}()...)
 }
 {{ end }}
+{{ if $D }}
+// QueryWithDiscarded returns a {{ $N }} query confined to the Workspace that also sees discarded rows.
+func (t *{{ $N }}Scoped) QueryWithDiscarded() *{{ $N }}Query { return t.all() }
+{{ end }}
 {{ if $R }}
 // QueryWithArchived returns a {{ $N }} query confined to the Workspace that also sees archived rows.
-func (t *{{ $N }}Scoped) QueryWithArchived() *{{ $N }}Query {
-	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}()...)
-}
+func (t *{{ $N }}Scoped) QueryWithArchived() *{{ $N }}Query { return t.all() }
 
 // QueryArchived returns a {{ $N }} query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *{{ $N }}Scoped) QueryArchived() *{{ $N }}Query {
-	return t.QueryWithArchived().Where({{ $P }}.ArchivedAtNotNil())
+	return t.all().Where({{ $P }}.ArchivedAtNotNil())
 }
 {{ end }}
 {{ if $n.HasOneFieldID }}
 // Get returns the {{ $N }} with the id{{ if $D }}, discarded or not{{ end }}{{ if $R }}, archived or not{{ end }}; a row of another Workspace is not found.
 func (t *{{ $N }}Scoped) Get(ctx context.Context, id int64) (*{{ $N }}, error) {
-	return t.Query{{ if $D }}WithDiscarded{{ end }}{{ if $R }}WithArchived{{ end }}().Where({{ $P }}.ID(id)).Only(ctx)
+	return t.{{ if $Aside }}all{{ else }}Query{{ end }}().Where({{ $P }}.ID(id)).Only(ctx)
 }
 {{ end }}
 
 {{ template "helper/write" $n }}
 
-// check{{ $N }} verifies every reference the mutations set against the Workspace of s, one query per
-// reference for all of them.
+// check{{ $N }} verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
 func (s *Scoped) check{{ $N }}(ctx context.Context, ms ...*{{ $N }}Mutation) error {
-	{{- range $e := scopedEdges $n }}
-	if err := s.verify{{ $e.Type.Name }}(ctx, refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)); err != nil {
-		return fmt.Errorf("{{ $e.Name }}: %w", err)
-	}
-	{{- end }}
-	{{- range $r := scopedFieldRefs $n }}
-	if err := s.verify{{ $r.Target.Name }}(ctx, refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})); err != nil {
-		return fmt.Errorf("{{ $r.Field.Name }}: %w", err)
-	}
-	{{- end }}
+	{{- if or (scopedEdges $n) (scopedFieldRefs $n) }}
+	return s.verifyRefs(ctx,
+		{{- range $e := scopedEdges $n }}
+		scopedRef{name: "{{ $e.Name }}", entity: "{{ $e.Type.Name }}", table: "{{ $e.Type.Table }}", ids: refIDs(ms, (*{{ $N }}Mutation).{{ $e.StructField }}IDs)},
+		{{- end }}
+		{{- range $r := scopedFieldRefs $n }}
+		scopedRef{name: "{{ $r.Field.Name }}", entity: "{{ $r.Target.Name }}", table: "{{ $r.Target.Table }}", ids: refID(ms, (*{{ $N }}Mutation).{{ $r.Field.MutationGet }})},
+		{{- end }}
+	)
+	{{- else }}
 	return nil
+	{{- end }}
 }
 {{ if $R }}
 // Archive stamps archived_at, at `at`, on the kept {{ $N }} with the id (ps fence it further); a row of
@@ -285,11 +320,11 @@ func (t *{{ $N }}Scoped) Unarchive(ctx context.Context, id int64) error {
 }
 
 func (t *{{ $N }}Scoped) setArchived(ctx context.Context, id int64, where []predicate.{{ $N }}, verb string, set func(*{{ $N }}UpdateOne)) error {
-	return t.s.write{{ $N }}(ctx, verb, where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return t.s.write{{ $N }}(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		u := s.c.{{ $N }}.UpdateOneID(id).Where(where...)
 		set(u)
-		_, err := u.Save(ctx)
-		return nil, err
+		row, err := u.Save(ctx)
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{row}}, err
 	})
 }
 {{ end }}{{ if $D }}
@@ -299,9 +334,9 @@ func (t *{{ $N }}Scoped) setArchived(ctx context.Context, id int64, where []pred
 // row is never brought back (ADR 0100): the generated client has no Undiscard.
 func (t *{{ $N }}Scoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.{{ $N }}) error {
 	where := append(t.s.in{{ $N }}({{ $P }}.ID(id), {{ $P }}.DiscardedAtIsNil()), ps...)
-	return t.s.write{{ $N }}(ctx, "{{ verb $n "discard" }}", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
-		_, err := s.c.{{ $N }}.UpdateOneID(id).Where(where...).SetDiscardedAt(at){{ range $f := discardClears $n }}.Set{{ $f.StructField }}(false){{ end }}.Save(ctx)
-		return nil, err
+	return t.s.write{{ $N }}(ctx, "{{ verb $n "discard" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
+		row, err := s.c.{{ $N }}.UpdateOneID(id).Where(where...).SetDiscardedAt(at){{ range $f := discardClears $n }}.Set{{ $f.StructField }}(false){{ end }}.Save(ctx)
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{row}}, err
 	})
 }
 {{ end }}
@@ -336,8 +371,8 @@ const (
 // Exec deletes the row; a missing row is a NotFoundError.
 func (x *{{ $N }}ScopedDeleteOne) Exec(ctx context.Context) error {
 	where := x.s.in{{ $N }}(x.where...)
-	return x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) ([]int64, error) {
-		return nil, s.c.{{ $N }}.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	return x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
+		return wrote[{{ $N }}]{gone: true}, s.c.{{ $N }}.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
@@ -371,10 +406,10 @@ const (
 func (x *{{ $N }}ScopedDelete) Exec(ctx context.Context) (int, error) {
 	where := x.s.in{{ $N }}(x.where...)
 	var n int
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "delete" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		var err error
 		n, err = s.c.{{ $N }}.Delete().Where(where...).Exec(ctx)
-		return nil, err
+		return wrote[{{ $N }}]{}, err
 	})
 	return written(n, err)
 }
@@ -426,18 +461,18 @@ const (
 // Save verifies the references against the Workspace, then creates the {{ $N }}.
 func (x *{{ $N }}ScopedCreate) Save(ctx context.Context) (*{{ $N }}, error) {
 	var created *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if created, err = b.Save(ctx); err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		{{- if or $A (authorsOf $n) }}
-		return []int64{created.ID}, nil
+		return wrote[{{ $N }}]{created: []int64{created.ID}}, nil
 		{{- else }}
-		return nil, nil
+		return wrote[{{ $N }}]{}, nil
 		{{- end }}
 	})
 	return written(created, err)
@@ -493,22 +528,22 @@ func (b *{{ $N }}ScopedCreateBulk) Save(ctx context.Context) ([]*{{ $N }}, error
 		return nil, err
 	}
 	var created []*{{ $N }}
-	err := b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		raw, err := b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if created, err = raw.Save(ctx); err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		{{- if or $A (authorsOf $n) }}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return ids, nil
+		return wrote[{{ $N }}]{created: ids}, nil
 		{{- else }}
-		return nil, nil
+		return wrote[{{ $N }}]{}, nil
 		{{- end }}
 	})
 	return written(created, err)
@@ -689,24 +724,24 @@ func (u *{{ $N }}ScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	}
 	{{- end }}
 	var id int64
-	err := u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		if id, err = r.ID(ctx); err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
-		return []int64{id}, nil
+		return wrote[{{ $N }}]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 	{{- else }}
-	return u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.x.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		r, err := u.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
-		return nil, r.Exec(ctx)
+		return wrote[{{ $N }}]{}, r.Exec(ctx)
 	})
 	{{- end }}
 }
@@ -771,16 +806,16 @@ func (u *{{ $N }}ScopedUpsertBulk) Exec(ctx context.Context) error {
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	return u.b.s.write{{ $N }}(ctx, "{{ verb $n "create" }}", nil, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		raw, err := u.b.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return nil, r.Exec(ctx)
+		return wrote[{{ $N }}]{}, r.Exec(ctx)
 	})
 }
 
@@ -878,18 +913,18 @@ func (x *{{ $N }}ScopedUpdateOne) save(ctx context.Context, verb string, unchang
 	{{- end }}
 	where := x.s.in{{ $N }}(x.where...)
 	var updated *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, verb, append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), unchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.write{{ $N }}(ctx, verb, append([]predicate.{{ $N }}{ {{ $P }}.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		updated, err = b.Save(ctx)
 		{{- if $Edit }}
 		if x.at != nil && IsNotFound(err) {
-			return nil, x.missed(ctx, s)
+			return wrote[{{ $N }}]{}, x.missed(ctx, s)
 		}
 		{{- end }}
-		return nil, err
+		return wrote[{{ $N }}]{rows: []*{{ $N }}{updated}}, err
 	})
 	return written(updated, err)
 }
@@ -970,13 +1005,13 @@ func (x *{{ $N }}ScopedUpdate) Save(ctx context.Context) (int, error) {
 	}
 	where := x.s.in{{ $N }}(x.where...)
 	var n int
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) ([]int64, error) {
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
 		b, err := x.build(ctx, s)
 		if err != nil {
-			return nil, err
+			return wrote[{{ $N }}]{}, err
 		}
 		n, err = b.Save(ctx)
-		return nil, err
+		return wrote[{{ $N }}]{}, err
 	})
 	return written(n, err)
 }
@@ -1157,12 +1192,12 @@ const RoleOf_{{ $B }}_Remove{{ $e.StructField }} = RoleStep
 // given and executes it, and reaches no other client. {{ if $A }}Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
-// run reports it created after it, and verb is recorded for each of them whose audited fields
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope{{ else }}The
 // entity is not audited, so{{ end }} run gets the scope itself.{{ if $W }} A row the write creates, or
 // one of whose Authored fields it changes, records the scope's Author in the {{ $W.Name }} rows, in
 // the same transaction (ADR 0132).{{ end }}
-func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) ([]int64, error)) error {
+func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) (wrote[{{ $N }}], error)) error {
 	{{- if or $A $W }}
 	if s.auditing() {
 		{{- if $W }}
@@ -1179,27 +1214,36 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 					return err
 				}
 			}
-			created, err := run(ts)
+			w, err := run(ts)
 			if err != nil {
 				return err
 			}
-			ids := make([]int64, 0, len(before)+len(created))
+			ids := make([]int64, 0, len(before)+len(w.created))
 			beforeByID := make(map[int64]*{{ $N }}, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
 			}
-			ids = append(ids, created...)
+			ids = append(ids, w.created...)
 			if len(ids) == 0 {
 				return nil
 			}
-			after, err := ts.c.{{ $N }}.Query().Where({{ $P }}.IDIn(ids...)).All(ctx)
-			if err != nil {
-				return err
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*{{ $N }}, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
 			}
-			afterByID := make(map[int64]*{{ $N }}, len(after))
-			for _, row := range after {
-				afterByID[row.ID] = row
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.{{ $N }}.Query().Where({{ $P }}.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
 			}
 			for _, id := range ids {
 				if beforeByID[id] == nil && afterByID[id] == nil {

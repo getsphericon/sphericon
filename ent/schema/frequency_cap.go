@@ -65,7 +65,7 @@ func (FrequencyCap) Fields() []ent.Field {
 func (FrequencyCap) Indexes() []ent.Index {
 	return []ent.Index{
 		// One cap per Channel and country (one without a country) per Workspace: its NULL country is
-		// one value (NullsNotDistinct).
+		// one value (NullsNotDistinctIndexes).
 		index.Fields("workspace_id", "channel", "country").
 			Unique().
 			StorageKey(FrequencyCapIndex),

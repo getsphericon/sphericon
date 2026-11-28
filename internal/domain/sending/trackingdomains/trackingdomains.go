@@ -202,8 +202,12 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Trackin
 }
 
 // ServingHost is the host the Workspace's new mail and snippet are built on: the current Tracking
-// domain while it serves, "" otherwise (the Instance's hosts are used then).
+// domain while it serves, "" otherwise (the Instance's hosts are used then), and always "" while the
+// Instance offers no Tracking domains.
 func (m *Module) ServingHost(ctx context.Context, s *ent.Scoped) (string, error) {
+	if m.check == nil {
+		return "", nil
+	}
 	row, err := s.TrackingDomain().Query().
 		Where(trackingdomain.RoleEQ(trackingdomain.RoleCurrent), trackingdomain.StateEQ(trackingdomain.StateServing)).
 		Only(ctx)
