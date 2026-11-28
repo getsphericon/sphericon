@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/urfave/cli/v3"
 
@@ -27,9 +26,6 @@ func upgradeCommand() *cli.Command {
 			&cli.StringFlag{Name: flagService, Value: "sphericon", Usage: "systemd unit that --restart restarts"},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			if cmd.Args().Present() {
-				return fmt.Errorf("unexpected argument %q (%s)", cmd.Args().First(), upgrade.Usage)
-			}
 			from, restart, service := cmd.String(flagFrom), cmd.Bool(flagRestart), cmd.String(flagService)
 			// A check changes nothing, so it takes no option that chooses how an install runs.
 			if cmd.Bool(flagCheck) && (from != "" || restart) {
@@ -39,8 +35,6 @@ func upgradeCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			// The seams of this Upgrade: the release comes from GitHub or, with --from, from a
-			// directory; --restart migrates in a transient unit and restarts the systemd service.
 			var seams upgrade.Seams
 			if from != "" {
 				seams.Source = upgrade.DirSource(from)

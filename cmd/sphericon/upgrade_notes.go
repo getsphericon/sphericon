@@ -17,13 +17,13 @@ func upgradeNotesCommand() *cli.Command {
 		Name:  "upgrade-notes",
 		Usage: "print the Upgrade notes of every release after a version",
 		Flags: []cli.Flag{&cli.StringFlag{Name: flagSince, Usage: "the version you run now", Required: true}},
-		Action: noArgs(func(_ context.Context, cmd *cli.Command) error {
+		Action: func(_ context.Context, cmd *cli.Command) error {
 			releases, err := upgradenote.Since(upgradenote.Parse(upgradenote.Embedded()), cmd.String(flagSince))
 			if err != nil {
 				return err
 			}
 			_, err = io.WriteString(out(cmd), upgradenote.Render(releases))
 			return err
-		}),
+		},
 	}
 }

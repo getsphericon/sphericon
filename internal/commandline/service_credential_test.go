@@ -32,6 +32,12 @@ func TestReportCredentialIssuedShowsTheValueOnceWithItsScopesAndExpiry(t *testin
 	assert.Contains(t, out.String(), "value (shown once, only a hash is stored): smsc_value")
 }
 
+func TestParseScopesSplitsTheListAndSkipsEmptyParts(t *testing.T) {
+	scopes := commandline.ParseScopes(" usage:read,, holds:write ,")
+
+	assert.Equal(t, []servicecredentials.Scope{"usage:read", "holds:write"}, scopes)
+}
+
 func TestReportCredentialIssuedExplainsARefusal(t *testing.T) {
 	scope := commandline.ReportCredentialIssued(&bytes.Buffer{}, nil, servicecredentials.ErrInvalidScope)
 	name := commandline.ReportCredentialIssued(&bytes.Buffer{}, nil, servicecredentials.ErrInvalidCredential)

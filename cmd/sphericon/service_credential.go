@@ -3,8 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
-	"strings"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -51,14 +49,10 @@ func serviceCredentialCommand(env string) *cli.Command {
 				&cli.StringArg{Name: flagName, Required: true},
 				&cli.StringArg{Name: flagScopes, Required: true},
 			},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				credentials, err := c.ServiceCredentials()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				issued, err := credentials.IssueServiceCredential(ctx, servicecredentials.IssueInput{
 					Name:      cmd.StringArg(flagName),
-					Scopes:    parseScopes(cmd.StringArg(flagScopes)),
+					Scopes:    commandline.ParseScopes(cmd.StringArg(flagScopes)),
 					ExpiresAt: expiry(cmd),
 				})
 				return commandline.ReportCredentialIssued(out(cmd), issued, err)
@@ -70,15 +64,8 @@ func serviceCredentialCommand(env string) *cli.Command {
 			ArgsUsage: "<id>",
 			Flags:     []cli.Flag{expiresIn()},
 			Arguments: []cli.Argument{&cli.IntArg{Name: flagID, Required: true}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				id, err := credentialID(cmd)
-				if err != nil {
-					return err
-				}
-				credentials, err := c.ServiceCredentials()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+				id := int64(cmd.IntArg(flagID))
 				issued, err := credentials.RotateServiceCredential(ctx, id, expiry(cmd))
 				return commandline.ReportCredentialRotated(out(cmd), id, issued, err)
 			}),
@@ -88,16 +75,9 @@ func serviceCredentialCommand(env string) *cli.Command {
 			Usage:     "refuse a credential from now on",
 			ArgsUsage: "<id>",
 			Arguments: []cli.Argument{&cli.IntArg{Name: flagID, Required: true}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				id, err := credentialID(cmd)
-				if err != nil {
-					return err
-				}
-				credentials, err := c.ServiceCredentials()
-				if err != nil {
-					return err
-				}
-				err = credentials.RevokeServiceCredential(ctx, id)
+			Action: withModule(env, core.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+				id := int64(cmd.IntArg(flagID))
+				err := credentials.RevokeServiceCredential(ctx, id)
 				return commandline.ReportCredentialRevoked(out(cmd), id, err)
 			}),
 		},
@@ -106,33 +86,10 @@ func serviceCredentialCommand(env string) *cli.Command {
 			Usage:     "list the credentials, optionally of one name",
 			ArgsUsage: "[<name>]",
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagName}},
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				credentials, err := c.ServiceCredentials()
-				if err != nil {
-					return err
-				}
+			Action: withModule(env, core.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				list, err := credentials.ServiceCredentials(ctx, cmd.StringArg(flagName))
 				return commandline.ReportCredentials(out(cmd), list, now(), err)
 			}),
 		},
 	)
-}
-
-func parseScopes(list string) []servicecredentials.Scope {
-	var scopes []servicecredentials.Scope
-	for part := range strings.SplitSeq(list, ",") {
-		if part = strings.TrimSpace(part); part != "" {
-			scopes = append(scopes, servicecredentials.Scope(part))
-		}
-	}
-	return scopes
-}
-
-// credentialID is the `<id>` argument of rotate and revoke.
-func credentialID(cmd *cli.Command) (int64, error) {
-	id := int64(cmd.IntArg(flagID))
-	if id < 1 {
-		return 0, fmt.Errorf("%d is not a service credential id (see `list`)", id)
-	}
-	return id, nil
 }

@@ -25,10 +25,10 @@ func presetSchemaCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "schema",
 		Usage: "print the JSON Schema of the Preset file",
-		Action: noArgs(func(_ context.Context, cmd *cli.Command) error {
+		Action: func(_ context.Context, cmd *cli.Command) error {
 			_, err := out(cmd).Write(preset.Schema)
 			return err
-		}),
+		},
 	}
 }
 
@@ -39,6 +39,7 @@ func presetTestCommand() *cli.Command {
 		Name:      "test",
 		Usage:     "run a Preset's tests, or its verification and transform on a sample payload",
 		ArgsUsage: "<file | built-in name>",
+		Arguments: []cli.Argument{&cli.StringArg{Name: flagPreset, Required: true}},
 		// A --header value such as a Standard Webhooks signature holds commas.
 		DisableSliceFlagSeparator: true,
 		Description: "Without --payload, runs the `tests` the Preset carries and prints PASS or FAIL for each case.\n" +
@@ -52,13 +53,10 @@ func presetTestCommand() *cli.Command {
 			&cli.StringFlag{Name: flagURL, Usage: "the full URL the sample was posted to, query included"},
 			&cli.StringSliceFlag{Name: flagHeader, Usage: "request header of the sample, name=value"},
 			&cli.StringSliceFlag{Name: flagParam, Usage: "Integration param of the sample, name=value"},
-			&cli.StringFlag{Name: flagNow, Usage: "the clock for the sample, an RFC 3339 time (default: now)"},
+			&cli.TimestampFlag{Name: flagNow, Usage: "the clock for the sample, an RFC 3339 time (default: now)", Config: cli.TimestampConfig{Layouts: []string{time.RFC3339}}},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			if cmd.Args().Len() != 1 {
-				return fmt.Errorf("preset test needs one Preset: a file or the name of a built-in (see `%s --help`)", cmd.FullName())
-			}
-			p, err := preset.Open(cmd.Args().First())
+			p, err := preset.Open(cmd.StringArg(flagPreset))
 			if err != nil {
 				return err
 			}
@@ -66,38 +64,39 @@ func presetTestCommand() *cli.Command {
 				results := preset.New(preset.NewSNSCertificates(), now).RunTests(ctx, p)
 				return commandline.WritePresetTests(out(cmd), p.Name(), results)
 			}
-			req, params, at, err := sample(cmd)
+			in, err := sample(cmd)
 			if err != nil {
 				return err
 			}
+			at := now()
+			if cmd.IsSet(flagNow) {
+				at = cmd.Timestamp(flagNow)
+			}
 			engine := preset.New(preset.NewSNSCertificates(), func() time.Time { return at })
-			res, err := engine.Handle(ctx, p, preset.HandleInput{Request: req, Params: params})
+			res, err := engine.Handle(ctx, p, in)
 			return commandline.WritePresetSample(out(cmd), res, err)
 		},
 	}
 }
 
-// sample reads the --payload, --header, --param and --now flags of `preset test`.
-func sample(cmd *cli.Command) (preset.Request, preset.Params, time.Time, error) {
+// sample reads the --payload, --url, --header and --param flags of `preset test`.
+func sample(cmd *cli.Command) (preset.HandleInput, error) {
 	body, err := os.ReadFile(cmd.String(flagPayload))
 	if err != nil {
-		return preset.Request{}, nil, time.Time{}, err
+		return preset.HandleInput{}, err
 	}
 	header := http.Header{}
 	if err := pairs(cmd.StringSlice(flagHeader), header.Set); err != nil {
-		return preset.Request{}, nil, time.Time{}, fmt.Errorf("--header: %w", err)
+		return preset.HandleInput{}, fmt.Errorf("--header: %w", err)
 	}
 	params := preset.Params{}
 	if err := pairs(cmd.StringSlice(flagParam), func(k, v string) { params[k] = v }); err != nil {
-		return preset.Request{}, nil, time.Time{}, fmt.Errorf("--param: %w", err)
+		return preset.HandleInput{}, fmt.Errorf("--param: %w", err)
 	}
-	at := now()
-	if raw := cmd.String(flagNow); raw != "" {
-		if at, err = time.Parse(time.RFC3339, raw); err != nil {
-			return preset.Request{}, nil, time.Time{}, fmt.Errorf("--now is not an RFC 3339 time: %w", err)
-		}
-	}
-	return preset.Request{URL: cmd.String(flagURL), Header: header, Body: body}, params, at, nil
+	return preset.HandleInput{
+		Request: preset.Request{URL: cmd.String(flagURL), Header: header, Body: body},
+		Params:  params,
+	}, nil
 }
 
 // pairs reads repeated name=value flags and hands each pair to set.

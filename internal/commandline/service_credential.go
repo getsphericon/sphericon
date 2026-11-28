@@ -24,6 +24,18 @@ func KnownScopes() string {
 	return strings.Join(names, ", ")
 }
 
+// ParseScopes reads the `<scope>[,<scope>...]` argument of `service-credential create`; the
+// module refuses a scope it does not know.
+func ParseScopes(list string) []servicecredentials.Scope {
+	var scopes []servicecredentials.Scope
+	for part := range strings.SplitSeq(list, ",") {
+		if part = strings.TrimSpace(part); part != "" {
+			scopes = append(scopes, servicecredentials.Scope(part))
+		}
+	}
+	return scopes
+}
+
 // errNoLicense explains servicecredentials.ErrNotLicensed to the operator.
 var errNoLicense = errors.New("this instance has no staff license (feature `staff`)")
 
