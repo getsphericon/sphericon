@@ -1,0 +1,78 @@
+package automations_test
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// fromOf is the sender of an Integration whose configured From is address.
+type fromOf struct {
+	*testhelper.CapturingSender
+
+	address string
+}
+
+func (s fromOf) DefaultFrom() (address, name string) { return s.address, "" }
+
+// fromByIntegration builds each Integration's sender with the From its id names.
+type fromByIntegration map[int64]string
+
+func (f fromByIntegration) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+	return fromOf{CapturingSender: &testhelper.CapturingSender{}, address: f[integ.ID]}, nil
+}
+
+// An Automation's email step has no From of its own: its save's lint reads its Integration's
+// configured From as its sender (ADR 0188), and a no-reply one is a warning.
+func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	noReply := "no-reply@" + fixtures.SendingDomainVerifiedDomain
+	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), fromByIntegration{
+		fixtures.IntegrationAcmeMailgunID: noReply,
+		fixtures.IntegrationAcmeDefaultID: "news@" + fixtures.SendingDomainVerifiedDomain,
+	}, messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now),
+		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, testhelper.Module[*emaildoc.Renderer](env), out,
+		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), time.Now)
+	v := automations.NewViews(m)
+	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
+	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+		Name: "Senders", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(emailVia(&mailgun), emailVia(&smtp)),
+	})
+	require.NoError(t, err)
+
+	// The save gives each step its id: a step is told apart by the Integration it sends through.
+	through := map[automationstep.ID]int64{}
+	for _, st := range automationstep.All(got.Automation.Edges.DraftVersion.Steps) {
+		through[st.ID] = *st.Payload.(automationstep.Email).IntegrationID
+	}
+	senders := map[int64][]string{}
+	for _, sw := range got.Warnings {
+		senders[through[sw.Step]] = lo.FilterMap(sw.Warnings, func(f emailrender.Finding, _ int) (string, bool) {
+			return f.Detail, f.Code == emailrender.CodeNoReplySender
+		})
+	}
+	assert.Equal(t, []string{noReply}, senders[mailgun])
+	assert.Empty(t, senders[smtp], "a normal From is no warning")
+}

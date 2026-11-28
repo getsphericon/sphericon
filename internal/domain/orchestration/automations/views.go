@@ -1,0 +1,95 @@
+package automations
+
+import (
+	"context"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+)
+
+// StepWarnings are the lint warnings of one email step (ADR 0040): advice for the author, which
+// never block a save or Publish.
+type StepWarnings struct {
+	Step     automationstep.ID
+	Warnings []emailrender.Finding
+}
+
+// EditorView is an Automation as its editor shows it: the row, read with its revenue on the single
+// read, and the lint warnings of each email step of the version Publish arms.
+type EditorView struct {
+	WithRevenue
+
+	Warnings []StepWarnings
+}
+
+// Views are the Module's reads and saves answered with the lint of the email steps: the lint reads
+// the Brand kit and renders each step, which the row alone does not, so only a surface whose
+// contract shows the warnings calls Views, and one that shows the Automation calls the Module.
+type Views struct {
+	m *Module
+}
+
+// NewViews builds the views over the reads and saves of m.
+func NewViews(m *Module) *Views {
+	return &Views{m: m}
+}
+
+// Get returns one Automation of the Workspace with its revenue and the warnings of its steps.
+func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (EditorView, error) {
+	a, err := v.m.GetWithRevenue(ctx, s, id)
+	if err != nil {
+		return EditorView{}, err
+	}
+	return v.linted(ctx, s, a)
+}
+
+// Create stores an Automation (Module.Create) and returns it with the warnings of its steps.
+func (v *Views) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (EditorView, error) {
+	a, err := v.m.Create(ctx, s, in)
+	if err != nil {
+		return EditorView{}, err
+	}
+	return v.linted(ctx, s, WithRevenue{Automation: a})
+}
+
+// Update applies an edit (Module.Update) and returns the Automation with the warnings of its steps.
+func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (EditorView, error) {
+	a, err := v.m.Update(ctx, s, id, in)
+	if err != nil {
+		return EditorView{}, err
+	}
+	return v.linted(ctx, s, WithRevenue{Automation: a})
+}
+
+// linted lints each email step of the draft, else the live version, at any depth of its tree: the
+// version Publish arms. A step's body is stored rendered, so it is linted as it was written or as
+// its document rendered, as it goes out through its Integration (Outbound send's LintEmail); a step
+// that cannot render was refused by the save.
+func (v *Views) linted(ctx context.Context, s *ent.Scoped, a WithRevenue) (EditorView, error) {
+	out := EditorView{WithRevenue: a}
+	version := a.Automation.Edges.DraftVersion
+	if version == nil {
+		version = a.Automation.Edges.LiveVersion
+	}
+	if version == nil {
+		return out, nil
+	}
+	for _, st := range automationstep.All(version.Steps) {
+		email, ok := st.Payload.(automationstep.Email)
+		if !ok {
+			continue
+		}
+		// A step has no From of its own: it goes out with its Integration's default (ADR 0188).
+		content := outboundmessages.EmailContent{Subject: email.Subject, Body: email.Body}
+		report, err := v.m.out.LintEmail(ctx, s, content, email.IntegrationID)
+		if err != nil {
+			return EditorView{}, err
+		}
+		if len(report.Warnings) > 0 {
+			out.Warnings = append(out.Warnings, StepWarnings{Step: st.ID, Warnings: report.Warnings})
+		}
+	}
+	return out, nil
+}

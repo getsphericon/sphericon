@@ -1174,10 +1174,10 @@ written without design, not a separate format or entity.
 _Avoid_: Plain-text email, text template, text version
 
 **Brand kit**:
-A Workspace's visual identity as data — colors, fonts, logo, button style and footer. It sets
-the palette the editor offers and what an agent is told to use. Its values are written into a
-message when the message is authored, so changing the Brand kit never changes a message that is
-already written. The **Preference page** reads it live, as the sender's page.
+A Workspace's visual identity as data — colors, fonts, logo, website, button style and footer. It
+sets the palette the editor offers, where the starter Templates link, and what an agent is told to
+use. Its values are written into a message when the message is authored, so changing the Brand kit
+never changes a message that is already written. The **Preference page** reads it live, as the sender's page.
 _Avoid_: Theme, style guide
 
 ### Operational
@@ -1367,7 +1367,7 @@ _Avoid_: Reputation (Gmail no longer reports it), Gmail stats
 A fixed rule an email is checked against before it is sent, by the email lint (images without text, a
 link or image off `https`, a URL shortener, an image without `alt`, a merge tag that renders empty, a
 link to a name reserved for examples, text hidden from the reader, characters used to hide text, a
-no-reply sender, a preview text that repeats the subject, the Workspace's missing **Postal address**),
+no-reply sender, the Workspace's missing **Postal address**),
 shown as a warning in the editor, at Schedule and Publish and when a Template is saved; it never
 blocks and is never a score.
 _Avoid_: Spam score, spam check

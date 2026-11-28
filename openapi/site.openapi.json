@@ -13123,6 +13123,28 @@
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
       },
+      "AutomationStepWarnings": {
+        "type": "object",
+        "required": ["stepId", "warnings"],
+        "properties": {
+          "stepId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StepId"
+              }
+            ],
+            "description": "The email step they are about"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "Its warnings, never empty"
+          }
+        },
+        "description": "The lint warnings of one email step of an automation (ADR 0040)"
+      },
       "AutomationTrigger": {
         "type": "object",
         "oneOf": [
@@ -14007,6 +14029,7 @@
           "headingFont",
           "bodyFont",
           "logoUrl",
+          "websiteUrl",
           "buttonTextColor",
           "buttonRadius",
           "footerText",
@@ -14044,6 +14067,11 @@
             "description": "Address (http or https) of the logo image; empty for none",
             "x-untrusted": true
           },
+          "websiteUrl": {
+            "type": "string",
+            "description": "Address (https) of the business's website, where the starter Templates' buttons link; empty for none. Link a message there rather than to a placeholder",
+            "x-untrusted": true
+          },
           "buttonTextColor": {
             "type": "string",
             "description": "Color of the text on a button, `#rrggbb`"
@@ -14077,7 +14105,7 @@
             "description": "The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet is revision 1"
           }
         },
-        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, button style and footer. It sets\nthe palette the editor offers and what an agent is told to use: write a message in these values.\nIts values are written into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false."
+        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.\nIt sets the palette the editor offers and what an agent is told to use: write a message in these\nvalues.\nIts values are written into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false."
       },
       "BroadcastChannel": {
         "type": "string",
@@ -18743,7 +18771,14 @@
           "missing_alt",
           "low_contrast",
           "off_brand_color",
-          "off_brand_font"
+          "off_brand_font",
+          "no_reply_sender",
+          "reserved_host",
+          "hidden_text",
+          "hidden_characters",
+          "images_only",
+          "insecure_url",
+          "url_shortener"
         ],
         "description": "What a lint finding is about (ADR 0040)"
       },
@@ -22025,6 +22060,13 @@
             ],
             "description": "Orders credited to the automation and their net revenue (ADR 0064); set on the list and on\nthe single read, absent on the responses of a change"
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationStepWarnings"
+            },
+            "description": "Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the\nsteps that have any, in no particular order. Set on the single read and on the response of a\nsave; they never block a save or Publish"
+          },
           "revision": {
             "allOf": [
               {
@@ -22266,7 +22308,7 @@
             "items": {
               "$ref": "#/components/schemas/LintFinding"
             },
-            "description": "Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks it"
+            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
           },
           "segmentId": {
             "type": "string",
@@ -23954,7 +23996,7 @@
             "items": {
               "$ref": "#/components/schemas/LintFinding"
             },
-            "description": "Warnings of the lint over the stored content (ADR 0040); set on the response of a save, never blocks it"
+            "description": "Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it"
           },
           "revision": {
             "allOf": [
@@ -25735,6 +25777,7 @@
           "headingFont",
           "bodyFont",
           "logoUrl",
+          "websiteUrl",
           "buttonTextColor",
           "buttonRadius",
           "footerText"
@@ -25772,6 +25815,11 @@
             "type": "string",
             "maxLength": 2048,
             "description": "Address (http or https) of the logo image; empty for none"
+          },
+          "websiteUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Absolute https address of the business's website, where the starter Templates' buttons link; empty for none"
           },
           "buttonTextColor": {
             "type": "string",

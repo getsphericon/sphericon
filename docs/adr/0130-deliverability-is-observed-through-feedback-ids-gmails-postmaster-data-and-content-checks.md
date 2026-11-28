@@ -8,7 +8,7 @@ terms: [Content check, Feedback-ID]
 
 > **Amended by [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]]:** Gmail's spam rate is shown beside the Workspace's Complaint rate, which leaves Gmail out.
 
-> **Amended by [[0188-content-checks-flag-placeholders-hidden-text-and-no-reply-senders]]:** the 102 KB rule goes; reserved example hosts, hidden text, invisible characters, no-reply senders and a preview text equal to the subject are Content checks.
+> **Amended by [[0188-content-checks-flag-placeholders-hidden-text-and-no-reply-senders]]:** the 102 KB rule goes; reserved example hosts, hidden text, invisible characters and no-reply senders are Content checks.
 
 > **Amended by [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]]:**
 > the list of link hosts, with the new ones marked, joins the Content checks at Schedule and Publish.

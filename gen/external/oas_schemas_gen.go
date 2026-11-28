@@ -6521,10 +6521,11 @@ func (s *BranchStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, button style and footer. It sets the
-// palette the editor offers and what an agent is told to use: write a message in these values. Its
-// values are written into a message when the message is authored, so saving it never changes a message
-// already written. A Workspace that has not saved one has the defaults and `saved` false.
+// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer. It
+// sets the palette the editor offers and what an agent is told to use: write a message in these
+// values. Its values are written into a message when the message is authored, so saving it never
+// changes a message already written. A Workspace that has not saved one has the defaults and `saved`
+// false.
 // Ref: #/components/schemas/BrandKitResource
 type BrandKitResource struct {
 	// False until the Brand kit is first saved; the values are then the defaults.
@@ -6541,6 +6542,9 @@ type BrandKitResource struct {
 	BodyFont string `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
 	LogoUrl string `json:"logoUrl"`
+	// Address (https) of the business's website, where the starter Templates' buttons link; empty for
+	// none. Link a message there rather than to a placeholder.
+	WebsiteUrl string `json:"websiteUrl"`
 	// Color of the text on a button, `#rrggbb`.
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
@@ -6587,6 +6591,11 @@ func (s *BrandKitResource) GetBodyFont() string {
 // GetLogoUrl returns the value of LogoUrl.
 func (s *BrandKitResource) GetLogoUrl() string {
 	return s.LogoUrl
+}
+
+// GetWebsiteUrl returns the value of WebsiteUrl.
+func (s *BrandKitResource) GetWebsiteUrl() string {
+	return s.WebsiteUrl
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
@@ -6647,6 +6656,11 @@ func (s *BrandKitResource) SetBodyFont(val string) {
 // SetLogoUrl sets the value of LogoUrl.
 func (s *BrandKitResource) SetLogoUrl(val string) {
 	s.LogoUrl = val
+}
+
+// SetWebsiteUrl sets the value of WebsiteUrl.
+func (s *BrandKitResource) SetWebsiteUrl(val string) {
+	s.WebsiteUrl = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
@@ -18638,11 +18652,18 @@ func (s *LinkClicks) SetClicks(val int32) {
 type LintCode string
 
 const (
-	LintCodeInvalidContent LintCode = "invalid_content"
-	LintCodeMissingAlt     LintCode = "missing_alt"
-	LintCodeLowContrast    LintCode = "low_contrast"
-	LintCodeOffBrandColor  LintCode = "off_brand_color"
-	LintCodeOffBrandFont   LintCode = "off_brand_font"
+	LintCodeInvalidContent   LintCode = "invalid_content"
+	LintCodeMissingAlt       LintCode = "missing_alt"
+	LintCodeLowContrast      LintCode = "low_contrast"
+	LintCodeOffBrandColor    LintCode = "off_brand_color"
+	LintCodeOffBrandFont     LintCode = "off_brand_font"
+	LintCodeNoReplySender    LintCode = "no_reply_sender"
+	LintCodeReservedHost     LintCode = "reserved_host"
+	LintCodeHiddenText       LintCode = "hidden_text"
+	LintCodeHiddenCharacters LintCode = "hidden_characters"
+	LintCodeImagesOnly       LintCode = "images_only"
+	LintCodeInsecureURL      LintCode = "insecure_url"
+	LintCodeURLShortener     LintCode = "url_shortener"
 )
 
 // AllValues returns all LintCode values.
@@ -18653,6 +18674,13 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeLowContrast,
 		LintCodeOffBrandColor,
 		LintCodeOffBrandFont,
+		LintCodeNoReplySender,
+		LintCodeReservedHost,
+		LintCodeHiddenText,
+		LintCodeHiddenCharacters,
+		LintCodeImagesOnly,
+		LintCodeInsecureURL,
+		LintCodeURLShortener,
 	}
 }
 
@@ -18668,6 +18696,20 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeOffBrandColor:
 		return []byte(s), nil
 	case LintCodeOffBrandFont:
+		return []byte(s), nil
+	case LintCodeNoReplySender:
+		return []byte(s), nil
+	case LintCodeReservedHost:
+		return []byte(s), nil
+	case LintCodeHiddenText:
+		return []byte(s), nil
+	case LintCodeHiddenCharacters:
+		return []byte(s), nil
+	case LintCodeImagesOnly:
+		return []byte(s), nil
+	case LintCodeInsecureURL:
+		return []byte(s), nil
+	case LintCodeURLShortener:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -18692,6 +18734,27 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 	case LintCodeOffBrandFont:
 		*s = LintCodeOffBrandFont
 		return nil
+	case LintCodeNoReplySender:
+		*s = LintCodeNoReplySender
+		return nil
+	case LintCodeReservedHost:
+		*s = LintCodeReservedHost
+		return nil
+	case LintCodeHiddenText:
+		*s = LintCodeHiddenText
+		return nil
+	case LintCodeHiddenCharacters:
+		*s = LintCodeHiddenCharacters
+		return nil
+	case LintCodeImagesOnly:
+		*s = LintCodeImagesOnly
+		return nil
+	case LintCodeInsecureURL:
+		*s = LintCodeInsecureURL
+		return nil
+	case LintCodeURLShortener:
+		*s = LintCodeURLShortener
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -18708,6 +18771,10 @@ type LintEmailInput struct {
 	// is rendered to HTML as a save would, then linted. A document that cannot be rendered is an error
 	// finding with the reason.
 	Doc OptEditorDocument `json:"doc"`
+	// The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
+	// integration's), checked as a sender: a no-reply address is a warning. Leave it out for a Template,
+	// whose sender is chosen when it is sent.
+	FromEmail OptEmailAddress `json:"fromEmail"`
 }
 
 // GetSubject returns the value of Subject.
@@ -18725,6 +18792,11 @@ func (s *LintEmailInput) GetDoc() OptEditorDocument {
 	return s.Doc
 }
 
+// GetFromEmail returns the value of FromEmail.
+func (s *LintEmailInput) GetFromEmail() OptEmailAddress {
+	return s.FromEmail
+}
+
 // SetSubject sets the value of Subject.
 func (s *LintEmailInput) SetSubject(val OptString) {
 	s.Subject = val
@@ -18738,6 +18810,11 @@ func (s *LintEmailInput) SetBody(val OptString) {
 // SetDoc sets the value of Doc.
 func (s *LintEmailInput) SetDoc(val OptEditorDocument) {
 	s.Doc = val
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *LintEmailInput) SetFromEmail(val OptEmailAddress) {
+	s.FromEmail = val
 }
 
 // What the lint found in a message.

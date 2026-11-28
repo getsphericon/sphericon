@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -34,6 +35,56 @@ type EmailContent struct {
 
 // Channel is email.
 func (EmailContent) Channel() channels.Channel { return channels.Email }
+
+// EmailFrom is the From address an email goes out with through the Integration integrationID names,
+// else the email Channel's default, enabled or not (messaging.Through): own when the message names
+// one, else the Integration's configured From (messaging.EffectiveFrom). It is "" when there is none
+// to read: no such Integration, one whose sender cannot be built from its configuration
+// (messaging.ErrUnusableConfig: it sends nothing, and the send says so), or one whose messages never
+// leave sphericon (a Test inbox), whose default From reaches no one. The email lint reads it as the
+// message's sender (ADR 0188), and a configuration the lint cannot read never fails the save it runs
+// in; any other failure to build the sender is the error.
+func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *int64, own string) (string, error) {
+	if own != "" {
+		return own, nil
+	}
+	integ, err := messaging.Through(ctx, s, channels.Email, integrationID)
+	if errors.Is(err, messaging.ErrNoProvider) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("outbound: load integration: %w", err)
+	}
+	sender, err := m.senders.EmailSender(ctx, s, integ)
+	if errors.Is(err, messaging.ErrUnusableConfig) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("outbound: build sender: %w", err)
+	}
+	if !messaging.DeliversOutside(sender) {
+		return "", nil
+	}
+	from, _ := messaging.EffectiveFrom(sender, "", "")
+	return from, nil
+}
+
+// LintEmail is the lint of an email as it goes out (ADR 0040, ADR 0188): its subject and body
+// against the Workspace's Brand kit, with the From it goes out with through the Integration
+// integrationID names (EmailFrom: its own, else the Integration's) checked as its sender. A Broadcast
+// and an Automation's email step are linted by it; a message that cannot render is the report's
+// Error.
+func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailContent, integrationID *int64) (emailrender.Report, error) {
+	from, err := m.EmailFrom(ctx, s, integrationID, content.FromEmail)
+	if err != nil {
+		return emailrender.Report{}, err
+	}
+	brand, err := brandkits.NewBrands().Brand(ctx, s)
+	if err != nil {
+		return emailrender.Report{}, err
+	}
+	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: brand}), nil
+}
 
 // emailChannel is email's part of the Outbound send: the renderer that adds the unsubscribe footer,
 // the List-Unsubscribe URL, the open pixel and the tracked links, and the adapter over the

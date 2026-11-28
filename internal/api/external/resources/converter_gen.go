@@ -398,6 +398,7 @@ func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) external.BrandK
 	externalapiBrandKitResource.HeadingFont = source.HeadingFont
 	externalapiBrandKitResource.BodyFont = source.BodyFont
 	externalapiBrandKitResource.LogoUrl = source.LogoURL
+	externalapiBrandKitResource.WebsiteUrl = source.WebsiteURL
 	externalapiBrandKitResource.ButtonTextColor = source.ButtonTextColor
 	externalapiBrandKitResource.ButtonRadius = count(source.ButtonRadius)
 	externalapiBrandKitResource.FooterText = source.FooterText
@@ -1371,16 +1372,30 @@ func (c *ConverterImpl) KeptResponsesToResources(source []automations.KeptRespon
 func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) external.LintCode {
 	var externalapiLintCode external.LintCode
 	switch source {
+	case emailrender.CodeHiddenCharacters:
+		externalapiLintCode = external.LintCodeHiddenCharacters
+	case emailrender.CodeHiddenText:
+		externalapiLintCode = external.LintCodeHiddenText
+	case emailrender.CodeImagesOnly:
+		externalapiLintCode = external.LintCodeImagesOnly
+	case emailrender.CodeInsecureURL:
+		externalapiLintCode = external.LintCodeInsecureURL
 	case emailrender.CodeInvalidContent:
 		externalapiLintCode = external.LintCodeInvalidContent
 	case emailrender.CodeLowContrast:
 		externalapiLintCode = external.LintCodeLowContrast
 	case emailrender.CodeMissingAlt:
 		externalapiLintCode = external.LintCodeMissingAlt
+	case emailrender.CodeNoReplySender:
+		externalapiLintCode = external.LintCodeNoReplySender
 	case emailrender.CodeOffBrandColor:
 		externalapiLintCode = external.LintCodeOffBrandColor
 	case emailrender.CodeOffBrandFont:
 		externalapiLintCode = external.LintCodeOffBrandFont
+	case emailrender.CodeReservedHost:
+		externalapiLintCode = external.LintCodeReservedHost
+	case emailrender.CodeURLShortener:
+		externalapiLintCode = external.LintCodeURLShortener
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

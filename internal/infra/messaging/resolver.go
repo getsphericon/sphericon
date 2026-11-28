@@ -15,6 +15,13 @@ import (
 // the requested channel.
 var ErrNoProvider = errors.New("no default provider configured")
 
+// ErrUnusableConfig means an Integration whose stored row builds no sender: its configuration does
+// not decrypt under the Instance's key, or the catalog refuses to build it (Catalog.Build: the
+// provider cannot read it, or the provider is not in the catalog). The Integration sends nothing
+// until it is configured again; a caller that only reads what it would send (the email lint's From)
+// takes it for none.
+var ErrUnusableConfig = errors.New("integration configuration builds no sender")
+
 // Resolver turns a workspace's stored integration into a live sender. It is the
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.
@@ -43,7 +50,8 @@ func NewResolver(cipher *secrets.Cipher, catalog *Catalog, opts ...ResolverOptio
 }
 
 // Sender decrypts the config of row, an Integration the caller resolved with Integration, and
-// builds a ready sender of row's Channel (Catalog.Build). Returns ErrNoProvider when row is nil.
+// builds a ready sender of row's Channel (Catalog.Build). Returns ErrNoProvider when row is nil,
+// and ErrUnusableConfig when its configuration does not decrypt or does not build.
 func (r *Resolver) Sender(_ context.Context, s *ent.Scoped, row *ent.Integration) (any, error) {
 	if row == nil {
 		return nil, ErrNoProvider
@@ -51,13 +59,17 @@ func (r *Resolver) Sender(_ context.Context, s *ent.Scoped, row *ent.Integration
 
 	config, err := r.cipher.Decrypt(row.ConfigEncrypted)
 	if err != nil {
-		return nil, fmt.Errorf("decrypt integration %d config: %w", row.ID, err)
+		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
 	deps := Deps{DKIMKeys: NewDKIMKeys(s, r.cipher)}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
 	}
-	return r.catalog.Build(row.Provider, config, deps)
+	built, err := r.catalog.Build(row.Provider, config, deps)
+	if err != nil {
+		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
+	}
+	return built, nil
 }
 
 // EmailSender is Sender for an email Integration, typed: the sender of an Integration of another
