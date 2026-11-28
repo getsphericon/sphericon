@@ -102,3 +102,33 @@ test('every member reads the report of each period, and a member changes nothing
   await expect.element(screen.getByText('95% interval: -$9.00 to $0.50')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).not.toBeInTheDocument()
 })
+
+test('a reset before 30 days says the period is short, then draws a new group', async () => {
+  const sent: SiteUpdateControlGroupInput[] = []
+  const running: SiteControlGroupResource = {
+    enabled: true,
+    share: 5,
+    startedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    revision: 6,
+  }
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
+    handleSiteWorkspacesGetControlGroup({ body: running }),
+    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
+    handleSiteWorkspacesUpdateControlGroup(async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json({ ...running, revision: 7 })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ControlGroupSection workspace={workspace(['revenue:configure'])} />,
+  )
+
+  await screen.getByRole('button', { name: 'Reset group' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/began less than 30 days ago/)).toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Reset group' }).click()
+
+  await expect.poll(() => sent).toEqual([{ revision: 6, reset: true }])
+})

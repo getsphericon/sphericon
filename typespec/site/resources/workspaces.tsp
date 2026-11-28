@@ -373,7 +373,8 @@ model SiteUpdateControlGroupInput {
   /** Turn the Control group on or off */
   enabled?: boolean;
 
-  /** The percentage of the Contacts it holds back; a new share starts a new period */
+  /** The percentage of the Contacts it holds back: the share to turn the group on with, or a new share
+   * of a group that is on, which starts a new period. A group that stays off takes none. */
   share?: ControlGroupShare;
 
   /** Draw a new group and start a new period, the share staying as it is; only while the group is on */
@@ -642,8 +643,9 @@ namespace SiteWorkspaces {
   /** Turn the Control group on or off, change its share or reset it (Owner and Admin only,
    * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
    * new group; turning it off ends the period. The console advises a period of at least 30 days.
-   * 422 for a share outside 1 to 20, 409 for a reset while the group is off. A change is recorded as
-   * an Audit entry; one that changes nothing records none. */
+   * 422 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
+   * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
+   * entry; one that changes nothing records none. */
   @put
   @route("/{workspaceId}/control-group")
   @requiresPermissions(#[Permission.revenueConfigure])

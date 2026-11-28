@@ -10544,7 +10544,8 @@ export type SiteUpdateControlGroupInput = {
    */
   enabled?: boolean;
   /**
-   * The percentage of the Contacts it holds back; a new share starts a new period
+   * The percentage of the Contacts it holds back: the share to turn the group on with, or a new share
+   * of a group that is on, which starts a new period. A group that stays off takes none.
    */
   share?: ControlGroupShare;
   /**

@@ -1797,8 +1797,9 @@ type Invoker interface {
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 	// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
 	// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
-	// outside 1 to 20, 409 for a reset while the group is off. A change is recorded as an Audit entry; one
-	// that changes nothing records none.
+	// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
+	// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
+	// changes nothing records none.
 	//
 	// PUT /workspaces/{workspaceId}/control-group
 	SiteWorkspacesUpdateControlGroup(ctx context.Context, request *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (*SiteControlGroupResource, error)
@@ -36633,8 +36634,9 @@ func (c *Client) sendSiteWorkspacesUpdateConfirmationEmail(ctx context.Context, 
 // Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 // `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
 // turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
-// outside 1 to 20, 409 for a reset while the group is off. A change is recorded as an Audit entry; one
-// that changes nothing records none.
+// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
+// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
+// changes nothing records none.
 //
 // PUT /workspaces/{workspaceId}/control-group
 func (c *Client) SiteWorkspacesUpdateControlGroup(ctx context.Context, request *SiteUpdateControlGroupInput, params SiteWorkspacesUpdateControlGroupParams) (*SiteControlGroupResource, error) {
