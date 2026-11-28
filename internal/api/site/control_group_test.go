@@ -40,7 +40,8 @@ func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupP
 	return got.Periods
 }
 
-func TestTheControlGroupIsOffAtFivePercentUntilTurnedOn(t *testing.T) {
+// Acme's group ran in January at 5% and is off: its period stays in the report.
+func TestAnOffControlGroupKeepsItsLastShareAndItsPeriods(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
@@ -50,7 +51,8 @@ func TestTheControlGroupIsOffAtFivePercentUntilTurnedOn(t *testing.T) {
 	assert.False(t, got.Enabled)
 	assert.Equal(t, siteapi.ControlGroupShare(5), got.Share)
 	assert.True(t, got.StartedAt.Null)
-	assert.Empty(t, periods)
+	require.Len(t, periods, 1)
+	assert.False(t, periods[0].EndedAt.Null, "January ended")
 }
 
 // Turning the group on starts a period every member sees, and records who did it.
@@ -65,7 +67,7 @@ func TestAnAdminTurnsTheControlGroupOn(t *testing.T) {
 	assert.Equal(t, siteapi.ControlGroupShare(10), updated.Share)
 	assert.False(t, updated.StartedAt.Null)
 	periods := controlGroupReport(t, env.SiteActor(t, fixtures.MemberMaryEmail))
-	require.Len(t, periods, 1)
+	require.Len(t, periods, 2, "the new period and January's")
 	assert.True(t, periods[0].EndedAt.Null, "the period runs")
 	assert.Equal(t, siteapi.ControlGroupShare(10), periods[0].Share)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -98,8 +100,8 @@ func TestEveryNewGroupIsAPeriodOfItsOwn(t *testing.T) {
 
 	assert.False(t, got.Enabled)
 	assert.Equal(t, siteapi.ControlGroupShare(20), got.Share, "an off group keeps its last share")
-	assert.Equal(t, []siteapi.ControlGroupShare{20, 5, 5}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) siteapi.ControlGroupShare { return p.Share }), "newest first")
-	assert.Equal(t, []bool{false, false, false}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) bool { return p.EndedAt.Null }), "every period ended")
+	assert.Equal(t, []siteapi.ControlGroupShare{20, 5, 5, 5}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) siteapi.ControlGroupShare { return p.Share }), "newest first, January's last")
+	assert.Equal(t, []bool{false, false, false, false}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) bool { return p.EndedAt.Null }), "every period ended")
 }
 
 // A change that changes nothing starts no period and records nothing.
@@ -115,7 +117,7 @@ func TestTurningOnAGroupThatIsOnChangesNothing(t *testing.T) {
 	periods := controlGroupReport(t, owner)
 	assert.Equal(t, first.StartedAt, again.StartedAt)
 	assert.Equal(t, first.Revision, again.Revision)
-	assert.Len(t, periods, 1)
+	assert.Len(t, periods, 2, "one new period beside January's")
 }
 
 func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {

@@ -1689,6 +1689,10 @@ const (
 	ContractTokenPrefix = "contractfz01"
 	// ContractTokenSecret is from fixtures/api_tokens.
 	ContractTokenSecret = "contract-token-secret-000000000000000000"
+	// ControlGroupPeriodAcmeJanuaryID is from fixtures/control_group_periods.
+	ControlGroupPeriodAcmeJanuaryID = 1
+	// ControlGroupPeriodGlobexJanuaryID is from fixtures/control_group_periods.
+	ControlGroupPeriodGlobexJanuaryID = 900
 	// ControlGroupPeriodHoldoutMarchID is from fixtures/control_group_periods.
 	ControlGroupPeriodHoldoutMarchID = 1554
 	// CustomFieldAcmePlanID is from fixtures/custom_fields.
