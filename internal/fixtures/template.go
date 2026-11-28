@@ -1,6 +1,6 @@
 // Package fixtures holds shared helpers for loading the committed YAML fixtures
 // in fixtures/*.yml. The same fixtures back the test suite (internal/testhelper)
-// and the dev seed (cmd/seed), so the loader options live here to stay in sync.
+// and the dev seed (tools/seed), so the loader options live here to stay in sync.
 package fixtures
 
 import (

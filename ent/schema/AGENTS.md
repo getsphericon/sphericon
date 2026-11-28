@@ -15,10 +15,10 @@
   is partial, or says why it holds over every row (`UniqueOverAll{Reason}`); a `workspace_id` outside
   `WorkspaceMixin` says why it does not make its entity Workspace-owned (`NotWorkspaceOwned{Reason}`).
 - Migrations: **ent diffs, goose applies, Squawk lints, CI guards immutability.** `mise run db:generate <desc>`
-  (`cmd/db`, ent's diff engine as a library, no CLI and no checksum file) diffs the ent schema against
+  (`tools/db`, ent's diff engine as a library, no CLI and no checksum file) diffs the ent schema against
   `migrations/` in the scratch `<PGDATABASE>_diff` database (`SPHERICON_DIFF_DATABASE_URL`) and writes a goose `.sql` file;
   `mise run db:migrate` (`sphericon migrate`) applies it with goose, the one runner of dev, tests and
-  production; `cmd/upgradecheck` runs Squawk over the added files; and `cmd/upgradecheck immutable`
+  production; `tools/upgradecheck` runs Squawk over the added files; and `tools/upgradecheck immutable`
   fails a PR that rewrites a migration already on `main` unless its body has `History-Collapse:`
   (ADR 0047). A developer whose dev database predates this runs `mise run db:reset` once.
 - **`migrations/` is the whole schema**: the app tables (diffed from ent) and river's tables.
@@ -32,7 +32,7 @@
   (`internal/infra/db/gomigrations.go`), which runs river's migrator (`rivermigrate`), each river version in a transaction of its own. After a river upgrade
   `rivermigrate.Validate` in `internal/infra/db/run_test.go` tells you when one is due. Do not edit
   the river files by hand.
-- **Migrations are immutable.** `cmd/upgradecheck immutable` (in `check:upgrade`) fails a PR that
+- **Migrations are immutable.** `tools/upgradecheck immutable` (in `check:upgrade`) fails a PR that
   modifies or deletes a goose `.sql` or Go migration already on `main`, naming each file; only a PR
   whose body has a line `History-Collapse: <reason>` may rewrite history.
 - **Migration rules (ADR 0033).** Between two Majors a migration only adds (a table, a nullable
@@ -43,7 +43,7 @@
   migration starts with a check that the data it strands has moved (a `DO` block that raises), so
   an Upgrade that skipped a release fails instead of losing data. A column of derived state that
   is rebuilt on use (the limiter buckets) is dropped without the check. CI (`mise run check:upgrade`,
-  `cmd/upgradecheck`) lints the migrations a PR adds, skipping the generated river ones, and fails
+  `tools/upgradecheck`) lints the migrations a PR adds, skipping the generated river ones, and fails
   a destructive finding unless the PR title is breaking (`!`), and a blocking one (an index without
   `CONCURRENTLY`, a constraint without `NOT VALID`, `SET NOT NULL`) under any title unless the
   statement has `-- squawk-ignore <rule>` on the line before it; a breaking PR title or commit needs

@@ -132,7 +132,7 @@ type StaffConverter interface {
 	// goverter:useEmptyOnNil:slice
 	WorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffeeapi.StaffWorkspacesListOK
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
 	AbuseMetricToResource(source abusewarning.Metric) staffeeapi.AbuseMetric
@@ -231,7 +231,7 @@ type ServiceConverter interface {
 	// goverter:skipCopySameType
 	TrackingHostFeedPage(source pagination.CursorPage[serviceapi.ServiceTrackingHostChange]) *serviceapi.ServiceTrackingHostFeedPage
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
 	TrackingHostStateToResource(source trackinghostchange.State) serviceapi.ServiceTrackingHostState

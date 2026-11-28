@@ -1,7 +1,7 @@
 // The contract decorators (docs/agents/codegen.md, "Contract decorators"). `main.tsp`,
 // `common/permissions.tsp`, `common/scopes.tsp` and the Service's `identity.tsp` declare them;
 // this file implements them. Each one checks its arguments at `tsp compile` (and in the editor),
-// then writes the `x-*` extension the Go readers of the OpenAPI documents read (cmd/scopegen,
+// then writes the `x-*` extension the Go readers of the OpenAPI documents read (tools/scopegen,
 // internal/mcpserver), exactly as a raw `@extension` wrote it. `$onValidate` checks what spans
 // the contract: what each operation of a surface must declare, that no raw `@extension` writes
 // one of these keys past its decorator, and that no description names the code behind it.

@@ -32,7 +32,7 @@ type Inputs interface {
 	// The new order of the Sign-up items, by id.
 	SignupItemOrder(source []staffapi.EntityId) []int64
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
 	SignupItemKind(source staffapi.SignupItemKind) signupitem.Kind

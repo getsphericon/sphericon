@@ -905,7 +905,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	PersonalScopesToResources(source []tokenscope.PersonalScope) []siteapi.PersonalScope
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// The contract names a period "7d", the module counts its days: each member is mapped.
 	// goverter:enum:map ReportPeriod7Days AutomationReportPeriod7d

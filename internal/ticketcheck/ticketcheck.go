@@ -5,7 +5,7 @@
 // ADR names, so a ticket names every ADR it builds on. An ADR no ticket builds yet may list the terms
 // that name what it decides (`terms:`), and a ticket that uses one names that ADR as if by its number. Two more things keep a ticket from an agent:
 // an open issue its `Blocked by` line names with no native edge, and, for a spec, no slices yet.
-// `cmd/ticketcheck` runs the checks on the files of docs/adr and on the issues of the tracker.
+// `tools/ticketcheck` runs the checks on the files of docs/adr and on the issues of the tracker.
 package ticketcheck
 
 import (

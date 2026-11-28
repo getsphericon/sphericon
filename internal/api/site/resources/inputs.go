@@ -386,7 +386,7 @@ type Inputs interface {
 	// Every answer was checked against the contract's enums when the request was decoded.
 	SignupSurvey(source *siteapi.SiteSignupSurveyInput) signupsurveyresponses.Answers
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// The contract names a window "7d", the module counts its days: each member is mapped.
 	// goverter:enum:map SiteAnalyticsRange7d Window7Days

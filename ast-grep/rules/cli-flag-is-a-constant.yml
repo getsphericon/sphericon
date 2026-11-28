@@ -17,3 +17,6 @@ constraints:
     regex: ^["`]
 files:
   - 'cmd/**/*.go'
+  - 'tools/**/*.go'
+ignores:
+  - 'tools/analyzers/**'

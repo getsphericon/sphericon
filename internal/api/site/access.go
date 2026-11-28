@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// access is what an operation of /site declares in the contract (ADR 0061); cmd/scopegen
+// access is what an operation of /site declares in the contract (ADR 0061); tools/scopegen
 // generates one per operation into operationAccess.
 type access struct {
 	// workspace is an operation of the Workspace its workspaceId path parameter names.

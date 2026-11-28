@@ -54,7 +54,7 @@ type Converter interface {
 	VersionToResource(source signupitems.Version) staffapi.StaffLegalDocumentVersion
 	VersionsToResources(source []signupitems.Version) []staffapi.StaffLegalDocumentVersion
 
-	// Enums: goverter checks each member, matched by value (cmd/goverter); a member with no
+	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// The Staff member deciding is no lock: optLock leaves it out.
 	// goverter:enum:transform value

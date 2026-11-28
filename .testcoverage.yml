@@ -1,5 +1,5 @@
 # go-test-coverage config (mise run test:cover). The profile is taken over cmd/,
-# internal/ and ee/ with -coverpkg, so a package is credited for what every test in
+# tools/, internal/ and ee/ with -coverpkg, so a package is credited for what every test in
 # the repo runs through it, not only its own tests.
 profile: cover.out
 threshold:

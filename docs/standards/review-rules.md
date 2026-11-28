@@ -130,7 +130,7 @@ or `AGENTS.md`.
     exports, and no `export_test.go` opens the package's insides to it. The one exception is a race
     that only a hook can replay and that no production caller may reach: the Sign-up's lookup of an
     address (`internal/domain/identity/signup/export_test.go`), which the race test of two Sign-ups of
-    one new address replaces. A command (`cmd/*`) is a
+    one new address replaces. A command (`cmd/server`, `tools/<name>`) is a
     handler like an HTTP one: its logic lives in an internal package, which is tested, and the
     command has no tests.
 12. **Tests cover our logic only.** A test exercises a decision the code makes and checks what came

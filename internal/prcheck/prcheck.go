@@ -1,6 +1,6 @@
 // Package prcheck checks what a pull request body must say beyond its code: how an AI tool was
 // used (the "AI assistance" section of the pull request template). The body is the contributor's
-// own text, so `cmd/prcheck` runs the check when the body is edited, not only when code is pushed.
+// own text, so `tools/prcheck` runs the check when the body is edited, not only when code is pushed.
 package prcheck
 
 import (

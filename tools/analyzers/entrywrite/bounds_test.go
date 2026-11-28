@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/tools/analyzers/entrywrite"
 )
 
-// boundsFile is the generated package of the contract's bounds (cmd/boundgen, ADR 0107).
+// boundsFile is the generated package of the contract's bounds (tools/boundgen, ADR 0107).
 var boundsFile = filepath.Join(root, "internal", "kernel", "bounds", "bounds_gen.go")
 
 // TestEveryBoundIsCheckedByItsOwner reads the generated bounds and their Owners: each bound is used
