@@ -1,7 +1,8 @@
-import { Anchor, Box, Button, Code, Group, Stack, Table, Tabs, Text, Title } from '@mantine/core'
+import { Anchor, Button, Code, Group, Stack, Table, Tabs, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -78,18 +79,7 @@ function CapturedMessage() {
         </Tabs.List>
 
         <Tabs.Panel value="rendered" pt="md">
-          {/* sandbox="" grants nothing: no scripts, no same-origin. Images still load, so opening
-              the message is a real open. */}
-          <Box
-            component="iframe"
-            title={t(($) => $.capturedMessages.renderedTitle)}
-            srcDoc={message.html}
-            sandbox=""
-            w="100%"
-            h={600}
-            bg="white"
-            bd="1px solid var(--mantine-color-default-border)"
-          />
+          <MessageFrame html={message.html} title={t(($) => $.capturedMessages.renderedTitle)} />
         </Tabs.Panel>
         <Tabs.Panel value="html" pt="md">
           <Code block>{message.html}</Code>

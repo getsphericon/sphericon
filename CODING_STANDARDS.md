@@ -262,6 +262,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `internal/domain/identity/memberships/role.go`. Only that file and the Permission table
   (`internal/domain/identity/memberships/permissions.go`) are not read, with tests and
   generated code. Setting a Role is not a comparison.
+- **Rule 20, `remote-image-loads-on-click` (ast-grep).** A JSX `src` or `srcSet` that reads a
+  Contact's `avatar`, and any `srcDoc`, is a finding outside the two components that load such
+  content only after a click: `RemoteAvatar` (a Contact's avatar) and `MessageFrame` (a message's
+  HTML, its remote content blocked by a Content Security Policy until the Member shows it), both in
+  `src/components`. A new image field that a non-Member writes joins the rule's `avatar` pattern.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message

@@ -33,6 +33,8 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import { serveRemoteImage } from '../../test/remoteImage.ts'
+import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -165,19 +167,10 @@ test('the machine events switch puts the choice in the URL', async () => {
   expect(router.history.length).toBe(1)
 })
 
-// A one-pixel GIF: an image that loads without the network, so the photo never falls back.
-const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-
-test('shows the city, the locale, the birthday and the photo', async () => {
+test('shows the city, the locale and the birthday', async () => {
   worker.use(
     handleSiteContactsGet({
-      body: {
-        ...ADA,
-        city: 'London',
-        locale: 'en-GB',
-        birthday: '1815-12-10',
-        avatar: PIXEL,
-      },
+      body: { ...ADA, city: 'London', locale: 'en-GB', birthday: '1815-12-10' },
     }),
     NO_EVENTS,
   )
@@ -187,9 +180,27 @@ test('shows the city, the locale, the birthday and the photo', async () => {
   await expect.element(screen.getByText('London', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('en-GB', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('December 10, 1815')).toBeInTheDocument()
+})
+
+const PHOTO = 'https://pixel.test/ada.gif'
+
+test('asks for the photo only after a click, so opening the contact tells its server nothing', async () => {
+  const requests = serveRemoteImage(PHOTO)
+  worker.use(handleSiteContactsGet({ body: { ...ADA, avatar: PHOTO } }), NO_EVENTS)
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
+  await expect.element(show).toBeVisible()
+  await expect.element(screen.getByRole('img', { name: 'Ada Lovelace' })).not.toBeInTheDocument()
+  expect(requests).toEqual([])
+
+  await show.click()
+
   await expect
     .element(screen.getByRole('img', { name: 'Ada Lovelace' }))
-    .toHaveAttribute('src', PIXEL)
+    .toHaveAttribute('src', PHOTO)
+  await expect.poll(() => requests).toEqual([PHOTO])
 })
 
 test('shows the country by name with its flag', async () => {
