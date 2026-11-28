@@ -208,7 +208,7 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 
 	before := env.DB.User.GetX(ctx, fixtures.SecondFactorSamID)
 
-	require.NoError(t, testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, "Sam@Globex.test", "cli"), "the email is matched whatever its case")
+	require.NoError(t, testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, "Sam@Globex.test"), "the email is matched whatever its case")
 
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
 	require.NoError(t, err)
@@ -237,9 +237,9 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 func TestStaffResetOfAUserWithNothingToClearChangesNothing(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
-	require.NoError(t, testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, fixtures.SecondFactorSamEmail, "cli"))
+	require.NoError(t, testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, fixtures.SecondFactorSamEmail))
 
-	err := testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, fixtures.SecondFactorSamEmail, "cli")
+	err := testhelper.Module[*secondfactors.Module](env).ResetByStaff(ctx, fixtures.SecondFactorSamEmail)
 
 	require.ErrorIs(t, err, secondfactors.ErrNothingToReset)
 }
@@ -247,7 +247,7 @@ func TestStaffResetOfAUserWithNothingToClearChangesNothing(t *testing.T) {
 func TestStaffResetOfAnUnknownEmailNamesIt(t *testing.T) {
 	env, _ := setup(t)
 
-	err := testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), "nobody@app-2fa-reset.test", "cli")
+	err := testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), "nobody@app-2fa-reset.test")
 
 	require.ErrorContains(t, err, `user "nobody@app-2fa-reset.test"`)
 	require.True(t, ent.IsNotFound(err))
@@ -260,7 +260,7 @@ func TestLifecycleResetCancelsPendingEnrollment(t *testing.T) {
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 
-	err = testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.OwnerJohnEmail, "cli")
+	err = testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.OwnerJohnEmail)
 
 	require.NoError(t, err)
 	status, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.OwnerJohnID)
@@ -276,7 +276,7 @@ func TestLifecycleResetNeverReusesAnEnrollmentIdentity(t *testing.T) {
 	env, c := setup(t)
 	first, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
-	err = testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.OwnerJohnEmail, "cli")
+	err = testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.OwnerJohnEmail)
 	require.NoError(t, err)
 	second, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
@@ -302,7 +302,7 @@ func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "confirmation checked the secret before reset")
-	err = r.factors.ResetByStaff(t.Context(), fixtures.OwnerJohnEmail, "cli")
+	err = r.factors.ResetByStaff(t.Context(), fixtures.OwnerJohnEmail)
 	require.NoError(t, err)
 	release()
 
@@ -325,7 +325,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "regeneration checked the active factor")
-	err := r.factors.ResetByStaff(t.Context(), fixtures.SecondFactorSamEmail, "cli")
+	err := r.factors.ResetByStaff(t.Context(), fixtures.SecondFactorSamEmail)
 	require.NoError(t, err)
 	release()
 
@@ -348,11 +348,11 @@ func TestLifecycleAStaleResetOfPasskeysAloneCannotWriteAgain(t *testing.T) {
 	ready, release := r.pause(t, endsSessions)
 	result := make(chan error, 1)
 	go func() {
-		result <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail, "cli")
+		result <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail)
 	}()
 	testhelper.Receive(t, ready, "the first reset checked Pat's Passkeys")
 	before := r.client.User.GetX(t.Context(), fixtures.PasskeyPatID)
-	require.NoError(t, r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail, "cli"))
+	require.NoError(t, r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail))
 	release()
 
 	stale := testhelper.Receive(t, result, "the first reset finished")

@@ -53,10 +53,10 @@ func (m *Module) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, c
 }
 
 // ResetByStaff is Reset from the staff member command, of the User with this login email
-// (whatever its case; an unknown one fails as `user "<email>"`), by the platform Staff member `by`
-// (shown to customers as "Sphericon staff"), told as resetAndTellIn tells it.
-func (m *Module) ResetByStaff(ctx context.Context, email, by string) error {
-	actor := events.Actor{Kind: events.ActorStaff, ID: by}
+// (whatever its case; an unknown one fails as `user "<email>"`), by platform staff at the command
+// line (events.CLIStaff, shown to customers as "Sphericon staff"), told as resetAndTellIn tells it.
+func (m *Module) ResetByStaff(ctx context.Context, email string) error {
+	actor := events.CLIStaff()
 	return m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		target, err := m.users.UserByEmailIn(ctx, tx, email)
 		if err != nil {

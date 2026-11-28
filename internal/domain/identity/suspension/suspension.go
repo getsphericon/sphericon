@@ -62,14 +62,14 @@ var ErrActorInvalid = validation.Refuse("suspension: only a Staff member actor h
 	i18n.ErrorsSuspensionActorInvalid)
 
 // auditActor is the actor of the Audit entry. System is the system actor; the CLI is
-// platform staff acting from the server, recorded as a Staff member named "cli". Customers
-// see both staff member kinds only as "Sphericon staff" (ADR 0022).
+// platform staff acting from the server (events.CLIStaff). Customers see both staff member
+// kinds only as "Sphericon staff" (ADR 0022).
 func (a Actor) auditActor() events.Actor {
 	switch a.Kind {
 	case workspace.SuspendedByKindSystem:
 		return events.Actor{Kind: events.ActorSystem}
 	case workspace.SuspendedByKindCli:
-		return events.Actor{Kind: events.ActorStaff, ID: "cli"}
+		return events.CLIStaff()
 	default:
 		return events.Actor{Kind: events.ActorStaff, ID: a.ID}
 	}

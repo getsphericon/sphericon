@@ -15,9 +15,9 @@ import (
 func ReportStaffCreated(w io.Writer, email, password string, err error) error {
 	switch {
 	case errors.Is(err, staffmembers.ErrDuplicate):
-		return fmt.Errorf("a staff with email %q already exists; nothing changed", email)
+		return refuse("a staff with email %q already exists; nothing changed", email)
 	case errors.Is(err, staffmembers.ErrSignInOff):
-		return errors.New("staff sign-in is off: set SPHERICON_STAFF_JWT_SECRET (e.g. `openssl rand -hex 32`, distinct from SPHERICON_JWT_SECRET) and restart; nothing changed")
+		return refuse("staff sign-in is off: set SPHERICON_STAFF_JWT_SECRET (e.g. `openssl rand -hex 32`, distinct from SPHERICON_JWT_SECRET) and restart; nothing changed")
 	case err != nil:
 		return err
 	}
@@ -29,7 +29,7 @@ func ReportStaffCreated(w io.Writer, email, password string, err error) error {
 func ReportTOTPReset(w io.Writer, email string, err error) error {
 	switch {
 	case errors.Is(err, staffmembers.ErrNotFound):
-		return fmt.Errorf("no staff with email %q; nothing changed", email)
+		return refuse("no staff with email %q; nothing changed", email)
 	case err != nil:
 		return err
 	}

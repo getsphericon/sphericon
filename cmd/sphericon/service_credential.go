@@ -23,7 +23,7 @@ func serviceCredentialCommand(env string) *cli.Command {
 			Usage: "expire the credential this long from now (default: never)",
 			Validator: func(v time.Duration) error {
 				if v < 0 {
-					return errors.New("--expires-in must be a positive duration")
+					return errors.New("--expires-in must not be negative (leave it out for a credential that never expires)")
 				}
 				return nil
 			},
