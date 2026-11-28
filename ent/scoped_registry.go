@@ -1083,7 +1083,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.BroadcastRecipient().Create()
 				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
-				if src.ContactID != 0 {
+				if !reflect.ValueOf(src.ContactID).IsZero() {
 					b.SetContactID(remap("Contact", src.ContactID))
 				}
 				if src.DeferredUntil != nil {
