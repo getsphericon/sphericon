@@ -224,6 +224,15 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
 
+# Babel (workspace 84): the version of RuleBabelHook.
+- id: 8410 # fixture: RuleBabelHookVersion
+  rule_id: 8410
+  version: 1
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "http://hooks.babel.test/partner" }}","body":"{}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"}]'
+  workspace_id: 84
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
 # Halcyon (workspace 99): the version of RuleHalcyonAgentWrites.
 - id: 9900 # fixture: RuleHalcyonAgentWritesVersion
   rule_id: 9900

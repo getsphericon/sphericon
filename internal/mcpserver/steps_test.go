@@ -55,7 +55,7 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 		assert.NotEmpty(t, st["id"], "step %d has an id", i+1)
 	}
 	assert.Equal(t, []any{"email", "wait", "apply_tag", "end"}, kinds)
-	assert.Equal(t, "Welcome", path.Steps[0]["subject"])
+	assert.Equal(t, wrapped("Welcome"), path.Steps[0]["subject"])
 	assert.InDelta(t, 3600, path.Steps[1]["seconds"], 0)
 	assert.NotContains(t, path.Steps[1], "subject", "a Step carries only its kind's fields")
 	assert.Equal(t, "welcomed", path.Steps[2]["tag"])

@@ -345,7 +345,7 @@ func TestMCPStoresBodiesAsWritten(t *testing.T) {
 	require.False(t, res.IsError, text(t, res))
 	var created map[string]any
 	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
-	assert.Equal(t, body, created["body"])
+	assert.Equal(t, wrapped(body), created["body"])
 }
 
 // An agent reads the Provider limit and 24-hour usage of the Integrations over MCP,
