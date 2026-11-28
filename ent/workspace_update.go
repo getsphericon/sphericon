@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -1160,6 +1161,21 @@ func (_u *WorkspaceUpdate) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddEmailTemplateIDs(ids...)
+}
+
+// AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
+func (_u *WorkspaceUpdate) AddEmailTemplateTransactionalUseIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddEmailTemplateTransactionalUseIDs(ids...)
+	return _u
+}
+
+// AddEmailTemplateTransactionalUses adds the "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
+func (_u *WorkspaceUpdate) AddEmailTemplateTransactionalUses(v ...*EmailTemplateTransactionalUse) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailTemplateTransactionalUseIDs(ids...)
 }
 
 // AddBrandKitIDs adds the "brand_kits" edge to the BrandKit entity by IDs.
@@ -2366,6 +2382,27 @@ func (_u *WorkspaceUpdate) RemoveEmailTemplates(v ...*EmailTemplate) *WorkspaceU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateIDs(ids...)
+}
+
+// ClearEmailTemplateTransactionalUses clears all "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
+func (_u *WorkspaceUpdate) ClearEmailTemplateTransactionalUses() *WorkspaceUpdate {
+	_u.mutation.ClearEmailTemplateTransactionalUses()
+	return _u
+}
+
+// RemoveEmailTemplateTransactionalUseIDs removes the "email_template_transactional_uses" edge to EmailTemplateTransactionalUse entities by IDs.
+func (_u *WorkspaceUpdate) RemoveEmailTemplateTransactionalUseIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveEmailTemplateTransactionalUseIDs(ids...)
+	return _u
+}
+
+// RemoveEmailTemplateTransactionalUses removes "email_template_transactional_uses" edges to EmailTemplateTransactionalUse entities.
+func (_u *WorkspaceUpdate) RemoveEmailTemplateTransactionalUses(v ...*EmailTemplateTransactionalUse) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailTemplateTransactionalUseIDs(ids...)
 }
 
 // ClearBrandKits clears all "brand_kits" edges to the BrandKit entity.
@@ -4882,6 +4919,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.EmailTemplateTransactionalUsesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailTemplateTransactionalUsesIDs(); len(nodes) > 0 && !_u.mutation.EmailTemplateTransactionalUsesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailTemplateTransactionalUsesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.BrandKitsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7215,6 +7297,21 @@ func (_u *WorkspaceUpdateOne) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceU
 	return _u.AddEmailTemplateIDs(ids...)
 }
 
+// AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
+func (_u *WorkspaceUpdateOne) AddEmailTemplateTransactionalUseIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddEmailTemplateTransactionalUseIDs(ids...)
+	return _u
+}
+
+// AddEmailTemplateTransactionalUses adds the "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
+func (_u *WorkspaceUpdateOne) AddEmailTemplateTransactionalUses(v ...*EmailTemplateTransactionalUse) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailTemplateTransactionalUseIDs(ids...)
+}
+
 // AddBrandKitIDs adds the "brand_kits" edge to the BrandKit entity by IDs.
 func (_u *WorkspaceUpdateOne) AddBrandKitIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddBrandKitIDs(ids...)
@@ -8419,6 +8516,27 @@ func (_u *WorkspaceUpdateOne) RemoveEmailTemplates(v ...*EmailTemplate) *Workspa
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateIDs(ids...)
+}
+
+// ClearEmailTemplateTransactionalUses clears all "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
+func (_u *WorkspaceUpdateOne) ClearEmailTemplateTransactionalUses() *WorkspaceUpdateOne {
+	_u.mutation.ClearEmailTemplateTransactionalUses()
+	return _u
+}
+
+// RemoveEmailTemplateTransactionalUseIDs removes the "email_template_transactional_uses" edge to EmailTemplateTransactionalUse entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveEmailTemplateTransactionalUseIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveEmailTemplateTransactionalUseIDs(ids...)
+	return _u
+}
+
+// RemoveEmailTemplateTransactionalUses removes "email_template_transactional_uses" edges to EmailTemplateTransactionalUse entities.
+func (_u *WorkspaceUpdateOne) RemoveEmailTemplateTransactionalUses(v ...*EmailTemplateTransactionalUse) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailTemplateTransactionalUseIDs(ids...)
 }
 
 // ClearBrandKits clears all "brand_kits" edges to the BrandKit entity.
@@ -10958,6 +11076,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EmailTemplateTransactionalUsesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailTemplateTransactionalUsesIDs(); len(nodes) > 0 && !_u.mutation.EmailTemplateTransactionalUsesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailTemplateTransactionalUsesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

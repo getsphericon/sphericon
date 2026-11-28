@@ -538,6 +538,29 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.EmailTemplate {
 	})
 }
 
+// HasTransactionalUse applies the HasEdge predicate on the "transactional_use" edge.
+func HasTransactionalUse() predicate.EmailTemplate {
+	return predicate.EmailTemplate(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, TransactionalUseTable, TransactionalUseColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTransactionalUseWith applies the HasEdge predicate on the "transactional_use" edge with a given conditions (other predicates).
+func HasTransactionalUseWith(preds ...predicate.EmailTemplateTransactionalUse) predicate.EmailTemplate {
+	return predicate.EmailTemplate(func(s *sql.Selector) {
+		step := newTransactionalUseStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.EmailTemplate) predicate.EmailTemplate {
 	return predicate.EmailTemplate(sql.AndPredicates(predicates...))

@@ -332,7 +332,8 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 
 // insert writes create under req.Key unless a row already holds the key: id is the row written, and
 // holder nil; or holder is the row that holds the key (another attempt wrote it between Send's replay
-// check and now), which the caller judges exactly like one found up front.
+// check and now), which the caller judges exactly like one found up front. A Transactional message
+// written latches the Template it references in the same write (referenced).
 func (m *Module) insert(ctx context.Context, s *ent.Scoped, req Request, create *ent.OutboundMessageScopedCreate) (id int64, holder *ent.OutboundMessage, err error) {
 	id, err = create.OnConflictColumns(outboundmessage.FieldWorkspaceID, outboundmessage.FieldIdempotencyKey).DoNothing().ID(ctx)
 	inserted, err := db.Inserted(err)
@@ -340,7 +341,7 @@ func (m *Module) insert(ctx context.Context, s *ent.Scoped, req Request, create 
 	case err != nil:
 		return 0, nil, err
 	case inserted:
-		return id, nil, nil
+		return id, nil, m.referenced(ctx, s, req)
 	}
 	holder, err = m.find(ctx, s, req.Key)
 	if err != nil {
@@ -353,6 +354,17 @@ func (m *Module) insert(ctx context.Context, s *ent.Scoped, req Request, create 
 		return 0, nil, err
 	}
 	return 0, holder, nil
+}
+
+// referenced latches the Template a Transactional message references (ADR 0132), through the scope
+// the message is written in, so in its transaction: an edit of the Template through a Connection
+// without mcp:send is refused from then on. Any other message references no Template.
+func (m *Module) referenced(ctx context.Context, s *ent.Scoped, req Request) error {
+	ref, ok := req.Ref.(TransactionalRef)
+	if !ok || ref.TemplateID == 0 {
+		return nil
+	}
+	return m.templates.Referenced(ctx, s, ref.TemplateID)
 }
 
 // adopt takes over a pending claim another attempt left (takeOver), unless it was left behind

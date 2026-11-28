@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -47,9 +48,11 @@ type EmailTemplate struct {
 type EmailTemplateEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// TransactionalUse holds the value of the transactional_use edge.
+	TransactionalUse *EmailTemplateTransactionalUse `json:"transactional_use,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -61,6 +64,17 @@ func (e EmailTemplateEdges) WorkspaceOrErr() (*Workspace, error) {
 		return nil, &NotFoundError{label: workspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
+}
+
+// TransactionalUseOrErr returns the TransactionalUse value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e EmailTemplateEdges) TransactionalUseOrErr() (*EmailTemplateTransactionalUse, error) {
+	if e.TransactionalUse != nil {
+		return e.TransactionalUse, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: emailtemplatetransactionaluse.Label}
+	}
+	return nil, &NotLoadedError{edge: "transactional_use"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -170,6 +184,11 @@ func (_m *EmailTemplate) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the EmailTemplate entity.
 func (_m *EmailTemplate) QueryWorkspace() *WorkspaceQuery {
 	return NewEmailTemplateClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryTransactionalUse queries the "transactional_use" edge of the EmailTemplate entity.
+func (_m *EmailTemplate) QueryTransactionalUse() *EmailTemplateTransactionalUseQuery {
+	return NewEmailTemplateClient(_m.config).QueryTransactionalUse(_m)
 }
 
 // Update returns a builder for updating this EmailTemplate.
