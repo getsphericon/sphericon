@@ -126,7 +126,7 @@ const (
 )
 
 func (p *AutomationPointers) query(id int64) *AutomationQuery {
-	return p.t.QueryWithArchived().Where(automation.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+	return p.t.all().Where(automation.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
 }
 
 // Load returns the Automation with the id, archived or not, with its live version and draft.
@@ -281,7 +281,7 @@ const (
 )
 
 func (p *RulePointers) query(id int64) *RuleQuery {
-	return p.t.QueryWithDiscarded().Where(rule.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+	return p.t.all().Where(rule.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
 }
 
 // Load returns the Rule with the id, archived or not, with its live version and draft.

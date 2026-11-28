@@ -2505,20 +2505,23 @@ func (t *AutomationScoped) Query() *AutomationQuery {
 	return t.s.c.Automation.Query().Where(t.s.inAutomation(automation.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Automation query confined to the Workspace that also sees archived rows.
-func (t *AutomationScoped) QueryWithArchived() *AutomationQuery {
+// all returns a Automation query confined to the Workspace that also sees the rows put aside.
+func (t *AutomationScoped) all() *AutomationQuery {
 	return t.s.c.Automation.Query().Where(t.s.inAutomation()...)
 }
+
+// QueryWithArchived returns a Automation query confined to the Workspace that also sees archived rows.
+func (t *AutomationScoped) QueryWithArchived() *AutomationQuery { return t.all() }
 
 // QueryArchived returns a Automation query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *AutomationScoped) QueryArchived() *AutomationQuery {
-	return t.QueryWithArchived().Where(automation.ArchivedAtNotNil())
+	return t.all().Where(automation.ArchivedAtNotNil())
 }
 
 // Get returns the Automation with the id, archived or not; a row of another Workspace is not found.
 func (t *AutomationScoped) Get(ctx context.Context, id int64) (*Automation, error) {
-	return t.QueryWithArchived().Where(automation.ID(id)).Only(ctx)
+	return t.all().Where(automation.ID(id)).Only(ctx)
 }
 
 // writeAutomation runs a write of Automation rows: run builds it on the client of the scope it is
@@ -16059,20 +16062,23 @@ func (t *BroadcastScoped) Query() *BroadcastQuery {
 	return t.s.c.Broadcast.Query().Where(t.s.inBroadcast(broadcast.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Broadcast query confined to the Workspace that also sees archived rows.
-func (t *BroadcastScoped) QueryWithArchived() *BroadcastQuery {
+// all returns a Broadcast query confined to the Workspace that also sees the rows put aside.
+func (t *BroadcastScoped) all() *BroadcastQuery {
 	return t.s.c.Broadcast.Query().Where(t.s.inBroadcast()...)
 }
+
+// QueryWithArchived returns a Broadcast query confined to the Workspace that also sees archived rows.
+func (t *BroadcastScoped) QueryWithArchived() *BroadcastQuery { return t.all() }
 
 // QueryArchived returns a Broadcast query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *BroadcastScoped) QueryArchived() *BroadcastQuery {
-	return t.QueryWithArchived().Where(broadcast.ArchivedAtNotNil())
+	return t.all().Where(broadcast.ArchivedAtNotNil())
 }
 
 // Get returns the Broadcast with the id, archived or not; a row of another Workspace is not found.
 func (t *BroadcastScoped) Get(ctx context.Context, id int64) (*Broadcast, error) {
-	return t.QueryWithArchived().Where(broadcast.ID(id)).Only(ctx)
+	return t.all().Where(broadcast.ID(id)).Only(ctx)
 }
 
 // writeBroadcast runs a write of Broadcast rows: run builds it on the client of the scope it is
@@ -44330,14 +44336,17 @@ func (t *IntegrationScoped) Query() *IntegrationQuery {
 	return t.s.c.Integration.Query().Where(t.s.inIntegration(integration.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a Integration query confined to the Workspace that also sees discarded rows.
-func (t *IntegrationScoped) QueryWithDiscarded() *IntegrationQuery {
+// all returns a Integration query confined to the Workspace that also sees the rows put aside.
+func (t *IntegrationScoped) all() *IntegrationQuery {
 	return t.s.c.Integration.Query().Where(t.s.inIntegration()...)
 }
 
+// QueryWithDiscarded returns a Integration query confined to the Workspace that also sees discarded rows.
+func (t *IntegrationScoped) QueryWithDiscarded() *IntegrationQuery { return t.all() }
+
 // Get returns the Integration with the id, discarded or not; a row of another Workspace is not found.
 func (t *IntegrationScoped) Get(ctx context.Context, id int64) (*Integration, error) {
-	return t.QueryWithDiscarded().Where(integration.ID(id)).Only(ctx)
+	return t.all().Where(integration.ID(id)).Only(ctx)
 }
 
 // writeIntegration runs a write of Integration rows: run builds it on the client of the scope it is
@@ -60251,14 +60260,17 @@ func (t *RuleScoped) Query() *RuleQuery {
 	return t.s.c.Rule.Query().Where(t.s.inRule(rule.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a Rule query confined to the Workspace that also sees discarded rows.
-func (t *RuleScoped) QueryWithDiscarded() *RuleQuery {
+// all returns a Rule query confined to the Workspace that also sees the rows put aside.
+func (t *RuleScoped) all() *RuleQuery {
 	return t.s.c.Rule.Query().Where(t.s.inRule()...)
 }
 
+// QueryWithDiscarded returns a Rule query confined to the Workspace that also sees discarded rows.
+func (t *RuleScoped) QueryWithDiscarded() *RuleQuery { return t.all() }
+
 // Get returns the Rule with the id, discarded or not; a row of another Workspace is not found.
 func (t *RuleScoped) Get(ctx context.Context, id int64) (*Rule, error) {
-	return t.QueryWithDiscarded().Where(rule.ID(id)).Only(ctx)
+	return t.all().Where(rule.ID(id)).Only(ctx)
 }
 
 // writeRule runs a write of Rule rows: run builds it on the client of the scope it is
@@ -64989,20 +65001,23 @@ func (t *SegmentScoped) Query() *SegmentQuery {
 	return t.s.c.Segment.Query().Where(t.s.inSegment(segment.ArchivedAtIsNil())...)
 }
 
-// QueryWithArchived returns a Segment query confined to the Workspace that also sees archived rows.
-func (t *SegmentScoped) QueryWithArchived() *SegmentQuery {
+// all returns a Segment query confined to the Workspace that also sees the rows put aside.
+func (t *SegmentScoped) all() *SegmentQuery {
 	return t.s.c.Segment.Query().Where(t.s.inSegment()...)
 }
+
+// QueryWithArchived returns a Segment query confined to the Workspace that also sees archived rows.
+func (t *SegmentScoped) QueryWithArchived() *SegmentQuery { return t.all() }
 
 // QueryArchived returns a Segment query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *SegmentScoped) QueryArchived() *SegmentQuery {
-	return t.QueryWithArchived().Where(segment.ArchivedAtNotNil())
+	return t.all().Where(segment.ArchivedAtNotNil())
 }
 
 // Get returns the Segment with the id, archived or not; a row of another Workspace is not found.
 func (t *SegmentScoped) Get(ctx context.Context, id int64) (*Segment, error) {
-	return t.QueryWithArchived().Where(segment.ID(id)).Only(ctx)
+	return t.all().Where(segment.ID(id)).Only(ctx)
 }
 
 // writeSegment runs a write of Segment rows: run builds it on the client of the scope it is
@@ -66947,14 +66962,17 @@ func (t *SendingDomainScoped) Query() *SendingDomainQuery {
 	return t.s.c.SendingDomain.Query().Where(t.s.inSendingDomain(sendingdomain.DiscardedAtIsNil())...)
 }
 
-// QueryWithDiscarded returns a SendingDomain query confined to the Workspace that also sees discarded rows.
-func (t *SendingDomainScoped) QueryWithDiscarded() *SendingDomainQuery {
+// all returns a SendingDomain query confined to the Workspace that also sees the rows put aside.
+func (t *SendingDomainScoped) all() *SendingDomainQuery {
 	return t.s.c.SendingDomain.Query().Where(t.s.inSendingDomain()...)
 }
 
+// QueryWithDiscarded returns a SendingDomain query confined to the Workspace that also sees discarded rows.
+func (t *SendingDomainScoped) QueryWithDiscarded() *SendingDomainQuery { return t.all() }
+
 // Get returns the SendingDomain with the id, discarded or not; a row of another Workspace is not found.
 func (t *SendingDomainScoped) Get(ctx context.Context, id int64) (*SendingDomain, error) {
-	return t.QueryWithDiscarded().Where(sendingdomain.ID(id)).Only(ctx)
+	return t.all().Where(sendingdomain.ID(id)).Only(ctx)
 }
 
 // writeSendingDomain runs a write of SendingDomain rows: run builds it on the client of the scope it is

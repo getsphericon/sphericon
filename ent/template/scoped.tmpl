@@ -242,28 +242,30 @@ func (s *Scoped) in{{ $N }}(ps ...predicate.{{ $N }}) []predicate.{{ $N }} {
 func (t *{{ $N }}Scoped) Query() *{{ $N }}Query {
 	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}({{ if $D }}{{ $P }}.DiscardedAtIsNil(){{ end }}{{ if $R }}{{ $P }}.ArchivedAtIsNil(){{ end }})...)
 }
-{{ if $D }}
-// QueryWithDiscarded returns a {{ $N }} query confined to the Workspace that also sees discarded rows.
-func (t *{{ $N }}Scoped) QueryWithDiscarded() *{{ $N }}Query {
+{{ if $Aside }}
+// all returns a {{ $N }} query confined to the Workspace that also sees the rows put aside.
+func (t *{{ $N }}Scoped) all() *{{ $N }}Query {
 	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}()...)
 }
 {{ end }}
+{{ if $D }}
+// QueryWithDiscarded returns a {{ $N }} query confined to the Workspace that also sees discarded rows.
+func (t *{{ $N }}Scoped) QueryWithDiscarded() *{{ $N }}Query { return t.all() }
+{{ end }}
 {{ if $R }}
 // QueryWithArchived returns a {{ $N }} query confined to the Workspace that also sees archived rows.
-func (t *{{ $N }}Scoped) QueryWithArchived() *{{ $N }}Query {
-	return t.s.c.{{ $N }}.Query().Where(t.s.in{{ $N }}()...)
-}
+func (t *{{ $N }}Scoped) QueryWithArchived() *{{ $N }}Query { return t.all() }
 
 // QueryArchived returns a {{ $N }} query confined to the Workspace that sees only archived rows
 // (the archived view).
 func (t *{{ $N }}Scoped) QueryArchived() *{{ $N }}Query {
-	return t.QueryWithArchived().Where({{ $P }}.ArchivedAtNotNil())
+	return t.all().Where({{ $P }}.ArchivedAtNotNil())
 }
 {{ end }}
 {{ if $n.HasOneFieldID }}
 // Get returns the {{ $N }} with the id{{ if $D }}, discarded or not{{ end }}{{ if $R }}, archived or not{{ end }}; a row of another Workspace is not found.
 func (t *{{ $N }}Scoped) Get(ctx context.Context, id int64) (*{{ $N }}, error) {
-	return t.Query{{ if $D }}WithDiscarded{{ end }}{{ if $R }}WithArchived{{ end }}().Where({{ $P }}.ID(id)).Only(ctx)
+	return t.{{ if $Aside }}all{{ else }}Query{{ end }}().Where({{ $P }}.ID(id)).Only(ctx)
 }
 {{ end }}
 
