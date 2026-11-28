@@ -27,9 +27,7 @@ func (SchemaState) Mixin() []ent.Mixin {
 
 func (SchemaState) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Major is the schema's Major as a counter: 1 for the first, plus one for each
 		// destructive migration and each history collapse (ADR 0047). Releases map to it through
 		// internal/infra/db's table of Majors.

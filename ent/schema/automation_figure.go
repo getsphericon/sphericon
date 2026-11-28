@@ -34,9 +34,7 @@ func (AutomationFigure) Mixin() []ent.Mixin {
 func (AutomationFigure) Fields() []ent.Field {
 	return slices.Concat(
 		[]ent.Field{
-			field.Int64("id").
-				StorageKey("id").
-				Immutable(),
+			field.Int64("id").Immutable(),
 			field.Int64("automation_id").
 				Immutable(),
 			// The version and the Step id of the send Step, as an Automation message's

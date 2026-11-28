@@ -31,9 +31,7 @@ func (AuthAttempt) Mixin() []ent.Mixin {
 
 func (AuthAttempt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Lower-cased, trimmed address, whether or not an account exists.
 		field.String("email").
 			NotEmpty().

@@ -35,9 +35,7 @@ func (ContactImport) Mixin() []ent.Mixin {
 
 func (ContactImport) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The Membership of the Member who uploaded the file and runs it: the job acts as its
 		// User. Null once the Member left the Workspace (SET NULL), which stops a run.
 		field.Int64("membership_id").

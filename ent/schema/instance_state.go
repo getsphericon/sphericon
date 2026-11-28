@@ -31,9 +31,7 @@ func (InstanceState) Mixin() []ent.Mixin {
 
 func (InstanceState) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// InstanceID is derived from nothing: random bytes, generated once.
 		field.String("instance_id").
 			Immutable().

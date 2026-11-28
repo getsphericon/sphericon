@@ -35,9 +35,7 @@ func (Workspace) Mixin() []ent.Mixin {
 
 func (Workspace) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// Free text, never empty while the Workspace lives (the handlers refuse an empty name);
 		// the erasure job blanks it on the tombstone (ADR 0043), so the schema allows it.
 		field.String(NameColumn),

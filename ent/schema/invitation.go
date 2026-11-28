@@ -31,9 +31,7 @@ func (Invitation) Mixin() []ent.Mixin {
 
 func (Invitation) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The address the offer goes to, only while it is pending: acceptance clears it with the
 		// latch, since the Membership and the Audit entry are what remain of the offer, and an
 		// address kept there would outlive a User who deletes themself (ADR 0050).

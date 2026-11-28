@@ -38,9 +38,7 @@ func (ControlGroupPeriod) Mixin() []ent.Mixin {
 
 func (ControlGroupPeriod) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The random value membership hashes with the Contact's id. It draws the period's group and
 		// is never shown.
 		field.String("salt").

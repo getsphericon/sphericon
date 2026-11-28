@@ -42,9 +42,7 @@ func (Binding) Mixin() []ent.Mixin {
 
 func (Binding) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("integration_id").
 			Immutable(),
 		field.Enum("channel").

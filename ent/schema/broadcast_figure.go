@@ -32,9 +32,7 @@ func (BroadcastFigure) Mixin() []ent.Mixin {
 func (BroadcastFigure) Fields() []ent.Field {
 	return slices.Concat(
 		[]ent.Field{
-			field.Int64("id").
-				StorageKey("id").
-				Immutable(),
+			field.Int64("id").Immutable(),
 			field.Int64("broadcast_id").
 				Immutable(),
 			// The counts of the Stats of internal/domain/orchestration/broadcasts, but its Revenue (read

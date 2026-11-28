@@ -41,9 +41,7 @@ func (Rule) Mixin() []ent.Mixin {
 
 func (Rule) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 	}
@@ -87,9 +85,7 @@ func (RuleVersion) Mixin() []ent.Mixin {
 
 func (RuleVersion) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		// The Rule's Condition (conditiontree.Rule, internal/domain/contacts/condition), jsonb (ADR
 		// 0169); the empty group, with no tests, matches every Contact.
 		field.JSON("condition", conditiontree.Rule{}).
@@ -133,9 +129,7 @@ func (RuleVersionTrigger) Mixin() []ent.Mixin {
 
 func (RuleVersionTrigger) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("version_id"),
 		// The Event.action that triggers the version (e.g. "email.clicked", a custom event).
 		field.String("action").
@@ -183,9 +177,7 @@ func (RuleFiring) Mixin() []ent.Mixin {
 
 func (RuleFiring) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("rule_id"),
 		// The firing dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id"),

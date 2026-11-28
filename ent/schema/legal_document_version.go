@@ -30,9 +30,7 @@ func (LegalDocumentVersion) Mixin() []ent.Mixin {
 
 func (LegalDocumentVersion) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("item_id").
 			Immutable(),
 		// The name the Staff member gave the version, unique per item.

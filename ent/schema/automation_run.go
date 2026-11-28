@@ -45,9 +45,7 @@ func (AutomationRun) Mixin() []ent.Mixin {
 
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
+		field.Int64("id").Immutable(),
 		field.Int64("automation_id"),
 		// The Enrollment dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id"),
