@@ -34,7 +34,6 @@ import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useContactExport } from '../../hooks/useContactExport.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
@@ -93,7 +92,6 @@ function ContactActions({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const confirm = useConfirmation()
-  const notify = useNotify()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   // Erasure is irreversible, so it is offered only with contacts:erase, and exporting only
   // with contacts:export (the API refuses everyone else with 403).
@@ -115,17 +113,11 @@ function ContactActions({
   const confirmationRequest = useResourceMutation({
     mutation: siteConfirmationRequestsCreateMutation(),
     invalidate: false,
+    successMessage: (data) =>
+      data.status === 'confirmed'
+        ? t(($) => $.contacts.confirmationRequestConfirmed)
+        : t(($) => $.contacts.confirmationRequestSent),
     errorTitle: t(($) => $.contacts.confirmationRequestError),
-    onDone: (data) => {
-      notify({
-        color: 'teal',
-        title: t(($) => $.notifications.successTitle),
-        message:
-          data.status === 'confirmed'
-            ? t(($) => $.contacts.confirmationRequestConfirmed)
-            : t(($) => $.contacts.confirmationRequestSent),
-      })
-    },
   })
 
   return (

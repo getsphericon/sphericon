@@ -32,7 +32,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCreateTokenInput } from '../../generated/site/types.gen.ts'
 import { zApiTokenScope } from '../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
@@ -125,7 +125,6 @@ export function ApiKeysSection({
   canManage: boolean
 }) {
   const { t } = useTranslation()
-  const confirmRevoke = useConfirmation()
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [newSecret, setNewSecret] = useState<string | null>(null)
   const [createOpened, { open: openCreate, close }] = useDisclosure(false)
@@ -161,20 +160,15 @@ export function ApiKeysSection({
     onDone: () => setRenaming(null),
   })
 
-  const deleteMutation = useResourceMutation({
+  const revoke = useDeleteResource({
     mutation: siteTokensDeleteMutation(),
+    workspaceId,
     errorTitle: t(($) => $.settings.tokens.revokeError),
     forbiddenMessage: t(($) => $.settings.tokens.forbidden),
+    title: t(($) => $.settings.tokens.revokeConfirmTitle),
+    consequence: t(($) => $.settings.tokens.revokeConfirmDescription),
   })
-
-  const onRevoke = ({ id, name }: { id: string; name: string }) => {
-    confirmRevoke({
-      title: t(($) => $.settings.tokens.revokeConfirmTitle),
-      description: t(($) => $.settings.tokens.revokeConfirmDescription),
-      typedName: name,
-      onConfirm: () => deleteMutation.mutate({ path: { workspaceId, id } }),
-    })
-  }
+  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
   return (
     <Box>

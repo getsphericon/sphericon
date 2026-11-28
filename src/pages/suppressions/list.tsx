@@ -34,7 +34,7 @@ import type {
   SuppressionChannel,
   SuppressionReason,
 } from '../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
@@ -204,7 +204,6 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const confirmLift = useConfirmation()
   const [page, pageHandlers] = useCounter(1, { min: 1 })
   const [lifted, setLifted] = useState(false)
   // The table reads deferred copies, so while another page or the lifted list loads the table
@@ -230,18 +229,14 @@ export function SuppressionsListPage() {
     },
   })
 
-  const liftMutation = useResourceMutation({
+  const onLift = useDeleteResource({
     mutation: siteSuppressionsDeleteMutation(),
+    workspaceId,
     errorTitle: t(($) => $.suppressions.liftError),
+    title: t(($) => $.suppressions.liftConfirmTitle),
+    consequence: t(($) => $.suppressions.liftConfirmDescription),
+    confirmLabel: t(($) => $.suppressions.lift),
   })
-
-  const onLift = (id: string) =>
-    confirmLift({
-      title: t(($) => $.suppressions.liftConfirmTitle),
-      description: t(($) => $.suppressions.liftConfirmDescription),
-      confirmLabel: t(($) => $.suppressions.lift),
-      onConfirm: () => liftMutation.mutate({ path: { workspaceId, id } }),
-    })
 
   // One option per Channel, in the order a person reads them.
   const channelLabels: Record<SuppressionChannel, string> = {

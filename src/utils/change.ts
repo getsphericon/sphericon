@@ -1,3 +1,4 @@
+import { numberFormat } from './intlFormats.ts'
 import { formatPercent } from './percent.ts'
 
 // The change of a figure from the previous period, as a share of the size of the previous one
@@ -15,7 +16,7 @@ export function changeFrom(current: number, previous: number): number | null {
 // the caller: 20% to 30% is +10. A share of the earlier rate (+50%) would read as fifty points next
 // to a figure that is itself a percentage, and would have none from a rate of zero.
 export function formatPointChange(current: number, previous: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
+  return numberFormat(locale, {
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
   }).format((current - previous) * 100)

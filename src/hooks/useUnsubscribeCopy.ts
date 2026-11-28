@@ -4,7 +4,7 @@ import type { IntegrationChannel } from '../generated/site/types.gen.ts'
 
 // What the unsubscribe pages say, in the words of the Channel the link came on: a text's link
 // speaks of text messages and a Telegram message's of Telegram messages, any other of emails.
-export interface UnsubscribeCopy {
+interface UnsubscribeCopy {
   ask: string
   done: string
   all: string

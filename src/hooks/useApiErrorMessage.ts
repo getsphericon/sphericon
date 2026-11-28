@@ -17,13 +17,6 @@ export function useApiErrorMessage() {
   return (error: unknown, fallback: string) => {
     const usedBy = getUsedBy(error)
     if (usedBy) {
-      const kinds = {
-        broadcast: t(($) => $.usedByKind.broadcast),
-        rule: t(($) => $.usedByKind.rule),
-        automation: t(($) => $.usedByKind.automation),
-        segment: t(($) => $.usedByKind.segment),
-        enrollment: t(($) => $.usedByKind.enrollment),
-      }
       const users = usedBy
         .map((user) => {
           if (user.kind === 'enrollment') {
@@ -32,7 +25,8 @@ export function useApiErrorMessage() {
               name: user.name,
             })
           }
-          return `${kinds[user.kind]} "${user.name}"`
+          const kind = user.kind
+          return `${t(($) => $.usedByKind[kind])} "${user.name}"`
         })
         .join(', ')
       return t(($) => $.notifications.inUse, { users })

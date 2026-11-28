@@ -18,8 +18,8 @@ import {
   zFrequencyCapMaxMessages,
   zFrequencyCapPeriodMinutes,
 } from '../../../generated/site/zod.gen.ts'
-import { useWeekdayNames } from '../../../hooks/useWeekdayNames.ts'
 import type { ResourceFormProps } from '../../../resources/defineResource.tsx'
+import { weekdayName } from '../../../utils/datetime.ts'
 import { takesCountry } from '../../../utils/sendingRules.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
 import { CAP_CHANNELS, newCap, newWindow, WEEKDAYS } from './sendingRules.ts'
@@ -34,9 +34,8 @@ export function SendingRulesFields({
   onSubmit,
   onCancel,
 }: ResourceFormProps<SendingRulesPayload, SendingRulesValues>) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const channels = useChannelNames()
-  const days = useWeekdayNames()
   const channelOptions = CAP_CHANNELS.map((channel) => ({
     value: channel,
     label: channels[channel],
@@ -122,7 +121,7 @@ export function SendingRulesFields({
             {WEEKDAYS.map((day) => (
               <Group key={day} align="flex-start">
                 <Checkbox
-                  label={days[day]}
+                  label={weekdayName(day, i18n.language)}
                   w={120}
                   mt="xs"
                   {...form.getInputProps(`sendingWindows.${i}.days.${day}.open`, {
@@ -130,12 +129,16 @@ export function SendingRulesFields({
                   })}
                 />
                 <TimeInput
-                  aria-label={t(($) => $.settings.sendingRules.opensLabel, { day: days[day] })}
+                  aria-label={t(($) => $.settings.sendingRules.opensLabel, {
+                    day: weekdayName(day, i18n.language),
+                  })}
                   w={120}
                   {...form.getInputProps(`sendingWindows.${i}.days.${day}.opensAt`)}
                 />
                 <TimeInput
-                  aria-label={t(($) => $.settings.sendingRules.closesLabel, { day: days[day] })}
+                  aria-label={t(($) => $.settings.sendingRules.closesLabel, {
+                    day: weekdayName(day, i18n.language),
+                  })}
                   w={120}
                   {...form.getInputProps(`sendingWindows.${i}.days.${day}.closesAt`)}
                 />

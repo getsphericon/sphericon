@@ -2,5 +2,5 @@ import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analy
 
 // The window every analytics report reads: the section's `range` search param.
 export function useAnalyticsRange() {
-  return analyticsRoute.useSearch().range
+  return analyticsRoute.useSearch({ select: (search) => search.range })
 }

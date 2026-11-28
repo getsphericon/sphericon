@@ -14,6 +14,7 @@ export default defineConfig({
       'analytics.clicksByLink.automation',
       'analytics.clicksByLink.broadcast',
       'analytics.range.*',
+      'auditActions.*',
       'automations.enrollmentStatus.*',
       'automations.failureKind.*',
       'automations.skippedReason.*',
@@ -32,6 +33,7 @@ export default defineConfig({
       'console.workspaces.review.systemFrozen',
       'console.workspaces.review.warned',
       'customFields.types.*',
+      'eventActions.*',
       'outcomes.deferralCause.*',
       'outcomes.skippedReason.*',
       'overview.attention.metrics.*',
@@ -41,6 +43,7 @@ export default defineConfig({
       'setupChecklist.steps.*.action',
       'signin.errors.*',
       'suppressions.reasons.*',
+      'usedByKind.*',
     ],
   },
   types: {

@@ -33,7 +33,7 @@ import type {
   SiteCreatePersonalTokenInput,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { daysFromNow } from '../../utils/datetime.ts'
@@ -123,7 +123,6 @@ function PersonalTokensTable({
 // form offers only the scopes the server says the caller's Role may grant.
 export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const confirmRevoke = useConfirmation()
   const workspaceId = workspace.id
   const [newSecret, setNewSecret] = useState<string | null>(null)
   const [createOpened, { open: openCreate, close }] = useDisclosure(false)
@@ -152,20 +151,15 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     },
   })
 
-  const revoke = useResourceMutation({
+  const revoke = useDeleteResource({
     mutation: sitePersonalTokensDeleteMutation(),
+    workspaceId,
     errorTitle: t(($) => $.settings.personalTokens.revokeError),
+    title: t(($) => $.settings.personalTokens.revokeConfirmTitle),
+    consequence: t(($) => $.settings.personalTokens.revokeConfirmDescription),
+    confirmLabel: t(($) => $.settings.personalTokens.revoke),
   })
-
-  const onRevoke = ({ id, name }: { id: string; name: string }) => {
-    confirmRevoke({
-      title: t(($) => $.settings.personalTokens.revokeConfirmTitle),
-      description: t(($) => $.settings.personalTokens.revokeConfirmDescription),
-      typedName: name,
-      confirmLabel: t(($) => $.settings.personalTokens.revoke),
-      onConfirm: () => revoke.mutate({ path: { workspaceId, id } }),
-    })
-  }
+  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
   return (
     <Box>

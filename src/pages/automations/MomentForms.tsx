@@ -11,9 +11,9 @@ import type {
   SiteCustomFieldResource,
 } from '../../generated/site/types.gen.ts'
 import { zDateFieldInput, zDateRecurrence, zWeekday } from '../../generated/site/zod.gen.ts'
-import { useWeekdayNames } from '../../hooks/useWeekdayNames.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { weekdayName } from '../../utils/datetime.ts'
 import { jsonText } from '../../utils/jsonText.ts'
 import type { DateDraft, OffsetSign, TimeOfDayDraft } from './definition.ts'
 import {
@@ -213,11 +213,10 @@ export function TimeOfDayForm({
   checked,
   onChecked,
 }: MomentFormProps<TimeOfDayDraft>) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const form = useSchemaForm(timeOfDaySchema, value, onChange)
   useValidator(form, validatorRef)
   useShownErrors(form, checked)
-  const names = useWeekdayNames()
 
   return (
     <Stack onBlur={onChecked}>
@@ -240,7 +239,7 @@ export function TimeOfDayForm({
           <Group gap="xs" mt={4}>
             {WEEKDAYS.map((day) => (
               <Chip key={day} value={day} size="xs">
-                {names[day]}
+                {weekdayName(day, i18n.language)}
               </Chip>
             ))}
           </Group>

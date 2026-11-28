@@ -12,7 +12,7 @@ import type {
   SendingWindow,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
-import { useWeekdayNames } from '../../../hooks/useWeekdayNames.ts'
+import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
 import { clock, periodIn } from './sendingRules.ts'
@@ -56,13 +56,12 @@ function CapLine({ cap }: { cap: FrequencyCap }) {
 }
 
 function WindowLine({ window }: { window: SendingWindow }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const scope = useRuleScope()
-  const days = useWeekdayNames()
   const hours = window.hours
     .map((h) =>
       t(($) => $.settings.sendingRules.dayHours, {
-        day: days[h.day],
+        day: weekdayName(h.day, i18n.language),
         opens: clock(h.opensAt),
         closes: clock(h.closesAt),
       }),
