@@ -70,7 +70,6 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 	cases := map[string]struct{ dev, devLicense bool }{
 		config.EnvDevelopment: {true, true},
 		config.EnvTest:        {true, true},
-		config.EnvE2E:         {false, true},
 		config.EnvProduction:  {false, false},
 		"":                    {false, false},
 	}

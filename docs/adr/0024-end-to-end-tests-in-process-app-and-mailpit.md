@@ -4,6 +4,10 @@ status: accepted
 
 # End-to-end tests: in-process application, Mailpit, driven through the public API
 
+> **Amended by [[0193-the-end-to-end-suite-sets-up-its-environment-the-app-knows-no-suite]]:** the
+> suite runs its own DNS server, and a scenario publishes the records the product shows; the app
+> option and the `e2e` environment are gone.
+
 Handler tests drive handlers through an in-memory recorder, inside a rolled-back transaction, with mail captured in
 memory. Nothing exercises the real chain: HTTP API, event bus, job queue, MIME build, SMTP delivery, the message a
 recipient gets and the link they follow. We add a black-box end-to-end suite that boots the whole application,

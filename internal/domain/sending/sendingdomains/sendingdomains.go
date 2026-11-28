@@ -14,8 +14,7 @@
 // internal/usecase/sendingdomaindeletion, which checks its Live use first (ADR 0102).
 //
 // It holds the raw *ent.Client only in Due, which lists the domains of every Workspace due a
-// check before any scope exists, and in DevRecords, its source of the end-to-end suite's resolver
-// (docs/architecture/workspace-scoping.md, Workspace scoping).
+// check before any scope exists (docs/architecture/workspace-scoping.md, Workspace scoping).
 package sendingdomains
 
 import (

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -164,47 +163,4 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.SendingDomain, erro
 		Limit(limit).
 		Select(sendingdomain.FieldID, sendingdomain.FieldWorkspaceID).
 		All(ctx)
-}
-
-// recordDomain is the domain a proof record's name belongs to: a DKIM record
-// (<selector>._domainkey.<domain>.) or a DMARC record (_dmarc.<domain>.).
-func recordDomain(name string) (string, bool) {
-	if domain, ok := strings.CutPrefix(name, dmarcLabel); ok {
-		return strings.TrimSuffix(domain, "."), true
-	}
-	_, after, ok := strings.Cut(name, dkimMarker)
-	return strings.TrimSuffix(after, "."), ok
-}
-
-const (
-	dkimMarker = "._domainkey."
-	dmarcLabel = "_dmarc."
-)
-
-// DevRecords is the Sending domains' source of the end-to-end suite's resolver (devdns): instead of
-// real DNS (which no test domain publishes), a DKIM record name answers the domain's own stored
-// public key, so any Sending domain a scenario adds self-verifies and the send gate (ADR 0010)
-// doesn't block the Mailpit loop, and a DMARC name answers the suggested record, so every such
-// domain is bulk-ready. It reads across Workspaces, before any scope exists.
-func DevRecords(client *ent.Client) func(ctx context.Context, name string) ([]string, error) {
-	return func(ctx context.Context, name string) ([]string, error) {
-		domain, ok := recordDomain(name)
-		if !ok {
-			return nil, nil
-		}
-		row, err := client.SendingDomain.Query().
-			Where(sendingdomain.Domain(domain)).
-			First(ctx)
-		if ent.IsNotFound(err) {
-			return nil, nil
-		}
-		if err != nil {
-			return nil, err
-		}
-		if strings.HasPrefix(name, dmarcLabel) {
-			_, record := DMARCRecord(row.Domain)
-			return []string{record}, nil
-		}
-		return []string{row.DkimPublicKey}, nil
-	}
 }

@@ -11,14 +11,14 @@ import (
 const devSeed = "sphericon development license key"
 
 // DevPrivateKey is the private half of the development key pair, for minting a key that a
-// development or end-to-end Instance accepts.
+// development or test Instance accepts.
 func DevPrivateKey() ed25519.PrivateKey {
 	seed := sha256.Sum256([]byte(devSeed))
 	return ed25519.NewKeyFromSeed(seed[:])
 }
 
 // VerifyingKey is the public key an Instance verifies its license key against: the production
-// key, or with trustDev the development one, so the dev stack and the end-to-end suite can run a
+// key, or with trustDev the development one, so the dev stack and the test suites can run a
 // licensed Instance. The caller says when that is safe (config.Config.TrustsDevLicense).
 func VerifyingKey(trustDev bool) ed25519.PublicKey {
 	if trustDev {

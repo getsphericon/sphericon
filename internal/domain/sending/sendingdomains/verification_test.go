@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/devdns"
 	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -50,33 +49,6 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 	assert.Less(t, slices.Index(ids, int64(fixtures.SendingDomainUnverifiedID)), slices.Index(ids, int64(fixtures.SendingDomainVerifiedID)),
 		"a never-checked domain is re-checked before an already-checked one")
 	assert.NotContains(t, ids, int64(fixtures.SendingDomainArchivedID))
-}
-
-// devLookup is the end-to-end suite's resolver over the Sending domains' records.
-func devLookup(env *testhelper.TestEnv) domainname.TXTLookup {
-	return devdns.Lookup(sendingdomains.DevRecords(env.DB))
-}
-
-func TestDevRecords_trustsSeededDomains(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	row, err := domains(env, devLookup(env)).Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
-
-	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(row.Domain), "dev lookup makes a seeded domain verify")
-}
-
-// The end-to-end resolver answers a Sending domain's DMARC record with the suggested one, so a
-// domain a scenario adds is bulk-ready too.
-func TestDevRecords_answersASendingDomainsDMARCRecord(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := domains(env, devLookup(env)).Recheck(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
-
-	require.NoError(t, err)
-	row, err := env.DB.SendingDomain.Get(t.Context(), fixtures.SendingDomainUnverifiedID)
-	require.NoError(t, err)
-	assert.NotNil(t, row.DmarcFoundAt)
 }
 
 func TestVerify_becomesVerified(t *testing.T) {

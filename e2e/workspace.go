@@ -101,7 +101,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	ctx := tb.Context()
 	id := uniq()
 
-	user, err := e.users.CreateUser(ctx, users.CreateUserInput{Name: "E2E " + id, Email: "owner-" + id + "@e2e.test", PasswordHash: "!"})
+	user, err := e.users.CreateUser(ctx, users.CreateUserInput{Name: "E2E " + id, Email: "owner-" + id + "@" + ownersDomain, PasswordHash: "!"})
 	require.NoError(tb, err)
 	created, err := e.creation.Create(ctx, workspaceview.CreateInput{UserID: user.ID, Name: "e2e " + id})
 	require.NoError(tb, err)
@@ -163,9 +163,16 @@ func (w *Workspace) SetPostalAddress(address string) {
 	require.NoError(w.t, err, "set the postal address")
 }
 
+// The domains the suite's people are at: the Owners and co-Owners of its Workspaces, and the
+// recipients of its mail. The suite's DNS gives both a mail exchanger.
+const (
+	ownersDomain     = "e2e.test"
+	recipientsDomain = "recipients.e2e.test"
+)
+
 // NewRecipient returns an address unique to this call, so mail can be matched to the test.
 func (w *Workspace) NewRecipient() string {
-	return "to-" + uniq() + "@recipients.e2e.test"
+	return "to-" + uniq() + "@" + recipientsDomain
 }
 
 // ok unwraps an API result of the expected type or fails the test with whatever
@@ -187,7 +194,7 @@ func (w *Workspace) AddOwner() []int64 {
 	w.t.Helper()
 	ctx := w.t.Context()
 	id := uniq()
-	user, err := w.env.users.CreateUser(ctx, users.CreateUserInput{Name: "E2E co-owner " + id, Email: "co-owner-" + id + "@e2e.test", PasswordHash: "!"})
+	user, err := w.env.users.CreateUser(ctx, users.CreateUserInput{Name: "E2E co-owner " + id, Email: "co-owner-" + id + "@" + ownersDomain, PasswordHash: "!"})
 	require.NoError(w.t, err)
 	// An owner change takes its Workspace feed position inside a transaction.
 	err = w.env.bus.WithinScopedTx(ctx, w.scoped, func(ts *ent.Scoped, _ events.Publisher) error {

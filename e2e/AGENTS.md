@@ -9,3 +9,10 @@ printed) until Ctrl-C, to inspect a failed scenario in the Mailpit UI. Scenarios
 files hold only scenarios, and bodies are authored with `e2e.HTML(text)`. Mail is observed only through
 the Workspace's `Inbox`: one wait (`w.Inbox.Wait(e2e.Match{To, Subject})`) and one absence check
 (`w.Inbox.RequireNone`); it deletes every message it saw on cleanup.
+
+The application knows nothing of the suite (ADR 0193): what a scenario needs is the environment's.
+DNS is the suite's own in-process server (`dns.go`), which `net.DefaultResolver` dials. A step that
+adds a domain publishes the records the product shows for it (`AddVerifiedSendingDomain`,
+`AddVerifiedJoinDomain`) before it verifies; a Contact's address is at one of the domains that have a
+mail exchanger there (`w.NewRecipient()`, `recipientsDomain`, `ownersDomain`), or the Contact intake
+refuses it as a domain without mail (ADR 0117).

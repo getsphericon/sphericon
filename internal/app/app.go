@@ -18,9 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -30,14 +28,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/devdns"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
-	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -71,19 +65,6 @@ type Option func(*options)
 
 type options struct {
 	listener net.Listener
-	e2eDNS   bool
-}
-
-// ErrE2EOnly means an end-to-end-only option was passed to an app that is not the e2e profile.
-var ErrE2EOnly = errors.New("app: option is only valid in the " + config.EnvE2E + " environment")
-
-// WithE2EDNS takes the end-to-end suite off real DNS, whose domains are not real: the DKIM DNS
-// lookup is the development one, which echoes a Sending domain's own stored key, so the suite
-// verifies domains while the development flag stays off, and every address's domain accepts mail
-// in the Contact intake (ADR 0117). New refuses it outside the e2e profile, so it cannot be wired
-// into a production configuration.
-func WithE2EDNS() Option {
-	return func(o *options) { o.e2eDNS = true }
 }
 
 // WithListener makes the App serve on a listener the caller already opened (a free
@@ -94,15 +75,11 @@ func WithListener(ln net.Listener) Option {
 	return func(o *options) { o.listener = ln }
 }
 
-// New loads the configuration of env and builds the App on it. An end-to-end-only option is
-// refused before anything is loaded.
+// New loads the configuration of env and builds the App on it.
 func New(env string, opts ...Option) (*App, error) {
 	var o options
 	for _, opt := range opts {
 		opt(&o)
-	}
-	if o.e2eDNS && env != config.EnvE2E {
-		return nil, ErrE2EOnly
 	}
 	cfg, err := config.Load(env)
 	if err != nil {
@@ -128,18 +105,8 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 	return a, nil
 }
 
-// buildApp overrides what the options replace, then builds every singleton a running server needs.
+// buildApp builds every singleton a running server needs.
 func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, error) {
-	if o.e2eDNS {
-		// The e2e suite's domains self-verify: devdns answers each record from the rows of the
-		// module that proves it.
-		do.Override(injector, func(i do.Injector) (domainname.TXTLookup, error) {
-			client := do.MustInvoke[*ent.Client](i)
-			return devdns.Lookup(sendingdomains.DevRecords(client), joindomains.DevRecords(client)), nil
-		})
-		do.OverrideValue[addresscheck.Resolver](injector, addresscheck.AllAccept{})
-	}
-
 	// Set the process-wide locale for system emails and API validation messages
 	// (internal/kernel/i18n). Instance-global, read-only after this point.
 	i18n.Configure(cfg.Locale)

@@ -382,14 +382,12 @@ var infraPackage = do.Package(
 	}),
 	// The DKIM DNS resolver of Sending domain and Join domain verification (ADR 0010): published
 	// DNS records on every Instance; a development stack points the resolver at its own DNS
-	// server (SPHERICON_DNS_ADDR) that publishes the Brightpath demo records. The e2e suite's
-	// domains self-verify (WithE2EDNS).
+	// server (SPHERICON_DNS_ADDR) that publishes the Brightpath demo records.
 	do.Lazy(func(i do.Injector) (domainname.TXTLookup, error) {
 		return dnsResolver(do.MustInvoke[*config.Config](i).DNSAddr).LookupTXT, nil
 	}),
 	// The DNS the Contact intake reads an address's domain from (ADR 0117): the host's resolver,
-	// not SPHERICON_DNS_ADDR, whose server publishes only the Instance's own proof records. The
-	// e2e suite's addresses are at no real domain (WithE2EDNS).
+	// not SPHERICON_DNS_ADDR, whose server publishes only the Instance's own proof records.
 	do.Lazy(func(do.Injector) (addresscheck.Resolver, error) {
 		return net.DefaultResolver, nil
 	}),
