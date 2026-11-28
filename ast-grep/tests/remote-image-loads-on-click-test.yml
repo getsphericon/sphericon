@@ -1,0 +1,19 @@
+id: remote-image-loads-on-click
+valid:
+  - |-
+    <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
+  - |-
+    <MessageFrame html={message.html} title={title} />
+  - |-
+    <Image src={brand.logoUrl} alt="" />
+  - |-
+    <TextInput label={t(($) => $.table.avatar)} {...form.getInputProps('avatar')} />
+invalid:
+  - |-
+    <Avatar size="sm" name={contactName(record)} src={record.avatar ?? null} />
+  - |-
+    <img src={contact.avatar} alt="" />
+  - |-
+    <Image srcSet={`${avatar} 2x`} />
+  - |-
+    <Box component="iframe" srcDoc={message.html} sandbox="" />

@@ -1,15 +1,4 @@
-import {
-  Avatar,
-  EmptyState,
-  Button,
-  Badge,
-  Group,
-  Stack,
-  Switch,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core'
+import { EmptyState, Button, Badge, Group, Stack, Switch, Table, Text, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -22,6 +11,7 @@ import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -323,13 +313,7 @@ function ContactDetail() {
     <Stack>
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Group gap="md" wrap="nowrap">
-          <Avatar
-            size="lg"
-            color="initials"
-            name={contactName(contact)}
-            src={contact.avatar ?? null}
-            alt={contactName(contact)}
-          />
+          <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
           <Stack gap={4}>
             <Title order={4}>{contactIdentifier(contact) ?? '—'}</Title>
             {fullName ? <Text c="dimmed">{fullName}</Text> : null}

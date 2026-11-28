@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.ts
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import {
@@ -229,13 +230,7 @@ export function ContactsListPage() {
               const identifier = contactIdentifier(record)
               return (
                 <Group gap="sm" wrap="nowrap">
-                  <Avatar
-                    size="sm"
-                    color="initials"
-                    name={contactName(record)}
-                    src={record.avatar ?? null}
-                    alt={contactName(record)}
-                  />
+                  <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                   <Stack gap={0}>
                     <Group gap={6} wrap="nowrap">
                       <Text size="sm" fw={500}>

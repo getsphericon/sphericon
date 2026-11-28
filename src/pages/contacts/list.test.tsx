@@ -9,6 +9,7 @@ import {
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -90,6 +91,28 @@ test('shows each contact with an avatar of their initials', async () => {
 
   await expect.element(screen.getByText('AS', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('BO', { exact: true })).toBeInTheDocument()
+})
+
+const PHOTO = 'https://pixel.test/alice.gif'
+
+test('asks for a photo only after its click, which leaves the row closed', async () => {
+  const requests = serveRemoteImage(PHOTO)
+  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, avatar: PHOTO }, BOB], 2) }))
+
+  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
+  await expect.element(show).toBeVisible()
+  await expect.element(screen.getByRole('img', { name: 'Alice Smith' })).not.toBeInTheDocument()
+  expect(requests).toEqual([])
+
+  await show.click()
+
+  await expect
+    .element(screen.getByRole('img', { name: 'Alice Smith' }))
+    .toHaveAttribute('src', PHOTO)
+  await expect.poll(() => requests).toEqual([PHOTO])
+  expect(navigate).not.toHaveBeenCalled()
 })
 
 test('shows the empty state when there are no contacts', async () => {
