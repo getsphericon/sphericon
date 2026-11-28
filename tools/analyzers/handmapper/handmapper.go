@@ -29,6 +29,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
@@ -61,7 +62,8 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	via := viaConverter(pass, insp)
+	// via is needed only by a candidate mapper or in a package of literals: most packages have none.
+	via := sync.OnceValue(func() map[types.Object]bool { return viaConverter(pass, insp) })
 	if isOneOf(pass.Pkg.Path(), handlerPackages) {
 		reportInputLiterals(pass, insp, skipped)
 	}
@@ -78,7 +80,7 @@ func run(pass *analysis.Pass) (any, error) {
 		if !anyType(sig.Results(), isResource) || !anyType(sig.Params(), isEntity) {
 			continue
 		}
-		if via[obj] {
+		if via()[obj] {
 			continue
 		}
 		reported[fn] = true
@@ -89,7 +91,7 @@ func run(pass *analysis.Pass) (any, error) {
 	if isOneOf(pass.Pkg.Path(), literalPackages) {
 		reportEntityLiterals(pass, insp, skipped, func(fn *ast.FuncDecl) bool {
 			return reported[fn] || registered[fn.Name.Name]
-		}, via)
+		}, via())
 	}
 	return nil, nil
 }
@@ -113,27 +115,32 @@ func isOneOf(path string, rels []string) bool {
 // literal is a function of its own (its literals are visited on their own), and so is a nested literal
 // of an API type. A function the function-level check already reported (skip) is not reported twice.
 func reportEntityLiterals(pass *analysis.Pass, insp *inspector.Inspector, skipped func(token.Pos) bool, skip func(*ast.FuncDecl) bool, via map[types.Object]bool) {
-	insp.WithStack([]ast.Node{(*ast.CompositeLit)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
-		lit, isLit := n.(*ast.CompositeLit)
-		if !isLit || !push || skipped(lit.Pos()) {
-			return true
+	for cur := range insp.Root().Preorder((*ast.CompositeLit)(nil)) {
+		lit, isLit := cur.Node().(*ast.CompositeLit)
+		if !isLit || skipped(lit.Pos()) {
+			continue
 		}
-		if fn := enclosingFunc(stack); fn != nil && skip(fn) {
-			return true
+		if fn, ok := analysisx.Enclosing[*ast.FuncDecl](cur); ok && skip(fn) {
+			continue
 		}
-		named, ok := types.Unalias(pass.TypesInfo.TypeOf(lit)).(*types.Named)
+		named, ok := namedType(pass, lit)
 		if !ok || !isResource(named) {
-			return true
+			continue
 		}
 		entity := entityFieldRead(pass, lit, via)
 		if entity == nil {
-			return true
+			continue
 		}
 		rule.Report(pass, lit.Pos(), 1,
 			qualified(named)+" is built by hand from the fields of "+qualified(entity),
 			"add a method to the surface's goverter Converter (a list method for a slice of entities; a value it cannot see is a `goverter:map ... | helper`) and call it")
-		return true
-	})
+	}
+}
+
+// namedType is the named type of the expression, under any alias.
+func namedType(pass *analysis.Pass, e ast.Expr) (*types.Named, bool) {
+	named, ok := types.Unalias(pass.TypesInfo.TypeOf(e)).(*types.Named)
+	return named, ok
 }
 
 // decision are the operators whose result is a fact decided from their operands (a comparison, a
@@ -157,7 +164,7 @@ func entityFieldRead(pass *analysis.Pass, lit *ast.CompositeLit, via map[types.O
 			case *ast.FuncLit:
 				return false
 			case *ast.CompositeLit:
-				named, ok := types.Unalias(pass.TypesInfo.TypeOf(n)).(*types.Named)
+				named, ok := namedType(pass, n)
 				return !ok || !isResource(named)
 			case *ast.CallExpr:
 				return !mapsThroughConverter(pass, n, via)
@@ -167,7 +174,7 @@ func entityFieldRead(pass *analysis.Pass, lit *ast.CompositeLit, via map[types.O
 				return n.Op != token.NOT
 			case *ast.SelectorExpr:
 				if s := pass.TypesInfo.Selections[n]; s != nil && s.Kind() == types.FieldVal {
-					if named, ok := deref(s.Recv()).(*types.Named); ok && isEntity(named) {
+					if named, ok := analysisx.Deref(s.Recv()).(*types.Named); ok && isEntity(named) {
 						found = named
 					}
 				}
@@ -181,32 +188,21 @@ func entityFieldRead(pass *analysis.Pass, lit *ast.CompositeLit, via map[types.O
 // mapsThroughConverter is a call of a converter method, or of a function of the package that maps
 // through one (viaConverter).
 func mapsThroughConverter(pass *analysis.Pass, call *ast.CallExpr, via map[types.Object]bool) bool {
+	callee, onConverter := calleeOf(pass, call)
+	return onConverter || via[callee]
+}
+
+// calleeOf is the function a call names (f() or x.f()), nil for any other, and whether it is a
+// method called on a goverter converter.
+func calleeOf(pass *analysis.Pass, call *ast.CallExpr) (types.Object, bool) {
 	switch f := call.Fun.(type) {
 	case *ast.Ident:
-		return via[pass.TypesInfo.Uses[f]]
+		return pass.TypesInfo.Uses[f], false
 	case *ast.SelectorExpr:
-		if s := pass.TypesInfo.Selections[f]; s != nil && isConverter(s.Recv()) {
-			return true
-		}
-		return via[pass.TypesInfo.Uses[f.Sel]]
+		s := pass.TypesInfo.Selections[f]
+		return pass.TypesInfo.Uses[f.Sel], s != nil && isConverter(s.Recv())
 	}
-	return false
-}
-
-func enclosingFunc(stack []ast.Node) *ast.FuncDecl {
-	for _, n := range slices.Backward(stack) {
-		if d, ok := n.(*ast.FuncDecl); ok {
-			return d
-		}
-	}
-	return nil
-}
-
-func deref(t types.Type) types.Type {
-	if p, ok := t.(*types.Pointer); ok {
-		return p.Elem()
-	}
-	return t
+	return nil, false
 }
 
 func qualified(n *types.Named) string { return n.Obj().Pkg().Name() + "." + n.Obj().Name() }
@@ -223,7 +219,7 @@ func reportInputLiterals(pass *analysis.Pass, insp *inspector.Inspector, skipped
 		if skipped(lit.Pos()) {
 			continue
 		}
-		named, ok := types.Unalias(pass.TypesInfo.TypeOf(lit)).(*types.Named)
+		named, ok := namedType(pass, lit)
 		if !ok || !isModuleInput(pass.Pkg, named) {
 			continue
 		}
@@ -260,38 +256,25 @@ func viaConverter(pass *analysis.Pass, insp *inspector.Inspector) map[types.Obje
 		if fn.Body == nil || self == nil {
 			continue
 		}
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
+		for n := range ast.Preorder(fn.Body) {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
-				return true
+				continue
 			}
-			var callee types.Object
-			switch f := call.Fun.(type) {
-			case *ast.Ident:
-				callee = pass.TypesInfo.Uses[f]
-			case *ast.SelectorExpr:
-				callee = pass.TypesInfo.Uses[f.Sel]
-				if s := pass.TypesInfo.Selections[f]; s != nil && isConverter(s.Recv()) {
-					via[self] = true
-				}
+			callee, onConverter := calleeOf(pass, call)
+			if onConverter {
+				via[self] = true
 			}
 			if callee != nil && callee.Pkg() == pass.Pkg {
 				calls[self] = append(calls[self], callee)
 			}
-			return true
-		})
+		}
 	}
 	for changed := true; changed; {
 		changed = false
 		for fn, callees := range calls {
-			if via[fn] {
-				continue
-			}
-			for _, c := range callees {
-				if via[c] {
-					via[fn], changed = true, true
-					break
-				}
+			if !via[fn] && slices.ContainsFunc(callees, func(c types.Object) bool { return via[c] }) {
+				via[fn], changed = true, true
 			}
 		}
 	}
@@ -299,7 +282,7 @@ func viaConverter(pass *analysis.Pass, insp *inspector.Inspector) map[types.Obje
 }
 
 func isConverter(t types.Type) bool {
-	named, ok := deref(t).(*types.Named)
+	named, ok := analysisx.Deref(t).(*types.Named)
 	if !ok {
 		return false
 	}

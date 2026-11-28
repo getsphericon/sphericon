@@ -237,7 +237,7 @@ func (c checker) call(call *ast.CallExpr) {
 	if role != entx.Start || chainStartsWrite(c.pass.TypesInfo, sel.X) {
 		return
 	}
-	if c.erase && entx.KindOf(named) == entx.Wrapper && removes(fn) {
+	if c.erase && entx.KindOf(named) == entx.Wrapper && entx.ResultKind(fn) == entx.ScopedDelete {
 		return
 	}
 	entity := entx.EntityOf(named)
@@ -319,32 +319,14 @@ func opensTx(info *types.Info, sel *ast.SelectorExpr) bool {
 	return false
 }
 
-// removes reports whether a method returns a scoped delete builder: the Delete or Purge of a wrapper.
-func removes(fn *types.Func) bool {
-	res := fn.Signature().Results()
-	if res.Len() == 0 {
-		return false
-	}
-	named, ok := entx.Named(res.At(0).Type())
-	return ok && entx.KindOf(named) == entx.ScopedDelete
-}
-
 // chainStartsWrite reports whether the receiver chain already holds a call that starts a write, so
 // that `Create().OnConflict...` and `Pointers().CompareAndSwap(...)` are one finding each, and an upsert on
 // a builder variable is another.
 func chainStartsWrite(info *types.Info, e ast.Expr) bool {
-	for {
-		call, ok := e.(*ast.CallExpr)
-		if !ok {
-			return false
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok {
-			return false
-		}
+	for sel := range entx.Chain(e) {
 		if _, named, ok := entx.Method(info, sel); ok && entx.RoleOf(named, sel.Sel.Name) == entx.Start {
 			return true
 		}
-		e = sel.X
 	}
+	return false
 }

@@ -9,6 +9,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -65,17 +66,11 @@ func run(pass *analysis.Pass) (any, error) {
 
 // checkNow refuses a read of time.Now in a use case.
 func (c *checker) checkNow(file *ast.File) {
-	ast.Inspect(file, func(n ast.Node) bool {
-		sel, ok := n.(*ast.SelectorExpr)
-		if !ok {
-			return true
-		}
-		if f, isFunc := c.pass.TypesInfo.Uses[sel.Sel].(*types.Func); isFunc && f.Pkg() != nil &&
-			f.Pkg().Path() == "time" && f.Name() == "Now" {
+	for n := range ast.Preorder(file) {
+		if sel, ok := n.(*ast.SelectorExpr); ok && analysisx.IsFunc(c.pass.TypesInfo.Uses[sel.Sel], "time", "Now") {
 			c.add(sel.Pos(), "the use case reads time.Now", "read the clock the wiring gives to New (app.Clock)")
 		}
-		return true
-	})
+	}
 }
 
 func (c *checker) checkFunc(fn *ast.FuncDecl) {
@@ -162,7 +157,7 @@ func (c *checker) checkParams(fn *ast.FuncDecl, sig *types.Signature) {
 		rest++
 		switch {
 		case isClient(p.Type()):
-			c.report(fn, name+" takes a client ("+types.TypeString(p.Type(), byName)+")",
+			c.report(fn, name+" takes a client ("+types.TypeString(p.Type(), (*types.Package).Name)+")",
 				"take the client as a parameter of the constructor, which the wiring feeds")
 		case p.Name() == "now" && analysisx.IsNamed(p.Type(), "time", "Time"):
 			c.report(fn, name+" takes now",
@@ -219,11 +214,6 @@ func (c *checker) checkConstructors() {
 // hasOperations holds for a type whose pointer has an exported method that takes a context.
 func hasOperations(t types.Type) bool { return hasContextMethod(types.NewPointer(t), true) }
 
-func methodTakesContext(m *types.Selection) bool {
-	sig, ok := m.Type().(*types.Signature)
-	return ok && analysisx.TakesContext(sig)
-}
-
 // isPtrTo holds for *T, T being the named type tn.
 func isPtrTo(t types.Type, tn *types.TypeName) bool {
 	ptr, ok := t.(*types.Pointer)
@@ -257,12 +247,8 @@ func isConstructor(name string) bool {
 // *ent.DestinationLocked (the one that stands for the Destination locks) and *ent.Client.
 func isScope(t types.Type) bool {
 	ptr, ok := t.(*types.Pointer)
-	if !ok {
-		return false
-	}
-	return analysisx.IsNamed(ptr.Elem(), entx.Path, "Scoped") || analysisx.IsNamed(ptr.Elem(), entx.Path, "WorkspaceLocked") ||
-		analysisx.IsNamed(ptr.Elem(), entx.Path, "DestinationLocked") ||
-		analysisx.IsNamed(ptr.Elem(), entx.Path, "Client")
+	return ok && slices.ContainsFunc([]string{"Scoped", "WorkspaceLocked", "DestinationLocked", "Client"},
+		func(name string) bool { return analysisx.IsNamed(ptr.Elem(), entx.Path, name) })
 }
 
 // isClient holds for a dependency that does I/O: a type with a method that takes a context, an
@@ -271,35 +257,29 @@ func isScope(t types.Type) bool {
 // of the generated ent package is an entity or a scope: an entity carries the raw client, but a write
 // through it is rule 18's (entityupdate).
 func isClient(t types.Type) bool {
-	elem := t
-	if ptr, ok := t.(*types.Pointer); ok {
-		elem = ptr.Elem()
-	}
+	elem := analysisx.Deref(t)
 	if analysisx.IsNamed(elem, "net/http", "Client") || analysisx.IsNamed(elem, entx.Path, "Client") {
 		return true
 	}
 	if _, ok := entx.Named(elem); ok {
 		return false
 	}
-	if hasContextMethod(t, false) {
-		return true
+	// The method set of *T holds T's methods too, so a value type is asked through its pointer.
+	if _, isPtr := t.(*types.Pointer); !isPtr && !types.IsInterface(t) {
+		t = types.NewPointer(t)
 	}
-	_, isPtr := t.(*types.Pointer)
-	return !isPtr && !types.IsInterface(t) && hasContextMethod(types.NewPointer(t), false)
+	return hasContextMethod(t, false)
 }
 
 // hasContextMethod holds for a type with a method that takes a context, an exported one if exported.
 func hasContextMethod(t types.Type, exported bool) bool {
 	for m := range types.NewMethodSet(t).Methods() {
-		if (!exported || m.Obj().Exported()) && methodTakesContext(m) {
+		if sig, ok := m.Type().(*types.Signature); ok && (!exported || m.Obj().Exported()) && analysisx.TakesContext(sig) {
 			return true
 		}
 	}
 	return false
 }
-
-// byName writes a type's package by its name, as the code that uses it does.
-func byName(p *types.Package) string { return p.Name() }
 
 // isClock holds for func() time.Time.
 func isClock(t types.Type) bool {
@@ -342,19 +322,12 @@ func (c *checker) add(pos token.Pos, what, fix string) {
 
 // isUseCasePtr holds for *UseCase of the package under analysis.
 func (c *checker) isUseCasePtr(t types.Type) bool {
-	ptr, ok := t.(*types.Pointer)
-	if !ok {
-		return false
-	}
-	named, ok := ptr.Elem().(*types.Named)
-	return ok && named.Obj().Pkg() == c.pass.Pkg && named.Obj().Name() == "UseCase"
+	tn, ok := c.pass.Pkg.Scope().Lookup("UseCase").(*types.TypeName)
+	return ok && isPtrTo(t, tn)
 }
 
 func receiverName(t types.Type) string {
-	if ptr, ok := t.(*types.Pointer); ok {
-		t = ptr.Elem()
-	}
-	if named, ok := t.(*types.Named); ok {
+	if named, ok := analysisx.Deref(t).(*types.Named); ok {
 		return named.Obj().Name()
 	}
 	return ""

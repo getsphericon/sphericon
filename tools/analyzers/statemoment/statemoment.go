@@ -22,11 +22,12 @@ import (
 	"fmt"
 	"go/ast"
 	"go/types"
-	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
+	"golang.org/x/tools/go/ast/edge"
+	"golang.org/x/tools/go/ast/inspector"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 	"github.com/getsphericon/sphericon/tools/analyzers/entx"
@@ -68,37 +69,33 @@ func run(pass *analysis.Pass) (any, error) {
 		return nil, err
 	}
 	fenced := map[*ast.FuncDecl]map[types.Object]bool{}
-	insp.WithStack([]ast.Node{(*ast.SelectorExpr)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
-		if !push {
-			return true
-		}
-		sel, isSel := n.(*ast.SelectorExpr)
+	for cur := range insp.Root().Preorder((*ast.SelectorExpr)(nil)) {
+		sel, isSel := cur.Node().(*ast.SelectorExpr)
 		if !isSel {
-			return true
+			continue
 		}
 		w, ok := declaredWrite(pass, sel)
 		if !ok || analysisx.InTestFile(pass, sel.Pos()) {
-			return true
+			continue
 		}
 		switch w.form {
 		case formLatch:
-			checkLatch(pass, sel, w, stack)
+			checkLatch(pass, sel, w, cur)
 		case formMachine:
-			checkMachine(pass, sel, w, stack, fenced)
+			checkMachine(pass, sel, w, cur, fenced)
 		}
-		return true
-	})
+	}
 	return nil, nil
 }
 
-func checkLatch(pass *analysis.Pass, sel *ast.SelectorExpr, w write, stack []ast.Node) {
+func checkLatch(pass *analysis.Pass, sel *ast.SelectorExpr, w write, cur inspector.Cursor) {
 	if w.clears {
 		rule.Report(pass, sel.Sel.Pos(), 7,
 			fmt.Sprintf("%s clears the latch %s.%s, and a latch is never cleared", w.method, w.entity, w.field),
 			"a fact recorded once stays recorded: a new fact is a new row, or the field is a machine (schema.Machine)")
 		return
 	}
-	closure := enclosing(pass, stack, isLatchClosure)
+	closure := enclosing(pass, cur, isLatchClosure)
 	if closure == nil {
 		rule.Report(pass, sel.Sel.Pos(), 7,
 			fmt.Sprintf("%s writes the latch %s.%s outside lifecycle.Latch", w.method, w.entity, w.field),
@@ -112,8 +109,8 @@ func checkLatch(pass *analysis.Pass, sel *ast.SelectorExpr, w write, stack []ast
 	}
 }
 
-func checkMachine(pass *analysis.Pass, sel *ast.SelectorExpr, w write, stack []ast.Node, fenced map[*ast.FuncDecl]map[types.Object]bool) {
-	if enclosing(pass, stack, isStorageWrite) == nil {
+func checkMachine(pass *analysis.Pass, sel *ast.SelectorExpr, w write, cur inspector.Cursor, fenced map[*ast.FuncDecl]map[types.Object]bool) {
+	if enclosing(pass, cur, isStorageWrite) == nil {
 		rule.Report(pass, sel.Sel.Pos(), 7,
 			fmt.Sprintf("%s writes the machine field %s.%s outside a lifecycle.Storage Write", w.method, w.entity, w.field),
 			"fire a trigger on the entity's machine (lifecycle.New); the compare-and-swap Write of its lifecycle.Storage{...} is the one place the column is set")
@@ -122,7 +119,7 @@ func checkMachine(pass *analysis.Pass, sel *ast.SelectorExpr, w write, stack []a
 	if chainHasWhere(pass.TypesInfo, sel.X) {
 		return
 	}
-	if decl := enclosingDecl(stack); decl != nil {
+	if decl, ok := analysisx.Enclosing[*ast.FuncDecl](cur); ok {
 		roots, seen := fenced[decl]
 		if !seen {
 			roots = fencedRoots(pass, decl.Body)
@@ -156,22 +153,24 @@ func declaredWrite(pass *analysis.Pass, sel *ast.SelectorExpr) (write, bool) {
 	return write{method: sel.Sel.Name, clears: clears, field: field, entity: entity, form: form}, true
 }
 
-// enclosing returns the innermost function literal on the stack that ok accepts, given its parent nodes.
-func enclosing(pass *analysis.Pass, stack []ast.Node, ok func(*analysis.Pass, *ast.FuncLit, []ast.Node) bool) *ast.FuncLit {
-	for i, node := range slices.Backward(stack) {
-		if lit, isLit := node.(*ast.FuncLit); isLit && ok(pass, lit, stack[:i]) {
+// enclosing returns the innermost function literal around cur that ok accepts.
+func enclosing(pass *analysis.Pass, cur inspector.Cursor, ok func(*analysis.Pass, inspector.Cursor) bool) *ast.FuncLit {
+	for c := range cur.Enclosing((*ast.FuncLit)(nil)) {
+		if lit, isLit := c.Node().(*ast.FuncLit); isLit && ok(pass, c) {
 			return lit
 		}
 	}
 	return nil
 }
 
-// isStorageWrite reports whether lit is the Write of a lifecycle.Storage composite literal.
-func isStorageWrite(pass *analysis.Pass, _ *ast.FuncLit, parents []ast.Node) bool {
-	if len(parents) < 2 {
+// isStorageWrite reports whether the literal at lit is the Write of a lifecycle.Storage composite
+// literal.
+func isStorageWrite(pass *analysis.Pass, lit inspector.Cursor) bool {
+	if lit.ParentEdgeKind() != edge.KeyValueExpr_Value {
 		return false
 	}
-	kv, ok := parents[len(parents)-1].(*ast.KeyValueExpr)
+	kvCur := lit.Parent()
+	kv, ok := kvCur.Node().(*ast.KeyValueExpr)
 	if !ok {
 		return false
 	}
@@ -179,46 +178,32 @@ func isStorageWrite(pass *analysis.Pass, _ *ast.FuncLit, parents []ast.Node) boo
 	if !ok || key.Name != "Write" {
 		return false
 	}
-	lit, ok := parents[len(parents)-2].(*ast.CompositeLit)
-	if !ok {
-		return false
-	}
-	return analysisx.IsNamed(pass.TypesInfo.TypeOf(lit), lifecyclePath, "Storage")
+	storage, ok := kvCur.Parent().Node().(*ast.CompositeLit)
+	return ok && analysisx.IsNamed(pass.TypesInfo.TypeOf(storage), lifecyclePath, "Storage")
 }
 
-// isLatchClosure reports whether lit is an argument of a call to lifecycle.Latch.
-func isLatchClosure(pass *analysis.Pass, lit *ast.FuncLit, parents []ast.Node) bool {
-	if len(parents) < 1 {
+// isLatchClosure reports whether the literal at lit is an argument of a call to lifecycle.Latch.
+func isLatchClosure(pass *analysis.Pass, lit inspector.Cursor) bool {
+	if lit.ParentEdgeKind() != edge.CallExpr_Args {
 		return false
 	}
-	call, ok := parents[len(parents)-1].(*ast.CallExpr)
-	return ok && analysisx.Calls(pass.TypesInfo, call, lifecyclePath, "Latch") && slices.Contains(call.Args, ast.Expr(lit))
+	call, ok := lit.Parent().Node().(*ast.CallExpr)
+	return ok && analysisx.Calls(pass.TypesInfo, call, lifecyclePath, "Latch")
 }
 
 // callsPredicate reports whether body calls a function of an entity package of ent with the name.
 func callsPredicate(pass *analysis.Pass, body *ast.BlockStmt, name string) bool {
-	found := false
-	ast.Inspect(body, func(n ast.Node) bool {
+	for n := range ast.Preorder(body) {
 		sel, ok := n.(*ast.SelectorExpr)
 		if !ok || sel.Sel.Name != name {
-			return !found
+			continue
 		}
 		if fn, ok := pass.TypesInfo.Uses[sel.Sel].(*types.Func); ok && fn.Pkg() != nil &&
 			strings.HasPrefix(fn.Pkg().Path(), entx.Path+"/") {
-			found = true
-		}
-		return !found
-	})
-	return found
-}
-
-func enclosingDecl(stack []ast.Node) *ast.FuncDecl {
-	for _, node := range slices.Backward(stack) {
-		if decl, ok := node.(*ast.FuncDecl); ok {
-			return decl
+			return true
 		}
 	}
-	return nil
+	return false
 }
 
 // fencedRoots collects the variables a builder's Where is called on anywhere in the function body, and those
@@ -228,27 +213,27 @@ func fencedRoots(pass *analysis.Pass, body *ast.BlockStmt) map[types.Object]bool
 	if body == nil {
 		return fenced
 	}
-	ast.Inspect(body, func(n ast.Node) bool {
-		if assign, ok := n.(*ast.AssignStmt); ok && len(assign.Lhs) == len(assign.Rhs) {
-			for i, rhs := range assign.Rhs {
-				if id, ok := assign.Lhs[i].(*ast.Ident); ok && chainHasWhere(pass.TypesInfo, rhs) {
+	for n := range ast.Preorder(body) {
+		switch n := n.(type) {
+		case *ast.AssignStmt:
+			if len(n.Lhs) != len(n.Rhs) {
+				continue
+			}
+			for i, rhs := range n.Rhs {
+				if id, ok := n.Lhs[i].(*ast.Ident); ok && chainHasWhere(pass.TypesInfo, rhs) {
 					if obj := pass.TypesInfo.ObjectOf(id); obj != nil {
 						fenced[obj] = true
 					}
 				}
 			}
-		}
-		call, ok := n.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok && isWhere(pass.TypesInfo, sel) {
-			if root := rootObject(pass, sel.X); root != nil {
-				fenced[root] = true
+		case *ast.CallExpr:
+			if sel, ok := n.Fun.(*ast.SelectorExpr); ok && isWhere(pass.TypesInfo, sel) {
+				if root := rootObject(pass, sel.X); root != nil {
+					fenced[root] = true
+				}
 			}
 		}
-		return true
-	})
+	}
 	return fenced
 }
 
@@ -263,36 +248,22 @@ func isWhere(info *types.Info, sel *ast.SelectorExpr) bool {
 
 // chainHasWhere reports whether a builder's Where sits in the receiver chain.
 func chainHasWhere(info *types.Info, e ast.Expr) bool {
-	for {
-		call, ok := e.(*ast.CallExpr)
-		if !ok {
-			return false
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok {
-			return false
-		}
+	for sel := range entx.Chain(e) {
 		if isWhere(info, sel) {
 			return true
 		}
-		e = sel.X
 	}
+	return false
 }
 
 // rootObject is the variable a call chain starts from, or nil when it starts from anything else.
 func rootObject(pass *analysis.Pass, e ast.Expr) types.Object {
-	for {
-		switch x := e.(type) {
-		case *ast.CallExpr:
-			sel, ok := x.Fun.(*ast.SelectorExpr)
-			if !ok {
-				return nil
-			}
-			e = sel.X
-		case *ast.Ident:
-			return pass.TypesInfo.Uses[x]
-		default:
-			return nil
-		}
+	root := e
+	for sel := range entx.Chain(e) {
+		root = sel.X
 	}
+	if id, ok := root.(*ast.Ident); ok {
+		return pass.TypesInfo.Uses[id]
+	}
+	return nil
 }

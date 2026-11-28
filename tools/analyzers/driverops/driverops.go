@@ -83,9 +83,9 @@ func run(pass *analysis.Pass) (any, error) {
 	}
 	// Without the control-flow graphs no function could be costed, and the package would pass
 	// unread: a missing prerequisite fails the run instead.
-	cfgs, ok := pass.ResultOf[ctrlflow.Analyzer].(*ctrlflow.CFGs)
-	if !ok {
-		return nil, fmt.Errorf("driverops: no result of %s for %s", ctrlflow.Analyzer.Name, pass.Pkg.Path())
+	cfgs, err := analysisx.Result[*ctrlflow.CFGs](pass, ctrlflow.Analyzer)
+	if err != nil {
+		return nil, err
 	}
 	c := &checker{
 		pass:  pass,
@@ -108,7 +108,7 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 	}
 	for _, file := range files {
-		ast.Inspect(file, func(n ast.Node) bool {
+		for n := range ast.Preorder(file) {
 			switch n := n.(type) {
 			case *ast.FuncDecl:
 				if n.Body != nil {
@@ -117,8 +117,7 @@ func run(pass *analysis.Pass) (any, error) {
 			case *ast.FuncLit:
 				c.report(n.Pos(), "a function literal", c.graphCost(n.Pos(), c.cfgs.FuncLit(n)))
 			}
-			return true
-		})
+		}
 	}
 	return nil, c.err
 }
@@ -266,11 +265,7 @@ func cyclic(comp []*cfg.Block, of map[*cfg.Block]int, i int) bool {
 // name is the operation as the report shows it: package.Func or package.Type.Method.
 func name(f *types.Func) string {
 	if recv := f.Signature().Recv(); recv != nil {
-		t := recv.Type()
-		if p, ok := t.(*types.Pointer); ok {
-			t = p.Elem()
-		}
-		if named, ok := types.Unalias(t).(*types.Named); ok {
+		if named, ok := types.Unalias(analysisx.Deref(recv.Type())).(*types.Named); ok {
 			return f.Pkg().Name() + "." + named.Obj().Name() + "." + f.Name()
 		}
 	}

@@ -14,6 +14,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
+	"golang.org/x/tools/go/ast/inspector"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 	"github.com/getsphericon/sphericon/tools/analyzers/rule"
@@ -36,26 +37,22 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	insp.WithStack([]ast.Node{(*ast.SelectorExpr)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
-		if !push {
-			return true
-		}
-		sel, isSel := n.(*ast.SelectorExpr)
+	for cur := range insp.Root().Preorder((*ast.SelectorExpr)(nil)) {
+		sel, isSel := cur.Node().(*ast.SelectorExpr)
 		if !isSel {
-			return true
+			continue
 		}
 		v, isVar := pass.TypesInfo.Uses[sel.Sel].(*types.Var)
 		if !isVar || v.Pkg() == nil || ownedBy(pass.Pkg, v.Pkg()) || v.Parent() != v.Pkg().Scope() || !isRefusal(v.Type()) {
-			return true
+			continue
 		}
-		if analysisx.InTestFile(pass, sel.Pos()) || insideErrorsIs(pass, stack) {
-			return true
+		if analysisx.InTestFile(pass, sel.Pos()) || insideErrorsIs(pass, cur) {
+			continue
 		}
 		rule.Report(pass, sel.Pos(), 5,
 			v.Pkg().Name()+"."+v.Name()+" is "+v.Pkg().Name()+"'s refusal, used here outside errors.Is",
 			"call the owner's function that refuses, or match its answer with errors.Is")
-		return true
-	})
+	}
 	return nil, nil
 }
 
@@ -71,15 +68,9 @@ func isRefusal(t types.Type) bool {
 	return ok && analysisx.IsNamed(ptr.Elem(), validationPath, "RefusalError")
 }
 
-// insideErrorsIs reports whether the innermost call around the selector (the last in stack) is a
-// call of errors.Is that takes it as an argument.
-func insideErrorsIs(pass *analysis.Pass, stack []ast.Node) bool {
-	for i := len(stack) - 2; i >= 0; i-- {
-		call, ok := stack[i].(*ast.CallExpr)
-		if !ok {
-			continue
-		}
-		return analysisx.Calls(pass.TypesInfo, call, "errors", "Is")
-	}
-	return false
+// insideErrorsIs reports whether the innermost call around the selector at cur is a call of
+// errors.Is that takes it as an argument.
+func insideErrorsIs(pass *analysis.Pass, cur inspector.Cursor) bool {
+	call, ok := analysisx.Enclosing[*ast.CallExpr](cur)
+	return ok && analysisx.Calls(pass.TypesInfo, call, "errors", "Is")
 }

@@ -106,10 +106,7 @@ func Of(path string) Tier {
 func IsDriver(path string) bool { return Of(path) == Driver }
 
 // IsHandler holds for a driver that answers an HTTP request.
-func IsHandler(path string) bool {
-	rel, ok := strings.CutPrefix(path, Module)
-	return ok && under(rel, handlers)
-}
+func IsHandler(path string) bool { return In(path, handlers...) }
 
 // IsUseCase holds for a package of either use case tier.
 func IsUseCase(path string) bool { return Of(path) == UseCase }
@@ -142,23 +139,16 @@ func Roots(t Tier) []string {
 
 // IsTestOrGenerated holds for the generated ent package and for a package of test code outside
 // `_test.go` files: the test harness and the end-to-end suite.
-func IsTestOrGenerated(path string) bool {
-	rel, ok := strings.CutPrefix(path, Module)
-	return ok && under(rel, testOrGenerated)
-}
+func IsTestOrGenerated(path string) bool { return In(path, testOrGenerated...) }
 
-// In holds for the package at path when it is the module's package rel or a package below it.
-func In(path, rel string) bool {
-	r, ok := strings.CutPrefix(path, Module)
-	return ok && (r == rel || strings.HasPrefix(r, rel+"/"))
+// In holds for the package at path when it is one of the module's packages roots or a package below
+// one.
+func In(path string, roots ...string) bool {
+	rel, ok := strings.CutPrefix(path, Module)
+	return ok && under(rel, roots)
 }
 
 // under holds for rel or a package below it in one of roots.
 func under(rel string, roots []string) bool {
-	for _, root := range roots {
-		if rel == root || strings.HasPrefix(rel, root+"/") {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(roots, func(root string) bool { return rel == root || strings.HasPrefix(rel, root+"/") })
 }

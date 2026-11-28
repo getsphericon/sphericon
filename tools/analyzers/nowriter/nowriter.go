@@ -9,6 +9,8 @@ import (
 	"go/types"
 
 	"golang.org/x/tools/go/analysis"
+	"golang.org/x/tools/go/analysis/passes/inspect"
+	"golang.org/x/tools/go/ast/edge"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 	"github.com/getsphericon/sphericon/tools/analyzers/rule"
@@ -17,9 +19,10 @@ import (
 
 // Analyzer reports an io.Writer in the domain or the use case tier.
 var Analyzer = &analysis.Analyzer{
-	Name: "nowriter",
-	Doc:  "refuses an io.Writer parameter or field in the domain and the use case tiers (ADR 0104, ADR 0111)",
-	Run:  run,
+	Name:     "nowriter",
+	Doc:      "refuses an io.Writer parameter or field in the domain and the use case tiers (ADR 0104, ADR 0111)",
+	Requires: []*analysis.Analyzer{inspect.Analyzer},
+	Run:      run,
 }
 
 const fix = "return a value or an iterator (iter.Seq2) and let the driver (the CLI, the API or the job runner) write it (ADR 0111)"
@@ -28,29 +31,32 @@ func run(pass *analysis.Pass) (any, error) {
 	if !tier.IsCore(pass.Pkg.Path()) {
 		return nil, nil
 	}
-	for _, file := range pass.Files {
+	insp, err := analysisx.Inspector(pass)
+	if err != nil {
+		return nil, err
+	}
+	for fileCur, file := range analysisx.Files(insp) {
 		if analysisx.InTestFile(pass, file.Pos()) {
 			continue
 		}
-		// owned are the signatures of declared functions and literals, reported by their owner.
-		owned := map[*ast.FuncType]bool{}
-		ast.Inspect(file, func(n ast.Node) bool {
-			switch n := n.(type) {
-			case *ast.FuncDecl:
-				owned[n.Type] = true
-				checkParams(pass, n.Type, n.Name.Name+" takes an io.Writer")
-			case *ast.FuncLit:
-				owned[n.Type] = true
-				checkParams(pass, n.Type, "a function literal takes an io.Writer")
+		for cur := range fileCur.Preorder((*ast.FuncType)(nil), (*ast.StructType)(nil)) {
+			switch n := cur.Node().(type) {
 			case *ast.FuncType:
-				if !owned[n] {
+				// A signature is worded by what owns it: a declared function, a literal or none.
+				switch cur.ParentEdgeKind() {
+				case edge.FuncDecl_Type:
+					if decl, ok := cur.Parent().Node().(*ast.FuncDecl); ok {
+						checkParams(pass, n, decl.Name.Name+" takes an io.Writer")
+					}
+				case edge.FuncLit_Type:
+					checkParams(pass, n, "a function literal takes an io.Writer")
+				default:
 					checkParams(pass, n, "a function type takes an io.Writer")
 				}
 			case *ast.StructType:
 				checkFields(pass, n)
 			}
-			return true
-		})
+		}
 	}
 	return nil, nil
 }
