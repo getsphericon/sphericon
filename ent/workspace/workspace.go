@@ -151,6 +151,8 @@ const (
 	EdgeAutomationOccurrenceCursors = "automation_occurrence_cursors"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
 	EdgeEmailTemplates = "email_templates"
+	// EdgeEmailTemplateTransactionalUses holds the string denoting the email_template_transactional_uses edge name in mutations.
+	EdgeEmailTemplateTransactionalUses = "email_template_transactional_uses"
 	// EdgeBrandKits holds the string denoting the brand_kits edge name in mutations.
 	EdgeBrandKits = "brand_kits"
 	// EdgeIdentitySecrets holds the string denoting the identity_secrets edge name in mutations.
@@ -475,6 +477,13 @@ const (
 	EmailTemplatesInverseTable = "email_templates"
 	// EmailTemplatesColumn is the table column denoting the email_templates relation/edge.
 	EmailTemplatesColumn = "workspace_id"
+	// EmailTemplateTransactionalUsesTable is the table that holds the email_template_transactional_uses relation/edge.
+	EmailTemplateTransactionalUsesTable = "email_template_transactional_uses"
+	// EmailTemplateTransactionalUsesInverseTable is the table name for the EmailTemplateTransactionalUse entity.
+	// It exists in this package in order to avoid circular dependency with the "emailtemplatetransactionaluse" package.
+	EmailTemplateTransactionalUsesInverseTable = "email_template_transactional_uses"
+	// EmailTemplateTransactionalUsesColumn is the table column denoting the email_template_transactional_uses relation/edge.
+	EmailTemplateTransactionalUsesColumn = "workspace_id"
 	// BrandKitsTable is the table that holds the brand_kits relation/edge.
 	BrandKitsTable = "brand_kits"
 	// BrandKitsInverseTable is the table name for the BrandKit entity.
@@ -1502,6 +1511,20 @@ func ByEmailTemplates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByEmailTemplateTransactionalUsesCount orders the results by email_template_transactional_uses count.
+func ByEmailTemplateTransactionalUsesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEmailTemplateTransactionalUsesStep(), opts...)
+	}
+}
+
+// ByEmailTemplateTransactionalUses orders the results by email_template_transactional_uses terms.
+func ByEmailTemplateTransactionalUses(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailTemplateTransactionalUsesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBrandKitsCount orders the results by brand_kits count.
 func ByBrandKitsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2150,6 +2173,13 @@ func newEmailTemplatesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EmailTemplatesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplatesTable, EmailTemplatesColumn),
+	)
+}
+func newEmailTemplateTransactionalUsesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailTemplateTransactionalUsesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateTransactionalUsesTable, EmailTemplateTransactionalUsesColumn),
 	)
 }
 func newBrandKitsStep() *sqlgraph.Step {

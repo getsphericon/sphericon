@@ -2534,6 +2534,29 @@ func HasEmailTemplatesWith(preds ...predicate.EmailTemplate) predicate.Workspace
 	})
 }
 
+// HasEmailTemplateTransactionalUses applies the HasEdge predicate on the "email_template_transactional_uses" edge.
+func HasEmailTemplateTransactionalUses() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateTransactionalUsesTable, EmailTemplateTransactionalUsesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEmailTemplateTransactionalUsesWith applies the HasEdge predicate on the "email_template_transactional_uses" edge with a given conditions (other predicates).
+func HasEmailTemplateTransactionalUsesWith(preds ...predicate.EmailTemplateTransactionalUse) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEmailTemplateTransactionalUsesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasBrandKits applies the HasEdge predicate on the "brand_kits" edge.
 func HasBrandKits() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

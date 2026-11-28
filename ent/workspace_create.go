@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -1034,6 +1035,21 @@ func (_c *WorkspaceCreate) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddEmailTemplateIDs(ids...)
+}
+
+// AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
+func (_c *WorkspaceCreate) AddEmailTemplateTransactionalUseIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEmailTemplateTransactionalUseIDs(ids...)
+	return _c
+}
+
+// AddEmailTemplateTransactionalUses adds the "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
+func (_c *WorkspaceCreate) AddEmailTemplateTransactionalUses(v ...*EmailTemplateTransactionalUse) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEmailTemplateTransactionalUseIDs(ids...)
 }
 
 // AddBrandKitIDs adds the "brand_kits" edge to the BrandKit entity by IDs.
@@ -2390,6 +2406,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EmailTemplateTransactionalUsesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateTransactionalUsesTable,
+			Columns: []string{workspace.EmailTemplateTransactionalUsesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

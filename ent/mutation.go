@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -130,98 +131,99 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeApiToken                   = "ApiToken"
-	TypeAuditEntry                 = "AuditEntry"
-	TypeAuthAttempt                = "AuthAttempt"
-	TypeAutomation                 = "Automation"
-	TypeAutomationFigure           = "AutomationFigure"
-	TypeAutomationOccurrenceCursor = "AutomationOccurrenceCursor"
-	TypeAutomationRun              = "AutomationRun"
-	TypeAutomationSkippedEntry     = "AutomationSkippedEntry"
-	TypeAutomationStepRecord       = "AutomationStepRecord"
-	TypeAutomationVersion          = "AutomationVersion"
-	TypeBinding                    = "Binding"
-	TypeBrandKit                   = "BrandKit"
-	TypeBroadcast                  = "Broadcast"
-	TypeBroadcastFigure            = "BroadcastFigure"
-	TypeBroadcastRecipient         = "BroadcastRecipient"
-	TypeCapturedMessage            = "CapturedMessage"
-	TypeConfirmation               = "Confirmation"
-	TypeConsentRecord              = "ConsentRecord"
-	TypeConsentStamp               = "ConsentStamp"
-	TypeContact                    = "Contact"
-	TypeContactDate                = "ContactDate"
-	TypeContactImport              = "ContactImport"
-	TypeContactImportChunk         = "ContactImportChunk"
-	TypeContactImportReportRow     = "ContactImportReportRow"
-	TypeContactTag                 = "ContactTag"
-	TypeControlGroupPeriod         = "ControlGroupPeriod"
-	TypeCustomField                = "CustomField"
-	TypeDefaultSendCap             = "DefaultSendCap"
-	TypeDownloadLink               = "DownloadLink"
-	TypeEmailTemplate              = "EmailTemplate"
-	TypeEngagementTrackingConsent  = "EngagementTrackingConsent"
-	TypeErasure                    = "Erasure"
-	TypeEvent                      = "Event"
-	TypeEventJournalEntry          = "EventJournalEntry"
-	TypeEventReceipt               = "EventReceipt"
-	TypeFrequencyCap               = "FrequencyCap"
-	TypeFrequencyCount             = "FrequencyCount"
-	TypeHeldOrderEvent             = "HeldOrderEvent"
-	TypeHold                       = "Hold"
-	TypeIdentitySecret             = "IdentitySecret"
-	TypeInstanceAuditEntry         = "InstanceAuditEntry"
-	TypeInstanceState              = "InstanceState"
-	TypeIntegration                = "Integration"
-	TypeIntegrationProviderState   = "IntegrationProviderState"
-	TypeInvitation                 = "Invitation"
-	TypeJoinDomain                 = "JoinDomain"
-	TypeLegalDocumentDraft         = "LegalDocumentDraft"
-	TypeLegalDocumentVersion       = "LegalDocumentVersion"
-	TypeMembership                 = "Membership"
-	TypeOAuthClient                = "OAuthClient"
-	TypeOAuthCode                  = "OAuthCode"
-	TypeOAuthRefreshToken          = "OAuthRefreshToken"
-	TypeOrder                      = "Order"
-	TypeOrderMovement              = "OrderMovement"
-	TypeOutboundMessage            = "OutboundMessage"
-	TypePasskey                    = "Passkey"
-	TypePasskeyChallenge           = "PasskeyChallenge"
-	TypePendingSignup              = "PendingSignup"
-	TypePrivateRelayRange          = "PrivateRelayRange"
-	TypeProviderLimiter            = "ProviderLimiter"
-	TypeRecoveryCode               = "RecoveryCode"
-	TypeRule                       = "Rule"
-	TypeRuleFiring                 = "RuleFiring"
-	TypeRuleVersion                = "RuleVersion"
-	TypeRuleVersionTrigger         = "RuleVersionTrigger"
-	TypeSchemaState                = "SchemaState"
-	TypeSecondFactor               = "SecondFactor"
-	TypeSegment                    = "Segment"
-	TypeSendCapLimiter             = "SendCapLimiter"
-	TypeSendingDomain              = "SendingDomain"
-	TypeSendingDomainEnvelope      = "SendingDomainEnvelope"
-	TypeSendingWindow              = "SendingWindow"
-	TypeServiceCredential          = "ServiceCredential"
-	TypeSignupItem                 = "SignupItem"
-	TypeSignupSurveyResponse       = "SignupSurveyResponse"
-	TypeStaffMember                = "StaffMember"
-	TypeStartToken                 = "StartToken"
-	TypeSuppression                = "Suppression"
-	TypeTag                        = "Tag"
-	TypeTrackedLink                = "TrackedLink"
-	TypeTrackingDomain             = "TrackingDomain"
-	TypeTrackingHostChange         = "TrackingHostChange"
-	TypeUnsubscribe                = "Unsubscribe"
-	TypeUsage                      = "Usage"
-	TypeUser                       = "User"
-	TypeUserIdentity               = "UserIdentity"
-	TypeUserTombstone              = "UserTombstone"
-	TypeVisitor                    = "Visitor"
-	TypeWebhookEndpoint            = "WebhookEndpoint"
-	TypeWebhookEndpointHealth      = "WebhookEndpointHealth"
-	TypeWorkspace                  = "Workspace"
-	TypeWorkspaceStanding          = "WorkspaceStanding"
+	TypeApiToken                      = "ApiToken"
+	TypeAuditEntry                    = "AuditEntry"
+	TypeAuthAttempt                   = "AuthAttempt"
+	TypeAutomation                    = "Automation"
+	TypeAutomationFigure              = "AutomationFigure"
+	TypeAutomationOccurrenceCursor    = "AutomationOccurrenceCursor"
+	TypeAutomationRun                 = "AutomationRun"
+	TypeAutomationSkippedEntry        = "AutomationSkippedEntry"
+	TypeAutomationStepRecord          = "AutomationStepRecord"
+	TypeAutomationVersion             = "AutomationVersion"
+	TypeBinding                       = "Binding"
+	TypeBrandKit                      = "BrandKit"
+	TypeBroadcast                     = "Broadcast"
+	TypeBroadcastFigure               = "BroadcastFigure"
+	TypeBroadcastRecipient            = "BroadcastRecipient"
+	TypeCapturedMessage               = "CapturedMessage"
+	TypeConfirmation                  = "Confirmation"
+	TypeConsentRecord                 = "ConsentRecord"
+	TypeConsentStamp                  = "ConsentStamp"
+	TypeContact                       = "Contact"
+	TypeContactDate                   = "ContactDate"
+	TypeContactImport                 = "ContactImport"
+	TypeContactImportChunk            = "ContactImportChunk"
+	TypeContactImportReportRow        = "ContactImportReportRow"
+	TypeContactTag                    = "ContactTag"
+	TypeControlGroupPeriod            = "ControlGroupPeriod"
+	TypeCustomField                   = "CustomField"
+	TypeDefaultSendCap                = "DefaultSendCap"
+	TypeDownloadLink                  = "DownloadLink"
+	TypeEmailTemplate                 = "EmailTemplate"
+	TypeEmailTemplateTransactionalUse = "EmailTemplateTransactionalUse"
+	TypeEngagementTrackingConsent     = "EngagementTrackingConsent"
+	TypeErasure                       = "Erasure"
+	TypeEvent                         = "Event"
+	TypeEventJournalEntry             = "EventJournalEntry"
+	TypeEventReceipt                  = "EventReceipt"
+	TypeFrequencyCap                  = "FrequencyCap"
+	TypeFrequencyCount                = "FrequencyCount"
+	TypeHeldOrderEvent                = "HeldOrderEvent"
+	TypeHold                          = "Hold"
+	TypeIdentitySecret                = "IdentitySecret"
+	TypeInstanceAuditEntry            = "InstanceAuditEntry"
+	TypeInstanceState                 = "InstanceState"
+	TypeIntegration                   = "Integration"
+	TypeIntegrationProviderState      = "IntegrationProviderState"
+	TypeInvitation                    = "Invitation"
+	TypeJoinDomain                    = "JoinDomain"
+	TypeLegalDocumentDraft            = "LegalDocumentDraft"
+	TypeLegalDocumentVersion          = "LegalDocumentVersion"
+	TypeMembership                    = "Membership"
+	TypeOAuthClient                   = "OAuthClient"
+	TypeOAuthCode                     = "OAuthCode"
+	TypeOAuthRefreshToken             = "OAuthRefreshToken"
+	TypeOrder                         = "Order"
+	TypeOrderMovement                 = "OrderMovement"
+	TypeOutboundMessage               = "OutboundMessage"
+	TypePasskey                       = "Passkey"
+	TypePasskeyChallenge              = "PasskeyChallenge"
+	TypePendingSignup                 = "PendingSignup"
+	TypePrivateRelayRange             = "PrivateRelayRange"
+	TypeProviderLimiter               = "ProviderLimiter"
+	TypeRecoveryCode                  = "RecoveryCode"
+	TypeRule                          = "Rule"
+	TypeRuleFiring                    = "RuleFiring"
+	TypeRuleVersion                   = "RuleVersion"
+	TypeRuleVersionTrigger            = "RuleVersionTrigger"
+	TypeSchemaState                   = "SchemaState"
+	TypeSecondFactor                  = "SecondFactor"
+	TypeSegment                       = "Segment"
+	TypeSendCapLimiter                = "SendCapLimiter"
+	TypeSendingDomain                 = "SendingDomain"
+	TypeSendingDomainEnvelope         = "SendingDomainEnvelope"
+	TypeSendingWindow                 = "SendingWindow"
+	TypeServiceCredential             = "ServiceCredential"
+	TypeSignupItem                    = "SignupItem"
+	TypeSignupSurveyResponse          = "SignupSurveyResponse"
+	TypeStaffMember                   = "StaffMember"
+	TypeStartToken                    = "StartToken"
+	TypeSuppression                   = "Suppression"
+	TypeTag                           = "Tag"
+	TypeTrackedLink                   = "TrackedLink"
+	TypeTrackingDomain                = "TrackingDomain"
+	TypeTrackingHostChange            = "TrackingHostChange"
+	TypeUnsubscribe                   = "Unsubscribe"
+	TypeUsage                         = "Usage"
+	TypeUser                          = "User"
+	TypeUserIdentity                  = "UserIdentity"
+	TypeUserTombstone                 = "UserTombstone"
+	TypeVisitor                       = "Visitor"
+	TypeWebhookEndpoint               = "WebhookEndpoint"
+	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
+	TypeWorkspace                     = "Workspace"
+	TypeWorkspaceStanding             = "WorkspaceStanding"
 )
 
 // ApiTokenMutation represents an operation that mutates the ApiToken nodes in the graph.
@@ -38079,25 +38081,27 @@ func (m *DownloadLinkMutation) ResetEdge(name string) error {
 // EmailTemplateMutation represents an operation that mutates the EmailTemplate nodes in the graph.
 type EmailTemplateMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	revision         *int64
-	addrevision      *int64
-	name             *string
-	subject          *string
-	body             *string
-	doc              *json.RawMessage
-	appenddoc        json.RawMessage
-	editor_version   *string
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	done             bool
-	oldValue         func(context.Context) (*EmailTemplate, error)
-	predicates       []predicate.EmailTemplate
+	op                       Op
+	typ                      string
+	id                       *int64
+	created_at               *time.Time
+	updated_at               *time.Time
+	revision                 *int64
+	addrevision              *int64
+	name                     *string
+	subject                  *string
+	body                     *string
+	doc                      *json.RawMessage
+	appenddoc                json.RawMessage
+	editor_version           *string
+	clearedFields            map[string]struct{}
+	workspace                *int64
+	clearedworkspace         bool
+	transactional_use        *int64
+	clearedtransactional_use bool
+	done                     bool
+	oldValue                 func(context.Context) (*EmailTemplate, error)
+	predicates               []predicate.EmailTemplate
 }
 
 var _ ent.Mutation = (*EmailTemplateMutation)(nil)
@@ -38617,6 +38621,45 @@ func (m *EmailTemplateMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by id.
+func (m *EmailTemplateMutation) SetTransactionalUseID(id int64) {
+	m.transactional_use = &id
+}
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (m *EmailTemplateMutation) ClearTransactionalUse() {
+	m.clearedtransactional_use = true
+}
+
+// TransactionalUseCleared reports if the "transactional_use" edge to the EmailTemplateTransactionalUse entity was cleared.
+func (m *EmailTemplateMutation) TransactionalUseCleared() bool {
+	return m.clearedtransactional_use
+}
+
+// TransactionalUseID returns the "transactional_use" edge ID in the mutation.
+func (m *EmailTemplateMutation) TransactionalUseID() (id int64, exists bool) {
+	if m.transactional_use != nil {
+		return *m.transactional_use, true
+	}
+	return
+}
+
+// TransactionalUseIDs returns the "transactional_use" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TransactionalUseID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateMutation) TransactionalUseIDs() (ids []int64) {
+	if id := m.transactional_use; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTransactionalUse resets all changes to the "transactional_use" edge.
+func (m *EmailTemplateMutation) ResetTransactionalUse() {
+	m.transactional_use = nil
+	m.clearedtransactional_use = false
+}
+
 // Where appends a list predicates to the EmailTemplateMutation builder.
 func (m *EmailTemplateMutation) Where(ps ...predicate.EmailTemplate) {
 	m.predicates = append(m.predicates, ps...)
@@ -38916,9 +38959,12 @@ func (m *EmailTemplateMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EmailTemplateMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, emailtemplate.EdgeWorkspace)
+	}
+	if m.transactional_use != nil {
+		edges = append(edges, emailtemplate.EdgeTransactionalUse)
 	}
 	return edges
 }
@@ -38931,13 +38977,17 @@ func (m *EmailTemplateMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case emailtemplate.EdgeTransactionalUse:
+		if id := m.transactional_use; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EmailTemplateMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -38949,9 +38999,12 @@ func (m *EmailTemplateMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EmailTemplateMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, emailtemplate.EdgeWorkspace)
+	}
+	if m.clearedtransactional_use {
+		edges = append(edges, emailtemplate.EdgeTransactionalUse)
 	}
 	return edges
 }
@@ -38962,6 +39015,8 @@ func (m *EmailTemplateMutation) EdgeCleared(name string) bool {
 	switch name {
 	case emailtemplate.EdgeWorkspace:
 		return m.clearedworkspace
+	case emailtemplate.EdgeTransactionalUse:
+		return m.clearedtransactional_use
 	}
 	return false
 }
@@ -38972,6 +39027,9 @@ func (m *EmailTemplateMutation) ClearEdge(name string) error {
 	switch name {
 	case emailtemplate.EdgeWorkspace:
 		m.ClearWorkspace()
+		return nil
+	case emailtemplate.EdgeTransactionalUse:
+		m.ClearTransactionalUse()
 		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate unique edge %s", name)
@@ -38984,8 +39042,608 @@ func (m *EmailTemplateMutation) ResetEdge(name string) error {
 	case emailtemplate.EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
+	case emailtemplate.EdgeTransactionalUse:
+		m.ResetTransactionalUse()
+		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate edge %s", name)
+}
+
+// EmailTemplateTransactionalUseMutation represents an operation that mutates the EmailTemplateTransactionalUse nodes in the graph.
+type EmailTemplateTransactionalUseMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	template         *int64
+	clearedtemplate  bool
+	done             bool
+	oldValue         func(context.Context) (*EmailTemplateTransactionalUse, error)
+	predicates       []predicate.EmailTemplateTransactionalUse
+}
+
+var _ ent.Mutation = (*EmailTemplateTransactionalUseMutation)(nil)
+
+// emailtemplatetransactionaluseOption allows management of the mutation configuration using functional options.
+type emailtemplatetransactionaluseOption func(*EmailTemplateTransactionalUseMutation)
+
+// newEmailTemplateTransactionalUseMutation creates new mutation for the EmailTemplateTransactionalUse entity.
+func newEmailTemplateTransactionalUseMutation(c config, op Op, opts ...emailtemplatetransactionaluseOption) *EmailTemplateTransactionalUseMutation {
+	m := &EmailTemplateTransactionalUseMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeEmailTemplateTransactionalUse,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withEmailTemplateTransactionalUseID sets the ID field of the mutation.
+func withEmailTemplateTransactionalUseID(id int64) emailtemplatetransactionaluseOption {
+	return func(m *EmailTemplateTransactionalUseMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EmailTemplateTransactionalUse
+		)
+		m.oldValue = func(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EmailTemplateTransactionalUse.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEmailTemplateTransactionalUse sets the old EmailTemplateTransactionalUse of the mutation.
+func withEmailTemplateTransactionalUse(node *EmailTemplateTransactionalUse) emailtemplatetransactionaluseOption {
+	return func(m *EmailTemplateTransactionalUseMutation) {
+		m.oldValue = func(context.Context) (*EmailTemplateTransactionalUse, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EmailTemplateTransactionalUseMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EmailTemplateTransactionalUseMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EmailTemplateTransactionalUse entities.
+func (m *EmailTemplateTransactionalUseMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EmailTemplateTransactionalUseMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EmailTemplateTransactionalUseMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().EmailTemplateTransactionalUse.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *EmailTemplateTransactionalUseMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *EmailTemplateTransactionalUseMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EmailTemplateTransactionalUse entity.
+// If the EmailTemplateTransactionalUse object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateTransactionalUseMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *EmailTemplateTransactionalUseMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *EmailTemplateTransactionalUseMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *EmailTemplateTransactionalUseMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EmailTemplateTransactionalUse entity.
+// If the EmailTemplateTransactionalUse object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateTransactionalUseMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *EmailTemplateTransactionalUseMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *EmailTemplateTransactionalUseMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *EmailTemplateTransactionalUseMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the EmailTemplateTransactionalUse entity.
+// If the EmailTemplateTransactionalUse object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateTransactionalUseMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *EmailTemplateTransactionalUseMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetTemplateID sets the "template_id" field.
+func (m *EmailTemplateTransactionalUseMutation) SetTemplateID(i int64) {
+	m.template = &i
+}
+
+// TemplateID returns the value of the "template_id" field in the mutation.
+func (m *EmailTemplateTransactionalUseMutation) TemplateID() (r int64, exists bool) {
+	v := m.template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTemplateID returns the old "template_id" field's value of the EmailTemplateTransactionalUse entity.
+// If the EmailTemplateTransactionalUse object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateTransactionalUseMutation) OldTemplateID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTemplateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTemplateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemplateID: %w", err)
+	}
+	return oldValue.TemplateID, nil
+}
+
+// ResetTemplateID resets all changes to the "template_id" field.
+func (m *EmailTemplateTransactionalUseMutation) ResetTemplateID() {
+	m.template = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *EmailTemplateTransactionalUseMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[emailtemplatetransactionaluse.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *EmailTemplateTransactionalUseMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateTransactionalUseMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *EmailTemplateTransactionalUseMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearTemplate clears the "template" edge to the EmailTemplate entity.
+func (m *EmailTemplateTransactionalUseMutation) ClearTemplate() {
+	m.clearedtemplate = true
+	m.clearedFields[emailtemplatetransactionaluse.FieldTemplateID] = struct{}{}
+}
+
+// TemplateCleared reports if the "template" edge to the EmailTemplate entity was cleared.
+func (m *EmailTemplateTransactionalUseMutation) TemplateCleared() bool {
+	return m.clearedtemplate
+}
+
+// TemplateIDs returns the "template" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TemplateID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateTransactionalUseMutation) TemplateIDs() (ids []int64) {
+	if id := m.template; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTemplate resets all changes to the "template" edge.
+func (m *EmailTemplateTransactionalUseMutation) ResetTemplate() {
+	m.template = nil
+	m.clearedtemplate = false
+}
+
+// Where appends a list predicates to the EmailTemplateTransactionalUseMutation builder.
+func (m *EmailTemplateTransactionalUseMutation) Where(ps ...predicate.EmailTemplateTransactionalUse) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the EmailTemplateTransactionalUseMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *EmailTemplateTransactionalUseMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.EmailTemplateTransactionalUse, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *EmailTemplateTransactionalUseMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *EmailTemplateTransactionalUseMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (EmailTemplateTransactionalUse).
+func (m *EmailTemplateTransactionalUseMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *EmailTemplateTransactionalUseMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, emailtemplatetransactionaluse.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, emailtemplatetransactionaluse.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, emailtemplatetransactionaluse.FieldWorkspaceID)
+	}
+	if m.template != nil {
+		fields = append(fields, emailtemplatetransactionaluse.FieldTemplateID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *EmailTemplateTransactionalUseMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case emailtemplatetransactionaluse.FieldCreatedAt:
+		return m.CreatedAt()
+	case emailtemplatetransactionaluse.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case emailtemplatetransactionaluse.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case emailtemplatetransactionaluse.FieldTemplateID:
+		return m.TemplateID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EmailTemplateTransactionalUseMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case emailtemplatetransactionaluse.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case emailtemplatetransactionaluse.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case emailtemplatetransactionaluse.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case emailtemplatetransactionaluse.FieldTemplateID:
+		return m.OldTemplateID(ctx)
+	}
+	return nil, fmt.Errorf("unknown EmailTemplateTransactionalUse field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailTemplateTransactionalUseMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case emailtemplatetransactionaluse.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case emailtemplatetransactionaluse.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case emailtemplatetransactionaluse.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case emailtemplatetransactionaluse.FieldTemplateID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTemplateID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *EmailTemplateTransactionalUseMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *EmailTemplateTransactionalUseMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailTemplateTransactionalUseMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *EmailTemplateTransactionalUseMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *EmailTemplateTransactionalUseMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *EmailTemplateTransactionalUseMutation) ResetField(name string) error {
+	switch name {
+	case emailtemplatetransactionaluse.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case emailtemplatetransactionaluse.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case emailtemplatetransactionaluse.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case emailtemplatetransactionaluse.FieldTemplateID:
+		m.ResetTemplateID()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, emailtemplatetransactionaluse.EdgeWorkspace)
+	}
+	if m.template != nil {
+		edges = append(edges, emailtemplatetransactionaluse.EdgeTemplate)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case emailtemplatetransactionaluse.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case emailtemplatetransactionaluse.EdgeTemplate:
+		if id := m.template; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, emailtemplatetransactionaluse.EdgeWorkspace)
+	}
+	if m.clearedtemplate {
+		edges = append(edges, emailtemplatetransactionaluse.EdgeTemplate)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *EmailTemplateTransactionalUseMutation) EdgeCleared(name string) bool {
+	switch name {
+	case emailtemplatetransactionaluse.EdgeWorkspace:
+		return m.clearedworkspace
+	case emailtemplatetransactionaluse.EdgeTemplate:
+		return m.clearedtemplate
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *EmailTemplateTransactionalUseMutation) ClearEdge(name string) error {
+	switch name {
+	case emailtemplatetransactionaluse.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case emailtemplatetransactionaluse.EdgeTemplate:
+		m.ClearTemplate()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *EmailTemplateTransactionalUseMutation) ResetEdge(name string) error {
+	switch name {
+	case emailtemplatetransactionaluse.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case emailtemplatetransactionaluse.EdgeTemplate:
+		m.ResetTemplate()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateTransactionalUse edge %s", name)
 }
 
 // EngagementTrackingConsentMutation represents an operation that mutates the EngagementTrackingConsent nodes in the graph.
@@ -96394,242 +97052,245 @@ func (m *WebhookEndpointHealthMutation) ResetEdge(name string) error {
 // WorkspaceMutation represents an operation that mutates the Workspace nodes in the graph.
 type WorkspaceMutation struct {
 	config
-	op                                   Op
-	typ                                  string
-	id                                   *int64
-	created_at                           *time.Time
-	updated_at                           *time.Time
-	discarded_at                         *time.Time
-	revision                             *int64
-	addrevision                          *int64
-	name                                 *string
-	public_id                            *string
-	collect_key                          *string
-	require_confirmed_opt_in             *bool
-	confirmation_from_email              *string
-	confirmation_from_name               *string
-	confirmation_subject                 *string
-	confirmation_intro                   *string
-	postal_address                       *string
-	retention_days                       *int
-	addretention_days                    *int
-	timezone                             *string
-	engagement_tracking_default          *workspace.EngagementTrackingDefault
-	reporting_currency                   *string
-	attribution_window_days              *int
-	addattribution_window_days           *int
-	send_cap                             *int
-	addsend_cap                          *int
-	domain_join_enabled                  *bool
-	link_identity_enabled                *bool
-	link_identity_hosts                  *[]string
-	appendlink_identity_hosts            []string
-	second_factor_required_at            *time.Time
-	erased_at                            *time.Time
-	suspended_at                         *time.Time
-	suspended_by_kind                    *workspace.SuspendedByKind
-	suspended_by_id                      *string
-	suspension_reason                    *string
-	cleared_at                           *time.Time
-	abuse_exempt                         *bool
-	clearedFields                        map[string]struct{}
-	contacts                             map[int64]struct{}
-	removedcontacts                      map[int64]struct{}
-	clearedcontacts                      bool
-	custom_fields                        map[int64]struct{}
-	removedcustom_fields                 map[int64]struct{}
-	clearedcustom_fields                 bool
-	tags                                 map[int64]struct{}
-	removedtags                          map[int64]struct{}
-	clearedtags                          bool
-	contact_dates                        map[int64]struct{}
-	removedcontact_dates                 map[int64]struct{}
-	clearedcontact_dates                 bool
-	segments                             map[int64]struct{}
-	removedsegments                      map[int64]struct{}
-	clearedsegments                      bool
-	events                               map[int64]struct{}
-	removedevents                        map[int64]struct{}
-	clearedevents                        bool
-	event_journal_entries                map[int64]struct{}
-	removedevent_journal_entries         map[int64]struct{}
-	clearedevent_journal_entries         bool
-	orders                               map[int64]struct{}
-	removedorders                        map[int64]struct{}
-	clearedorders                        bool
-	order_movements                      map[int64]struct{}
-	removedorder_movements               map[int64]struct{}
-	clearedorder_movements               bool
-	held_order_events                    map[int64]struct{}
-	removedheld_order_events             map[int64]struct{}
-	clearedheld_order_events             bool
-	visitors                             map[int64]struct{}
-	removedvisitors                      map[int64]struct{}
-	clearedvisitors                      bool
-	bindings                             map[int64]struct{}
-	removedbindings                      map[int64]struct{}
-	clearedbindings                      bool
-	start_tokens                         map[int64]struct{}
-	removedstart_tokens                  map[int64]struct{}
-	clearedstart_tokens                  bool
-	download_links                       map[int64]struct{}
-	removeddownload_links                map[int64]struct{}
-	cleareddownload_links                bool
-	api_tokens                           map[int64]struct{}
-	removedapi_tokens                    map[int64]struct{}
-	clearedapi_tokens                    bool
-	oauth_codes                          map[int64]struct{}
-	removedoauth_codes                   map[int64]struct{}
-	clearedoauth_codes                   bool
-	integrations                         map[int64]struct{}
-	removedintegrations                  map[int64]struct{}
-	clearedintegrations                  bool
-	sending_domains                      map[int64]struct{}
-	removedsending_domains               map[int64]struct{}
-	clearedsending_domains               bool
-	join_domains                         map[int64]struct{}
-	removedjoin_domains                  map[int64]struct{}
-	clearedjoin_domains                  bool
-	tracking_domains                     map[int64]struct{}
-	removedtracking_domains              map[int64]struct{}
-	clearedtracking_domains              bool
-	provider_limiters                    map[int64]struct{}
-	removedprovider_limiters             map[int64]struct{}
-	clearedprovider_limiters             bool
-	send_cap_limiters                    map[int64]struct{}
-	removedsend_cap_limiters             map[int64]struct{}
-	clearedsend_cap_limiters             bool
-	holds                                map[int64]struct{}
-	removedholds                         map[int64]struct{}
-	clearedholds                         bool
-	frequency_caps                       map[int64]struct{}
-	removedfrequency_caps                map[int64]struct{}
-	clearedfrequency_caps                bool
-	control_group_periods                map[int64]struct{}
-	removedcontrol_group_periods         map[int64]struct{}
-	clearedcontrol_group_periods         bool
-	frequency_counts                     map[int64]struct{}
-	removedfrequency_counts              map[int64]struct{}
-	clearedfrequency_counts              bool
-	contact_imports                      map[int64]struct{}
-	removedcontact_imports               map[int64]struct{}
-	clearedcontact_imports               bool
-	contact_import_chunks                map[int64]struct{}
-	removedcontact_import_chunks         map[int64]struct{}
-	clearedcontact_import_chunks         bool
-	contact_import_report_rows           map[int64]struct{}
-	removedcontact_import_report_rows    map[int64]struct{}
-	clearedcontact_import_report_rows    bool
-	sending_windows                      map[int64]struct{}
-	removedsending_windows               map[int64]struct{}
-	clearedsending_windows               bool
-	broadcasts                           map[int64]struct{}
-	removedbroadcasts                    map[int64]struct{}
-	clearedbroadcasts                    bool
-	broadcast_recipients                 map[int64]struct{}
-	removedbroadcast_recipients          map[int64]struct{}
-	clearedbroadcast_recipients          bool
-	broadcast_figures                    map[int64]struct{}
-	removedbroadcast_figures             map[int64]struct{}
-	clearedbroadcast_figures             bool
-	automation_figures                   map[int64]struct{}
-	removedautomation_figures            map[int64]struct{}
-	clearedautomation_figures            bool
-	automation_skipped_entries           map[int64]struct{}
-	removedautomation_skipped_entries    map[int64]struct{}
-	clearedautomation_skipped_entries    bool
-	automation_occurrence_cursors        map[int64]struct{}
-	removedautomation_occurrence_cursors map[int64]struct{}
-	clearedautomation_occurrence_cursors bool
-	email_templates                      map[int64]struct{}
-	removedemail_templates               map[int64]struct{}
-	clearedemail_templates               bool
-	brand_kits                           map[int64]struct{}
-	removedbrand_kits                    map[int64]struct{}
-	clearedbrand_kits                    bool
-	identity_secrets                     map[int64]struct{}
-	removedidentity_secrets              map[int64]struct{}
-	clearedidentity_secrets              bool
-	automations                          map[int64]struct{}
-	removedautomations                   map[int64]struct{}
-	clearedautomations                   bool
-	automation_versions                  map[int64]struct{}
-	removedautomation_versions           map[int64]struct{}
-	clearedautomation_versions           bool
-	automation_runs                      map[int64]struct{}
-	removedautomation_runs               map[int64]struct{}
-	clearedautomation_runs               bool
-	automation_step_records              map[int64]struct{}
-	removedautomation_step_records       map[int64]struct{}
-	clearedautomation_step_records       bool
-	rules                                map[int64]struct{}
-	removedrules                         map[int64]struct{}
-	clearedrules                         bool
-	rule_versions                        map[int64]struct{}
-	removedrule_versions                 map[int64]struct{}
-	clearedrule_versions                 bool
-	rule_version_triggers                map[int64]struct{}
-	removedrule_version_triggers         map[int64]struct{}
-	clearedrule_version_triggers         bool
-	rule_firings                         map[int64]struct{}
-	removedrule_firings                  map[int64]struct{}
-	clearedrule_firings                  bool
-	webhook_endpoints                    map[int64]struct{}
-	removedwebhook_endpoints             map[int64]struct{}
-	clearedwebhook_endpoints             bool
-	suppressions                         map[int64]struct{}
-	removedsuppressions                  map[int64]struct{}
-	clearedsuppressions                  bool
-	unsubscribes                         map[int64]struct{}
-	removedunsubscribes                  map[int64]struct{}
-	clearedunsubscribes                  bool
-	confirmations                        map[int64]struct{}
-	removedconfirmations                 map[int64]struct{}
-	clearedconfirmations                 bool
-	consent_stamps                       map[int64]struct{}
-	removedconsent_stamps                map[int64]struct{}
-	clearedconsent_stamps                bool
-	engagement_tracking_consents         map[int64]struct{}
-	removedengagement_tracking_consents  map[int64]struct{}
-	clearedengagement_tracking_consents  bool
-	outbound_messages                    map[int64]struct{}
-	removedoutbound_messages             map[int64]struct{}
-	clearedoutbound_messages             bool
-	tracked_links                        map[int64]struct{}
-	removedtracked_links                 map[int64]struct{}
-	clearedtracked_links                 bool
-	captured_messages                    map[int64]struct{}
-	removedcaptured_messages             map[int64]struct{}
-	clearedcaptured_messages             bool
-	memberships                          map[int64]struct{}
-	removedmemberships                   map[int64]struct{}
-	clearedmemberships                   bool
-	invitations                          map[int64]struct{}
-	removedinvitations                   map[int64]struct{}
-	clearedinvitations                   bool
-	audit_entries                        map[int64]struct{}
-	removedaudit_entries                 map[int64]struct{}
-	clearedaudit_entries                 bool
-	erasures                             map[int64]struct{}
-	removederasures                      map[int64]struct{}
-	clearederasures                      bool
-	usages                               map[int64]struct{}
-	removedusages                        map[int64]struct{}
-	clearedusages                        bool
-	integration_provider_states          map[int64]struct{}
-	removedintegration_provider_states   map[int64]struct{}
-	clearedintegration_provider_states   bool
-	sending_domain_envelopes             map[int64]struct{}
-	removedsending_domain_envelopes      map[int64]struct{}
-	clearedsending_domain_envelopes      bool
-	webhook_endpoint_healths             map[int64]struct{}
-	removedwebhook_endpoint_healths      map[int64]struct{}
-	clearedwebhook_endpoint_healths      bool
-	standing                             *int64
-	clearedstanding                      bool
-	done                                 bool
-	oldValue                             func(context.Context) (*Workspace, error)
-	predicates                           []predicate.Workspace
+	op                                       Op
+	typ                                      string
+	id                                       *int64
+	created_at                               *time.Time
+	updated_at                               *time.Time
+	discarded_at                             *time.Time
+	revision                                 *int64
+	addrevision                              *int64
+	name                                     *string
+	public_id                                *string
+	collect_key                              *string
+	require_confirmed_opt_in                 *bool
+	confirmation_from_email                  *string
+	confirmation_from_name                   *string
+	confirmation_subject                     *string
+	confirmation_intro                       *string
+	postal_address                           *string
+	retention_days                           *int
+	addretention_days                        *int
+	timezone                                 *string
+	engagement_tracking_default              *workspace.EngagementTrackingDefault
+	reporting_currency                       *string
+	attribution_window_days                  *int
+	addattribution_window_days               *int
+	send_cap                                 *int
+	addsend_cap                              *int
+	domain_join_enabled                      *bool
+	link_identity_enabled                    *bool
+	link_identity_hosts                      *[]string
+	appendlink_identity_hosts                []string
+	second_factor_required_at                *time.Time
+	erased_at                                *time.Time
+	suspended_at                             *time.Time
+	suspended_by_kind                        *workspace.SuspendedByKind
+	suspended_by_id                          *string
+	suspension_reason                        *string
+	cleared_at                               *time.Time
+	abuse_exempt                             *bool
+	clearedFields                            map[string]struct{}
+	contacts                                 map[int64]struct{}
+	removedcontacts                          map[int64]struct{}
+	clearedcontacts                          bool
+	custom_fields                            map[int64]struct{}
+	removedcustom_fields                     map[int64]struct{}
+	clearedcustom_fields                     bool
+	tags                                     map[int64]struct{}
+	removedtags                              map[int64]struct{}
+	clearedtags                              bool
+	contact_dates                            map[int64]struct{}
+	removedcontact_dates                     map[int64]struct{}
+	clearedcontact_dates                     bool
+	segments                                 map[int64]struct{}
+	removedsegments                          map[int64]struct{}
+	clearedsegments                          bool
+	events                                   map[int64]struct{}
+	removedevents                            map[int64]struct{}
+	clearedevents                            bool
+	event_journal_entries                    map[int64]struct{}
+	removedevent_journal_entries             map[int64]struct{}
+	clearedevent_journal_entries             bool
+	orders                                   map[int64]struct{}
+	removedorders                            map[int64]struct{}
+	clearedorders                            bool
+	order_movements                          map[int64]struct{}
+	removedorder_movements                   map[int64]struct{}
+	clearedorder_movements                   bool
+	held_order_events                        map[int64]struct{}
+	removedheld_order_events                 map[int64]struct{}
+	clearedheld_order_events                 bool
+	visitors                                 map[int64]struct{}
+	removedvisitors                          map[int64]struct{}
+	clearedvisitors                          bool
+	bindings                                 map[int64]struct{}
+	removedbindings                          map[int64]struct{}
+	clearedbindings                          bool
+	start_tokens                             map[int64]struct{}
+	removedstart_tokens                      map[int64]struct{}
+	clearedstart_tokens                      bool
+	download_links                           map[int64]struct{}
+	removeddownload_links                    map[int64]struct{}
+	cleareddownload_links                    bool
+	api_tokens                               map[int64]struct{}
+	removedapi_tokens                        map[int64]struct{}
+	clearedapi_tokens                        bool
+	oauth_codes                              map[int64]struct{}
+	removedoauth_codes                       map[int64]struct{}
+	clearedoauth_codes                       bool
+	integrations                             map[int64]struct{}
+	removedintegrations                      map[int64]struct{}
+	clearedintegrations                      bool
+	sending_domains                          map[int64]struct{}
+	removedsending_domains                   map[int64]struct{}
+	clearedsending_domains                   bool
+	join_domains                             map[int64]struct{}
+	removedjoin_domains                      map[int64]struct{}
+	clearedjoin_domains                      bool
+	tracking_domains                         map[int64]struct{}
+	removedtracking_domains                  map[int64]struct{}
+	clearedtracking_domains                  bool
+	provider_limiters                        map[int64]struct{}
+	removedprovider_limiters                 map[int64]struct{}
+	clearedprovider_limiters                 bool
+	send_cap_limiters                        map[int64]struct{}
+	removedsend_cap_limiters                 map[int64]struct{}
+	clearedsend_cap_limiters                 bool
+	holds                                    map[int64]struct{}
+	removedholds                             map[int64]struct{}
+	clearedholds                             bool
+	frequency_caps                           map[int64]struct{}
+	removedfrequency_caps                    map[int64]struct{}
+	clearedfrequency_caps                    bool
+	control_group_periods                    map[int64]struct{}
+	removedcontrol_group_periods             map[int64]struct{}
+	clearedcontrol_group_periods             bool
+	frequency_counts                         map[int64]struct{}
+	removedfrequency_counts                  map[int64]struct{}
+	clearedfrequency_counts                  bool
+	contact_imports                          map[int64]struct{}
+	removedcontact_imports                   map[int64]struct{}
+	clearedcontact_imports                   bool
+	contact_import_chunks                    map[int64]struct{}
+	removedcontact_import_chunks             map[int64]struct{}
+	clearedcontact_import_chunks             bool
+	contact_import_report_rows               map[int64]struct{}
+	removedcontact_import_report_rows        map[int64]struct{}
+	clearedcontact_import_report_rows        bool
+	sending_windows                          map[int64]struct{}
+	removedsending_windows                   map[int64]struct{}
+	clearedsending_windows                   bool
+	broadcasts                               map[int64]struct{}
+	removedbroadcasts                        map[int64]struct{}
+	clearedbroadcasts                        bool
+	broadcast_recipients                     map[int64]struct{}
+	removedbroadcast_recipients              map[int64]struct{}
+	clearedbroadcast_recipients              bool
+	broadcast_figures                        map[int64]struct{}
+	removedbroadcast_figures                 map[int64]struct{}
+	clearedbroadcast_figures                 bool
+	automation_figures                       map[int64]struct{}
+	removedautomation_figures                map[int64]struct{}
+	clearedautomation_figures                bool
+	automation_skipped_entries               map[int64]struct{}
+	removedautomation_skipped_entries        map[int64]struct{}
+	clearedautomation_skipped_entries        bool
+	automation_occurrence_cursors            map[int64]struct{}
+	removedautomation_occurrence_cursors     map[int64]struct{}
+	clearedautomation_occurrence_cursors     bool
+	email_templates                          map[int64]struct{}
+	removedemail_templates                   map[int64]struct{}
+	clearedemail_templates                   bool
+	email_template_transactional_uses        map[int64]struct{}
+	removedemail_template_transactional_uses map[int64]struct{}
+	clearedemail_template_transactional_uses bool
+	brand_kits                               map[int64]struct{}
+	removedbrand_kits                        map[int64]struct{}
+	clearedbrand_kits                        bool
+	identity_secrets                         map[int64]struct{}
+	removedidentity_secrets                  map[int64]struct{}
+	clearedidentity_secrets                  bool
+	automations                              map[int64]struct{}
+	removedautomations                       map[int64]struct{}
+	clearedautomations                       bool
+	automation_versions                      map[int64]struct{}
+	removedautomation_versions               map[int64]struct{}
+	clearedautomation_versions               bool
+	automation_runs                          map[int64]struct{}
+	removedautomation_runs                   map[int64]struct{}
+	clearedautomation_runs                   bool
+	automation_step_records                  map[int64]struct{}
+	removedautomation_step_records           map[int64]struct{}
+	clearedautomation_step_records           bool
+	rules                                    map[int64]struct{}
+	removedrules                             map[int64]struct{}
+	clearedrules                             bool
+	rule_versions                            map[int64]struct{}
+	removedrule_versions                     map[int64]struct{}
+	clearedrule_versions                     bool
+	rule_version_triggers                    map[int64]struct{}
+	removedrule_version_triggers             map[int64]struct{}
+	clearedrule_version_triggers             bool
+	rule_firings                             map[int64]struct{}
+	removedrule_firings                      map[int64]struct{}
+	clearedrule_firings                      bool
+	webhook_endpoints                        map[int64]struct{}
+	removedwebhook_endpoints                 map[int64]struct{}
+	clearedwebhook_endpoints                 bool
+	suppressions                             map[int64]struct{}
+	removedsuppressions                      map[int64]struct{}
+	clearedsuppressions                      bool
+	unsubscribes                             map[int64]struct{}
+	removedunsubscribes                      map[int64]struct{}
+	clearedunsubscribes                      bool
+	confirmations                            map[int64]struct{}
+	removedconfirmations                     map[int64]struct{}
+	clearedconfirmations                     bool
+	consent_stamps                           map[int64]struct{}
+	removedconsent_stamps                    map[int64]struct{}
+	clearedconsent_stamps                    bool
+	engagement_tracking_consents             map[int64]struct{}
+	removedengagement_tracking_consents      map[int64]struct{}
+	clearedengagement_tracking_consents      bool
+	outbound_messages                        map[int64]struct{}
+	removedoutbound_messages                 map[int64]struct{}
+	clearedoutbound_messages                 bool
+	tracked_links                            map[int64]struct{}
+	removedtracked_links                     map[int64]struct{}
+	clearedtracked_links                     bool
+	captured_messages                        map[int64]struct{}
+	removedcaptured_messages                 map[int64]struct{}
+	clearedcaptured_messages                 bool
+	memberships                              map[int64]struct{}
+	removedmemberships                       map[int64]struct{}
+	clearedmemberships                       bool
+	invitations                              map[int64]struct{}
+	removedinvitations                       map[int64]struct{}
+	clearedinvitations                       bool
+	audit_entries                            map[int64]struct{}
+	removedaudit_entries                     map[int64]struct{}
+	clearedaudit_entries                     bool
+	erasures                                 map[int64]struct{}
+	removederasures                          map[int64]struct{}
+	clearederasures                          bool
+	usages                                   map[int64]struct{}
+	removedusages                            map[int64]struct{}
+	clearedusages                            bool
+	integration_provider_states              map[int64]struct{}
+	removedintegration_provider_states       map[int64]struct{}
+	clearedintegration_provider_states       bool
+	sending_domain_envelopes                 map[int64]struct{}
+	removedsending_domain_envelopes          map[int64]struct{}
+	clearedsending_domain_envelopes          bool
+	webhook_endpoint_healths                 map[int64]struct{}
+	removedwebhook_endpoint_healths          map[int64]struct{}
+	clearedwebhook_endpoint_healths          bool
+	standing                                 *int64
+	clearedstanding                          bool
+	done                                     bool
+	oldValue                                 func(context.Context) (*Workspace, error)
+	predicates                               []predicate.Workspace
 }
 
 var _ ent.Mutation = (*WorkspaceMutation)(nil)
@@ -100132,6 +100793,60 @@ func (m *WorkspaceMutation) ResetEmailTemplates() {
 	m.removedemail_templates = nil
 }
 
+// AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by ids.
+func (m *WorkspaceMutation) AddEmailTemplateTransactionalUseIDs(ids ...int64) {
+	if m.email_template_transactional_uses == nil {
+		m.email_template_transactional_uses = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.email_template_transactional_uses[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEmailTemplateTransactionalUses clears the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity.
+func (m *WorkspaceMutation) ClearEmailTemplateTransactionalUses() {
+	m.clearedemail_template_transactional_uses = true
+}
+
+// EmailTemplateTransactionalUsesCleared reports if the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity was cleared.
+func (m *WorkspaceMutation) EmailTemplateTransactionalUsesCleared() bool {
+	return m.clearedemail_template_transactional_uses
+}
+
+// RemoveEmailTemplateTransactionalUseIDs removes the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
+func (m *WorkspaceMutation) RemoveEmailTemplateTransactionalUseIDs(ids ...int64) {
+	if m.removedemail_template_transactional_uses == nil {
+		m.removedemail_template_transactional_uses = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.email_template_transactional_uses, ids[i])
+		m.removedemail_template_transactional_uses[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEmailTemplateTransactionalUses returns the removed IDs of the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity.
+func (m *WorkspaceMutation) RemovedEmailTemplateTransactionalUsesIDs() (ids []int64) {
+	for id := range m.removedemail_template_transactional_uses {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EmailTemplateTransactionalUsesIDs returns the "email_template_transactional_uses" edge IDs in the mutation.
+func (m *WorkspaceMutation) EmailTemplateTransactionalUsesIDs() (ids []int64) {
+	for id := range m.email_template_transactional_uses {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEmailTemplateTransactionalUses resets all changes to the "email_template_transactional_uses" edge.
+func (m *WorkspaceMutation) ResetEmailTemplateTransactionalUses() {
+	m.email_template_transactional_uses = nil
+	m.clearedemail_template_transactional_uses = false
+	m.removedemail_template_transactional_uses = nil
+}
+
 // AddBrandKitIDs adds the "brand_kits" edge to the BrandKit entity by ids.
 func (m *WorkspaceMutation) AddBrandKitIDs(ids ...int64) {
 	if m.brand_kits == nil {
@@ -102411,7 +103126,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 65)
+	edges := make([]string, 0, 66)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -102522,6 +103237,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.email_templates != nil {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.email_template_transactional_uses != nil {
+		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
 	}
 	if m.brand_kits != nil {
 		edges = append(edges, workspace.EdgeBrandKits)
@@ -102836,6 +103554,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeEmailTemplateTransactionalUses:
+		ids := make([]ent.Value, 0, len(m.email_template_transactional_uses))
+		for id := range m.email_template_transactional_uses {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBrandKits:
 		ids := make([]ent.Value, 0, len(m.brand_kits))
 		for id := range m.brand_kits {
@@ -103008,7 +103732,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 65)
+	edges := make([]string, 0, 66)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -103119,6 +103843,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedemail_templates != nil {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.removedemail_template_transactional_uses != nil {
+		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
 	}
 	if m.removedbrand_kits != nil {
 		edges = append(edges, workspace.EdgeBrandKits)
@@ -103430,6 +104157,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeEmailTemplateTransactionalUses:
+		ids := make([]ent.Value, 0, len(m.removedemail_template_transactional_uses))
+		for id := range m.removedemail_template_transactional_uses {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBrandKits:
 		ids := make([]ent.Value, 0, len(m.removedbrand_kits))
 		for id := range m.removedbrand_kits {
@@ -103598,7 +104331,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 65)
+	edges := make([]string, 0, 66)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -103709,6 +104442,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedemail_templates {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.clearedemail_template_transactional_uses {
+		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
 	}
 	if m.clearedbrand_kits {
 		edges = append(edges, workspace.EdgeBrandKits)
@@ -103875,6 +104611,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedautomation_occurrence_cursors
 	case workspace.EdgeEmailTemplates:
 		return m.clearedemail_templates
+	case workspace.EdgeEmailTemplateTransactionalUses:
+		return m.clearedemail_template_transactional_uses
 	case workspace.EdgeBrandKits:
 		return m.clearedbrand_kits
 	case workspace.EdgeIdentitySecrets:
@@ -104060,6 +104798,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeEmailTemplates:
 		m.ResetEmailTemplates()
+		return nil
+	case workspace.EdgeEmailTemplateTransactionalUses:
+		m.ResetEmailTemplateTransactionalUses()
 		return nil
 	case workspace.EdgeBrandKits:
 		m.ResetBrandKits()
