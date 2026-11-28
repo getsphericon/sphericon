@@ -247,6 +247,17 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
 
+# Babel (workspace 84): called a receiver that answered with an instruction to an agent, then was
+# turned off. Its one Firing is in rule_firings.yml.
+- id: 8410 # fixture: RuleBabelHook
+  revision: 1
+  name: Call the partner
+  status: inactive
+  live_version_id: 8410
+  workspace_id: 84
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 2}}'
+
 # Halcyon (workspace 99): fires on every Event a write through a Connection publishes.
 - id: 9900 # fixture: RuleHalcyonAgentWrites
   revision: 1

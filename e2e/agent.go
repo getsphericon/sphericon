@@ -148,15 +148,26 @@ func (a *Agent) CopyStarter(name string) Draft {
 	}
 	require.NotEmpty(a.w.t, id, "the starter Template %q is listed", name)
 
+	// Message content reaches an agent wrapped as data (ADR 0132): it writes back the value inside.
 	tpl := a.mustCall("templates_get", map[string]any{"id": id})
-	doc, isDoc := tpl["doc"].(map[string]any)
+	doc, isDoc := a.untrusted(tpl, "doc").(map[string]any)
 	require.True(a.w.t, isDoc, "the starter Template carries its document")
-	copied := a.mustCall("templates_create", map[string]any{"name": name + " (copy)", "subject": tpl["subject"], "doc": doc})
-	subject, isSubject := copied["subject"].(string)
+	copied := a.mustCall("templates_create", map[string]any{"name": name + " (copy)", "subject": a.untrusted(tpl, "subject"), "doc": doc})
+	subject, isSubject := a.untrusted(copied, "subject").(string)
 	require.True(a.w.t, isSubject, "the copy carries its subject")
-	copiedDoc, isCopiedDoc := copied["doc"].(map[string]any)
+	copiedDoc, isCopiedDoc := a.untrusted(copied, "doc").(map[string]any)
 	require.True(a.w.t, isCopiedDoc, "the copy carries its document")
 	return Draft{Subject: subject, Doc: copiedDoc}
+}
+
+// untrusted reads the value a tool result wraps under key as {"untrusted_data": value}.
+func (a *Agent) untrusted(result map[string]any, key string) any {
+	a.w.t.Helper()
+	wrapper, isWrapper := result[key].(map[string]any)
+	require.True(a.w.t, isWrapper, "%s arrives wrapped as data", key)
+	value, isWrapped := wrapper["untrusted_data"]
+	require.True(a.w.t, isWrapped, "%s arrives wrapped as data", key)
+	return value
 }
 
 // Edit replaces text in the draft's document: the first text node that contains old.

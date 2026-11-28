@@ -64,12 +64,15 @@ model EmailStep {
   type: "email";
 
   /** Email subject */
+  @untrusted
   subject: string;
 
   /** Email body as HTML. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it */
+  @untrusted
   body: string;
 
   /** The editor's JSON document the body was built from; absent when the body was written as HTML */
+  @untrusted
   doc?: EditorDocument;
 
   /** Version of the editor that rendered the document; absent with it */
@@ -107,12 +110,15 @@ model TelegramStep {
   type: "telegram";
 
   /** The message: Telegram's HTML subset (b, strong, i, em, u, ins, s, strike, del, a with an http(s) href, code, pre, tg-spoiler, blockquote) with Liquid merge tags, whose values are escaped. With an image, its caption. */
+  @untrusted
   text: string;
 
   /** The label of an unsubscribe button under the message; absent for none */
+  @untrusted
   unsubscribeButton?: string;
 
   /** The https image sent with the message; absent for a text message */
+  @untrusted
   imageUrl?: string;
 
   /** The link buttons under the message, one per row, in order */
@@ -161,6 +167,7 @@ model SmsStep {
   type: "sms";
 
   /** The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the Contact's phone with nothing appended. */
+  @untrusted
   text: string;
 
   /** Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083) */
