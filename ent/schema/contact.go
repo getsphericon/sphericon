@@ -18,9 +18,7 @@ type Contact struct {
 }
 
 func (Contact) Annotations() []schema.Annotation {
-	table := TableWithEnumChecks("contacts", Contact{}.Fields())
-	name, expr := LowerCheck("contacts", "email")
-	table.Checks[name] = expr
+	table := WithLowerCheck(TableWithEnumChecks("contacts", Contact{}.Fields()), "email")
 	table = WithFormatCheck(table, "phone", phone.E164Pattern)
 	table = WithFormatCheck(table, "country", bounds.CountryCodePattern)
 	return []schema.Annotation{

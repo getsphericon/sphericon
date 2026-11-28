@@ -2,12 +2,13 @@ package schema
 
 import (
 	"entgo.io/ent"
-	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 )
 
 // LegalDocumentVersion is a published version of a Sign-up item's Legal document (ADR 0062): its
@@ -37,8 +38,8 @@ func (LegalDocumentVersion) Fields() []ent.Field {
 		// The name the Staff member gave the version, unique per item.
 		field.String("label").
 			NotEmpty().
-			MaxLen(64).
-			SchemaType(map[string]string{dialect.Postgres: "varchar(64)"}).
+			MaxLen(bounds.LegalDocumentLabelMaxLength).
+			SchemaType(varchar(bounds.LegalDocumentLabelMaxLength)).
 			Immutable(),
 		// Markdown.
 		field.Text("markdown").

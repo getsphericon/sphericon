@@ -3,6 +3,7 @@
 package schema
 
 import (
+	"fmt"
 	"strings"
 
 	"entgo.io/ent"
@@ -12,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/workspaceid"
 )
 
 type Workspace struct {
@@ -42,8 +44,8 @@ func (Workspace) Fields() []ent.Field {
 		// The Workspace id (ADR 0043): 8 random base62 characters, the Workspace's one public
 		// address. Assigned at creation, never changed, unique; internal/kernel/workspaceid makes it.
 		field.String("public_id").
-			MinLen(8).
-			MaxLen(8).
+			MinLen(workspaceid.Length).
+			MaxLen(workspaceid.Length).
 			Unique().
 			Immutable().
 			Annotations(UniqueOverAll{Reason: "the Workspace's one public address, which a discarded Workspace keeps to be restored"}),
@@ -284,13 +286,11 @@ func workspaceTable() entsql.Annotation {
 	a.Checks["workspaces_suspension_check"] = "(suspended_at IS NULL) = (suspended_by_kind IS NULL)" +
 		" AND (suspended_at IS NULL) = (suspension_reason IS NULL)" +
 		" AND COALESCE(suspended_by_kind = 'staff', false) = (suspended_by_id IS NOT NULL)"
-	a.Checks["workspaces_public_id_max_length_check"] = "char_length(public_id) <= 8"
-	a.Checks["workspaces_public_id_min_length_check"] = "char_length(public_id) >= 8"
+	a.Checks["workspaces_public_id_max_length_check"] = fmt.Sprintf("char_length(public_id) <= %d", workspaceid.Length)
+	a.Checks["workspaces_public_id_min_length_check"] = fmt.Sprintf("char_length(public_id) >= %d", workspaceid.Length)
 	// Each listed host is in the form domainname writes, and the switch is on only with a host listed.
-	a.Checks["workspaces_link_identity_hosts_check"] = "jsonb_typeof(link_identity_hosts) = 'array' AND NOT (link_identity_hosts @? " +
+	a.Checks["workspaces_link_identity_hosts_check"] = jsonCheck("link_identity_hosts", "array") + " AND NOT (link_identity_hosts @? " +
 		"'$[*] ? (@.type() != \"string\" || !(@ like_regex \"" + strings.ReplaceAll(domainname.Pattern, `\`, `\\`) + "\"))')"
 	a.Checks["workspaces_link_identity_check"] = "NOT link_identity_enabled OR jsonb_array_length(link_identity_hosts) > 0"
-	currency, currencyExpr := CurrencyCheck("workspaces", "reporting_currency")
-	a.Checks[currency] = currencyExpr
-	return a
+	return WithFormatCheck(a, "reporting_currency", currencyPattern)
 }

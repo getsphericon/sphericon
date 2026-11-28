@@ -2,17 +2,12 @@ package schema
 
 import (
 	"entgo.io/ent"
-	"entgo.io/ent/dialect"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 )
-
-// otherMaxLen is the length of an `other` text, as the TypeSpec contract declares it.
-const otherMaxLen = 100
-
-// otherColumn gives each `other` text the same cap in the table, so the database refuses a longer one.
-var otherColumn = map[string]string{dialect.Postgres: "varchar(100)"}
 
 // SignupSurveyResponse is one User's answers to the Sign-up survey: one row per User, created
 // when the survey is submitted and removed with the User (the foreign key cascades, ADR 0050).
@@ -45,8 +40,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("founder", "marketer", "developer", "product", "other").
 			Immutable(),
 		field.String("role_other_text").
-			MaxLen(otherMaxLen).
-			SchemaType(otherColumn).
+			MaxLen(bounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -54,8 +49,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other").
 			Immutable(),
 		field.String("company_size_other_text").
-			MaxLen(otherMaxLen).
-			SchemaType(otherColumn).
+			MaxLen(bounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -63,8 +58,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("broadcasts", "automations", "tracking", "migrating", "other").
 			Immutable(),
 		field.String("main_goal_other_text").
-			MaxLen(otherMaxLen).
-			SchemaType(otherColumn).
+			MaxLen(bounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -74,8 +69,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.String("heard_from_other_text").
-			MaxLen(otherMaxLen).
-			SchemaType(otherColumn).
+			MaxLen(bounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),

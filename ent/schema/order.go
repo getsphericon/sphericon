@@ -18,14 +18,12 @@ type Order struct {
 // Annotations checks the credit (at most one of the Broadcast and the Automation, and the click time
 // and the clicked message exactly when one is set) and the currency's form.
 func (Order) Annotations() []schema.Annotation {
-	currency, currencyExpr := CurrencyCheck("orders", "currency")
 	return []schema.Annotation{
-		entsql.Annotation{Table: "orders", Checks: map[string]string{
+		WithFormatCheck(entsql.Annotation{Table: "orders", Checks: map[string]string{
 			"orders_credit_check": "(broadcast_id IS NULL OR automation_id IS NULL) AND " +
 				"(credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND " +
 				"(credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-			currency: currencyExpr,
-		}},
+		}}, "currency", currencyPattern),
 	}
 }
 

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -175,7 +176,9 @@ func (AutomationRun) Fields() []ent.Field {
 		// kind, the receiver's status for http_status, and the first 1 KiB of its answer.
 		// Erased with the row (ADR 0021).
 		field.Enum("failure_kind").
-			Values("invalid_body", "timeout", "blocked_address", "http_status", "network").
+			// invalid_body is the step's own; the rest are the webhook delivery's, which the run
+			// stores as it gets them.
+			Values(append([]string{"invalid_body"}, webhook.ErrorKind("").Values()...)...).
 			Optional().
 			Nillable(),
 		field.Int("failure_status").

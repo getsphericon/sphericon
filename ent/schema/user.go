@@ -14,10 +14,7 @@ type User struct {
 }
 
 func (User) Annotations() []schema.Annotation {
-	name, expr := LowerCheck("users", "email")
-	return []schema.Annotation{
-		entsql.Annotation{Table: "users", Checks: map[string]string{name: expr}},
-	}
+	return []schema.Annotation{WithLowerCheck(entsql.Annotation{Table: "users"}, "email")}
 }
 
 func (User) Mixin() []ent.Mixin {

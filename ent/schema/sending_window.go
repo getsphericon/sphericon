@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"fmt"
 	"strings"
 
 	"entgo.io/ent"
@@ -46,7 +47,7 @@ func (SendingWindow) Annotations() []schema.Annotation {
 		// A day is closed (both null) or open from a minute of the day to a later one, midnight
 		// at its end at most.
 		a.Checks["sending_windows_"+day+"_check"] = "(" + opens + " IS NULL) = (" + closes + " IS NULL) AND " +
-			opens + " >= 0 AND " + opens + " < " + closes + " AND " + closes + " <= 1440"
+			fmt.Sprintf("%s >= %d AND %s < %s AND %s <= %d", opens, bounds.MinuteOfDayMin, opens, closes, closes, bounds.MinuteOfDayMax)
 		open = append(open, opens+" IS NOT NULL")
 	}
 	// A window that never opens in a week would hold its messages for ever.

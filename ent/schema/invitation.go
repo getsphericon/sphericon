@@ -19,9 +19,7 @@ type Invitation struct {
 }
 
 func (Invitation) Annotations() []schema.Annotation {
-	table := TableWithEnumChecks("invitations", Invitation{}.Fields())
-	name, expr := LowerCheck("invitations", "email")
-	table.Checks[name] = expr
+	table := WithLowerCheck(TableWithEnumChecks("invitations", Invitation{}.Fields()), "email")
 	// A pending Invitation has its address and an accepted one has none.
 	table.Checks["invitations_email_check"] = "(accepted_at IS NULL) = (email IS NOT NULL)"
 	return []schema.Annotation{table}
