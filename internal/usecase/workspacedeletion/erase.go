@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -247,6 +248,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastFigure, broadcastfigure.IDIn),
+		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationFigure, automationfigure.IDIn),
 		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
 		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),

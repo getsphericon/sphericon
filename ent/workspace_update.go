@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -1071,6 +1072,21 @@ func (_u *WorkspaceUpdate) AddBroadcasts(v ...*Broadcast) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddBroadcastIDs(ids...)
+}
+
+// AddBroadcastAuthorIDs adds the "broadcast_authors" edge to the BroadcastAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastAuthorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastAuthors adds the "broadcast_authors" edges to the BroadcastAuthor entity.
+func (_u *WorkspaceUpdate) AddBroadcastAuthors(v ...*BroadcastAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastAuthorIDs(ids...)
 }
 
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
@@ -2256,6 +2272,27 @@ func (_u *WorkspaceUpdate) RemoveBroadcasts(v ...*Broadcast) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastIDs(ids...)
+}
+
+// ClearBroadcastAuthors clears all "broadcast_authors" edges to the BroadcastAuthor entity.
+func (_u *WorkspaceUpdate) ClearBroadcastAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastAuthors()
+	return _u
+}
+
+// RemoveBroadcastAuthorIDs removes the "broadcast_authors" edge to BroadcastAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastAuthors removes "broadcast_authors" edges to BroadcastAuthor entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastAuthorIDs(ids...)
 }
 
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
@@ -4642,6 +4679,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastAuthorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -7207,6 +7289,21 @@ func (_u *WorkspaceUpdateOne) AddBroadcasts(v ...*Broadcast) *WorkspaceUpdateOne
 	return _u.AddBroadcastIDs(ids...)
 }
 
+// AddBroadcastAuthorIDs adds the "broadcast_authors" edge to the BroadcastAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastAuthorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastAuthors adds the "broadcast_authors" edges to the BroadcastAuthor entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastAuthors(v ...*BroadcastAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastAuthorIDs(ids...)
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
 func (_u *WorkspaceUpdateOne) AddBroadcastRecipientIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddBroadcastRecipientIDs(ids...)
@@ -8390,6 +8487,27 @@ func (_u *WorkspaceUpdateOne) RemoveBroadcasts(v ...*Broadcast) *WorkspaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastIDs(ids...)
+}
+
+// ClearBroadcastAuthors clears all "broadcast_authors" edges to the BroadcastAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastAuthors()
+	return _u
+}
+
+// RemoveBroadcastAuthorIDs removes the "broadcast_authors" edge to BroadcastAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastAuthors removes "broadcast_authors" edges to BroadcastAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastAuthorIDs(ids...)
 }
 
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
@@ -10806,6 +10924,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastAuthorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

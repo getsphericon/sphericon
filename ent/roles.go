@@ -953,6 +953,77 @@ const (
 	RoleOf_BroadcastCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for BroadcastAuthor.
+const (
+	TypeOf_BroadcastAuthor             = TypeEntity
+	TypeOf_BroadcastAuthors            = TypeOther
+	TypeOf_BroadcastAuthorEdges        = TypeOther
+	EntityOf_BroadcastAuthorEdges      = "BroadcastAuthor"
+	TypeOf_BroadcastAuthorMutation     = TypeOther
+	TypeOf_BroadcastAuthorClient       = TypeClient
+	TypeOf_BroadcastAuthorQuery        = TypeQuery
+	TypeOf_BroadcastAuthorSelect       = TypeQuery
+	TypeOf_BroadcastAuthorGroupBy      = TypeQuery
+	TypeOf_BroadcastAuthorCreate       = TypeCreate
+	TypeOf_BroadcastAuthorCreateBulk   = TypeCreate
+	TypeOf_BroadcastAuthorUpdate       = TypeUpdate
+	TypeOf_BroadcastAuthorUpdateOne    = TypeUpdate
+	TypeOf_BroadcastAuthorDelete       = TypeDelete
+	TypeOf_BroadcastAuthorDeleteOne    = TypeDelete
+	TypeOf_BroadcastAuthorUpsert       = TypeUpsert
+	TypeOf_BroadcastAuthorUpsertOne    = TypeUpsert
+	TypeOf_BroadcastAuthorUpsertBulk   = TypeUpsert
+	EntityOf_BroadcastAuthors          = "BroadcastAuthor"
+	EntityOf_BroadcastAuthor           = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorMutation   = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorClient     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorQuery      = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorSelect     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorGroupBy    = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorCreate     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorCreateBulk = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorUpdate     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorUpdateOne  = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorDelete     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorDeleteOne  = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorUpsert     = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorUpsertOne  = "BroadcastAuthor"
+	EntityOf_BroadcastAuthorUpsertBulk = "BroadcastAuthor"
+)
+
+// The reads and the writes ent's methods for BroadcastAuthor start.
+const (
+	RoleOf_BroadcastAuthorClient_Create                = RoleStart
+	RoleOf_BroadcastAuthorClient_CreateBulk            = RoleStart
+	RoleOf_BroadcastAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_BroadcastAuthorClient_Update                = RoleStart
+	RoleOf_BroadcastAuthorClient_UpdateOne             = RoleStart
+	RoleOf_BroadcastAuthorClient_Delete                = RoleStart
+	RoleOf_BroadcastAuthorClient_Query                 = RoleRead
+	RoleOf_BroadcastAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_BroadcastAuthorClient_DeleteOne             = RoleStart
+	RoleOf_BroadcastAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_BroadcastAuthorClient_Get                   = RoleRead
+	RoleOf_BroadcastAuthorClient_GetX                  = RoleRead
+	RoleOf_BroadcastAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastAuthor_QueryWorkspace              = RoleRead
+	RoleOf_BroadcastAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastAuthorClient_QueryBroadcast        = RoleRead
+	RoleOf_BroadcastAuthor_QueryBroadcast              = RoleRead
+	RoleOf_BroadcastAuthorQuery_QueryBroadcast         = RoleRead
+	RoleOf_BroadcastAuthorClient_QueryUser             = RoleRead
+	RoleOf_BroadcastAuthor_QueryUser                   = RoleRead
+	RoleOf_BroadcastAuthorQuery_QueryUser              = RoleRead
+	RoleOf_BroadcastAuthorClient_QueryToken            = RoleRead
+	RoleOf_BroadcastAuthor_QueryToken                  = RoleRead
+	RoleOf_BroadcastAuthorQuery_QueryToken             = RoleRead
+	RoleOf_BroadcastAuthor_Update                      = RoleStart
+	RoleOf_BroadcastAuthorCreate_OnConflict            = RoleStart
+	RoleOf_BroadcastAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_BroadcastAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_BroadcastAuthorCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for BroadcastFigure.
 const (
 	TypeOf_BroadcastFigure             = TypeEntity
@@ -6182,6 +6253,9 @@ const (
 	RoleOf_WorkspaceClient_QueryBroadcasts                     = RoleRead
 	RoleOf_Workspace_QueryBroadcasts                           = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcasts                      = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastAuthors               = RoleRead
+	RoleOf_Workspace_QueryBroadcastAuthors                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastAuthors                = RoleRead
 	RoleOf_WorkspaceClient_QueryBroadcastRecipients            = RoleRead
 	RoleOf_Workspace_QueryBroadcastRecipients                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastRecipients             = RoleRead

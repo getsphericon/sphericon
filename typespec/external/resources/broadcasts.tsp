@@ -202,6 +202,13 @@ interface Broadcasts
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   cancel(...ResourceParameters<BroadcastResource>): BroadcastResource | Problem;
 
+  /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. Not send-class: over MCP no mcp:send. */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  review(...ResourceParameters<BroadcastResource>): BroadcastReview | Problem;
+
   /** Read the delivery report: sent, skipped, failed, opened and clicked counts */
   @action("report")
   @get

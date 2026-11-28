@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -518,6 +519,21 @@ func init() {
 	broadcastDescLinkTracking := broadcastFields[11].Descriptor()
 	// broadcast.DefaultLinkTracking holds the default value on creation for the link_tracking field.
 	broadcast.DefaultLinkTracking = broadcastDescLinkTracking.Default.(bool)
+	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
+	broadcastauthorMixinFields0 := broadcastauthorMixin[0].Fields()
+	_ = broadcastauthorMixinFields0
+	broadcastauthorFields := schema.BroadcastAuthor{}.Fields()
+	_ = broadcastauthorFields
+	// broadcastauthorDescCreatedAt is the schema descriptor for created_at field.
+	broadcastauthorDescCreatedAt := broadcastauthorMixinFields0[0].Descriptor()
+	// broadcastauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastauthor.DefaultCreatedAt = broadcastauthorDescCreatedAt.Default.(func() time.Time)
+	// broadcastauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastauthorDescUpdatedAt := broadcastauthorMixinFields0[1].Descriptor()
+	// broadcastauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastauthor.DefaultUpdatedAt = broadcastauthorDescUpdatedAt.Default.(func() time.Time)
+	// broadcastauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastauthor.UpdateDefaultUpdatedAt = broadcastauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	broadcastfigureMixin := schema.BroadcastFigure{}.Mixin()
 	broadcastfigureMixinFields0 := broadcastfigureMixin[0].Fields()
 	_ = broadcastfigureMixinFields0

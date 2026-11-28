@@ -17,6 +17,7 @@ import "../common/crud.tsp";
 import "../common/contact-export.tsp";
 import "../common/lint.tsp";
 import "../common/broadcasts.tsp";
+import "../common/authors.tsp";
 import "../common/holds.tsp";
 import "../common/outcomes.tsp";
 import "../common/consent.tsp";

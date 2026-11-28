@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -945,6 +946,21 @@ func (_c *WorkspaceCreate) AddBroadcasts(v ...*Broadcast) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddBroadcastIDs(ids...)
+}
+
+// AddBroadcastAuthorIDs adds the "broadcast_authors" edge to the BroadcastAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastAuthorIDs(ids...)
+	return _c
+}
+
+// AddBroadcastAuthors adds the "broadcast_authors" edges to the BroadcastAuthor entity.
+func (_c *WorkspaceCreate) AddBroadcastAuthors(v ...*BroadcastAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastAuthorIDs(ids...)
 }
 
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
@@ -2310,6 +2326,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastAuthorsTable,
+			Columns: []string{workspace.BroadcastAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

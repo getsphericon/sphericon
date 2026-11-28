@@ -274,7 +274,8 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 // claim makes a move out of draft or scheduled through the transition table and queues the
 // send job (at `at`, nil for as soon as possible) in the same transaction. The write is a
 // compare-and-swap on the status, so two racing requests cannot both win, and a job that
-// cannot be queued rolls the claim back with it. check, when given, may refuse the claimed
+// cannot be queued rolls the claim back with it. The claim approves the Broadcast's authors (ADR
+// 0132): its next review starts from who writes after it. check, when given, may refuse the claimed
 // Broadcast after the move, which rolls the move back. An archived Broadcast is read-only and is
 // ErrArchived, and one that moved past revision is ErrRevisionChanged (ADR 0119). A claimed
 // Broadcast is Live use, so the claim
@@ -295,6 +296,9 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 			if err := check(ctx, ts, claimed); err != nil {
 				return err
 			}
+		}
+		if err := m.approve(ctx, ts, id); err != nil {
+			return err
 		}
 		var opts *river.InsertOpts
 		if at != nil {

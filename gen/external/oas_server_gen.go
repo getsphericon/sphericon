@@ -166,6 +166,14 @@ type Handler interface {
 	//
 	// GET /broadcasts/{id}/report
 	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
+	// BroadcastsReview implements Broadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
+	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
+	// does not need it read. Not send-class: over MCP no mcp:send.
+	//
+	// GET /broadcasts/{id}/review
+	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
 	// BroadcastsSchedule implements Broadcasts_schedule operation.
 	//
 	// Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries

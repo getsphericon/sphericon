@@ -45,6 +45,9 @@ type BrandKit func(*sql.Selector)
 // Broadcast is the predicate function for broadcast builders.
 type Broadcast func(*sql.Selector)
 
+// BroadcastAuthor is the predicate function for broadcastauthor builders.
+type BroadcastAuthor func(*sql.Selector)
+
 // BroadcastFigure is the predicate function for broadcastfigure builders.
 type BroadcastFigure func(*sql.Selector)
 

@@ -40,6 +40,8 @@ type Tx struct {
 	BrandKit *BrandKitClient
 	// Broadcast is the client for interacting with the Broadcast builders.
 	Broadcast *BroadcastClient
+	// BroadcastAuthor is the client for interacting with the BroadcastAuthor builders.
+	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastFigure is the client for interacting with the BroadcastFigure builders.
 	BroadcastFigure *BroadcastFigureClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
@@ -344,6 +346,7 @@ func (tx *Tx) init() {
 	tx.Binding = NewBindingClient(tx.config)
 	tx.BrandKit = NewBrandKitClient(tx.config)
 	tx.Broadcast = NewBroadcastClient(tx.config)
+	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
 	tx.BroadcastFigure = NewBroadcastFigureClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)

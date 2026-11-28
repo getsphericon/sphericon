@@ -411,6 +411,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/outside-window
 	SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
+	// SiteBroadcastsReview implements SiteBroadcasts_review operation.
+	//
+	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
+	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
+	// Send and Schedule do not need it read.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
 	// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it

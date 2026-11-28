@@ -325,6 +325,19 @@ interface SiteBroadcasts
   ): SiteBroadcastOutsideWindowResult | Problem;
 
   /**
+   * What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to
+   * it since it was last scheduled or sent, and the revision that was read on. It warns and never
+   * blocks: Send and Schedule do not need it read.
+   */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  review(...ResourceParameters<SiteBroadcastResource>):
+    | BroadcastReview
+    | Problem;
+
+  /**
    * Send a one-off rendered preview to a single address: an email broadcast to the `email` given,
    * an SMS broadcast to the `phone` given, through the broadcast's Integration. It skips
    * Send-eligibility and leaves no message and no figure. Telegram has no Test send, the author
