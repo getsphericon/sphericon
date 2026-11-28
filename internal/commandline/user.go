@@ -13,7 +13,7 @@ import (
 func ReportOwnerCreated(w io.Writer, email, password string, err error) error {
 	switch {
 	case errors.Is(err, users.ErrEmailTaken):
-		return fmt.Errorf("a user with email %q already exists; nothing changed", email)
+		return refuse("a user with email %q already exists; nothing changed", email)
 	case err != nil:
 		return err
 	}

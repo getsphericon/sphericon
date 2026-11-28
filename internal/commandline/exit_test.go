@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/doctor"
@@ -31,6 +32,7 @@ func TestTheExitStatusOfACommandFollowsItsError(t *testing.T) {
 		{"a failed check", fmt.Errorf("doctor: %w", doctor.ErrChecksFailed), 1, ""},
 		{"a refusal", fmt.Errorf("create user: %w", refused), 1, shown},
 		{"a refused field", validation.Fields(refused.On("name")), 1, shown},
+		{"a refusal of the command line", fmt.Errorf("staff: %w", cli.Exit("no staff with email", 1)), 1, "no staff with email\n"},
 		{"a fault", errors.New("db down"), 1, ""},
 	}
 	for _, c := range cases {

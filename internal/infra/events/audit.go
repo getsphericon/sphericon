@@ -45,6 +45,10 @@ const StaffLabel = "Sphericon staff"
 // entry stays readable after the actor is gone.
 type Actor = ent.Actor
 
+// CLIStaff is the actor of what platform staff does from the server's command line: a Staff
+// member named "cli", which customers see as every Staff member, StaffLabel (ADR 0022).
+func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
+
 // ConnectionActor is the actor of what a Connection or a Personal token does (ADR 0061): its User,
 // by id, named through the credential, the OAuth client the User approved ("Mary via Claude") or
 // the Personal token's name ("Mary via import script"), so the Audit log tells it apart from what

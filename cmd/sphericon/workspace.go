@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"strings"
-
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
@@ -25,7 +23,7 @@ func workspaceCommand(env string) *cli.Command {
 			},
 			Action: withModule(env, core.Suspender, func(ctx context.Context, cmd *cli.Command, suspender *suspension.Suspender) error {
 				id := cmd.StringArg(flagID)
-				reason := strings.Join(cmd.StringArgs(flagReason), " ")
+				reason := rest(cmd, flagReason)
 				changed, err := suspender.SuspendByPublicID(ctx, id, suspension.SuspendInput{By: suspension.CLI, Reason: reason})
 				return commandline.Suspension.Report(out(cmd), id, changed, err)
 			}),

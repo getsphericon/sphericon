@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"strings"
-
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
@@ -28,7 +26,7 @@ func userCommand(env string) *cli.Command {
 			},
 			Action: withModule(env, core.SignUp, func(ctx context.Context, cmd *cli.Command, signUp *signup.Module) error {
 				email := cmd.StringArg(flagEmail)
-				name := strings.Join(cmd.StringArgs(flagName), " ")
+				name := rest(cmd, flagName)
 				password, err := signUp.CreateOwner(ctx, email, name)
 				return commandline.ReportOwnerCreated(out(cmd), email, password, err)
 			}),
@@ -40,7 +38,7 @@ func userCommand(env string) *cli.Command {
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagEmail, Required: true}},
 			Action: withModule(env, core.SecondFactors, func(ctx context.Context, cmd *cli.Command, factors *secondfactors.Module) error {
 				email := cmd.StringArg(flagEmail)
-				err := factors.ResetByStaff(ctx, email, "cli")
+				err := factors.ResetByStaff(ctx, email)
 				return commandline.ReportSecondFactorReset(out(cmd), email, err)
 			}),
 		},

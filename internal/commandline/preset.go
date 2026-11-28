@@ -21,7 +21,7 @@ func WritePresetTests(w io.Writer, name string, results []preset.CaseResult) err
 		_, _ = fmt.Fprintf(w, "PASS %s\n", r.Name)
 	}
 	if failed > 0 {
-		return fmt.Errorf("preset %s: %d of %d cases failed", name, failed, len(results))
+		return refuse("preset %s: %d of %d cases failed", name, failed, len(results))
 	}
 	return nil
 }

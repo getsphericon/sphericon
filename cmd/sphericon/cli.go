@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -48,6 +49,9 @@ func newRoot(env string) *cli.Command {
 		Usage:        "marketing automation platform",
 		Version:      buildinfo.Current().Version,
 		ArgValidator: refuseStrayArgs,
+		// Every error, a cli.Exit refusal included, leaves through commandline.ExitCode in main,
+		// not through urfave's os.Exit inside Run.
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 		Action: func(ctx context.Context, _ *cli.Command) error {
 			return app.Serve(ctx, env)
 		},
@@ -82,7 +86,7 @@ func refuseStrayArgs(_ context.Context, cmd *cli.Command) error {
 	if args.Len() <= takes {
 		return nil
 	}
-	return fmt.Errorf("unexpected argument %q (see `%s --help`)", args.Get(takes), cmd.FullName())
+	return cli.Exit(fmt.Sprintf("unexpected argument %q (see `%s --help`)", args.Get(takes), cmd.FullName()), 1)
 }
 
 // capacity is how many positional arguments the declared ones take: one each, and any number
@@ -106,6 +110,9 @@ func now() time.Time { return time.Now() }
 
 // out is where a command writes its result.
 func out(cmd *cli.Command) io.Writer { return cmd.Root().Writer }
+
+// rest is the free text that runs to the end of the line, the repeated argument name.
+func rest(cmd *cli.Command, name string) string { return strings.Join(cmd.StringArgs(name), " ") }
 
 // withCore runs a staff member command against the command app of env (no listener, no
 // workers), booted once the arguments have parsed, under a timeout.
@@ -147,7 +154,7 @@ func group(name, usage string, subs ...*cli.Command) *cli.Command {
 		Usage:    usage,
 		Commands: subs,
 		Action: func(_ context.Context, cmd *cli.Command) error {
-			return fmt.Errorf("%s needs a command (see `%s --help`)", name, cmd.FullName())
+			return cli.Exit(fmt.Sprintf("%s needs a command (see `%s --help`)", name, cmd.FullName()), 1)
 		},
 	}
 }

@@ -38,7 +38,7 @@ func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 	}()
 	testhelper.Receive(t, ready, "the removal reached the bump of Pat's session epoch")
 	reset := make(chan error, 1)
-	go func() { reset <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail, "cli") }()
+	go func() { reset <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail) }()
 	require.Eventually(t, func() bool {
 		n, err := testhelper.LockWaiters(t.Context(), r.db)
 		return err == nil && n > 0
