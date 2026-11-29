@@ -6,8 +6,17 @@ note: >-
   ADR 0132: opening a page must not tell a stranger's server that a Member looked. The image URLs
   someone outside the Workspace writes are the contract's untrusted image fields (a Contact's
   `avatar`, the `ImageUrl` that Identify and an import write); a `src` or `srcSet` that reads one
-  is refused here, and a new such field joins the `avatar` pattern below. A frame's `srcDoc` holds a
-  message's HTML, whose images and styles would load as it opens, so every one is MessageFrame's.
+  is refused here. A frame's `srcDoc` holds a message's HTML, whose images and styles would load as
+  it opens, so every one is MessageFrame's. The names below are held to the contract by
+  `mise run check:copies` (internal/contractcopy, CheckImages): every untrusted image field of the
+  site and staffee contracts is in both lists of names, or in metadata.memberWritten. Those are
+  untrusted for an agent but written only by a Member (a Telegram message's image, the Brand kit's
+  logo), so ADR 0132 lets them load as they are shown.
+metadata:
+  memberWritten:
+    - BrandKitResource.logoUrl
+    - TelegramBroadcastContent.imageUrl
+    - TelegramStep.imageUrl
 rule:
   kind: jsx_attribute
   any:

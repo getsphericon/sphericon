@@ -262,7 +262,10 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   Contact's `avatar`, and any `srcDoc`, is a finding outside the two components that load such
   content only after a click: `RemoteAvatar` (a Contact's avatar) and `MessageFrame` (a message's
   HTML, its remote content blocked by a Content Security Policy until the Member shows it), both in
-  `src/components`. A new image field that a non-Member writes joins the rule's `avatar` pattern.
+  `src/components`. The rule's names are held to the contract by `check:copies`
+  (`internal/contractcopy`, `CheckImages`): every field the site or staffee contract marks
+  `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
+  `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message
