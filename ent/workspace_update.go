@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -65,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -684,6 +686,21 @@ func (_u *WorkspaceUpdate) AddSegments(v ...*Segment) *WorkspaceUpdate {
 	return _u.AddSegmentIDs(ids...)
 }
 
+// AddSegmentAuthorIDs adds the "segment_authors" edge to the SegmentAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddSegmentAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddSegmentAuthorIDs(ids...)
+	return _u
+}
+
+// AddSegmentAuthors adds the "segment_authors" edges to the SegmentAuthor entity.
+func (_u *WorkspaceUpdate) AddSegmentAuthors(v ...*SegmentAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSegmentAuthorIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *WorkspaceUpdate) AddEventIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -1177,6 +1194,21 @@ func (_u *WorkspaceUpdate) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddEmailTemplateIDs(ids...)
+}
+
+// AddEmailTemplateAuthorIDs adds the "email_template_authors" edge to the EmailTemplateAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddEmailTemplateAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddEmailTemplateAuthorIDs(ids...)
+	return _u
+}
+
+// AddEmailTemplateAuthors adds the "email_template_authors" edges to the EmailTemplateAuthor entity.
+func (_u *WorkspaceUpdate) AddEmailTemplateAuthors(v ...*EmailTemplateAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailTemplateAuthorIDs(ids...)
 }
 
 // AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
@@ -1726,6 +1758,27 @@ func (_u *WorkspaceUpdate) RemoveSegments(v ...*Segment) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSegmentIDs(ids...)
+}
+
+// ClearSegmentAuthors clears all "segment_authors" edges to the SegmentAuthor entity.
+func (_u *WorkspaceUpdate) ClearSegmentAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearSegmentAuthors()
+	return _u
+}
+
+// RemoveSegmentAuthorIDs removes the "segment_authors" edge to SegmentAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveSegmentAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveSegmentAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveSegmentAuthors removes "segment_authors" edges to SegmentAuthor entities.
+func (_u *WorkspaceUpdate) RemoveSegmentAuthors(v ...*SegmentAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSegmentAuthorIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -2419,6 +2472,27 @@ func (_u *WorkspaceUpdate) RemoveEmailTemplates(v ...*EmailTemplate) *WorkspaceU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateIDs(ids...)
+}
+
+// ClearEmailTemplateAuthors clears all "email_template_authors" edges to the EmailTemplateAuthor entity.
+func (_u *WorkspaceUpdate) ClearEmailTemplateAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearEmailTemplateAuthors()
+	return _u
+}
+
+// RemoveEmailTemplateAuthorIDs removes the "email_template_authors" edge to EmailTemplateAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveEmailTemplateAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveEmailTemplateAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveEmailTemplateAuthors removes "email_template_authors" edges to EmailTemplateAuthor entities.
+func (_u *WorkspaceUpdate) RemoveEmailTemplateAuthors(v ...*EmailTemplateAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailTemplateAuthorIDs(ids...)
 }
 
 // ClearEmailTemplateTransactionalUses clears all "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
@@ -3509,6 +3583,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SegmentAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSegmentAuthorsIDs(); len(nodes) > 0 && !_u.mutation.SegmentAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SegmentAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -4994,6 +5113,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EmailTemplateAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailTemplateAuthorsIDs(); len(nodes) > 0 && !_u.mutation.EmailTemplateAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailTemplateAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -6899,6 +7063,21 @@ func (_u *WorkspaceUpdateOne) AddSegments(v ...*Segment) *WorkspaceUpdateOne {
 	return _u.AddSegmentIDs(ids...)
 }
 
+// AddSegmentAuthorIDs adds the "segment_authors" edge to the SegmentAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddSegmentAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddSegmentAuthorIDs(ids...)
+	return _u
+}
+
+// AddSegmentAuthors adds the "segment_authors" edges to the SegmentAuthor entity.
+func (_u *WorkspaceUpdateOne) AddSegmentAuthors(v ...*SegmentAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSegmentAuthorIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEventIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -7392,6 +7571,21 @@ func (_u *WorkspaceUpdateOne) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceU
 		ids[i] = v[i].ID
 	}
 	return _u.AddEmailTemplateIDs(ids...)
+}
+
+// AddEmailTemplateAuthorIDs adds the "email_template_authors" edge to the EmailTemplateAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddEmailTemplateAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddEmailTemplateAuthorIDs(ids...)
+	return _u
+}
+
+// AddEmailTemplateAuthors adds the "email_template_authors" edges to the EmailTemplateAuthor entity.
+func (_u *WorkspaceUpdateOne) AddEmailTemplateAuthors(v ...*EmailTemplateAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailTemplateAuthorIDs(ids...)
 }
 
 // AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
@@ -7941,6 +8135,27 @@ func (_u *WorkspaceUpdateOne) RemoveSegments(v ...*Segment) *WorkspaceUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSegmentIDs(ids...)
+}
+
+// ClearSegmentAuthors clears all "segment_authors" edges to the SegmentAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearSegmentAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearSegmentAuthors()
+	return _u
+}
+
+// RemoveSegmentAuthorIDs removes the "segment_authors" edge to SegmentAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveSegmentAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveSegmentAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveSegmentAuthors removes "segment_authors" edges to SegmentAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveSegmentAuthors(v ...*SegmentAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSegmentAuthorIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -8634,6 +8849,27 @@ func (_u *WorkspaceUpdateOne) RemoveEmailTemplates(v ...*EmailTemplate) *Workspa
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateIDs(ids...)
+}
+
+// ClearEmailTemplateAuthors clears all "email_template_authors" edges to the EmailTemplateAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearEmailTemplateAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearEmailTemplateAuthors()
+	return _u
+}
+
+// RemoveEmailTemplateAuthorIDs removes the "email_template_authors" edge to EmailTemplateAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveEmailTemplateAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveEmailTemplateAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveEmailTemplateAuthors removes "email_template_authors" edges to EmailTemplateAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveEmailTemplateAuthors(v ...*EmailTemplateAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailTemplateAuthorIDs(ids...)
 }
 
 // ClearEmailTemplateTransactionalUses clears all "email_template_transactional_uses" edges to the EmailTemplateTransactionalUse entity.
@@ -9754,6 +9990,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SegmentAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSegmentAuthorsIDs(); len(nodes) > 0 && !_u.mutation.SegmentAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SegmentAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11239,6 +11520,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EmailTemplateAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailTemplateAuthorsIDs(); len(nodes) > 0 && !_u.mutation.EmailTemplateAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailTemplateAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

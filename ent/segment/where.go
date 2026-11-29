@@ -363,6 +363,29 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.Segment {
 	})
 }
 
+// HasAuthors applies the HasEdge predicate on the "authors" edge.
+func HasAuthors() predicate.Segment {
+	return predicate.Segment(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAuthorsWith applies the HasEdge predicate on the "authors" edge with a given conditions (other predicates).
+func HasAuthorsWith(preds ...predicate.SegmentAuthor) predicate.Segment {
+	return predicate.Segment(func(s *sql.Selector) {
+		step := newAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Segment) predicate.Segment {
 	return predicate.Segment(sql.AndPredicates(predicates...))

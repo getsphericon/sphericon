@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 )
@@ -125,6 +126,21 @@ func (_u *SegmentUpdate) SetWorkspace(v *Workspace) *SegmentUpdate {
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (_u *SegmentUpdate) AddAuthorIDs(ids ...int64) *SegmentUpdate {
+	_u.mutation.AddAuthorIDs(ids...)
+	return _u
+}
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (_u *SegmentUpdate) AddAuthors(v ...*SegmentAuthor) *SegmentUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAuthorIDs(ids...)
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdate) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -134,6 +150,27 @@ func (_u *SegmentUpdate) Mutation() *SegmentMutation {
 func (_u *SegmentUpdate) ClearWorkspace() *SegmentUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearAuthors clears all "authors" edges to the SegmentAuthor entity.
+func (_u *SegmentUpdate) ClearAuthors() *SegmentUpdate {
+	_u.mutation.ClearAuthors()
+	return _u
+}
+
+// RemoveAuthorIDs removes the "authors" edge to SegmentAuthor entities by IDs.
+func (_u *SegmentUpdate) RemoveAuthorIDs(ids ...int64) *SegmentUpdate {
+	_u.mutation.RemoveAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveAuthors removes "authors" edges to SegmentAuthor entities.
+func (_u *SegmentUpdate) RemoveAuthors(v ...*SegmentAuthor) *SegmentUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAuthorIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -258,6 +295,51 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAuthorsIDs(); len(nodes) > 0 && !_u.mutation.AuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -374,6 +456,21 @@ func (_u *SegmentUpdateOne) SetWorkspace(v *Workspace) *SegmentUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (_u *SegmentUpdateOne) AddAuthorIDs(ids ...int64) *SegmentUpdateOne {
+	_u.mutation.AddAuthorIDs(ids...)
+	return _u
+}
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (_u *SegmentUpdateOne) AddAuthors(v ...*SegmentAuthor) *SegmentUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAuthorIDs(ids...)
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdateOne) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -383,6 +480,27 @@ func (_u *SegmentUpdateOne) Mutation() *SegmentMutation {
 func (_u *SegmentUpdateOne) ClearWorkspace() *SegmentUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearAuthors clears all "authors" edges to the SegmentAuthor entity.
+func (_u *SegmentUpdateOne) ClearAuthors() *SegmentUpdateOne {
+	_u.mutation.ClearAuthors()
+	return _u
+}
+
+// RemoveAuthorIDs removes the "authors" edge to SegmentAuthor entities by IDs.
+func (_u *SegmentUpdateOne) RemoveAuthorIDs(ids ...int64) *SegmentUpdateOne {
+	_u.mutation.RemoveAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveAuthors removes "authors" edges to SegmentAuthor entities.
+func (_u *SegmentUpdateOne) RemoveAuthors(v ...*SegmentAuthor) *SegmentUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAuthorIDs(ids...)
 }
 
 // Where appends a list predicates to the SegmentUpdate builder.
@@ -530,6 +648,51 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAuthorsIDs(); len(nodes) > 0 && !_u.mutation.AuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -84,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -164,6 +166,7 @@ const (
 	TypeDefaultSendCap                = "DefaultSendCap"
 	TypeDownloadLink                  = "DownloadLink"
 	TypeEmailTemplate                 = "EmailTemplate"
+	TypeEmailTemplateAuthor           = "EmailTemplateAuthor"
 	TypeEmailTemplateTransactionalUse = "EmailTemplateTransactionalUse"
 	TypeEngagementTrackingConsent     = "EngagementTrackingConsent"
 	TypeErasure                       = "Erasure"
@@ -203,6 +206,7 @@ const (
 	TypeSchemaState                   = "SchemaState"
 	TypeSecondFactor                  = "SecondFactor"
 	TypeSegment                       = "Segment"
+	TypeSegmentAuthor                 = "SegmentAuthor"
 	TypeSendCapLimiter                = "SendCapLimiter"
 	TypeSendingDomain                 = "SendingDomain"
 	TypeSendingDomainEnvelope         = "SendingDomainEnvelope"
@@ -39724,6 +39728,9 @@ type EmailTemplateMutation struct {
 	clearedworkspace         bool
 	transactional_use        *int64
 	clearedtransactional_use bool
+	authors                  map[int64]struct{}
+	removedauthors           map[int64]struct{}
+	clearedauthors           bool
 	done                     bool
 	oldValue                 func(context.Context) (*EmailTemplate, error)
 	predicates               []predicate.EmailTemplate
@@ -40285,6 +40292,60 @@ func (m *EmailTemplateMutation) ResetTransactionalUse() {
 	m.clearedtransactional_use = false
 }
 
+// AddAuthorIDs adds the "authors" edge to the EmailTemplateAuthor entity by ids.
+func (m *EmailTemplateMutation) AddAuthorIDs(ids ...int64) {
+	if m.authors == nil {
+		m.authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAuthors clears the "authors" edge to the EmailTemplateAuthor entity.
+func (m *EmailTemplateMutation) ClearAuthors() {
+	m.clearedauthors = true
+}
+
+// AuthorsCleared reports if the "authors" edge to the EmailTemplateAuthor entity was cleared.
+func (m *EmailTemplateMutation) AuthorsCleared() bool {
+	return m.clearedauthors
+}
+
+// RemoveAuthorIDs removes the "authors" edge to the EmailTemplateAuthor entity by IDs.
+func (m *EmailTemplateMutation) RemoveAuthorIDs(ids ...int64) {
+	if m.removedauthors == nil {
+		m.removedauthors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.authors, ids[i])
+		m.removedauthors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAuthors returns the removed IDs of the "authors" edge to the EmailTemplateAuthor entity.
+func (m *EmailTemplateMutation) RemovedAuthorsIDs() (ids []int64) {
+	for id := range m.removedauthors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AuthorsIDs returns the "authors" edge IDs in the mutation.
+func (m *EmailTemplateMutation) AuthorsIDs() (ids []int64) {
+	for id := range m.authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAuthors resets all changes to the "authors" edge.
+func (m *EmailTemplateMutation) ResetAuthors() {
+	m.authors = nil
+	m.clearedauthors = false
+	m.removedauthors = nil
+}
+
 // Where appends a list predicates to the EmailTemplateMutation builder.
 func (m *EmailTemplateMutation) Where(ps ...predicate.EmailTemplate) {
 	m.predicates = append(m.predicates, ps...)
@@ -40584,12 +40645,15 @@ func (m *EmailTemplateMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EmailTemplateMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, emailtemplate.EdgeWorkspace)
 	}
 	if m.transactional_use != nil {
 		edges = append(edges, emailtemplate.EdgeTransactionalUse)
+	}
+	if m.authors != nil {
+		edges = append(edges, emailtemplate.EdgeAuthors)
 	}
 	return edges
 }
@@ -40606,30 +40670,50 @@ func (m *EmailTemplateMutation) AddedIDs(name string) []ent.Value {
 		if id := m.transactional_use; id != nil {
 			return []ent.Value{*id}
 		}
+	case emailtemplate.EdgeAuthors:
+		ids := make([]ent.Value, 0, len(m.authors))
+		for id := range m.authors {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EmailTemplateMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedauthors != nil {
+		edges = append(edges, emailtemplate.EdgeAuthors)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *EmailTemplateMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case emailtemplate.EdgeAuthors:
+		ids := make([]ent.Value, 0, len(m.removedauthors))
+		for id := range m.removedauthors {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EmailTemplateMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, emailtemplate.EdgeWorkspace)
 	}
 	if m.clearedtransactional_use {
 		edges = append(edges, emailtemplate.EdgeTransactionalUse)
+	}
+	if m.clearedauthors {
+		edges = append(edges, emailtemplate.EdgeAuthors)
 	}
 	return edges
 }
@@ -40642,6 +40726,8 @@ func (m *EmailTemplateMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case emailtemplate.EdgeTransactionalUse:
 		return m.clearedtransactional_use
+	case emailtemplate.EdgeAuthors:
+		return m.clearedauthors
 	}
 	return false
 }
@@ -40670,8 +40756,1268 @@ func (m *EmailTemplateMutation) ResetEdge(name string) error {
 	case emailtemplate.EdgeTransactionalUse:
 		m.ResetTransactionalUse()
 		return nil
+	case emailtemplate.EdgeAuthors:
+		m.ResetAuthors()
+		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate edge %s", name)
+}
+
+// EmailTemplateAuthorMutation represents an operation that mutates the EmailTemplateAuthor nodes in the graph.
+type EmailTemplateAuthorMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *int64
+	created_at            *time.Time
+	updated_at            *time.Time
+	kind                  *authorkind.Kind
+	user_name             *string
+	token_name            *string
+	client_name           *string
+	client_host           *string
+	approved_at           *time.Time
+	clearedFields         map[string]struct{}
+	workspace             *int64
+	clearedworkspace      bool
+	email_template        *int64
+	clearedemail_template bool
+	user                  *int64
+	cleareduser           bool
+	token                 *int64
+	clearedtoken          bool
+	done                  bool
+	oldValue              func(context.Context) (*EmailTemplateAuthor, error)
+	predicates            []predicate.EmailTemplateAuthor
+}
+
+var _ ent.Mutation = (*EmailTemplateAuthorMutation)(nil)
+
+// emailtemplateauthorOption allows management of the mutation configuration using functional options.
+type emailtemplateauthorOption func(*EmailTemplateAuthorMutation)
+
+// newEmailTemplateAuthorMutation creates new mutation for the EmailTemplateAuthor entity.
+func newEmailTemplateAuthorMutation(c config, op Op, opts ...emailtemplateauthorOption) *EmailTemplateAuthorMutation {
+	m := &EmailTemplateAuthorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeEmailTemplateAuthor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withEmailTemplateAuthorID sets the ID field of the mutation.
+func withEmailTemplateAuthorID(id int64) emailtemplateauthorOption {
+	return func(m *EmailTemplateAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EmailTemplateAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*EmailTemplateAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EmailTemplateAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEmailTemplateAuthor sets the old EmailTemplateAuthor of the mutation.
+func withEmailTemplateAuthor(node *EmailTemplateAuthor) emailtemplateauthorOption {
+	return func(m *EmailTemplateAuthorMutation) {
+		m.oldValue = func(context.Context) (*EmailTemplateAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EmailTemplateAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EmailTemplateAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EmailTemplateAuthor entities.
+func (m *EmailTemplateAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EmailTemplateAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EmailTemplateAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().EmailTemplateAuthor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *EmailTemplateAuthorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *EmailTemplateAuthorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *EmailTemplateAuthorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *EmailTemplateAuthorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *EmailTemplateAuthorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *EmailTemplateAuthorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *EmailTemplateAuthorMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *EmailTemplateAuthorMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *EmailTemplateAuthorMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetEmailTemplateID sets the "email_template_id" field.
+func (m *EmailTemplateAuthorMutation) SetEmailTemplateID(i int64) {
+	m.email_template = &i
+}
+
+// EmailTemplateID returns the value of the "email_template_id" field in the mutation.
+func (m *EmailTemplateAuthorMutation) EmailTemplateID() (r int64, exists bool) {
+	v := m.email_template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailTemplateID returns the old "email_template_id" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldEmailTemplateID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailTemplateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailTemplateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailTemplateID: %w", err)
+	}
+	return oldValue.EmailTemplateID, nil
+}
+
+// ResetEmailTemplateID resets all changes to the "email_template_id" field.
+func (m *EmailTemplateAuthorMutation) ResetEmailTemplateID() {
+	m.email_template = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *EmailTemplateAuthorMutation) SetKind(a authorkind.Kind) {
+	m.kind = &a
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *EmailTemplateAuthorMutation) Kind() (r authorkind.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *EmailTemplateAuthorMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *EmailTemplateAuthorMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *EmailTemplateAuthorMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *EmailTemplateAuthorMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[emailtemplateauthor.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *EmailTemplateAuthorMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldUserID)
+}
+
+// SetUserName sets the "user_name" field.
+func (m *EmailTemplateAuthorMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *EmailTemplateAuthorMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ClearUserName clears the value of the "user_name" field.
+func (m *EmailTemplateAuthorMutation) ClearUserName() {
+	m.user_name = nil
+	m.clearedFields[emailtemplateauthor.FieldUserName] = struct{}{}
+}
+
+// UserNameCleared returns if the "user_name" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) UserNameCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldUserName]
+	return ok
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *EmailTemplateAuthorMutation) ResetUserName() {
+	m.user_name = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldUserName)
+}
+
+// SetTokenID sets the "token_id" field.
+func (m *EmailTemplateAuthorMutation) SetTokenID(i int64) {
+	m.token = &i
+}
+
+// TokenID returns the value of the "token_id" field in the mutation.
+func (m *EmailTemplateAuthorMutation) TokenID() (r int64, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenID returns the old "token_id" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// ClearTokenID clears the value of the "token_id" field.
+func (m *EmailTemplateAuthorMutation) ClearTokenID() {
+	m.token = nil
+	m.clearedFields[emailtemplateauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenIDCleared returns if the "token_id" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) TokenIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldTokenID]
+	return ok
+}
+
+// ResetTokenID resets all changes to the "token_id" field.
+func (m *EmailTemplateAuthorMutation) ResetTokenID() {
+	m.token = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldTokenID)
+}
+
+// SetTokenName sets the "token_name" field.
+func (m *EmailTemplateAuthorMutation) SetTokenName(s string) {
+	m.token_name = &s
+}
+
+// TokenName returns the value of the "token_name" field in the mutation.
+func (m *EmailTemplateAuthorMutation) TokenName() (r string, exists bool) {
+	v := m.token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenName returns the old "token_name" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// ClearTokenName clears the value of the "token_name" field.
+func (m *EmailTemplateAuthorMutation) ClearTokenName() {
+	m.token_name = nil
+	m.clearedFields[emailtemplateauthor.FieldTokenName] = struct{}{}
+}
+
+// TokenNameCleared returns if the "token_name" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) TokenNameCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldTokenName]
+	return ok
+}
+
+// ResetTokenName resets all changes to the "token_name" field.
+func (m *EmailTemplateAuthorMutation) ResetTokenName() {
+	m.token_name = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldTokenName)
+}
+
+// SetClientName sets the "client_name" field.
+func (m *EmailTemplateAuthorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *EmailTemplateAuthorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ClearClientName clears the value of the "client_name" field.
+func (m *EmailTemplateAuthorMutation) ClearClientName() {
+	m.client_name = nil
+	m.clearedFields[emailtemplateauthor.FieldClientName] = struct{}{}
+}
+
+// ClientNameCleared returns if the "client_name" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) ClientNameCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldClientName]
+	return ok
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *EmailTemplateAuthorMutation) ResetClientName() {
+	m.client_name = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldClientName)
+}
+
+// SetClientHost sets the "client_host" field.
+func (m *EmailTemplateAuthorMutation) SetClientHost(s string) {
+	m.client_host = &s
+}
+
+// ClientHost returns the value of the "client_host" field in the mutation.
+func (m *EmailTemplateAuthorMutation) ClientHost() (r string, exists bool) {
+	v := m.client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientHost returns the old "client_host" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// ClearClientHost clears the value of the "client_host" field.
+func (m *EmailTemplateAuthorMutation) ClearClientHost() {
+	m.client_host = nil
+	m.clearedFields[emailtemplateauthor.FieldClientHost] = struct{}{}
+}
+
+// ClientHostCleared returns if the "client_host" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) ClientHostCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldClientHost]
+	return ok
+}
+
+// ResetClientHost resets all changes to the "client_host" field.
+func (m *EmailTemplateAuthorMutation) ResetClientHost() {
+	m.client_host = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldClientHost)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *EmailTemplateAuthorMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *EmailTemplateAuthorMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the EmailTemplateAuthor entity.
+// If the EmailTemplateAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *EmailTemplateAuthorMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[emailtemplateauthor.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[emailtemplateauthor.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *EmailTemplateAuthorMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, emailtemplateauthor.FieldApprovedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *EmailTemplateAuthorMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[emailtemplateauthor.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *EmailTemplateAuthorMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateAuthorMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *EmailTemplateAuthorMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearEmailTemplate clears the "email_template" edge to the EmailTemplate entity.
+func (m *EmailTemplateAuthorMutation) ClearEmailTemplate() {
+	m.clearedemail_template = true
+	m.clearedFields[emailtemplateauthor.FieldEmailTemplateID] = struct{}{}
+}
+
+// EmailTemplateCleared reports if the "email_template" edge to the EmailTemplate entity was cleared.
+func (m *EmailTemplateAuthorMutation) EmailTemplateCleared() bool {
+	return m.clearedemail_template
+}
+
+// EmailTemplateIDs returns the "email_template" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EmailTemplateID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateAuthorMutation) EmailTemplateIDs() (ids []int64) {
+	if id := m.email_template; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEmailTemplate resets all changes to the "email_template" edge.
+func (m *EmailTemplateAuthorMutation) ResetEmailTemplate() {
+	m.email_template = nil
+	m.clearedemail_template = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *EmailTemplateAuthorMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[emailtemplateauthor.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *EmailTemplateAuthorMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateAuthorMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *EmailTemplateAuthorMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (m *EmailTemplateAuthorMutation) ClearToken() {
+	m.clearedtoken = true
+	m.clearedFields[emailtemplateauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenCleared reports if the "token" edge to the ApiToken entity was cleared.
+func (m *EmailTemplateAuthorMutation) TokenCleared() bool {
+	return m.TokenIDCleared() || m.clearedtoken
+}
+
+// TokenIDs returns the "token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TokenID instead. It exists only for internal usage by the builders.
+func (m *EmailTemplateAuthorMutation) TokenIDs() (ids []int64) {
+	if id := m.token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetToken resets all changes to the "token" edge.
+func (m *EmailTemplateAuthorMutation) ResetToken() {
+	m.token = nil
+	m.clearedtoken = false
+}
+
+// Where appends a list predicates to the EmailTemplateAuthorMutation builder.
+func (m *EmailTemplateAuthorMutation) Where(ps ...predicate.EmailTemplateAuthor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the EmailTemplateAuthorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *EmailTemplateAuthorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.EmailTemplateAuthor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *EmailTemplateAuthorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *EmailTemplateAuthorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (EmailTemplateAuthor).
+func (m *EmailTemplateAuthorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *EmailTemplateAuthorMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, emailtemplateauthor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, emailtemplateauthor.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, emailtemplateauthor.FieldWorkspaceID)
+	}
+	if m.email_template != nil {
+		fields = append(fields, emailtemplateauthor.FieldEmailTemplateID)
+	}
+	if m.kind != nil {
+		fields = append(fields, emailtemplateauthor.FieldKind)
+	}
+	if m.user != nil {
+		fields = append(fields, emailtemplateauthor.FieldUserID)
+	}
+	if m.user_name != nil {
+		fields = append(fields, emailtemplateauthor.FieldUserName)
+	}
+	if m.token != nil {
+		fields = append(fields, emailtemplateauthor.FieldTokenID)
+	}
+	if m.token_name != nil {
+		fields = append(fields, emailtemplateauthor.FieldTokenName)
+	}
+	if m.client_name != nil {
+		fields = append(fields, emailtemplateauthor.FieldClientName)
+	}
+	if m.client_host != nil {
+		fields = append(fields, emailtemplateauthor.FieldClientHost)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, emailtemplateauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *EmailTemplateAuthorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case emailtemplateauthor.FieldCreatedAt:
+		return m.CreatedAt()
+	case emailtemplateauthor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case emailtemplateauthor.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case emailtemplateauthor.FieldEmailTemplateID:
+		return m.EmailTemplateID()
+	case emailtemplateauthor.FieldKind:
+		return m.Kind()
+	case emailtemplateauthor.FieldUserID:
+		return m.UserID()
+	case emailtemplateauthor.FieldUserName:
+		return m.UserName()
+	case emailtemplateauthor.FieldTokenID:
+		return m.TokenID()
+	case emailtemplateauthor.FieldTokenName:
+		return m.TokenName()
+	case emailtemplateauthor.FieldClientName:
+		return m.ClientName()
+	case emailtemplateauthor.FieldClientHost:
+		return m.ClientHost()
+	case emailtemplateauthor.FieldApprovedAt:
+		return m.ApprovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EmailTemplateAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case emailtemplateauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case emailtemplateauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case emailtemplateauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case emailtemplateauthor.FieldEmailTemplateID:
+		return m.OldEmailTemplateID(ctx)
+	case emailtemplateauthor.FieldKind:
+		return m.OldKind(ctx)
+	case emailtemplateauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case emailtemplateauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case emailtemplateauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case emailtemplateauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case emailtemplateauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case emailtemplateauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case emailtemplateauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown EmailTemplateAuthor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailTemplateAuthorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case emailtemplateauthor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case emailtemplateauthor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case emailtemplateauthor.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case emailtemplateauthor.FieldEmailTemplateID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailTemplateID(v)
+		return nil
+	case emailtemplateauthor.FieldKind:
+		v, ok := value.(authorkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case emailtemplateauthor.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case emailtemplateauthor.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case emailtemplateauthor.FieldTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenID(v)
+		return nil
+	case emailtemplateauthor.FieldTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenName(v)
+		return nil
+	case emailtemplateauthor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case emailtemplateauthor.FieldClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientHost(v)
+		return nil
+	case emailtemplateauthor.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *EmailTemplateAuthorMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *EmailTemplateAuthorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailTemplateAuthorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *EmailTemplateAuthorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(emailtemplateauthor.FieldUserID) {
+		fields = append(fields, emailtemplateauthor.FieldUserID)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldUserName) {
+		fields = append(fields, emailtemplateauthor.FieldUserName)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldTokenID) {
+		fields = append(fields, emailtemplateauthor.FieldTokenID)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldTokenName) {
+		fields = append(fields, emailtemplateauthor.FieldTokenName)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldClientName) {
+		fields = append(fields, emailtemplateauthor.FieldClientName)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldClientHost) {
+		fields = append(fields, emailtemplateauthor.FieldClientHost)
+	}
+	if m.FieldCleared(emailtemplateauthor.FieldApprovedAt) {
+		fields = append(fields, emailtemplateauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *EmailTemplateAuthorMutation) ClearField(name string) error {
+	switch name {
+	case emailtemplateauthor.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case emailtemplateauthor.FieldUserName:
+		m.ClearUserName()
+		return nil
+	case emailtemplateauthor.FieldTokenID:
+		m.ClearTokenID()
+		return nil
+	case emailtemplateauthor.FieldTokenName:
+		m.ClearTokenName()
+		return nil
+	case emailtemplateauthor.FieldClientName:
+		m.ClearClientName()
+		return nil
+	case emailtemplateauthor.FieldClientHost:
+		m.ClearClientHost()
+		return nil
+	case emailtemplateauthor.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *EmailTemplateAuthorMutation) ResetField(name string) error {
+	switch name {
+	case emailtemplateauthor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case emailtemplateauthor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case emailtemplateauthor.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case emailtemplateauthor.FieldEmailTemplateID:
+		m.ResetEmailTemplateID()
+		return nil
+	case emailtemplateauthor.FieldKind:
+		m.ResetKind()
+		return nil
+	case emailtemplateauthor.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case emailtemplateauthor.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case emailtemplateauthor.FieldTokenID:
+		m.ResetTokenID()
+		return nil
+	case emailtemplateauthor.FieldTokenName:
+		m.ResetTokenName()
+		return nil
+	case emailtemplateauthor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case emailtemplateauthor.FieldClientHost:
+		m.ResetClientHost()
+		return nil
+	case emailtemplateauthor.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *EmailTemplateAuthorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.workspace != nil {
+		edges = append(edges, emailtemplateauthor.EdgeWorkspace)
+	}
+	if m.email_template != nil {
+		edges = append(edges, emailtemplateauthor.EdgeEmailTemplate)
+	}
+	if m.user != nil {
+		edges = append(edges, emailtemplateauthor.EdgeUser)
+	}
+	if m.token != nil {
+		edges = append(edges, emailtemplateauthor.EdgeToken)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *EmailTemplateAuthorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case emailtemplateauthor.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case emailtemplateauthor.EdgeEmailTemplate:
+		if id := m.email_template; id != nil {
+			return []ent.Value{*id}
+		}
+	case emailtemplateauthor.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case emailtemplateauthor.EdgeToken:
+		if id := m.token; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *EmailTemplateAuthorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *EmailTemplateAuthorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedworkspace {
+		edges = append(edges, emailtemplateauthor.EdgeWorkspace)
+	}
+	if m.clearedemail_template {
+		edges = append(edges, emailtemplateauthor.EdgeEmailTemplate)
+	}
+	if m.cleareduser {
+		edges = append(edges, emailtemplateauthor.EdgeUser)
+	}
+	if m.clearedtoken {
+		edges = append(edges, emailtemplateauthor.EdgeToken)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *EmailTemplateAuthorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case emailtemplateauthor.EdgeWorkspace:
+		return m.clearedworkspace
+	case emailtemplateauthor.EdgeEmailTemplate:
+		return m.clearedemail_template
+	case emailtemplateauthor.EdgeUser:
+		return m.cleareduser
+	case emailtemplateauthor.EdgeToken:
+		return m.clearedtoken
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *EmailTemplateAuthorMutation) ClearEdge(name string) error {
+	switch name {
+	case emailtemplateauthor.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case emailtemplateauthor.EdgeEmailTemplate:
+		m.ClearEmailTemplate()
+		return nil
+	case emailtemplateauthor.EdgeUser:
+		m.ClearUser()
+		return nil
+	case emailtemplateauthor.EdgeToken:
+		m.ClearToken()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *EmailTemplateAuthorMutation) ResetEdge(name string) error {
+	switch name {
+	case emailtemplateauthor.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case emailtemplateauthor.EdgeEmailTemplate:
+		m.ResetEmailTemplate()
+		return nil
+	case emailtemplateauthor.EdgeUser:
+		m.ResetUser()
+		return nil
+	case emailtemplateauthor.EdgeToken:
+		m.ResetToken()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailTemplateAuthor edge %s", name)
 }
 
 // EmailTemplateTransactionalUseMutation represents an operation that mutates the EmailTemplateTransactionalUse nodes in the graph.
@@ -76774,6 +78120,9 @@ type SegmentMutation struct {
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
+	authors          map[int64]struct{}
+	removedauthors   map[int64]struct{}
+	clearedauthors   bool
 	done             bool
 	oldValue         func(context.Context) (*Segment, error)
 	predicates       []predicate.Segment
@@ -77195,6 +78544,60 @@ func (m *SegmentMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by ids.
+func (m *SegmentMutation) AddAuthorIDs(ids ...int64) {
+	if m.authors == nil {
+		m.authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAuthors clears the "authors" edge to the SegmentAuthor entity.
+func (m *SegmentMutation) ClearAuthors() {
+	m.clearedauthors = true
+}
+
+// AuthorsCleared reports if the "authors" edge to the SegmentAuthor entity was cleared.
+func (m *SegmentMutation) AuthorsCleared() bool {
+	return m.clearedauthors
+}
+
+// RemoveAuthorIDs removes the "authors" edge to the SegmentAuthor entity by IDs.
+func (m *SegmentMutation) RemoveAuthorIDs(ids ...int64) {
+	if m.removedauthors == nil {
+		m.removedauthors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.authors, ids[i])
+		m.removedauthors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAuthors returns the removed IDs of the "authors" edge to the SegmentAuthor entity.
+func (m *SegmentMutation) RemovedAuthorsIDs() (ids []int64) {
+	for id := range m.removedauthors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AuthorsIDs returns the "authors" edge IDs in the mutation.
+func (m *SegmentMutation) AuthorsIDs() (ids []int64) {
+	for id := range m.authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAuthors resets all changes to the "authors" edge.
+func (m *SegmentMutation) ResetAuthors() {
+	m.authors = nil
+	m.clearedauthors = false
+	m.removedauthors = nil
+}
+
 // Where appends a list predicates to the SegmentMutation builder.
 func (m *SegmentMutation) Where(ps ...predicate.Segment) {
 	m.predicates = append(m.predicates, ps...)
@@ -77454,9 +78857,12 @@ func (m *SegmentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SegmentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, segment.EdgeWorkspace)
+	}
+	if m.authors != nil {
+		edges = append(edges, segment.EdgeAuthors)
 	}
 	return edges
 }
@@ -77469,27 +78875,47 @@ func (m *SegmentMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case segment.EdgeAuthors:
+		ids := make([]ent.Value, 0, len(m.authors))
+		for id := range m.authors {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SegmentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
+	if m.removedauthors != nil {
+		edges = append(edges, segment.EdgeAuthors)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *SegmentMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case segment.EdgeAuthors:
+		ids := make([]ent.Value, 0, len(m.removedauthors))
+		for id := range m.removedauthors {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SegmentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, segment.EdgeWorkspace)
+	}
+	if m.clearedauthors {
+		edges = append(edges, segment.EdgeAuthors)
 	}
 	return edges
 }
@@ -77500,6 +78926,8 @@ func (m *SegmentMutation) EdgeCleared(name string) bool {
 	switch name {
 	case segment.EdgeWorkspace:
 		return m.clearedworkspace
+	case segment.EdgeAuthors:
+		return m.clearedauthors
 	}
 	return false
 }
@@ -77522,8 +78950,1268 @@ func (m *SegmentMutation) ResetEdge(name string) error {
 	case segment.EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
+	case segment.EdgeAuthors:
+		m.ResetAuthors()
+		return nil
 	}
 	return fmt.Errorf("unknown Segment edge %s", name)
+}
+
+// SegmentAuthorMutation represents an operation that mutates the SegmentAuthor nodes in the graph.
+type SegmentAuthorMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	kind             *authorkind.Kind
+	user_name        *string
+	token_name       *string
+	client_name      *string
+	client_host      *string
+	approved_at      *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	segment          *int64
+	clearedsegment   bool
+	user             *int64
+	cleareduser      bool
+	token            *int64
+	clearedtoken     bool
+	done             bool
+	oldValue         func(context.Context) (*SegmentAuthor, error)
+	predicates       []predicate.SegmentAuthor
+}
+
+var _ ent.Mutation = (*SegmentAuthorMutation)(nil)
+
+// segmentauthorOption allows management of the mutation configuration using functional options.
+type segmentauthorOption func(*SegmentAuthorMutation)
+
+// newSegmentAuthorMutation creates new mutation for the SegmentAuthor entity.
+func newSegmentAuthorMutation(c config, op Op, opts ...segmentauthorOption) *SegmentAuthorMutation {
+	m := &SegmentAuthorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSegmentAuthor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSegmentAuthorID sets the ID field of the mutation.
+func withSegmentAuthorID(id int64) segmentauthorOption {
+	return func(m *SegmentAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentAuthor sets the old SegmentAuthor of the mutation.
+func withSegmentAuthor(node *SegmentAuthor) segmentauthorOption {
+	return func(m *SegmentAuthorMutation) {
+		m.oldValue = func(context.Context) (*SegmentAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SegmentAuthor entities.
+func (m *SegmentAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SegmentAuthor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SegmentAuthorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SegmentAuthorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SegmentAuthorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SegmentAuthorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SegmentAuthorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SegmentAuthorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *SegmentAuthorMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *SegmentAuthorMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *SegmentAuthorMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetSegmentID sets the "segment_id" field.
+func (m *SegmentAuthorMutation) SetSegmentID(i int64) {
+	m.segment = &i
+}
+
+// SegmentID returns the value of the "segment_id" field in the mutation.
+func (m *SegmentAuthorMutation) SegmentID() (r int64, exists bool) {
+	v := m.segment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldSegmentID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// ResetSegmentID resets all changes to the "segment_id" field.
+func (m *SegmentAuthorMutation) ResetSegmentID() {
+	m.segment = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *SegmentAuthorMutation) SetKind(a authorkind.Kind) {
+	m.kind = &a
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *SegmentAuthorMutation) Kind() (r authorkind.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *SegmentAuthorMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *SegmentAuthorMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *SegmentAuthorMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *SegmentAuthorMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[segmentauthor.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *SegmentAuthorMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, segmentauthor.FieldUserID)
+}
+
+// SetUserName sets the "user_name" field.
+func (m *SegmentAuthorMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *SegmentAuthorMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ClearUserName clears the value of the "user_name" field.
+func (m *SegmentAuthorMutation) ClearUserName() {
+	m.user_name = nil
+	m.clearedFields[segmentauthor.FieldUserName] = struct{}{}
+}
+
+// UserNameCleared returns if the "user_name" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) UserNameCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldUserName]
+	return ok
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *SegmentAuthorMutation) ResetUserName() {
+	m.user_name = nil
+	delete(m.clearedFields, segmentauthor.FieldUserName)
+}
+
+// SetTokenID sets the "token_id" field.
+func (m *SegmentAuthorMutation) SetTokenID(i int64) {
+	m.token = &i
+}
+
+// TokenID returns the value of the "token_id" field in the mutation.
+func (m *SegmentAuthorMutation) TokenID() (r int64, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenID returns the old "token_id" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// ClearTokenID clears the value of the "token_id" field.
+func (m *SegmentAuthorMutation) ClearTokenID() {
+	m.token = nil
+	m.clearedFields[segmentauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenIDCleared returns if the "token_id" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) TokenIDCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldTokenID]
+	return ok
+}
+
+// ResetTokenID resets all changes to the "token_id" field.
+func (m *SegmentAuthorMutation) ResetTokenID() {
+	m.token = nil
+	delete(m.clearedFields, segmentauthor.FieldTokenID)
+}
+
+// SetTokenName sets the "token_name" field.
+func (m *SegmentAuthorMutation) SetTokenName(s string) {
+	m.token_name = &s
+}
+
+// TokenName returns the value of the "token_name" field in the mutation.
+func (m *SegmentAuthorMutation) TokenName() (r string, exists bool) {
+	v := m.token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenName returns the old "token_name" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// ClearTokenName clears the value of the "token_name" field.
+func (m *SegmentAuthorMutation) ClearTokenName() {
+	m.token_name = nil
+	m.clearedFields[segmentauthor.FieldTokenName] = struct{}{}
+}
+
+// TokenNameCleared returns if the "token_name" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) TokenNameCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldTokenName]
+	return ok
+}
+
+// ResetTokenName resets all changes to the "token_name" field.
+func (m *SegmentAuthorMutation) ResetTokenName() {
+	m.token_name = nil
+	delete(m.clearedFields, segmentauthor.FieldTokenName)
+}
+
+// SetClientName sets the "client_name" field.
+func (m *SegmentAuthorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *SegmentAuthorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ClearClientName clears the value of the "client_name" field.
+func (m *SegmentAuthorMutation) ClearClientName() {
+	m.client_name = nil
+	m.clearedFields[segmentauthor.FieldClientName] = struct{}{}
+}
+
+// ClientNameCleared returns if the "client_name" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) ClientNameCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldClientName]
+	return ok
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *SegmentAuthorMutation) ResetClientName() {
+	m.client_name = nil
+	delete(m.clearedFields, segmentauthor.FieldClientName)
+}
+
+// SetClientHost sets the "client_host" field.
+func (m *SegmentAuthorMutation) SetClientHost(s string) {
+	m.client_host = &s
+}
+
+// ClientHost returns the value of the "client_host" field in the mutation.
+func (m *SegmentAuthorMutation) ClientHost() (r string, exists bool) {
+	v := m.client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientHost returns the old "client_host" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// ClearClientHost clears the value of the "client_host" field.
+func (m *SegmentAuthorMutation) ClearClientHost() {
+	m.client_host = nil
+	m.clearedFields[segmentauthor.FieldClientHost] = struct{}{}
+}
+
+// ClientHostCleared returns if the "client_host" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) ClientHostCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldClientHost]
+	return ok
+}
+
+// ResetClientHost resets all changes to the "client_host" field.
+func (m *SegmentAuthorMutation) ResetClientHost() {
+	m.client_host = nil
+	delete(m.clearedFields, segmentauthor.FieldClientHost)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *SegmentAuthorMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *SegmentAuthorMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the SegmentAuthor entity.
+// If the SegmentAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *SegmentAuthorMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[segmentauthor.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *SegmentAuthorMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[segmentauthor.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *SegmentAuthorMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, segmentauthor.FieldApprovedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *SegmentAuthorMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[segmentauthor.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *SegmentAuthorMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *SegmentAuthorMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *SegmentAuthorMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (m *SegmentAuthorMutation) ClearSegment() {
+	m.clearedsegment = true
+	m.clearedFields[segmentauthor.FieldSegmentID] = struct{}{}
+}
+
+// SegmentCleared reports if the "segment" edge to the Segment entity was cleared.
+func (m *SegmentAuthorMutation) SegmentCleared() bool {
+	return m.clearedsegment
+}
+
+// SegmentIDs returns the "segment" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SegmentID instead. It exists only for internal usage by the builders.
+func (m *SegmentAuthorMutation) SegmentIDs() (ids []int64) {
+	if id := m.segment; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSegment resets all changes to the "segment" edge.
+func (m *SegmentAuthorMutation) ResetSegment() {
+	m.segment = nil
+	m.clearedsegment = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *SegmentAuthorMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[segmentauthor.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *SegmentAuthorMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *SegmentAuthorMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *SegmentAuthorMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (m *SegmentAuthorMutation) ClearToken() {
+	m.clearedtoken = true
+	m.clearedFields[segmentauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenCleared reports if the "token" edge to the ApiToken entity was cleared.
+func (m *SegmentAuthorMutation) TokenCleared() bool {
+	return m.TokenIDCleared() || m.clearedtoken
+}
+
+// TokenIDs returns the "token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TokenID instead. It exists only for internal usage by the builders.
+func (m *SegmentAuthorMutation) TokenIDs() (ids []int64) {
+	if id := m.token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetToken resets all changes to the "token" edge.
+func (m *SegmentAuthorMutation) ResetToken() {
+	m.token = nil
+	m.clearedtoken = false
+}
+
+// Where appends a list predicates to the SegmentAuthorMutation builder.
+func (m *SegmentAuthorMutation) Where(ps ...predicate.SegmentAuthor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SegmentAuthorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SegmentAuthorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SegmentAuthor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SegmentAuthorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SegmentAuthorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SegmentAuthor).
+func (m *SegmentAuthorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SegmentAuthorMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, segmentauthor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, segmentauthor.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, segmentauthor.FieldWorkspaceID)
+	}
+	if m.segment != nil {
+		fields = append(fields, segmentauthor.FieldSegmentID)
+	}
+	if m.kind != nil {
+		fields = append(fields, segmentauthor.FieldKind)
+	}
+	if m.user != nil {
+		fields = append(fields, segmentauthor.FieldUserID)
+	}
+	if m.user_name != nil {
+		fields = append(fields, segmentauthor.FieldUserName)
+	}
+	if m.token != nil {
+		fields = append(fields, segmentauthor.FieldTokenID)
+	}
+	if m.token_name != nil {
+		fields = append(fields, segmentauthor.FieldTokenName)
+	}
+	if m.client_name != nil {
+		fields = append(fields, segmentauthor.FieldClientName)
+	}
+	if m.client_host != nil {
+		fields = append(fields, segmentauthor.FieldClientHost)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, segmentauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SegmentAuthorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case segmentauthor.FieldCreatedAt:
+		return m.CreatedAt()
+	case segmentauthor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case segmentauthor.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case segmentauthor.FieldSegmentID:
+		return m.SegmentID()
+	case segmentauthor.FieldKind:
+		return m.Kind()
+	case segmentauthor.FieldUserID:
+		return m.UserID()
+	case segmentauthor.FieldUserName:
+		return m.UserName()
+	case segmentauthor.FieldTokenID:
+		return m.TokenID()
+	case segmentauthor.FieldTokenName:
+		return m.TokenName()
+	case segmentauthor.FieldClientName:
+		return m.ClientName()
+	case segmentauthor.FieldClientHost:
+		return m.ClientHost()
+	case segmentauthor.FieldApprovedAt:
+		return m.ApprovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmentauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case segmentauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case segmentauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case segmentauthor.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case segmentauthor.FieldKind:
+		return m.OldKind(ctx)
+	case segmentauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case segmentauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case segmentauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case segmentauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case segmentauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case segmentauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case segmentauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentAuthor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentAuthorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case segmentauthor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case segmentauthor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case segmentauthor.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case segmentauthor.FieldSegmentID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentID(v)
+		return nil
+	case segmentauthor.FieldKind:
+		v, ok := value.(authorkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case segmentauthor.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case segmentauthor.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case segmentauthor.FieldTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenID(v)
+		return nil
+	case segmentauthor.FieldTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenName(v)
+		return nil
+	case segmentauthor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case segmentauthor.FieldClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientHost(v)
+		return nil
+	case segmentauthor.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentAuthor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SegmentAuthorMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SegmentAuthorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentAuthorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SegmentAuthor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SegmentAuthorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(segmentauthor.FieldUserID) {
+		fields = append(fields, segmentauthor.FieldUserID)
+	}
+	if m.FieldCleared(segmentauthor.FieldUserName) {
+		fields = append(fields, segmentauthor.FieldUserName)
+	}
+	if m.FieldCleared(segmentauthor.FieldTokenID) {
+		fields = append(fields, segmentauthor.FieldTokenID)
+	}
+	if m.FieldCleared(segmentauthor.FieldTokenName) {
+		fields = append(fields, segmentauthor.FieldTokenName)
+	}
+	if m.FieldCleared(segmentauthor.FieldClientName) {
+		fields = append(fields, segmentauthor.FieldClientName)
+	}
+	if m.FieldCleared(segmentauthor.FieldClientHost) {
+		fields = append(fields, segmentauthor.FieldClientHost)
+	}
+	if m.FieldCleared(segmentauthor.FieldApprovedAt) {
+		fields = append(fields, segmentauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SegmentAuthorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SegmentAuthorMutation) ClearField(name string) error {
+	switch name {
+	case segmentauthor.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case segmentauthor.FieldUserName:
+		m.ClearUserName()
+		return nil
+	case segmentauthor.FieldTokenID:
+		m.ClearTokenID()
+		return nil
+	case segmentauthor.FieldTokenName:
+		m.ClearTokenName()
+		return nil
+	case segmentauthor.FieldClientName:
+		m.ClearClientName()
+		return nil
+	case segmentauthor.FieldClientHost:
+		m.ClearClientHost()
+		return nil
+	case segmentauthor.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentAuthor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SegmentAuthorMutation) ResetField(name string) error {
+	switch name {
+	case segmentauthor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case segmentauthor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case segmentauthor.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case segmentauthor.FieldSegmentID:
+		m.ResetSegmentID()
+		return nil
+	case segmentauthor.FieldKind:
+		m.ResetKind()
+		return nil
+	case segmentauthor.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case segmentauthor.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case segmentauthor.FieldTokenID:
+		m.ResetTokenID()
+		return nil
+	case segmentauthor.FieldTokenName:
+		m.ResetTokenName()
+		return nil
+	case segmentauthor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case segmentauthor.FieldClientHost:
+		m.ResetClientHost()
+		return nil
+	case segmentauthor.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentAuthor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SegmentAuthorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.workspace != nil {
+		edges = append(edges, segmentauthor.EdgeWorkspace)
+	}
+	if m.segment != nil {
+		edges = append(edges, segmentauthor.EdgeSegment)
+	}
+	if m.user != nil {
+		edges = append(edges, segmentauthor.EdgeUser)
+	}
+	if m.token != nil {
+		edges = append(edges, segmentauthor.EdgeToken)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SegmentAuthorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case segmentauthor.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case segmentauthor.EdgeSegment:
+		if id := m.segment; id != nil {
+			return []ent.Value{*id}
+		}
+	case segmentauthor.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case segmentauthor.EdgeToken:
+		if id := m.token; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SegmentAuthorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SegmentAuthorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SegmentAuthorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedworkspace {
+		edges = append(edges, segmentauthor.EdgeWorkspace)
+	}
+	if m.clearedsegment {
+		edges = append(edges, segmentauthor.EdgeSegment)
+	}
+	if m.cleareduser {
+		edges = append(edges, segmentauthor.EdgeUser)
+	}
+	if m.clearedtoken {
+		edges = append(edges, segmentauthor.EdgeToken)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SegmentAuthorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case segmentauthor.EdgeWorkspace:
+		return m.clearedworkspace
+	case segmentauthor.EdgeSegment:
+		return m.clearedsegment
+	case segmentauthor.EdgeUser:
+		return m.cleareduser
+	case segmentauthor.EdgeToken:
+		return m.clearedtoken
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SegmentAuthorMutation) ClearEdge(name string) error {
+	switch name {
+	case segmentauthor.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case segmentauthor.EdgeSegment:
+		m.ClearSegment()
+		return nil
+	case segmentauthor.EdgeUser:
+		m.ClearUser()
+		return nil
+	case segmentauthor.EdgeToken:
+		m.ClearToken()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentAuthor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SegmentAuthorMutation) ResetEdge(name string) error {
+	switch name {
+	case segmentauthor.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case segmentauthor.EdgeSegment:
+		m.ResetSegment()
+		return nil
+	case segmentauthor.EdgeUser:
+		m.ResetUser()
+		return nil
+	case segmentauthor.EdgeToken:
+		m.ResetToken()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentAuthor edge %s", name)
 }
 
 // SendCapLimiterMutation represents an operation that mutates the SendCapLimiter nodes in the graph.
@@ -98731,6 +101419,9 @@ type WorkspaceMutation struct {
 	segments                                 map[int64]struct{}
 	removedsegments                          map[int64]struct{}
 	clearedsegments                          bool
+	segment_authors                          map[int64]struct{}
+	removedsegment_authors                   map[int64]struct{}
+	clearedsegment_authors                   bool
 	events                                   map[int64]struct{}
 	removedevents                            map[int64]struct{}
 	clearedevents                            bool
@@ -98830,6 +101521,9 @@ type WorkspaceMutation struct {
 	email_templates                          map[int64]struct{}
 	removedemail_templates                   map[int64]struct{}
 	clearedemail_templates                   bool
+	email_template_authors                   map[int64]struct{}
+	removedemail_template_authors            map[int64]struct{}
+	clearedemail_template_authors            bool
 	email_template_transactional_uses        map[int64]struct{}
 	removedemail_template_transactional_uses map[int64]struct{}
 	clearedemail_template_transactional_uses bool
@@ -100693,6 +103387,60 @@ func (m *WorkspaceMutation) ResetSegments() {
 	m.removedsegments = nil
 }
 
+// AddSegmentAuthorIDs adds the "segment_authors" edge to the SegmentAuthor entity by ids.
+func (m *WorkspaceMutation) AddSegmentAuthorIDs(ids ...int64) {
+	if m.segment_authors == nil {
+		m.segment_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.segment_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSegmentAuthors clears the "segment_authors" edge to the SegmentAuthor entity.
+func (m *WorkspaceMutation) ClearSegmentAuthors() {
+	m.clearedsegment_authors = true
+}
+
+// SegmentAuthorsCleared reports if the "segment_authors" edge to the SegmentAuthor entity was cleared.
+func (m *WorkspaceMutation) SegmentAuthorsCleared() bool {
+	return m.clearedsegment_authors
+}
+
+// RemoveSegmentAuthorIDs removes the "segment_authors" edge to the SegmentAuthor entity by IDs.
+func (m *WorkspaceMutation) RemoveSegmentAuthorIDs(ids ...int64) {
+	if m.removedsegment_authors == nil {
+		m.removedsegment_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.segment_authors, ids[i])
+		m.removedsegment_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSegmentAuthors returns the removed IDs of the "segment_authors" edge to the SegmentAuthor entity.
+func (m *WorkspaceMutation) RemovedSegmentAuthorsIDs() (ids []int64) {
+	for id := range m.removedsegment_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SegmentAuthorsIDs returns the "segment_authors" edge IDs in the mutation.
+func (m *WorkspaceMutation) SegmentAuthorsIDs() (ids []int64) {
+	for id := range m.segment_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSegmentAuthors resets all changes to the "segment_authors" edge.
+func (m *WorkspaceMutation) ResetSegmentAuthors() {
+	m.segment_authors = nil
+	m.clearedsegment_authors = false
+	m.removedsegment_authors = nil
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by ids.
 func (m *WorkspaceMutation) AddEventIDs(ids ...int64) {
 	if m.events == nil {
@@ -102473,6 +105221,60 @@ func (m *WorkspaceMutation) ResetEmailTemplates() {
 	m.email_templates = nil
 	m.clearedemail_templates = false
 	m.removedemail_templates = nil
+}
+
+// AddEmailTemplateAuthorIDs adds the "email_template_authors" edge to the EmailTemplateAuthor entity by ids.
+func (m *WorkspaceMutation) AddEmailTemplateAuthorIDs(ids ...int64) {
+	if m.email_template_authors == nil {
+		m.email_template_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.email_template_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEmailTemplateAuthors clears the "email_template_authors" edge to the EmailTemplateAuthor entity.
+func (m *WorkspaceMutation) ClearEmailTemplateAuthors() {
+	m.clearedemail_template_authors = true
+}
+
+// EmailTemplateAuthorsCleared reports if the "email_template_authors" edge to the EmailTemplateAuthor entity was cleared.
+func (m *WorkspaceMutation) EmailTemplateAuthorsCleared() bool {
+	return m.clearedemail_template_authors
+}
+
+// RemoveEmailTemplateAuthorIDs removes the "email_template_authors" edge to the EmailTemplateAuthor entity by IDs.
+func (m *WorkspaceMutation) RemoveEmailTemplateAuthorIDs(ids ...int64) {
+	if m.removedemail_template_authors == nil {
+		m.removedemail_template_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.email_template_authors, ids[i])
+		m.removedemail_template_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEmailTemplateAuthors returns the removed IDs of the "email_template_authors" edge to the EmailTemplateAuthor entity.
+func (m *WorkspaceMutation) RemovedEmailTemplateAuthorsIDs() (ids []int64) {
+	for id := range m.removedemail_template_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EmailTemplateAuthorsIDs returns the "email_template_authors" edge IDs in the mutation.
+func (m *WorkspaceMutation) EmailTemplateAuthorsIDs() (ids []int64) {
+	for id := range m.email_template_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEmailTemplateAuthors resets all changes to the "email_template_authors" edge.
+func (m *WorkspaceMutation) ResetEmailTemplateAuthors() {
+	m.email_template_authors = nil
+	m.clearedemail_template_authors = false
+	m.removedemail_template_authors = nil
 }
 
 // AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by ids.
@@ -104808,7 +107610,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 67)
+	edges := make([]string, 0, 69)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -104823,6 +107625,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.segments != nil {
 		edges = append(edges, workspace.EdgeSegments)
+	}
+	if m.segment_authors != nil {
+		edges = append(edges, workspace.EdgeSegmentAuthors)
 	}
 	if m.events != nil {
 		edges = append(edges, workspace.EdgeEvents)
@@ -104922,6 +107727,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.email_templates != nil {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.email_template_authors != nil {
+		edges = append(edges, workspace.EdgeEmailTemplateAuthors)
 	}
 	if m.email_template_transactional_uses != nil {
 		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
@@ -105044,6 +107852,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 	case workspace.EdgeSegments:
 		ids := make([]ent.Value, 0, len(m.segments))
 		for id := range m.segments {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeSegmentAuthors:
+		ids := make([]ent.Value, 0, len(m.segment_authors))
+		for id := range m.segment_authors {
 			ids = append(ids, id)
 		}
 		return ids
@@ -105245,6 +108059,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeEmailTemplateAuthors:
+		ids := make([]ent.Value, 0, len(m.email_template_authors))
+		for id := range m.email_template_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeEmailTemplateTransactionalUses:
 		ids := make([]ent.Value, 0, len(m.email_template_transactional_uses))
 		for id := range m.email_template_transactional_uses {
@@ -105423,7 +108243,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 67)
+	edges := make([]string, 0, 69)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -105438,6 +108258,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedsegments != nil {
 		edges = append(edges, workspace.EdgeSegments)
+	}
+	if m.removedsegment_authors != nil {
+		edges = append(edges, workspace.EdgeSegmentAuthors)
 	}
 	if m.removedevents != nil {
 		edges = append(edges, workspace.EdgeEvents)
@@ -105537,6 +108360,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedemail_templates != nil {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.removedemail_template_authors != nil {
+		edges = append(edges, workspace.EdgeEmailTemplateAuthors)
 	}
 	if m.removedemail_template_transactional_uses != nil {
 		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
@@ -105656,6 +108482,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 	case workspace.EdgeSegments:
 		ids := make([]ent.Value, 0, len(m.removedsegments))
 		for id := range m.removedsegments {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeSegmentAuthors:
+		ids := make([]ent.Value, 0, len(m.removedsegment_authors))
+		for id := range m.removedsegment_authors {
 			ids = append(ids, id)
 		}
 		return ids
@@ -105857,6 +108689,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeEmailTemplateAuthors:
+		ids := make([]ent.Value, 0, len(m.removedemail_template_authors))
+		for id := range m.removedemail_template_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeEmailTemplateTransactionalUses:
 		ids := make([]ent.Value, 0, len(m.removedemail_template_transactional_uses))
 		for id := range m.removedemail_template_transactional_uses {
@@ -106031,7 +108869,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 67)
+	edges := make([]string, 0, 69)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -106046,6 +108884,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedsegments {
 		edges = append(edges, workspace.EdgeSegments)
+	}
+	if m.clearedsegment_authors {
+		edges = append(edges, workspace.EdgeSegmentAuthors)
 	}
 	if m.clearedevents {
 		edges = append(edges, workspace.EdgeEvents)
@@ -106145,6 +108986,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedemail_templates {
 		edges = append(edges, workspace.EdgeEmailTemplates)
+	}
+	if m.clearedemail_template_authors {
+		edges = append(edges, workspace.EdgeEmailTemplateAuthors)
 	}
 	if m.clearedemail_template_transactional_uses {
 		edges = append(edges, workspace.EdgeEmailTemplateTransactionalUses)
@@ -106250,6 +109094,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedcontact_dates
 	case workspace.EdgeSegments:
 		return m.clearedsegments
+	case workspace.EdgeSegmentAuthors:
+		return m.clearedsegment_authors
 	case workspace.EdgeEvents:
 		return m.clearedevents
 	case workspace.EdgeEventJournalEntries:
@@ -106316,6 +109162,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedautomation_occurrence_cursors
 	case workspace.EdgeEmailTemplates:
 		return m.clearedemail_templates
+	case workspace.EdgeEmailTemplateAuthors:
+		return m.clearedemail_template_authors
 	case workspace.EdgeEmailTemplateTransactionalUses:
 		return m.clearedemail_template_transactional_uses
 	case workspace.EdgeBrandKits:
@@ -106407,6 +109255,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeSegments:
 		m.ResetSegments()
+		return nil
+	case workspace.EdgeSegmentAuthors:
+		m.ResetSegmentAuthors()
 		return nil
 	case workspace.EdgeEvents:
 		m.ResetEvents()
@@ -106506,6 +109357,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeEmailTemplates:
 		m.ResetEmailTemplates()
+		return nil
+	case workspace.EdgeEmailTemplateAuthors:
+		m.ResetEmailTemplateAuthors()
 		return nil
 	case workspace.EdgeEmailTemplateTransactionalUses:
 		m.ResetEmailTemplateTransactionalUses()

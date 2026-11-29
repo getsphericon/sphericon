@@ -33,6 +33,7 @@ const WITH_DOC = {
   body: '<p>Hello there</p>',
   doc: DOC,
   editorVersion: '1.7.14',
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }
@@ -44,6 +45,7 @@ const AS_HTML = {
   body: '<table><tr><td>Hello</td></tr></table>',
   doc: null,
   editorVersion: null,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }

@@ -187,6 +187,14 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) external.AuthorU
 	externalapiAuthorUser.Name = source.UserName
 	return externalapiAuthorUser
 }
+func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external.Author {
+	var externalapiAuthorList []external.Author
+	externalapiAuthorList = make([]external.Author, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAuthorList[i] = c.AuthorToResource(source[i])
+	}
+	return externalapiAuthorList
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
 	externalapiAutomationHttpHeader.Name = source.Name
@@ -522,10 +530,8 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
 	var externalapiBroadcastReview external.BroadcastReview
 	externalapiBroadcastReview.Revision = revision(source.Revision)
-	externalapiBroadcastReview.Authors = make([]external.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		externalapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
-	}
+	externalapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	externalapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
 	return externalapiBroadcastReview
 }
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) external.BroadcastStatus {
@@ -1053,6 +1059,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.Body = (*source).Body
 		externalapiTemplateResource.Doc = editorDocument((*source).Doc)
 		externalapiTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
+		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiTemplateResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1926,6 +1933,7 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 		}
 		externalapiSegmentResource.Condition = externalapiSegmentCondition
 		externalapiSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		externalapiSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		externalapiSegmentResource.Revision = revision((*source).Revision)
 		externalapiSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)

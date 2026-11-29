@@ -50,9 +50,11 @@ type EmailTemplateEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// TransactionalUse holds the value of the transactional_use edge.
 	TransactionalUse *EmailTemplateTransactionalUse `json:"transactional_use,omitempty"`
+	// Authors holds the value of the authors edge.
+	Authors []*EmailTemplateAuthor `json:"authors,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -75,6 +77,15 @@ func (e EmailTemplateEdges) TransactionalUseOrErr() (*EmailTemplateTransactional
 		return nil, &NotFoundError{label: emailtemplatetransactionaluse.Label}
 	}
 	return nil, &NotLoadedError{edge: "transactional_use"}
+}
+
+// AuthorsOrErr returns the Authors value or an error if the edge
+// was not loaded in eager-loading.
+func (e EmailTemplateEdges) AuthorsOrErr() ([]*EmailTemplateAuthor, error) {
+	if e.loadedTypes[2] {
+		return e.Authors, nil
+	}
+	return nil, &NotLoadedError{edge: "authors"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -189,6 +200,11 @@ func (_m *EmailTemplate) QueryWorkspace() *WorkspaceQuery {
 // QueryTransactionalUse queries the "transactional_use" edge of the EmailTemplate entity.
 func (_m *EmailTemplate) QueryTransactionalUse() *EmailTemplateTransactionalUseQuery {
 	return NewEmailTemplateClient(_m.config).QueryTransactionalUse(_m)
+}
+
+// QueryAuthors queries the "authors" edge of the EmailTemplate entity.
+func (_m *EmailTemplate) QueryAuthors() *EmailTemplateAuthorQuery {
+	return NewEmailTemplateClient(_m.config).QueryAuthors(_m)
 }
 
 // Update returns a builder for updating this EmailTemplate.

@@ -17,6 +17,7 @@ const WELCOME = {
   name: 'Welcome',
   subject: 'Hello there',
   body: '',
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }
@@ -25,6 +26,7 @@ const RECEIPT = {
   name: 'Receipt',
   subject: 'Your receipt',
   body: '',
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }

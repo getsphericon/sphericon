@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -82,6 +83,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -197,6 +199,7 @@ func checkColumn(t, c string) error {
 			defaultsendcap.Table:                defaultsendcap.ValidColumn,
 			downloadlink.Table:                  downloadlink.ValidColumn,
 			emailtemplate.Table:                 emailtemplate.ValidColumn,
+			emailtemplateauthor.Table:           emailtemplateauthor.ValidColumn,
 			emailtemplatetransactionaluse.Table: emailtemplatetransactionaluse.ValidColumn,
 			engagementtrackingconsent.Table:     engagementtrackingconsent.ValidColumn,
 			erasure.Table:                       erasure.ValidColumn,
@@ -236,6 +239,7 @@ func checkColumn(t, c string) error {
 			schemastate.Table:                   schemastate.ValidColumn,
 			secondfactor.Table:                  secondfactor.ValidColumn,
 			segment.Table:                       segment.ValidColumn,
+			segmentauthor.Table:                 segmentauthor.ValidColumn,
 			sendcaplimiter.Table:                sendcaplimiter.ValidColumn,
 			sendingdomain.Table:                 sendingdomain.ValidColumn,
 			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,

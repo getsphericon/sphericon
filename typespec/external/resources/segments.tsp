@@ -22,6 +22,9 @@ model SegmentResource {
   /** When the segment was archived; null while it is kept */
   archivedAt?: Timestamp | null;
 
+  /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
+  authors: Author[];
+
   /** The revision of the state this answer shows (ADR 0119): an update names it */
   revision: Revision;
 

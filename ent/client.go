@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -85,6 +86,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -180,6 +182,8 @@ type Client struct {
 	DownloadLink *DownloadLinkClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
+	// EmailTemplateAuthor is the client for interacting with the EmailTemplateAuthor builders.
+	EmailTemplateAuthor *EmailTemplateAuthorClient
 	// EmailTemplateTransactionalUse is the client for interacting with the EmailTemplateTransactionalUse builders.
 	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
@@ -258,6 +262,8 @@ type Client struct {
 	SecondFactor *SecondFactorClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// SegmentAuthor is the client for interacting with the SegmentAuthor builders.
+	SegmentAuthor *SegmentAuthorClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -348,6 +354,7 @@ func (c *Client) init() {
 	c.DefaultSendCap = NewDefaultSendCapClient(c.config)
 	c.DownloadLink = NewDownloadLinkClient(c.config)
 	c.EmailTemplate = NewEmailTemplateClient(c.config)
+	c.EmailTemplateAuthor = NewEmailTemplateAuthorClient(c.config)
 	c.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(c.config)
 	c.EngagementTrackingConsent = NewEngagementTrackingConsentClient(c.config)
 	c.Erasure = NewErasureClient(c.config)
@@ -387,6 +394,7 @@ func (c *Client) init() {
 	c.SchemaState = NewSchemaStateClient(c.config)
 	c.SecondFactor = NewSecondFactorClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
+	c.SegmentAuthor = NewSegmentAuthorClient(c.config)
 	c.SendCapLimiter = NewSendCapLimiterClient(c.config)
 	c.SendingDomain = NewSendingDomainClient(c.config)
 	c.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(c.config)
@@ -534,6 +542,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
 		EmailTemplate:                 NewEmailTemplateClient(cfg),
+		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
 		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
 		Erasure:                       NewErasureClient(cfg),
@@ -573,6 +582,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SchemaState:                   NewSchemaStateClient(cfg),
 		SecondFactor:                  NewSecondFactorClient(cfg),
 		Segment:                       NewSegmentClient(cfg),
+		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -647,6 +657,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
 		EmailTemplate:                 NewEmailTemplateClient(cfg),
+		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
 		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
 		Erasure:                       NewErasureClient(cfg),
@@ -686,6 +697,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SchemaState:                   NewSchemaStateClient(cfg),
 		SecondFactor:                  NewSecondFactorClient(cfg),
 		Segment:                       NewSegmentClient(cfg),
+		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -746,20 +758,21 @@ func (c *Client) Use(hooks ...Hook) {
 		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
 		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
 		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailTemplate, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
+		c.DownloadLink, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TrackedLink,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
 		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
@@ -777,20 +790,21 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
 		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
 		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailTemplate, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
+		c.DownloadLink, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TrackedLink,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
 		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
@@ -862,6 +876,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DownloadLink.mutate(ctx, m)
 	case *EmailTemplateMutation:
 		return c.EmailTemplate.mutate(ctx, m)
+	case *EmailTemplateAuthorMutation:
+		return c.EmailTemplateAuthor.mutate(ctx, m)
 	case *EmailTemplateTransactionalUseMutation:
 		return c.EmailTemplateTransactionalUse.mutate(ctx, m)
 	case *EngagementTrackingConsentMutation:
@@ -940,6 +956,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SecondFactor.mutate(ctx, m)
 	case *SegmentMutation:
 		return c.Segment.mutate(ctx, m)
+	case *SegmentAuthorMutation:
+		return c.SegmentAuthor.mutate(ctx, m)
 	case *SendCapLimiterMutation:
 		return c.SendCapLimiter.mutate(ctx, m)
 	case *SendingDomainMutation:
@@ -6377,6 +6395,22 @@ func (c *EmailTemplateClient) QueryTransactionalUse(_m *EmailTemplate) *EmailTem
 	return query
 }
 
+// QueryAuthors queries the authors edge of a EmailTemplate.
+func (c *EmailTemplateClient) QueryAuthors(_m *EmailTemplate) *EmailTemplateAuthorQuery {
+	query := (&EmailTemplateAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplate.Table, emailtemplate.FieldID, id),
+			sqlgraph.To(emailtemplateauthor.Table, emailtemplateauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, emailtemplate.AuthorsTable, emailtemplate.AuthorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *EmailTemplateClient) Hooks() []Hook {
 	return c.hooks.EmailTemplate
@@ -6399,6 +6433,203 @@ func (c *EmailTemplateClient) mutate(ctx context.Context, m *EmailTemplateMutati
 		return (&EmailTemplateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown EmailTemplate mutation op: %q", m.Op())
+	}
+}
+
+// EmailTemplateAuthorClient is a client for the EmailTemplateAuthor schema.
+type EmailTemplateAuthorClient struct {
+	config
+}
+
+// NewEmailTemplateAuthorClient returns a client for the EmailTemplateAuthor from the given config.
+func NewEmailTemplateAuthorClient(c config) *EmailTemplateAuthorClient {
+	return &EmailTemplateAuthorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `emailtemplateauthor.Hooks(f(g(h())))`.
+func (c *EmailTemplateAuthorClient) Use(hooks ...Hook) {
+	c.hooks.EmailTemplateAuthor = append(c.hooks.EmailTemplateAuthor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `emailtemplateauthor.Intercept(f(g(h())))`.
+func (c *EmailTemplateAuthorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EmailTemplateAuthor = append(c.inters.EmailTemplateAuthor, interceptors...)
+}
+
+// Create returns a builder for creating a EmailTemplateAuthor entity.
+func (c *EmailTemplateAuthorClient) Create() *EmailTemplateAuthorCreate {
+	mutation := newEmailTemplateAuthorMutation(c.config, OpCreate)
+	return &EmailTemplateAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EmailTemplateAuthor entities.
+func (c *EmailTemplateAuthorClient) CreateBulk(builders ...*EmailTemplateAuthorCreate) *EmailTemplateAuthorCreateBulk {
+	return &EmailTemplateAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EmailTemplateAuthorClient) MapCreateBulk(slice any, setFunc func(*EmailTemplateAuthorCreate, int)) *EmailTemplateAuthorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EmailTemplateAuthorCreateBulk{err: fmt.Errorf("calling to EmailTemplateAuthorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EmailTemplateAuthorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EmailTemplateAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) Update() *EmailTemplateAuthorUpdate {
+	mutation := newEmailTemplateAuthorMutation(c.config, OpUpdate)
+	return &EmailTemplateAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EmailTemplateAuthorClient) UpdateOne(_m *EmailTemplateAuthor) *EmailTemplateAuthorUpdateOne {
+	mutation := newEmailTemplateAuthorMutation(c.config, OpUpdateOne, withEmailTemplateAuthor(_m))
+	return &EmailTemplateAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EmailTemplateAuthorClient) UpdateOneID(id int64) *EmailTemplateAuthorUpdateOne {
+	mutation := newEmailTemplateAuthorMutation(c.config, OpUpdateOne, withEmailTemplateAuthorID(id))
+	return &EmailTemplateAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) Delete() *EmailTemplateAuthorDelete {
+	mutation := newEmailTemplateAuthorMutation(c.config, OpDelete)
+	return &EmailTemplateAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EmailTemplateAuthorClient) DeleteOne(_m *EmailTemplateAuthor) *EmailTemplateAuthorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EmailTemplateAuthorClient) DeleteOneID(id int64) *EmailTemplateAuthorDeleteOne {
+	builder := c.Delete().Where(emailtemplateauthor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EmailTemplateAuthorDeleteOne{builder}
+}
+
+// Query returns a query builder for EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) Query() *EmailTemplateAuthorQuery {
+	return &EmailTemplateAuthorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEmailTemplateAuthor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EmailTemplateAuthor entity by its id.
+func (c *EmailTemplateAuthorClient) Get(ctx context.Context, id int64) (*EmailTemplateAuthor, error) {
+	return c.Query().Where(emailtemplateauthor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EmailTemplateAuthorClient) GetX(ctx context.Context, id int64) *EmailTemplateAuthor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) QueryWorkspace(_m *EmailTemplateAuthor) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplateauthor.Table, emailtemplateauthor.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, emailtemplateauthor.WorkspaceTable, emailtemplateauthor.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEmailTemplate queries the email_template edge of a EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) QueryEmailTemplate(_m *EmailTemplateAuthor) *EmailTemplateQuery {
+	query := (&EmailTemplateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplateauthor.Table, emailtemplateauthor.FieldID, id),
+			sqlgraph.To(emailtemplate.Table, emailtemplate.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, emailtemplateauthor.EmailTemplateTable, emailtemplateauthor.EmailTemplateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) QueryUser(_m *EmailTemplateAuthor) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplateauthor.Table, emailtemplateauthor.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, emailtemplateauthor.UserTable, emailtemplateauthor.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryToken queries the token edge of a EmailTemplateAuthor.
+func (c *EmailTemplateAuthorClient) QueryToken(_m *EmailTemplateAuthor) *ApiTokenQuery {
+	query := (&ApiTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplateauthor.Table, emailtemplateauthor.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, emailtemplateauthor.TokenTable, emailtemplateauthor.TokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *EmailTemplateAuthorClient) Hooks() []Hook {
+	return c.hooks.EmailTemplateAuthor
+}
+
+// Interceptors returns the client interceptors.
+func (c *EmailTemplateAuthorClient) Interceptors() []Interceptor {
+	return c.inters.EmailTemplateAuthor
+}
+
+func (c *EmailTemplateAuthorClient) mutate(ctx context.Context, m *EmailTemplateAuthorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EmailTemplateAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EmailTemplateAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EmailTemplateAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EmailTemplateAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown EmailTemplateAuthor mutation op: %q", m.Op())
 	}
 }
 
@@ -12940,6 +13171,22 @@ func (c *SegmentClient) QueryWorkspace(_m *Segment) *WorkspaceQuery {
 	return query
 }
 
+// QueryAuthors queries the authors edge of a Segment.
+func (c *SegmentClient) QueryAuthors(_m *Segment) *SegmentAuthorQuery {
+	query := (&SegmentAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segment.Table, segment.FieldID, id),
+			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, segment.AuthorsTable, segment.AuthorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *SegmentClient) Hooks() []Hook {
 	return c.hooks.Segment
@@ -12962,6 +13209,203 @@ func (c *SegmentClient) mutate(ctx context.Context, m *SegmentMutation) (Value, 
 		return (&SegmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Segment mutation op: %q", m.Op())
+	}
+}
+
+// SegmentAuthorClient is a client for the SegmentAuthor schema.
+type SegmentAuthorClient struct {
+	config
+}
+
+// NewSegmentAuthorClient returns a client for the SegmentAuthor from the given config.
+func NewSegmentAuthorClient(c config) *SegmentAuthorClient {
+	return &SegmentAuthorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentauthor.Hooks(f(g(h())))`.
+func (c *SegmentAuthorClient) Use(hooks ...Hook) {
+	c.hooks.SegmentAuthor = append(c.hooks.SegmentAuthor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentauthor.Intercept(f(g(h())))`.
+func (c *SegmentAuthorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentAuthor = append(c.inters.SegmentAuthor, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentAuthor entity.
+func (c *SegmentAuthorClient) Create() *SegmentAuthorCreate {
+	mutation := newSegmentAuthorMutation(c.config, OpCreate)
+	return &SegmentAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentAuthor entities.
+func (c *SegmentAuthorClient) CreateBulk(builders ...*SegmentAuthorCreate) *SegmentAuthorCreateBulk {
+	return &SegmentAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentAuthorClient) MapCreateBulk(slice any, setFunc func(*SegmentAuthorCreate, int)) *SegmentAuthorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentAuthorCreateBulk{err: fmt.Errorf("calling to SegmentAuthorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentAuthorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentAuthor.
+func (c *SegmentAuthorClient) Update() *SegmentAuthorUpdate {
+	mutation := newSegmentAuthorMutation(c.config, OpUpdate)
+	return &SegmentAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentAuthorClient) UpdateOne(_m *SegmentAuthor) *SegmentAuthorUpdateOne {
+	mutation := newSegmentAuthorMutation(c.config, OpUpdateOne, withSegmentAuthor(_m))
+	return &SegmentAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentAuthorClient) UpdateOneID(id int64) *SegmentAuthorUpdateOne {
+	mutation := newSegmentAuthorMutation(c.config, OpUpdateOne, withSegmentAuthorID(id))
+	return &SegmentAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentAuthor.
+func (c *SegmentAuthorClient) Delete() *SegmentAuthorDelete {
+	mutation := newSegmentAuthorMutation(c.config, OpDelete)
+	return &SegmentAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentAuthorClient) DeleteOne(_m *SegmentAuthor) *SegmentAuthorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentAuthorClient) DeleteOneID(id int64) *SegmentAuthorDeleteOne {
+	builder := c.Delete().Where(segmentauthor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentAuthorDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentAuthor.
+func (c *SegmentAuthorClient) Query() *SegmentAuthorQuery {
+	return &SegmentAuthorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentAuthor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentAuthor entity by its id.
+func (c *SegmentAuthorClient) Get(ctx context.Context, id int64) (*SegmentAuthor, error) {
+	return c.Query().Where(segmentauthor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentAuthorClient) GetX(ctx context.Context, id int64) *SegmentAuthor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a SegmentAuthor.
+func (c *SegmentAuthorClient) QueryWorkspace(_m *SegmentAuthor) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentauthor.Table, segmentauthor.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmentauthor.WorkspaceTable, segmentauthor.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegment queries the segment edge of a SegmentAuthor.
+func (c *SegmentAuthorClient) QuerySegment(_m *SegmentAuthor) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentauthor.Table, segmentauthor.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentauthor.SegmentTable, segmentauthor.SegmentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a SegmentAuthor.
+func (c *SegmentAuthorClient) QueryUser(_m *SegmentAuthor) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentauthor.Table, segmentauthor.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentauthor.UserTable, segmentauthor.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryToken queries the token edge of a SegmentAuthor.
+func (c *SegmentAuthorClient) QueryToken(_m *SegmentAuthor) *ApiTokenQuery {
+	query := (&ApiTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentauthor.Table, segmentauthor.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentauthor.TokenTable, segmentauthor.TokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentAuthorClient) Hooks() []Hook {
+	return c.hooks.SegmentAuthor
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentAuthorClient) Interceptors() []Interceptor {
+	return c.inters.SegmentAuthor
+}
+
+func (c *SegmentAuthorClient) mutate(ctx context.Context, m *SegmentAuthorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentAuthor mutation op: %q", m.Op())
 	}
 }
 
@@ -16767,6 +17211,22 @@ func (c *WorkspaceClient) QuerySegments(_m *Workspace) *SegmentQuery {
 	return query
 }
 
+// QuerySegmentAuthors queries the segment_authors edge of a Workspace.
+func (c *WorkspaceClient) QuerySegmentAuthors(_m *Workspace) *SegmentAuthorQuery {
+	query := (&SegmentAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentAuthorsTable, workspace.SegmentAuthorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvents queries the events edge of a Workspace.
 func (c *WorkspaceClient) QueryEvents(_m *Workspace) *EventQuery {
 	query := (&EventClient{config: c.config}).Query()
@@ -17288,6 +17748,22 @@ func (c *WorkspaceClient) QueryEmailTemplates(_m *Workspace) *EmailTemplateQuery
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(emailtemplate.Table, emailtemplate.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EmailTemplatesTable, workspace.EmailTemplatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEmailTemplateAuthors queries the email_template_authors edge of a Workspace.
+func (c *WorkspaceClient) QueryEmailTemplateAuthors(_m *Workspace) *EmailTemplateAuthorQuery {
+	query := (&EmailTemplateAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(emailtemplateauthor.Table, emailtemplateauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EmailTemplateAuthorsTable, workspace.EmailTemplateAuthorsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -17942,7 +18418,7 @@ type (
 		BroadcastAuthor, BroadcastFigure, BroadcastRecipient, CapturedMessage,
 		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
+		CustomField, DefaultSendCap, DownloadLink, EmailTemplate, EmailTemplateAuthor,
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
 		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
@@ -17951,11 +18427,12 @@ type (
 		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
 		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
 		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		Segment, SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationFigure,
@@ -17964,7 +18441,7 @@ type (
 		BroadcastAuthor, BroadcastFigure, BroadcastRecipient, CapturedMessage,
 		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailTemplate,
+		CustomField, DefaultSendCap, DownloadLink, EmailTemplate, EmailTemplateAuthor,
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
 		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
@@ -17973,11 +18450,12 @@ type (
 		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
 		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
 		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		Segment, SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

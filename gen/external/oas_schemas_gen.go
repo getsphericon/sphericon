@@ -2008,7 +2008,8 @@ type Author struct {
 	Token OptAuthorToken `json:"token"`
 	// The client of a Connection; absent for any other kind.
 	Client OptAuthorClient `json:"client"`
-	// The author's first write since the object was last approved.
+	// The author's first write since the object was last approved, or since it was made for an object
+	// never approved (a segment, a template).
 	FirstWriteAt Timestamp `json:"firstWriteAt"`
 	// The author's last write.
 	LastWriteAt Timestamp `json:"lastWriteAt"`
@@ -7795,7 +7796,7 @@ func (s *BroadcastResource) SetUpdatedAt(val Timestamp) {
 }
 
 // What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
-// last scheduled or sent. It warns and never blocks.
+// last scheduled or sent, and who last changed its segment. It warns and never blocks.
 // Ref: #/components/schemas/BroadcastReview
 type BroadcastReview struct {
 	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
@@ -7803,6 +7804,9 @@ type BroadcastReview struct {
 	Revision Revision `json:"revision"`
 	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
 	Authors []Author `json:"authors"`
+	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when
+	// the broadcast goes to all contacts or nobody wrote the segment.
+	SegmentAuthor OptAuthor `json:"segmentAuthor"`
 }
 
 // GetRevision returns the value of Revision.
@@ -7815,6 +7819,11 @@ func (s *BroadcastReview) GetAuthors() []Author {
 	return s.Authors
 }
 
+// GetSegmentAuthor returns the value of SegmentAuthor.
+func (s *BroadcastReview) GetSegmentAuthor() OptAuthor {
+	return s.SegmentAuthor
+}
+
 // SetRevision sets the value of Revision.
 func (s *BroadcastReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -7823,6 +7832,11 @@ func (s *BroadcastReview) SetRevision(val Revision) {
 // SetAuthors sets the value of Authors.
 func (s *BroadcastReview) SetAuthors(val []Author) {
 	s.Authors = val
+}
+
+// SetSegmentAuthor sets the value of SegmentAuthor.
+func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
+	s.SegmentAuthor = val
 }
 
 // Broadcast lifecycle status.
@@ -20791,6 +20805,52 @@ func (o OptAuditActorKind) Or(d AuditActorKind) AuditActorKind {
 	return d
 }
 
+// NewOptAuthor returns new OptAuthor with value set to v.
+func NewOptAuthor(v Author) OptAuthor {
+	return OptAuthor{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthor is optional Author.
+type OptAuthor struct {
+	Value Author
+	Set   bool
+}
+
+// IsSet returns true if OptAuthor was set.
+func (o OptAuthor) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthor) Reset() {
+	var v Author
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthor) SetTo(v Author) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthor) Get() (v Author, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthor) Or(d Author) Author {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptAuthorClient returns new OptAuthorClient with value set to v.
 func NewOptAuthorClient(v AuthorClient) OptAuthorClient {
 	return OptAuthorClient{
@@ -29736,6 +29796,9 @@ type SegmentResource struct {
 	Condition SegmentCondition `json:"condition"`
 	// When the segment was archived; null while it is kept.
 	ArchivedAt OptNilTimestamp `json:"archivedAt"`
+	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
+	// 0132): a segment is never approved.
+	Authors []Author `json:"authors"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -29762,6 +29825,11 @@ func (s *SegmentResource) GetCondition() SegmentCondition {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SegmentResource) GetArchivedAt() OptNilTimestamp {
 	return s.ArchivedAt
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SegmentResource) GetAuthors() []Author {
+	return s.Authors
 }
 
 // GetRevision returns the value of Revision.
@@ -29797,6 +29865,11 @@ func (s *SegmentResource) SetCondition(val SegmentCondition) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SegmentResource) SetArchivedAt(val OptNilTimestamp) {
 	s.ArchivedAt = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SegmentResource) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // SetRevision sets the value of Revision.
@@ -35032,6 +35105,10 @@ type TemplateResource struct {
 	Doc OptNilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
 	EditorVersion OptNilString `json:"editorVersion"`
+	// Every author of a change to the template's name or content since it was made, earliest first (ADR
+	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
+	// copy it.
+	Authors []Author `json:"authors"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -35068,6 +35145,11 @@ func (s *TemplateResource) GetDoc() OptNilEditorDocument {
 // GetEditorVersion returns the value of EditorVersion.
 func (s *TemplateResource) GetEditorVersion() OptNilString {
 	return s.EditorVersion
+}
+
+// GetAuthors returns the value of Authors.
+func (s *TemplateResource) GetAuthors() []Author {
+	return s.Authors
 }
 
 // GetRevision returns the value of Revision.
@@ -35113,6 +35195,11 @@ func (s *TemplateResource) SetDoc(val OptNilEditorDocument) {
 // SetEditorVersion sets the value of EditorVersion.
 func (s *TemplateResource) SetEditorVersion(val OptNilString) {
 	s.EditorVersion = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *TemplateResource) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // SetRevision sets the value of Revision.

@@ -25,6 +25,7 @@ const RESOURCE: SiteSegmentResource = {
   name: 'Pros',
   condition: EMPTY_CONDITION,
   archivedAt: null,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }
