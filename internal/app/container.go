@@ -84,7 +84,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -113,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -1075,11 +1075,11 @@ var instancePackage = do.Package(
 		lic := do.MustInvoke[*licensekey.License](i)
 		lapsedAt, _ := lic.LapsedAt()
 		version := string(do.MustInvoke[Version](i))
-		endpoint, err := upgrade.NewGitHubEndpoint(cfg.GitHubAPIURL)
+		endpoint, err := releasehost.NewGitHubEndpoint(cfg.GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
-		source := upgrade.NewGitHub(endpoint)
+		source := releasehost.NewGitHub(endpoint)
 		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err

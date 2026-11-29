@@ -17,9 +17,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 )
 
-var linuxArm = upgrade.Platform{OS: "linux", Arch: "arm64"}
+var linuxArm = releasehost.Platform{OS: "linux", Arch: "arm64"}
 
 // release writes sphericon_<version>_linux_arm64.tar.gz whose binary is a script: `migrate`
 // drops a marker next to it (or fails), `upgrade-notes` prints notes.
