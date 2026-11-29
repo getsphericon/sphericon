@@ -138,10 +138,10 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
   await nodeButton(screen, 'Branch').click()
   const panel = panelOf(screen, 'Branch')
   await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByTestId('fields').last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
   await panel.getByLabelText('Event property name').last().fill('plan')
-  await panel.getByTestId('value-editor').last().fill('gold')
+  await panel.getByRole('textbox', { name: 'Value' }).last().fill('gold')
   await save(screen)
 
   const tested: BranchCondition = {

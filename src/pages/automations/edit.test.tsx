@@ -108,7 +108,7 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('order.completed')
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByLabelText('Event property name').fill('status')
-  await screen.getByTestId('value-editor').fill('paid')
+  await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await save(screen)
 
   await expect
@@ -183,7 +183,7 @@ test('saving sends a goal event added on the canvas, an Event matcher with its f
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
   await screen.getByRole('button', { name: /Rule/ }).last().click()
   await screen.getByLabelText('Event property name').fill('status')
-  await screen.getByTestId('value-editor').fill('paid')
+  await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await save(screen)
 
   await expect

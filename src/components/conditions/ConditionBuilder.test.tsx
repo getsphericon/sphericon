@@ -131,7 +131,7 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
     />,
   )
 
-  await screen.getByTestId('fields').click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
 
   await expect.element(screen.getByRole('option', { name: 'Plan', exact: true })).toBeVisible()
   await expect
@@ -157,7 +157,7 @@ test('an event field names a System event by its words and a tracked action as i
     />,
   )
 
-  await screen.getByTestId('fields').click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
 
   await expect.element(screen.getByRole('option', { name: 'Opened an email' })).toBeVisible()
   await expect.element(screen.getByRole('option', { name: 'Did "purchase"' })).toBeVisible()
@@ -176,10 +176,10 @@ test("a Rule's builder offers the test of the triggering Event, with its key, an
   )
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
-  await screen.getByTestId('fields').click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await screen.getByLabelText('Event property name').fill('url')
-  await screen.getByTestId('value-editor').fill('/pricing')
+  await screen.getByRole('textbox', { name: 'Value' }).fill('/pricing')
 
   await expect
     .poll(() => onChange.mock.lastCall?.[0])
@@ -224,11 +224,11 @@ test("a property's presence test keeps its key and asks for no value", async () 
     />,
   )
 
-  await screen.getByTestId('operators').click()
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'is set' }).click()
 
   await expect.element(screen.getByLabelText('Event property name')).toHaveValue('coupon')
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
+  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([
@@ -325,13 +325,17 @@ test('a count is typed digit by digit and can be emptied', async () => {
   await userEvent.type(times, '15')
 
   await expect.element(times).toHaveValue('15')
-  await expect.element(screen.getByTestId('operators')).toHaveValue('at least (times)')
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Operator' }))
+    .toHaveValue('at least (times)')
 
   await userEvent.clear(times)
 
   await expect.element(times).toHaveValue('')
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
-  await expect.element(screen.getByTestId('operators')).toHaveValue('at least (times)')
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Operator' }))
+    .toHaveValue('at least (times)')
   await expect.element(screen.getByRole('button', { name: 'Preview segment' })).toBeDisabled()
 })
 
@@ -351,7 +355,7 @@ test('a loaded count of at least once shows as the performed preset, with only i
     />,
   )
 
-  await expect.element(screen.getByTestId('operators')).toHaveValue('performed')
+  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('performed')
   await expect.element(screen.getByLabelText('In the last (days)')).toHaveValue('')
   await expect.element(screen.getByLabelText('Times')).not.toBeInTheDocument()
 })
@@ -378,9 +382,9 @@ test('a number Custom field shows a comparison with its number', async () => {
   )
 
   await expect
-    .element(screen.getByTestId('operators').first())
+    .element(screen.getByRole('combobox', { name: 'Operator' }).first())
     .toHaveValue('greater than or equal to')
-  await expect.element(screen.getByTestId('value-editor').first()).toHaveValue('30')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('30')
 })
 
 test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
@@ -396,17 +400,17 @@ test('a rule picks the SMS field: has, no value, and does not have round-trips',
   )
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
-  await screen.getByTestId('fields').click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'SMS', exact: true }).click()
 
-  await expect.element(screen.getByTestId('fields')).toHaveValue('SMS')
-  await expect.element(screen.getByTestId('operators')).toHaveValue('has')
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('SMS')
+  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('has')
+  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([{ kind: 'sms', operator: 'has' }])
 
-  await screen.getByTestId('operators').click()
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'does not have' }).click()
 
   await expect
@@ -427,9 +431,9 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
   )
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
-  await screen.getByTestId('fields').click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Email tracking consent' }).click()
-  await screen.getByTestId('value-editor').click()
+  await screen.getByRole('combobox', { name: 'Value' }).click()
   await screen.getByRole('option', { name: 'denied' }).click()
 
   await expect
@@ -442,11 +446,11 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
       },
     ])
 
-  await screen.getByTestId('operators').click()
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
   await expect.element(screen.getByRole('option', { name: 'contains' })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'is not set' }).click()
 
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
+  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([
@@ -475,9 +479,9 @@ test('a loaded Tag shows its name and is edited as the Tag it tests', async () =
     />,
   )
 
-  await expect.element(screen.getByTestId('fields')).toHaveValue('Tag')
-  await expect.element(screen.getByTestId('value-editor')).toHaveValue('vip')
-  await screen.getByTestId('value-editor').fill('churned')
+  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('Tag')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('vip')
+  await screen.getByRole('textbox', { name: 'Value' }).fill('churned')
 
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
@@ -554,7 +558,7 @@ test("an event test's filter opens in its own builder, offering the senders of t
 
   const archived = screen.getByLabelText('Offer archived broadcasts and automations')
   await expect.element(archived).toBeChecked()
-  const sender = screen.getByRole('dialog').getByTestId('value-editor').first()
+  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' }).first()
   await expect.element(sender).toHaveValue('Last month (archived)')
   await screen.getByRole('button', { name: 'Done' }).click()
   await screen.getByRole('button', { name: 'Preview segment' }).click()
@@ -576,6 +580,6 @@ test("a Branch path's event test opens its filter's builder as a Segment's does"
 
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
 
-  const sender = screen.getByRole('dialog').getByTestId('value-editor').first()
+  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' }).first()
   await expect.element(sender).toHaveValue('Last month (archived)')
 })

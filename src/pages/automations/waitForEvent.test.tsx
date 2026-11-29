@@ -100,10 +100,10 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await panel.getByRole('textbox', { name: 'Timeout (seconds)' }).fill('259200')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
   await panel.getByRole('button', { name: /Rule/ }).last().click()
-  await panel.getByTestId('fields').last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await panel.getByLabelText('Event property name').last().fill('plan')
-  await panel.getByTestId('value-editor').last().fill('pro')
+  await panel.getByRole('textbox', { name: 'Value' }).last().fill('pro')
   await save(screen)
 
   await expect.poll(saved).toEqual([

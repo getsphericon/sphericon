@@ -91,7 +91,9 @@ test('an image, buttons and the preview switch round-trip', async () => {
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/a')
-  await expect.element(screen.getByTestId('telegram-preview')).toHaveTextContent('Hello AlexOpen')
+  await expect
+    .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
+    .toHaveTextContent('Hello AlexOpen')
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -116,7 +118,7 @@ test('the unsubscribe button of a Telegram step is switched on with a label and 
   const { screen, saved } = await editing([STEP])
 
   await openNode(screen, 'Send Telegram message')
-  await screen.getByText('Unsubscribe button', { exact: true }).click({ force: true })
+  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   const label = screen.getByRole('textbox', { name: 'Button label' })
   await expect.element(label).toHaveValue('Unsubscribe')
   await label.fill('Stop messages')
@@ -130,7 +132,7 @@ test('a Telegram step with an unsubscribe button loads its label, and switching 
 
   await openNode(screen, 'Send Telegram message')
   await expect.element(screen.getByRole('textbox', { name: 'Button label' })).toHaveValue('Stop')
-  await screen.getByText('Unsubscribe button', { exact: true }).click({ force: true })
+  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   await save(screen)
 
   await expect.poll(saved).toEqual([[SENT]])
