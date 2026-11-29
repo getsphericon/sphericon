@@ -277,7 +277,7 @@ func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	assert.Equal(t, http.StatusUnprocessableEntity, k.siteAnswer.status)
 	assert.Equal(t, http.StatusUnprocessableEntity, k.extAnswer.status)
 	assert.JSONEq(t, k.siteAnswer.body, k.extAnswer.body)
-	assert.Contains(t, k.siteAnswer.body, `"detail":"message content cannot be rendered: `)
+	assert.Contains(t, k.siteAnswer.body, `"detail":"the message content cannot be rendered: `)
 }
 
 // A blank Workspace name is refused by accounts on its field, as a create and as a rename (/site
