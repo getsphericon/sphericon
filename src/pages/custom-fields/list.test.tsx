@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
@@ -17,6 +16,7 @@ import {
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -93,10 +93,9 @@ test('changes a field name and type when the member may manage custom fields', a
     handleSiteCustomFieldsList({ body: page([PLAN], 1) }),
     // The edit modal opens on the field as stored.
     handleSiteCustomFieldsGet({ body: PLAN }),
-    handleSiteCustomFieldsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...PLAN, name: 'Renewal', type: 'datetime', revision: 2 })
-    }),
+    handleSiteCustomFieldsUpdate(
+      recording(bodies, { ...PLAN, name: 'Renewal', type: 'datetime', revision: 2 }),
+    ),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 

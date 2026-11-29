@@ -15,6 +15,7 @@ import {
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { page, testId } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -41,10 +42,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
   const bodies: unknown[] = []
   let listFetches = 0
   worker.use(
-    handleSiteTemplatesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(42), name: 'Welcome' }, { status: 201 })
-    }),
+    handleSiteTemplatesCreate(recording(bodies, { id: testId(42), name: 'Welcome' }, 201)),
     handleSiteTemplatesList(() => {
       listFetches++
       return HttpResponse.json(page([]))
@@ -75,12 +73,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
 
 test('a blank required name is rejected with a readable message before anything is sent', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteTemplatesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(1) }, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteTemplatesCreate(recording(bodies, { id: testId(1) }, 201)))
 
   const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -95,10 +88,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
   let listFetches = 0
   const detailGate = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteTemplatesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(7), name: 'Welcome', revision: 2 })
-    }),
+    handleSiteTemplatesUpdate(recording(bodies, { id: testId(7), name: 'Welcome', revision: 2 })),
     handleSiteTemplatesList(() => {
       listFetches++
       return HttpResponse.json(page([]))

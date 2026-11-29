@@ -7,6 +7,7 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -27,12 +28,7 @@ async function fillAndSubmit(
 
 test('sends the token alone, once under StrictMode too, and opens the workspace the answer names', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteAuthVerifyEmail(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ landingWorkspaceId: LANDING })
-    }),
-  )
+  worker.use(handleSiteAuthVerifyEmail(recording(bodies, { landingWorkspaceId: LANDING })))
   const { screen, navigate } = await renderWithRouter(
     <StrictMode>
       <VerifyEmailPage />

@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -15,6 +14,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -68,10 +68,7 @@ async function renderImport(sent: ContactImportMappingInput[]) {
     }),
     handleSiteContactImportsGet({ body: UPLOADED }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteContactImportsSaveMapping(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(UPLOADED)
-    }),
+    handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
     handleSiteContactImportsPreview({
       body: {
         rows: [],

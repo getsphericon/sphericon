@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -13,6 +12,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
@@ -36,10 +36,7 @@ test('workspace:update changes a cap and saves the rules on the revision it read
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
-    handleSiteWorkspacesReplaceSendingRules(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(defaults)
-    }),
+    handleSiteWorkspacesReplaceSendingRules(recording(bodies, defaults)),
   )
   const { screen } = await renderWithRouter(
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,

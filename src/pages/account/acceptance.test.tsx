@@ -17,6 +17,7 @@ import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -72,12 +73,7 @@ function serveScreen() {
 test('the screen shows the new text and accepting sends the versions shown', async () => {
   serveScreen()
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteUserAcceptPending(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...gated, acceptancesPending: [] })
-    }),
-  )
+  worker.use(handleSiteUserAcceptPending(recording(bodies, { ...gated, acceptancesPending: [] })))
   const { screen, navigate } = await renderWithRouter(<AcceptancePage />, mount)
 
   await expect

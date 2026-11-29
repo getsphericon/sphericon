@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -6,6 +5,7 @@ import { handleSiteAuthConfirmEmailChange } from '../../generated/site/msw.gen.t
 import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-change.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -16,12 +16,7 @@ const MOUNT = withSearch(mount, { token: 'tok-c' })
 
 test('confirms the new email once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteAuthConfirmEmailChange(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
-  )
+  worker.use(handleSiteAuthConfirmEmailChange(recording(bodies, {})))
   const { screen } = await renderWithRouter(
     <StrictMode>
       <ConfirmEmailChangePage />

@@ -15,6 +15,7 @@ import {
 import type { SitePasskeyList } from '../generated/site/types.gen.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { Passkeys } from './Passkeys.tsx'
@@ -78,10 +79,7 @@ test('adding a Passkey passes the options to the authenticator and finishes with
   const finished: unknown[] = []
   worker.use(
     handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
-    handleSitePasskeysFinishRegistration(async ({ request }) => {
-      finished.push(await request.json())
-      return HttpResponse.json(LAPTOP)
-    }),
+    handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
   )
   const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
 
@@ -103,10 +101,7 @@ test('a User with no password adds one after a fresh provider login, with no pas
   const finished: unknown[] = []
   worker.use(
     handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
-    handleSitePasskeysFinishRegistration(async ({ request }) => {
-      finished.push(await request.json())
-      return HttpResponse.json(LAPTOP)
-    }),
+    handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
   )
   const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
 

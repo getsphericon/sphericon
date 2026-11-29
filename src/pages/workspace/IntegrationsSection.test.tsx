@@ -20,6 +20,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
@@ -47,11 +48,7 @@ const list = (items: SiteIntegrationResource[]) => [
   }),
 ]
 
-const create = (bodies: unknown[]) =>
-  handleSiteIntegrationsCreate(async ({ request }) => {
-    bodies.push(await request.json())
-    return HttpResponse.json(smtp, { status: 201 })
-  })
+const create = (bodies: unknown[]) => handleSiteIntegrationsCreate(recording(bodies, smtp, 201))
 
 // Without a license the history row action probes the Audit log and is not offered.
 beforeEach(() => {
@@ -338,11 +335,7 @@ const limited: SiteIntegrationResource = {
   },
 }
 
-const update = (bodies: unknown[]) =>
-  handleSiteIntegrationsUpdate(async ({ request }) => {
-    bodies.push(await request.json())
-    return HttpResponse.json(limited)
-  })
+const update = (bodies: unknown[]) => handleSiteIntegrationsUpdate(recording(bodies, limited))
 
 test('warns when an Integration has no Provider limit', async () => {
   worker.use(...list([smtp]))
@@ -762,10 +755,7 @@ async function choosePreset(
 }
 
 const updates = (bodies: unknown[], answer = withPreset) =>
-  handleSiteIntegrationsUpdate(async ({ request }) => {
-    bodies.push(await request.json())
-    return HttpResponse.json(answer)
-  })
+  handleSiteIntegrationsUpdate(recording(bodies, answer))
 
 test('shows the hook URL and chooses a Preset, its params as fields', async () => {
   const bodies: unknown[] = []
@@ -850,10 +840,7 @@ test('retires the old secrets of a rotating Preset', async () => {
   worker.use(
     ...list([withPreset]),
     handleSitePresetsList({ body: [generic] }),
-    handleSiteIntegrationsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...withPreset, secretsRetiring: [] })
-    }),
+    handleSiteIntegrationsUpdate(recording(bodies, { ...withPreset, secretsRetiring: [] })),
   )
   const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
 

@@ -13,6 +13,7 @@ import { StaffInstanceTelemetryLock } from '../generated/staff/types.gen.ts'
 import type { StaffDefaultSendCapInput, StaffInstanceState } from '../generated/staff/types.gen.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { testId } from '../test/payloads.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -163,10 +164,9 @@ test('a default Send cap outside the bounds is refused before anything is sent',
   const set: unknown[] = []
   worker.use(
     handleStaffInstanceGetState({ body: state({ defaultSendCap: { perDay: null } }) }),
-    handleStaffInstanceSetDefaultSendCap(async ({ request }) => {
-      set.push(await request.json())
-      return HttpResponse.json({ changed: true, defaultSendCap: { perDay: 1 } })
-    }),
+    handleStaffInstanceSetDefaultSendCap(
+      recording(set, { changed: true, defaultSendCap: { perDay: 1 } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 

@@ -21,6 +21,7 @@ import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -70,10 +71,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   let listFetches = 0
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(42), name: 'Everyone' }, { status: 201 })
-    }),
+    handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Everyone' }, 201)),
     handleSiteSegmentsList(() => {
       listFetches++
       return HttpResponse.json(page([]))
@@ -107,12 +105,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
 test('a blank name is rejected before anything is sent', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(
-    handleSiteSegmentsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(1) }, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteSegmentsCreate(recording(bodies, { id: testId(1) }, 201)))
 
   const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
 
@@ -128,10 +121,9 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   let listFetches = 0
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(7), name: 'Renamed', condition: RULE, revision: 2 })
-    }),
+    handleSiteSegmentsUpdate(
+      recording(bodies, { id: testId(7), name: 'Renamed', condition: RULE, revision: 2 }),
+    ),
     handleSiteSegmentsList(() => {
       listFetches++
       return HttpResponse.json(page([]))

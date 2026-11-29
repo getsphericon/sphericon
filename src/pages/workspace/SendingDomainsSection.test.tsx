@@ -13,6 +13,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SendingDomainsSection } from './SendingDomainsSection.tsx'
@@ -79,13 +80,7 @@ test('shows a domain whose verification was lost apart from one never verified',
 
 test('adds a domain', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    handleSiteSendingDomainsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(domain(), { status: 201 })
-    }),
-  )
+  worker.use(list([]), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
   const { screen } = await renderWithRouter(
     <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
   )

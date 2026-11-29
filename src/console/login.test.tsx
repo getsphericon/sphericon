@@ -1,9 +1,9 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { ConsoleLoginPage } from './login.tsx'
@@ -14,10 +14,7 @@ test('a TOTP challenge asks for a code and opens the console', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleStaffAuthLogin({ body: { outcome: 'challenge', challenge: 'signed' } }),
-    handleStaffAuthSecondFactor(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(staff)
-    }),
+    handleStaffAuthSecondFactor(recording(bodies, staff)),
   )
   const { screen, navigate } = await renderWithRouter(<ConsoleLoginPage />)
 

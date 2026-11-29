@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { useRef } from 'react'
 import { beforeEach, expect, test } from 'vitest'
 
@@ -9,6 +8,7 @@ import {
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -110,10 +110,9 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   const asked: unknown[] = []
   worker.use(
     contacts,
-    handleSiteAutomationsDryRunHttpStep(async ({ request }) => {
-      asked.push(await request.json())
-      return HttpResponse.json({ body: '{"email":"alice@example.com"}' })
-    }),
+    handleSiteAutomationsDryRunHttpStep(
+      recording(asked, { body: '{"email":"alice@example.com"}' }),
+    ),
   )
   const { screen } = await renderWithRouter(
     <StepField data={{ ...NEW, body: '{"email":"{{ email }}"}' }} />,

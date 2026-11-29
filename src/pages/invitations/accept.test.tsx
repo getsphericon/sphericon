@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
@@ -14,6 +13,7 @@ import { Route as acceptanceRoute } from '../../routes/acceptance.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -28,10 +28,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
+    handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen, navigate } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -53,10 +50,7 @@ test('a signed-in invitee can join with an empty body', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
+    handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -177,10 +171,7 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
-    handleSitePublicInvitationsAccept(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
+    handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -242,10 +233,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
     handleSiteWorkspacesList({ body: [] }),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
-    handleSitePublicInvitationsAccept(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
+    handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 

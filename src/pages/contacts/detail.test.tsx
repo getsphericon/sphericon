@@ -34,6 +34,7 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -458,10 +459,9 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
         },
       ],
     }),
-    handleSiteTelegramIssueStartLink(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ url: 'https://t.me/acme_bot?start=tok', expiresAt: NOW })
-    }),
+    handleSiteTelegramIssueStartLink(
+      recording(bodies, { url: 'https://t.me/acme_bot?start=tok', expiresAt: NOW }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -511,10 +511,7 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
     handleSiteSmsConsentsGet({ body: { phone: '+14155550810' } }),
-    handleSiteSmsConsentsConfirm(async ({ request }) => {
-      consents.push(await request.json())
-      return HttpResponse.json({ phone: '+14155550810' })
-    }),
+    handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
     handleSiteSmsConsentsOptOut(() => {
       optOuts += 1
       return HttpResponse.json({

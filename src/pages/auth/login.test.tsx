@@ -12,6 +12,7 @@ import {
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -165,10 +166,7 @@ test('asks for the second step only when the login answers with a challenge', as
   const secondStepBodies: unknown[] = []
   worker.use(
     handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(async ({ request }) => {
-      secondStepBodies.push(await request.json())
-      return HttpResponse.json({ outcome: 'session' })
-    }),
+    handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
   )
   const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -186,10 +184,7 @@ test('the second step takes a recovery code instead of the app code', async () =
   const secondStepBodies: unknown[] = []
   worker.use(
     handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(async ({ request }) => {
-      secondStepBodies.push(await request.json())
-      return HttpResponse.json({ outcome: 'session' })
-    }),
+    handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
   )
   const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -440,10 +435,7 @@ test('the Passkey button logs in without an email or a password', async () => {
   const finished: unknown[] = []
   worker.use(
     handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish(async ({ request }) => {
-      finished.push(await request.json())
-      return HttpResponse.json({ outcome: 'session' })
-    }),
+    handleSitePasskeyLoginFinish(recording(finished, { outcome: 'session' })),
   )
   const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
 

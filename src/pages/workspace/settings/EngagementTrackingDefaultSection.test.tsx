@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -10,6 +9,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
@@ -27,10 +27,9 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   const sent: SiteSetEngagementTrackingDefaultInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesSetEngagementTrackingDefault(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(workspace({ engagementTrackingDefault: 'dont_track' }))
-    }),
+    handleSiteWorkspacesSetEngagementTrackingDefault(
+      recording(sent, workspace({ engagementTrackingDefault: 'dont_track' })),
+    ),
   )
 
   const { screen } = await renderWithRouter(
