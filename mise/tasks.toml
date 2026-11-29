@@ -771,6 +771,10 @@ run = [
   "pnpm exec i18next-cli lint",
 ]
 
+["check:vet"]
+description = "go vet, the quick compile check, outside the heavy queue: of the packages and flags after `--`, or by default of the Go packages changed against origin/main (committed, staged, unstaged or untracked) and the packages that import them"
+run = "node mise/scripts/check-vet.ts"
+
 ["check:be"]
 description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module, also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
