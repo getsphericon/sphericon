@@ -179,7 +179,7 @@ func (r *Renderer) Warm(ctx context.Context) <-chan struct{} {
 	go func() {
 		defer close(done)
 		began := time.Now()
-		err := r.withRuntime(ctx, r.config(), true, func(*vm) error { return nil })
+		err := r.withRuntime(ctx, true, func(*vm) error { return nil })
 		if err != nil {
 			slog.WarnContext(ctx, "document runtime warm-up failed", "error", err, "duration_ms", time.Since(began).Milliseconds())
 			return
@@ -187,15 +187,6 @@ func (r *Renderer) Warm(ctx context.Context) <-chan struct{} {
 		slog.InfoContext(ctx, "document runtime ready", "duration_ms", time.Since(began).Milliseconds())
 	}()
 	return done
-}
-
-type callConfig struct {
-	timeout      time.Duration
-	memoryGrowth uint64
-}
-
-func (r *Renderer) config() callConfig {
-	return callConfig{timeout: r.limits.Timeout, memoryGrowth: r.limits.MemoryGrowth}
 }
 
 // Validate answers nil when doc is a document the editor can hold and Render can export, else an
@@ -210,7 +201,7 @@ func (r *Renderer) Validate(ctx context.Context, doc []byte) error {
 		}
 		return r.engine.Check(doc)
 	}
-	return r.withRuntime(ctx, r.config(), false, func(rt *vm) error {
+	return r.withRuntime(ctx, false, func(rt *vm) error {
 		return rt.checkDoc(doc)
 	})
 }
@@ -232,7 +223,7 @@ func (r *Renderer) Render(ctx context.Context, doc []byte) (Rendered, error) {
 		return r.engine.Export(doc)
 	}
 	var out Rendered
-	err = r.withRuntime(ctx, r.config(), holdsCodeBlock(root), func(rt *vm) error {
+	err = r.withRuntime(ctx, holdsCodeBlock(root), func(rt *vm) error {
 		if err := rt.checkDoc(doc); err != nil {
 			return err
 		}
@@ -274,7 +265,7 @@ func holdsCodeBlock(node any) bool {
 // registered on it when languages asks for them. Readying the runtime (waiting for one, starting
 // one, registering the languages) waits no longer than ctx and the Renderer's StartTimeout. A
 // runtime that was stopped, or whose state is unknown after an error, is discarded.
-func (r *Renderer) withRuntime(ctx context.Context, cfg callConfig, languages bool, fn func(*vm) error) error {
+func (r *Renderer) withRuntime(ctx context.Context, languages bool, fn func(*vm) error) error {
 	readyCtx, cancel := context.WithTimeout(ctx, r.limits.StartTimeout)
 	res, err := r.acquire(readyCtx, languages)
 	// Read before cancel, which would end readyCtx whatever became of the call.
@@ -294,12 +285,12 @@ func (r *Renderer) withRuntime(ctx context.Context, cfg callConfig, languages bo
 	keep := false
 	defer func() { settle(res, keep) }()
 	rt := res.Value()
-	stop := rt.guard(ctx, cfg)
+	stop := rt.guard(ctx, r.limits.Timeout, r.limits.MemoryGrowth)
 	err = fn(rt)
-	reason := stop()
+	stopped := stop()
 	switch {
-	case reason != stopNone:
-		return reason.err(ctx)
+	case stopped != nil:
+		return stopped
 	case err != nil && !errors.Is(err, ErrInvalid):
 		return err
 	}
