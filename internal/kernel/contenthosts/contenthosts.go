@@ -15,6 +15,8 @@ import (
 	"golang.org/x/net/idna"
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
 // Use is what reaches a host: a link a recipient follows or an image their client loads.
@@ -59,6 +61,13 @@ type Message struct {
 	Channel channels.Channel
 	// HTML is an email's body as written, its merge tags unrendered.
 	HTML string
+	// Text is an SMS's or a Telegram message's text as written, its merge tags unrendered: plain
+	// for an SMS, Telegram's subset of HTML for Telegram.
+	Text string
+	// ImageURL is a Telegram message's image; blank for none.
+	ImageURL string
+	// Buttons are the URLs of a Telegram message's link buttons.
+	Buttons []string
 }
 
 // Of is every URL of the message that reaches a host, in the order written, by its Channel's
@@ -67,11 +76,37 @@ func Of(m Message) []Ref {
 	switch m.Channel {
 	case channels.Email:
 		return email(m.HTML)
-	case channels.SMS, channels.Telegram:
-		// Their links and images are not read yet: the review lists no host of them.
-		return nil
+	case channels.SMS:
+		return sms(m.Text)
+	case channels.Telegram:
+		return telegram(m)
 	}
 	return nil
+}
+
+// sms is the extraction of an SMS: the links the SMS renderer finds in its text, which a phone
+// links and the Outbound send tracks.
+func sms(text string) []Ref {
+	return read(smsrender.Links(text), Link)
+}
+
+// telegram is the extraction of a Telegram message: the links of its text and its buttons, and its
+// image.
+func telegram(m Message) []Ref {
+	refs := read(telegramrender.Links(m.Text), Link)
+	refs = append(refs, read([]string{m.ImageURL}, Image)...)
+	return append(refs, read(m.Buttons, Link)...)
+}
+
+// read is the URLs of raws that reach a host, each for use.
+func read(raws []string, use Use) []Ref {
+	var refs []Ref
+	for _, raw := range raws {
+		if r, ok := Read(raw, use); ok {
+			refs = append(refs, r)
+		}
+	}
+	return refs
 }
 
 // List merges refs into hosts: one entry per host with its uses, then one per URL decided per

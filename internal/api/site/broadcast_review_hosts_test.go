@@ -206,3 +206,53 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 
 	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
 }
+
+// writeContent sets the content of the Acme Broadcast id in the app, as its Owner.
+func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content siteapi.OptBroadcastContentInput) {
+	t.Helper()
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
+		Content:  content,
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+}
+
+// An SMS Broadcast's review lists the hosts of the links in its text, the new ones marked, and a
+// link whose host is a merge tag as decided per recipient with its URL as written. Fixture: Acme
+// knows acme.com.
+func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
+	env := testhelper.Setup(t)
+	id := int64(fixtures.BroadcastSmsDraftID)
+	writeContent(t, env, id, testhelper.SiteSMSEdit(
+		`Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me `+
+			`Yours: https://{{ contact.shop }}/offer`))
+
+	got := reviewedHosts(reviewOf(t, env, id))
+
+	assert.Equal(t, []reviewedHost{
+		{Host: "acme.com", New: false, Uses: linkUse},
+		{Host: "shop.shopfront.io", New: true, Uses: linkUse},
+		{URL: "https://{{ contact.shop }}/offer", New: false, Uses: linkUse},
+	}, got)
+}
+
+// A Telegram Broadcast's review lists the hosts of its text's links and of its buttons as links,
+// and the host of its image as an image. Fixture: Acme knows acme.com.
+func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
+	env := testhelper.Setup(t)
+	id := int64(fixtures.BroadcastTelegramDraftID)
+	writeContent(t, env, id, testhelper.SiteTelegramContentEdit(siteapi.TelegramBroadcastContentInput{
+		Text:     siteapi.NewOptString(`The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`),
+		ImageURL: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
+		Buttons:  []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}},
+	}))
+
+	got := reviewedHosts(reviewOf(t, env, id))
+
+	assert.Equal(t, []reviewedHost{
+		{Host: "acme.com", New: false, Uses: linkUse},
+		{Host: "cdn.shopfront.io", New: true, Uses: imageUse},
+		{Host: "enroll.shopfront.io", New: true, Uses: linkUse},
+		{Host: "learn.shopfront.io", New: true, Uses: linkUse},
+	}, got)
+}
