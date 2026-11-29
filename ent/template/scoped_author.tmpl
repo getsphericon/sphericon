@@ -130,6 +130,47 @@ func unsnapshot(v *string) string {
 	return *v
 }
 
+{{ range $n := authoredNodes }}
+{{- $N := $n.Name }}
+{{- $p := authorPath $n }}
+
+// authored{{ $N }} reports whether a write of a {{ $N }} records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authored{{ $N }}(before, after *{{ $N }}) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return {{ range $i, $f := authoredFields $n }}{{ if $i }} ||
+		{{ end }}!reflect.DeepEqual(before.{{ $f.StructField }}, after.{{ $f.StructField }}){{ end }}
+}
+
+// authorObject{{ $N }} is the id of the {{ $p.Object.Name }} whose authors a write of the {{ $N }} row
+// records{{ if $p.Hops }}, reached through {{ range $i, $h := $p.Hops }}{{ if $i }}, then {{ end }}{{ $h.From.Name }}.{{ $h.Field.Name }}{{ end }}{{ end }}.
+func (s *Scoped) authorObject{{ $N }}(ctx context.Context, row *{{ $N }}) (int64, error) {
+	{{- if not $p.Hops }}
+	return row.ID, nil
+	{{- else }}
+	{{- range $i, $h := $p.Hops }}
+	{{- if not $i }}
+	id := row.{{ $h.Field.StructField }}
+	{{- else }}
+	{
+		parent, err := s.c.{{ $h.From.Name }}.Get(ctx, id)
+		if err != nil {
+			return 0, fmt.Errorf("author object of {{ $N }}: %w", err)
+		}
+		id = parent.{{ $h.Field.StructField }}
+	}
+	{{- end }}
+	{{- end }}
+	return id, nil
+	{{- end }}
+}
+{{ end }}
+
 {{ range $w := authorTables }}
 {{- $o := authorObject $w }}
 {{- $O := $o.Name }}
@@ -154,19 +195,6 @@ func (e *{{ $W }}) Record() AuthorRecord {
 }
 
 const RoleOf_{{ $W }}_Record = RoleNone
-
-// authored{{ $O }} reports whether a write of a {{ $O }} records its author: it created the row
-// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
-func authored{{ $O }}(before, after *{{ $O }}) bool {
-	switch {
-	case after == nil:
-		return false
-	case before == nil:
-		return true
-	}
-	return {{ range $i, $f := authoredFields $o }}{{ if $i }} ||
-		{{ end }}!reflect.DeepEqual(before.{{ $f.StructField }}, after.{{ $f.StructField }}){{ end }}
-}
 
 // recordAuthor{{ $O }} upserts a into the unapproved {{ $W }} rows of the {{ $O }} id: a new row for
 // an author the {{ $O }} has no unapproved row of, or that row's last write and snapshots moved.

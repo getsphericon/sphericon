@@ -18,6 +18,9 @@ type AuthAttempt func(*sql.Selector)
 // Automation is the predicate function for automation builders.
 type Automation func(*sql.Selector)
 
+// AutomationAuthor is the predicate function for automationauthor builders.
+type AutomationAuthor func(*sql.Selector)
+
 // AutomationFigure is the predicate function for automationfigure builders.
 type AutomationFigure func(*sql.Selector)
 
@@ -203,6 +206,9 @@ type RecoveryCode func(*sql.Selector)
 
 // Rule is the predicate function for rule builders.
 type Rule func(*sql.Selector)
+
+// RuleAuthor is the predicate function for ruleauthor builders.
+type RuleAuthor func(*sql.Selector)
 
 // RuleFiring is the predicate function for rulefiring builders.
 type RuleFiring func(*sql.Selector)

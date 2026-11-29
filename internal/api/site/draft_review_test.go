@@ -1,0 +1,183 @@
+package site_test
+
+import (
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// The review of an Automation's and a Rule's draft (ADR 0132). Fixtures: Acme's Welcome series and
+// "Tag a Contact who clicked", each with a live version and a draft, and only approved authors.
+
+// shownOf is a draft review's authors as shown, without their moments and token ids.
+func shownOf(authors []siteapi.Author) []shown {
+	return lo.Map(authors, func(a siteapi.Author, _ int) shown {
+		return shown{
+			Kind: a.Kind, UserID: a.User.Value.ID, UserName: a.User.Value.Name, TokenName: a.Token.Value.Name,
+			ClientName: a.Client.Value.Name, ClientHost: a.Client.Value.Host,
+		}
+	})
+}
+
+// userAuthor is a User in the app as a review shows them.
+func userAuthor(id int64, name string) shown {
+	return shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(siteapi.EntityId(id)), UserName: name}
+}
+
+// agentAuthor is Mary's Connection of the client "Example Agent" at agent.example, as a review shows it.
+var agentAuthor = shown{
+	Kind: siteapi.AuthorKindConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+	TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example"),
+}
+
+func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationDraftReview {
+	t.Helper()
+	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	return r
+}
+
+func ruleReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.RuleDraftReview {
+	t.Helper()
+	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
+		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	return r
+}
+
+// editAutomationTrigger writes a Trigger to the Welcome series' draft in the app, as the User with
+// email.
+func editAutomationTrigger(t *testing.T, env *testhelper.TestEnv, email, action string) {
+	t.Helper()
+	ctx := t.Context()
+	id := int64(fixtures.AutomationWelcomeSeriesID)
+	_, err := env.SiteActor(t, email).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
+		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+}
+
+// editRuleTriggers writes only the Trigger events of the clicked Rule's draft in the app, as the
+// User with email.
+func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, triggers ...string) {
+	t.Helper()
+	ctx := t.Context()
+	id := int64(fixtures.RuleTagClickedID)
+	_, err := env.SiteActor(t, email).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
+		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)), TriggerEvents: triggers,
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+}
+
+// A Connection edits an Automation's draft over /api and a User edits a Step in the app: the
+// draft's review lists both, earliest first.
+func TestTheAutomationDraftReviewListsTheConnectionAndTheUserWhoEditedAStep(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.AutomationWelcomeSeriesID)
+	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	_, err := env.ExternalWithToken(t, agent).AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
+		Revision: externalapi.Revision(env.AutomationRevision(ctx, t, id)), Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("signup_by_agent")),
+	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(id)})
+	require.NoError(t, err)
+
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
+		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "welcomed"}),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+
+	got := automationReview(t, env, id)
+	assert.Equal(t, []shown{agentAuthor, userAuthor(fixtures.OwnerJohnID, fixtures.OwnerJohnName)}, shownOf(got.Authors))
+	assert.Equal(t, siteapi.Revision(env.AutomationRevision(ctx, t, id)), got.Revision)
+}
+
+// Publish approves the draft's authors, and neither Publish nor Deactivate is an author's write:
+// the next draft's review lists only that draft's author.
+func TestPublishApprovesTheAutomationDraftsAuthors(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.AutomationWelcomeSeriesID)
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)}
+	editAutomationTrigger(t, env, fixtures.MemberMaryEmail, "signup_by_mary")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := john.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))}, params)
+	require.NoError(t, err)
+	afterPublish := automationReview(t, env, id)
+	_, err = john.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams(params))
+	require.NoError(t, err)
+	editAutomationTrigger(t, env, fixtures.AdminAliceEmail, "signup_by_alice")
+
+	got := automationReview(t, env, id)
+	assert.Empty(t, afterPublish.Authors)
+	assert.Equal(t, []shown{userAuthor(fixtures.AdminAliceID, fixtures.AdminAliceName)}, shownOf(got.Authors))
+}
+
+// Revert drops the draft and its authors: the live version shows no one.
+func TestRevertClearsTheAutomationDraftsAuthors(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.AutomationWelcomeSeriesID)
+	editAutomationTrigger(t, env, fixtures.MemberMaryEmail, "signup_by_mary")
+
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
+		siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+
+	got := automationReview(t, env, id)
+	assert.Empty(t, got.Authors)
+}
+
+// A Connection edits a Rule's Actions over /api and a User then changes only its Trigger events in
+// the app, which are rows of their own: the draft's review lists both.
+func TestTheRuleDraftReviewListsTheConnectionAndTheUserWhoChangedTheTriggers(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.RuleTagClickedID)
+	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	_, err := env.ExternalWithToken(t, agent).RulesUpdate(ctx, &externalapi.UpdateRuleInput{
+		Revision: externalapi.Revision(env.RuleRevision(ctx, t, id)),
+		Actions:  []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("tagged-by-agent")}},
+	}, externalapi.RulesUpdateParams{ID: externalapi.EntityId(id)})
+	require.NoError(t, err)
+
+	editRuleTriggers(t, env, fixtures.OwnerJohnEmail, "rule_click", "rule_tap")
+
+	got := ruleReview(t, env, id)
+	assert.Equal(t, []shown{agentAuthor, userAuthor(fixtures.OwnerJohnID, fixtures.OwnerJohnName)}, shownOf(got.Authors))
+	assert.Equal(t, siteapi.Revision(env.RuleRevision(ctx, t, id)), got.Revision)
+}
+
+// Publish approves a Rule's draft authors, and Revert drops the next draft's: the review after each
+// is empty, and the draft between them lists only its own author.
+func TestPublishApprovesAndRevertClearsTheRuleDraftsAuthors(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.RuleTagClickedID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	editRuleTriggers(t, env, fixtures.MemberMaryEmail, "rule_click", "rule_by_mary")
+
+	_, err := john.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
+		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	afterPublish := ruleReview(t, env, id)
+	editRuleTriggers(t, env, fixtures.AdminAliceEmail, "rule_click", "rule_by_alice")
+	nextDraft := ruleReview(t, env, id)
+	_, err = john.SiteRulesRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
+		siteapi.SiteRulesRevertParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+
+	afterRevert := ruleReview(t, env, id)
+	assert.Empty(t, afterPublish.Authors)
+	assert.Equal(t, []shown{userAuthor(fixtures.AdminAliceID, fixtures.AdminAliceName)}, shownOf(nextDraft.Authors))
+	assert.Empty(t, afterRevert.Authors)
+}

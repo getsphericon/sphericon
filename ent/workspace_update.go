@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -63,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -1120,6 +1122,36 @@ func (_u *WorkspaceUpdate) AddBroadcastAuthors(v ...*BroadcastAuthor) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.AddBroadcastAuthorIDs(ids...)
+}
+
+// AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddAutomationAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAutomationAuthorIDs(ids...)
+	return _u
+}
+
+// AddAutomationAuthors adds the "automation_authors" edges to the AutomationAuthor entity.
+func (_u *WorkspaceUpdate) AddAutomationAuthors(v ...*AutomationAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAutomationAuthorIDs(ids...)
+}
+
+// AddRuleAuthorIDs adds the "rule_authors" edge to the RuleAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddRuleAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddRuleAuthorIDs(ids...)
+	return _u
+}
+
+// AddRuleAuthors adds the "rule_authors" edges to the RuleAuthor entity.
+func (_u *WorkspaceUpdate) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRuleAuthorIDs(ids...)
 }
 
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
@@ -2383,6 +2415,48 @@ func (_u *WorkspaceUpdate) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *Worksp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastAuthorIDs(ids...)
+}
+
+// ClearAutomationAuthors clears all "automation_authors" edges to the AutomationAuthor entity.
+func (_u *WorkspaceUpdate) ClearAutomationAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearAutomationAuthors()
+	return _u
+}
+
+// RemoveAutomationAuthorIDs removes the "automation_authors" edge to AutomationAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAutomationAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAutomationAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveAutomationAuthors removes "automation_authors" edges to AutomationAuthor entities.
+func (_u *WorkspaceUpdate) RemoveAutomationAuthors(v ...*AutomationAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAutomationAuthorIDs(ids...)
+}
+
+// ClearRuleAuthors clears all "rule_authors" edges to the RuleAuthor entity.
+func (_u *WorkspaceUpdate) ClearRuleAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearRuleAuthors()
+	return _u
+}
+
+// RemoveRuleAuthorIDs removes the "rule_authors" edge to RuleAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveRuleAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveRuleAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveRuleAuthors removes "rule_authors" edges to RuleAuthor entities.
+func (_u *WorkspaceUpdate) RemoveRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRuleAuthorIDs(ids...)
 }
 
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
@@ -4925,6 +4999,96 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAutomationAuthorsIDs(); len(nodes) > 0 && !_u.mutation.AutomationAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RuleAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRuleAuthorsIDs(); len(nodes) > 0 && !_u.mutation.RuleAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RuleAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -7580,6 +7744,36 @@ func (_u *WorkspaceUpdateOne) AddBroadcastAuthors(v ...*BroadcastAuthor) *Worksp
 	return _u.AddBroadcastAuthorIDs(ids...)
 }
 
+// AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAutomationAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAutomationAuthorIDs(ids...)
+	return _u
+}
+
+// AddAutomationAuthors adds the "automation_authors" edges to the AutomationAuthor entity.
+func (_u *WorkspaceUpdateOne) AddAutomationAuthors(v ...*AutomationAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAutomationAuthorIDs(ids...)
+}
+
+// AddRuleAuthorIDs adds the "rule_authors" edge to the RuleAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddRuleAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddRuleAuthorIDs(ids...)
+	return _u
+}
+
+// AddRuleAuthors adds the "rule_authors" edges to the RuleAuthor entity.
+func (_u *WorkspaceUpdateOne) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRuleAuthorIDs(ids...)
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
 func (_u *WorkspaceUpdateOne) AddBroadcastRecipientIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddBroadcastRecipientIDs(ids...)
@@ -8841,6 +9035,48 @@ func (_u *WorkspaceUpdateOne) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *Wor
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastAuthorIDs(ids...)
+}
+
+// ClearAutomationAuthors clears all "automation_authors" edges to the AutomationAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearAutomationAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearAutomationAuthors()
+	return _u
+}
+
+// RemoveAutomationAuthorIDs removes the "automation_authors" edge to AutomationAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAutomationAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAutomationAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveAutomationAuthors removes "automation_authors" edges to AutomationAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveAutomationAuthors(v ...*AutomationAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAutomationAuthorIDs(ids...)
+}
+
+// ClearRuleAuthors clears all "rule_authors" edges to the RuleAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearRuleAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearRuleAuthors()
+	return _u
+}
+
+// RemoveRuleAuthorIDs removes the "rule_authors" edge to RuleAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveRuleAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveRuleAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveRuleAuthors removes "rule_authors" edges to RuleAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRuleAuthorIDs(ids...)
 }
 
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
@@ -11413,6 +11649,96 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAutomationAuthorsIDs(); len(nodes) > 0 && !_u.mutation.AutomationAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RuleAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRuleAuthorsIDs(); len(nodes) > 0 && !_u.mutation.RuleAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RuleAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

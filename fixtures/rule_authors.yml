@@ -1,0 +1,20 @@
+# The Authors of a Rule's draft (ADR 0132). Each row here was approved by a Publish, so no review
+# lists it: a test that reads a review makes its own authors by writing.
+- id: 1
+  workspace_id: 1
+  rule_id: 100
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'
+- id: 2
+  workspace_id: 2
+  rule_id: 900
+  kind: user
+  user_id: 2
+  user_name: Jane
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'

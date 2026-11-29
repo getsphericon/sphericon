@@ -1,0 +1,79 @@
+package mcpserver_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// The review of an Automation's draft is an authoring read (ADR 0132): a Connection without
+// mcp:send that edited the draft reads it over MCP, its client wrapped as data, and it reads the
+// same through /site and /api. Fixture: Acme's Welcome series, with a live version and a draft.
+func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	s := env.MCPClient(t, bearer)
+	id := testhelper.ID(fixtures.AutomationWelcomeSeriesID)
+	read := call(t, s, "automations_get", map[string]any{"id": id})
+	require.False(t, read.IsError, text(t, read))
+	edited := call(t, s, "automations_update", map[string]any{
+		"id": id, "revision": decode(t, text(t, read))["revision"], "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
+	})
+	require.False(t, edited.IsError, text(t, edited))
+
+	res := call(t, s, "automations_review", map[string]any{"id": id})
+
+	require.False(t, res.IsError, text(t, res))
+	review := decode(t, text(t, res))
+	author := item(t, review, "authors", 0)
+	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
+	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+	require.NoError(t, err)
+	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+	require.NoError(t, err)
+	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Revision), int64(site.Revision))
+	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
+	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+}
+
+// The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
+// Contact who clicked", with a live version and a draft.
+func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	s := env.MCPClient(t, bearer)
+	id := testhelper.ID(fixtures.RuleTagClickedID)
+	read := call(t, s, "rules_get", map[string]any{"id": id})
+	require.False(t, read.IsError, text(t, read))
+	edited := call(t, s, "rules_update", map[string]any{
+		"id": id, "revision": decode(t, text(t, read))["revision"], "triggerEvents": []any{"rule_click", "rule_by_agent"},
+	})
+	require.False(t, edited.IsError, text(t, edited))
+
+	res := call(t, s, "rules_review", map[string]any{"id": id})
+
+	require.False(t, res.IsError, text(t, res))
+	review := decode(t, text(t, res))
+	author := item(t, review, "authors", 0)
+	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
+	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: externalapi.EntityId(fixtures.RuleTagClickedID)})
+	require.NoError(t, err)
+	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
+		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
+	require.NoError(t, err)
+	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Revision), int64(site.Revision))
+	assert.Equal(t, api.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
+	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+}

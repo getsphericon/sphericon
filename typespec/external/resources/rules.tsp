@@ -70,6 +70,13 @@ interface Rules
     | RuleResource
     | Problem;
 
+  /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.automationsRead])
+  review(...ResourceParameters<RuleResource>): RuleDraftReview | Problem;
+
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
   @action("dry-run")
   @autoRoute

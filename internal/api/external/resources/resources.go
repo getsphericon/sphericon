@@ -468,6 +468,13 @@ type Converter interface {
 	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
+	// The review of an Automation's draft (ADR 0132): the revision it was read on and its unapproved
+	// authors.
+	// goverter:useEmptyOnNil:slice
+	AutomationDraftReviewToResource(source automations.Review) externalapi.AutomationDraftReview
+	// The review of a Rule's draft (ADR 0132), as an Automation's.
+	// goverter:useEmptyOnNil:slice
+	RuleDraftReviewToResource(source rules.Review) externalapi.RuleDraftReview
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
 	// goverter:map Host.Host Host | optNonEmpty
 	// goverter:map Host.URL URL | optNonEmpty

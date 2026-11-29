@@ -68,6 +68,17 @@ interface SiteRules
     | SiteRuleResource
     | Problem;
 
+  /**
+   * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+   * was last published, and the revision that was read on. It warns and never blocks: Publish does
+   * not need it read.
+   */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  review(...ResourceParameters<SiteRuleResource>): RuleDraftReview | Problem;
+
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
   @action("dry-run")
   @autoRoute

@@ -38,7 +38,6 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -51,7 +50,6 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	emaildoc "github.com/getsphericon/sphericon/internal/kernel/emaildoc"
@@ -189,13 +187,14 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) external.AuthorU
 	externalapiAuthorUser.Name = source.UserName
 	return externalapiAuthorUser
 }
-func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external.Author {
-	var externalapiAuthorList []external.Author
-	externalapiAuthorList = make([]external.Author, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiAuthorList[i] = c.AuthorToResource(source[i])
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) external.AutomationDraftReview {
+	var externalapiAutomationDraftReview external.AutomationDraftReview
+	externalapiAutomationDraftReview.Revision = revision(source.Revision)
+	externalapiAutomationDraftReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiAutomationDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
 	}
-	return externalapiAuthorList
+	return externalapiAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
@@ -532,11 +531,9 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
 	var externalapiBroadcastReview external.BroadcastReview
 	externalapiBroadcastReview.Revision = revision(source.Revision)
-	externalapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
-	externalapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
-	externalapiBroadcastReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
-	for i := 0; i < len(source.Hosts); i++ {
-		externalapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	externalapiBroadcastReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
 	}
 	return externalapiBroadcastReview
 }
@@ -1065,7 +1062,6 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.Body = (*source).Body
 		externalapiTemplateResource.Doc = editorDocument((*source).Doc)
 		externalapiTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
-		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiTemplateResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1332,18 +1328,6 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiHoldReason
-}
-func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) external.HostUse {
-	var externalapiHostUse external.HostUse
-	switch source {
-	case contenthosts.Image:
-		externalapiHostUse = external.HostUseImage
-	case contenthosts.Link:
-		externalapiHostUse = external.HostUseLink
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiHostUse
 }
 func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external.HttpStep {
 	var externalapiHttpStep external.HttpStep
@@ -1770,19 +1754,6 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
 }
-func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) external.ReviewHost {
-	var externalapiReviewHost external.ReviewHost
-	externalapiReviewHost.Host = optNonEmpty(source.Host.Host)
-	externalapiReviewHost.New = source.New
-	if source.Host.Uses != nil {
-		externalapiReviewHost.Uses = make([]external.HostUse, len(source.Host.Uses))
-		for i := 0; i < len(source.Host.Uses); i++ {
-			externalapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
-		}
-	}
-	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
-	return externalapiReviewHost
-}
 func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) external.RuleActionStatus {
 	var externalapiRuleActionStatus external.RuleActionStatus
 	switch source {
@@ -1814,6 +1785,15 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiRuleActionType
+}
+func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) external.RuleDraftReview {
+	var externalapiRuleDraftReview external.RuleDraftReview
+	externalapiRuleDraftReview.Revision = revision(source.Revision)
+	externalapiRuleDraftReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiRuleDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return externalapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) external.RuleDryRunOutcome {
 	var externalapiRuleDryRunOutcome external.RuleDryRunOutcome
@@ -1964,7 +1944,6 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 		}
 		externalapiSegmentResource.Condition = externalapiSegmentCondition
 		externalapiSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
-		externalapiSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		externalapiSegmentResource.Revision = revision((*source).Revision)
 		externalapiSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)

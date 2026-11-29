@@ -27,6 +27,19 @@ func (Authored) Name() string { return "Authored" }
 
 var _ schema.Annotation = Authored{}
 
+// AuthoredThrough marks an entity whose Authored fields are part of another entity, the one its
+// edge names (a required unique edge with a field): a write that changes them records its author in
+// that entity's author table, or in the one it is authored through in turn. A version of a Versioned
+// definition is authored through its owner (an Automation's draft records its authors on the
+// Automation), and a child row of a version through the version.
+type AuthoredThrough struct {
+	Edge string
+}
+
+func (AuthoredThrough) Name() string { return "AuthoredThrough" }
+
+var _ schema.Annotation = AuthoredThrough{}
+
 // AuthorsOf is the marker of an author table: the entity whose authors it keeps.
 type AuthorsOf struct {
 	Entity string
@@ -48,7 +61,8 @@ const (
 )
 
 // AuthorMixin makes an entity the author table of another (ADR 0132): one row per distinct author
-// of the object since its last approval (a Broadcast's Schedule or Send), with the first and the
+// of the object since its last approval (a Broadcast's Schedule or Send, an Automation's or a
+// Rule's Publish), with the first and the
 // last write (TimeMixin's created_at and updated_at) and approved_at, the Latch the approval stamps.
 // A User and a token are referenced while they exist and set null when they go; their names, and a
 // Connection's client's self-declared name and host, are snapshots taken at the write, so a review
@@ -111,7 +125,7 @@ func (m AuthorMixin) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// When a person approved the object with this author's changes in it (a Broadcast's Schedule
-		// or Send): an approved row is history, and the next write by the same author starts a row
+		// or Send, an Automation's or a Rule's Publish): an approved row is history, and the next write by the same author starts a row
 		// of its own.
 		field.Time(AuthorApprovedAtColumn).
 			Annotations(Latch()).
