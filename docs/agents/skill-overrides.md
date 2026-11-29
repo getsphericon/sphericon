@@ -44,6 +44,17 @@ flatten the merges the skill made and bring back every conflict its implementers
 the squash of the PR keeps `main` linear. The skill is vendored, so this rule lives here rather than
 in the skill.
 
+## Waiting in implement-spec
+
+An implementer or the merger waits for a pull request's CI (its own draft pull request, or the
+integration one) with `mise run pr:wait -- <pr>`, without `--merge`: it returns once the checks are
+done and prints only the red ones with their failed logs. CI outlasts the Bash call's 10-minute
+limit, so pr:wait starts in the background (`run_in_background`) and the agent waits for its exit
+notice, reading nothing of its output before. A local command that ends within 10 minutes runs in
+the foreground with the call's timeout raised to fit. Neither is waited for by a `sleep` or
+`until … grep` loop: it waits as long and pays a tool call each round. The brief to each subagent
+says so. The skill is vendored, so this rule lives here rather than in the skill.
+
 ## Pull request body
 
 The `pr` skill's template is extended by `.github/pull_request_template.md`: a body also carries its
