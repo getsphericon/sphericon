@@ -336,7 +336,7 @@ func nilSource(c StaffConverter, v *signupsurveyresponse.HeardFrom) staffeeapi.N
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
 
-// staffAuditCredential is an entry's credential, absent when the entry stores none.
-func staffAuditCredential(c StaffConverter, v *auditlog.Credential) staffeeapi.OptNilAuditCredential {
-	return convert.OptVia[staffeeapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
+// staffAuditCredential is an entry's credential, null when the entry stores none.
+func staffAuditCredential(c StaffConverter, v *auditlog.Credential) staffeeapi.NilAuditCredential {
+	return convert.NilVia[staffeeapi.NilAuditCredential](v, c.AuditCredentialToResource)
 }

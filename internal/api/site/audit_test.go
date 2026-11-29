@@ -50,7 +50,7 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 	assert.Equal(t, testhelper.ID(fixtures.OwnerJohnID), e.Actor.ID.Value)
 	assert.Equal(t, "John", e.Actor.Name.Value)
 	assert.Equal(t, siteapi.AuditCredentialKindSession, e.Credential.Value.Kind, "John acted in his session in the app")
-	assert.False(t, e.Credential.Value.TokenId.IsSet(), "a session is no token")
+	assert.True(t, e.Credential.Value.TokenId.Null, "a session is no token")
 	assert.Equal(t, "membership", e.Target.Type)
 	assert.Equal(t, testhelper.ID(fixtures.AcmeMemberMembershipID), e.Target.ID.Value)
 	assert.Equal(t, "Mary", e.Target.Name.Value, "the target's name is snapshotted")

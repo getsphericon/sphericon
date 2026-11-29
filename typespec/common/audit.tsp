@@ -318,19 +318,19 @@ model AuditCredential {
   /** What the actor acted with; a Personal token and a Connection act as their User */
   kind: AuditCredentialKind;
 
-  /** The token's id; absent for a session */
-  tokenId?: string | null;
+  /** The token's id; null for a session */
+  tokenId: string | null;
 
-  /** Name snapshot of the token taken when the entry was written; absent for a session */
-  tokenName?: string | null;
+  /** Name snapshot of the token taken when the entry was written; null for a session */
+  tokenName: string | null;
 
-  /** A Connection's client name, as the client declared it when the entry was written */
+  /** A Connection's client name, as the client declared it when the entry was written; null for any other credential */
   @untrusted
-  clientName?: string | null;
+  clientName: string | null;
 
-  /** The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client */
+  /** The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential */
   @untrusted
-  clientHost?: string | null;
+  clientHost: string | null;
 }
 
 /** One immutable Audit entry, by the actor model of the surface that shows it */
@@ -344,8 +344,8 @@ model AuditEntryOf<Actor> {
   /** Who did it */
   actor: Actor;
 
-  /** What the actor acted with; absent for the system, a staff member and work the server does for a User */
-  credential?: AuditCredential | null;
+  /** What the actor acted with; null for the system, a staff member and work the server does for a User */
+  credential: AuditCredential | null;
 
   /** What was done */
   action: AuditAction;

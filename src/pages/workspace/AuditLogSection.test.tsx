@@ -30,6 +30,7 @@ function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
     requestId: null,
     ip: null,
     userAgent: null,
+    credential: null,
     ...over,
   }
 }
@@ -73,6 +74,7 @@ test('names the credential an agent or a script acted with beside its User', asy
   worker.use(
     handleSiteAuditList({
       body: {
+        nextCursor: null,
         items: [
           entry({
             id: testId(4),
@@ -88,12 +90,24 @@ test('names the credential an agent or a script acted with beside its User', asy
           entry({
             id: testId(5),
             actor: { kind: 'user', id: testId(1), name: 'Mel' },
-            credential: { kind: 'connection', tokenId: testId(8), clientName: 'Fixture Connector' },
+            credential: {
+              kind: 'connection',
+              tokenId: testId(8),
+              tokenName: null,
+              clientName: 'Fixture Connector',
+              clientHost: null,
+            },
           }),
           entry({
             id: testId(6),
             actor: { kind: 'user', id: testId(1), name: 'Mel' },
-            credential: { kind: 'personal_token', tokenId: testId(7), tokenName: 'import script' },
+            credential: {
+              kind: 'personal_token',
+              tokenId: testId(7),
+              tokenName: 'import script',
+              clientName: null,
+              clientHost: null,
+            },
           }),
         ],
       },

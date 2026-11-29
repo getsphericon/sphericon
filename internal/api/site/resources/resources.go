@@ -200,7 +200,7 @@ import (
 // goverter:extend timestampOf
 // goverter:extend tagNames
 // goverter:extend auditDiff
-// goverter:extend optAuditCredential
+// goverter:extend nilAuditCredential
 // goverter:extend optWebhookDisabledReason
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
@@ -2023,9 +2023,9 @@ func envelopeCheckedAt(v *time.Time) siteapi.NilTimestamp {
 	return convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v))
 }
 
-// optAuditCredential is an entry's credential, absent when the entry stores none.
-func optAuditCredential(c Converter, v *auditlog.Credential) siteapi.OptNilAuditCredential {
-	return convert.OptVia[siteapi.OptNilAuditCredential](v, c.AuditCredentialToResource)
+// nilAuditCredential is an entry's credential, null when the entry stores none.
+func nilAuditCredential(c Converter, v *auditlog.Credential) siteapi.NilAuditCredential {
+	return convert.NilVia[siteapi.NilAuditCredential](v, c.AuditCredentialToResource)
 }
 
 // authorUser is an author's User: absent for the Workspace's API token. A deleted User still has
