@@ -1,52 +1,33 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { expect, test } from 'vitest'
 
 import {
-  handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsUpdate,
-  handleSiteContactsList,
-  handleSiteCustomFieldsList,
-  handleSiteEnrollmentsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationPath,
   AutomationStep,
-  SiteAutomationResource,
   UpdateAutomationInput,
   WaitForEventCondition,
 } from '../../generated/site/types.gen.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
-  eventActions,
-  NO_AUTOMATION_REPORT,
-  page as pageOf,
-  stepId,
-  testId,
-  TIMESTAMPS,
-  workspace,
-} from '../../test/payloads.ts'
+  draftAutomation,
+  nodeButton,
+  panelOf,
+  renderEditor,
+  save,
+} from '../../test/automationEditor.tsx'
+import { stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { AutomationEditPage } from './edit.tsx'
 
 // The canvas edits a Wait for event (ADR 0124): a fork with its `arrived` and `timedOut` paths, and
 // its unknown path when it waits for an open or click of a message, whose panel holds its name (ADR
 // 0136), timeout and what it awaits: Events (ADR 0180) with a Condition, or the message of a send
 // Step before it.
 
-const EDIT_ROUTE = routeMount(automationsEditRoute, {
-  workspaceId: 'TestWs01',
-  automationId: testId(5),
-})
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 const anyId = expect.stringMatching(UUID)
 
@@ -80,35 +61,16 @@ function purchase(arrived: AutomationStep[] = []): AutomationStep {
   }
 }
 
-beforeEach(async () => {
-  // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
-  await page.viewport(1280, 900)
-})
-
 // Renders the editor over the stored steps, recording the body of every save. The server stores
 // what a save sends, as a stored version reads it back; `hold` keeps a save's answer back until it
 // resolves.
 async function editing(steps: AutomationStep[], hold?: Promise<unknown>) {
   const bodies: UpdateAutomationInput[] = []
   const received = Promise.withResolvers<undefined>()
-  let stored: SiteAutomationResource = {
-    id: testId(5),
-    name: 'Welcome flow',
-    status: 'inactive',
-    live: null,
-    draft: {
-      number: 1,
-      trigger: { kind: 'event', action: 'order.paid', entryPolicy: 'once', cooldown: 3600 },
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps },
-    },
-    revision: 1,
-    ...TIMESTAMPS,
-  }
-  worker.use(
+  let stored = draftAutomation(steps)
+  const { screen } = await renderEditor(
+    stored,
     handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteAutomationsUpdate(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
@@ -123,34 +85,9 @@ async function editing(steps: AutomationStep[], hold?: Promise<unknown>) {
       }
       return HttpResponse.json(stored)
     }),
-    handleSiteEventsActions({
-      body: eventActions(),
-    }),
-    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
-    handleSiteCustomFieldsList({ body: pageOf([]) }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteContactsList({ body: pageOf([]) }),
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteEnrollmentsList({ body: pageOf([]) }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
   const saved = () => bodies.map((body) => body.steps?.steps)
   return { screen, saved, received: received.promise }
-}
-
-type Screen = Awaited<ReturnType<typeof editing>>['screen']
-
-// The button of the canvas node whose kind is `label`.
-function nodeButton(screen: Screen, label: string) {
-  return screen.getByRole('button', { name: new RegExp(`^${label}`) }).first()
-}
-
-function panelOf(screen: Screen) {
-  return screen.getByRole('region', { name: 'Wait for event' })
-}
-
-async function save(screen: Screen) {
-  await screen.getByRole('button', { name: 'Save' }).click()
 }
 
 test('a Wait for event inserted on the canvas, its Event, timeout and Condition set, saves the Step', async () => {
@@ -158,7 +95,7 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
-  const panel = panelOf(screen)
+  const panel = panelOf(screen, 'Wait for event')
   await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
   await panel.getByRole('textbox', { name: 'Timeout (seconds)' }).fill('259200')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
@@ -190,7 +127,7 @@ test('the name is locked once the Wait for event is first saved, with the reason
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
-  const panel = panelOf(screen)
+  const panel = panelOf(screen, 'Wait for event')
   await expect.element(panel.getByRole('textbox', { name: 'Name' })).toBeEnabled()
   await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
@@ -211,7 +148,7 @@ test('a name changed while the first save is pending stays editable until it is 
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
-  const panel = panelOf(screen)
+  const panel = panelOf(screen, 'Wait for event')
   const name = panel.getByRole('textbox', { name: 'Name' })
   await name.fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
@@ -230,12 +167,16 @@ test('a missing timeout shows on the node and in the panel, and nothing is saved
   const { screen, saved } = await editing([purchase()])
 
   await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen).getByRole('textbox', { name: 'Timeout (seconds)' }).clear()
+  await panelOf(screen, 'Wait for event')
+    .getByRole('textbox', { name: 'Timeout (seconds)' })
+    .clear()
   await save(screen)
 
   // On the node, and under the field in the panel.
   await expect.element(screen.getByText('Timeout (seconds) is required.')).toBeVisible()
-  await expect.element(panelOf(screen).getByText('This field is required')).toBeVisible()
+  await expect
+    .element(panelOf(screen, 'Wait for event').getByText('This field is required'))
+    .toBeVisible()
   expect(saved()).toEqual([])
 })
 
@@ -257,20 +198,24 @@ test('an edit made while saving stays unsaved after the save, with the Steps put
   const { screen, saved, received } = await editing([purchase()], release.promise)
 
   await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen).getByRole('textbox', { name: 'Timeout (seconds)' }).fill('3600')
+  await panelOf(screen, 'Wait for event')
+    .getByRole('textbox', { name: 'Timeout (seconds)' })
+    .fill('3600')
   await save(screen)
   await received
   // The places in the canvas's order: the root's first, `arrived`'s, `timedOut`'s, the root's last.
   await screen.getByRole('button', { name: 'Add a step here' }).nth(1).click()
   await screen.getByRole('menuitem', { name: 'Apply tag' }).click()
   await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen).getByRole('textbox', { name: 'Timeout (seconds)' }).fill('7200')
+  await panelOf(screen, 'Wait for event')
+    .getByRole('textbox', { name: 'Timeout (seconds)' })
+    .fill('7200')
   release.resolve(undefined)
 
   await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   await expect
-    .element(panelOf(screen).getByRole('textbox', { name: 'Timeout (seconds)' }))
+    .element(panelOf(screen, 'Wait for event').getByRole('textbox', { name: 'Timeout (seconds)' }))
     .toHaveValue('7,200')
   await nodeButton(screen, 'Apply tag').click()
   await screen.getByRole('textbox', { name: 'Tag' }).fill('buyer')
@@ -318,7 +263,7 @@ test('switching to an open or click adds the unknown path and picks a send Step 
   const { screen, saved } = await editing([WELCOME, purchase([NUDGE]), LATER])
 
   await nodeButton(screen, 'Wait for event').click()
-  const panel = panelOf(screen)
+  const panel = panelOf(screen, 'Wait for event')
   await panel.getByText('An open or click').click()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
   await panel.getByLabelText('Message', { exact: true }).first().click()
@@ -347,7 +292,7 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
   const { screen, saved } = await editing([WELCOME, opened([WAIT, TAG])])
 
   await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen).getByText('An event', { exact: true }).click()
+  await panelOf(screen, 'Wait for event').getByText('An event', { exact: true }).click()
   await expect
     .element(
       screen.getByText(
@@ -356,7 +301,9 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
     )
     .toBeVisible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
-  await panelOf(screen).getByRole('combobox', { name: 'Event' }).fill('order.created')
+  await panelOf(screen, 'Wait for event')
+    .getByRole('combobox', { name: 'Event' })
+    .fill('order.created')
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -380,8 +327,10 @@ test('a wait for an open stored without its unknown path switches to an Event', 
   const { screen, saved } = await editing([WELCOME, opened(null)])
 
   await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen).getByText('An event', { exact: true }).click()
-  await panelOf(screen).getByRole('combobox', { name: 'Event' }).fill('order.created')
+  await panelOf(screen, 'Wait for event').getByText('An event', { exact: true }).click()
+  await panelOf(screen, 'Wait for event')
+    .getByRole('combobox', { name: 'Event' })
+    .fill('order.created')
   await save(screen)
 
   await expect.poll(saved).toEqual([

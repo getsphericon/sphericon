@@ -1,9 +1,5 @@
 import { HttpResponse } from 'msw'
-import { afterEach } from 'vitest'
-import { createActor, waitFor } from 'xstate'
-import type { ActorRefFrom } from 'xstate'
 
-import { defineEditorSession } from '../../editing/editorSession.ts'
 import {
   handleSiteBroadcastsGet,
   handleSiteBroadcastsSchedule,
@@ -14,14 +10,12 @@ import { siteBroadcastsGet, siteBroadcastsUpdate } from '../../generated/site/sd
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { zUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
-import { editorSessionRaces } from '../../test/editorSessionRaces.ts'
-import type { RaceRig } from '../../test/editorSessionRaces.ts'
+import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
 import { TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastOperations, broadcastSchema } from './broadcastEditor.ts'
-import type { BroadcastValues } from './BroadcastForm.tsx'
 
 type OperationEvent =
   | { type: 'SEND'; current: string }
@@ -34,7 +28,6 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteBroadcastsUpdate),
   operations: broadcastOperations,
 })
-const session = defineEditorSession(adapter)
 const PATH = { workspaceId: 'TestWs01', id: testId(7) }
 // A draft email Broadcast, its delivery not started.
 const RESOURCE: SiteBroadcastResource = {
@@ -79,64 +72,6 @@ const RESOURCE: SiteBroadcastResource = {
   revision: 1,
   ...TIMESTAMPS,
 }
-const sessions = new Set<ActorRefFrom<typeof session>>()
-
-afterEach(() => {
-  for (const actor of sessions) {
-    actor.stop()
-  }
-  sessions.clear()
-})
-
-// A session over the schema-form adapter, with the form's values held in memory and a page whose
-// cache, toasts and refreshes the effects write to.
-function startForm(resource: SiteBroadcastResource) {
-  const page: RaceRig<OperationEvent>['page'] = { cached: null, toasts: [], refreshedOver: null }
-  let current: BroadcastValues = adapter.open({ path: PATH, resource })
-  const actor = createActor(session, {
-    input: {
-      path: PATH,
-      resource,
-      editor: {
-        read: () => current,
-        write: (content) => {
-          current = content
-        },
-      },
-      effects: {
-        store: (written) => {
-          page.cached = written
-        },
-        accepted: (operation) => {
-          page.toasts.push(`accepted ${operation}`)
-        },
-        failed: (operation) => {
-          page.toasts.push(`failed ${operation}`)
-        },
-        invalidate: () => {
-          page.refreshedOver = page.cached
-        },
-      },
-    },
-  }).start()
-  sessions.add(actor)
-  return {
-    actor,
-    page,
-    read: () => current,
-    edit: (next: (content: BroadcastValues) => BroadcastValues) => {
-      current = next(current)
-    },
-  }
-}
-
-function capture(content: BroadcastValues) {
-  const submission = adapter.submit(content)
-  if (!submission) {
-    throw new Error('Fixture is not a valid Broadcast')
-  }
-  return submission
-}
 
 async function stored() {
   const { data } = await siteBroadcastsGet({ path: PATH, throwOnError: true })
@@ -171,44 +106,18 @@ function serve({ refuse }: { refuse: boolean }) {
   return gate
 }
 
-function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
-  const gate = serve({ refuse })
-  const form = startForm(RESOURCE)
-  const { actor } = form
-  const fingerprint = () => adapter.fingerprint(form.read())
-  let submitted = ''
-  return {
-    save: () => {
-      const submission = capture(form.read())
-      submitted = submission.fingerprint
-      actor.send({ type: 'SAVE', submission })
-    },
-    canSave: () => actor.getSnapshot().can({ type: 'SAVE', submission: capture(form.read()) }),
-    edit: () => {
-      form.edit((content) => ({ ...content, name: `${content.name} (edited)` }))
-    },
-    operations: [
-      { type: 'SEND', current: fingerprint() },
-      { type: 'SCHEDULE', current: fingerprint(), input: { scheduledAt: '2030-05-06T07:08:00Z' } },
-    ],
-    send: (event) => {
-      actor.send(event)
-    },
-    can: (event) => actor.getSnapshot().can(event),
-    stop: () => {
-      actor.stop()
-    },
-    settled: async () => {
-      const { context } = await waitFor(actor, (state) => state.matches('idle'))
-      return { saved: context.saved, result: context.result, revision: context.content.revision }
-    },
-    current: fingerprint,
-    submitted: () => submitted,
-    page: form.page,
-    stored,
-    initial: RESOURCE,
-    gate,
-  }
-}
+const { races } = resourceSessionRig(adapter, {
+  path: PATH,
+  resource: RESOURCE,
+  stored,
+})
 
-editorSessionRaces(startRaces)
+editorSessionRaces(({ refuse }) =>
+  races(serve({ refuse }), {
+    edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
+    operations: (current): OperationEvent[] => [
+      { type: 'SEND', current },
+      { type: 'SCHEDULE', current, input: { scheduledAt: '2030-05-06T07:08:00Z' } },
+    ],
+  }),
+)

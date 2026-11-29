@@ -14,7 +14,7 @@ import {
   handleSiteIntegrationsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { AUTOMATION_EDIT, eventTrigger, openNode } from '../../test/automationEditor.tsx'
 import {
   eventActions,
   NO_AUTOMATION_REPORT,
@@ -25,11 +25,8 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
-
-const EDIT_ROUTE = routeMount(Route, { workspaceId: 'TestWs01', automationId: testId(5) })
 
 beforeEach(async () => {
   // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
@@ -38,24 +35,9 @@ beforeEach(async () => {
   worker.use(handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }))
 })
 
-type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
-
-// Opens the canvas node whose kind is `label` in the side panel; `index` picks among nodes of one
-// kind, top to bottom.
-async function openNode(screen: Screen, label: string, index = 0) {
-  await screen
-    .getByRole('button', { name: new RegExp(`^${label}`) })
-    .nth(index)
-    .click()
-}
 const LIVE: AutomationVersion = {
   number: 1,
-  trigger: {
-    kind: 'event' as const,
-    action: 'email.clicked',
-    entryPolicy: 'once' as const,
-    cooldown: 3600,
-  },
+  trigger: eventTrigger('email.clicked'),
   exitEvents: [],
   goalEvent: null,
   steps: { id: stepId(1), steps: [] },
@@ -103,18 +85,13 @@ test.each([
         name: 'Submitted name',
         draft: {
           ...DRAFT,
-          trigger: {
-            kind: 'event' as const,
-            action: 'course_completed',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
+          trigger: eventTrigger('course_completed'),
         },
       }
       return HttpResponse.json(stored)
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
@@ -152,7 +129,7 @@ test('a refused save preserves newer edits and the previous acknowledged content
       return problem(422, 'The definition was refused')
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await received.promise
@@ -179,12 +156,7 @@ test('Revert replaces local content with live and prevents editing during the op
         ...STORED,
         draft: {
           ...DRAFT,
-          trigger: {
-            kind: 'event' as const,
-            action: 'course_completed',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
+          trigger: eventTrigger('course_completed'),
         },
       },
     }),
@@ -194,7 +166,7 @@ test('Revert replaces local content with live and prevents editing during the op
       return HttpResponse.json(STORED)
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('unsaved_event')
   await screen.getByLabelText('Name', { exact: false }).fill('Unsaved local name')
@@ -228,12 +200,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
   const release = Promise.withResolvers<undefined>()
   const draft = {
     ...DRAFT,
-    trigger: {
-      kind: 'event' as const,
-      action: 'course_completed',
-      entryPolicy: 'once' as const,
-      cooldown: 3600,
-    },
+    trigger: eventTrigger('course_completed'),
   }
   noEnrollmentsOrIntegrations()
   worker.use(
@@ -244,7 +211,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
       return HttpResponse.json({ ...STORED, live: draft, draft: null })
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('button', { name: 'Publish' }).click()
   await received.promise
@@ -277,7 +244,7 @@ async function savingName() {
       return Promise.withResolvers<never>().promise
     }),
   )
-  const rendered = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const rendered = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await rendered.screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await rendered.screen.getByRole('button', { name: 'Save' }).click()
   await received.promise
@@ -312,7 +279,7 @@ test('a Step inserted on the canvas while saving stays, unsaved, after the save'
       return HttpResponse.json({ ...STORED, draft: DRAFT })
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByRole('button', { name: 'Save' }).click()
   await received.promise
   await screen.getByRole('button', { name: 'Add a step here' }).click()
