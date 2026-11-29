@@ -64,6 +64,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
     ($) => $.pageTitles.capturedMessage,
   ),
+  '/workspaces/$workspaceId/channels': i18n.t(($) => $.nav.channels),
   '/workspaces/$workspaceId/contacts': i18n.t(($) => $.nav.contacts),
   '/workspaces/$workspaceId/contacts/$contactId': i18n.t(($) => $.pageTitles.contact),
   '/workspaces/$workspaceId/contacts/$contactId/edit': i18n.t(($) => $.pageTitles.editContacts),

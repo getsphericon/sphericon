@@ -705,7 +705,7 @@ export default interface Resources {
       "channelHint": "Fixed once the broadcast is created: its content is written for this channel only.",
       "channelLabel": "Channel",
       "channelNone": "No channel can send yet: add an integration first.",
-      "channelNoneLink": "Integrations",
+      "channelNoneLink": "Set up channels",
       "channelShown": "Channel: {{channel}}",
       "channels": {
         "email": "Email",
@@ -852,6 +852,11 @@ export default interface Resources {
       "message": "Someone saved this since you opened it. Your edits are still here and not saved.",
       "overwrite": "Save mine over it",
       "title": "Changed since you opened it"
+    },
+    "channelDirectory": {
+      "disabled": "Disabled",
+      "empty": "Not connected",
+      "enabled": "Connected"
     },
     "conditions": {
       "archivedSender": "{{name}} (archived)",
@@ -1805,6 +1810,7 @@ export default interface Resources {
       "brandKit": "Brand kit",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
+      "channels": "Channels",
       "contacts": "Contacts",
       "customFields": "Custom fields",
       "docs": "Docs",

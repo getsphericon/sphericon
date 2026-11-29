@@ -44,6 +44,7 @@ import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspa
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './routes/workspaces/$workspaceId/brand-kit.tsx'
+import { Route as WorkspacesWorkspaceIdChannelsRouteImport } from './routes/workspaces/$workspaceId/channels.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './routes/workspaces/$workspaceId/settings/route.tsx'
 import { Route as ConsoleAuthedSignupItemsIndexRouteImport } from './routes/console/_authed/signup-items.index.tsx'
 import { Route as ConsoleAuthedSignupItemsItemIdRouteImport } from './routes/console/_authed/signup-items.$itemId.tsx'
@@ -336,6 +337,16 @@ const WorkspacesWorkspaceIdBrandKitRoute =
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/brand-kit.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdChannelsRoute =
+  WorkspacesWorkspaceIdChannelsRouteImport.update({
+    id: '/channels',
+    path: '/channels',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/channels.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -884,6 +895,7 @@ export interface FileRoutesByFullPath {
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/channels': typeof WorkspacesWorkspaceIdChannelsRoute
   '/console/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/console/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
@@ -966,6 +978,7 @@ export interface FileRoutesByTo {
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/channels': typeof WorkspacesWorkspaceIdChannelsRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdIndexRoute
   '/console/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
@@ -1054,6 +1067,7 @@ export interface FileRoutesById {
   '/console/_authed/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/channels': typeof WorkspacesWorkspaceIdChannelsRoute
   '/console/_authed/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/console/_authed/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
@@ -1142,6 +1156,7 @@ export interface FileRouteTypes {
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/channels'
     | '/console/'
     | '/workspaces/$workspaceId/'
     | '/console/signup-items/$itemId'
@@ -1224,6 +1239,7 @@ export interface FileRouteTypes {
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/channels'
     | '/workspaces/$workspaceId'
     | '/console/signup-items/$itemId'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
@@ -1311,6 +1327,7 @@ export interface FileRouteTypes {
     | '/console/_authed/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/channels'
     | '/console/_authed/'
     | '/workspaces/$workspaceId/'
     | '/console/_authed/signup-items/$itemId'
@@ -1630,6 +1647,13 @@ declare module '@tanstack/react-router' {
       path: '/brand-kit'
       fullPath: '/workspaces/$workspaceId/brand-kit'
       preLoaderRoute: typeof WorkspacesWorkspaceIdBrandKitRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/channels': {
+      id: '/workspaces/$workspaceId/channels'
+      path: '/channels'
+      fullPath: '/workspaces/$workspaceId/channels'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdChannelsRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/settings': {
@@ -2145,6 +2169,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsRouteRoute: typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   WorkspacesWorkspaceIdActivityRoute: typeof WorkspacesWorkspaceIdActivityRoute
   WorkspacesWorkspaceIdBrandKitRoute: typeof WorkspacesWorkspaceIdBrandKitRoute
+  WorkspacesWorkspaceIdChannelsRoute: typeof WorkspacesWorkspaceIdChannelsRoute
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
   WorkspacesWorkspaceIdBroadcastsNewRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   WorkspacesWorkspaceIdContactsImportRoute: typeof WorkspacesWorkspaceIdContactsImportRoute
@@ -2186,6 +2211,7 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdSettingsRouteRouteWithChildren,
     WorkspacesWorkspaceIdActivityRoute: WorkspacesWorkspaceIdActivityRoute,
     WorkspacesWorkspaceIdBrandKitRoute: WorkspacesWorkspaceIdBrandKitRoute,
+    WorkspacesWorkspaceIdChannelsRoute: WorkspacesWorkspaceIdChannelsRoute,
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,
     WorkspacesWorkspaceIdBroadcastsNewRoute:
       WorkspacesWorkspaceIdBroadcastsNewRoute,
