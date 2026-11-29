@@ -11,8 +11,8 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
@@ -39,7 +39,7 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMes
 	if m.CallbackID != "" {
 		return t.pressed(ctx, tx, m)
 	}
-	if err := t.chats.Redeem(ctx, tx.Scoped, tx.Integration, bindings.Redemption{
+	if err := t.chats.Redeem(ctx, tx.Scoped, tx.Integration.ID, bindings.Redemption{
 		Destination: m.Destination, ChatID: m.ChatID, Text: m.Text, DedupKey: tx.DedupKey(m.ID),
 	}); err != nil {
 		return err
@@ -53,7 +53,7 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMes
 	if channelstop.IsStopKeyword(m.Text) {
 		return t.stop(ctx, tx, m, events.UnsubscribedByKeyword, nil)
 	}
-	return t.chats.Receive(ctx, tx.Scoped, tx.Integration, bindings.Message{
+	return t.chats.Receive(ctx, tx.Scoped, tx.Integration.ID, bindings.Message{
 		Destination: m.Destination, Text: m.Text, DedupKey: tx.DedupKey(m.ID),
 	})
 }
@@ -113,7 +113,7 @@ func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c preset.Reacha
 	case c.Reachable:
 		return t.resume(ctx, tx, c.Destination, c.ID, c.OccurredAt)
 	case c.Reason == preset.Deactivated:
-		return t.chats.Remove(ctx, tx.Scoped, tx.Integration, bindings.Removal{Destination: c.Destination, DedupKey: tx.DedupKey(c.ID)})
+		return t.chats.Remove(ctx, tx.Scoped, tx.Integration.ID, bindings.Removal{Destination: c.Destination, DedupKey: tx.DedupKey(c.ID)})
 	default:
 		seq, err := sequence(c.ID)
 		if err != nil {

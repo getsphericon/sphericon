@@ -18,10 +18,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -63,22 +64,22 @@ type StartLinkInput struct {
 // UseCase identifies Visitors. Every call receives the Workspace-scoped client (ADR 0017) built by
 // the entry point; the use case opens the transaction the modules it calls join.
 type UseCase struct {
-	bus      *events.Bus
-	contacts *contacts.Module
-	visitors *visitors.Module
-	tokens   *identitytokens.Module
-	bindings *bindings.Module
-	owners   *bindings.Owners
-	links    *messagetoken.Tracker
-	now      func() time.Time
+	bus          *events.Bus
+	contacts     *contacts.Module
+	visitors     *visitors.Module
+	tokens       *identitytokens.Module
+	integrations *integrations.Module
+	owners       *bindings.Owners
+	links        *messagetoken.Tracker
+	now          func() time.Time
 }
 
 // New builds the Identify use case; people resolves and upserts the Contact, visits sees and binds
-// the Visitor, tokens checks an Identity token, bindings issues start links, owners hands a
+// the Visitor, tokens checks an Identity token, integrations issues start links, owners hands a
 // Visitor's Bindings on every Channel over to the Contact, links verifies a Link identity token, and
 // now is the Instance clock a hand-over is dated by.
-func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, b *bindings.Module, owners *bindings.Owners, links *messagetoken.Tracker, now func() time.Time) *UseCase {
-	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, bindings: b, owners: owners, links: links, now: now}
+func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, integrations *integrations.Module, owners *bindings.Owners, links *messagetoken.Tracker, now func() time.Time) *UseCase {
+	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, integrations: integrations, owners: owners, links: links, now: now}
 }
 
 var (
@@ -232,21 +233,25 @@ func checkBounds(input Input) error {
 // verifies and a Contact its keys find, the link is that Contact's; otherwise it is the Visitor's,
 // whose chat reaches no Contact until a proven Identify hands it over (ADR 0171). A token that does
 // not verify refuses the call.
-func (u *UseCase) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkInput) (bindings.StartLink, error) {
+func (u *UseCase) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkInput) (integrations.StartLink, error) {
 	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		if err != nil {
-			return bindings.StartLink{}, err
+			return integrations.StartLink{}, err
 		}
 		c, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: p.SubjectID, Email: p.Email, Phone: p.Phone})
 		if err != nil {
-			return bindings.StartLink{}, err
+			return integrations.StartLink{}, err
 		}
 		if c != nil {
-			return u.bindings.IssueStartLink(ctx, s, c.ID, nil)
+			return u.integrations.IssueStartLink(ctx, s, c.ID, nil)
 		}
 	}
-	return u.bindings.IssueVisitorStartLink(ctx, s, input.VisitorID)
+	vis, err := u.visitors.EnsureIn(ctx, s, input.VisitorID)
+	if err != nil {
+		return integrations.StartLink{}, err
+	}
+	return u.integrations.IssueVisitorStartLink(ctx, s, vis.ID)
 }
 
 // sameKey reports whether a key sent beside a token is the token's, both read through norm: one

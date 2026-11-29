@@ -53,7 +53,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -121,10 +120,10 @@ type Handlers struct {
 	sendingDomainDeletion *sendingdomaindeletion.UseCase
 
 	confirmationEmailSaving *confirmationemailsaving.UseCase
-	bindings                *bindings.Module
-	templates               *emailtemplates.Module
-	templateViews           *emailtemplates.Views
-	brandKit                *brandkits.Module
+
+	templates     *emailtemplates.Module
+	templateViews *emailtemplates.Views
+	brandKit      *brandkits.Module
 	// brandKitSaving is the use case behind saving the Brand kit and making its starter Templates.
 	brandKitSaving  *brandkitsaving.UseCase
 	automations     *automations.Module
@@ -280,7 +279,7 @@ func NewHandlers(d *Deps) *Handlers {
 	}
 	h := &Handlers{
 		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, bus: d.Bus, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
-		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, bindings: d.Bindings, templates: d.Templates, templateViews: d.TemplateViews, brandKit: brandkits.New(), brandKitSaving: d.BrandKitSaving,
+		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, templates: d.Templates, templateViews: d.TemplateViews, brandKit: brandkits.New(), brandKitSaving: d.BrandKitSaving,
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,

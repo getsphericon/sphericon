@@ -55,12 +55,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -283,8 +283,6 @@ type Module struct {
 	testBudget TestSendBudget
 	// users finds the User a Test send is asked by.
 	users *users.Module
-	// bindings issues the Start tokens of {{ telegram_start_url }}.
-	bindings *bindings.Module
 	// now is the clock the Provider limit and the claim lease are read at.
 	now func() time.Time
 	// eligibility decides whether a target may be sent to (stateless, built by New); contacts
@@ -320,11 +318,9 @@ type Modules struct {
 	Caps *frequencycap.Module
 	// Users finds the User a Test send is asked by, the scope's actor (ADR 0041).
 	Users *users.Module
-	// Integrations names an SMS Integration's Ingest hook, where its provider posts the delivery
-	// reports of the messages sent through it.
+	// Integrations names an SMS Integration's Ingest hook and issues the Telegram start link
+	// used by the {{ telegram_start_url }} merge tag.
 	Integrations *integrations.Module
-	// Bindings issues the Start tokens of {{ telegram_start_url }}.
-	Bindings *bindings.Module
 	// TrackingDomains names a Workspace's serving Tracking domain: every tracked message of a
 	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
 	// Instance offers no Tracking domains (ADR 0038, ADR 0071).
@@ -378,7 +374,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 	m := &Module{
 		bus: bus, holds: hs, senders: senders, tracker: tracker,
 		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
-		users: mods.Users, integrations: mods.Integrations, bindings: mods.Bindings, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
+		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
 		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,

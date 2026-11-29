@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
 // StartLinkTag is the merge tag of a Telegram start link (ADR 0076): on every Channel, for the
@@ -37,9 +37,9 @@ func (m *Module) startLinkBinding(ctx context.Context, s *ent.Scoped, req Reques
 	case req.contactID() == 0:
 		return map[string]any{StartLinkTag: ""}, nil
 	}
-	link, err := m.bindings.IssueStartLink(ctx, s, req.contactID(), nil)
+	link, err := m.integrations.IssueStartLink(ctx, s, req.contactID(), nil)
 	switch {
-	case errors.Is(err, bindings.ErrNoIntegration), errors.Is(err, bindings.ErrBotOff):
+	case errors.Is(err, integrations.ErrNoIntegration), errors.Is(err, integrations.ErrBotOff):
 		return map[string]any{StartLinkTag: ""}, nil
 	case err != nil:
 		return nil, fmt.Errorf("outbound: issue start link: %w", err)

@@ -51,6 +51,7 @@ forbid_symbol:
         wiring,
       ]
     allow_in:
+      - internal/domain/contacts/bindings/*.go
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/consentrecords/*.go
@@ -68,7 +69,6 @@ forbid_symbol:
       - internal/domain/identity/users/*.go
       - internal/domain/identity/usertombstones/*.go
       - internal/domain/identity/workspacefeed/*.go
-      - internal/domain/sending/bindings/*.go
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
       - internal/domain/sending/frequencycap/*.go
@@ -892,7 +892,7 @@ examples:
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: rejected
     because: a domain module outside the closed list of raw-client holders takes a *ent.Scoped
-  - from: internal/domain/sending/bindings/bindings.go
+  - from: internal/domain/contacts/bindings/bindings.go
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: allowed
     because: the Bindings are in the closed list of raw-client holders
