@@ -40,11 +40,10 @@ const controlGroup = [
   handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
 ]
 
-const workspace: SiteWorkspaceResource = {
-  ...workspacePayload(),
+const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: '',
   permissions: ['workspace:update', 'workspace:timezone', 'workspace:delete'],
-}
+})
 
 test('renames the workspace', async () => {
   const puts: string[] = []

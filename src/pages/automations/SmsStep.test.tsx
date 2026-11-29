@@ -28,12 +28,11 @@ const STEP: AutomationStep = {
 }
 
 // The editor's counter reads the Workspace's short-link length.
-const WORKSPACE = {
-  ...workspacePayload(),
+const WORKSPACE = workspacePayload({
   name: 'Test',
   postalAddress: '',
   mcpUrl: 'https://mcp.sphericon.test/',
-}
+})
 
 const INTEGRATIONS = [
   emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),

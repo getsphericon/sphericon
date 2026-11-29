@@ -87,10 +87,9 @@ const INTEGRATIONS = [
   { ...emailIntegration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
 ]
 
-const WORKSPACE = {
-  ...workspacePayload(),
+const WORKSPACE = workspacePayload({
   postalAddress: '',
-}
+})
 
 // The form reads the Workspace for its Send cap; this one has none, so nothing is counted.
 const workspaces = handleSiteWorkspacesList({ body: [WORKSPACE] })

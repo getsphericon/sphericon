@@ -16,10 +16,9 @@ import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailsPage } from './emails.tsx'
 
-const workspace = {
-  ...workspacePayload(),
+const workspace = workspacePayload({
   postalAddress: '',
-}
+})
 
 test('shows the providers and the sending domains', async () => {
   worker.use(

@@ -16,16 +16,16 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
-const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  id: 'AcmeWs01',
-  collectKey: 'ck',
-  revision: 3,
-  postalAddress: '',
-  permissions: ['workspace:update'],
-  role: 'admin',
-  ...over,
-})
+const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
+  workspacePayload({
+    id: 'AcmeWs01',
+    collectKey: 'ck',
+    revision: 3,
+    postalAddress: '',
+    permissions: ['workspace:update'],
+    role: 'admin',
+    ...over,
+  })
 
 const email = (
   over: Partial<SiteConfirmationEmailResource> = {},

@@ -29,14 +29,14 @@ beforeEach(() => {
   worker.use(handleSiteInstanceGetRelease(() => problem(403)))
 })
 
-const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  id: 'AcmeWs01',
-  collectKey: 'ck',
-  postalAddress: '',
-  role: 'member',
-  ...over,
-})
+const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
+  workspacePayload({
+    id: 'AcmeWs01',
+    collectKey: 'ck',
+    postalAddress: '',
+    role: 'member',
+    ...over,
+  })
 
 const list = (items: SiteWorkspaceResource[]) => handleSiteWorkspacesList({ body: items })
 

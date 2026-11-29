@@ -29,10 +29,9 @@ import { TrackingPage } from './tracking.tsx'
 
 const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: 'TestWs01' })
 
-const workspace: SiteWorkspaceResource = {
-  ...workspacePayload(),
+const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: '',
-}
+})
 
 // The page lists the workspaces and polls the events feed for the install status. Without a
 // CNAME target the Instance offers no Tracking domains, so the page never asks for them: an

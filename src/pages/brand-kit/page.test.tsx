@@ -21,15 +21,15 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BrandKitPage } from './page.tsx'
 
-const workspace = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  id: 'AcmeWs01',
-  collectKey: 'ck',
-  postalAddress: '',
-  permissions,
-  mcpUrl: 'https://example.com/mcp',
-  role: 'member',
-})
+const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    id: 'AcmeWs01',
+    collectKey: 'ck',
+    postalAddress: '',
+    permissions,
+    mcpUrl: 'https://example.com/mcp',
+    role: 'member',
+  })
 
 const renderPage = async (permissions: Permission[]) => {
   worker.use(handleSiteWorkspacesList({ body: [workspace(permissions)] }))

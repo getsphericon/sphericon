@@ -25,12 +25,12 @@ import { MembersSection } from './MembersSection.tsx'
 
 // The Workspace as the signed-in User sees it: managing the members needs members:manage and
 // resetting a Second factor second_factor:manage.
-const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  postalAddress: '',
-  permissions,
-  role: 'member',
-})
+const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    postalAddress: '',
+    permissions,
+    role: 'member',
+  })
 const workspace = workspaceWith(['members:manage'])
 
 const member: SiteMembershipResource = {

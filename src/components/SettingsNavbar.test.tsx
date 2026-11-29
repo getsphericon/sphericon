@@ -9,14 +9,14 @@ import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { SettingsNavbar } from './SettingsNavbar.tsx'
 
-const workspace = (permissions: Permission[]) => ({
-  ...workspacePayload(),
-  id: 'AcmeWs01',
-  postalAddress: '',
-  permissions,
-  mcpUrl: 'https://mcp.sphericon.test/',
-  role: 'member' as const,
-})
+const workspace = (permissions: Permission[]) =>
+  workspacePayload({
+    id: 'AcmeWs01',
+    postalAddress: '',
+    permissions,
+    mcpUrl: 'https://mcp.sphericon.test/',
+    role: 'member' as const,
+  })
 
 beforeEach(() => {
   worker.use(

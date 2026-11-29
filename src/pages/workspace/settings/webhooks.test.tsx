@@ -12,11 +12,10 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { WebhooksPage } from './webhooks.tsx'
 
-const workspace: SiteWorkspaceResource = {
-  ...workspacePayload(),
+const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: '',
   permissions: ['webhooks:manage'],
-}
+})
 
 test('shows the webhooks of the workspace', async () => {
   worker.use(

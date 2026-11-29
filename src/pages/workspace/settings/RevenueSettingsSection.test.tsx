@@ -17,13 +17,13 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 
-const workspace = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  collectKey: 'ck',
-  postalAddress: '',
-  permissions,
-  role: 'member',
-})
+const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    collectKey: 'ck',
+    postalAddress: '',
+    permissions,
+    role: 'member',
+  })
 
 const unset: SiteRevenueSettingsResource = {
   reportingCurrency: null,

@@ -276,13 +276,12 @@ test('moving to another contact resets the events page to the first', async () =
 function holding(permissions: Permission[]) {
   return handleSiteWorkspacesList({
     body: [
-      {
-        ...workspacePayload(),
+      workspacePayload({
         postalAddress: '',
         permissions,
         role: 'member',
         createdAt: NOW,
-      },
+      }),
     ],
   })
 }

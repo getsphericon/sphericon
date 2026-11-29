@@ -22,11 +22,10 @@ const request = {
   scope: 'contacts:read emails:send',
 }
 
-const workspace = {
-  ...workspacePayload(),
+const workspace = workspacePayload({
   id: 'AcmeWs01',
   postalAddress: '',
-}
+})
 
 const describeHandler = (
   sendScopes: SendScope[],

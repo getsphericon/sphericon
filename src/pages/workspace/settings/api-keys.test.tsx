@@ -16,11 +16,10 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ApiKeysPage } from './api-keys.tsx'
 
-const workspace = {
-  ...workspacePayload(),
+const workspace = workspacePayload({
   postalAddress: '',
   permissions: ['tokens:manage' as const],
-}
+})
 
 test('shows the API keys of the workspace and, apart, the personal tokens', async () => {
   worker.use(

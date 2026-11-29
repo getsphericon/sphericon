@@ -14,14 +14,14 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
 
-const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  id: 'AcmeWs01',
-  revision: 3,
-  permissions: ['workspace:update'],
-  role: 'admin',
-  ...over,
-})
+const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
+  workspacePayload({
+    id: 'AcmeWs01',
+    revision: 3,
+    permissions: ['workspace:update'],
+    role: 'admin',
+    ...over,
+  })
 
 test('turning the tracking default to dont_track says what it withdraws, then sends it', async () => {
   const sent: SiteSetEngagementTrackingDefaultInput[] = []

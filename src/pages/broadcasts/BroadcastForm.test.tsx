@@ -42,10 +42,9 @@ const template = (n: number, subject: string, doc: object | null = null) => ({
   ...TIMESTAMPS,
 })
 
-const workspace = {
-  ...workspacePayload(),
+const workspace = workspacePayload({
   postalAddress: '',
-}
+})
 
 const VIPS: SegmentCondition = {
   kind: 'group',

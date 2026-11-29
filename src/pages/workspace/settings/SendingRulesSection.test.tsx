@@ -17,11 +17,11 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 
-const workspace = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  postalAddress: '',
-  permissions,
-})
+const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    postalAddress: '',
+    permissions,
+  })
 
 const defaults: SiteSendingRulesResource = {
   frequencyCaps: [{ channel: 'sms', country: null, maxMessages: 3, periodMinutes: 1440 }],
