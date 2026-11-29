@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -25,8 +25,9 @@ func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int
 		Name:          "Call the hook",
 		TriggerEvents: []string{"rule_http"},
 		Actions: []ruleaction.Action{{
-			Type: ruleaction.HTTP, URL: hookURL, Body: `{"email":"{{ email }}"}`,
-			Headers: []httpheader.Header{{Name: "Authorization", Value: "Bearer hunter2"}}, Secret: testSigner,
+			Type: ruleaction.HTTP,
+			URL:  hookURL, Body: `{"email":"{{ email }}"}`,
+			Headers: []httpspec.Header{{Name: "Authorization", Value: "Bearer hunter2"}}, Secret: testSigner,
 		}},
 	})
 	require.NoError(t, err)
@@ -73,8 +74,8 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	require.NoError(t, err)
 
 	r, err := m.Update(t.Context(), s, id, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(t.Context(), t, s, id), Actions: &[]ruleaction.Action{{
-		Type: ruleaction.HTTP, ID: actionID, Body: `{"changed":true}`,
-		Headers: []httpheader.Header{{Name: "Authorization"}},
+		Type: ruleaction.HTTP, ID: actionID,
+		Body: `{"changed":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
 	}}})
 
 	require.NoError(t, err)
@@ -96,7 +97,7 @@ func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 		"no url":                  {Type: ruleaction.HTTP, Body: `{}`},
 		"not http":                {Type: ruleaction.HTTP, URL: "ftp://example.com", Body: `{}`},
 		"a body that is not JSON": {Type: ruleaction.HTTP, URL: hookURL, Body: `not json`},
-		"a reserved header":       {Type: ruleaction.HTTP, URL: hookURL, Body: `{}`, Headers: []httpheader.Header{{Name: "Host", Value: "x"}}},
+		"a reserved header":       {Type: ruleaction.HTTP, URL: hookURL, Body: `{}`, Headers: []httpspec.Header{{Name: "Host", Value: "x"}}},
 		"an empty secret":         {Type: ruleaction.HTTP, URL: hookURL, Body: `{}`, Secret: "whsec_"},
 	}
 	for name, a := range cases {

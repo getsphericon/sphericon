@@ -66,8 +66,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 
 	steps := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	call := storedHTTP(t, steps, 0)
-	stored := httpcall.Spec{URL: call.URL, Headers: call.Headers, Secret: call.Secret}
-	opened, err := httpcall.Open(env.Cipher, stored)
+	opened, err := httpcall.Open(env.Cipher, call.Call)
 	require.NoError(t, err)
 	assert.Equal(t, "https://hooks.slack.com/services/T0/SECRETPATH", opened.URL)
 	assert.Equal(t, "Bearer hunter2", opened.Headers["Authorization"])

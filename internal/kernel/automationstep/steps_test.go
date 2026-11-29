@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 )
 
@@ -19,7 +20,8 @@ func TestAStoredPathRoundTripsWithItsIDsAndKinds(t *testing.T) {
 		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"email","subject":"Hi","body":"<p>Hi</p>","integrationId":7},` +
 		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait","seconds":60},` +
 		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"apply_tag","tag":"vip"},` +
-		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"http","name":"notify","url":"sealed","body":"{}"}]}`
+		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"http","name":"notify","url":"sealed","body":"{}",` +
+		`"headers":[{"name":"Authorization","value":"sealed-h"}],"secret":"sealed-s"}]}`
 	var p automationstep.Path
 	require.NoError(t, json.Unmarshal([]byte(stored), &p))
 
@@ -30,6 +32,8 @@ func TestAStoredPathRoundTripsWithItsIDsAndKinds(t *testing.T) {
 	assert.Equal(t, automationstep.ID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a01"), p.ID)
 	assert.Equal(t, []automationstep.Kind{automationstep.KindEmail, automationstep.KindWait, automationstep.KindApplyTag, automationstep.KindHTTP}, kinds)
 	assert.Equal(t, automationstep.Email{Subject: "Hi", Body: "<p>Hi</p>", IntegrationID: new(int64(7))}, p.Steps[0].Payload)
+	assert.Equal(t, automationstep.HTTP{Name: "notify",
+		URL: "sealed", Body: "{}", Headers: []httpspec.Header{{Name: "Authorization", Value: "sealed-h"}}, Secret: "sealed-s"}, p.Steps[3].Payload, "the call's fields sit beside the step's own")
 	written, err := json.Marshal(p)
 	require.NoError(t, err)
 	assert.JSONEq(t, stored, string(written))

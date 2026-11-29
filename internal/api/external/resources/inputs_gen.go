@@ -27,7 +27,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	httpheader "github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -481,17 +481,8 @@ func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]event
 }
 func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
+	automationstepHTTP.Call = c.externalapiHttpStepInputToHttpspecCall(source)
 	automationstepHTTP.Name = string(source.Name)
-	automationstepHTTP.URL = stringIn(source.URL)
-	if source.Headers != nil {
-		automationstepHTTP.Headers = make([]httpheader.Header, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			automationstepHTTP.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpheaderHeader(source.Headers[i])
-		}
-	}
-	automationstepHTTP.Body = source.Body
-	automationstepHTTP.Secret = signingSecretIn(source.Secret)
-	automationstepHTTP.ClearSecret = boolIn(source.ClearSecret)
 	return automationstepHTTP
 }
 func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) (integrations.CreateInput, error) {
@@ -609,6 +600,15 @@ func (c *InputsImpl) RemoveTagStepIn(source external.RemoveTagStepInput) automat
 	automationstepRemoveTag.Tag = source.Tag
 	return automationstepRemoveTag
 }
+func (c *InputsImpl) RuleAction(source external.RuleActionInput) ruleaction.Action {
+	var ruleactionAction ruleaction.Action
+	ruleactionAction.Call = c.externalapiRuleActionInputToHttpspecCall(source)
+	ruleactionAction.Type = c.RuleActionType(source.Type)
+	ruleactionAction.Tag = stringIn(source.Tag)
+	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
+	ruleactionAction.ID = stringIn(source.ID)
+	return ruleactionAction
+}
 func (c *InputsImpl) RuleActionType(source external.RuleActionType) ruleaction.Type {
 	var ruleactionType ruleaction.Type
 	switch source {
@@ -630,7 +630,7 @@ func (c *InputsImpl) RuleActions(source []external.RuleActionInput) []ruleaction
 	if source != nil {
 		ruleactionActionList = make([]ruleaction.Action, len(source))
 		for i := 0; i < len(source); i++ {
-			ruleactionActionList[i] = c.externalapiRuleActionInputToRuleactionAction(source[i])
+			ruleactionActionList[i] = c.RuleAction(source[i])
 		}
 	}
 	return ruleactionActionList
@@ -958,11 +958,11 @@ func (c *InputsImpl) WeekdayIn(source external.Weekday) localcalendar.Weekday {
 	}
 	return localcalendarWeekday
 }
-func (c *InputsImpl) externalapiAutomationHttpHeaderInputToHttpheaderHeader(source external.AutomationHttpHeaderInput) httpheader.Header {
-	var httpheaderHeader httpheader.Header
-	httpheaderHeader.Name = source.Name
-	httpheaderHeader.Value = stringIn(source.Value)
-	return httpheaderHeader
+func (c *InputsImpl) externalapiAutomationHttpHeaderInputToHttpspecHeader(source external.AutomationHttpHeaderInput) httpspec.Header {
+	var httpspecHeader httpspec.Header
+	httpspecHeader.Name = source.Name
+	httpspecHeader.Value = stringIn(source.Value)
+	return httpspecHeader
 }
 func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
 	var confirmationsEvidence confirmations.Evidence
@@ -972,23 +972,33 @@ func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(s
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
-func (c *InputsImpl) externalapiRuleActionInputToRuleactionAction(source external.RuleActionInput) ruleaction.Action {
-	var ruleactionAction ruleaction.Action
-	ruleactionAction.Type = c.RuleActionType(source.Type)
-	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
-	ruleactionAction.ID = stringIn(source.ID)
-	ruleactionAction.URL = stringIn(source.URL)
+func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.HttpStepInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
 	if source.Headers != nil {
-		ruleactionAction.Headers = make([]httpheader.Header, len(source.Headers))
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
-			ruleactionAction.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpheaderHeader(source.Headers[i])
+			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
 		}
 	}
-	ruleactionAction.Body = stringIn(source.Body)
-	ruleactionAction.Secret = signingSecretIn(source.Secret)
-	ruleactionAction.ClearSecret = boolIn(source.ClearSecret)
-	return ruleactionAction
+	httpspecCall.Body = source.Body
+	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
+}
+func (c *InputsImpl) externalapiRuleActionInputToHttpspecCall(source external.RuleActionInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
+	if source.Headers != nil {
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
+		for i := 0; i < len(source.Headers); i++ {
+			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
+		}
+	}
+	httpspecCall.Body = stringIn(source.Body)
+	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {
 	var contactsCore contacts.Core

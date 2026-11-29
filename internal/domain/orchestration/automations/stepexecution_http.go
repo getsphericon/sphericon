@@ -65,7 +65,7 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if err != nil {
 		return httpcall.Execution{}, err
 	}
-	opened, err := openHTTP(m.cipher, call)
+	opened, err := httpcall.Open(m.cipher, call.Call)
 	if err != nil {
 		return httpcall.Execution{}, err
 	}

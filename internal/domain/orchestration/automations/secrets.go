@@ -2,7 +2,6 @@ package automations
 
 import (
 	"context"
-	"slices"
 
 	"github.com/samber/lo"
 
@@ -91,12 +90,12 @@ func rewrapSteps(cipher *secrets.Cipher, steps automationstep.Path) (sealed auto
 		if !ok {
 			return *st, nil
 		}
-		h.Headers = slices.Clone(h.Headers)
-		did, err := httpcall.Rewrap(cipher, &h.URL, &h.Secret, h.Headers)
+		call, did, err := httpcall.Rewrap(cipher, h.Call)
 		if err != nil {
 			return automationstep.Step{}, err
 		}
 		changed = changed || did
+		h.Call = call
 		return automationstep.Step{ID: st.ID, Payload: h}, nil
 	})
 	if err != nil {

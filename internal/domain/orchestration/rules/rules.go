@@ -537,21 +537,14 @@ func (m *Module) sealHTTP(a ruleaction.Action, prev map[string]ruleaction.Action
 	if !known || a.ID == "" {
 		p, out.ID = ruleaction.Action{}, ulid.Make().String()
 	}
-	sealed, err := httpcall.Seal(m.cipher, httpSpec(a), httpSpec(p), "http action")
-	if err != nil {
-		return out, err
-	}
-	out.URL, out.Headers, out.Body, out.Secret = sealed.URL, sealed.Headers, sealed.Body, sealed.Secret
-	return out, nil
-}
-
-func httpSpec(a ruleaction.Action) httpcall.Spec {
-	return httpcall.Spec{URL: a.URL, Headers: a.Headers, Body: a.Body, Secret: a.Secret, ClearSecret: a.ClearSecret}
+	var err error
+	out.Call, err = httpcall.Seal(m.cipher, a.Call, p.Call, "http action")
+	return out, err
 }
 
 // OpenHTTP decrypts a stored http Action's URL, header values and secret, for its Runner.
 func (m *Module) OpenHTTP(a ruleaction.Action) (httpcall.Opened, error) {
-	return httpcall.Open(m.cipher, httpSpec(a))
+	return httpcall.Open(m.cipher, a.Call)
 }
 
 // Event is what Evaluate needs of a recorded Event.

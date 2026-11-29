@@ -1,10 +1,9 @@
-// Package httpcall is the outbound HTTP call both an Automation's HTTP step (ADR 0039) and a
-// Rule's HTTP Action (ADR 0054) describe: a URL, request headers, a Liquid JSON body and an
-// optional signing secret. It validates a call as written, seals its URL, header values and
-// secret per field for storage, opens them for the executor and renders the body. It holds no
-// client and no Workspace: the owner of the call decides when to make it (webhook.Post). What
-// to do after a failed attempt is decided here, for these calls and for a Webhook delivery
-// alike (Policy.Decide).
+// Package httpcall makes the outbound HTTP call both an Automation's HTTP step (ADR 0039) and a
+// Rule's HTTP Action (ADR 0054) store, an httpspec.Call. It validates a call as written, seals its
+// URL, header values and secret per field for storage, opens them for the executor and renders
+// the body. It holds no client and no Workspace: the owner of the call decides when to make it
+// (webhook.Post). What to do after a failed attempt is decided here, for these calls and for a
+// Webhook delivery alike (Policy.Decide).
 package httpcall
 
 import (
@@ -13,6 +12,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 
 	"golang.org/x/net/http/httpguts"
@@ -21,7 +21,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
@@ -38,16 +38,6 @@ var ErrInvalidBody = errors.New("automations: body does not render to valid JSON
 type InvalidError string
 
 func (e InvalidError) Error() string { return string(e) }
-
-// Spec is a call. Stored, URL, header values and Secret are ciphertext; in a call being saved,
-// an empty one keeps the stored value, and ClearSecret drops the signing secret.
-type Spec struct {
-	URL         string
-	Headers     []httpheader.Header
-	Body        string
-	Secret      string
-	ClearSecret bool
-}
 
 // Opened is a call's secrets in the clear, for the executor.
 type Opened struct {
@@ -89,7 +79,7 @@ func BodyDetail(err error) string {
 }
 
 // Open decrypts a stored call's URL, header values and secret.
-func Open(c *secrets.Cipher, s Spec) (Opened, error) {
+func Open(c *secrets.Cipher, s httpspec.Call) (Opened, error) {
 	var out Opened
 	u, err := open(c, s.URL)
 	if err != nil {
@@ -106,13 +96,16 @@ func Open(c *secrets.Cipher, s Spec) (Opened, error) {
 	return out, err
 }
 
-// Rewrap rewraps in place a stored call's sealed URL, signing secret and header values under the
-// primary key of c (secrets.Cipher.Rewrap), and reports whether any was under an older key.
-func Rewrap(c *secrets.Cipher, target, secret *string, headers []httpheader.Header) (bool, error) {
-	fields := make([]*string, 0, 2+len(headers))
-	fields = append(fields, target, secret)
-	for j := range headers {
-		fields = append(fields, &headers[j].Value)
+// Rewrap is a stored call with its sealed URL, signing secret and header values rewrapped under
+// the primary key of c (secrets.Cipher.Rewrap), and whether any was under an older key. The call
+// given is left as it is.
+func Rewrap(c *secrets.Cipher, call httpspec.Call) (httpspec.Call, bool, error) {
+	out := call
+	out.Headers = slices.Clone(call.Headers)
+	fields := make([]*string, 0, 2+len(out.Headers))
+	fields = append(fields, &out.URL, &out.Secret)
+	for j := range out.Headers {
+		fields = append(fields, &out.Headers[j].Value)
 	}
 	var changed bool
 	for _, f := range fields {
@@ -121,13 +114,13 @@ func Rewrap(c *secrets.Cipher, target, secret *string, headers []httpheader.Head
 		}
 		next, did, err := c.Rewrap(*f)
 		if err != nil {
-			return false, err
+			return call, false, err
 		}
 		if did {
 			*f, changed = next, true
 		}
 	}
-	return changed, nil
+	return out, changed, nil
 }
 
 func open(c *secrets.Cipher, sealed string) (string, error) {
@@ -147,11 +140,11 @@ func seal(c *secrets.Cipher, plain string) (string, error) {
 
 // Seal validates a call being saved and returns its stored form: URL, header values and secret
 // encrypted per field. What the author did not resend (an empty URL, header value or secret) is
-// copied, as stored ciphertext, from prev, the stored call it replaces (the zero Spec for a new
+// copied, as stored ciphertext, from prev, the stored call it replaces (the zero Call for a new
 // one). what names the call in the errors ("http step", "http action"); a refusal is an InvalidError.
-func Seal(c *secrets.Cipher, in, prev Spec, what string) (Spec, error) {
+func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call, error) {
 	invalid := func(format string, a ...any) error { return InvalidError(what + " " + fmt.Sprintf(format, a...)) }
-	out := Spec{Body: in.Body, URL: prev.URL, Secret: prev.Secret}
+	out := httpspec.Call{Body: in.Body, URL: prev.URL, Secret: prev.Secret}
 	var err error
 	if in.URL != "" {
 		if len(in.URL) > MaxURLBytes {
@@ -196,7 +189,7 @@ func Seal(c *secrets.Cipher, in, prev Spec, what string) (Spec, error) {
 		if value == "" {
 			return out, invalid("header %q needs a value", h.Name)
 		}
-		out.Headers = append(out.Headers, httpheader.Header{Name: h.Name, Value: value})
+		out.Headers = append(out.Headers, httpspec.Header{Name: h.Name, Value: value})
 	}
 	switch {
 	case in.ClearSecret:

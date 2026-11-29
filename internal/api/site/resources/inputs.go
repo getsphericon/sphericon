@@ -328,6 +328,7 @@ type Inputs interface {
 	WeekdayIn(source siteapi.Weekday) localcalendar.Weekday
 	ApplyTagStepIn(source siteapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source siteapi.RemoveTagStepInput) automationstep.RemoveTag
+	// goverter:map . Call
 	HttpStepIn(source siteapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source siteapi.TelegramButtonInput) telegramrender.Button
 	// goverter:map Trigger | automationTriggerIn
@@ -342,6 +343,8 @@ type Inputs interface {
 	AutomationUpdate(source *siteapi.UpdateAutomationInput) (automations.UpdateInput, error)
 
 	RuleActions(source []siteapi.RuleActionInput) []ruleaction.Action
+	// goverter:map . Call
+	RuleAction(source siteapi.RuleActionInput) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
