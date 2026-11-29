@@ -352,11 +352,13 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   configured breakpoints. Do not add custom `.css`/CSS-module files, inline `style={{…}}`,
   hardcoded colors, or CSS-in-JS (styled-components/emotion). The only CSS imports are the
   library stylesheets in `src/main.tsx`.
-- **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic;
-  `*.test.tsx` files render pages in Chromium and are written only for a critical path. Both run on
-  every pull request, sharded over three runners, with the coverage floor (`test:frontend:shard`,
-  then `test:frontend:merge`). `mise run test:frontend` runs both locally, and
-  `mise run test:frontend:logic` only the logic tests, in seconds.
+- **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
+  in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
+  and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
+  `src/i18n.ts`) is listed in `BROWSER_LOGIC` and runs with the UI tests. Both run on every pull
+  request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
+  `test:frontend:merge`). `mise run test:frontend` runs both locally, and
+  `mise run test:frontend:logic` only the Node ones, in about a second.
 - **A setting shows its value; its form opens on demand.** A value people set once and rarely
   change (a retention window, a cap, a default) shows on the page as text with a Change action that
   opens its form in a `Modal` (`src/console/SendCapCard.tsx`, the Audit log retention), never as an

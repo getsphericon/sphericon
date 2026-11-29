@@ -54,6 +54,22 @@ function mswWorkerPlugin(): Plugin {
 // origin, see .mise.toml), which terminates TLS
 // and is the single place that routes API paths (/site, /collect, /auth, /mcp, /oauth, /.well-known,
 // /avatar, /api) to the Go backend. Vite serves only the SPA + HMR here.
+// The logic tests that need a page: MSW's worker, the DOM or window, or src/i18n.ts, which reads
+// the page's locale when it loads.
+const BROWSER_LOGIC = [
+  'packages/analytics/src/*.test.ts',
+  'src/pages/*/editorSessionRaces.test.ts',
+  'src/pages/automations/{momentRules,stepKinds,waitForEventRules,stepSchemas}.test.ts',
+  'src/pages/workspace/providerLimit.test.ts',
+  'src/pages/workspace/settings/sendingRules.test.ts',
+  'src/components/conditions/fieldOperators.test.ts',
+  'src/console/format.test.ts',
+  'src/pages/rules/ruleEditor.test.ts',
+  'src/pages/auth/signupSurveySchema.test.ts',
+  'src/instance.test.ts',
+  'src/router.test.ts',
+]
+
 export default defineConfig({
   // The router plugin generates src/routeTree.gen.ts from src/routes and splits each route's
   // component into its own chunk; it must run before the React plugin.
@@ -144,7 +160,6 @@ export default defineConfig({
     // .cache holds the Go module cache, whose dependencies ship their own *.test.* files.
     // typespec/lib's tests compile TypeSpec, which needs node: `mise run test:typespec` runs them.
     exclude: [...configDefaults.exclude, '.cache/**', '.claude/**', '.worktrees/**', 'typespec/**'],
-    setupFiles: ['./src/test/setup.tsx'],
     // Every test starts from its mocks as declared: what one test made a mock answer, or a spy it
     // put on an object, does not carry into the next.
     mockReset: true,
@@ -170,13 +185,37 @@ export default defineConfig({
       // (review rule 12), not one per detail.
       thresholds: { statements: 85, branches: 85, functions: 85, lines: 85 },
     },
-    browser: {
-      enabled: true,
-      // An action that cannot happen (no element, or one covered) fails at 7s with Playwright's
-      // reason, not at the test's timeout with none; Playwright has no bound of its own.
-      provider: playwright({ actionTimeout: 7_000 }),
-      instances: [{ browser: 'chromium' }],
-      headless: true, // the dev/CI container has no display
-    },
+    // Coverage, the shard and the reporters are the root's: one map over both projects.
+    projects: [
+      {
+        extends: true,
+        test: {
+          // The pages, and the logic that needs one: a UI test renders in Chromium with the app's
+          // setup (Mantine, i18n, the router, the MSW worker).
+          name: 'ui',
+          include: ['src/**/*.test.tsx', ...BROWSER_LOGIC],
+          setupFiles: ['./src/test/setup.tsx'],
+          browser: {
+            enabled: true,
+            // An action that cannot happen (no element, or one covered) fails at 7s with
+            // Playwright's reason, not at the test's timeout with none; Playwright has no bound of
+            // its own.
+            provider: playwright({ actionTimeout: 7_000 }),
+            instances: [{ browser: 'chromium' }],
+            headless: true, // the dev/CI container has no display
+          },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // The logic tests: plain calls in Node, with no page to start.
+          name: 'logic',
+          include: ['src/**/*.test.ts', 'packages/**/*.test.ts'],
+          exclude: BROWSER_LOGIC,
+          environment: 'node',
+        },
+      },
+    ],
   },
 })
