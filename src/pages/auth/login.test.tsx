@@ -11,7 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
-import { settled } from '../../test/queryClients.ts'
+import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -249,7 +249,7 @@ test('a code step abandoned by Start over fails late without touching the passwo
   codeAnswer.resolve(problem(401, { detail: 'the code is not valid' }))
 
   // The late answer has been handled once no change is running.
-  await settled()
+  await idle()
   expect(screen.getByText('the code is not valid').query()).toBeNull()
   await expect.element(screen.getByLabelText(/^Email/)).toHaveValue('sam@example.com')
   await expect.element(screen.getByLabelText(/^Password/)).toHaveValue('typed-again')
@@ -279,7 +279,7 @@ test('a new code step with the same challenge ignores the code sent to the aband
 
   await expect.element(screen.getByRole('button', { name: 'Verify' })).toBeEnabled()
   codeAnswer.resolve(problem(401, { detail: 'the code is not valid' }))
-  await settled()
+  await idle()
   expect(screen.getByText('the code is not valid').query()).toBeNull()
   // The code typed on the new step is still in its boxes.
   await expect.element(screen.getByLabelText(/^Authentication code/)).toHaveValue('1')
@@ -294,7 +294,7 @@ test('a sign-in whose navigation failed can be tried again', async () => {
   })
 
   await signInWithPassword(screen)
-  await settled()
+  await idle()
   await signInWithPassword(screen)
 
   await expect.poll(() => router.history.location.pathname).toBe(NEXT)
@@ -323,7 +323,7 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
   await expect.poll(() => router.history.location.pathname).toBe(NEXT)
   finished.resolve(HttpResponse.json({ outcome: 'session' }))
 
-  await settled()
+  await idle()
   expect(router.history.length).toBe(entries + 1)
 })
 
@@ -343,7 +343,7 @@ test('a challenge cancels the Passkey ceremony the browser offers in the email f
   // The person picks a Passkey from a list that is no longer offered.
   ceremony.choose()
 
-  await settled()
+  await idle()
   expect(router.history.location.pathname).toBe('/login')
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
 })
@@ -369,7 +369,7 @@ test('a challenge that lands while the autofill ceremony is still being prepared
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
   begun.resolve(HttpResponse.json({ options: OPTIONS }))
 
-  await settled()
+  await idle()
   expect(router.history.location.pathname).toBe('/login')
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
 })
@@ -391,7 +391,7 @@ test('a password login that fails after a Passkey from autofill signed in says n
   await expect.poll(() => router.history.location.pathname).toBe(NEXT)
   refused.resolve(problem(401, { detail: 'Invalid credentials' }))
 
-  await settled()
+  await idle()
   expect(screen.getByText('Invalid credentials').query()).toBeNull()
 })
 
@@ -406,7 +406,7 @@ test('the code step a provider sent the person back to offers no Passkey in auto
   const { screen, router } = await renderLogin('&challenge=signed-challenge')
 
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
-  await settled()
+  await idle()
   expect(router.history.location.pathname).toBe('/login')
 })
 

@@ -30,7 +30,22 @@ function mutating() {
   return sumBy([...rendered], (client) => client.isMutating())
 }
 
-// settled resolves once every change has finished and every read it set off has too. A read
+// idle resolves once the rendered pages run no change and no read: a test awaits it before it checks
+// that a late answer changed nothing. A page still busy past the bound fails the test, so that
+// check never passes before the answer was handled.
+export async function idle() {
+  await vi.waitFor(
+    () => {
+      if (mutating() > 0 || fetching().length > 0) {
+        throw new Error('the page is still busy')
+      }
+    },
+    { timeout: 3000, interval: 10 },
+  )
+}
+
+// settled is the end of a test's wait (src/test/setup.tsx), and stops tracking the test's pages.
+// It resolves once every change has finished and every read it set off has too. A read
 // already running when the test ended (one a loading-state test leaves pending on purpose) is not
 // waited for, and a change that never ends is given up on after a bound.
 export async function settled() {
