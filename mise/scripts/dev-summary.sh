@@ -23,6 +23,7 @@ Running services
   Brightpath (:$DEMO_PORT), Mailpit (SMTP :$SPHERICON_SMTP_PORT), CoreDNS (:$DNS_PORT)
   PostgreSQL at $PGHOST:$PGPORT, database $PGDATABASE
 
+  Stack logs     mise daemons logs --group stack
   Backend logs   mise daemons logs backend
   Stop stack     mise run dev:down
 EOF

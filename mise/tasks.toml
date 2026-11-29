@@ -78,7 +78,11 @@ run = [{ task = "worktrees:gc --apply" }]
 [dev]
 description = "Migrate, start the dev stack and show where to find each service"
 depends = ["db:migrate"]
-run = ["node mise/scripts/check-dev-ports.ts", "mise daemons start caddy", "sh mise/scripts/dev-summary.sh"]
+run = [
+  "node mise/scripts/check-dev-ports.ts",
+  "mise daemons start caddy",
+  "sh mise/scripts/dev-summary.sh",
+]
 
 ["dev:down"]
 description = "Stop this checkout's dev stack (never the shared Postgres: `mise -C <primary checkout> daemons stop db` stops it for everyone)"
