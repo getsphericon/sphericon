@@ -153,3 +153,14 @@ func newAPITokenStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, APITokenTable, APITokenColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasClient       = ""
+	ReadsOf_HasClientWith   = "OAuthClient"
+	ReadsOf_ByClientField   = "OAuthClient"
+	ReadsOf_HasAPIToken     = ""
+	ReadsOf_HasAPITokenWith = "ApiToken"
+	ReadsOf_ByAPITokenField = "ApiToken"
+)

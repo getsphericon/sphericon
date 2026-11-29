@@ -15,9 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -83,7 +83,7 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 		{"feature off", fixtures.UmbrellaID, noTrackingDomains(env)},
 	}
 	for _, c := range cases {
-		domain, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), dkimstate.Verified()).First(t.Context())
+		domain, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), sendingdomains.Verified()).First(t.Context())
 		require.NoError(t, err, c.name)
 		msg := sendFrom(t, env, tracked(env, c.mods), c.ws, "th:"+c.name, domain.Domain)
 		assert.Contains(t, msg.HTML, "http://local/e/c/", c.name)

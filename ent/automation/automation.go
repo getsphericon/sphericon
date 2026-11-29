@@ -315,6 +315,31 @@ func newOccurrenceCursorStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasVersions             = "AutomationVersion"
+	ReadsOf_HasVersionsWith         = "AutomationVersion"
+	ReadsOf_ByVersionsCount         = "AutomationVersion"
+	ReadsOf_ByVersions              = "AutomationVersion"
+	ReadsOf_HasLiveVersion          = ""
+	ReadsOf_HasLiveVersionWith      = "AutomationVersion"
+	ReadsOf_ByLiveVersionField      = "AutomationVersion"
+	ReadsOf_HasDraftVersion         = ""
+	ReadsOf_HasDraftVersionWith     = "AutomationVersion"
+	ReadsOf_ByDraftVersionField     = "AutomationVersion"
+	ReadsOf_HasRuns                 = "AutomationRun"
+	ReadsOf_HasRunsWith             = "AutomationRun"
+	ReadsOf_ByRunsCount             = "AutomationRun"
+	ReadsOf_ByRuns                  = "AutomationRun"
+	ReadsOf_HasOccurrenceCursor     = "AutomationOccurrenceCursor"
+	ReadsOf_HasOccurrenceCursorWith = "AutomationOccurrenceCursor"
+	ReadsOf_ByOccurrenceCursorField = "AutomationOccurrenceCursor"
+)
+
 // Values is every value of the Status enum, in the schema's order.
 func (Status) Values() []string {
 	return []string{"active", "inactive"}

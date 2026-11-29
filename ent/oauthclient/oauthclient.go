@@ -186,3 +186,20 @@ func newConnectionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasCodes             = "OAuthCode"
+	ReadsOf_HasCodesWith         = "OAuthCode"
+	ReadsOf_ByCodesCount         = "OAuthCode"
+	ReadsOf_ByCodes              = "OAuthCode"
+	ReadsOf_HasRefreshTokens     = "OAuthRefreshToken"
+	ReadsOf_HasRefreshTokensWith = "OAuthRefreshToken"
+	ReadsOf_ByRefreshTokensCount = "OAuthRefreshToken"
+	ReadsOf_ByRefreshTokens      = "OAuthRefreshToken"
+	ReadsOf_HasConnections       = "ApiToken"
+	ReadsOf_HasConnectionsWith   = "ApiToken"
+	ReadsOf_ByConnectionsCount   = "ApiToken"
+	ReadsOf_ByConnections        = "ApiToken"
+)

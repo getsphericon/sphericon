@@ -19,6 +19,10 @@ import (
 // EmailMessage is the channel-specific payload for email sends. HTML is used
 // when set, otherwise Text (the provider libraries take a single body).
 type EmailMessage struct {
+	// DKIMKey signs mail sent from a verified Sending domain.
+	DKIMKey *DKIMKey `json:"-"`
+	// Unsigned is set only for mail from the Instance itself.
+	Unsigned bool
 	From     string
 	FromName string
 	To       string
@@ -108,15 +112,6 @@ func DeliversOutside(sender EmailSender) bool {
 		return d.DeliversOutside()
 	}
 	return true
-}
-
-// DKIMKeys finds the DKIM key an outbound message is signed with (ADR 0010).
-// Signing is sphericon-native and transport-independent: BuildSignedMessage signs
-// the serialized message with the key, and every provider sends those bytes.
-type DKIMKeys interface {
-	// Key returns the key of fromEmail's domain, or (nil, nil) when that domain is
-	// not a verified sending domain in scope.
-	Key(ctx context.Context, fromEmail string) (*DKIMKey, error)
 }
 
 // DKIMKey is a verified Sending domain's DKIM identity: the signing domain (d=), the

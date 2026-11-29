@@ -292,6 +292,28 @@ func newFiringsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace        = ""
+	ReadsOf_HasWorkspaceWith    = "Workspace"
+	ReadsOf_ByWorkspaceField    = "Workspace"
+	ReadsOf_HasVersions         = "RuleVersion"
+	ReadsOf_HasVersionsWith     = "RuleVersion"
+	ReadsOf_ByVersionsCount     = "RuleVersion"
+	ReadsOf_ByVersions          = "RuleVersion"
+	ReadsOf_HasLiveVersion      = ""
+	ReadsOf_HasLiveVersionWith  = "RuleVersion"
+	ReadsOf_ByLiveVersionField  = "RuleVersion"
+	ReadsOf_HasDraftVersion     = ""
+	ReadsOf_HasDraftVersionWith = "RuleVersion"
+	ReadsOf_ByDraftVersionField = "RuleVersion"
+	ReadsOf_HasFirings          = "RuleFiring"
+	ReadsOf_HasFiringsWith      = "RuleFiring"
+	ReadsOf_ByFiringsCount      = "RuleFiring"
+	ReadsOf_ByFirings           = "RuleFiring"
+)
+
 // Values is every value of the Status enum, in the schema's order.
 func (Status) Values() []string {
 	return []string{"active", "inactive"}

@@ -29,9 +29,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -427,7 +429,7 @@ type UpdateInput struct {
 // only when a write sets or changes the From, so a Broadcast held for a domain that lost
 // verification stays editable. The Integration plays no part: the identity is independent of it.
 func checkFrom(ctx context.Context, s *ent.Scoped, from string) error {
-	ok, err := messaging.HasVerifiedSendingDomain(ctx, s, from)
+	ok, err := sendingdomains.NewVerification().HasFrom(ctx, s, from)
 	if err != nil {
 		return err
 	}
@@ -460,7 +462,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 	channel := f.Content.Channel()
 	switch channel {
 	case channels.SMS:
-		ok, err := messaging.HasIntegrationOn(ctx, s, channel)
+		ok, err := integrations.NewRoutes().HasOn(ctx, s, channel)
 		if err != nil {
 			return nil, err
 		}
@@ -497,14 +499,14 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 	if integrationID == nil {
 		return nil
 	}
-	kept, err := messaging.IntegrationKept(ctx, s, *integrationID)
+	kept, err := integrations.NewRoutes().Kept(ctx, s, *integrationID)
 	if err != nil {
 		return err
 	}
 	if !kept {
 		return ErrIntegrationNotFound
 	}
-	onChannel, err := messaging.KeptIntegrationOn(ctx, s, channel, *integrationID)
+	onChannel, err := integrations.NewRoutes().KeptOn(ctx, s, channel, *integrationID)
 	if err != nil {
 		return err
 	}

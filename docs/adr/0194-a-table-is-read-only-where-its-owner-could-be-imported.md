@@ -50,11 +50,11 @@ Two stricter rules were weighed and rejected:
 
 ## Decisions
 
-- **A package reads an entity only if it owns it, or if its component may depend on the owner's
-  component.** "May depend" means by easement's `layers`, or by a component's own `may_depend_on`.
-  Data dependencies then follow the order that code dependencies follow. A domain module reads the
-  tables of its own context and of the contexts below it. A use case reads every domain table. A
-  driver keeps the narrower rules it has (review rule 5, `entrywrite`'s ban on handlers).
+- **Domain reads follow the order of the contexts in easement's `layers`.** A domain module
+  reads the tables of its own context and the contexts below it. Reads within a context are free,
+  including across its finer import boundaries, such as the base of identity. A use case can
+  compose reads across contexts. The Edition boundary applies to every core reader. Drivers keep
+  their existing restrictions on starting a read through ent (review rule 5).
 - **Infrastructure reads only the tables it owns,** with one exception. The kernel reads none.
 - **The exception: the Workspace's row is the tenant root.** Every tier may read it, infrastructure
   included: its id, its lifecycle moments (erased, discarded) and its lock (ADR 0099). The scoped
@@ -69,7 +69,7 @@ Two stricter rules were weighed and rejected:
   `tools/analyzers/tier`, the one statement the analyzers read. Its test already holds the tiers to
   `layers`, and now holds the contexts to it as well. easement cannot check this alone: a traversal
   or a bare `s.Binding.Query()` imports no entity package.
-- **The known reads are resolved by ADR 0102's moves, without a port (ADR 0195):**
+- **The known reads use ADR 0102's ownership and composition rules:**
   - **The Binding moves to contacts.** A Binding is a Contact's or a Visitor's Destination (ADR 0075)
     and the opt-in itself, and the glossary's identify hands a Visitor's Bindings to the Contact.
     The module becomes `internal/domain/contacts/bindings` and keeps the Binding and Start token rows, naming the
@@ -79,9 +79,11 @@ Two stricter rules were weighed and rejected:
   - **What a tracked message is moves to `outboundmessages`,** the owner of the columns it reads
     (`IsTracked`, `TrackedMessages`, `UntrackedMessages`). Its users in sending and orchestration
     import it there.
-  - **An Order's credit stops reading the Outbound message.** Either the click's Event carries the
-    clicked message's tracking state, or the tracking Withdrawal, a use case above both, withdraws
-    the credit. The change that builds it picks between the two by ADR 0120's race.
+  - **Order recording composes the credit above Orders and Outbound messages.** Orders supplies the
+    Attribution window and stores the credit once. Outbound messages finds the latest eligible
+    human click and locks its message FOR SHARE through the consumer's transaction. A refusal
+    that races the Order skips or clears the credit. A change of the default leaves clicks in
+    place, so the message's current tracking state decides whether a kept click still credits.
   - **The bus links an Event only to a Contact its producer names as held.** The Erasure, which
     removes a Contact in the same transaction, publishes unlinked, and the bus stops querying the
     Contact. Its Workspace reads stay, under the tenant root.
@@ -89,6 +91,12 @@ Two stricter rules were weighed and rejected:
     `integrations`' choice.** The Outbound send reads both and hands the signer the domain's key and
     the Resolver the selected row. `infra/dkimstate` goes. `infra/messaging` builds and signs from
     what it is given.
+  - **The core reaches Edition-owned Export data through Edition ports (ADR 0014).** The Audit
+    entries and Erasures modules fetch their respective streams. The core keeps the Export and
+    Audit license checks and the public cursor and row formats.
+  - **Workspace erase may name Workspace-owned tables of either edition to remove their rows.**
+    ADR 0110 already grants the scoped deletion. Its predicates and scoped clients fall under the
+    same exception to the read rule.
 
 ## Consequences
 

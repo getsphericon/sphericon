@@ -198,6 +198,18 @@ func newVersionsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasDraft        = "LegalDocumentDraft"
+	ReadsOf_HasDraftWith    = "LegalDocumentDraft"
+	ReadsOf_ByDraftField    = "LegalDocumentDraft"
+	ReadsOf_HasVersions     = "LegalDocumentVersion"
+	ReadsOf_HasVersionsWith = "LegalDocumentVersion"
+	ReadsOf_ByVersionsCount = "LegalDocumentVersion"
+	ReadsOf_ByVersions      = "LegalDocumentVersion"
+)
+
 // Values is every value of the Kind enum, in the schema's order.
 func (Kind) Values() []string {
 	return []string{"required_acceptance", "optional_consent", "notice"}

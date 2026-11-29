@@ -49,8 +49,8 @@ documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontre
 any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
-migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, with
-`dkimstate`, the one definition of a verified Sending domain that the DKIM signer reads), the
+migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, which sign
+email with the verified Sending domain key the message carries), the
 outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releasehost`, which the
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
@@ -117,28 +117,28 @@ link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
 Contacts, above it, is one component (`domain-contacts`, the glob of
 `internal/domain/contacts`): `contacts`, `segments`, `tags`, `condition`, `confirmations`,
-`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `visitors`, `orders` and
+`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` and
 `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/kernel/emailcase`), which each owner of an address applies. None of them holds the raw
-client. A contacts module imports no module of a
-context above: not `broadcasts`, `automations` or `rules`, not `integrations`, `bindings` or
+(`internal/kernel/emailcase`), which each owner of an address applies. The Instance-wide Start token prune in
+`bindings` and the expiry in `contactimports` take the raw client. A contacts module imports no module of a
+context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
 `internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
 definition shares. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
-`integrations`, `sendingdomains`, `bindings`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
+`integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
 Known hosts, ADR 0132), with two packages
 placed by the same rule: `preset`, the engine that reads an Integration's callbacks
 (`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
 table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
-domain are `sendingdomains`' own. Its raw-client holders are `bindings`, `callbackinterpretation`, `capturedmessages`, `frequencycap`,
+domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `frequencycap`,
 `integrations`, `privaterelayranges`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
@@ -173,7 +173,7 @@ harness and `tools/seed` import).
 To move a module into its context: `git mv` its directory, rewrite the import paths
 (`github.com/getsphericon/sphericon/internal/<module>` to
 `.../internal/domain/<context>/<module>`) and the module-relative paths that name it (the
-`forbid_symbol` names in `easement.yml`, the ownership map of `entrywrite`, `.golangci.yml`,
+`forbid_symbol` names in `easement.yml`, the ownership map of `entityaccess`, `.golangci.yml`,
 the ast-grep rules, scopegen's outputs, the docs), put it in the context's component (and in the
 `allow_in` of `ent.Client` if it holds the raw client), regenerate (`mise run generate:scopes`, goverter, `generate:mocks`).
 
@@ -195,8 +195,8 @@ piece below both, or compose the two above in a use case.
 
 ## Table ownership
 
-**Only the owner writes a table (ADR 0102, analyzer `entrywrite`).** Each ent entity names the
-package that owns its table in the ownership map (`owners` in `tools/analyzers/entrywrite`, which a
+**Only the owner writes a table (ADR 0102, analyzer `entityaccess`).** Each ent entity names the
+package that owns its table in the ownership map (`owners` in `tools/analyzers/entityaccess`, which a
 test holds to `ent/schema` and to the directories of the repository), and a write to it from any
 other package fails the lint. The owner is the domain module of the entity (a module that owns
 several is named after the one the others belong to: `contacts` owns the Contact, its Custom fields
@@ -211,8 +211,7 @@ entries, `ee/domain/insights/erasures` the Erasures rows, `ee/domain/insights/us
 `ee/domain/identity/servicecredentials` the Service credentials). The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no
-rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. Any other package, a use case
-included, may read the table directly, and changes it only through a function of its owner: the Workspace's
+rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. A caller changes a table through the owner's functions. Examples include the Workspace's
 standing (`workspaces.Module.SuspendIn`, `SetSendCapIn`, the abuse notice markers, the feed position of `workspaces.Feed`)
 for `suspension`, `ee/domain/insights/abusedetector` and `workspacefeed`; the User's survey marker and feed position
 (`users.Module.ClearSurveyDueIn`, `users.Feed.SetPosition`) for `signupsurveyresponses` and `usertombstones`; a Membership an
@@ -229,6 +228,13 @@ with `errors.Is`; it never reads the violation itself. `TestEveryUniqueConstrain
 the table's owner in this map, and a refusal no test of its owner asserts with `ErrorIs`. A refusal
 that never leaves its owner, which records it as the row's state (`trackingdomains`' host held by
 another Workspace), is unexported and caught there with `errors.Is` instead.
+
+**Reads follow the order of the contexts (ADR 0194).** A domain package reads and joins tables of
+its own context, lower contexts and infrastructure. The same order applies within the Edition.
+Infrastructure reads its own tables. Every tier may read the Workspace row, including its lifecycle
+moments and lock. A use case composes reads across domain contexts. An HTTP handler calls a module
+or use case for its reads. The core's Audit and Erasure Export streams delegate to Edition readers.
+Workspace erase may name either edition's Workspace-owned tables to delete their rows.
 
 ## Shapes under the call contract
 

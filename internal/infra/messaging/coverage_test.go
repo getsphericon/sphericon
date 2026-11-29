@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
@@ -80,75 +81,9 @@ func TestBuildMIMEInvalidAddresses(t *testing.T) {
 	assert.ErrorContains(t, err, "invalid to address")
 }
 
-type failingKeys struct{ err error }
-
-func (f failingKeys) Key(context.Context, string) (*messaging.DKIMKey, error) {
-	return nil, f.err
-}
-
-func TestBuildSignedMessagePropagatesBuildAndKeyErrors(t *testing.T) {
-	_, err := messaging.BuildSignedMessage(t.Context(),
-		messaging.EmailMessage{From: "bad", To: "a@b.com", Text: "x"}, failingKeys{})
+func TestBuildSignedMessageRefusesInvalidFrom(t *testing.T) {
+	_, err := messaging.BuildSignedMessage(messaging.EmailMessage{From: "bad", To: "a@b.com", Text: "x"})
 	require.ErrorContains(t, err, "invalid from address")
-
-	boom := errors.New("keys down")
-	_, err = messaging.BuildSignedMessage(t.Context(),
-		messaging.EmailMessage{From: "a@b.com", To: "c@d.com", Text: "x"}, failingKeys{err: boom})
-	assert.ErrorIs(t, err, boom)
-}
-
-func TestDKIMKeysEmptyDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-	dk, err := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher).Key(t.Context(), "no-at-sign")
-	require.NoError(t, err)
-	assert.Nil(t, dk)
-}
-
-func TestDKIMKeysQueryError(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-	_, err := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher).Key(ctx, "hi@mail.acme.com")
-	assert.Error(t, err)
-}
-
-func TestDKIMKeysBrokenKeyMaterial(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	cipher := env.Cipher
-
-	// Ciphertext that does not decrypt under the workspace cipher.
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted("not-a-ciphertext").ExecX(ctx)
-	_, err := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), cipher).Key(ctx, "hi@"+fixtures.SendingDomainVerifiedDomain)
-	require.ErrorContains(t, err, "decrypt dkim key")
-
-	// Decrypts fine but is not a PEM private key.
-	sealed, err := cipher.Encrypt([]byte("definitely not PEM"))
-	require.NoError(t, err)
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted(sealed).ExecX(ctx)
-	_, err = messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), cipher).Key(ctx, "hi@"+fixtures.SendingDomainVerifiedDomain)
-	assert.ErrorContains(t, err, "parse dkim key")
-}
-
-func TestHasVerifiedSendingDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	ok, err := messaging.HasVerifiedSendingDomain(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@mail.acme.com")
-	require.NoError(t, err)
-	assert.True(t, ok)
-
-	ok, err = messaging.HasVerifiedSendingDomain(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@news.acme.com")
-	require.NoError(t, err)
-	assert.False(t, ok, "unverified domain")
-
-	ok, err = messaging.HasVerifiedSendingDomain(ctx, env.DB.Scoped(fixtures.GlobexID), "hi@mail.acme.com")
-	require.NoError(t, err)
-	assert.False(t, ok, "another workspace's domain")
-
-	ok, err = messaging.HasVerifiedSendingDomain(ctx, env.DB.Scoped(fixtures.AcmeID), "malformed")
-	require.NoError(t, err)
-	assert.False(t, ok)
 }
 
 func TestResolverErrors(t *testing.T) {
@@ -158,12 +93,12 @@ func TestResolverErrors(t *testing.T) {
 
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
-	_, err := messaging.Integration(canceled, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	_, err := integrations.NewRoutes().ForSend(canceled, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, messaging.ErrNoProvider)
 
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationGlobexID).SetConfigEncrypted("not-a-ciphertext").SetIsDefault(true).ExecX(ctx)
-	integ, err := messaging.Integration(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, nil)
+	integ, err := integrations.NewRoutes().ForSend(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, nil)
 	require.NoError(t, err)
 	_, err = resolver.EmailSender(ctx, env.DB.Scoped(fixtures.GlobexID), integ)
 	assert.ErrorContains(t, err, "decrypt integration")

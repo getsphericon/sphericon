@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -119,7 +120,7 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMessage) e
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
 		})
 	}
-	c, err := tx.Scoped.Contact().Query().Where(contact.Phone(number)).Only(ctx)
+	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.Phone(number))
 	if ent.IsNotFound(err) {
 		return nil
 	}

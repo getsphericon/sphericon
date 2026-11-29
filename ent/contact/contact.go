@@ -478,6 +478,46 @@ func newContactTagsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasVisitors        = "Visitor"
+	ReadsOf_HasVisitorsWith    = "Visitor"
+	ReadsOf_ByVisitorsCount    = "Visitor"
+	ReadsOf_ByVisitors         = "Visitor"
+	ReadsOf_HasBindings        = "Binding"
+	ReadsOf_HasBindingsWith    = "Binding"
+	ReadsOf_ByBindingsCount    = "Binding"
+	ReadsOf_ByBindings         = "Binding"
+	ReadsOf_HasStartTokens     = "StartToken"
+	ReadsOf_HasStartTokensWith = "StartToken"
+	ReadsOf_ByStartTokensCount = "StartToken"
+	ReadsOf_ByStartTokens      = "StartToken"
+	ReadsOf_HasDates           = "ContactDate"
+	ReadsOf_HasDatesWith       = "ContactDate"
+	ReadsOf_ByDatesCount       = "ContactDate"
+	ReadsOf_ByDates            = "ContactDate"
+	ReadsOf_HasTags            = "ContactTag"
+	ReadsOf_HasTagsWith        = "ContactTag,Tag"
+	ReadsOf_ByTagsCount        = "ContactTag"
+	ReadsOf_ByTags             = "ContactTag,Tag"
+	ReadsOf_HasEvents          = "Event"
+	ReadsOf_HasEventsWith      = "Event"
+	ReadsOf_ByEventsCount      = "Event"
+	ReadsOf_ByEvents           = "Event"
+	ReadsOf_HasOrders          = "Order"
+	ReadsOf_HasOrdersWith      = "Order"
+	ReadsOf_ByOrdersCount      = "Order"
+	ReadsOf_ByOrders           = "Order"
+	ReadsOf_HasContactTags     = "ContactTag"
+	ReadsOf_HasContactTagsWith = "ContactTag"
+	ReadsOf_ByContactTagsCount = "ContactTag"
+	ReadsOf_ByContactTags      = "ContactTag"
+)
+
 // Values is every value of the Source enum, in the schema's order.
 func (Source) Values() []string {
 	return []string{"manual", "api", "tracker", "import"}

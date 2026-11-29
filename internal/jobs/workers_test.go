@@ -246,6 +246,7 @@ func TestSendNoticeWorker(t *testing.T) {
 		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
 	msgs := env.SystemMail.Messages()
 	require.Len(t, msgs, 1)
+	assert.True(t, msgs[0].Unsigned)
 	assert.Equal(t, "w@example.com", msgs[0].To)
 	assert.Equal(t, "Hello Wendy", msgs[0].Text)
 

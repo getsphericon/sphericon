@@ -39,7 +39,7 @@ type Bound struct {
 	// and Property its property, or empty for a scalar; Parameter, in place of Schema, a component
 	// parameter (a query parameter every list shares).
 	Spec, Schema, Property, Parameter string
-	// Owners are what checks the bound: an ent entity, whose owner in entrywrite's map writes the
+	// Owners are what checks the bound: an ent entity, whose owner in entityaccess's map writes the
 	// field, or the package path of the owner when no column holds the value (an Action's header
 	// count, the kernel's name rule).
 	Owners []string

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
@@ -59,7 +60,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -90,8 +90,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
@@ -632,12 +630,12 @@ type Converter interface {
 	ContactImportReportLink(source contactimports.ReportLink) siteapi.DownloadLink
 	// goverter:useEmptyOnNil:slice
 	CustomFieldsToResources(source []*ent.CustomField) []siteapi.SiteCustomFieldResource
-	StartLinkToResource(source bindings.StartLink) siteapi.TelegramStartLinkResource
+	StartLinkToResource(source integrations.StartLink) siteapi.TelegramStartLinkResource
 	// goverter:map . URL | contactCsvExportURL
 	ContactCsvExportLink(source contactsexport.Link) *siteapi.SiteContactCsvExportLink
-	BindingToResource(source bindings.Chat) siteapi.SiteBindingResource
+	BindingToResource(source integrations.Chat) siteapi.SiteBindingResource
 	// goverter:useEmptyOnNil:slice
-	BindingsToResources(source []bindings.Chat) []siteapi.SiteBindingResource
+	BindingsToResources(source []integrations.Chat) []siteapi.SiteBindingResource
 	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SmsConsent
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) siteapi.EngagementTrackingConsent
@@ -1880,7 +1878,7 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.TelegramConfigKin
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
-func sendingDomainVerified(d ent.SendingDomain) bool { return dkimstate.Is(&d) }
+func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsVerified(&d) }
 
 // webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
 func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }

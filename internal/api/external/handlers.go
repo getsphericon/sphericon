@@ -29,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -41,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -65,6 +65,7 @@ type Handlers struct {
 	outbound        *outboundmessages.Module
 	segments        *segments.Module
 	segmentSaving   *segmentsaving.UseCase
+	segmentPreview  *segmentpreview.UseCase
 	webhooks        *webhookendpoints.Module
 	integrations    *integrations.Module
 	captured        *capturedmessages.Module
@@ -82,7 +83,6 @@ type Handlers struct {
 	// or a Sending domain.
 	integrationDeletion   *integrationdeletion.UseCase
 	sendingDomainDeletion *sendingdomaindeletion.UseCase
-	bindings              *bindings.Module
 	templates             *emailtemplates.Module
 	brandKit              *brandkits.Module
 	automations           *automations.Module
@@ -126,8 +126,8 @@ func NewHandlers(d Deps) *Handlers {
 	}
 	return &Handlers{
 		now:        d.Clock,
-		workspaces: d.Workspaces, revenues: d.Revenues, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving,
-		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, bindings: d.Bindings, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
+		workspaces: d.Workspaces, revenues: d.Revenues, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
+		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, reputation: d.Reputation, tokens: d.Tokens,
 		audit: d.Audit, export: d.Export,
 		unsubscribe: d.Unsubscribe, suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests,

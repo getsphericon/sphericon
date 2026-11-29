@@ -5,11 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
@@ -46,55 +42,20 @@ type AuditRow struct {
 // Position is the row's (updated_at, id).
 func (r AuditRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: int64(r.ID)} }
 
-// auditRow reads an entry through the customer-facing view, so a Staff member is
-// "Sphericon staff" with no id and unchanged "Always" fields are left out, as on every
-// other read surface (ADR 0022).
-func auditRow(e *ent.AuditEntry) AuditRow {
-	v := auditlog.ViewOf(e)
-	diff := make(map[string]json.RawMessage, len(v.Diff))
-	for k, raw := range v.Diff {
-		diff[k] = json.RawMessage(raw)
-	}
-	row := AuditRow{
-		ID:         publicid.ID(v.ID),
-		OccurredAt: v.OccurredAt.UTC(),
-		ActorKind:  v.ActorKind,
-		ActorID:    v.ActorID,
-		ActorName:  v.ActorName,
-		Action:     v.Action,
-		TargetType: v.TargetType,
-		TargetID:   v.TargetID,
-		TargetName: v.TargetName,
-		Diff:       diff,
-		RequestID:  v.RequestID,
-		IP:         v.IP,
-		UserAgent:  v.UserAgent,
-		CreatedAt:  e.CreatedAt.UTC(),
-		UpdatedAt:  e.UpdatedAt.UTC(),
-	}
-	if c := v.Credential; c != nil {
-		row.CredentialKind, row.CredentialTokenID, row.CredentialTokenName = &c.Kind, c.TokenID, c.TokenName
-		row.CredentialClientName, row.CredentialClientHost = c.ClientName, c.ClientHost
-	}
-	return row
+// AuditReader fetches the stream's rows from the Enterprise Edition.
+type AuditReader interface {
+	Licensed() bool
+	AuditRows(ctx context.Context, s *ent.Scoped, after Cursor, limit int) ([]AuditRow, error)
 }
 
 // Audit serves a page of the Workspace's Audit stream. It needs the `audit` license as well as
 // `export`, since the entries themselves are an Enterprise feature: without it the stream is
 // ErrNotOffered, like the Audit log read is without its license.
 func (st *Streams) Audit(ctx context.Context, s *ent.Scoped, token string, limit int) (Page, error) {
-	if !st.auditOffered() {
+	if !st.offered() || st.audit == nil || !st.audit.Licensed() {
 		return Page{}, ErrNotOffered
 	}
 	return Read(token, limit, func(after Cursor, n int) ([]AuditRow, error) {
-		rows, err := s.AuditEntry().Query().
-			Where(predicate.AuditEntry(Seek(after))).
-			Order(Order).
-			Limit(n).
-			All(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return lo.Map(rows, func(e *ent.AuditEntry, _ int) AuditRow { return auditRow(e) }), nil
+		return st.audit.AuditRows(ctx, s, after, n)
 	})
 }

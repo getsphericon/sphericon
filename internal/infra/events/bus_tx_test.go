@@ -37,7 +37,7 @@ func TestWithinTxRollsBackOnError(t *testing.T) {
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: transaction commit and rollback through the bus is the subject
 		tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("rolled-back@example.com").SetAction("x").ExecX(ctx)
-		require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 7, Email: "rolled-back@example.com"}))
+		require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "rolled-back@example.com"}))
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
@@ -77,7 +77,7 @@ func TestWithinTxRollsBackAndRepanics(t *testing.T) {
 
 	assert.PanicsWithValue(t, "kaboom", func() {
 		err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 8, Email: "panicked@example.com"}))
+			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "panicked@example.com"}))
 			panic("kaboom")
 		})
 		require.NoError(t, err) // not reached: the callback panics, and WithinTx rolls back and repanics

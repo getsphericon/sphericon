@@ -110,7 +110,8 @@ func TestSendRawContent(t *testing.T) {
 	sender := build(t, api.srv.URL)
 
 	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
-		To: "rcpt@example.com", Subject: "Hello", Text: "plain body", ListUnsubscribeURL: "https://x.test/u",
+		Unsigned: true,
+		To:       "rcpt@example.com", Subject: "Hello", Text: "plain body", ListUnsubscribeURL: "https://x.test/u",
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "ses-msg-42", receipt.MessageID)
@@ -132,10 +133,11 @@ func TestSendRawContent(t *testing.T) {
 func TestSendRawContentIsDKIMSigned(t *testing.T) {
 	api := newSESAPI(t, http.StatusOK, okBody)
 	keys := dkimtest.New(t, "acme.com")
-	sender := buildWithDeps(t, api.srv.URL, http.DefaultClient, messaging.Deps{DKIMKeys: keys})
+	sender := buildWithDeps(t, api.srv.URL, http.DefaultClient, messaging.Deps{})
 
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{
-		To: "rcpt@example.com", Subject: "Hello", HTML: "<p>hi</p>", Text: "hi",
+		DKIMKey: keys.Key(),
+		To:      "rcpt@example.com", Subject: "Hello", HTML: "<p>hi</p>", Text: "hi",
 		ListUnsubscribeURL: "https://acme.com/e/u/tok",
 	})
 	require.NoError(t, err)
@@ -150,7 +152,8 @@ func TestSendMessageFromOverridesDefault(t *testing.T) {
 	sender := build(t, api.srv.URL)
 
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{
-		From: "news@acme.com", To: "rcpt@example.com", Subject: "s", Text: "x",
+		Unsigned: true,
+		From:     "news@acme.com", To: "rcpt@example.com", Subject: "s", Text: "x",
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "news@acme.com", api.body["FromEmailAddress"])
@@ -158,11 +161,11 @@ func TestSendMessageFromOverridesDefault(t *testing.T) {
 
 func TestSendErrors(t *testing.T) {
 	ctx := t.Context()
-	msg := messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"}
+	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
 
 	t.Run("invalid message never reaches the API", func(t *testing.T) {
 		api := newSESAPI(t, http.StatusOK, okBody)
-		_, err := build(t, api.srv.URL).Send(ctx, messaging.EmailMessage{To: "bad", Text: "x"})
+		_, err := build(t, api.srv.URL).Send(ctx, messaging.EmailMessage{Unsigned: true, To: "bad", Text: "x"})
 		require.ErrorContains(t, err, "invalid to address")
 		assert.Zero(t, api.hits)
 	})
@@ -219,7 +222,7 @@ func TestSendIgnoresHostAWSConfiguration(t *testing.T) {
 			t.Setenv(key, value)
 			api := newSESAPI(t, http.StatusOK, okBody)
 			sender := build(t, api.srv.URL)
-			receipt, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+			receipt, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 			require.NoError(t, err)
 			assert.Equal(t, "ses-msg-42", receipt.MessageID)
 		})
@@ -236,7 +239,7 @@ func TestSendIgnoresHostAWSEndpointAndCredentials(t *testing.T) {
 			t.Setenv(key, "https://host-config.example")
 			api := newSESAPI(t, http.StatusOK, okBody)
 			sender := buildWithClient(t, "", &http.Client{Transport: toServer{target: api.srv.URL}})
-			receipt, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+			receipt, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 			require.NoError(t, err)
 			assert.Equal(t, "ses-msg-42", receipt.MessageID)
 			assert.Equal(t, "email.eu-west-1.amazonaws.com", api.host)
@@ -250,7 +253,7 @@ func TestSendIgnoresHostAWSEndpointAndCredentials(t *testing.T) {
 func TestSendRetriesServerErrors(t *testing.T) {
 	api := newSESAPIWithErrorType(t, http.StatusServiceUnavailable, "ServiceUnavailableException", `{"message":"temporarily unavailable"}`)
 	sender := build(t, api.srv.URL)
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, messaging.ErrBusy)
 	require.NotErrorIs(t, err, messaging.ErrQuotaExceeded)
@@ -428,7 +431,7 @@ func TestSendRefusesPrivateEndpoint(t *testing.T) {
 	built, err := ses.Descriptor().Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 
-	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "Hello", Text: "body"})
+	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "Hello", Text: "body"})
 	require.Error(t, err, "the production client must not dial a loopback endpoint")
 	assert.Empty(t, api.auth, "no signed request reached the endpoint")
 }
@@ -439,7 +442,7 @@ func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
 	built, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 
-	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.NoError(t, err)
 
 	mime := api.rawMessage(t)
@@ -459,7 +462,7 @@ func buildWithSet(t *testing.T, endpoint, set string) messaging.EmailSender {
 // A customer routes an Integration's mail to their dedicated IPs through a configuration set:
 // every send names it, and an Integration without one names none (the account's default pool).
 func TestSendNamesTheConfigurationSet(t *testing.T) {
-	msg := messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"}
+	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
 
 	t.Run("an Integration with a set names it", func(t *testing.T) {
 		api := newSESAPI(t, http.StatusOK, okBody)

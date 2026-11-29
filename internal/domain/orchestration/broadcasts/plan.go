@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -237,12 +238,11 @@ var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot
 // Contacts, and its Condition compiles over Outbound send's clock, which a relative date counts back
 // from.
 type audiences struct {
-	eligibility *eligibility.Module
-	conditions  *condition.Module
+	conditions *condition.Module
 }
 
 func newAudiences(out *outboundmessages.Module) audiences {
-	return audiences{eligibility: eligibility.New(), conditions: condition.New(out.Now)}
+	return audiences{conditions: condition.New(out.Now)}
 }
 
 // of is the Contacts the plan of the Broadcast b, which has left draft, takes: the
@@ -273,7 +273,11 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift.
 func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, cond *conditiontree.Segment) (*ent.ContactQuery, error) {
-	reached, err := a.eligibility.BroadcastAudience(ctx, s, ch, integrationID)
+	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	reached, err := eligibility.BroadcastAudience(ch, resolvedID)
 	if err != nil {
 		return nil, err
 	}

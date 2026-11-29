@@ -49,6 +49,8 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 
 	assert.Equal(t, "Confirm {{ email }}", msg.Subject, "the subject is plain text, not a template")
 	assert.Equal(t, acmeConfirmation.FromEmail, msg.From)
+	require.NotNil(t, msg.DKIMKey)
+	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, msg.DKIMKey.Domain)
 	assert.Equal(t, fixtures.ContactAliceEmail, msg.To)
 	assert.Contains(t, msg.HTML, "Hi &lt;b&gt;there&lt;/b&gt;", "the intro is text")
 	assert.Contains(t, msg.HTML, "100 Market Street")

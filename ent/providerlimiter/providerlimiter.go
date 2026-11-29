@@ -151,3 +151,14 @@ func newIntegrationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, true, IntegrationTable, IntegrationColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasIntegration     = ""
+	ReadsOf_HasIntegrationWith = "Integration"
+	ReadsOf_ByIntegrationField = "Integration"
+)

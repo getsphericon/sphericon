@@ -162,3 +162,15 @@ func newAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasAuthors       = "SegmentAuthor"
+	ReadsOf_HasAuthorsWith   = "SegmentAuthor"
+	ReadsOf_ByAuthorsCount   = "SegmentAuthor"
+	ReadsOf_ByAuthors        = "SegmentAuthor"
+)

@@ -173,7 +173,7 @@ func TestPreviewCountsTheRecipientsOfABroadcastOnTheChannel(t *testing.T) {
 	ws := env.DB.Scoped(fixtures.DuffID)
 
 	preview, err := m.Preview(ctx, ws, segments.PreviewInput{
-		Channel: new(channels.Telegram), IntegrationID: new(int64(fixtures.IntegrationDuffTelegramID)),
+		Channel: new(channels.Telegram), IntegrationID: fixtures.IntegrationDuffTelegramID,
 	})
 
 	require.NoError(t, err)

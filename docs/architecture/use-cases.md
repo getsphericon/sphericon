@@ -95,7 +95,7 @@ of its owner named `<module>unchecked`
 [Shapes under the call contract](modules.md#shapes-under-the-call-contract)), which may import its owner and which the owner
 does not import; the owner exports for it only what writes nothing (a state table such as
 `workspaces.DeletionCycle`, a compare-and-swap condition, an Audit
-entry, a read under a lock), and the write itself is the subpackage's, which `entrywrite` takes as
+entry, a read under a lock), and the write itself is the subpackage's, which `entityaccess` takes as
 its owner's. easement holds the subpackages of each context in a component of its own,
 `domain-<context>-unchecked` (`internal/domain/<context>/**/*unchecked`, and `infra-unchecked` for
 the bus's), each with `allow_importers: [usecase]`, so only a use case imports one: no
@@ -139,7 +139,7 @@ A use case need not guard a removal: an operation whose subject's owner would ha
 module above it is one too, and so is one that reads modules of several contexts. A Visitor
 identification (`internal/usecase/visitoridentification`, built in the container like every
 use case and handed to the collect surface) upserts the Contact through `contacts`, binds the
-Visitor through `visitors`, announces its chats through `bindings` (sending, above the Contact)
+Visitor through `visitors`, hands over its Bindings through `bindings`
 and stitches its Events through the bus, in one transaction. The Analytics reports (`analyticsreport`) and what Needs
 attention (`needsattentionreport`) only read. The Workspace view (`workspaceview`) reads the Workspace summary, and
 makes the changes of a Workspace a member answers with it, its creation and its restore included:

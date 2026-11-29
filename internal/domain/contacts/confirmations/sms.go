@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -231,14 +232,14 @@ func holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, dest
 	case channels.Telegram:
 		return 0, ErrConfirmationChannel
 	}
-	id, err := s.Contact().Query().Where(holds).OnlyID(ctx)
+	c, err := contactlock.New().Reference(ctx, s, holds)
 	if ent.IsNotFound(err) {
 		return 0, nil
 	}
 	if err != nil {
 		return 0, fmt.Errorf("find the destination's contact: %w", err)
 	}
-	return id, nil
+	return c.ID, nil
 }
 
 // ContactSMS is whether a Contact's phone may be texted: its SMS Confirmation and its SMS opt-out,

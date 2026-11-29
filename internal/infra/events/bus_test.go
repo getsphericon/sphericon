@@ -137,22 +137,15 @@ func TestPublishStoresTheEvent(t *testing.T) {
 	assert.Equal(t, "/pricing", row.Properties["path"])
 }
 
-// An Event outlives its Contact (GLOSSARY: Event): an event about a Contact that is gone, or that
-// was never this Workspace's, is stored unlinked instead of failing on the contact_id foreign key.
-func TestPublishStoresAnEventUnlinkedWhenItsContactIsGone(t *testing.T) {
+// A producer may only link its Event to a Contact it holds in the publishing transaction.
+func TestPublishRefusesAnEventLinkedToAForeignContact(t *testing.T) {
 	env := testhelper.Setup(t)
-
-	for id, contactID := range map[string]int64{
-		// A Contact that is gone: its id no longer exists.
-		"store-gone": 999999,
-		// Globex's contact is not an Acme contact.
-		"store-foreign": fixtures.ContactGlobexID,
-	} {
-		publishAlone(t, env, &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: "page_view", DedupID: id})
-		row, err := env.DB.Event.Query().Where(event.SourceID(events.NameCollected + ":" + id)).Only(t.Context())
-		require.NoError(t, err)
-		assert.Nil(t, row.ContactID, id)
-	}
+	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
+		return pub.Publish(t.Context(), &events.CollectedEvent{
+			WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactGlobexID, Action: "page_view",
+		})
+	})
+	require.True(t, ent.IsConstraintError(err), "the Event's Contact foreign key must hold: %v", err)
 }
 
 // Deleting a Contact unlinks its Events and keeps them.

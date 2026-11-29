@@ -85,6 +85,7 @@ type Adapter interface {
 // address, its display name and the Sending domain stamped on the Outbound message. A Channel
 // with no sender identity of its own leaves it empty.
 type sendAs struct {
+	key           *messaging.DKIMKey
 	address       string
 	name          string
 	sendingDomain string
@@ -96,6 +97,7 @@ type sentFact struct {
 	workspaceID int64
 	req         Request
 	messageID   int64
+	contactID   int64
 	dest        string
 	as          sendAs
 	receipt     messaging.Receipt

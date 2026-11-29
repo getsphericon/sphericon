@@ -226,6 +226,21 @@ func newPendingSignupsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace          = ""
+	ReadsOf_HasWorkspaceWith      = "Workspace"
+	ReadsOf_ByWorkspaceField      = "Workspace"
+	ReadsOf_HasInviter            = ""
+	ReadsOf_HasInviterWith        = "User"
+	ReadsOf_ByInviterField        = "User"
+	ReadsOf_HasPendingSignups     = "PendingSignup"
+	ReadsOf_HasPendingSignupsWith = "PendingSignup"
+	ReadsOf_ByPendingSignupsCount = "PendingSignup"
+	ReadsOf_ByPendingSignups      = "PendingSignup"
+)
+
 // Values is every value of the Role enum, in the schema's order.
 func (Role) Values() []string {
 	return []string{"admin", "member"}

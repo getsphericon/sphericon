@@ -63,7 +63,7 @@ removed. Its deletion cycle ends in a tombstone (`workspaces.TombstoneIn`, ADR 0
   - a unique constraint of the migrated schema (`pg_catalog`) has no declaration;
   - a declaration names a constraint the schema does not have;
   - a declaration is made by a module that does not own the table, by the ownership map of
-    `entrywrite` (ADR 0102);
+    `entityaccess` (ADR 0102);
   - a declared refusal is never asserted with `ErrorIs` in a test of its owner's package. Its test
     breaks the constraint through the module's interface on a real database (review rule 11).
 

@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -117,7 +117,7 @@ func exists(found bool, err error) (Status, error) {
 }
 
 func sendingDomain(ctx context.Context, s *ent.Scoped) (Status, error) {
-	verified, err := s.SendingDomain().Query().Where(dkimstate.Verified()).Exist(ctx)
+	verified, err := s.SendingDomain().Query().Where(sendingdomains.Verified()).Exist(ctx)
 	if err != nil {
 		return "", err
 	}

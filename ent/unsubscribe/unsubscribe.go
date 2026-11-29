@@ -206,6 +206,17 @@ func newContactStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasContact       = ""
+	ReadsOf_HasContactWith   = "Contact"
+	ReadsOf_ByContactField   = "Contact"
+)
+
 // Values is every value of the Via enum, in the schema's order.
 func (Via) Values() []string {
 	return []string{"keyword", "button", "block", "link", "refused_send", "manual", "imported"}

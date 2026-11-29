@@ -113,7 +113,7 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 // Integration checks that no Live use sends through the Integration with the id (ADR 0099): a
 // scheduled or sending Broadcast, the live version of an active Automation or a version an
 // unfinished Enrollment stands on, whose send goes through it by the resolution a send takes
-// (messaging.Through): the Integration it names or, naming none, its own Channel's default. It
+// (integrations.Routes.Through): the Integration it names or, naming none, its own Channel's default. It
 // returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations.
 func (m *Module) Integration(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
 	sends, err := m.liveSends(ctx, l)
@@ -127,7 +127,7 @@ func (m *Module) Integration(ctx context.Context, l *ent.WorkspaceLocked, id int
 // SendingDomain checks that no Live use sends email from an address on the domain (ADR 0099). A
 // domain is used through the domain of a From address, not an id: the From a send's email goes out
 // with, its own or, without one, the From of the Integration it goes through (an Automation step
-// carries none), by the resolution a send takes (messaging.Through, messaging.EffectiveFrom). It
+// carries none), by the resolution a send takes (integrations.Routes.Through, messaging.EffectiveFrom). It
 // returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations.
 func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, domain string) error {
 	sends, err := m.liveSends(ctx, l)

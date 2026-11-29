@@ -74,7 +74,7 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	otherNumber := deliveryBody(t, env, &events.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: "+14155550198", Provenance: "keyword"})
 	bystander := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, Email: fixtures.ContactBystanderEmail})
 	nobody := deliveryBody(t, env, &events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "page_view", VisitorID: "anon-visitor"})
-	otherTenant := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactErasableID, Email: fixtures.ContactErasableEmail})
+	otherTenant := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexID, Email: fixtures.ContactErasableEmail})
 
 	// Each Contact id path alone must be enough to match, so removing either clause of the
 	// purge fails here.

@@ -469,6 +469,25 @@ func newReportRowsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasMembership     = ""
+	ReadsOf_HasMembershipWith = "Membership"
+	ReadsOf_ByMembershipField = "Membership"
+	ReadsOf_HasChunks         = "ContactImportChunk"
+	ReadsOf_HasChunksWith     = "ContactImportChunk"
+	ReadsOf_ByChunksCount     = "ContactImportChunk"
+	ReadsOf_ByChunks          = "ContactImportChunk"
+	ReadsOf_HasReportRows     = "ContactImportReportRow"
+	ReadsOf_HasReportRowsWith = "ContactImportReportRow"
+	ReadsOf_ByReportRowsCount = "ContactImportReportRow"
+	ReadsOf_ByReportRows      = "ContactImportReportRow"
+)
+
 // Values is every value of the State enum, in the schema's order.
 func (State) Values() []string {
 	return []string{"uploaded", "ready", "running", "cancelled", "failed", "done"}

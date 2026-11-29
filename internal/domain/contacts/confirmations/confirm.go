@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -83,15 +82,12 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 // contact.consent_superseded for the Contact the link was issued to; one gone by now has nobody to
 // name.
 func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time) error {
-	if contactID == 0 {
-		return nil
-	}
-	exists, err := s.Contact().Query().Where(contact.ID(contactID)).Exist(ctx)
-	if err != nil || !exists {
+	holder, err := m.locks.Referenced(ctx, s, contactID)
+	if err != nil || holder == 0 {
 		return err
 	}
 	return m.bus.PublishIn(ctx, s, &events.ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID(), ContactID: contactID, Email: address,
+		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
 		Channel: string(channels.Email), Observation: events.ObservationStart, ObservedAt: at,
 	})
 }

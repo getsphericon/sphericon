@@ -172,7 +172,8 @@ func TestSendDeliversWithConfiguredDefaults(t *testing.T) {
 	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", FromName: "Acme"})
 
 	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
-		To: "rcpt@example.com", Subject: "Hello", Text: "plain body",
+		Unsigned: true,
+		To:       "rcpt@example.com", Subject: "Hello", Text: "plain body",
 	})
 	require.NoError(t, err)
 	assert.NotEmpty(t, receipt.MessageID)
@@ -194,7 +195,7 @@ func TestSendDeliversToAnIPv6LiteralHost(t *testing.T) {
 	srv := newTestServerOn(t.Context(), t, "[::1]:0", false)
 	sender := build(t, smtp.Config{Host: "::1", Port: srv.port, From: "noreply@acme.com"})
 
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "Over IPv6", Text: "x"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "Over IPv6", Text: "x"})
 	require.NoError(t, err)
 
 	got := srv.captured()
@@ -209,10 +210,11 @@ func TestSendDeliversTheMessageDKIMSigned(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
 	keys := dkimtest.New(t, "acme.com")
 	sender := buildWith(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "news@acme.com", FromName: "Acme"},
-		messaging.Deps{DKIMKeys: keys})
+		messaging.Deps{})
 
 	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
-		To: "rcpt@example.com", Subject: "Hello", HTML: "<p>hi</p>", Text: "hi",
+		DKIMKey: keys.Key(),
+		To:      "rcpt@example.com", Subject: "Hello", HTML: "<p>hi</p>", Text: "hi",
 		ListUnsubscribeURL: "https://acme.com/e/u/tok",
 	})
 	require.NoError(t, err)
@@ -231,7 +233,7 @@ func TestSendDeliversTheMessageDKIMSigned(t *testing.T) {
 func TestSendRefusesAnUnverifiedFromDomain(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
 	sender := buildWith(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "news@other.com"},
-		messaging.Deps{DKIMKeys: dkimtest.New(t, "acme.com")})
+		messaging.Deps{})
 
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.ErrorIs(t, err, messaging.ErrUnverifiedSendingDomain)
@@ -243,7 +245,8 @@ func TestSendMessageFromOverridesDefault(t *testing.T) {
 	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", FromName: "Acme"})
 
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{
-		From: "news@acme.com", FromName: "News", To: "rcpt@example.com", Subject: "s", HTML: "<p>x</p>",
+		Unsigned: true,
+		From:     "news@acme.com", FromName: "News", To: "rcpt@example.com", Subject: "s", HTML: "<p>x</p>",
 	})
 	require.NoError(t, err)
 
@@ -259,7 +262,7 @@ func TestSendAuthenticatesWhenCredentialsSet(t *testing.T) {
 		Host: "127.0.0.1", Port: srv.port, Username: "user", Password: "secret", From: "noreply@acme.com",
 	})
 
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.NoError(t, err)
 
 	got := srv.captured()
@@ -270,12 +273,12 @@ func TestSendAuthenticatesWhenCredentialsSet(t *testing.T) {
 
 func TestSendErrors(t *testing.T) {
 	ctx := t.Context()
-	msg := messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"}
+	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
 
 	t.Run("invalid message", func(t *testing.T) {
 		srv := newTestServer(ctx, t, false)
 		sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"})
-		_, err := sender.Send(ctx, messaging.EmailMessage{To: "not-an-address", Text: "x"})
+		_, err := sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: "not-an-address", Text: "x"})
 		require.ErrorContains(t, err, "invalid to address")
 		assert.Empty(t, srv.captured())
 	})
@@ -381,7 +384,7 @@ func TestSendRefusesAPrivateHostUnlessAllowed(t *testing.T) {
 	built, err := smtp.Descriptor().Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 
-	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{To: "r@example.com", Subject: "s", Text: "t"})
+	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "r@example.com", Subject: "s", Text: "t"})
 	require.ErrorContains(t, err, "non-public address")
 	assert.Empty(t, srv.captured())
 }
@@ -396,7 +399,7 @@ func TestSendRefusesSpecialPurposeAddresses(t *testing.T) {
 		require.NoError(t, err)
 
 		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
-		_, err = built.(messaging.EmailSender).Send(ctx, messaging.EmailMessage{To: "r@example.com", Subject: "s", Text: "t"})
+		_, err = built.(messaging.EmailSender).Send(ctx, messaging.EmailMessage{Unsigned: true, To: "r@example.com", Subject: "s", Text: "t"})
 		cancel()
 		require.ErrorContains(t, err, "non-public address", host)
 	}
@@ -406,10 +409,11 @@ func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
 	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", ReplyTo: "help@acme.com"})
 
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "rcpt@example.com", Subject: "s", Text: "x"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.NoError(t, err)
 	_, err = sender.Send(t.Context(), messaging.EmailMessage{
-		To: "rcpt@example.com", Subject: "s", Text: "x", ReplyTo: "other@acme.com",
+		Unsigned: true,
+		To:       "rcpt@example.com", Subject: "s", Text: "x", ReplyTo: "other@acme.com",
 	})
 	require.NoError(t, err)
 

@@ -80,6 +80,31 @@ var useCases = []string{"internal/usecase", "ee/usecase"}
 
 var domain = []string{"internal/domain", "ee/domain"}
 
+// contexts run from the bottom of the domain to the top (ADR 0102, ADR 0194).
+var contexts = []string{"identity", "contacts", "content", "sending", "orchestration", "insights", "instance"}
+
+// Contexts lists the domain contexts from lowest to highest.
+func Contexts() []string { return slices.Clone(contexts) }
+
+// ContextOf is the domain context of a core or Edition package, or "" for a package outside them.
+func ContextOf(path string) string {
+	for _, root := range domain {
+		if rel, ok := strings.CutPrefix(path, Module+root+"/"); ok {
+			name, _, _ := strings.Cut(rel, "/")
+			if slices.Contains(contexts, name) {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// MayDependOn reports whether both contexts are known and the dependency is in the same or a lower context.
+func MayDependOn(from, dependency string) bool {
+	target := slices.Index(contexts, dependency)
+	return target >= 0 && slices.Index(contexts, from) >= target
+}
+
 // testOrGenerated are the generated ent package, the test harness (which only tests import) and the
 // end-to-end suite behind its build tag.
 var testOrGenerated = []string{"ent", "internal/testhelper", "e2e"}

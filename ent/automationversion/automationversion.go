@@ -247,6 +247,21 @@ func newRunsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasAutomation     = ""
+	ReadsOf_HasAutomationWith = "Automation"
+	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasRuns           = "AutomationRun"
+	ReadsOf_HasRunsWith       = "AutomationRun"
+	ReadsOf_ByRunsCount       = "AutomationRun"
+	ReadsOf_ByRuns            = "AutomationRun"
+)
+
 // Values is every value of the EntryPolicy enum, in the schema's order.
 func (EntryPolicy) Values() []string {
 	return []string{"once", "again"}

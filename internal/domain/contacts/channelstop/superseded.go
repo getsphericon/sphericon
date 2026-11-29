@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
@@ -18,7 +19,7 @@ import (
 // observation with none (one recorded by hand) records it each time.
 func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, contactIDs []int64, e *events.ConsentSuperseded) error {
 	for _, id := range contactIDs {
-		c, err := s.Contact().Get(ctx, id)
+		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
 		if ent.IsNotFound(err) {
 			continue
 		}

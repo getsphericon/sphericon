@@ -104,7 +104,7 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	if err != nil {
 		return nil, err
 	}
-	preview, err := h.segments.Preview(ctx, auth.TokenScoped(ctx), in)
+	preview, err := h.segmentPreview.Run(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}

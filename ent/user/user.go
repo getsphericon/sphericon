@@ -383,3 +383,38 @@ func newConsentRecordsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConsentRecordsTable, ConsentRecordsColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasMemberships              = "Membership"
+	ReadsOf_HasMembershipsWith          = "Membership"
+	ReadsOf_ByMembershipsCount          = "Membership"
+	ReadsOf_ByMemberships               = "Membership"
+	ReadsOf_HasSentInvitations          = "Invitation"
+	ReadsOf_HasSentInvitationsWith      = "Invitation"
+	ReadsOf_BySentInvitationsCount      = "Invitation"
+	ReadsOf_BySentInvitations           = "Invitation"
+	ReadsOf_HasSecondFactor             = "SecondFactor"
+	ReadsOf_HasSecondFactorWith         = "SecondFactor"
+	ReadsOf_BySecondFactorField         = "SecondFactor"
+	ReadsOf_HasRecoveryCodes            = "RecoveryCode"
+	ReadsOf_HasRecoveryCodesWith        = "RecoveryCode"
+	ReadsOf_ByRecoveryCodesCount        = "RecoveryCode"
+	ReadsOf_ByRecoveryCodes             = "RecoveryCode"
+	ReadsOf_HasPasskeys                 = "Passkey"
+	ReadsOf_HasPasskeysWith             = "Passkey"
+	ReadsOf_ByPasskeysCount             = "Passkey"
+	ReadsOf_ByPasskeys                  = "Passkey"
+	ReadsOf_HasIdentities               = "UserIdentity"
+	ReadsOf_HasIdentitiesWith           = "UserIdentity"
+	ReadsOf_ByIdentitiesCount           = "UserIdentity"
+	ReadsOf_ByIdentities                = "UserIdentity"
+	ReadsOf_HasSignupSurveyResponse     = "SignupSurveyResponse"
+	ReadsOf_HasSignupSurveyResponseWith = "SignupSurveyResponse"
+	ReadsOf_BySignupSurveyResponseField = "SignupSurveyResponse"
+	ReadsOf_HasConsentRecords           = "ConsentRecord"
+	ReadsOf_HasConsentRecordsWith       = "ConsentRecord"
+	ReadsOf_ByConsentRecordsCount       = "ConsentRecord"
+	ReadsOf_ByConsentRecords            = "ConsentRecord"
+)

@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -32,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -55,13 +55,14 @@ type Shared struct {
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
 	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues      *orders.Revenues
-	Contacts      *contacts.Module
-	Erasure       *contacterasure.UseCase
-	Segments      *segments.Module
-	SegmentSaving *segmentsaving.UseCase
-	Tags          *tags.Module
-	TagDeletion   *tagdeletion.UseCase
+	Revenues       *orders.Revenues
+	Contacts       *contacts.Module
+	Erasure        *contacterasure.UseCase
+	Segments       *segments.Module
+	SegmentSaving  *segmentsaving.UseCase
+	SegmentPreview *segmentpreview.UseCase
+	Tags           *tags.Module
+	TagDeletion    *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).
@@ -79,7 +80,7 @@ type Shared struct {
 	BrandKitSaving *brandkitsaving.UseCase
 	Webhooks       *webhookendpoints.Module
 	Outbound       *outboundmessages.Module
-	Bindings       *bindings.Module
+
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).

@@ -276,6 +276,14 @@ func newUserStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasUser     = ""
+	ReadsOf_HasUserWith = "User"
+	ReadsOf_ByUserField = "User"
+)
+
 // Values is every value of the Role enum, in the schema's order.
 func (Role) Values() []string {
 	return []string{"founder", "marketer", "developer", "product", "other"}

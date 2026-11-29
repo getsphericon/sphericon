@@ -14,8 +14,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -275,7 +276,7 @@ func classifyTelegram(err error) error {
 // the chat is no Destination any more.
 func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ events.Publisher, integ *ent.Integration, _ Request, to target, messageID int64) (skipreason.Reason, error) {
 	gone := bindings.Removal{Destination: to.dest, DedupKey: fmt.Sprintf("%s:gone:%d:%s", systemevent.TelegramUnbound, messageID, to.dest)}
-	if err := c.m.chats.Remove(ctx, s, integ, gone); err != nil {
+	if err := c.m.chats.Remove(ctx, s, integ.ID, gone); err != nil {
 		return "", err
 	}
 	return skipreason.NoDestination, nil
@@ -289,10 +290,14 @@ func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 	if integ != nil {
 		integrationID = integ.ID
 	}
+	contactID, err := contactlock.New().Referenced(ctx, s, lo.FromPtr(msg.ContactID))
+	if err != nil {
+		return err
+	}
 	return pub.Publish(ctx, &events.TelegramStopObserved{
 		WorkspaceID: s.WorkspaceID(),
 		Destination: to.dest, IntegrationID: integrationID, Via: events.UnsubscribedByBlock,
-		OutboundMessageID: msg.ID, ContactID: lo.FromPtr(msg.ContactID), BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
+		OutboundMessageID: msg.ID, ContactID: contactID, BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
 		ObservedAt: now, DedupID: fmt.Sprintf("telegram:%d:send:%d:%s", integrationID, msg.ID, to.dest),
 	})
 }
@@ -301,7 +306,7 @@ func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
 	e := &events.TelegramSent{
 		WorkspaceID:       f.workspaceID,
-		ContactID:         f.req.contactID(),
+		ContactID:         f.contactID,
 		Destination:       f.dest,
 		BroadcastID:       f.req.broadcastID(),
 		AutomationID:      f.req.automationID(),
