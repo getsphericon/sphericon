@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -65,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -130,6 +132,8 @@ type WorkspaceQuery struct {
 	withSendingWindows                 *SendingWindowQuery
 	withBroadcasts                     *BroadcastQuery
 	withBroadcastAuthors               *BroadcastAuthorQuery
+	withAutomationAuthors              *AutomationAuthorQuery
+	withRuleAuthors                    *RuleAuthorQuery
 	withBroadcastRecipients            *BroadcastRecipientQuery
 	withBroadcastFigures               *BroadcastFigureQuery
 	withAutomationFigures              *AutomationFigureQuery
@@ -966,6 +970,50 @@ func (_q *WorkspaceQuery) QueryBroadcastAuthors() *BroadcastAuthorQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(broadcastauthor.Table, broadcastauthor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastAuthorsTable, workspace.BroadcastAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAutomationAuthors chains the current query on the "automation_authors" edge.
+func (_q *WorkspaceQuery) QueryAutomationAuthors() *AutomationAuthorQuery {
+	query := (&AutomationAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(automationauthor.Table, automationauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationAuthorsTable, workspace.AutomationAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRuleAuthors chains the current query on the "rule_authors" edge.
+func (_q *WorkspaceQuery) QueryRuleAuthors() *RuleAuthorQuery {
+	query := (&RuleAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(ruleauthor.Table, ruleauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RuleAuthorsTable, workspace.RuleAuthorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1992,6 +2040,8 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingWindows:                 _q.withSendingWindows.Clone(),
 		withBroadcasts:                     _q.withBroadcasts.Clone(),
 		withBroadcastAuthors:               _q.withBroadcastAuthors.Clone(),
+		withAutomationAuthors:              _q.withAutomationAuthors.Clone(),
+		withRuleAuthors:                    _q.withRuleAuthors.Clone(),
 		withBroadcastRecipients:            _q.withBroadcastRecipients.Clone(),
 		withBroadcastFigures:               _q.withBroadcastFigures.Clone(),
 		withAutomationFigures:              _q.withAutomationFigures.Clone(),
@@ -2417,6 +2467,28 @@ func (_q *WorkspaceQuery) WithBroadcastAuthors(opts ...func(*BroadcastAuthorQuer
 		opt(query)
 	}
 	_q.withBroadcastAuthors = query
+	return _q
+}
+
+// WithAutomationAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "automation_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAutomationAuthors(opts ...func(*AutomationAuthorQuery)) *WorkspaceQuery {
+	query := (&AutomationAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomationAuthors = query
+	return _q
+}
+
+// WithRuleAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "rule_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithRuleAuthors(opts ...func(*RuleAuthorQuery)) *WorkspaceQuery {
+	query := (&RuleAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRuleAuthors = query
 	return _q
 }
 
@@ -2894,7 +2966,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [71]bool{
+		loadedTypes = [73]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -2930,6 +3002,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingWindows != nil,
 			_q.withBroadcasts != nil,
 			_q.withBroadcastAuthors != nil,
+			_q.withAutomationAuthors != nil,
+			_q.withRuleAuthors != nil,
 			_q.withBroadcastRecipients != nil,
 			_q.withBroadcastFigures != nil,
 			_q.withAutomationFigures != nil,
@@ -3239,6 +3313,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadBroadcastAuthors(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.BroadcastAuthors = []*BroadcastAuthor{} },
 			func(n *Workspace, e *BroadcastAuthor) { n.Edges.BroadcastAuthors = append(n.Edges.BroadcastAuthors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAutomationAuthors; query != nil {
+		if err := _q.loadAutomationAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AutomationAuthors = []*AutomationAuthor{} },
+			func(n *Workspace, e *AutomationAuthor) {
+				n.Edges.AutomationAuthors = append(n.Edges.AutomationAuthors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRuleAuthors; query != nil {
+		if err := _q.loadRuleAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.RuleAuthors = []*RuleAuthor{} },
+			func(n *Workspace, e *RuleAuthor) { n.Edges.RuleAuthors = append(n.Edges.RuleAuthors, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4560,6 +4650,66 @@ func (_q *WorkspaceQuery) loadBroadcastAuthors(ctx context.Context, query *Broad
 	}
 	query.Where(predicate.BroadcastAuthor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.BroadcastAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAutomationAuthors(ctx context.Context, query *AutomationAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(automationauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.AutomationAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AutomationAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadRuleAuthors(ctx context.Context, query *RuleAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *RuleAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(ruleauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.RuleAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.RuleAuthorsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

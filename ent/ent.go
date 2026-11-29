@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -78,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -173,6 +175,7 @@ func checkColumn(t, c string) error {
 			auditentry.Table:                    auditentry.ValidColumn,
 			authattempt.Table:                   authattempt.ValidColumn,
 			automation.Table:                    automation.ValidColumn,
+			automationauthor.Table:              automationauthor.ValidColumn,
 			automationfigure.Table:              automationfigure.ValidColumn,
 			automationoccurrencecursor.Table:    automationoccurrencecursor.ValidColumn,
 			automationrun.Table:                 automationrun.ValidColumn,
@@ -235,6 +238,7 @@ func checkColumn(t, c string) error {
 			providerlimiter.Table:               providerlimiter.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,
 			rule.Table:                          rule.ValidColumn,
+			ruleauthor.Table:                    ruleauthor.ValidColumn,
 			rulefiring.Table:                    rulefiring.ValidColumn,
 			ruleversion.Table:                   ruleversion.ValidColumn,
 			ruleversiontrigger.Table:            ruleversiontrigger.ValidColumn,

@@ -2216,6 +2216,38 @@ func (s *AuthorUser) SetName(val string) {
 	s.Name = val
 }
 
+// What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
+// last published. It warns and never blocks.
+// Ref: #/components/schemas/AutomationDraftReview
+type AutomationDraftReview struct {
+	// The automation's revision the review was computed on (ADR 0119): Publish names the revision it
+	// approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the automation's draft since it was last published, earliest first; none
+	// when it has no draft.
+	Authors []Author `json:"authors"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *AutomationDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *AutomationDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// SetRevision sets the value of Revision.
+func (s *AutomationDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *AutomationDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -30152,6 +30184,37 @@ func NewRulePropertyLeafRuleConditionNodeSum(v RulePropertyLeaf) RuleConditionNo
 	var s RuleConditionNodeSum
 	s.SetRulePropertyLeaf(v)
 	return s
+}
+
+// What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last
+// published. It warns and never blocks.
+// Ref: #/components/schemas/RuleDraftReview
+type RuleDraftReview struct {
+	// The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the rule's draft since it was last published, earliest first; none when
+	// it has no draft.
+	Authors []Author `json:"authors"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *RuleDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *RuleDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// SetRevision sets the value of Revision.
+func (s *RuleDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *RuleDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // One Action a Rule would run, described without running it.

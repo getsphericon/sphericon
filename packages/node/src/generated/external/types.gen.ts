@@ -499,6 +499,20 @@ export type AuthorUser = {
 };
 
 /**
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ */
+export type AutomationDraftReview = {
+  /**
+   * The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+};
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const AutomationHttpErrorKind = { INVALID_BODY: 'invalid_body' } as const;
@@ -6542,6 +6556,20 @@ export type RuleConditionNodeInput = ({
 } & RulePropertyLeafInput);
 
 /**
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ */
+export type RuleDraftReview = {
+  /**
+   * The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+};
+
+/**
  * One Action a Rule would run, described without running it
  */
 export type RuleDryRunAction = {
@@ -10620,6 +10648,41 @@ export type AutomationsRevertResponses = {
 
 export type AutomationsRevertResponse = AutomationsRevertResponses[keyof AutomationsRevertResponses];
 
+export type AutomationsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/automations/{id}/review';
+};
+
+export type AutomationsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsReviewError = AutomationsReviewErrors[keyof AutomationsReviewErrors];
+
+export type AutomationsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: AutomationDraftReview;
+};
+
+export type AutomationsReviewResponse = AutomationsReviewResponses[keyof AutomationsReviewResponses];
+
 export type AutomationsUnarchiveData = {
   body?: never;
   path: {
@@ -13094,6 +13157,41 @@ export type RulesRevertResponses = {
 };
 
 export type RulesRevertResponse = RulesRevertResponses[keyof RulesRevertResponses];
+
+export type RulesReviewData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/rules/{id}/review';
+};
+
+export type RulesReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type RulesReviewError = RulesReviewErrors[keyof RulesReviewErrors];
+
+export type RulesReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: RuleDraftReview;
+};
+
+export type RulesReviewResponse = RulesReviewResponses[keyof RulesReviewResponses];
 
 export type RuleFiringsListData = {
   body?: never;

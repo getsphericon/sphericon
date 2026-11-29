@@ -157,6 +157,10 @@ type WorkspaceEdges struct {
 	Broadcasts []*Broadcast `json:"broadcasts,omitempty"`
 	// BroadcastAuthors holds the value of the broadcast_authors edge.
 	BroadcastAuthors []*BroadcastAuthor `json:"broadcast_authors,omitempty"`
+	// AutomationAuthors holds the value of the automation_authors edge.
+	AutomationAuthors []*AutomationAuthor `json:"automation_authors,omitempty"`
+	// RuleAuthors holds the value of the rule_authors edge.
+	RuleAuthors []*RuleAuthor `json:"rule_authors,omitempty"`
 	// BroadcastRecipients holds the value of the broadcast_recipients edge.
 	BroadcastRecipients []*BroadcastRecipient `json:"broadcast_recipients,omitempty"`
 	// BroadcastFigures holds the value of the broadcast_figures edge.
@@ -231,7 +235,7 @@ type WorkspaceEdges struct {
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [71]bool
+	loadedTypes [73]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -549,10 +553,28 @@ func (e WorkspaceEdges) BroadcastAuthorsOrErr() ([]*BroadcastAuthor, error) {
 	return nil, &NotLoadedError{edge: "broadcast_authors"}
 }
 
+// AutomationAuthorsOrErr returns the AutomationAuthors value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) AutomationAuthorsOrErr() ([]*AutomationAuthor, error) {
+	if e.loadedTypes[35] {
+		return e.AutomationAuthors, nil
+	}
+	return nil, &NotLoadedError{edge: "automation_authors"}
+}
+
+// RuleAuthorsOrErr returns the RuleAuthors value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) RuleAuthorsOrErr() ([]*RuleAuthor, error) {
+	if e.loadedTypes[36] {
+		return e.RuleAuthors, nil
+	}
+	return nil, &NotLoadedError{edge: "rule_authors"}
+}
+
 // BroadcastRecipientsOrErr returns the BroadcastRecipients value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) BroadcastRecipientsOrErr() ([]*BroadcastRecipient, error) {
-	if e.loadedTypes[35] {
+	if e.loadedTypes[37] {
 		return e.BroadcastRecipients, nil
 	}
 	return nil, &NotLoadedError{edge: "broadcast_recipients"}
@@ -561,7 +583,7 @@ func (e WorkspaceEdges) BroadcastRecipientsOrErr() ([]*BroadcastRecipient, error
 // BroadcastFiguresOrErr returns the BroadcastFigures value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) BroadcastFiguresOrErr() ([]*BroadcastFigure, error) {
-	if e.loadedTypes[36] {
+	if e.loadedTypes[38] {
 		return e.BroadcastFigures, nil
 	}
 	return nil, &NotLoadedError{edge: "broadcast_figures"}
@@ -570,7 +592,7 @@ func (e WorkspaceEdges) BroadcastFiguresOrErr() ([]*BroadcastFigure, error) {
 // AutomationFiguresOrErr returns the AutomationFigures value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationFiguresOrErr() ([]*AutomationFigure, error) {
-	if e.loadedTypes[37] {
+	if e.loadedTypes[39] {
 		return e.AutomationFigures, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_figures"}
@@ -579,7 +601,7 @@ func (e WorkspaceEdges) AutomationFiguresOrErr() ([]*AutomationFigure, error) {
 // AutomationSkippedEntriesOrErr returns the AutomationSkippedEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationSkippedEntriesOrErr() ([]*AutomationSkippedEntry, error) {
-	if e.loadedTypes[38] {
+	if e.loadedTypes[40] {
 		return e.AutomationSkippedEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_skipped_entries"}
@@ -588,7 +610,7 @@ func (e WorkspaceEdges) AutomationSkippedEntriesOrErr() ([]*AutomationSkippedEnt
 // AutomationOccurrenceCursorsOrErr returns the AutomationOccurrenceCursors value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationOccurrenceCursorsOrErr() ([]*AutomationOccurrenceCursor, error) {
-	if e.loadedTypes[39] {
+	if e.loadedTypes[41] {
 		return e.AutomationOccurrenceCursors, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_occurrence_cursors"}
@@ -597,7 +619,7 @@ func (e WorkspaceEdges) AutomationOccurrenceCursorsOrErr() ([]*AutomationOccurre
 // EmailTemplatesOrErr returns the EmailTemplates value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) EmailTemplatesOrErr() ([]*EmailTemplate, error) {
-	if e.loadedTypes[40] {
+	if e.loadedTypes[42] {
 		return e.EmailTemplates, nil
 	}
 	return nil, &NotLoadedError{edge: "email_templates"}
@@ -606,7 +628,7 @@ func (e WorkspaceEdges) EmailTemplatesOrErr() ([]*EmailTemplate, error) {
 // EmailTemplateAuthorsOrErr returns the EmailTemplateAuthors value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) EmailTemplateAuthorsOrErr() ([]*EmailTemplateAuthor, error) {
-	if e.loadedTypes[41] {
+	if e.loadedTypes[43] {
 		return e.EmailTemplateAuthors, nil
 	}
 	return nil, &NotLoadedError{edge: "email_template_authors"}
@@ -615,7 +637,7 @@ func (e WorkspaceEdges) EmailTemplateAuthorsOrErr() ([]*EmailTemplateAuthor, err
 // EmailTemplateTransactionalUsesOrErr returns the EmailTemplateTransactionalUses value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) EmailTemplateTransactionalUsesOrErr() ([]*EmailTemplateTransactionalUse, error) {
-	if e.loadedTypes[42] {
+	if e.loadedTypes[44] {
 		return e.EmailTemplateTransactionalUses, nil
 	}
 	return nil, &NotLoadedError{edge: "email_template_transactional_uses"}
@@ -624,7 +646,7 @@ func (e WorkspaceEdges) EmailTemplateTransactionalUsesOrErr() ([]*EmailTemplateT
 // BrandKitsOrErr returns the BrandKits value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) BrandKitsOrErr() ([]*BrandKit, error) {
-	if e.loadedTypes[43] {
+	if e.loadedTypes[45] {
 		return e.BrandKits, nil
 	}
 	return nil, &NotLoadedError{edge: "brand_kits"}
@@ -633,7 +655,7 @@ func (e WorkspaceEdges) BrandKitsOrErr() ([]*BrandKit, error) {
 // IdentitySecretsOrErr returns the IdentitySecrets value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) IdentitySecretsOrErr() ([]*IdentitySecret, error) {
-	if e.loadedTypes[44] {
+	if e.loadedTypes[46] {
 		return e.IdentitySecrets, nil
 	}
 	return nil, &NotLoadedError{edge: "identity_secrets"}
@@ -642,7 +664,7 @@ func (e WorkspaceEdges) IdentitySecretsOrErr() ([]*IdentitySecret, error) {
 // AutomationsOrErr returns the Automations value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationsOrErr() ([]*Automation, error) {
-	if e.loadedTypes[45] {
+	if e.loadedTypes[47] {
 		return e.Automations, nil
 	}
 	return nil, &NotLoadedError{edge: "automations"}
@@ -651,7 +673,7 @@ func (e WorkspaceEdges) AutomationsOrErr() ([]*Automation, error) {
 // AutomationVersionsOrErr returns the AutomationVersions value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationVersionsOrErr() ([]*AutomationVersion, error) {
-	if e.loadedTypes[46] {
+	if e.loadedTypes[48] {
 		return e.AutomationVersions, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_versions"}
@@ -660,7 +682,7 @@ func (e WorkspaceEdges) AutomationVersionsOrErr() ([]*AutomationVersion, error) 
 // AutomationRunsOrErr returns the AutomationRuns value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationRunsOrErr() ([]*AutomationRun, error) {
-	if e.loadedTypes[47] {
+	if e.loadedTypes[49] {
 		return e.AutomationRuns, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_runs"}
@@ -669,7 +691,7 @@ func (e WorkspaceEdges) AutomationRunsOrErr() ([]*AutomationRun, error) {
 // AutomationStepRecordsOrErr returns the AutomationStepRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AutomationStepRecordsOrErr() ([]*AutomationStepRecord, error) {
-	if e.loadedTypes[48] {
+	if e.loadedTypes[50] {
 		return e.AutomationStepRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "automation_step_records"}
@@ -678,7 +700,7 @@ func (e WorkspaceEdges) AutomationStepRecordsOrErr() ([]*AutomationStepRecord, e
 // RulesOrErr returns the Rules value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) RulesOrErr() ([]*Rule, error) {
-	if e.loadedTypes[49] {
+	if e.loadedTypes[51] {
 		return e.Rules, nil
 	}
 	return nil, &NotLoadedError{edge: "rules"}
@@ -687,7 +709,7 @@ func (e WorkspaceEdges) RulesOrErr() ([]*Rule, error) {
 // RuleVersionsOrErr returns the RuleVersions value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) RuleVersionsOrErr() ([]*RuleVersion, error) {
-	if e.loadedTypes[50] {
+	if e.loadedTypes[52] {
 		return e.RuleVersions, nil
 	}
 	return nil, &NotLoadedError{edge: "rule_versions"}
@@ -696,7 +718,7 @@ func (e WorkspaceEdges) RuleVersionsOrErr() ([]*RuleVersion, error) {
 // RuleVersionTriggersOrErr returns the RuleVersionTriggers value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) RuleVersionTriggersOrErr() ([]*RuleVersionTrigger, error) {
-	if e.loadedTypes[51] {
+	if e.loadedTypes[53] {
 		return e.RuleVersionTriggers, nil
 	}
 	return nil, &NotLoadedError{edge: "rule_version_triggers"}
@@ -705,7 +727,7 @@ func (e WorkspaceEdges) RuleVersionTriggersOrErr() ([]*RuleVersionTrigger, error
 // RuleFiringsOrErr returns the RuleFirings value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) RuleFiringsOrErr() ([]*RuleFiring, error) {
-	if e.loadedTypes[52] {
+	if e.loadedTypes[54] {
 		return e.RuleFirings, nil
 	}
 	return nil, &NotLoadedError{edge: "rule_firings"}
@@ -714,7 +736,7 @@ func (e WorkspaceEdges) RuleFiringsOrErr() ([]*RuleFiring, error) {
 // WebhookEndpointsOrErr returns the WebhookEndpoints value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointsOrErr() ([]*WebhookEndpoint, error) {
-	if e.loadedTypes[53] {
+	if e.loadedTypes[55] {
 		return e.WebhookEndpoints, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoints"}
@@ -723,7 +745,7 @@ func (e WorkspaceEdges) WebhookEndpointsOrErr() ([]*WebhookEndpoint, error) {
 // SuppressionsOrErr returns the Suppressions value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SuppressionsOrErr() ([]*Suppression, error) {
-	if e.loadedTypes[54] {
+	if e.loadedTypes[56] {
 		return e.Suppressions, nil
 	}
 	return nil, &NotLoadedError{edge: "suppressions"}
@@ -732,7 +754,7 @@ func (e WorkspaceEdges) SuppressionsOrErr() ([]*Suppression, error) {
 // UnsubscribesOrErr returns the Unsubscribes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) UnsubscribesOrErr() ([]*Unsubscribe, error) {
-	if e.loadedTypes[55] {
+	if e.loadedTypes[57] {
 		return e.Unsubscribes, nil
 	}
 	return nil, &NotLoadedError{edge: "unsubscribes"}
@@ -741,7 +763,7 @@ func (e WorkspaceEdges) UnsubscribesOrErr() ([]*Unsubscribe, error) {
 // ConfirmationsOrErr returns the Confirmations value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ConfirmationsOrErr() ([]*Confirmation, error) {
-	if e.loadedTypes[56] {
+	if e.loadedTypes[58] {
 		return e.Confirmations, nil
 	}
 	return nil, &NotLoadedError{edge: "confirmations"}
@@ -750,7 +772,7 @@ func (e WorkspaceEdges) ConfirmationsOrErr() ([]*Confirmation, error) {
 // ConsentStampsOrErr returns the ConsentStamps value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ConsentStampsOrErr() ([]*ConsentStamp, error) {
-	if e.loadedTypes[57] {
+	if e.loadedTypes[59] {
 		return e.ConsentStamps, nil
 	}
 	return nil, &NotLoadedError{edge: "consent_stamps"}
@@ -759,7 +781,7 @@ func (e WorkspaceEdges) ConsentStampsOrErr() ([]*ConsentStamp, error) {
 // EngagementTrackingConsentsOrErr returns the EngagementTrackingConsents value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) EngagementTrackingConsentsOrErr() ([]*EngagementTrackingConsent, error) {
-	if e.loadedTypes[58] {
+	if e.loadedTypes[60] {
 		return e.EngagementTrackingConsents, nil
 	}
 	return nil, &NotLoadedError{edge: "engagement_tracking_consents"}
@@ -768,7 +790,7 @@ func (e WorkspaceEdges) EngagementTrackingConsentsOrErr() ([]*EngagementTracking
 // OutboundMessagesOrErr returns the OutboundMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) OutboundMessagesOrErr() ([]*OutboundMessage, error) {
-	if e.loadedTypes[59] {
+	if e.loadedTypes[61] {
 		return e.OutboundMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "outbound_messages"}
@@ -777,7 +799,7 @@ func (e WorkspaceEdges) OutboundMessagesOrErr() ([]*OutboundMessage, error) {
 // TrackedLinksOrErr returns the TrackedLinks value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) TrackedLinksOrErr() ([]*TrackedLink, error) {
-	if e.loadedTypes[60] {
+	if e.loadedTypes[62] {
 		return e.TrackedLinks, nil
 	}
 	return nil, &NotLoadedError{edge: "tracked_links"}
@@ -786,7 +808,7 @@ func (e WorkspaceEdges) TrackedLinksOrErr() ([]*TrackedLink, error) {
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[61] {
+	if e.loadedTypes[63] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -795,7 +817,7 @@ func (e WorkspaceEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // MembershipsOrErr returns the Memberships value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) MembershipsOrErr() ([]*Membership, error) {
-	if e.loadedTypes[62] {
+	if e.loadedTypes[64] {
 		return e.Memberships, nil
 	}
 	return nil, &NotLoadedError{edge: "memberships"}
@@ -804,7 +826,7 @@ func (e WorkspaceEdges) MembershipsOrErr() ([]*Membership, error) {
 // InvitationsOrErr returns the Invitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) InvitationsOrErr() ([]*Invitation, error) {
-	if e.loadedTypes[63] {
+	if e.loadedTypes[65] {
 		return e.Invitations, nil
 	}
 	return nil, &NotLoadedError{edge: "invitations"}
@@ -813,7 +835,7 @@ func (e WorkspaceEdges) InvitationsOrErr() ([]*Invitation, error) {
 // AuditEntriesOrErr returns the AuditEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AuditEntriesOrErr() ([]*AuditEntry, error) {
-	if e.loadedTypes[64] {
+	if e.loadedTypes[66] {
 		return e.AuditEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "audit_entries"}
@@ -822,7 +844,7 @@ func (e WorkspaceEdges) AuditEntriesOrErr() ([]*AuditEntry, error) {
 // ErasuresOrErr returns the Erasures value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ErasuresOrErr() ([]*Erasure, error) {
-	if e.loadedTypes[65] {
+	if e.loadedTypes[67] {
 		return e.Erasures, nil
 	}
 	return nil, &NotLoadedError{edge: "erasures"}
@@ -831,7 +853,7 @@ func (e WorkspaceEdges) ErasuresOrErr() ([]*Erasure, error) {
 // UsagesOrErr returns the Usages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
-	if e.loadedTypes[66] {
+	if e.loadedTypes[68] {
 		return e.Usages, nil
 	}
 	return nil, &NotLoadedError{edge: "usages"}
@@ -840,7 +862,7 @@ func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
 // IntegrationProviderStatesOrErr returns the IntegrationProviderStates value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProviderState, error) {
-	if e.loadedTypes[67] {
+	if e.loadedTypes[69] {
 		return e.IntegrationProviderStates, nil
 	}
 	return nil, &NotLoadedError{edge: "integration_provider_states"}
@@ -849,7 +871,7 @@ func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProvider
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[68] {
+	if e.loadedTypes[70] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -858,7 +880,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[69] {
+	if e.loadedTypes[71] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -869,7 +891,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[70] {
+	} else if e.loadedTypes[72] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1295,6 +1317,16 @@ func (_m *Workspace) QueryBroadcasts() *BroadcastQuery {
 // QueryBroadcastAuthors queries the "broadcast_authors" edge of the Workspace entity.
 func (_m *Workspace) QueryBroadcastAuthors() *BroadcastAuthorQuery {
 	return NewWorkspaceClient(_m.config).QueryBroadcastAuthors(_m)
+}
+
+// QueryAutomationAuthors queries the "automation_authors" edge of the Workspace entity.
+func (_m *Workspace) QueryAutomationAuthors() *AutomationAuthorQuery {
+	return NewWorkspaceClient(_m.config).QueryAutomationAuthors(_m)
+}
+
+// QueryRuleAuthors queries the "rule_authors" edge of the Workspace entity.
+func (_m *Workspace) QueryRuleAuthors() *RuleAuthorQuery {
+	return NewWorkspaceClient(_m.config).QueryRuleAuthors(_m)
 }
 
 // QueryBroadcastRecipients queries the "broadcast_recipients" edge of the Workspace entity.

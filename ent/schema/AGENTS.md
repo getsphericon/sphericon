@@ -19,7 +19,10 @@
   `WorkspaceMixin` (`broadcast_author.go`), its checks `AuthorTable`, its unique index of unapproved
   rows listed in `nullsNotDistinct`; the generation refuses one without the other. The scoped client
   records the scope's Author there in the transaction of a write that creates the row or changes an
-  `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`.
+  `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`. A
+  part of an object kept in rows of its own (a Versioned definition's version, a version's child
+  rows) is `AuthoredThrough{Edge}` the required unique edge to the entity it belongs to, and records
+  its authors in that entity's table (`automation_author.go`).
 - Migrations: **ent diffs, goose applies, Squawk lints, CI guards immutability.** `mise run db:generate <desc>`
   (`tools/db`, ent's diff engine as a library, no CLI and no checksum file) diffs the ent schema against
   `migrations/` in the scratch `<PGDATABASE>_diff` database (`SPHERICON_DIFF_DATABASE_URL`) and writes a goose `.sql` file;

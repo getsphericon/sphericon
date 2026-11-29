@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -79,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -140,6 +142,7 @@ const (
 	TypeAuditEntry                    = "AuditEntry"
 	TypeAuthAttempt                   = "AuthAttempt"
 	TypeAutomation                    = "Automation"
+	TypeAutomationAuthor              = "AutomationAuthor"
 	TypeAutomationFigure              = "AutomationFigure"
 	TypeAutomationOccurrenceCursor    = "AutomationOccurrenceCursor"
 	TypeAutomationRun                 = "AutomationRun"
@@ -202,6 +205,7 @@ const (
 	TypeProviderLimiter               = "ProviderLimiter"
 	TypeRecoveryCode                  = "RecoveryCode"
 	TypeRule                          = "Rule"
+	TypeRuleAuthor                    = "RuleAuthor"
 	TypeRuleFiring                    = "RuleFiring"
 	TypeRuleVersion                   = "RuleVersion"
 	TypeRuleVersionTrigger            = "RuleVersionTrigger"
@@ -5085,6 +5089,1263 @@ func (m *AutomationMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Automation edge %s", name)
+}
+
+// AutomationAuthorMutation represents an operation that mutates the AutomationAuthor nodes in the graph.
+type AutomationAuthorMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *int64
+	created_at        *time.Time
+	updated_at        *time.Time
+	kind              *authorkind.Kind
+	user_name         *string
+	token_name        *string
+	client_name       *string
+	client_host       *string
+	approved_at       *time.Time
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	automation        *int64
+	clearedautomation bool
+	user              *int64
+	cleareduser       bool
+	token             *int64
+	clearedtoken      bool
+	done              bool
+	oldValue          func(context.Context) (*AutomationAuthor, error)
+	predicates        []predicate.AutomationAuthor
+}
+
+var _ ent.Mutation = (*AutomationAuthorMutation)(nil)
+
+// automationauthorOption allows management of the mutation configuration using functional options.
+type automationauthorOption func(*AutomationAuthorMutation)
+
+// newAutomationAuthorMutation creates new mutation for the AutomationAuthor entity.
+func newAutomationAuthorMutation(c config, op Op, opts ...automationauthorOption) *AutomationAuthorMutation {
+	m := &AutomationAuthorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAutomationAuthor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAutomationAuthorID sets the ID field of the mutation.
+func withAutomationAuthorID(id int64) automationauthorOption {
+	return func(m *AutomationAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AutomationAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*AutomationAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AutomationAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAutomationAuthor sets the old AutomationAuthor of the mutation.
+func withAutomationAuthor(node *AutomationAuthor) automationauthorOption {
+	return func(m *AutomationAuthorMutation) {
+		m.oldValue = func(context.Context) (*AutomationAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AutomationAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AutomationAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AutomationAuthor entities.
+func (m *AutomationAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AutomationAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AutomationAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AutomationAuthor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AutomationAuthorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AutomationAuthorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AutomationAuthorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AutomationAuthorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AutomationAuthorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AutomationAuthorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *AutomationAuthorMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *AutomationAuthorMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *AutomationAuthorMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (m *AutomationAuthorMutation) SetAutomationID(i int64) {
+	m.automation = &i
+}
+
+// AutomationID returns the value of the "automation_id" field in the mutation.
+func (m *AutomationAuthorMutation) AutomationID() (r int64, exists bool) {
+	v := m.automation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldAutomationID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// ResetAutomationID resets all changes to the "automation_id" field.
+func (m *AutomationAuthorMutation) ResetAutomationID() {
+	m.automation = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *AutomationAuthorMutation) SetKind(a authorkind.Kind) {
+	m.kind = &a
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *AutomationAuthorMutation) Kind() (r authorkind.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *AutomationAuthorMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *AutomationAuthorMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *AutomationAuthorMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *AutomationAuthorMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[automationauthor.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *AutomationAuthorMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, automationauthor.FieldUserID)
+}
+
+// SetUserName sets the "user_name" field.
+func (m *AutomationAuthorMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *AutomationAuthorMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ClearUserName clears the value of the "user_name" field.
+func (m *AutomationAuthorMutation) ClearUserName() {
+	m.user_name = nil
+	m.clearedFields[automationauthor.FieldUserName] = struct{}{}
+}
+
+// UserNameCleared returns if the "user_name" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) UserNameCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldUserName]
+	return ok
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *AutomationAuthorMutation) ResetUserName() {
+	m.user_name = nil
+	delete(m.clearedFields, automationauthor.FieldUserName)
+}
+
+// SetTokenID sets the "token_id" field.
+func (m *AutomationAuthorMutation) SetTokenID(i int64) {
+	m.token = &i
+}
+
+// TokenID returns the value of the "token_id" field in the mutation.
+func (m *AutomationAuthorMutation) TokenID() (r int64, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenID returns the old "token_id" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// ClearTokenID clears the value of the "token_id" field.
+func (m *AutomationAuthorMutation) ClearTokenID() {
+	m.token = nil
+	m.clearedFields[automationauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenIDCleared returns if the "token_id" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) TokenIDCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldTokenID]
+	return ok
+}
+
+// ResetTokenID resets all changes to the "token_id" field.
+func (m *AutomationAuthorMutation) ResetTokenID() {
+	m.token = nil
+	delete(m.clearedFields, automationauthor.FieldTokenID)
+}
+
+// SetTokenName sets the "token_name" field.
+func (m *AutomationAuthorMutation) SetTokenName(s string) {
+	m.token_name = &s
+}
+
+// TokenName returns the value of the "token_name" field in the mutation.
+func (m *AutomationAuthorMutation) TokenName() (r string, exists bool) {
+	v := m.token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenName returns the old "token_name" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// ClearTokenName clears the value of the "token_name" field.
+func (m *AutomationAuthorMutation) ClearTokenName() {
+	m.token_name = nil
+	m.clearedFields[automationauthor.FieldTokenName] = struct{}{}
+}
+
+// TokenNameCleared returns if the "token_name" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) TokenNameCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldTokenName]
+	return ok
+}
+
+// ResetTokenName resets all changes to the "token_name" field.
+func (m *AutomationAuthorMutation) ResetTokenName() {
+	m.token_name = nil
+	delete(m.clearedFields, automationauthor.FieldTokenName)
+}
+
+// SetClientName sets the "client_name" field.
+func (m *AutomationAuthorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *AutomationAuthorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ClearClientName clears the value of the "client_name" field.
+func (m *AutomationAuthorMutation) ClearClientName() {
+	m.client_name = nil
+	m.clearedFields[automationauthor.FieldClientName] = struct{}{}
+}
+
+// ClientNameCleared returns if the "client_name" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) ClientNameCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldClientName]
+	return ok
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *AutomationAuthorMutation) ResetClientName() {
+	m.client_name = nil
+	delete(m.clearedFields, automationauthor.FieldClientName)
+}
+
+// SetClientHost sets the "client_host" field.
+func (m *AutomationAuthorMutation) SetClientHost(s string) {
+	m.client_host = &s
+}
+
+// ClientHost returns the value of the "client_host" field in the mutation.
+func (m *AutomationAuthorMutation) ClientHost() (r string, exists bool) {
+	v := m.client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientHost returns the old "client_host" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// ClearClientHost clears the value of the "client_host" field.
+func (m *AutomationAuthorMutation) ClearClientHost() {
+	m.client_host = nil
+	m.clearedFields[automationauthor.FieldClientHost] = struct{}{}
+}
+
+// ClientHostCleared returns if the "client_host" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) ClientHostCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldClientHost]
+	return ok
+}
+
+// ResetClientHost resets all changes to the "client_host" field.
+func (m *AutomationAuthorMutation) ResetClientHost() {
+	m.client_host = nil
+	delete(m.clearedFields, automationauthor.FieldClientHost)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *AutomationAuthorMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *AutomationAuthorMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the AutomationAuthor entity.
+// If the AutomationAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *AutomationAuthorMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[automationauthor.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *AutomationAuthorMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[automationauthor.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *AutomationAuthorMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, automationauthor.FieldApprovedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *AutomationAuthorMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[automationauthor.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *AutomationAuthorMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *AutomationAuthorMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *AutomationAuthorMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (m *AutomationAuthorMutation) ClearAutomation() {
+	m.clearedautomation = true
+	m.clearedFields[automationauthor.FieldAutomationID] = struct{}{}
+}
+
+// AutomationCleared reports if the "automation" edge to the Automation entity was cleared.
+func (m *AutomationAuthorMutation) AutomationCleared() bool {
+	return m.clearedautomation
+}
+
+// AutomationIDs returns the "automation" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationID instead. It exists only for internal usage by the builders.
+func (m *AutomationAuthorMutation) AutomationIDs() (ids []int64) {
+	if id := m.automation; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomation resets all changes to the "automation" edge.
+func (m *AutomationAuthorMutation) ResetAutomation() {
+	m.automation = nil
+	m.clearedautomation = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *AutomationAuthorMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[automationauthor.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *AutomationAuthorMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *AutomationAuthorMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *AutomationAuthorMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (m *AutomationAuthorMutation) ClearToken() {
+	m.clearedtoken = true
+	m.clearedFields[automationauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenCleared reports if the "token" edge to the ApiToken entity was cleared.
+func (m *AutomationAuthorMutation) TokenCleared() bool {
+	return m.TokenIDCleared() || m.clearedtoken
+}
+
+// TokenIDs returns the "token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TokenID instead. It exists only for internal usage by the builders.
+func (m *AutomationAuthorMutation) TokenIDs() (ids []int64) {
+	if id := m.token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetToken resets all changes to the "token" edge.
+func (m *AutomationAuthorMutation) ResetToken() {
+	m.token = nil
+	m.clearedtoken = false
+}
+
+// Where appends a list predicates to the AutomationAuthorMutation builder.
+func (m *AutomationAuthorMutation) Where(ps ...predicate.AutomationAuthor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AutomationAuthorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AutomationAuthorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AutomationAuthor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AutomationAuthorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AutomationAuthorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AutomationAuthor).
+func (m *AutomationAuthorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AutomationAuthorMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, automationauthor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, automationauthor.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, automationauthor.FieldWorkspaceID)
+	}
+	if m.automation != nil {
+		fields = append(fields, automationauthor.FieldAutomationID)
+	}
+	if m.kind != nil {
+		fields = append(fields, automationauthor.FieldKind)
+	}
+	if m.user != nil {
+		fields = append(fields, automationauthor.FieldUserID)
+	}
+	if m.user_name != nil {
+		fields = append(fields, automationauthor.FieldUserName)
+	}
+	if m.token != nil {
+		fields = append(fields, automationauthor.FieldTokenID)
+	}
+	if m.token_name != nil {
+		fields = append(fields, automationauthor.FieldTokenName)
+	}
+	if m.client_name != nil {
+		fields = append(fields, automationauthor.FieldClientName)
+	}
+	if m.client_host != nil {
+		fields = append(fields, automationauthor.FieldClientHost)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, automationauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AutomationAuthorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case automationauthor.FieldCreatedAt:
+		return m.CreatedAt()
+	case automationauthor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case automationauthor.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case automationauthor.FieldAutomationID:
+		return m.AutomationID()
+	case automationauthor.FieldKind:
+		return m.Kind()
+	case automationauthor.FieldUserID:
+		return m.UserID()
+	case automationauthor.FieldUserName:
+		return m.UserName()
+	case automationauthor.FieldTokenID:
+		return m.TokenID()
+	case automationauthor.FieldTokenName:
+		return m.TokenName()
+	case automationauthor.FieldClientName:
+		return m.ClientName()
+	case automationauthor.FieldClientHost:
+		return m.ClientHost()
+	case automationauthor.FieldApprovedAt:
+		return m.ApprovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AutomationAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case automationauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case automationauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case automationauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case automationauthor.FieldAutomationID:
+		return m.OldAutomationID(ctx)
+	case automationauthor.FieldKind:
+		return m.OldKind(ctx)
+	case automationauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case automationauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case automationauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case automationauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case automationauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case automationauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case automationauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AutomationAuthor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AutomationAuthorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case automationauthor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case automationauthor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case automationauthor.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case automationauthor.FieldAutomationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationID(v)
+		return nil
+	case automationauthor.FieldKind:
+		v, ok := value.(authorkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case automationauthor.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case automationauthor.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case automationauthor.FieldTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenID(v)
+		return nil
+	case automationauthor.FieldTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenName(v)
+		return nil
+	case automationauthor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case automationauthor.FieldClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientHost(v)
+		return nil
+	case automationauthor.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationAuthor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AutomationAuthorMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AutomationAuthorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AutomationAuthorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AutomationAuthor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AutomationAuthorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(automationauthor.FieldUserID) {
+		fields = append(fields, automationauthor.FieldUserID)
+	}
+	if m.FieldCleared(automationauthor.FieldUserName) {
+		fields = append(fields, automationauthor.FieldUserName)
+	}
+	if m.FieldCleared(automationauthor.FieldTokenID) {
+		fields = append(fields, automationauthor.FieldTokenID)
+	}
+	if m.FieldCleared(automationauthor.FieldTokenName) {
+		fields = append(fields, automationauthor.FieldTokenName)
+	}
+	if m.FieldCleared(automationauthor.FieldClientName) {
+		fields = append(fields, automationauthor.FieldClientName)
+	}
+	if m.FieldCleared(automationauthor.FieldClientHost) {
+		fields = append(fields, automationauthor.FieldClientHost)
+	}
+	if m.FieldCleared(automationauthor.FieldApprovedAt) {
+		fields = append(fields, automationauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AutomationAuthorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AutomationAuthorMutation) ClearField(name string) error {
+	switch name {
+	case automationauthor.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case automationauthor.FieldUserName:
+		m.ClearUserName()
+		return nil
+	case automationauthor.FieldTokenID:
+		m.ClearTokenID()
+		return nil
+	case automationauthor.FieldTokenName:
+		m.ClearTokenName()
+		return nil
+	case automationauthor.FieldClientName:
+		m.ClearClientName()
+		return nil
+	case automationauthor.FieldClientHost:
+		m.ClearClientHost()
+		return nil
+	case automationauthor.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationAuthor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AutomationAuthorMutation) ResetField(name string) error {
+	switch name {
+	case automationauthor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case automationauthor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case automationauthor.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case automationauthor.FieldAutomationID:
+		m.ResetAutomationID()
+		return nil
+	case automationauthor.FieldKind:
+		m.ResetKind()
+		return nil
+	case automationauthor.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case automationauthor.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case automationauthor.FieldTokenID:
+		m.ResetTokenID()
+		return nil
+	case automationauthor.FieldTokenName:
+		m.ResetTokenName()
+		return nil
+	case automationauthor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case automationauthor.FieldClientHost:
+		m.ResetClientHost()
+		return nil
+	case automationauthor.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationAuthor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AutomationAuthorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.workspace != nil {
+		edges = append(edges, automationauthor.EdgeWorkspace)
+	}
+	if m.automation != nil {
+		edges = append(edges, automationauthor.EdgeAutomation)
+	}
+	if m.user != nil {
+		edges = append(edges, automationauthor.EdgeUser)
+	}
+	if m.token != nil {
+		edges = append(edges, automationauthor.EdgeToken)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AutomationAuthorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case automationauthor.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case automationauthor.EdgeAutomation:
+		if id := m.automation; id != nil {
+			return []ent.Value{*id}
+		}
+	case automationauthor.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case automationauthor.EdgeToken:
+		if id := m.token; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AutomationAuthorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AutomationAuthorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AutomationAuthorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedworkspace {
+		edges = append(edges, automationauthor.EdgeWorkspace)
+	}
+	if m.clearedautomation {
+		edges = append(edges, automationauthor.EdgeAutomation)
+	}
+	if m.cleareduser {
+		edges = append(edges, automationauthor.EdgeUser)
+	}
+	if m.clearedtoken {
+		edges = append(edges, automationauthor.EdgeToken)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AutomationAuthorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case automationauthor.EdgeWorkspace:
+		return m.clearedworkspace
+	case automationauthor.EdgeAutomation:
+		return m.clearedautomation
+	case automationauthor.EdgeUser:
+		return m.cleareduser
+	case automationauthor.EdgeToken:
+		return m.clearedtoken
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AutomationAuthorMutation) ClearEdge(name string) error {
+	switch name {
+	case automationauthor.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case automationauthor.EdgeAutomation:
+		m.ClearAutomation()
+		return nil
+	case automationauthor.EdgeUser:
+		m.ClearUser()
+		return nil
+	case automationauthor.EdgeToken:
+		m.ClearToken()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationAuthor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AutomationAuthorMutation) ResetEdge(name string) error {
+	switch name {
+	case automationauthor.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case automationauthor.EdgeAutomation:
+		m.ResetAutomation()
+		return nil
+	case automationauthor.EdgeUser:
+		m.ResetUser()
+		return nil
+	case automationauthor.EdgeToken:
+		m.ResetToken()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationAuthor edge %s", name)
 }
 
 // AutomationFigureMutation represents an operation that mutates the AutomationFigure nodes in the graph.
@@ -74694,6 +75955,1263 @@ func (m *RuleMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Rule edge %s", name)
 }
 
+// RuleAuthorMutation represents an operation that mutates the RuleAuthor nodes in the graph.
+type RuleAuthorMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	kind             *authorkind.Kind
+	user_name        *string
+	token_name       *string
+	client_name      *string
+	client_host      *string
+	approved_at      *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	rule             *int64
+	clearedrule      bool
+	user             *int64
+	cleareduser      bool
+	token            *int64
+	clearedtoken     bool
+	done             bool
+	oldValue         func(context.Context) (*RuleAuthor, error)
+	predicates       []predicate.RuleAuthor
+}
+
+var _ ent.Mutation = (*RuleAuthorMutation)(nil)
+
+// ruleauthorOption allows management of the mutation configuration using functional options.
+type ruleauthorOption func(*RuleAuthorMutation)
+
+// newRuleAuthorMutation creates new mutation for the RuleAuthor entity.
+func newRuleAuthorMutation(c config, op Op, opts ...ruleauthorOption) *RuleAuthorMutation {
+	m := &RuleAuthorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRuleAuthor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRuleAuthorID sets the ID field of the mutation.
+func withRuleAuthorID(id int64) ruleauthorOption {
+	return func(m *RuleAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RuleAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*RuleAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RuleAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRuleAuthor sets the old RuleAuthor of the mutation.
+func withRuleAuthor(node *RuleAuthor) ruleauthorOption {
+	return func(m *RuleAuthorMutation) {
+		m.oldValue = func(context.Context) (*RuleAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RuleAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RuleAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RuleAuthor entities.
+func (m *RuleAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RuleAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RuleAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RuleAuthor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RuleAuthorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RuleAuthorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RuleAuthorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *RuleAuthorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *RuleAuthorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *RuleAuthorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *RuleAuthorMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *RuleAuthorMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *RuleAuthorMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetRuleID sets the "rule_id" field.
+func (m *RuleAuthorMutation) SetRuleID(i int64) {
+	m.rule = &i
+}
+
+// RuleID returns the value of the "rule_id" field in the mutation.
+func (m *RuleAuthorMutation) RuleID() (r int64, exists bool) {
+	v := m.rule
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRuleID returns the old "rule_id" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldRuleID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRuleID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRuleID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleID: %w", err)
+	}
+	return oldValue.RuleID, nil
+}
+
+// ResetRuleID resets all changes to the "rule_id" field.
+func (m *RuleAuthorMutation) ResetRuleID() {
+	m.rule = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *RuleAuthorMutation) SetKind(a authorkind.Kind) {
+	m.kind = &a
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *RuleAuthorMutation) Kind() (r authorkind.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *RuleAuthorMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *RuleAuthorMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *RuleAuthorMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *RuleAuthorMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[ruleauthor.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *RuleAuthorMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *RuleAuthorMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, ruleauthor.FieldUserID)
+}
+
+// SetUserName sets the "user_name" field.
+func (m *RuleAuthorMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *RuleAuthorMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ClearUserName clears the value of the "user_name" field.
+func (m *RuleAuthorMutation) ClearUserName() {
+	m.user_name = nil
+	m.clearedFields[ruleauthor.FieldUserName] = struct{}{}
+}
+
+// UserNameCleared returns if the "user_name" field was cleared in this mutation.
+func (m *RuleAuthorMutation) UserNameCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldUserName]
+	return ok
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *RuleAuthorMutation) ResetUserName() {
+	m.user_name = nil
+	delete(m.clearedFields, ruleauthor.FieldUserName)
+}
+
+// SetTokenID sets the "token_id" field.
+func (m *RuleAuthorMutation) SetTokenID(i int64) {
+	m.token = &i
+}
+
+// TokenID returns the value of the "token_id" field in the mutation.
+func (m *RuleAuthorMutation) TokenID() (r int64, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenID returns the old "token_id" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// ClearTokenID clears the value of the "token_id" field.
+func (m *RuleAuthorMutation) ClearTokenID() {
+	m.token = nil
+	m.clearedFields[ruleauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenIDCleared returns if the "token_id" field was cleared in this mutation.
+func (m *RuleAuthorMutation) TokenIDCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldTokenID]
+	return ok
+}
+
+// ResetTokenID resets all changes to the "token_id" field.
+func (m *RuleAuthorMutation) ResetTokenID() {
+	m.token = nil
+	delete(m.clearedFields, ruleauthor.FieldTokenID)
+}
+
+// SetTokenName sets the "token_name" field.
+func (m *RuleAuthorMutation) SetTokenName(s string) {
+	m.token_name = &s
+}
+
+// TokenName returns the value of the "token_name" field in the mutation.
+func (m *RuleAuthorMutation) TokenName() (r string, exists bool) {
+	v := m.token_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenName returns the old "token_name" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// ClearTokenName clears the value of the "token_name" field.
+func (m *RuleAuthorMutation) ClearTokenName() {
+	m.token_name = nil
+	m.clearedFields[ruleauthor.FieldTokenName] = struct{}{}
+}
+
+// TokenNameCleared returns if the "token_name" field was cleared in this mutation.
+func (m *RuleAuthorMutation) TokenNameCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldTokenName]
+	return ok
+}
+
+// ResetTokenName resets all changes to the "token_name" field.
+func (m *RuleAuthorMutation) ResetTokenName() {
+	m.token_name = nil
+	delete(m.clearedFields, ruleauthor.FieldTokenName)
+}
+
+// SetClientName sets the "client_name" field.
+func (m *RuleAuthorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *RuleAuthorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ClearClientName clears the value of the "client_name" field.
+func (m *RuleAuthorMutation) ClearClientName() {
+	m.client_name = nil
+	m.clearedFields[ruleauthor.FieldClientName] = struct{}{}
+}
+
+// ClientNameCleared returns if the "client_name" field was cleared in this mutation.
+func (m *RuleAuthorMutation) ClientNameCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldClientName]
+	return ok
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *RuleAuthorMutation) ResetClientName() {
+	m.client_name = nil
+	delete(m.clearedFields, ruleauthor.FieldClientName)
+}
+
+// SetClientHost sets the "client_host" field.
+func (m *RuleAuthorMutation) SetClientHost(s string) {
+	m.client_host = &s
+}
+
+// ClientHost returns the value of the "client_host" field in the mutation.
+func (m *RuleAuthorMutation) ClientHost() (r string, exists bool) {
+	v := m.client_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientHost returns the old "client_host" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// ClearClientHost clears the value of the "client_host" field.
+func (m *RuleAuthorMutation) ClearClientHost() {
+	m.client_host = nil
+	m.clearedFields[ruleauthor.FieldClientHost] = struct{}{}
+}
+
+// ClientHostCleared returns if the "client_host" field was cleared in this mutation.
+func (m *RuleAuthorMutation) ClientHostCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldClientHost]
+	return ok
+}
+
+// ResetClientHost resets all changes to the "client_host" field.
+func (m *RuleAuthorMutation) ResetClientHost() {
+	m.client_host = nil
+	delete(m.clearedFields, ruleauthor.FieldClientHost)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *RuleAuthorMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *RuleAuthorMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the RuleAuthor entity.
+// If the RuleAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *RuleAuthorMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[ruleauthor.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *RuleAuthorMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[ruleauthor.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *RuleAuthorMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, ruleauthor.FieldApprovedAt)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *RuleAuthorMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[ruleauthor.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *RuleAuthorMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *RuleAuthorMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *RuleAuthorMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearRule clears the "rule" edge to the Rule entity.
+func (m *RuleAuthorMutation) ClearRule() {
+	m.clearedrule = true
+	m.clearedFields[ruleauthor.FieldRuleID] = struct{}{}
+}
+
+// RuleCleared reports if the "rule" edge to the Rule entity was cleared.
+func (m *RuleAuthorMutation) RuleCleared() bool {
+	return m.clearedrule
+}
+
+// RuleIDs returns the "rule" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// RuleID instead. It exists only for internal usage by the builders.
+func (m *RuleAuthorMutation) RuleIDs() (ids []int64) {
+	if id := m.rule; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetRule resets all changes to the "rule" edge.
+func (m *RuleAuthorMutation) ResetRule() {
+	m.rule = nil
+	m.clearedrule = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *RuleAuthorMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[ruleauthor.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *RuleAuthorMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *RuleAuthorMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *RuleAuthorMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (m *RuleAuthorMutation) ClearToken() {
+	m.clearedtoken = true
+	m.clearedFields[ruleauthor.FieldTokenID] = struct{}{}
+}
+
+// TokenCleared reports if the "token" edge to the ApiToken entity was cleared.
+func (m *RuleAuthorMutation) TokenCleared() bool {
+	return m.TokenIDCleared() || m.clearedtoken
+}
+
+// TokenIDs returns the "token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TokenID instead. It exists only for internal usage by the builders.
+func (m *RuleAuthorMutation) TokenIDs() (ids []int64) {
+	if id := m.token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetToken resets all changes to the "token" edge.
+func (m *RuleAuthorMutation) ResetToken() {
+	m.token = nil
+	m.clearedtoken = false
+}
+
+// Where appends a list predicates to the RuleAuthorMutation builder.
+func (m *RuleAuthorMutation) Where(ps ...predicate.RuleAuthor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RuleAuthorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RuleAuthorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RuleAuthor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RuleAuthorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RuleAuthorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RuleAuthor).
+func (m *RuleAuthorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RuleAuthorMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, ruleauthor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ruleauthor.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, ruleauthor.FieldWorkspaceID)
+	}
+	if m.rule != nil {
+		fields = append(fields, ruleauthor.FieldRuleID)
+	}
+	if m.kind != nil {
+		fields = append(fields, ruleauthor.FieldKind)
+	}
+	if m.user != nil {
+		fields = append(fields, ruleauthor.FieldUserID)
+	}
+	if m.user_name != nil {
+		fields = append(fields, ruleauthor.FieldUserName)
+	}
+	if m.token != nil {
+		fields = append(fields, ruleauthor.FieldTokenID)
+	}
+	if m.token_name != nil {
+		fields = append(fields, ruleauthor.FieldTokenName)
+	}
+	if m.client_name != nil {
+		fields = append(fields, ruleauthor.FieldClientName)
+	}
+	if m.client_host != nil {
+		fields = append(fields, ruleauthor.FieldClientHost)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, ruleauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RuleAuthorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ruleauthor.FieldCreatedAt:
+		return m.CreatedAt()
+	case ruleauthor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ruleauthor.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case ruleauthor.FieldRuleID:
+		return m.RuleID()
+	case ruleauthor.FieldKind:
+		return m.Kind()
+	case ruleauthor.FieldUserID:
+		return m.UserID()
+	case ruleauthor.FieldUserName:
+		return m.UserName()
+	case ruleauthor.FieldTokenID:
+		return m.TokenID()
+	case ruleauthor.FieldTokenName:
+		return m.TokenName()
+	case ruleauthor.FieldClientName:
+		return m.ClientName()
+	case ruleauthor.FieldClientHost:
+		return m.ClientHost()
+	case ruleauthor.FieldApprovedAt:
+		return m.ApprovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RuleAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ruleauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ruleauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ruleauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case ruleauthor.FieldRuleID:
+		return m.OldRuleID(ctx)
+	case ruleauthor.FieldKind:
+		return m.OldKind(ctx)
+	case ruleauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case ruleauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case ruleauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case ruleauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case ruleauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case ruleauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case ruleauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown RuleAuthor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RuleAuthorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ruleauthor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ruleauthor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ruleauthor.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case ruleauthor.FieldRuleID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuleID(v)
+		return nil
+	case ruleauthor.FieldKind:
+		v, ok := value.(authorkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case ruleauthor.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case ruleauthor.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case ruleauthor.FieldTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenID(v)
+		return nil
+	case ruleauthor.FieldTokenName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenName(v)
+		return nil
+	case ruleauthor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case ruleauthor.FieldClientHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientHost(v)
+		return nil
+	case ruleauthor.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RuleAuthor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RuleAuthorMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RuleAuthorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RuleAuthorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown RuleAuthor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RuleAuthorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ruleauthor.FieldUserID) {
+		fields = append(fields, ruleauthor.FieldUserID)
+	}
+	if m.FieldCleared(ruleauthor.FieldUserName) {
+		fields = append(fields, ruleauthor.FieldUserName)
+	}
+	if m.FieldCleared(ruleauthor.FieldTokenID) {
+		fields = append(fields, ruleauthor.FieldTokenID)
+	}
+	if m.FieldCleared(ruleauthor.FieldTokenName) {
+		fields = append(fields, ruleauthor.FieldTokenName)
+	}
+	if m.FieldCleared(ruleauthor.FieldClientName) {
+		fields = append(fields, ruleauthor.FieldClientName)
+	}
+	if m.FieldCleared(ruleauthor.FieldClientHost) {
+		fields = append(fields, ruleauthor.FieldClientHost)
+	}
+	if m.FieldCleared(ruleauthor.FieldApprovedAt) {
+		fields = append(fields, ruleauthor.FieldApprovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RuleAuthorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RuleAuthorMutation) ClearField(name string) error {
+	switch name {
+	case ruleauthor.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case ruleauthor.FieldUserName:
+		m.ClearUserName()
+		return nil
+	case ruleauthor.FieldTokenID:
+		m.ClearTokenID()
+		return nil
+	case ruleauthor.FieldTokenName:
+		m.ClearTokenName()
+		return nil
+	case ruleauthor.FieldClientName:
+		m.ClearClientName()
+		return nil
+	case ruleauthor.FieldClientHost:
+		m.ClearClientHost()
+		return nil
+	case ruleauthor.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RuleAuthor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RuleAuthorMutation) ResetField(name string) error {
+	switch name {
+	case ruleauthor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ruleauthor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ruleauthor.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case ruleauthor.FieldRuleID:
+		m.ResetRuleID()
+		return nil
+	case ruleauthor.FieldKind:
+		m.ResetKind()
+		return nil
+	case ruleauthor.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case ruleauthor.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case ruleauthor.FieldTokenID:
+		m.ResetTokenID()
+		return nil
+	case ruleauthor.FieldTokenName:
+		m.ResetTokenName()
+		return nil
+	case ruleauthor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case ruleauthor.FieldClientHost:
+		m.ResetClientHost()
+		return nil
+	case ruleauthor.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RuleAuthor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RuleAuthorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.workspace != nil {
+		edges = append(edges, ruleauthor.EdgeWorkspace)
+	}
+	if m.rule != nil {
+		edges = append(edges, ruleauthor.EdgeRule)
+	}
+	if m.user != nil {
+		edges = append(edges, ruleauthor.EdgeUser)
+	}
+	if m.token != nil {
+		edges = append(edges, ruleauthor.EdgeToken)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RuleAuthorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ruleauthor.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case ruleauthor.EdgeRule:
+		if id := m.rule; id != nil {
+			return []ent.Value{*id}
+		}
+	case ruleauthor.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case ruleauthor.EdgeToken:
+		if id := m.token; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RuleAuthorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RuleAuthorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RuleAuthorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedworkspace {
+		edges = append(edges, ruleauthor.EdgeWorkspace)
+	}
+	if m.clearedrule {
+		edges = append(edges, ruleauthor.EdgeRule)
+	}
+	if m.cleareduser {
+		edges = append(edges, ruleauthor.EdgeUser)
+	}
+	if m.clearedtoken {
+		edges = append(edges, ruleauthor.EdgeToken)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RuleAuthorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ruleauthor.EdgeWorkspace:
+		return m.clearedworkspace
+	case ruleauthor.EdgeRule:
+		return m.clearedrule
+	case ruleauthor.EdgeUser:
+		return m.cleareduser
+	case ruleauthor.EdgeToken:
+		return m.clearedtoken
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RuleAuthorMutation) ClearEdge(name string) error {
+	switch name {
+	case ruleauthor.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case ruleauthor.EdgeRule:
+		m.ClearRule()
+		return nil
+	case ruleauthor.EdgeUser:
+		m.ClearUser()
+		return nil
+	case ruleauthor.EdgeToken:
+		m.ClearToken()
+		return nil
+	}
+	return fmt.Errorf("unknown RuleAuthor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RuleAuthorMutation) ResetEdge(name string) error {
+	switch name {
+	case ruleauthor.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case ruleauthor.EdgeRule:
+		m.ResetRule()
+		return nil
+	case ruleauthor.EdgeUser:
+		m.ResetUser()
+		return nil
+	case ruleauthor.EdgeToken:
+		m.ResetToken()
+		return nil
+	}
+	return fmt.Errorf("unknown RuleAuthor edge %s", name)
+}
+
 // RuleFiringMutation represents an operation that mutates the RuleFiring nodes in the graph.
 type RuleFiringMutation struct {
 	config
@@ -102181,6 +104699,12 @@ type WorkspaceMutation struct {
 	broadcast_authors                        map[int64]struct{}
 	removedbroadcast_authors                 map[int64]struct{}
 	clearedbroadcast_authors                 bool
+	automation_authors                       map[int64]struct{}
+	removedautomation_authors                map[int64]struct{}
+	clearedautomation_authors                bool
+	rule_authors                             map[int64]struct{}
+	removedrule_authors                      map[int64]struct{}
+	clearedrule_authors                      bool
 	broadcast_recipients                     map[int64]struct{}
 	removedbroadcast_recipients              map[int64]struct{}
 	clearedbroadcast_recipients              bool
@@ -105631,6 +108155,114 @@ func (m *WorkspaceMutation) ResetBroadcastAuthors() {
 	m.removedbroadcast_authors = nil
 }
 
+// AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by ids.
+func (m *WorkspaceMutation) AddAutomationAuthorIDs(ids ...int64) {
+	if m.automation_authors == nil {
+		m.automation_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.automation_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAutomationAuthors clears the "automation_authors" edge to the AutomationAuthor entity.
+func (m *WorkspaceMutation) ClearAutomationAuthors() {
+	m.clearedautomation_authors = true
+}
+
+// AutomationAuthorsCleared reports if the "automation_authors" edge to the AutomationAuthor entity was cleared.
+func (m *WorkspaceMutation) AutomationAuthorsCleared() bool {
+	return m.clearedautomation_authors
+}
+
+// RemoveAutomationAuthorIDs removes the "automation_authors" edge to the AutomationAuthor entity by IDs.
+func (m *WorkspaceMutation) RemoveAutomationAuthorIDs(ids ...int64) {
+	if m.removedautomation_authors == nil {
+		m.removedautomation_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.automation_authors, ids[i])
+		m.removedautomation_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAutomationAuthors returns the removed IDs of the "automation_authors" edge to the AutomationAuthor entity.
+func (m *WorkspaceMutation) RemovedAutomationAuthorsIDs() (ids []int64) {
+	for id := range m.removedautomation_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AutomationAuthorsIDs returns the "automation_authors" edge IDs in the mutation.
+func (m *WorkspaceMutation) AutomationAuthorsIDs() (ids []int64) {
+	for id := range m.automation_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAutomationAuthors resets all changes to the "automation_authors" edge.
+func (m *WorkspaceMutation) ResetAutomationAuthors() {
+	m.automation_authors = nil
+	m.clearedautomation_authors = false
+	m.removedautomation_authors = nil
+}
+
+// AddRuleAuthorIDs adds the "rule_authors" edge to the RuleAuthor entity by ids.
+func (m *WorkspaceMutation) AddRuleAuthorIDs(ids ...int64) {
+	if m.rule_authors == nil {
+		m.rule_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.rule_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRuleAuthors clears the "rule_authors" edge to the RuleAuthor entity.
+func (m *WorkspaceMutation) ClearRuleAuthors() {
+	m.clearedrule_authors = true
+}
+
+// RuleAuthorsCleared reports if the "rule_authors" edge to the RuleAuthor entity was cleared.
+func (m *WorkspaceMutation) RuleAuthorsCleared() bool {
+	return m.clearedrule_authors
+}
+
+// RemoveRuleAuthorIDs removes the "rule_authors" edge to the RuleAuthor entity by IDs.
+func (m *WorkspaceMutation) RemoveRuleAuthorIDs(ids ...int64) {
+	if m.removedrule_authors == nil {
+		m.removedrule_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.rule_authors, ids[i])
+		m.removedrule_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRuleAuthors returns the removed IDs of the "rule_authors" edge to the RuleAuthor entity.
+func (m *WorkspaceMutation) RemovedRuleAuthorsIDs() (ids []int64) {
+	for id := range m.removedrule_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RuleAuthorsIDs returns the "rule_authors" edge IDs in the mutation.
+func (m *WorkspaceMutation) RuleAuthorsIDs() (ids []int64) {
+	for id := range m.rule_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRuleAuthors resets all changes to the "rule_authors" edge.
+func (m *WorkspaceMutation) ResetRuleAuthors() {
+	m.rule_authors = nil
+	m.clearedrule_authors = false
+	m.removedrule_authors = nil
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by ids.
 func (m *WorkspaceMutation) AddBroadcastRecipientIDs(ids ...int64) {
 	if m.broadcast_recipients == nil {
@@ -108342,7 +110974,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 70)
+	edges := make([]string, 0, 72)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -108444,6 +111076,12 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.broadcast_authors != nil {
 		edges = append(edges, workspace.EdgeBroadcastAuthors)
+	}
+	if m.automation_authors != nil {
+		edges = append(edges, workspace.EdgeAutomationAuthors)
+	}
+	if m.rule_authors != nil {
+		edges = append(edges, workspace.EdgeRuleAuthors)
 	}
 	if m.broadcast_recipients != nil {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -108764,6 +111402,18 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeAutomationAuthors:
+		ids := make([]ent.Value, 0, len(m.automation_authors))
+		for id := range m.automation_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeRuleAuthors:
+		ids := make([]ent.Value, 0, len(m.rule_authors))
+		for id := range m.rule_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.broadcast_recipients))
 		for id := range m.broadcast_recipients {
@@ -108984,7 +111634,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 70)
+	edges := make([]string, 0, 72)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -109086,6 +111736,12 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedbroadcast_authors != nil {
 		edges = append(edges, workspace.EdgeBroadcastAuthors)
+	}
+	if m.removedautomation_authors != nil {
+		edges = append(edges, workspace.EdgeAutomationAuthors)
+	}
+	if m.removedrule_authors != nil {
+		edges = append(edges, workspace.EdgeRuleAuthors)
 	}
 	if m.removedbroadcast_recipients != nil {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -109403,6 +112059,18 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeAutomationAuthors:
+		ids := make([]ent.Value, 0, len(m.removedautomation_authors))
+		for id := range m.removedautomation_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeRuleAuthors:
+		ids := make([]ent.Value, 0, len(m.removedrule_authors))
+		for id := range m.removedrule_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.removedbroadcast_recipients))
 		for id := range m.removedbroadcast_recipients {
@@ -109619,7 +112287,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 70)
+	edges := make([]string, 0, 72)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -109721,6 +112389,12 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedbroadcast_authors {
 		edges = append(edges, workspace.EdgeBroadcastAuthors)
+	}
+	if m.clearedautomation_authors {
+		edges = append(edges, workspace.EdgeAutomationAuthors)
+	}
+	if m.clearedrule_authors {
+		edges = append(edges, workspace.EdgeRuleAuthors)
 	}
 	if m.clearedbroadcast_recipients {
 		edges = append(edges, workspace.EdgeBroadcastRecipients)
@@ -109905,6 +112579,10 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcasts
 	case workspace.EdgeBroadcastAuthors:
 		return m.clearedbroadcast_authors
+	case workspace.EdgeAutomationAuthors:
+		return m.clearedautomation_authors
+	case workspace.EdgeRuleAuthors:
+		return m.clearedrule_authors
 	case workspace.EdgeBroadcastRecipients:
 		return m.clearedbroadcast_recipients
 	case workspace.EdgeBroadcastFigures:
@@ -110097,6 +112775,12 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeBroadcastAuthors:
 		m.ResetBroadcastAuthors()
+		return nil
+	case workspace.EdgeAutomationAuthors:
+		m.ResetAutomationAuthors()
+		return nil
+	case workspace.EdgeRuleAuthors:
+		m.ResetRuleAuthors()
 		return nil
 	case workspace.EdgeBroadcastRecipients:
 		m.ResetBroadcastRecipients()

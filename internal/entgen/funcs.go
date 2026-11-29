@@ -102,8 +102,14 @@ func (s *Schema) Funcs() template.FuncMap {
 			return verb, nil
 		},
 		"auditFields": s.auditFields,
-		// authorsOf returns the author table of n (ADR 0132), or nil when n has no Authored field.
-		"authorsOf": func(n *gen.Type) *gen.Type { return s.entities[n].authors },
+		// authorPath returns how a write of n reaches the object whose authors it records (ADR 0132):
+		// the object, its author table and the edges n is authored through; nil when n has no
+		// Authored field.
+		"authorPath": func(n *gen.Type) *AuthorPath { return s.entities[n].path },
+		// authoredNodes lists the entities whose writes record an author, in the graph's order.
+		"authoredNodes": func() []*gen.Type {
+			return slices.DeleteFunc(slices.Clone(s.graph.Nodes), func(n *gen.Type) bool { return s.entities[n].path == nil })
+		},
 		// authorObject returns the entity the author table n keeps the authors of, or nil when n is no
 		// author table.
 		"authorObject": func(n *gen.Type) *gen.Type { return s.entities[n].authorsOf },

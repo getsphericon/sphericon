@@ -81,3 +81,21 @@ model BroadcastReview {
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
   hosts: ReviewHost[];
 }
+
+/** What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks. */
+model AutomationDraftReview {
+  /** The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+
+  /** Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+}
+
+/** What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks. */
+model RuleDraftReview {
+  /** The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+
+  /** Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+}

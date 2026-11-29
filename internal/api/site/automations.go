@@ -148,3 +148,14 @@ func (h *Handlers) SiteAutomationsRevert(ctx context.Context, req *siteapi.Revis
 	}
 	return &res, nil
 }
+
+// SiteAutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors
+// of its draft since it was last published.
+func (h *Handlers) SiteAutomationsReview(ctx context.Context, params siteapi.SiteAutomationsReviewParams) (*siteapi.AutomationDraftReview, error) {
+	r, err := h.automations.Review(ctx, workspaceScope(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.AutomationDraftReviewToResource(r)
+	return &res, nil
+}

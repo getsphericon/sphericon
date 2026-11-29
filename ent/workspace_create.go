@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -61,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -994,6 +996,36 @@ func (_c *WorkspaceCreate) AddBroadcastAuthors(v ...*BroadcastAuthor) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _c.AddBroadcastAuthorIDs(ids...)
+}
+
+// AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddAutomationAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAutomationAuthorIDs(ids...)
+	return _c
+}
+
+// AddAutomationAuthors adds the "automation_authors" edges to the AutomationAuthor entity.
+func (_c *WorkspaceCreate) AddAutomationAuthors(v ...*AutomationAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAutomationAuthorIDs(ids...)
+}
+
+// AddRuleAuthorIDs adds the "rule_authors" edge to the RuleAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddRuleAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddRuleAuthorIDs(ids...)
+	return _c
+}
+
+// AddRuleAuthors adds the "rule_authors" edges to the RuleAuthor entity.
+func (_c *WorkspaceCreate) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRuleAuthorIDs(ids...)
 }
 
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
@@ -2422,6 +2454,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationAuthorsTable,
+			Columns: []string{workspace.AutomationAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RuleAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.RuleAuthorsTable,
+			Columns: []string{workspace.RuleAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
