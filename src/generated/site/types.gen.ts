@@ -8431,6 +8431,20 @@ export type SiteContactResource = {
 };
 
 /**
+ * Daily counts on the Contact's activity timeline, in Workspace report days.
+ */
+export type SiteContactTimeline = {
+  days: Array<string>;
+  points: Array<SiteContactTimelinePoint>;
+};
+
+export type SiteContactTimelinePoint = {
+  day: string;
+  action: string;
+  count: number;
+};
+
+/**
  * The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the
  * period's salt and each Contact's id, that receives no marketing message on any Channel while it
  * is on. Every member reads it.
@@ -8827,6 +8841,10 @@ export type SiteEventResource = {
    * Unique identifier
    */
   id: EntityId;
+  /**
+   * Contact linked to the event, when identified
+   */
+  contactId: EntityId | null;
   /**
    * Subject (tracking profile / visitor) the event belongs to
    */
@@ -19470,6 +19488,45 @@ export type SiteEventsActionsResponses = {
 };
 
 export type SiteEventsActionsResponse = SiteEventsActionsResponses[keyof SiteEventsActionsResponses];
+
+export type SiteEventsContactTimelineData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: WorkspaceId;
+  };
+  query: {
+    contactId: EntityId;
+    includeMachine?: boolean;
+  };
+  url: '/workspaces/{workspaceId}/events/contact-timeline';
+};
+
+export type SiteEventsContactTimelineErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventsContactTimelineError = SiteEventsContactTimelineErrors[keyof SiteEventsContactTimelineErrors];
+
+export type SiteEventsContactTimelineResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteContactTimeline;
+};
+
+export type SiteEventsContactTimelineResponse = SiteEventsContactTimelineResponses[keyof SiteEventsContactTimelineResponses];
 
 export type SiteEventsPropertyKeysData = {
   body?: never;

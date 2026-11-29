@@ -1006,6 +1006,15 @@ func (UnimplementedHandler) SiteEventsActions(ctx context.Context, params SiteEv
 	return r, ht.ErrNotImplemented
 }
 
+// SiteEventsContactTimeline implements SiteEvents_contactTimeline operation.
+//
+// The last 30 report days of one Contact's events, by occurrence and action.
+//
+// GET /workspaces/{workspaceId}/events/contact-timeline
+func (UnimplementedHandler) SiteEventsContactTimeline(ctx context.Context, params SiteEventsContactTimelineParams) (r *SiteContactTimeline, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteEventsList implements SiteEvents_list operation.
 //
 // List events for the site UI (most recent first).

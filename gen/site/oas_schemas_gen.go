@@ -37766,6 +37766,70 @@ func (s *SiteContactResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// Daily counts on the Contact's activity timeline, in Workspace report days.
+// Ref: #/components/schemas/SiteContactTimeline
+type SiteContactTimeline struct {
+	Days   []string                   `json:"days"`
+	Points []SiteContactTimelinePoint `json:"points"`
+}
+
+// GetDays returns the value of Days.
+func (s *SiteContactTimeline) GetDays() []string {
+	return s.Days
+}
+
+// GetPoints returns the value of Points.
+func (s *SiteContactTimeline) GetPoints() []SiteContactTimelinePoint {
+	return s.Points
+}
+
+// SetDays sets the value of Days.
+func (s *SiteContactTimeline) SetDays(val []string) {
+	s.Days = val
+}
+
+// SetPoints sets the value of Points.
+func (s *SiteContactTimeline) SetPoints(val []SiteContactTimelinePoint) {
+	s.Points = val
+}
+
+// Ref: #/components/schemas/SiteContactTimelinePoint
+type SiteContactTimelinePoint struct {
+	Day    string `json:"day"`
+	Action string `json:"action"`
+	Count  int32  `json:"count"`
+}
+
+// GetDay returns the value of Day.
+func (s *SiteContactTimelinePoint) GetDay() string {
+	return s.Day
+}
+
+// GetAction returns the value of Action.
+func (s *SiteContactTimelinePoint) GetAction() string {
+	return s.Action
+}
+
+// GetCount returns the value of Count.
+func (s *SiteContactTimelinePoint) GetCount() int32 {
+	return s.Count
+}
+
+// SetDay sets the value of Day.
+func (s *SiteContactTimelinePoint) SetDay(val string) {
+	s.Day = val
+}
+
+// SetAction sets the value of Action.
+func (s *SiteContactTimelinePoint) SetAction(val string) {
+	s.Action = val
+}
+
+// SetCount sets the value of Count.
+func (s *SiteContactTimelinePoint) SetCount(val int32) {
+	s.Count = val
+}
+
 // SiteContactsDeleteNoContent is response for SiteContactsDelete operation.
 type SiteContactsDeleteNoContent struct{}
 
@@ -38998,6 +39062,8 @@ func (s *SiteEventPropertyKeysResult) SetKeys(val []string) {
 type SiteEventResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
+	// Contact linked to the event, when identified.
+	ContactId NilEntityId `json:"contactId"`
 	// Subject (tracking profile / visitor) the event belongs to.
 	SubjectId string `json:"subjectId"`
 	// Email associated with the event, if known.
@@ -39018,6 +39084,11 @@ type SiteEventResource struct {
 // GetID returns the value of ID.
 func (s *SiteEventResource) GetID() EntityId {
 	return s.ID
+}
+
+// GetContactId returns the value of ContactId.
+func (s *SiteEventResource) GetContactId() NilEntityId {
+	return s.ContactId
 }
 
 // GetSubjectId returns the value of SubjectId.
@@ -39058,6 +39129,11 @@ func (s *SiteEventResource) GetCreatedAt() Timestamp {
 // SetID sets the value of ID.
 func (s *SiteEventResource) SetID(val EntityId) {
 	s.ID = val
+}
+
+// SetContactId sets the value of ContactId.
+func (s *SiteEventResource) SetContactId(val NilEntityId) {
+	s.ContactId = val
 }
 
 // SetSubjectId sets the value of SubjectId.

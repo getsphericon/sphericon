@@ -14,6 +14,9 @@ model SiteEventResource {
   @key
   id: EntityId;
 
+  /** Contact linked to the event, when identified */
+  contactId: EntityId | null;
+
   /** Subject (tracking profile / visitor) the event belongs to */
   subjectId: string;
 
@@ -37,6 +40,18 @@ model SiteEventResource {
 
   /** When the event was recorded */
   createdAt: Timestamp;
+}
+
+/** Daily counts on the Contact's activity timeline, in Workspace report days. */
+model SiteContactTimeline {
+  days: string[];
+  points: SiteContactTimelinePoint[];
+}
+
+model SiteContactTimelinePoint {
+  day: string;
+  action: string;
+  count: int32;
 }
 
 /** Distinct event actions seen in a workspace (for segment/filter pickers) */
@@ -87,6 +102,17 @@ namespace SiteEvents {
     /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
     @query includeMachine?: boolean,
   ): Page<SiteEventResource> | Problem;
+
+  /** The last 30 report days of one Contact's events, by occurrence and action. */
+  @collectionAction(SiteEventResource, "contact-timeline")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op contactTimeline(
+    ...ResourceCollectionParameters<SiteEventResource>,
+    @query contactId: EntityId,
+    @query includeMachine?: boolean,
+  ): SiteContactTimeline | Problem;
 
   /** Distinct event actions in the workspace, sorted — powers the segment builder */
   @collectionAction(SiteEventResource, "actions")

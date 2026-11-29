@@ -45,6 +45,7 @@ const STORED: SiteRuleResource = {
 const SIGNED_UP: SiteEventResource = {
   email: null,
   properties: null,
+  contactId: null,
   emailSubject: null,
   id: testId(55),
   subjectId: 's',

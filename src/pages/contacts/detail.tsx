@@ -36,6 +36,7 @@ import { displayValue } from '../../utils/displayValue.ts'
 import { can } from '../../utils/permissions.ts'
 import { formatPhone } from '../../utils/phone.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { ContactTimeline } from './ContactTimeline.tsx'
 import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
@@ -207,6 +208,11 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         />
       </Group>
 
+      <ContactTimeline
+        workspaceId={workspaceId}
+        contactId={contactId}
+        includeMachine={showMachine}
+      />
       {eventsQuery.isError ? (
         <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
       ) : null}

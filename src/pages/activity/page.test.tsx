@@ -20,6 +20,7 @@ const eventsPage = () =>
     body: {
       items: [
         {
+          contactId: testId(8),
           emailSubject: null,
           id: testId(2),
           subjectId: 'user:bob@example.com',
@@ -44,6 +45,9 @@ test('renders the event feed with a live toggle and action filter', async () => 
 
   await expect.element(screen.getByText('purchase')).toBeInTheDocument()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open contact profile' }))
+    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(8)}`)
   // Live mode is on by default.
   await expect.element(screen.getByLabelText('Live')).toBeChecked()
   await expect.element(screen.getByPlaceholder('Filter by action')).toBeInTheDocument()
@@ -57,7 +61,7 @@ test('expands a row to reveal the full event properties', async () => {
   await screen.getByText('purchase').click()
 
   await expect.element(screen.getByText('user:bob@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText(/"plan": "pro"/)).toBeInTheDocument()
+  await expect.element(screen.getByText('"pro"', { exact: true })).toBeInTheDocument()
 })
 
 test('says an email event of a send through a Test inbox was captured, not delivered', async () => {
@@ -67,6 +71,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
       body: {
         items: [
           {
+            contactId: null,
             emailSubject: null,
             id: testId(3),
             subjectId: 'user:cy@example.com',
@@ -88,5 +93,8 @@ test('says an email event of a send through a Test inbox was captured, not deliv
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('Received an email')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open contact profile' }))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
 })

@@ -1,4 +1,5 @@
-import { EmptyState, Badge, Group, Stack, Select, Switch, Title } from '@mantine/core'
+import { EmptyState, Badge, Group, Stack, Select, Switch, Title, Tooltip } from '@mantine/core'
+import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -10,6 +11,7 @@ import { EventActionOption } from '../../components/EventActionName.tsx'
 import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteEventsActionsOptions,
@@ -18,6 +20,7 @@ import {
 import { useEventActionFilter, useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
 
@@ -134,6 +137,27 @@ export function ActivityPage() {
               accessor: 'subject',
               title: t(($) => $.activity.subject),
               render: (record) => record.email ?? record.subjectId,
+            },
+            {
+              accessor: 'contactId',
+              title: '',
+              width: 48,
+              textAlign: 'right',
+              render: (record) =>
+                record.contactId ? (
+                  <Tooltip label={t(($) => $.activity.openContact)}>
+                    <AnchorLink
+                      to={contactRoute.to}
+                      params={{ workspaceId, contactId: record.contactId }}
+                      onClick={(event) => event.stopPropagation()}
+                      aria-label={t(($) => $.activity.openContact)}
+                      display="inline-flex"
+                      p={4}
+                    >
+                      <IconUser size={18} />
+                    </AnchorLink>
+                  </Tooltip>
+                ) : null,
             },
           ]}
           rowExpansion={{ content: DetailedEventRowDetails }}

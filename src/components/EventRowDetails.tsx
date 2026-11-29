@@ -1,4 +1,5 @@
-import { Code, Group, Stack, Text } from '@mantine/core'
+import { JsonViewer } from '@mantine/code-highlight'
+import { DataList, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteEventResource } from '../generated/site/types.gen.ts'
@@ -18,24 +19,28 @@ export function EventRowDetails({
   return (
     <Stack p="md" gap="xs">
       {detailed ? <Text fw={700}>{t(($) => $.activity.details)}</Text> : null}
-      <Group gap="xs">
-        <Text fw={600}>{t(($) => $.activity.subjectId)}:</Text>
-        <Text>{record.subjectId}</Text>
-      </Group>
-      <Group gap="xs">
-        <Text fw={600}>{t(($) => $.activity.occurredAt)}:</Text>
-        <Text>{formatDateTime(record.occurredAt)}</Text>
-      </Group>
-      {detailed ? (
-        <Group gap="xs">
-          <Text fw={600}>{t(($) => $.activity.createdAt)}:</Text>
-          <Text>{formatDateTime(record.createdAt)}</Text>
-        </Group>
-      ) : null}
-      <Stack gap="xs">
-        <Text fw={600}>{t(($) => $.activity.properties)}:</Text>
-        <Code block>{record.properties ? JSON.stringify(record.properties, null, 2) : '{}'}</Code>
-      </Stack>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.activity.subjectId)}</DataList.ItemLabel>
+          <DataList.ItemValue>{record.subjectId}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.activity.occurredAt)}</DataList.ItemLabel>
+          <DataList.ItemValue>{formatDateTime(record.occurredAt)}</DataList.ItemValue>
+        </DataList.Item>
+        {detailed ? (
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.activity.createdAt)}</DataList.ItemLabel>
+            <DataList.ItemValue>{formatDateTime(record.createdAt)}</DataList.ItemValue>
+          </DataList.Item>
+        ) : null}
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.activity.properties)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <JsonViewer value={record.properties} withChevrons />
+          </DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
     </Stack>
   )
 }
