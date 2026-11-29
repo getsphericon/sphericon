@@ -58,10 +58,13 @@ export default interface Resources {
       "loadErrorTitle": "Failed to load activity",
       "noRecords": "No events yet",
       "occurredAt": "Occurred at",
+      "openContact": "Open contact profile",
       "properties": "Properties",
       "subject": "Subject",
       "subjectId": "Subject ID",
       "time": "Time",
+      "timelineEmpty": "No activity in the last 30 days",
+      "timelineTitle": "Activity over the last 30 days",
       "title": "Activity"
     },
     "alerts": {

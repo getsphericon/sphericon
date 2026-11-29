@@ -20,6 +20,9 @@ importers:
       '@mantine/charts':
         specifier: ^9.8.3
         version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(redux@5.0.1))
+      '@mantine/code-highlight':
+        specifier: 9.8.3
+        version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/core':
         specifier: ^9.8.3
         version: 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -938,6 +941,14 @@ packages:
       react: ^19.2.0
       react-dom: ^19.2.0
       recharts: '>=3.2.1'
+
+  '@mantine/code-highlight@9.8.3':
+    resolution: {integrity: sha512-cfja0I1DY9xHvEhYYSEP9zqPWuLMw6ZSn4n28yiRdaWjF37pL8wDCTKqgw/ZXwe9pXdYwBIg682ZEdXGv31KWw==}
+    peerDependencies:
+      '@mantine/core': 9.8.3
+      '@mantine/hooks': 9.8.3
+      react: ^19.2.0
+      react-dom: ^19.2.0
 
   '@mantine/core@9.8.3':
     resolution: {integrity: sha512-Ec+PLOh7tk+CRAAgCpgy8Ut31keF4+IIVsZxd4DeP7xJ7PYmI7l+Ct757RkuM+lcmigT3Q0QHSc1Wwsfqz7rxA==}
@@ -5688,6 +5699,15 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       recharts: 3.11.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(redux@5.0.1)
+
+  '@mantine/code-highlight@9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@mantine/core': 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks': 9.8.3(react@19.3.1)
+      clsx: 2.1.1
+      diff: 9.0.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

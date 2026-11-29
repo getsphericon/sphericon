@@ -24,6 +24,7 @@ const event = (id: string, action: string, properties: Record<string, unknown>) 
   id,
   subjectId: `s:${id}`,
   email: null as string | null,
+  contactId: null,
   emailSubject: null as string | null,
   action,
   properties,

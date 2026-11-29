@@ -9,6 +9,7 @@ import {
   handleSiteEngagementTrackingCreate,
   handleSiteEngagementTrackingGet,
   handleSiteEventsList,
+  handleSiteEventsContactTimeline,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
   handleSiteSmsConsentsGet,
@@ -70,6 +71,7 @@ const ADA: SiteContactResource = {
 beforeEach(() => {
   worker.use(
     holding([]),
+    handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
     handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
     handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
@@ -90,6 +92,30 @@ test('shows the contact, its custom fields and its events', async () => {
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('{"beta":true}')).toBeInTheDocument()
   await expect.element(screen.getByText('No events yet')).toBeInTheDocument()
+})
+
+test('the timeline shows daily counts even when the selected log page is empty', async () => {
+  worker.use(
+    handleSiteContactsGet({ body: ADA }),
+    NO_EVENTS,
+    handleSiteEventsContactTimeline(({ request }) => {
+      const query = new URL(request.url).searchParams
+      expect(query.get('contactId')).toBe(testId(9))
+      expect(query.get('includeMachine')).toBe('true')
+      expect(query.has('page')).toBe(false)
+      return HttpResponse.json({
+        days: ['2026-01-01', '2026-01-02'],
+        points: [{ day: '2026-01-02', action: 'lesson_completed', count: 7 }],
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactDetailPage />,
+    withSearch(DETAIL_ROUTE, { page: '2', machine: 'true' }),
+  )
+  const timeline = screen.getByRole('table', { name: 'Activity over the last 30 days' })
+  await expect.element(timeline.getByRole('rowheader', { name: 'lesson_completed' })).toBeVisible()
+  await expect.element(timeline.getByRole('cell', { name: '7' })).toBeVisible()
 })
 
 test('lists the contact events and filters them by contact id', async () => {

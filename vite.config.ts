@@ -87,6 +87,7 @@ export default defineConfig({
   // fails whatever test file was collecting.
   optimizeDeps: {
     include: [
+      '@mantine/code-highlight',
       'react-dom/client',
       '@dagrejs/dagre',
       '@mantine/charts',

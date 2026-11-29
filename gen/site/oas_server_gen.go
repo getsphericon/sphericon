@@ -719,6 +719,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/events/actions
 	SiteEventsActions(ctx context.Context, params SiteEventsActionsParams) (*SiteEventActionsResult, error)
+	// SiteEventsContactTimeline implements SiteEvents_contactTimeline operation.
+	//
+	// The last 30 report days of one Contact's events, by occurrence and action.
+	//
+	// GET /workspaces/{workspaceId}/events/contact-timeline
+	SiteEventsContactTimeline(ctx context.Context, params SiteEventsContactTimelineParams) (*SiteContactTimeline, error)
 	// SiteEventsList implements SiteEvents_list operation.
 	//
 	// List events for the site UI (most recent first).

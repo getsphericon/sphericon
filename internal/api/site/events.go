@@ -66,3 +66,11 @@ func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.Si
 	}
 	return &siteapi.SiteEventPropertyKeysResult{Keys: keys}, nil
 }
+
+func (h *Handlers) SiteEventsContactTimeline(ctx context.Context, params siteapi.SiteEventsContactTimelineParams) (*siteapi.SiteContactTimeline, error) {
+	report, err := h.analytics.ContactTimeline(ctx, workspaceScope(ctx), int64(params.ContactId), params.IncludeMachine.Or(false))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.ContactTimelineToResource(report), nil
+}

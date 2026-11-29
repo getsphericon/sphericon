@@ -1495,6 +1495,22 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 	}
 	return siteapiContactImportWarning
 }
+func (c *ConverterImpl) ContactTimelineToResource(source *analyticsreport.ContactTimeline) *site.SiteContactTimeline {
+	var pSiteapiSiteContactTimeline *site.SiteContactTimeline
+	if source != nil {
+		var siteapiSiteContactTimeline site.SiteContactTimeline
+		siteapiSiteContactTimeline.Days = make([]string, len((*source).Days))
+		for i := 0; i < len((*source).Days); i++ {
+			siteapiSiteContactTimeline.Days[i] = (*source).Days[i]
+		}
+		siteapiSiteContactTimeline.Points = make([]site.SiteContactTimelinePoint, len((*source).Points))
+		for j := 0; j < len((*source).Points); j++ {
+			siteapiSiteContactTimeline.Points[j] = c.analyticsreportContactTimelinePointToSiteapiSiteContactTimelinePoint((*source).Points[j])
+		}
+		pSiteapiSiteContactTimeline = &siteapiSiteContactTimeline
+	}
+	return pSiteapiSiteContactTimeline
+}
 func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportContact {
 	var siteapiContactExportContact site.ContactExportContact
 	if source != nil {
@@ -1972,6 +1988,7 @@ func (c *ConverterImpl) EventToResource(source *ent.Event) site.SiteEventResourc
 	var siteapiSiteEventResource site.SiteEventResource
 	if source != nil {
 		siteapiSiteEventResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEventResource.ContactId = nilEntityID((*source).ContactID)
 		siteapiSiteEventResource.SubjectId = (*source).SubjectID
 		siteapiSiteEventResource.Email = nilString((*source).Email)
 		siteapiSiteEventResource.Action = (*source).Action
@@ -4195,6 +4212,13 @@ func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomati
 	siteapiSiteAnalyticsAutomations.RunsActive = count(source.RunsActive)
 	siteapiSiteAnalyticsAutomations.RunsCompleted = count(source.RunsCompleted)
 	return siteapiSiteAnalyticsAutomations
+}
+func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactTimelinePoint(source analyticsreport.ContactTimelinePoint) site.SiteContactTimelinePoint {
+	var siteapiSiteContactTimelinePoint site.SiteContactTimelinePoint
+	siteapiSiteContactTimelinePoint.Day = source.Day
+	siteapiSiteContactTimelinePoint.Action = source.Action
+	siteapiSiteContactTimelinePoint.Count = count(source.Count)
+	return siteapiSiteContactTimelinePoint
 }
 func (c *ConverterImpl) analyticsreportEventActionToSiteapiSiteAnalyticsEventAction(source analyticsreport.EventAction) site.SiteAnalyticsEventAction {
 	var siteapiSiteAnalyticsEventAction site.SiteAnalyticsEventAction

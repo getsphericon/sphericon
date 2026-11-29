@@ -7624,6 +7624,59 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/events/contact-timeline": {
+      "get": {
+        "operationId": "SiteEvents_contactTimeline",
+        "description": "The last 30 report days of one Contact's events, by occurrence and action.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteEventResourceParentKey"
+          },
+          {
+            "name": "contactId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "includeMachine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactTimeline"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Events"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/events/property-keys": {
       "get": {
         "operationId": "SiteEvents_propertyKeys",
@@ -24042,6 +24095,41 @@
         },
         "description": "Contact resource used by the site UI"
       },
+      "SiteContactTimeline": {
+        "type": "object",
+        "required": ["days", "points"],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteContactTimelinePoint"
+            }
+          }
+        },
+        "description": "Daily counts on the Contact's activity timeline, in Workspace report days."
+      },
+      "SiteContactTimelinePoint": {
+        "type": "object",
+        "required": ["day", "action", "count"],
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SiteControlGroupResource": {
         "type": "object",
         "required": ["enabled", "share", "startedAt", "revision"],
@@ -24676,6 +24764,7 @@
         "type": "object",
         "required": [
           "id",
+          "contactId",
           "subjectId",
           "email",
           "action",
@@ -24692,6 +24781,16 @@
               }
             ],
             "description": "Unique identifier"
+          },
+          "contactId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Contact linked to the event, when identified"
           },
           "subjectId": {
             "type": "string",

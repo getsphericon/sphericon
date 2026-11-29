@@ -2547,6 +2547,20 @@ export const zSiteContactImportPreview = z.object({
   newCustomFields: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
+export const zSiteContactTimelinePoint = z.object({
+  day: z.string(),
+  action: z.string(),
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * Daily counts on the Contact's activity timeline, in Workspace report days.
+ */
+export const zSiteContactTimeline = z.object({
+  days: z.array(z.string()),
+  points: z.array(zSiteContactTimelinePoint)
+});
+
 /**
  * Create a Workspace (ADR 0043)
  */
@@ -5134,6 +5148,7 @@ export const zSiteEmailTemplateResource = z.object({
  */
 export const zSiteEventResource = z.object({
   id: zEntityId,
+  contactId: zEntityId.nullable(),
   subjectId: z.string(),
   email: z.string().nullable(),
   action: z.string(),
@@ -9198,6 +9213,20 @@ export const zSiteEventsActionsPath = z.object({
  * The request has succeeded.
  */
 export const zSiteEventsActionsResponse = zSiteEventActionsResult;
+
+export const zSiteEventsContactTimelinePath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+export const zSiteEventsContactTimelineQuery = z.object({
+  contactId: zEntityId,
+  includeMachine: z.boolean().exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventsContactTimelineResponse = zSiteContactTimeline;
 
 export const zSiteEventsPropertyKeysPath = z.object({
   workspaceId: zWorkspaceId

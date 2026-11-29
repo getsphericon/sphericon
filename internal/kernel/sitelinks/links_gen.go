@@ -222,6 +222,11 @@ func EventsActions(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/actions").Link(workspaceId)
 }
 
+// EventsContactTimeline is the link of GET /site/workspaces/{workspaceId}/events/contact-timeline (SiteEvents_contactTimeline).
+func EventsContactTimeline(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/contact-timeline").Link(workspaceId)
+}
+
 // EventsList is the link of GET /site/workspaces/{workspaceId}/events (SiteEvents_list).
 func EventsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events").Link(workspaceId)

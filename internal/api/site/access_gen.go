@@ -106,6 +106,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteEnrollmentsGetOperation:                         {workspace: true},
 	siteapi.SiteEnrollmentsListOperation:                        {workspace: true},
 	siteapi.SiteEventsActionsOperation:                          {workspace: true},
+	siteapi.SiteEventsContactTimelineOperation:                  {workspace: true},
 	siteapi.SiteEventsListOperation:                             {workspace: true},
 	siteapi.SiteEventsPropertyKeysOperation:                     {workspace: true},
 	siteapi.SiteIdentitiesLinkOperation:                         {},

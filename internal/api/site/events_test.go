@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -123,4 +124,31 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 
 	assert.Equal(t, []string{"course", "lesson"}, res.Keys)
 	assert.Empty(t, none.Keys)
+}
+
+func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: fixtures.AcmePublicID, ContactId: fixtures.ContactLiamID}
+	for _, tc := range []struct {
+		machine bool
+		count   int32
+	}{{false, 2}, {true, 3}} {
+		params.IncludeMachine = siteapi.NewOptBool(tc.machine)
+		result, err := c.SiteEventsContactTimeline(ctx, params)
+		require.NoError(t, err)
+		require.Len(t, result.Days, 30)
+		counts := map[string]int32{}
+		for _, p := range result.Points {
+			require.Contains(t, result.Days, p.Day)
+			counts[p.Action] += p.Count
+		}
+		assert.Equal(t, tc.count, counts["rule_click"])
+	}
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmePublicID, Action: siteapi.NewOptString("rule_click")})
+	require.NoError(t, err)
+	byID := lo.KeyBy(page.Items, func(e siteapi.SiteEventResource) siteapi.EntityId { return e.ID })
+	assert.True(t, byID[fixtures.EventRuleClickAnonymousID].ContactId.Null)
+	assert.Equal(t, siteapi.NewNilEntityId(fixtures.ContactLiamID), byID[fixtures.EventRuleClickLiamID].ContactId)
 }

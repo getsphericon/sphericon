@@ -100,6 +100,7 @@ const (
 	SiteEnrollmentsGetOperation                         OperationName = "SiteEnrollmentsGet"
 	SiteEnrollmentsListOperation                        OperationName = "SiteEnrollmentsList"
 	SiteEventsActionsOperation                          OperationName = "SiteEventsActions"
+	SiteEventsContactTimelineOperation                  OperationName = "SiteEventsContactTimeline"
 	SiteEventsListOperation                             OperationName = "SiteEventsList"
 	SiteEventsPropertyKeysOperation                     OperationName = "SiteEventsPropertyKeys"
 	SiteIdentitiesLinkOperation                         OperationName = "SiteIdentitiesLink"

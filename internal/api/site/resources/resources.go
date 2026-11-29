@@ -361,7 +361,10 @@ type Converter interface {
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
 	AttentionSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSubject
 
+	// goverter:useEmptyOnNil:slice
+	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
 	// The email's subject is not on the Event: the handler reads it from the Outbound message.
+	// goverter:map ContactID ContactId | nilEntityID
 	// goverter:ignore EmailSubject
 	// goverter:map . Properties | eventProperties
 	EventToResource(source *ent.Event) siteapi.SiteEventResource
