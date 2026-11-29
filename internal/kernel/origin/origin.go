@@ -9,15 +9,20 @@ import (
 	"net"
 	"net/url"
 	"strings"
+	"unicode/utf8"
+
+	"golang.org/x/net/idna"
 )
 
 // Origin is an http or https scheme and a host, with an optional port, in lower case and with no
-// path, query, fragment or trailing slash. Empty is none. Parse and UnmarshalText make one; a
+// path, query, fragment or trailing slash. The host is ASCII: an internationalized name is held in
+// its punycode form, so a link built on the origin is a valid URL as written. Empty is none. Parse and UnmarshalText make one; a
 // literal is trusted to be in that form.
 type Origin string
 
 // Parse reads raw as an origin. A lone trailing slash is dropped; a path, a query, a fragment or a
-// user name is an error.
+// user name is an error. A host that is not ASCII is converted to punycode (IDNA lookup rules),
+// and one those rules refuse is an error.
 func Parse(raw string) (Origin, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	switch {
@@ -32,7 +37,27 @@ func Parse(raw string) (Origin, error) {
 	case (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "":
 		return "", errors.New("it must have no path, query or fragment")
 	}
-	return Origin(strings.ToLower(u.Scheme) + "://" + strings.ToLower(u.Host)), nil
+	host, err := asciiHost(u)
+	if err != nil {
+		return "", err
+	}
+	return Origin(strings.ToLower(u.Scheme) + "://" + strings.ToLower(host)), nil
+}
+
+// asciiHost is u's host with its port, the name in punycode when it is not ASCII.
+func asciiHost(u *url.URL) (string, error) {
+	name := u.Hostname()
+	if isASCII(name) {
+		return u.Host, nil
+	}
+	ascii, err := idna.Lookup.ToASCII(name)
+	if err != nil {
+		return "", fmt.Errorf("the host %q is not a valid domain name: %w", name, err)
+	}
+	if port := u.Port(); port != "" {
+		return net.JoinHostPort(ascii, port), nil
+	}
+	return ascii, nil
 }
 
 // UnmarshalText reads a variable that holds an origin, such as https://app.example.com.
@@ -62,3 +87,12 @@ func (o Origin) Host() string {
 
 // Secure reports whether the origin is https.
 func (o Origin) Secure() bool { return strings.HasPrefix(string(o), "https://") }
+
+func isASCII(s string) bool {
+	for i := range len(s) {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
