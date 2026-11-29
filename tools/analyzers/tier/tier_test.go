@@ -49,6 +49,13 @@ func TestOfPlacesEachPackageInItsTier(t *testing.T) {
 	assert.Equal(t, tier.None, tier.Of("github.com/other/module/internal/app"))
 }
 
+func TestTheEditionIsEeAndEveryPackageBelowIt(t *testing.T) {
+	assert.True(t, tier.IsEdition(tier.Module+"ee"))
+	assert.True(t, tier.IsEdition(tier.Module+"ee/domain/insights/auditentries"))
+	assert.False(t, tier.IsEdition(tier.Module+"internal/domain/identity/users"))
+	assert.False(t, tier.IsEdition(tier.Module+"eefake"))
+}
+
 func TestOnlyHTTPDriversAreHandlers(t *testing.T) {
 	assert.True(t, tier.IsHandler(tier.Module+"internal/api/tracking"))
 	assert.True(t, tier.IsHandler(tier.Module+"ee/api/staff"))

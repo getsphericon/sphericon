@@ -52,6 +52,10 @@ func Build() {
 	_ = map[string]passkeys.Users{"a": u} // want `rule 5: users\.Module fills passkeys\.Users`
 	_ = passkeys.Users(u)                 // want `rule 5: users\.Module fills passkeys\.Users`
 
+	_ = map[passkeys.Users]int{u: 1} // want `rule 5: users\.Module fills passkeys\.Users`
+	ch := make(chan passkeys.Users, 1)
+	ch <- u // want `rule 5: users\.Module fills passkeys\.Users`
+
 	h := &Holder{}
 	h.Users = u // want `rule 5: users\.Module fills passkeys\.Users`
 

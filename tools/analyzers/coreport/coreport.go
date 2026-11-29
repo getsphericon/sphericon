@@ -36,12 +36,9 @@ import (
 // one is added here only by a decision, with its reason (ADR 0195).
 var shared = map[string]string{
 	tier.Module + "internal/domain/content/versioneddefinition.Definition": "the lifecycle every Versioned definition shares: the Automations and the Rules plug into it",
-	tier.Module + "internal/domain/content/versioneddefinition.Activating": "the lifecycle of a Versioned definition that is activated: the Automations plug into it",
+	tier.Module + "internal/domain/content/versioneddefinition.Activating": "Definition with activation, one shared lifecycle with it: the Automations plug into it, the Rules into the Definition it extends",
 	tier.Module + "internal/domain/identity/login.Store":                   "the sign-in both the User and the Staff member sign-ins implement",
 }
-
-// edition is the root of the Enterprise Edition's packages.
-const edition = "ee"
 
 // Analyzer reports a type of the core converted to a port of another module of the core.
 var Analyzer = &analysis.Analyzer{
@@ -278,7 +275,7 @@ func (c checker) check(pos token.Pos, src, dst types.Type) {
 	switch {
 	case ipath == tpath:
 		return
-	case !tier.In(ipath, edition) && tier.In(tpath, edition):
+	case !tier.IsEdition(ipath) && tier.IsEdition(tpath):
 		return
 	}
 	if _, ok := shared[ipath+"."+iface.Name()]; ok {
