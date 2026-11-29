@@ -57,7 +57,7 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 	diff, err := json.Marshal(e.Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"role":{"from":"member","to":"admin"}}`, string(diff))
-	assert.True(t, page.NextCursor.IsNull() && page.NextCursor.Value != "", "one entry fits one page")
+	assert.True(t, page.NextCursor.IsNull(), "one entry fits one page")
 }
 
 func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {

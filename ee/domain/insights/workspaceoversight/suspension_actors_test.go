@@ -41,7 +41,7 @@ func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T)
 	})
 	for _, e := range suspensions {
 		assert.Equal(t, "Sphericon staff", e.Actor.Name.Value, e.Action)
-		assert.True(t, e.Actor.ID.IsNull() && e.Actor.ID.Value != "", e.Action)
+		assert.True(t, e.Actor.ID.IsNull(), e.Action)
 	}
 	assert.Len(t, suspensions, 2)
 }

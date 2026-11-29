@@ -86,8 +86,8 @@ func TestSiteSendingDomainsShowALostVerification(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, res.Verified, "a lost verification is not verified")
-	assert.False(t, res.VerifiedAt.Null || res.VerifiedAt.Null, "when it was verified is shown")
-	assert.False(t, res.VerificationLostAt.Null || res.VerificationLostAt.Null, "when it was lost is shown")
+	assert.False(t, res.VerifiedAt.Null, "when it was verified is shown")
+	assert.False(t, res.VerificationLostAt.Null, "when it was lost is shown")
 }
 
 func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {

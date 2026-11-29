@@ -107,8 +107,8 @@ func TestExternalSendingDomainsUpdateMovesTheSelectorAndUnverifies(t *testing.T)
 	assert.Equal(t, "s2", updated.DkimSelector)
 	assert.Equal(t, "s2._domainkey.mail.acme.com", updated.DkimRecord.Host)
 	assert.False(t, updated.Verified, "the new record is not published yet")
-	assert.False(t, updated.VerificationLostAt.Null && !updated.VerificationLostAt.Null, "the loss is visible in the API")
-	assert.False(t, updated.VerifiedAt.Null && !updated.VerifiedAt.Null, "when it was verified is kept")
+	assert.False(t, updated.VerificationLostAt.Null, "the loss is visible in the API")
+	assert.False(t, updated.VerifiedAt.Null, "when it was verified is kept")
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, updated.Domain, "the name is immutable")
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}, externalapi.SendingDomainsUpdateParams{ID: id})
@@ -202,7 +202,7 @@ func TestExternalSendingDomainsDeletedOneIsReadOnly(t *testing.T) {
 	row, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "sphericon", row.DkimSelector, "the refused edit left it as it was")
-	assert.True(t, row.LastCheckedAt.Null && !row.LastCheckedAt.Null, "no check ran")
+	assert.True(t, row.LastCheckedAt.Null, "no check ran")
 }
 
 func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {

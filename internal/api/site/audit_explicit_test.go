@@ -164,7 +164,7 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 		require.Lenf(t, got, 1, action)
 		assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
 		assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-		assert.True(t, got[0].Actor.ID.IsNull() && got[0].Actor.ID.Value != "", "the StaffMember's identity is never exposed")
+		assert.True(t, got[0].Actor.ID.IsNull(), "the StaffMember's identity is never exposed")
 		diff, err := json.Marshal(got[0].Diff.Value)
 		require.NoError(t, err)
 		assert.NotContains(t, string(diff), "op-42")
@@ -193,7 +193,7 @@ func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 	require.Len(t, got, 1)
 	assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-	assert.True(t, got[0].Actor.ID.IsNull() && got[0].Actor.ID.Value != "")
+	assert.True(t, got[0].Actor.ID.IsNull())
 }
 
 func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {

@@ -174,5 +174,5 @@ func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
 	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
 	require.Len(t, got, 1)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-	assert.True(t, got[0].Actor.ID.IsNull() && got[0].Actor.ID.Value != "")
+	assert.True(t, got[0].Actor.ID.IsNull())
 }

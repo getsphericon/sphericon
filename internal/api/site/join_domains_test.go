@@ -201,7 +201,7 @@ func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
 	acmeRows := listJoinDomains(t, john, fixtures.AcmePublicID)
 	former, _ := lo.Find(acmeRows, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == acme.ID })
 	assert.False(t, former.Verified, "the previous holder keeps a pending claim")
-	assert.True(t, former.VerifiedAt.Null && !former.VerifiedAt.Null)
+	assert.True(t, former.VerifiedAt.Null)
 
 	handedOver := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, "join_domain.update")
 	require.NotEmpty(t, handedOver)

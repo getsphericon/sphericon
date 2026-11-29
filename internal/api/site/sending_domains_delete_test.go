@@ -78,7 +78,7 @@ func TestSiteSendingDomainsDeletedOneIsNotVerified(t *testing.T) {
 
 	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
 	require.NoError(t, err)
-	assert.True(t, row.LastCheckedAt.Null && !row.LastCheckedAt.Null, "no check ran")
+	assert.True(t, row.LastCheckedAt.Null, "no check ran")
 }
 
 // Deleting a domain that live work sends from is refused with 409 naming that work, and the

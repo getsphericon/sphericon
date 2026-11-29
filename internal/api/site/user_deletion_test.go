@@ -203,7 +203,7 @@ func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked
 		return string(inv.Email) == fixtures.InvitationSentByAliceEmail
 	})
 	require.True(t, found)
-	assert.True(t, sent.InvitedByEmail.Null || sent.InvitedByEmail.Null, "no sender is shown")
+	assert.True(t, sent.InvitedByEmail.Null, "no sender is shown")
 
 	err = john.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{
 		WorkspaceId: fixtures.AcmePublicID, ID: sent.ID,

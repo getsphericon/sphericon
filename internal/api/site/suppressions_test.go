@@ -64,7 +64,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 		siteapi.SiteSuppressionsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.NotEqual(t, res.ID, renewedRes.ID, "a lifted row is not reused")
-	assert.True(t, renewedRes.LiftedAt.Null && !renewedRes.LiftedAt.Null, "the new row is active")
+	assert.True(t, renewedRes.LiftedAt.Null, "the new row is active")
 }
 
 // The list shows active Suppressions by default and the lifted ones with lifted=true.

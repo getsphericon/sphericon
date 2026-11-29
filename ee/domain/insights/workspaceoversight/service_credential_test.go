@@ -212,7 +212,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	for _, e := range attributed {
 		assert.Equal(t, siteapi.AuditActorKindStaff, e.Actor.Kind)
 		assert.Equal(t, events.StaffLabel, e.Actor.Name.Value)
-		assert.True(t, e.Actor.ID.IsNull() && e.Actor.ID.Value != "")
+		assert.True(t, e.Actor.ID.IsNull())
 	}
 }
 

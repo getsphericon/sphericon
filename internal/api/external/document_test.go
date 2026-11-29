@@ -39,7 +39,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Body, "Hello {{ first_name }}")
-	assert.False(t, res.Doc.Null && !res.Doc.Null, "the response carries the document")
+	assert.False(t, res.Doc.Null, "the response carries the document")
 	assert.Equal(t, emaildoc.EditorVersion(), res.EditorVersion.Value)
 
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
@@ -74,7 +74,7 @@ func TestExternalTemplateBodyOnlyWriteStoresNoDocument(t *testing.T) {
 		Name: "Html", Body: externalapi.NewOptString("<p>Hi</p>"),
 	})
 	require.NoError(t, err)
-	assert.True(t, res.Doc.Null && !res.Doc.Null, "a body sent as HTML has no document")
+	assert.True(t, res.Doc.Null, "a body sent as HTML has no document")
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
 	assert.Empty(t, row.Doc)
 	assert.Nil(t, row.EditorVersion)
@@ -85,7 +85,7 @@ func TestExternalTemplateBodyOnlyWriteStoresNoDocument(t *testing.T) {
 	clr, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(authored.Revision), Body: externalapi.NewOptString("<p>Plain</p>")},
 		externalapi.TemplatesUpdateParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, clr.Doc.Null && !clr.Doc.Null)
+	assert.True(t, clr.Doc.Null)
 	row = env.DB.EmailTemplate.GetX(ctx, int64(id))
 	assert.Empty(t, row.Doc)
 	assert.Nil(t, row.EditorVersion)
@@ -138,7 +138,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Contains(t, testhelper.ExternalEmailOf(res).Body, "Hello {{ first_name }}")
-	assert.False(t, testhelper.ExternalEmailOf(res).Doc.Null && !testhelper.ExternalEmailOf(res).Doc.Null)
+	assert.False(t, testhelper.ExternalEmailOf(res).Doc.Null)
 	assert.Equal(t, emaildoc.EditorVersion(), testhelper.ExternalEmailOf(res).EditorVersion.Value)
 	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
 	assert.Equal(t, testhelper.ExternalEmailOf(res).Body, *row.Body)
