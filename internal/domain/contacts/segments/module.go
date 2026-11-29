@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
-	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -107,7 +106,7 @@ func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontre
 // Get returns one Segment, archived or not, with its authors (ADR 0132). An unknown id is
 // ErrNotFound.
 func (s *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
-	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(earliestFirst).Only(ctx)
+	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(ent.SegmentAuthorsEarliestFirst).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -294,19 +293,13 @@ func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, 
 	if archived {
 		q = ws.Segment().QueryArchived()
 	}
-	return pagination.List(ctx, p, q.WithAuthors(earliestFirst).Order(ent.Asc(segment.FieldID)))
-}
-
-// earliestFirst orders a Segment's authors by their first write (ADR 0132). A Segment is never
-// approved, so they are every author since it was made.
-func earliestFirst(q *ent.SegmentAuthorQuery) {
-	q.Order(ent.Asc(segmentauthor.FieldCreatedAt), ent.Asc(segmentauthor.FieldID))
+	return pagination.List(ctx, p, q.WithAuthors(ent.SegmentAuthorsEarliestFirst).Order(ent.Asc(segment.FieldID)))
 }
 
 // The unique constraint of the Segment's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
 	db.Fault(schema.AuthorsUnapprovedIndex("Segment"),
-		"the scoped client records an author with ON CONFLICT on it: a later write of the same author moves its row"),
+		schema.AuthorsUnapprovedFault),
 )
 
 // Archive puts a Segment aside (ADR 0100): it leaves the lists and new work, and Unarchive brings
