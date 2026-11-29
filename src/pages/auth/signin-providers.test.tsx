@@ -5,11 +5,13 @@ import {
   handleSiteAuthSigninProviders,
 } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LoginPage } from './login.tsx'
+import { SecondFactorPage } from './second-factor.tsx'
 import { SignUpPage } from './sign-up.tsx'
 
 const LOGIN = routeMount(loginRoute)
@@ -65,8 +67,8 @@ test('a provider sign-in that needs a second factor opens the code step', async 
   const secondStepBodies: unknown[] = []
   worker.use(handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })))
   const { screen, router } = await renderWithRouter(
-    <LoginPage />,
-    withSearch(LOGIN, { challenge: 'signed-challenge' }),
+    <SecondFactorPage />,
+    withSearch(routeMount(secondFactorRoute), { challenge: 'signed-challenge' }),
   )
 
   await screen.getByLabelText(/^Authentication code/).fill('123456')
