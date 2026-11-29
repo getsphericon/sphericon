@@ -108,6 +108,8 @@ type OptOut struct {
 
 // Change is what an observation of a stop did.
 type Change struct {
+	// ContactID is the Contact the opt-out holds, or zero for an unlinked stop.
+	ContactID int64
 	// ID is the opt-out the observation wrote, 0 when it wrote none: one stood already.
 	ID int64
 	// Superseded says the observation occurred before the opt-out state standing (a return that
@@ -156,7 +158,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 		create.SetVia(o.Via)
 	}
 	id, err := insert(ctx, create)
-	return Change{ID: id}, err
+	return Change{ID: id, ContactID: contactID}, err
 }
 
 // insert writes create ON CONFLICT on the Unsubscribe's key DO NOTHING, and returns the id of the
@@ -239,7 +241,7 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 		return Change{}, fmt.Errorf("find the number's contact: %w", err)
 	}
 	id, err := insert(ctx, create)
-	return Change{ID: id}, err
+	return Change{ID: id, ContactID: holder}, err
 }
 
 // smsKey is the consent state of the Channel-wide SMS opt-out of number.

@@ -113,7 +113,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	// The handled event is published while handling another, the chain's root.
 	root := events.Handling(ctx, events.Envelope{ID: "01JROOT"})
 	err := bus.WithinTx(root, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(root, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 6, Email: "handled@example.com"})
+		return pub.Publish(root, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
 	})
 	require.NoError(t, err)
 	queued, err := testhelper.RiverClientOn(t, sqlDB).JobList(ctx, river.NewJobListParams().Kinds(chainArgs{}.Kind()))
@@ -126,7 +126,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	t.Cleanup(func() { _ = tx.Rollback() })
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.WorkFunc(func(ctx context.Context, _ *river.Job[chainArgs]) error {
 		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 7, Email: "caused@example.com"})
+			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
 		})
 	}))
 

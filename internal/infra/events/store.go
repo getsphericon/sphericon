@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
@@ -15,6 +14,7 @@ import (
 
 // The unique constraint of the Event log (ADR 0106): one Event per source id.
 var _ = db.Declare(
+	db.Fault("events_contacts_events", "a producer links an Event only to a Contact it holds in the publishing transaction"),
 	db.Fault("event_workspace_id_source_id", "storeEvent inserts ON CONFLICT (workspace_id, source_id) DO NOTHING, and an Erasure only clears a source id"),
 	db.Fault("event_receipts_receipt_key_key", "claimExternal inserts ON CONFLICT (receipt_key) DO NOTHING so an external fact is consumed once"),
 )
@@ -33,6 +33,7 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 	create := client.Event.Create().
 		SetWorkspaceID(env.WorkspaceID).
 		SetSubjectID(p.Subject).
+		SetNillableContactID(lo.EmptyableToPtr(p.ContactID)).
 		SetAction(p.Action).
 		SetProperties(p.Properties).
 		SetOccurredAt(env.OccurredAt).
@@ -50,19 +51,6 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetNillablePhone(lo.EmptyableToPtr(p.Phone)).
 		// Envelope.SourceID is never empty: the DedupKey, else the envelope's own id.
 		SetSourceID(env.SourceID())
-	// The authoritative Contact link, resolved at ingest. 0 ⇒ anonymous (leave null). The
-	// producer may publish about a Contact it does not hold (one an Erasure removed in this
-	// transaction): the Event is stored unlinked rather than violating the contact_id FK.
-	if p.ContactID != 0 {
-		linked, err := client.Contact.Query().
-			Where(contact.ID(p.ContactID), contact.WorkspaceID(env.WorkspaceID)).Exist(ctx)
-		if err != nil {
-			return false, fmt.Errorf("resolve contact of event %q: %w", env.Name, err)
-		}
-		if linked {
-			create.SetContactID(p.ContactID)
-		}
-	}
 	// A repeat is told from a first write by the insert its conflict skipped.
 	err := create.OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().Exec(ctx)
 	stored, err := db.Inserted(err)
