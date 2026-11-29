@@ -58,7 +58,7 @@ function importers(packages: Set<string>): string[] {
   )
   return lines.flatMap((line) => {
     const [path, ...imports] = line.split(' ')
-    return imports.some((imported) => packages.has(imported)) ? [path] : []
+    return path !== undefined && imports.some((imported) => packages.has(imported)) ? [path] : []
   })
 }
 
