@@ -9,6 +9,15 @@ Each rule names its Cloudscape page and the component that already follows it. *
 rule the code does not follow yet: a new screen follows it, an existing one is brought in line by
 the ticket the marker names. A screen that departs from a rule says so in its pull request.
 
+## Page URLs
+
+Give each distinct settings screen a static route and its own page component, such as
+`settings/channels/email`, `settings/channels/sms` and `settings/channels/telegram`.
+Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
+Use search parameters for filters and pagination within a page. When reviewing a new destination,
+check that opening its URL directly renders the intended screen. Cover each channel settings URL
+with a router test that starts at that path.
+
 ## Accessibility
 
 Every destination supplies a router title that names the page, its Workspace when applicable, and
