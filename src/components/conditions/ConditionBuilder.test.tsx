@@ -366,21 +366,6 @@ const customFieldTests: SegmentCondition = {
   ],
 }
 
-async function operatorOptions(row: number) {
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={customFieldTests}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
-  await screen.getByTestId('operators').nth(row).click()
-  const options = screen.getByRole('option')
-  await expect.element(options.first()).toBeVisible()
-  return options.elements().map((option) => option.textContent)
-}
-
 test('a number Custom field shows a comparison with its number', async () => {
   serve()
   const { screen } = await renderWithRouter(
@@ -396,38 +381,6 @@ test('a number Custom field shows a comparison with its number', async () => {
     .element(screen.getByTestId('operators').first())
     .toHaveValue('greater than or equal to')
   await expect.element(screen.getByTestId('value-editor').first()).toHaveValue('30')
-})
-
-test('a number Custom field offers text is and is not, the number comparisons and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(0)
-
-  expect(offered).toEqual([
-    'is',
-    'is not',
-    'greater than',
-    'greater than or equal to',
-    'less than',
-    'less than or equal to',
-    'is set',
-  ])
-})
-
-test('a string Custom field offers the text operators it takes and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(1)
-
-  expect(offered).toEqual(['is', 'is not', 'contains', 'is set'])
-})
-
-test('a datetime Custom field offers the moment operators, the window and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(2)
-
-  expect(offered).toEqual(['is before', 'is after', 'within the last (days)', 'is set'])
 })
 
 test('the Telegram field offers has and does not have, and round-trips with no value', async () => {

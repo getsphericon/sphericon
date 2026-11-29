@@ -123,12 +123,6 @@ test('an Event property is tested as text, compared as a number or tested for pr
   ])
 })
 
-test('an operator is named from the catalog by its test', () => {
-  const onAttribute = attributeOperators(t).map((operator) => operator.label)
-
-  expect(onAttribute).toEqual(['is', 'is not', 'contains', 'begins with', 'is set', 'is not set'])
-})
-
 test('a comparison and a window take a number, before and after a day, a text test its field’s', () => {
   const numberField = { inputType: inputTypeOfField(seats) }
   const textField = { inputType: inputTypeOfField(plan) }

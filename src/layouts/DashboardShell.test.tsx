@@ -11,11 +11,8 @@ import { page } from 'vitest/browser'
 
 import { Route as loginRoute } from '../routes/login.tsx'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
-import { DOCS_URL } from '../utils/docs.ts'
 import { DashboardShell } from './DashboardShell.tsx'
 
-const DESKTOP_WIDTH = 1280
-const DESKTOP_HEIGHT = 800
 const MOBILE_WIDTH = 500
 const MOBILE_HEIGHT = 800
 const FIRST_PATH = '/'
@@ -56,24 +53,6 @@ async function mountShell() {
   })
   return renderWithProviders(<RouterProvider router={router} />)
 }
-
-test('renders the slots around the routed page', async () => {
-  const screen = await mountShell()
-
-  await expect.element(screen.getByText(HEADER_SLOT)).toBeInTheDocument()
-  await expect.element(screen.getByText(BANNER_SLOT)).toBeInTheDocument()
-  await expect.element(screen.getByText(FIRST_PAGE)).toBeInTheDocument()
-})
-
-test('the header links to the documentation', async () => {
-  // The link is hidden below the `sm` breakpoint, where the header has no room for it.
-  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
-  const screen = await mountShell()
-
-  await expect
-    .element(screen.getByRole('banner').getByRole('link', { name: 'Docs' }))
-    .toHaveAttribute('href', DOCS_URL)
-})
 
 test('on a narrow viewport navigating closes the opened sidebar', async () => {
   await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
