@@ -30,7 +30,7 @@ zizmor = "latest"
 jq = "latest"
 lychee = "latest"
 shellcheck = "latest"
-"github:mokevnin/easement" = "0.10.0"
+"github:mokevnin/easement" = "0.11.2"
 "go:github.com/scip-code/scip-go/cmd/scip-go" = "latest"
 "npm:@sourcegraph/scip-typescript" = "latest"
 
@@ -85,7 +85,7 @@ version_expr = 'map(fromJSON(body), #.sha)'
 # PATH. The patterns are per platform because mise resolves a templated pattern for the host, which
 # would write the wrong URLs into mise.lock.
 [tools."github:mokevnin/schemalens"]
-version = "0.1.6"
+version = "0.1.7"
 
 [tools."github:mokevnin/schemalens".platforms]
 macos-arm64 = { asset_pattern = "schemalens_*_darwin_arm64.tar.gz", additional_asset_patterns = [
