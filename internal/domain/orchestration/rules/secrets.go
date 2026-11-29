@@ -90,8 +90,8 @@ func rewrapActions(cipher *secrets.Cipher, actions []ruleaction.Action) (sealed 
 		if sealed[i].Type != ruleaction.HTTP {
 			continue
 		}
-		sealed[i].Headers = slices.Clone(sealed[i].Headers)
-		did, err := httpcall.Rewrap(cipher, &sealed[i].URL, &sealed[i].Secret, sealed[i].Headers)
+		var did bool
+		sealed[i].Call, did, err = httpcall.Rewrap(cipher, sealed[i].Call)
 		if err != nil {
 			return nil, false, err
 		}

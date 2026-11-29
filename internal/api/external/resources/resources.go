@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -1426,7 +1426,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 			out.ID = optNonEmpty(a.ID)
 			out.Body = optNonEmpty(a.Body)
 			out.HasSecret = externalapi.NewOptBool(a.Secret != "")
-			out.Headers = lo.Map(a.Headers, func(h httpheader.Header, _ int) externalapi.AutomationHttpHeader {
+			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
 				return externalapi.AutomationHttpHeader{Name: h.Name}
 			})
 		}

@@ -216,8 +216,7 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := awaitThen(t, automationstep.HTTP{
 				Name: "notify",
-				URL:  "https://hooks.example.com/orders",
-				Body: `{"product": "{{ awaited.purchase.properties.product }}", "trigger": "{{ event.action }}"}`,
+				URL:  "https://hooks.example.com/orders", Body: `{"product": "{{ awaited.purchase.properties.product }}", "trigger": "{{ event.action }}"}`,
 			})
 			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
 			runID := f.enroll(t, contact)

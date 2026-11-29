@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -188,8 +188,9 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
 	_, err = module.Update(ctx, acme, fixtures.RuleHTTPExecutionID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleHTTPExecutionID), Actions: &[]ruleaction.Action{{
-		Type: ruleaction.HTTP, URL: "https://hooks.example.test/rule", Body: "{}", Secret: ruleDraftSecret,
-		Headers: []httpheader.Header{{Name: "Authorization", Value: "Bearer rule-draft"}},
+		Type: ruleaction.HTTP,
+		URL:  "https://hooks.example.test/rule", Body: "{}", Secret: ruleDraftSecret,
+		Headers: []httpspec.Header{{Name: "Authorization", Value: "Bearer rule-draft"}},
 	}}})
 	require.NoError(t, err)
 	require.NoError(t, module.Delete(ctx, acme, fixtures.RuleHTTPExecutionID))

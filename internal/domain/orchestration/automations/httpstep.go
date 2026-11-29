@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -76,16 +75,6 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, contactID int64, bod
 	return DryRunResult{Body: out}, nil
 }
 
-// openHTTP decrypts a stored HTTP step's URL, header values and secret with the cipher that sealed
-// them.
-func openHTTP(cipher *secrets.Cipher, s automationstep.HTTP) (httpcall.Opened, error) {
-	return httpcall.Open(cipher, spec(s))
-}
-
-func spec(s automationstep.HTTP) httpcall.Spec {
-	return httpcall.Spec{URL: s.URL, Headers: s.Headers, Body: s.Body, Secret: s.Secret, ClearSecret: s.ClearSecret}
-}
-
 // sealSteps validates the steps, refusing one by its id and kind, and turns every HTTP step into its stored form: URL, header
 // values and secret encrypted per field. What the author did not resend (an empty URL, header
 // value or secret) is copied, as stored ciphertext, from the stored HTTP step with the same id
@@ -107,20 +96,13 @@ func (m *Module) sealSteps(steps, stored automationstep.Path) (automationstep.Pa
 			return automationstep.Step{}, refuse(st, fmt.Sprintf("an automation has at most %d http steps", MaxHTTPStepsPerAutomation))
 		}
 		calls++
-		sealed, err := m.sealHTTP(h, prev[st.ID])
+		var err error
+		h.Call, err = httpcall.Seal(m.cipher, h.Call, prev[st.ID].Call, "http step")
 		if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
 			return automationstep.Step{}, refuse(st, bad.Error())
 		}
-		return automationstep.Step{ID: st.ID, Payload: sealed}, err
+		return automationstep.Step{ID: st.ID, Payload: h}, err
 	})
-}
-
-func (m *Module) sealHTTP(s, prev automationstep.HTTP) (automationstep.HTTP, error) {
-	sealed, err := httpcall.Seal(m.cipher, spec(s), spec(prev), "http step")
-	if err != nil {
-		return automationstep.HTTP{}, err
-	}
-	return automationstep.HTTP{Name: s.Name, URL: sealed.URL, Headers: sealed.Headers, Body: sealed.Body, Secret: sealed.Secret}, err
 }
 
 // keptAnswer is what an HTTP step keeps of the 2xx answer a (ADR 0161): its status and, when the

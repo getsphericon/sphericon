@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,8 +28,7 @@ const slackBody = `{"text": "New signup: {{ first_name }} {{ last_name }}", "ema
 
 // openStored decrypts a stored HTTP step's URL, header values and secret, as its call opens them.
 func openStored(cipher *secrets.Cipher, p automationstep.Payload) (httpcall.Opened, error) {
-	s := p.(automationstep.HTTP)
-	return httpcall.Open(cipher, httpcall.Spec{URL: s.URL, Headers: s.Headers, Secret: s.Secret})
+	return httpcall.Open(cipher, p.(automationstep.HTTP).Call)
 }
 
 func httpStep(url string) automationstep.HTTP {
@@ -80,15 +79,17 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
 
-	headers := func(n int) []httpheader.Header {
-		out := make([]httpheader.Header, n)
+	headers := func(n int) []httpspec.Header {
+		out := make([]httpspec.Header, n)
 		for i := range out {
-			out[i] = httpheader.Header{Name: "X-H" + strings.Repeat("a", i), Value: "v"}
+			out[i] = httpspec.Header{Name: "X-H" + strings.Repeat("a", i), Value: "v"}
 		}
 		return out
 	}
 	invalidJSON := httpStep("https://hooks.example.com/x")
 	invalidJSON.Body = `{"a": {{ nope }}}`
+	noBody := httpStep("https://hooks.example.com/x")
+	noBody.Body = ""
 	longURL := httpStep("https://hooks.example.com/" + strings.Repeat("a", 2048))
 	bigBody := httpStep("https://hooks.example.com/x")
 	bigBody.Body = `{"a":"` + strings.Repeat("a", 64<<10) + `"}`
@@ -109,6 +110,7 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 
 	for name, refused := range map[string][]automationstep.Payload{
 		"invalid json":      {invalidJSON},
+		"no body":           {noBody},
 		"url over 2 KiB":    {longURL},
 		"body over 64 KiB":  {bigBody},
 		"not an http url":   {notHTTP},
@@ -161,7 +163,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	ctx := t.Context()
 
 	step := httpStep("https://hooks.slack.com/services/T000/SECRETPATH")
-	step.Headers = []httpheader.Header{{Name: "Authorization", Value: "Bearer hunter2"}}
+	step.Headers = []httpspec.Header{{Name: "Authorization", Value: "Bearer hunter2"}}
 	step.Secret = stepSecret
 	created, err := m.Create(ctx, acme, automations.CreateInput{
 		Name: "Notify", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(automationstep.Wait{Seconds: 1}, step),
@@ -179,7 +181,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	// An edit that resends only the id, with a new body, keeps URL, headers and secret.
 	edit := automationstep.Step{ID: id, Payload: automationstep.HTTP{
 		Name: "notify",
-		Body: `{"edited":true}`, Headers: []httpheader.Header{{Name: "Authorization"}},
+		Body: `{"edited":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
 	}}
 	updated, err := m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(edit))})
 	require.NoError(t, err)
@@ -198,7 +200,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	// A new URL, header and a cleared secret replace what was stored.
 	replace := automationstep.Step{ID: id, Payload: automationstep.HTTP{
 		Name: "notify",
-		URL:  "https://hooks.zapier.com/a", Body: slackBody, Headers: []httpheader.Header{{Name: "X-Key", Value: "k"}}, ClearSecret: true,
+		URL:  "https://hooks.zapier.com/a", Body: slackBody, Headers: []httpspec.Header{{Name: "X-Key", Value: "k"}}, ClearSecret: true,
 	}}
 	updated, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(replace))})
 	require.NoError(t, err)
@@ -209,7 +211,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	assert.Empty(t, opened.Secret)
 
 	// A header with no stored value to keep is refused.
-	bad := automationstep.Step{ID: id, Payload: automationstep.HTTP{Name: "notify", Body: slackBody, Headers: []httpheader.Header{{Name: "Nope"}}}}
+	bad := automationstep.Step{ID: id, Payload: automationstep.HTTP{Name: "notify", Body: slackBody, Headers: []httpspec.Header{{Name: "Nope"}}}}
 	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(bad))})
 	assert.ErrorIs(t, err, automations.ErrInvalidStep)
 }

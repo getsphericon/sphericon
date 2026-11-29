@@ -26,7 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -206,8 +206,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	// A wait after the call keeps the Enrollment active once the call moves it on, for the exit.
 	steps := automationstep.Root(automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{
 		Name: "notify",
-		URL:  rcv.srv.URL, Body: `{"ok":true}`,
-		Headers: []httpheader.Header{{Name: "Authorization"}},
+		URL:  rcv.srv.URL, Body: `{"ok":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
 	}}, automationstep.New(automationstep.Wait{Seconds: 3600}))
 	bus := e.bus(t)
 	mod := testhelper.Module[*automations.Module](e.env)

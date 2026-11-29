@@ -44,7 +44,7 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	httpheader "github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -757,17 +757,8 @@ func (c *InputsImpl) FrequencyCapIn(source site.FrequencyCapInput) workspaces.Fr
 }
 func (c *InputsImpl) HttpStepIn(source site.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
+	automationstepHTTP.Call = c.siteapiHttpStepInputToHttpspecCall(source)
 	automationstepHTTP.Name = string(source.Name)
-	automationstepHTTP.URL = stringIn(source.URL)
-	if source.Headers != nil {
-		automationstepHTTP.Headers = make([]httpheader.Header, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			automationstepHTTP.Headers[i] = c.siteapiAutomationHttpHeaderInputToHttpheaderHeader(source.Headers[i])
-		}
-	}
-	automationstepHTTP.Body = source.Body
-	automationstepHTTP.Secret = signingSecretIn(source.Secret)
-	automationstepHTTP.ClearSecret = boolIn(source.ClearSecret)
 	return automationstepHTTP
 }
 func (c *InputsImpl) IdentityLinkStart(source *site.SiteIdentityLinkInput) signup.LinkStartInput {
@@ -1067,6 +1058,15 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 	}
 	return workspacesSetRevenueSettingsInput
 }
+func (c *InputsImpl) RuleAction(source site.RuleActionInput) ruleaction.Action {
+	var ruleactionAction ruleaction.Action
+	ruleactionAction.Call = c.siteapiRuleActionInputToHttpspecCall(source)
+	ruleactionAction.Type = c.RuleActionType(source.Type)
+	ruleactionAction.Tag = stringIn(source.Tag)
+	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
+	ruleactionAction.ID = stringIn(source.ID)
+	return ruleactionAction
+}
 func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type {
 	var ruleactionType ruleaction.Type
 	switch source {
@@ -1088,7 +1088,7 @@ func (c *InputsImpl) RuleActions(source []site.RuleActionInput) []ruleaction.Act
 	if source != nil {
 		ruleactionActionList = make([]ruleaction.Action, len(source))
 		for i := 0; i < len(source); i++ {
-			ruleactionActionList[i] = c.siteapiRuleActionInputToRuleactionAction(source[i])
+			ruleactionActionList[i] = c.RuleAction(source[i])
 		}
 	}
 	return ruleactionActionList
@@ -1675,29 +1675,39 @@ func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) work
 	}
 	return workspaceviewUpdateInput
 }
-func (c *InputsImpl) siteapiAutomationHttpHeaderInputToHttpheaderHeader(source site.AutomationHttpHeaderInput) httpheader.Header {
-	var httpheaderHeader httpheader.Header
-	httpheaderHeader.Name = source.Name
-	httpheaderHeader.Value = stringIn(source.Value)
-	return httpheaderHeader
+func (c *InputsImpl) siteapiAutomationHttpHeaderInputToHttpspecHeader(source site.AutomationHttpHeaderInput) httpspec.Header {
+	var httpspecHeader httpspec.Header
+	httpspecHeader.Name = source.Name
+	httpspecHeader.Value = stringIn(source.Value)
+	return httpspecHeader
 }
-func (c *InputsImpl) siteapiRuleActionInputToRuleactionAction(source site.RuleActionInput) ruleaction.Action {
-	var ruleactionAction ruleaction.Action
-	ruleactionAction.Type = c.RuleActionType(source.Type)
-	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
-	ruleactionAction.ID = stringIn(source.ID)
-	ruleactionAction.URL = stringIn(source.URL)
+func (c *InputsImpl) siteapiHttpStepInputToHttpspecCall(source site.HttpStepInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
 	if source.Headers != nil {
-		ruleactionAction.Headers = make([]httpheader.Header, len(source.Headers))
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
-			ruleactionAction.Headers[i] = c.siteapiAutomationHttpHeaderInputToHttpheaderHeader(source.Headers[i])
+			httpspecCall.Headers[i] = c.siteapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
 		}
 	}
-	ruleactionAction.Body = stringIn(source.Body)
-	ruleactionAction.Secret = signingSecretIn(source.Secret)
-	ruleactionAction.ClearSecret = boolIn(source.ClearSecret)
-	return ruleactionAction
+	httpspecCall.Body = source.Body
+	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
+}
+func (c *InputsImpl) siteapiRuleActionInputToHttpspecCall(source site.RuleActionInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
+	if source.Headers != nil {
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
+		for i := 0; i < len(source.Headers); i++ {
+			httpspecCall.Headers[i] = c.siteapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
+		}
+	}
+	httpspecCall.Body = stringIn(source.Body)
+	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
 }
 func (c *InputsImpl) siteapiSiteAcceptanceToConsentrecordsReAcceptance(source site.SiteAcceptance) consentrecords.ReAcceptance {
 	var consentrecordsReAcceptance consentrecords.ReAcceptance

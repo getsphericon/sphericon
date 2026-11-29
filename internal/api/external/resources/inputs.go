@@ -220,6 +220,7 @@ type Inputs interface {
 	MessageEngagementIn(source externalapi.MessageEngagement) conditiontree.Engagement
 	ApplyTagStepIn(source externalapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
+	// goverter:map . Call
 	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source externalapi.TelegramButtonInput) telegramrender.Button
 	// goverter:map Trigger | automationTriggerIn
@@ -234,6 +235,8 @@ type Inputs interface {
 	AutomationUpdate(source *externalapi.UpdateAutomationInput) (automations.UpdateInput, error)
 
 	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
+	// goverter:map . Call
+	RuleAction(source externalapi.RuleActionInput) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn

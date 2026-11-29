@@ -5,7 +5,7 @@ package ruleaction
 import (
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/kernel/httpheader"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/tagname"
 )
 
@@ -24,23 +24,19 @@ const (
 
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
 type Action struct {
+	// Call is the call of an http Action (ADR 0039), its Body a Liquid JSON template that sees the
+	// Contact and the `event`; the zero Call for any other type.
+	httpspec.Call
+
 	Type Type `json:"type"`
 	// Tag is the Tag name of apply_tag and remove_tag.
 	Tag string `json:"tag,omitempty"`
 	// AutomationID is the Automation enroll_automation enrolls the Contact in.
 	AutomationID int64 `json:"automation_id,omitempty"`
 
-	// An http Action (ADR 0039 shape, shared through internal/infra/httpcall) has ID, URL, Headers, Body
-	// (a Liquid JSON template that sees the Contact and the `event`) and Secret. Stored, URL,
-	// header values and Secret are ciphertext, sealed per field; in an Action being saved, an
-	// empty one keeps the stored value of the Action of the same ID, and ClearSecret drops the
-	// signing secret.
-	ID          string              `json:"id,omitempty"`
-	URL         string              `json:"url,omitempty"`
-	Headers     []httpheader.Header `json:"headers,omitempty"`
-	Body        string              `json:"body,omitempty"`
-	Secret      string              `json:"secret,omitempty"`
-	ClearSecret bool                `json:"-"`
+	// ID names an http Action across the Rule's versions: an Action being saved that names a
+	// stored one keeps the stored values of the call it does not resend.
+	ID string `json:"id,omitempty"`
 }
 
 // NamesTag reports whether the Action applies or removes the Tag.
