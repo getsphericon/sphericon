@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,7 +32,7 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 	assert.False(t, rest.More)
 	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexUsageID)
 	require.NoError(t, err)
-	assert.False(t, engagementtracking.IsTracked(msg))
+	assert.False(t, outboundmessages.IsTracked(msg))
 }
 
 // The withdrawal reaches only the messages created up to the moment the default was turned.
@@ -49,7 +48,7 @@ func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testin
 
 	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexUsageID)
 	require.NoError(t, err)
-	assert.True(t, engagementtracking.IsTracked(msg))
+	assert.True(t, outboundmessages.IsTracked(msg))
 }
 
 // The withdrawal leaves a message no render decided yet to its render, which reads the default it
@@ -91,5 +90,5 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	msg, err := s.OutboundMessage().Get(ctx, res.MessageID)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.False(t, engagementtracking.IsTracked(msg))
+	assert.False(t, outboundmessages.IsTracked(msg))
 }

@@ -200,7 +200,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		// effective consent, and recorded once with tracking_decided_at, before the provider is
 		// called; false while no render decided (a message skipped before its render, or not
 		// rendered yet), and a retry reads the earlier decision. A message is tracked
-		// while this holds and tracking_withdrawn_at is NULL (engagementtracking.IsTracked).
+		// while this holds and tracking_withdrawn_at is NULL (outboundmessages.IsTracked).
 		field.Bool("tracked").Default(false).
 			Annotations(Attribute("what the render decided, written only in the latch write of tracking_decided_at")),
 		// When a render decided whether the message goes out tracked (tracked): recorded once, never
