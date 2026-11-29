@@ -11,6 +11,7 @@ import {
   handleSiteBroadcastsGet,
   handleSiteBroadcastsList,
   handleSiteBroadcastsOutsideWindow,
+  handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteBroadcastsSend,
   handleSiteBroadcastsTestSend,
@@ -23,7 +24,12 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SegmentCondition, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type {
+  Author,
+  BroadcastReview,
+  SegmentCondition,
+  SiteSegmentResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
@@ -140,8 +146,21 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
     handleSiteTemplatesList(empty),
     handleSiteSendingDomainsList(() => domainsPage(domains)),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    // What Schedule and Send now count and review before they deliver (ADR 0149, ADR 0132):
+    // nobody and nowhere unless a test says so.
+    handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({ body: { revision: 1, authors: [], hosts: [] } }),
   )
   return { bodies, fetches }
+}
+
+// Send now asks first (ADR 0132): the click, then the confirmation's own button.
+async function confirmSendNow(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+  await screen.getByRole('button', { name: 'Send now' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Send this broadcast now?' })
+    .getByRole('button', { name: 'Send broadcast' })
+    .click()
 }
 
 test('creating a broadcast sends only the filled keys, refreshes the list and opens the edit page', async () => {
@@ -298,7 +317,7 @@ test('a draft can be sent now', async () => {
 
   const send = screen.getByRole('button', { name: 'Send now' })
   await expect.element(send).toBeEnabled()
-  await send.click()
+  await confirmSendNow(screen)
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
@@ -318,7 +337,7 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await expect.element(screen.getByText(/2,500 contacts.*about 2 days/)).toBeInTheDocument()
   const send = screen.getByRole('button', { name: 'Send now' })
   await expect.element(send).toBeEnabled()
-  await send.click()
+  await confirmSendNow(screen)
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
@@ -610,7 +629,7 @@ test('Send now and Schedule wait while Save is pending, then deliver what was sa
   gate.release()
 
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Send now' }).click()
+  await confirmSendNow(screen)
   await expect.poll(() => sent).toEqual([testId(7)])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
@@ -754,7 +773,7 @@ test('a refused Send now shows the error toast and stays on the page', async () 
   )
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
-  await screen.getByRole('button', { name: 'Send now' }).click()
+  await confirmSendNow(screen)
 
   await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
   await expect.element(screen.getByText('Already sending')).toBeInTheDocument()
@@ -776,7 +795,7 @@ test('Send now names the revision it shows, and a draft changed since is refused
   )
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
-  await screen.getByRole('button', { name: 'Send now' }).click()
+  await confirmSendNow(screen)
 
   await expect.poll(() => bodies).toEqual([{ revision: 1 }])
   await expect
@@ -940,4 +959,147 @@ test('scheduling shows the warnings of the saved message and still schedules', a
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toHaveLength(1)
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+})
+
+// The review of what is about to be armed (ADR 0132): every author since the last Schedule or Send,
+// who last changed the Segment, and every host the message reaches. Names come as the API sends
+// them; the client's name and host are what the client declared.
+const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
+
+const inApp = (name: string): Author => ({ kind: 'user', user: { name }, ...WRITES })
+
+const personalToken: Author = {
+  kind: 'api_token',
+  user: { id: testId(3), name: 'Mel Rowe' },
+  token: { id: testId(4), name: 'Nightly sync' },
+  ...WRITES,
+}
+
+const agent = (host: string | null): Author => ({
+  kind: 'connection',
+  user: { id: testId(5), name: 'Lena Park' },
+  token: { id: testId(6), name: 'Example Agent' },
+  client: { name: 'Example Agent', host },
+  ...WRITES,
+})
+
+const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
+
+const REVIEW: BroadcastReview = {
+  revision: 1,
+  authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken],
+  segmentAuthor: inApp('Grace Hopper'),
+  hosts: [
+    { host: 'acme.com', new: false, uses: ['link'] },
+    { host: 'shopfront.io', new: true, uses: ['link', 'image'] },
+    { new: false, uses: ['link'], url: PER_RECIPIENT_URL },
+  ],
+}
+
+test('scheduling shows the review beside the count, a new host marked, and still schedules', async () => {
+  const bodies: unknown[] = []
+  serve('draft')
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({ ...broadcast('draft'), segmentId: VIP_SEGMENT.id }),
+    ),
+    handleSiteSegmentsList({ body: page([VIP_SEGMENT]) }),
+    handleSiteSegmentsGet({ body: VIP_SEGMENT }),
+    handleSiteSegmentsPreview({ body: { count: 40, recipients: 37, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({ body: REVIEW }),
+    handleSiteBroadcastsSchedule(async ({ request }) => {
+      bodies.push(await request.json())
+      return HttpResponse.json(broadcast('scheduled'))
+    }),
+  )
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
+  await screen.getByRole('button', { name: 'Schedule', exact: true }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await expect.element(dialog.getByText(/37 recipients/)).toBeVisible()
+  const authors = dialog.getByRole('list', { name: 'Authors' })
+  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('Example Agent', { exact: true })).toBeVisible()
+  await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
+  await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
+  await expect.element(authors.getByText('API token Nightly sync of Mel Rowe')).toBeVisible()
+  await expect
+    .element(
+      dialog.getByRole('list', { name: 'Segment last changed by' }).getByText(/Grace Hopper/),
+    )
+    .toBeVisible()
+  const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
+  await expect.element(hosts.nth(0).getByText('acme.com', { exact: true })).toBeVisible()
+  await expect.element(hosts.nth(0).getByText('New', { exact: true })).not.toBeInTheDocument()
+  await expect.element(hosts.nth(1).getByText('shopfront.io', { exact: true })).toBeVisible()
+  await expect.element(hosts.nth(1).getByText('New', { exact: true })).toBeVisible()
+  expect(bodies).toEqual([])
+
+  await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
+  await expect.poll(() => bodies).toHaveLength(1)
+})
+
+// A Connection whose client declared no host says so, and a link whose host a merge tag decides
+// shows the URL exactly as it was written.
+test('the review shows a client with no host and a per-recipient link as written', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({
+      body: { revision: 1, authors: [agent(null)], hosts: REVIEW.hosts },
+    }),
+  )
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
+  await screen.getByRole('button', { name: 'Schedule', exact: true }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await expect
+    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('no host'))
+    .toBeVisible()
+  const perRecipient = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem').nth(2)
+  await expect.element(perRecipient.getByText('Decided per recipient')).toBeVisible()
+  await expect.element(perRecipient.getByText(PER_RECIPIENT_URL, { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('Segment last changed by')).not.toBeInTheDocument()
+})
+
+// Send now is not the unreviewed path: it asks first, with the same review, and sends only once
+// confirmed. Cancel sends nothing.
+test('Send now asks for confirmation with the review and sends only once confirmed', async () => {
+  const sent: unknown[] = []
+  serveDraft()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({ body: REVIEW }),
+    handleSiteBroadcastsSend(async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json(broadcast('sending'))
+    }),
+  )
+  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect.element(dialog.getByText(/2 recipients/)).toBeVisible()
+  await expect
+    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada Lovelace in the app'))
+    .toBeVisible()
+  await expect
+    .element(dialog.getByRole('list', { name: 'Hosts' }).getByText('shopfront.io', { exact: true }))
+    .toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(sent).toEqual([])
+
+  await screen.getByRole('button', { name: 'Send now' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Send this broadcast now?' })
+    .getByRole('button', { name: 'Send broadcast' })
+    .click()
+
+  await expect.poll(() => sent).toEqual([{ revision: 1 }])
+  await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
 })

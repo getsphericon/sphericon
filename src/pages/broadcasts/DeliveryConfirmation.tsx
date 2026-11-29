@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import {
   siteBroadcastsOutsideWindowOptions,
+  siteBroadcastsReviewOptions,
   siteSegmentsGetOptions,
   siteSegmentsPreviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -18,24 +20,32 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 
-// What Schedule arms, shown before it does (ADR 0149): the Recipients the saved Broadcast would take
-// now, whether or not a Send cap applies, and on SMS how many of them the Sending window would hold
-// at scheduledAt, the ISO moment chosen (ADR 0134), and the lint's warnings of the saved message
-// (ADR 0188), which do not hold it back. Nothing is scheduled until the person confirms.
-export function ScheduleConfirmation({
+// What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
+// take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
+// window would hold at scheduledAt, the ISO moment it goes out (ADR 0134); its review, who wrote it
+// and where it links (ADR 0132); and the lint's warnings of the saved message (ADR 0188). The count
+// and the review are two reads, each under its own boundary, and neither holds the confirm button
+// back: the review and the warnings warn. Nothing is armed until the person confirms.
+export function DeliveryConfirmation({
   broadcast,
   scheduledAt,
+  consequence,
+  confirmLabel,
   onConfirm,
   onCancel,
 }: {
   broadcast: SiteBroadcastResource
   scheduledAt: string
+  // What confirming does, when the title does not say it all (Send now starts at once).
+  consequence?: string
+  confirmLabel: string
   onConfirm: () => void
   onCancel: () => void
 }) {
   const { t } = useTranslation()
   return (
     <Stack>
+      {consequence !== undefined && <Text>{consequence}</Text>}
       <QueryBoundary
         fallback={<Skeleton height={40} />}
         errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
@@ -50,14 +60,31 @@ export function ScheduleConfirmation({
           <Recipients broadcast={broadcast} scheduledAt={scheduledAt} />
         )}
       </QueryBoundary>
+      <QueryBoundary
+        fallback={<Skeleton height={80} />}
+        errorTitle={t(($) => $.broadcasts.reviewError)}
+      >
+        <Review broadcastId={broadcast.id} />
+      </QueryBoundary>
       <LintWarnings warnings={broadcast.warnings} />
       <Group justify="flex-end">
         <Button variant="default" onClick={onCancel}>
           {t(($) => $.actions.cancel)}
         </Button>
-        <Button onClick={onConfirm}>{t(($) => $.broadcasts.scheduleConfirm.confirm)}</Button>
+        <Button onClick={onConfirm}>{confirmLabel}</Button>
       </Group>
     </Stack>
+  )
+}
+
+// The review of the stored Broadcast, read when the confirmation opens.
+function Review({ broadcastId }: { broadcastId: string }) {
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data } = useSuspenseQuery(
+    siteBroadcastsReviewOptions({ path: { workspaceId, id: broadcastId } }),
+  )
+  return (
+    <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />
   )
 }
 
