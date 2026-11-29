@@ -91,7 +91,9 @@ test('an image, buttons and the preview switch round-trip', async () => {
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/a')
-  await expect.element(screen.getByTestId('telegram-preview')).toHaveTextContent('Hello AlexOpen')
+  await expect
+    .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
+    .toHaveTextContent('Hello AlexOpen')
   await save(screen)
 
   await expect.poll(saved).toEqual([

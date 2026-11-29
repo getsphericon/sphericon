@@ -18,7 +18,7 @@ test('the allowed formatting is applied and a merge tag shows the sample Contact
     />,
   )
 
-  const bubble = screen.getByTestId('telegram-preview')
+  const bubble = screen.getByRole('figure', { name: 'Preview for a sample contact' })
   await expect.element(bubble).toHaveTextContent('Hi Alex u s linkcpqspeafter')
 })
 
@@ -37,7 +37,7 @@ test('the image sits above the text and complete buttons below, one per row', as
     />,
   )
 
-  const bubble = screen.getByTestId('telegram-preview')
+  const bubble = screen.getByRole('figure', { name: 'Preview for a sample contact' })
   expect(screen.container.querySelector('img')?.getAttribute('src')).toBe(
     'https://cdn.example.com/a.png',
   )

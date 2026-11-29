@@ -1,6 +1,7 @@
 import { Blockquote, Code, Image, Paper, Stack, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { completeButtons, resolveTags } from '../../utils/telegramContent.ts'
@@ -79,8 +80,10 @@ function toNodes(parent: Node, prefix: string): ReactNode[] {
 }
 
 // TelegramPreview approximates the message's bubble for a sample Contact: the merge tags resolved,
-// the allowed formatting applied, the image above and the buttons below, one per row.
+// the allowed formatting applied, the image above and the buttons below, one per row. It is a figure
+// named as the editor heads it.
 export function TelegramPreview({ content }: { content: TelegramContentValue }) {
+  const { t } = useTranslation()
   const resolved = useMemo(() => resolveTags(content.text), [content.text])
   const nodes = useMemo(() => {
     const doc = new DOMParser().parseFromString(`<body>${resolved}</body>`, 'text/html')
@@ -89,7 +92,13 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
   const buttons = completeButtons(content.buttons)
 
   return (
-    <Stack gap={4} maw={360} data-testid="telegram-preview">
+    <Stack
+      component="figure"
+      m={0}
+      gap={4}
+      maw={360}
+      aria-label={t(($) => $.telegramEditor.previewTitle)}
+    >
       <Paper withBorder radius="md" p="sm" bg="blue.0">
         {content.imageUrl.trim() === '' ? null : (
           <Image src={content.imageUrl} alt="" radius="sm" mb="xs" />
