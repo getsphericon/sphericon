@@ -2,6 +2,7 @@ package automations
 
 import (
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -68,7 +69,7 @@ func (m *Module) callsOf(version *ent.AutomationVersion) ([]string, error) {
 		if !ok {
 			continue
 		}
-		opened, err := openHTTP(m.cipher, h)
+		opened, err := httpcall.Open(m.cipher, h.Call)
 		if err != nil {
 			return nil, err
 		}

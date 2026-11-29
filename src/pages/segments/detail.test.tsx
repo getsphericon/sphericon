@@ -68,11 +68,11 @@ test("asks for a member's photo only after its click, which leaves the row close
   worker.use(
     SEGMENT,
     handleSiteSegmentContactsList({
-      body: { items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }] },
+      body: { nextCursor: null, items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }] },
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
   const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
   await expect.element(show).toBeVisible()
@@ -85,7 +85,7 @@ test("asks for a member's photo only after its click, which leaves the row close
     .element(screen.getByRole('img', { name: 'vip@example.com' }))
     .toHaveAttribute('src', PHOTO)
   await expect.poll(() => requests).toEqual([PHOTO])
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(MOUNT.initialPath)
 })
 
 test('loading more reads the next page by its cursor, below the first', async () => {

@@ -241,7 +241,7 @@ func TestAConnectionActsAsItsUser(t *testing.T) {
 // host of that URL beside the client's name.
 func TestAConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) {
 	env := testhelper.Setup(t)
-	lenas := credentials.TokenValue(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
+	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
 
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID)))), FirstName: externalapi.NewOptNilString("Renamed")},

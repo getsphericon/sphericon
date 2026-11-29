@@ -1087,7 +1087,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
       return HttpResponse.json(broadcast('sending'))
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
@@ -1109,7 +1109,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
     .click()
 
   await expect.poll(() => sent).toEqual([{ revision: 1 }])
-  await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 // Each confirmation reads the review afresh (spec story 29): reopened at once, Send now and Schedule

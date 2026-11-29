@@ -79,7 +79,7 @@ test('asks for a photo only after its click, which leaves the row closed', async
   const requests = serveRemoteImage(PHOTO)
   worker.use(handleSiteContactsList({ body: page([{ ...ALICE, avatar: PHOTO }, BOB], 2) }))
 
-  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
   await expect.element(show).toBeVisible()
@@ -92,7 +92,7 @@ test('asks for a photo only after its click, which leaves the row closed', async
     .element(screen.getByRole('img', { name: 'Alice Smith' }))
     .toHaveAttribute('src', PHOTO)
   await expect.poll(() => requests).toEqual([PHOTO])
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LIST_ROUTE.initialPath)
 })
 
 test('Add contact opens the create form in a modal', async () => {
