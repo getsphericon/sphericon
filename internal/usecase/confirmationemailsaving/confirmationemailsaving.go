@@ -28,7 +28,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in workspaces.SetConf
 		return nil, err
 	}
 	if !verified {
-		return nil, workspaces.ErrConfirmationFromNotVerified.With(messaging.DomainOf(in.FromEmail))
+		return nil, workspaces.UnverifiedConfirmationFrom(messaging.DomainOf(in.FromEmail))
 	}
 	return u.workspaces.SetConfirmationEmail(ctx, s, in)
 }

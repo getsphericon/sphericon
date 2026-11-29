@@ -97,6 +97,11 @@ var (
 		"workspaces: the confirmation email's from must be on a verified sending domain", i18n.ErrorsConfirmationFromNotVerified)
 )
 
+// UnverifiedConfirmationFrom refuses a confirmation email From on the named domain.
+func UnverifiedConfirmationFrom(domain string) error {
+	return ErrConfirmationFromNotVerified.With(domain)
+}
+
 // SetConfirmationEmailInput is the confirmation email's settings, saved on Revision (ADR 0119).
 // FromEmail is required; a FromName, Subject or Intro that is nil or blank goes back to the
 // default.
