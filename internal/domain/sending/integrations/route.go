@@ -116,16 +116,16 @@ func (t *Throughs) Of(ctx context.Context, ch channels.Channel, id *int64) (*ent
 // Channels address Contacts directly. Without an enabled bot no Binding can match.
 func (r *Routes) AudienceIntegrationID(ctx context.Context, s *ent.Scoped, ch channels.Channel, id *int64) (int64, error) {
 	switch ch {
-	case channels.Telegram: // The audience uses the selected bot.
-	case channels.Email, channels.SMS:
-		return 0, nil
+	case channels.Telegram:
+		row, err := r.ForSend(ctx, s, ch, id)
+		if errors.Is(err, messaging.ErrNoProvider) {
+			return 0, nil
+		}
+		if err != nil {
+			return 0, err
+		}
+		return row.ID, nil
+	case channels.Email, channels.SMS: // These Channels use their Contact's address or number.
 	}
-	row, err := r.ForSend(ctx, s, ch, id)
-	if errors.Is(err, messaging.ErrNoProvider) {
-		return 0, nil
-	}
-	if err != nil {
-		return 0, err
-	}
-	return row.ID, nil
+	return 0, nil
 }
