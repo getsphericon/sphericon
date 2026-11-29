@@ -70,7 +70,7 @@ interface Rules
     | RuleResource
     | Problem;
 
-  /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
+  /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
   @action("review")
   @get
   @autoRoute

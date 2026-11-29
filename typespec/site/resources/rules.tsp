@@ -70,8 +70,8 @@ interface SiteRules
 
   /**
    * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
-   * was last published, and the revision that was read on. It warns and never blocks: Publish does
-   * not need it read.
+   * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+   * read on. It warns and never blocks: Publish does not need it read.
    */
   @action("review")
   @get

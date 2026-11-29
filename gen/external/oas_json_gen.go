@@ -3179,11 +3179,20 @@ func (s *AutomationDraftReview) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("hosts")
+		e.ArrStart()
+		for _, elem := range s.Hosts {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfAutomationDraftReview = [2]string{
+var jsonFieldsNameOfAutomationDraftReview = [3]string{
 	0: "revision",
 	1: "authors",
+	2: "hosts",
 }
 
 // Decode decodes AutomationDraftReview from json.
@@ -3223,6 +3232,24 @@ func (s *AutomationDraftReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authors\"")
 			}
+		case "hosts":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Hosts = make([]ReviewHost, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ReviewHost
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Hosts = append(s.Hosts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"hosts\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -3233,7 +3260,7 @@ func (s *AutomationDraftReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -32707,6 +32734,8 @@ func (s *HostUse) Decode(d *jx.Decoder) error {
 		*s = HostUseLink
 	case HostUseImage:
 		*s = HostUseImage
+	case HostUseHTTP:
+		*s = HostUseHTTP
 	default:
 		*s = HostUse(v)
 	}
@@ -47325,11 +47354,20 @@ func (s *RuleDraftReview) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("hosts")
+		e.ArrStart()
+		for _, elem := range s.Hosts {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfRuleDraftReview = [2]string{
+var jsonFieldsNameOfRuleDraftReview = [3]string{
 	0: "revision",
 	1: "authors",
+	2: "hosts",
 }
 
 // Decode decodes RuleDraftReview from json.
@@ -47369,6 +47407,24 @@ func (s *RuleDraftReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authors\"")
 			}
+		case "hosts":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Hosts = make([]ReviewHost, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ReviewHost
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Hosts = append(s.Hosts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"hosts\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -47379,7 +47435,7 @@ func (s *RuleDraftReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

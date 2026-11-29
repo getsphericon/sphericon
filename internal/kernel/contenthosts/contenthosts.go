@@ -1,13 +1,15 @@
 // Package contenthosts lists the hosts a message reaches (ADR 0132): every host its links send a
 // recipient to and its images load from, each once with what uses it, and the URLs whose host a
 // merge tag decides per recipient, kept as written. The review before a send shows them, and a
-// send a person confirmed makes them known. There is one extraction per Channel (Of), and one
-// normalisation of a host (Normalize) that every caller compares with.
+// send a person confirmed makes them known. There is one extraction per Channel (Of), one of the
+// HTTP calls a version adds (Called), and one normalisation of a host (Normalize) that every caller
+// compares with.
 package contenthosts
 
 import (
 	"cmp"
 	"net"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -19,7 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
-// Use is what reaches a host: a link a recipient follows or an image their client loads.
+// Use is what reaches a host: a link a recipient follows, an image their client loads, or an HTTP
+// call the server makes.
 type Use string
 
 const (
@@ -27,10 +30,12 @@ const (
 	Link Use = "link"
 	// Image is an image the recipient's client loads.
 	Image Use = "image"
+	// HTTP is an HTTP step's or an HTTP Action's call, which the server makes.
+	HTTP Use = "http"
 )
 
 // useRank orders the uses of a listed host.
-var useRank = map[Use]int{Link: 0, Image: 1}
+var useRank = map[Use]int{Link: 0, Image: 1, HTTP: 2}
 
 // Ref is one URL of a message: the host it reaches, or, when a merge tag decides that host, the
 // URL as written.
@@ -148,6 +153,29 @@ func List(refs []Ref) []Host {
 		return cmp.Or(cmp.Compare(a.Host, b.Host), cmp.Compare(a.URL, b.URL))
 	})
 	return out
+}
+
+// Called is the host of every URL of urls, HTTP calls in the clear, that live, the calls the live
+// version makes, does not hold: only the URLs a version adds are reviewed (ADR 0132). Each is its
+// host alone, used by HTTP: its path, query and credentials, which may carry a secret, never leave
+// it, and no URL is ever kept. A URL is compared as written, so another URL on a host live calls is
+// listed. A call's URL is sent as written, never rendered, so no host is decided per recipient; a
+// URL with no host to read, which saving a call refuses, is left out.
+func Called(urls, live []string) []Ref {
+	var refs []Ref
+	for _, raw := range urls {
+		if slices.Contains(live, raw) {
+			continue
+		}
+		u, err := url.Parse(raw)
+		if err != nil {
+			continue
+		}
+		if host := Normalize(u.Host); host != "" {
+			refs = append(refs, Ref{Use: HTTP, Host: host})
+		}
+	}
+	return refs
 }
 
 // scheme is a URL's scheme and its colon (RFC 3986).

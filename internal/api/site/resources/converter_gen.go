@@ -436,6 +436,10 @@ func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Revie
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
 	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiAutomationDraftReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		siteapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
 	return siteapiAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
@@ -2055,6 +2059,8 @@ func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspac
 func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) site.HostUse {
 	var siteapiHostUse site.HostUse
 	switch source {
+	case contenthosts.HTTP:
+		siteapiHostUse = site.HostUseHTTP
 	case contenthosts.Image:
 		siteapiHostUse = site.HostUseImage
 	case contenthosts.Link:
@@ -3002,6 +3008,10 @@ func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) site.Rule
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
 	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiRuleDraftReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		siteapiRuleDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
 	return siteapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) site.RuleDryRunOutcome {

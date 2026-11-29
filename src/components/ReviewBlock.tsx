@@ -152,6 +152,7 @@ function UseLabel({ use }: { use: HostUse }) {
   const labels: Record<HostUse, string> = {
     link: t(($) => $.review.uses.link),
     image: t(($) => $.review.uses.image),
+    http: t(($) => $.review.uses.http),
   }
   return labels[use]
 }

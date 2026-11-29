@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -134,6 +135,8 @@ type Module struct {
 	senders *messagesenders.Module
 	// client makes the call of an http Action.
 	client webhook.Doer
+	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
+	hosts *knownhosts.Module
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -144,7 +147,8 @@ type Module struct {
 // (internal/domain/content/versioneddefinition); client is the protected HTTP client an http
 // Action calls through (ADR 0039). now is the Instance clock.
 func New(cipher *secrets.Cipher, bus *events.Bus, client webhook.Doer, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New()}
+	m := &Module{cipher: cipher, bus: bus, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
+		hosts: knownhosts.New()}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound: ErrNotFound,
 		// A Rule is discarded, never archived (ADR 0100): the lifecycle never finds one archived.

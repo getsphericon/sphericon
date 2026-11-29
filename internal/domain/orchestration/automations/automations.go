@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -509,7 +510,9 @@ type Module struct {
 	// senders answers for the Broadcasts and Automations an Event filter or a Branch path's event
 	// test names (checkNamed, checkBranches).
 	senders *messagesenders.Module
-	life    *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
+	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
+	hosts *knownhosts.Module
+	life  *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
 	// now is the Instance clock a report's period ends by, an activation is dated by and an
 	// Enrollment's exit is.
 	now func() time.Time
@@ -525,7 +528,8 @@ type Module struct {
 // contacts module, whose Custom field catalogue an Event filter names; now is the Instance clock.
 func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now,
-		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New()}
+		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
+		hosts: knownhosts.New()}
 	m.life = versioneddefinition.NewActivating(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,

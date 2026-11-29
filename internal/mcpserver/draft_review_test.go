@@ -77,3 +77,30 @@ func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	assert.Equal(t, api.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
 	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }
+
+// The host of an http Action a Rule's draft adds reaches an agent wrapped as data, used by HTTP,
+// and nothing of its URL past the host does: the path and query may carry a secret. Fixture: Acme's
+// "Execute HTTP actions", live with an http Action and no draft.
+func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.RuleHTTPExecutionID)
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
+		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)),
+		Actions: []siteapi.RuleActionInput{{
+			Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
+			URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),
+		}},
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
+
+	res := call(t, s, "rules_review", map[string]any{"id": testhelper.ID(id)})
+
+	require.False(t, res.IsError, text(t, res))
+	raw := text(t, res)
+	review := decode(t, raw)
+	assert.Equal(t, map[string]any{"host": wrapped("crm.shopfront.io"), "new": true, "uses": []any{"http"}}, item(t, review, "hosts", 0))
+	assert.NotContains(t, raw, "/hooks/contacts")
+	assert.NotContains(t, raw, "s3cret")
+}

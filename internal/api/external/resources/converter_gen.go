@@ -201,6 +201,10 @@ func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Revie
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
 	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
+	externalapiAutomationDraftReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		externalapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
 	return externalapiAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
@@ -1342,6 +1346,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) external.HostUse {
 	var externalapiHostUse external.HostUse
 	switch source {
+	case contenthosts.HTTP:
+		externalapiHostUse = external.HostUseHTTP
 	case contenthosts.Image:
 		externalapiHostUse = external.HostUseImage
 	case contenthosts.Link:
@@ -1825,6 +1831,10 @@ func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) external.
 	var externalapiRuleDraftReview external.RuleDraftReview
 	externalapiRuleDraftReview.Revision = revision(source.Revision)
 	externalapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
+	externalapiRuleDraftReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		externalapiRuleDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
 	return externalapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) external.RuleDryRunOutcome {

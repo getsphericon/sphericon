@@ -319,8 +319,8 @@ type Handler interface {
 	// SiteAutomationsReview implements SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
-	// it was last published, and the revision that was read on. It warns and never blocks: Publish does
-	// not need it read.
+	// it was last published, every host its messages reach and the host of every HTTP step URL the draft
+	// adds, and the revision that was read on. It warns and never blocks: Publish does not need it read.
 	//
 	// GET /workspaces/{workspaceId}/automations/{id}/review
 	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*AutomationDraftReview, error)
@@ -1162,8 +1162,8 @@ type Handler interface {
 	// SiteRulesReview implements SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
-	// was last published, and the revision that was read on. It warns and never blocks: Publish does not
-	// need it read.
+	// was last published, the host of every HTTP Action URL the draft adds, and the revision that was read
+	// on. It warns and never blocks: Publish does not need it read.
 	//
 	// GET /workspaces/{workspaceId}/rules/{id}/review
 	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*RuleDraftReview, error)

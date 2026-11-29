@@ -207,7 +207,7 @@ export const automationsRevert = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+ * Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
  */
 export const automationsReview = <ThrowOnError extends boolean = false>(options: Options<AutomationsReviewData, ThrowOnError>): RequestResult<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError> => (options.client ?? client).get<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -965,7 +965,7 @@ export const rulesRevert = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
- * Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+ * Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
  */
 export const rulesReview = <ThrowOnError extends boolean = false>(options: Options<RulesReviewData, ThrowOnError>): RequestResult<RulesReviewResponses, RulesReviewErrors, ThrowOnError> => (options.client ?? client).get<RulesReviewResponses, RulesReviewErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
