@@ -41,13 +41,21 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 	return msgs[len(msgs)-1]
 }
 
-func tracked(env *testhelper.TestEnv, deps outboundmessages.Deps) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), deps, outboundmessages.Config{}, time.Now)
+func tracked(env *testhelper.TestEnv, mods outboundmessages.Modules) *outboundmessages.Module {
+	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New("test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 }
 
-// trackingDomains is the Instance's Tracking domains, which the test profile offers.
-func trackingDomains(env *testhelper.TestEnv) outboundmessages.Deps {
-	return outboundmessages.Deps{TrackingHosts: testhelper.Module[*trackingdomains.Module](env)}
+// trackingDomains is the send's modules over the Instance's Tracking domains, which the test
+// profile offers.
+func trackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
+	return env.OutboundModules(env.Bus, time.Now)
+}
+
+// noTrackingDomains is the send's modules over Tracking domains of an Instance that offers none.
+func noTrackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
+	mods := env.OutboundModules(env.Bus, time.Now)
+	mods.TrackingDomains = trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
+	return mods
 }
 
 // Every link of a Workspace whose current Tracking domain serves is on it, whatever the
@@ -69,15 +77,15 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 	cases := []struct {
 		name string
 		ws   int64
-		deps outboundmessages.Deps
+		mods outboundmessages.Modules
 	}{
 		{"dns verified", fixtures.InitechID, trackingDomains(env)},
-		{"feature off", fixtures.UmbrellaID, outboundmessages.Deps{TrackingHosts: trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})}},
+		{"feature off", fixtures.UmbrellaID, noTrackingDomains(env)},
 	}
 	for _, c := range cases {
 		domain, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), dkimstate.Verified()).First(t.Context())
 		require.NoError(t, err, c.name)
-		msg := sendFrom(t, env, tracked(env, c.deps), c.ws, "th:"+c.name, domain.Domain)
+		msg := sendFrom(t, env, tracked(env, c.mods), c.ws, "th:"+c.name, domain.Domain)
 		assert.Contains(t, msg.HTML, "http://local/e/c/", c.name)
 		assert.Contains(t, msg.HTML, "http://local/e/o/", c.name)
 		assert.Contains(t, msg.HTML, "http://local/e/u/", c.name)
