@@ -87,12 +87,10 @@ const { startForm, capture, idle, races, conflicts } = resourceSessionRig(adapte
   stored,
 })
 
-editorSessionRaces(
-  ({ refuse }) =>
-    races(serve({ refuse }).gate, {
-      edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
-    }),
-  { operations: false },
+editorSessionRaces(({ refuse }) =>
+  races(serve({ refuse }).gate, {
+    edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
+  }),
 )
 conflicts('subject', serve)
 
