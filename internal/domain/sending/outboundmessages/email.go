@@ -79,11 +79,11 @@ func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailCont
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	brand, err := brandkits.NewBrands().Brand(ctx, s)
+	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: brand}), nil
+	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: kit.Brand()}), nil
 }
 
 // emailChannel is email's part of the Outbound send: the renderer that adds the unsubscribe footer,

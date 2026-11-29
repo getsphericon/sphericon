@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -76,9 +77,11 @@ type Shared struct {
 	Tracking  *engagementtracking.Module
 	Templates *emailtemplates.Module
 	BrandKit  *brandkits.Module
-	Webhooks  *webhookendpoints.Module
-	Outbound  *outboundmessages.Module
-	Bindings  *bindings.Module
+	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
+	BrandKitSaving *brandkitsaving.UseCase
+	Webhooks       *webhookendpoints.Module
+	Outbound       *outboundmessages.Module
+	Bindings       *bindings.Module
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).

@@ -128,7 +128,9 @@ context above: not `broadcasts`, `automations` or `rules`, not `integrations`, `
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
 `internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
-definition shares. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
+definition shares. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
+so the Brand kit's save, whose first save writes the starter Templates, is the use case
+`brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `bindings`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
 Known hosts, ADR 0132), with two packages

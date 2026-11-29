@@ -1,15 +1,12 @@
 package emailtemplates_test
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
@@ -183,30 +180,6 @@ func codes(fs []emailrender.Finding) []emailrender.Code {
 		out[i] = f.Code
 	}
 	return out
-}
-
-// unreadBrands fails every read of the Brand kit.
-type unreadBrands struct{}
-
-func (unreadBrands) Brand(context.Context, *ent.Scoped) (*emailrender.Brand, error) {
-	return nil, errors.New("brand kit read")
-}
-
-// A save through the Module stores the Template and never reads the Brand kit: the lint is the
-// views', for a surface whose contract shows the warnings.
-func TestASaveOutsideTheViewsIsNotLinted(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	m := emailtemplates.New(testhelper.Renderer(), unreadBrands{})
-	s := env.DB.Scoped(fixtures.AcmeID)
-
-	tpl, err := m.Create(ctx, s, emailtemplates.CreateInput{Name: "Plain", Body: new(warnedBody)})
-	require.NoError(t, err)
-	updated, err := m.Update(ctx, s, tpl.ID, emailtemplates.UpdateInput{Revision: tpl.Revision, Subject: patch.Set("Hello")})
-	require.NoError(t, err)
-
-	_, err = emailtemplates.NewViews(m).Update(ctx, s, tpl.ID, emailtemplates.UpdateInput{Revision: updated.Revision, Subject: patch.Set("Hi")})
-	require.ErrorContains(t, err, "brand kit read")
 }
 
 // A save stores the body as written and returns its lint against the Workspace's Brand kit
