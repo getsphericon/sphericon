@@ -28,7 +28,7 @@ export function SettingsFrame({
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={2}>{title}</Title>
+        <Title order={1}>{title}</Title>
         {workspace && renderActions ? renderActions(workspace) : null}
       </Group>
 

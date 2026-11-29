@@ -11,7 +11,7 @@ export function ConsoleHomePage() {
 
   return (
     <Stack>
-      <Title order={2}>{t(($) => $.console.home.title)}</Title>
+      <Title order={1}>{t(($) => $.console.home.title)}</Title>
       <Text c="dimmed">{t(($) => $.console.home.signedInAs, { email: staff.email })}</Text>
     </Stack>
   )

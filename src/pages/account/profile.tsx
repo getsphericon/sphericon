@@ -268,7 +268,7 @@ export function ProfilePage() {
 
   return (
     <Stack>
-      <Title order={2}>{t(($) => $.profile.title)}</Title>
+      <Title order={1}>{t(($) => $.profile.title)}</Title>
 
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.profile.loadErrorTitle)}>
         <Profile />

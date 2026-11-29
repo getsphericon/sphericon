@@ -39,7 +39,7 @@ function SpentLink() {
   const { t } = useTranslation()
   return (
     <StatusCard>
-      <Title order={3}>{t(($) => $.verifyEmail.errorTitle)}</Title>
+      <Title order={1}>{t(($) => $.verifyEmail.errorTitle)}</Title>
       <Text c="dimmed" ta="center">
         {t(($) => $.verifyEmail.errorBody)}
       </Text>
@@ -56,7 +56,7 @@ function VerificationFailed() {
   const { resetBoundary } = useErrorBoundary()
   return (
     <StatusCard>
-      <Title order={3}>{t(($) => $.verifyEmail.errorTitle)}</Title>
+      <Title order={1}>{t(($) => $.verifyEmail.errorTitle)}</Title>
       <Text c="dimmed" ta="center">
         {t(($) => $.verifyEmail.errorMessage)}
       </Text>
@@ -113,7 +113,7 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <CenteredLayout maw={420}>
-      <Title order={3}>{t(($) => $.verifyEmail.title)}</Title>
+      <Title order={1}>{t(($) => $.verifyEmail.title)}</Title>
       <Text c="dimmed">{t(($) => $.verifyEmail.otherBrowserBody)}</Text>
 
       <form

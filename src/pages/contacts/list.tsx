@@ -138,7 +138,7 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.nav.contacts)}</Title>
+        <Title order={1}>{t(($) => $.nav.contacts)}</Title>
         <Group gap="xs">
           {/* The bulk export is offered only with contacts:export, which the server checks too. */}
           {can(workspace, 'contacts:export') ? (

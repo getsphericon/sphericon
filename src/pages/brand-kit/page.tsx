@@ -269,7 +269,7 @@ export function BrandKitPage() {
 
   return (
     <Stack>
-      <Title order={2}>{t(($) => $.brandKit.title)}</Title>
+      <Title order={1}>{t(($) => $.brandKit.title)}</Title>
       <Text c="dimmed" size="sm">
         {t(($) => $.brandKit.description)}
       </Text>

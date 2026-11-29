@@ -99,7 +99,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   return (
     <Stack flex={1}>
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.contactImports.title)}</Title>
+        <Title order={1}>{t(($) => $.contactImports.title)}</Title>
         <StateBadge state={imp.state} />
       </Group>
       <Text c="dimmed">

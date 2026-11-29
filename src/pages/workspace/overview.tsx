@@ -1,4 +1,4 @@
-import { Group, SegmentedControl, Stack } from '@mantine/core'
+import { Group, SegmentedControl, Stack, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -36,6 +36,7 @@ export function OverviewPage() {
 
   return (
     <Stack>
+      <Title order={1}>{t(($) => $.nav.overview)}</Title>
       <AttentionBlock workspaceId={workspaceId} />
 
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.setupChecklist.loadError)}>

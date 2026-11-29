@@ -35,7 +35,7 @@ export function TagsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={2}>{t(($) => $.nav.tags)}</Title>
+      <Title order={1}>{t(($) => $.nav.tags)}</Title>
 
       <PagedTable
         page={page}

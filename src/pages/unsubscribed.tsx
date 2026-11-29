@@ -18,7 +18,7 @@ export function UnsubscribedPage() {
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
         <Stack align="center" gap="sm">
-          <Title order={3}>{t(($) => $.unsubscribed.title)}</Title>
+          <Title order={1}>{t(($) => $.unsubscribed.title)}</Title>
           <Text c="dimmed" ta="center">
             {copy.done}
           </Text>

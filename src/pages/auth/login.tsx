@@ -223,7 +223,7 @@ export function LoginPage() {
   if (challenge) {
     return (
       <AuthLayout>
-        <Title order={3}>{t(($) => $.login.secondStepTitle)}</Title>
+        <Title order={1}>{t(($) => $.login.secondStepTitle)}</Title>
         <Text size="sm" c="dimmed">
           {t(($) => $.login.secondStepDescription)}
         </Text>
@@ -262,7 +262,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <Title order={3}>{t(($) => $.login.title)}</Title>
+      <Title order={1}>{t(($) => $.login.title)}</Title>
 
       {signinError ? (
         <Alert color="red" title={t(($) => $.signin.errorTitle)}>

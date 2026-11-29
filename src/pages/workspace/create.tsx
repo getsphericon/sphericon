@@ -37,7 +37,7 @@ export function CreateWorkspacePage() {
       <Group justify="flex-end">
         <UserMenu />
       </Group>
-      <Title order={3}>{t(($) => $.createWorkspace.title)}</Title>
+      <Title order={1}>{t(($) => $.createWorkspace.title)}</Title>
       <Text c="dimmed">
         {hasWorkspaces
           ? t(($) => $.createWorkspace.descriptionAnother)

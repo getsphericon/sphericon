@@ -61,7 +61,7 @@ function SegmentDetail() {
         onClose={closeExport}
       />
       <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Title order={4}>{segmentQuery.data.name}</Title>
+        <Title order={1}>{segmentQuery.data.name}</Title>
         <Group gap="xs">
           {/* The export of the Segment's Contacts is offered only with contacts:export. */}
           {can(workspace, 'contacts:export') ? (

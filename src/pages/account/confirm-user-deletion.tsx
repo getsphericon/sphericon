@@ -15,7 +15,7 @@ export function ConfirmUserDeletionPage() {
   return (
     <CenteredLayout maw={420}>
       <Stack>
-        <Title order={2}>{t(($) => $.profile.deleteUserSectionTitle)}</Title>
+        <Title order={1}>{t(($) => $.profile.deleteUserSectionTitle)}</Title>
         <Divider />
         <Text size="sm" c="dimmed">
           {t(($) => $.profile.deleteUserDescription)}

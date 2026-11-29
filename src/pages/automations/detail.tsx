@@ -161,7 +161,7 @@ function AutomationDetail() {
       {publishReview.modal}
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Group gap="sm">
-          <Title order={4}>{automation.name}</Title>
+          <Title order={1}>{automation.name}</Title>
           <AutomationStatusBadge automation={automation} />
         </Group>
         <Group gap="xs">

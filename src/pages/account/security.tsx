@@ -431,7 +431,7 @@ export function SecurityPage() {
 
   return (
     <Stack maw={420}>
-      <Title order={2}>{t(($) => $.security.title)}</Title>
+      <Title order={1}>{t(($) => $.security.title)}</Title>
       <Group justify="space-between">
         <Title order={4}>{t(($) => $.security.twoFactorTitle)}</Title>
         {/* The body's boundary below reports the load and its failure once. */}

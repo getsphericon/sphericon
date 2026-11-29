@@ -110,6 +110,8 @@ test('a blank name is rejected before anything is sent', async () => {
 
   const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
 
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'New segment' })).toBeVisible()
+
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInvalid()

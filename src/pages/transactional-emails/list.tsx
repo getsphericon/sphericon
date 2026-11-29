@@ -37,7 +37,7 @@ export function TransactionalEmailsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={2}>{t(($) => $.transactionalEmails.title)}</Title>
+      <Title order={1}>{t(($) => $.transactionalEmails.title)}</Title>
 
       <PagedTable
         page={page}

@@ -75,7 +75,7 @@ export function ConsoleLoginPage() {
     const { challenge, enrolment } = step
     return (
       <CenteredLayout maw={400}>
-        <Title order={3}>
+        <Title order={1}>
           {enrolment
             ? t(($) => $.console.login.enrolmentTitle)
             : t(($) => $.console.login.secondStepTitle)}
@@ -131,7 +131,7 @@ export function ConsoleLoginPage() {
 
   return (
     <CenteredLayout maw={400}>
-      <Title order={3}>{t(($) => $.console.login.title)}</Title>
+      <Title order={1}>{t(($) => $.console.login.title)}</Title>
 
       <form
         onSubmit={form.onSubmit((values) =>

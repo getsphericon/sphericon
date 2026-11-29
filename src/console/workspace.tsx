@@ -133,7 +133,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
 
   return (
     <>
-      <Title order={2}>{workspace.name}</Title>
+      <Title order={1}>{workspace.name}</Title>
       <Card withBorder>
         <Title order={4} mb="sm">
           {t(($) => $.console.workspace.detailsTitle)}

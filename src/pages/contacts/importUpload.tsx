@@ -25,7 +25,7 @@ export function ContactImportUploadPage() {
 
   return (
     <Stack maw={640}>
-      <Title order={2}>{t(($) => $.contactImports.uploadTitle)}</Title>
+      <Title order={1}>{t(($) => $.contactImports.uploadTitle)}</Title>
       <Text c="dimmed">{t(($) => $.contactImports.uploadDescription)}</Text>
       <FileInput
         label={t(($) => $.contactImports.file)}

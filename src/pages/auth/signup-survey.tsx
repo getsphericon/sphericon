@@ -148,7 +148,7 @@ export function SignupSurveyPage() {
             <Text size="sm" c="dimmed">
               {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
             </Text>
-            <Title order={3}>{step.title}</Title>
+            <Title order={1}>{step.title}</Title>
             <Radio.Group
               key={step.question}
               aria-label={step.title}

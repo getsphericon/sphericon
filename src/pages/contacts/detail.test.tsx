@@ -376,7 +376,7 @@ test('a contact with no email has no confirmation request', async () => {
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await expect.element(screen.getByRole('heading', { level: 4 })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Send confirmation request' }))
     .not.toBeInTheDocument()

@@ -27,7 +27,7 @@ export function CustomFieldsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={2}>{t(($) => $.nav.customFields)}</Title>
+      <Title order={1}>{t(($) => $.nav.customFields)}</Title>
       <Text c="dimmed">{t(($) => $.customFields.hint)}</Text>
 
       <QueryBoundary

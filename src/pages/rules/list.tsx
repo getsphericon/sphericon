@@ -54,7 +54,7 @@ export function RulesListPage() {
     <Stack flex={1}>
       {publishReview.modal}
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.nav.rules)}</Title>
+        <Title order={1}>{t(($) => $.nav.rules)}</Title>
         <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
           {t(($) => $.rules.addRule)}
         </ButtonLink>

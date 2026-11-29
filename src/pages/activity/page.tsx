@@ -77,7 +77,7 @@ export function ActivityPage() {
   return (
     <Stack flex={1}>
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.activity.title)}</Title>
+        <Title order={1}>{t(($) => $.activity.title)}</Title>
         <Group gap="md">
           <Select
             placeholder={t(($) => $.activity.filterActionPlaceholder)}

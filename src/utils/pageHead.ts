@@ -99,21 +99,23 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/new': i18n.t(($) => $.createWorkspace.title),
 } satisfies Record<keyof FileRoutesByTo, string>
 
-export function pageHead(
-  matches: readonly { fullPath: string; _notFound?: boolean }[],
-  workspace?: string,
-) {
+export function pageTitle(matches: readonly { fullPath: string; _notFound?: boolean }[]) {
   const leaf = matches.at(-1)
   const title =
     leaf && !matches.some(({ _notFound: notFound }) => notFound)
       ? titles[leaf.fullPath.replace(/\/$/, '') || '/']
       : undefined
+  return title ?? i18n.t(($) => $.notFound.title)
+}
+
+export function pageHead(
+  matches: readonly { fullPath: string; _notFound?: boolean }[],
+  workspace?: string,
+) {
   return {
     meta: [
       {
-        title: [title ?? i18n.t(($) => $.notFound.title), workspace, 'sphericon']
-          .filter(Boolean)
-          .join(' · '),
+        title: [pageTitle(matches), workspace, 'sphericon'].filter(Boolean).join(' · '),
       },
     ],
   }

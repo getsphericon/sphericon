@@ -1,10 +1,11 @@
-import { SegmentedControl, Stack } from '@mantine/core'
-import { Outlet, useNavigate } from '@tanstack/react-router'
+import { SegmentedControl, Stack, Title } from '@mantine/core'
+import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../hooks/useAnalyticsRange.ts'
+import { pageTitle } from '../utils/pageHead.ts'
 
 const RANGES = zSiteAnalyticsRange.options
 
@@ -12,6 +13,7 @@ const RANGES = zSiteAnalyticsRange.options
 // the URL) and the report itself. The reports are listed in the workspace sidebar (AppNavbar).
 export function AnalyticsLayout() {
   const { t } = useTranslation()
+  const title = useMatches({ select: pageTitle })
   const range = useAnalyticsRange()
   const navigate = useNavigate()
 
@@ -19,6 +21,7 @@ export function AnalyticsLayout() {
   // centers its CenteredEmptyState in what is left below the window.
   return (
     <Stack flex={1}>
+      <Title order={1}>{title}</Title>
       <SegmentedControl<SiteAnalyticsRange>
         w={{ base: '100%', sm: 'fit-content' }}
         value={range}

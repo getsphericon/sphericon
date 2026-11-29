@@ -13,6 +13,8 @@ const mount = (range: string) =>
 test('choosing a window keeps the report and puts the window in the URL', async () => {
   const { screen, router } = await renderWithRouter(<AnalyticsLayout />, mount('30d'))
 
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible()
+
   await screen.getByText('Last 90 days').click()
 
   await expect.poll(() => router.state.location.search).toEqual({ range: '90d' })

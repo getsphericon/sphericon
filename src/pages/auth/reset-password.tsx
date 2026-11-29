@@ -55,7 +55,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout maw={420}>
-      <Title order={3}>{t(($) => $.resetPassword.title)}</Title>
+      <Title order={1}>{t(($) => $.resetPassword.title)}</Title>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>

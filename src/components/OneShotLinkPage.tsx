@@ -33,7 +33,7 @@ interface OneShotLinkProps {
 function Refused({ copy }: { copy: OneShotLinkCopy }) {
   return (
     <>
-      <Title order={3}>{copy.errorTitle}</Title>
+      <Title order={1}>{copy.errorTitle}</Title>
       <Text c="dimmed" ta="center">
         {copy.errorBody}
       </Text>
@@ -60,7 +60,7 @@ function Answer({ queryKey, send, copy, successRoute = loginRoute.to }: OneShotL
 
   return (
     <>
-      <Title order={3}>{copy.successTitle}</Title>
+      <Title order={1}>{copy.successTitle}</Title>
       <Text c="dimmed" ta="center">
         {copy.successBody}
       </Text>

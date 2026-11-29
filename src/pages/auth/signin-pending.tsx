@@ -75,7 +75,7 @@ export function SigninPendingPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={3}>{t(($) => $.signinPending.goneTitle)}</Title>
+            <Title order={1}>{t(($) => $.signinPending.goneTitle)}</Title>
             <Text c="dimmed" ta="center">
               {t(($) => $.signinPending.goneBody)}
             </Text>
@@ -104,7 +104,7 @@ export function SigninPendingPage() {
 
   return (
     <AuthLayout>
-      <Title order={3}>{t(($) => $.signinPending.title)}</Title>
+      <Title order={1}>{t(($) => $.signinPending.title)}</Title>
       <Text c="dimmed">
         {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
       </Text>
