@@ -40,6 +40,10 @@ status: accepted
 > declares, so neither condition holds: Notice delivery is `internal/domain/identity/noticedelivery`,
 > a domain module of identity without a table that holds the raw client. A version 1 event still
 > queued is worded without the numbers.
+>
+> Enforced by [[0195-a-core-port-has-an-outside-party-the-edition-or-several-implementations-behind-it]]:
+> a port in front of a module of the core fails the `coreport` analyzer, and an outside party's
+> adapter lives in infrastructure.
 
 ## Context
 

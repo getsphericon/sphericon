@@ -26,6 +26,11 @@ status: accepted
 > its subject, and is a use case only when that owner would call a module above it or no single
 > module can own it. The examples of a use case and the use case names below that it moves
 > (`eventrecording`, `releasecheck`, `transactionalsend`, `telemetryreport`) no longer hold.
+>
+> Amended by [[0194-a-table-is-read-only-where-its-owner-could-be-imported]]: a use case or another
+> module reads a table directly only where it may import the table's owner, and infrastructure reads
+> only its own tables. Enforced by [[0195-a-core-port-has-an-outside-party-the-edition-or-several-implementations-behind-it]]:
+> a port that turns a dependency around fails the `coreport` analyzer.
 
 ## Context
 
