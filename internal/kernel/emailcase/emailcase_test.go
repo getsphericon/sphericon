@@ -11,8 +11,3 @@ import (
 func TestOfTrimsAndLowerCasesAnAddress(t *testing.T) {
 	assert.Equal(t, "grace@example.com", emailcase.Of("  Grace@Example.COM\t"))
 }
-
-func TestOfPtrKeepsAnAbsentAddressAbsent(t *testing.T) {
-	assert.Nil(t, emailcase.OfPtr(nil))
-	assert.Equal(t, "a@b.co", *emailcase.OfPtr(new(" A@B.co")))
-}

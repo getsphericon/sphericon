@@ -58,7 +58,7 @@ func Zones(number string) []string {
 	if known && !callingCodeOnly(zones, n.GetCountryCode()) {
 		return zones
 	}
-	if country, ok := countryZones()[Country(number)]; ok {
+	if country, ok := countryZones()[countryOf(n)]; ok {
 		return slices.Clone(country)
 	}
 	if known {

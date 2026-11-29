@@ -8,11 +8,3 @@ import "strings"
 
 // Of is the address in its Email case: without surrounding spaces, lower-cased.
 func Of(address string) string { return strings.ToLower(strings.TrimSpace(address)) }
-
-// OfPtr is Of for an optional address: nil stays nil.
-func OfPtr(address *string) *string {
-	if address == nil {
-		return nil
-	}
-	return new(Of(*address))
-}

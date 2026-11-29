@@ -194,9 +194,5 @@ func GenerateKeysetBase64() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	buf := new(bytes.Buffer)
-	if err := insecurecleartextkeyset.Write(kh, keyset.NewBinaryWriter(buf)); err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(buf.Bytes()), nil
+	return writeKeyset(kh)
 }

@@ -6,41 +6,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 )
-
-// Every non-sending kind is independent of the send dependency. Inserting an email anywhere
-// makes the sequence send, even when it contains HTTP calls or Tags around it.
-func TestOnlyEmailStepsEstablishAnEmailDependency(t *testing.T) {
-	rapid.Check(t, func(rt *rapid.T) {
-		others := rapid.SliceOf(rapid.SampledFrom([]automationstep.Step{
-			automationstep.New(automationstep.Wait{Seconds: 60}),
-			automationstep.New(automationstep.ApplyTag{Tag: "email"}),
-			automationstep.New(automationstep.RemoveTag{Tag: "email"}),
-			automationstep.New(automationstep.HTTP{Body: `{"type":"email"}`}),
-		})).Draw(rt, "nonSending")
-		position := rapid.IntRange(0, len(others)).Draw(rt, "position")
-		sends := rapid.Bool().Draw(rt, "sends")
-		middle := map[bool][]automationstep.Step{
-			true:  {automationstep.New(automationstep.Email{Subject: "Hello"})},
-			false: nil,
-		}[sends]
-		steps := append([]automationstep.Step{}, others[:position]...)
-		steps = append(steps, middle...)
-		steps = append(steps, others[position:]...)
-
-		assert.Equal(rt, sends, automationstep.SendsEmail(automationstep.Root(steps...)))
-	})
-}
-
-func TestNoStepsHaveNoEmailDependency(t *testing.T) {
-	assert.False(t, automationstep.SendsEmail(automationstep.Path{}))
-	assert.False(t, automationstep.SendsEmail(automationstep.Root()))
-}
 
 // A stored path is written with each Step's id and kind beside the fields of its kind only, and
 // read back as it was.

@@ -4,6 +4,8 @@
 // Workspace-level reasons and Outbound send the source-level ones, each from this list.
 package holdreason
 
+import "github.com/samber/lo"
+
 // Reason is why a send is Held.
 type Reason string
 
@@ -40,11 +42,7 @@ var all = []Reason{
 
 // Values is every reason, as an ent enum column takes them.
 func (Reason) Values() []string {
-	values := make([]string, len(all))
-	for i, r := range all {
-		values[i] = string(r)
-	}
-	return values
+	return lo.Map(all, func(r Reason, _ int) string { return string(r) })
 }
 
 // Source is the source-level reasons.

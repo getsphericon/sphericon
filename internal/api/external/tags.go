@@ -5,7 +5,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -15,7 +14,7 @@ func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListPara
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListPage(pagination.Paginate(all, convert.Ptr(params.Page), convert.Ptr(params.PageSize))), nil
+	return mapper.TagsListPage(pagination.Paginate(all, pagination.ParamsOf(params.Page, params.PageSize))), nil
 }
 
 func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.TagsListForContactOK, error) {
@@ -26,7 +25,7 @@ func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.Ta
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListForContactPage(pagination.Paginate(mine, convert.Ptr(params.Page), convert.Ptr(params.PageSize))), nil
+	return mapper.TagsListForContactPage(pagination.Paginate(mine, pagination.ParamsOf(params.Page, params.PageSize))), nil
 }
 
 func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput, params externalapi.TagsApplyParams) (*externalapi.TagResource, error) {

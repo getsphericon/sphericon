@@ -6,6 +6,7 @@ package reportday
 import (
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 	// The zone database is linked into the binary, so a zone loads on a host that has none
 	// installed or an older one: the host's database is still read first.
@@ -18,7 +19,7 @@ import (
 var ErrUnknownZone = errors.New("unknown time zone")
 
 // Format is the layout of a Report day's label.
-const Format = "2006-01-02"
+const Format = time.DateOnly
 
 // Name is the zone name a Workspace's timezone column stands for: UTC while unset.
 func Name(name *string) string {
@@ -36,16 +37,27 @@ func Location(name *string) (*time.Location, error) {
 	return Load(*name)
 }
 
+// loaded holds every zone Load has read, by name: time.LoadLocation reads and parses the zone
+// file on each call, and a send loads one per recipient. Only known names are kept, so the map is
+// bounded by the zone database.
+var loaded sync.Map
+
 // Load is the zone an IANA name stands for. The empty name and "Local" (the machine's zone,
 // which no Workspace may depend on) are refused like any unknown name.
 func Load(name string) (*time.Location, error) {
 	if name == "" || name == "Local" {
 		return nil, fmt.Errorf("%w: %q", ErrUnknownZone, name)
 	}
+	if v, ok := loaded.Load(name); ok {
+		if loc, ok := v.(*time.Location); ok {
+			return loc, nil
+		}
+	}
 	loc, err := time.LoadLocation(name)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %q", ErrUnknownZone, name)
 	}
+	loaded.Store(name, loc)
 	return loc, nil
 }
 

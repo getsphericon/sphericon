@@ -69,6 +69,11 @@ func Country(number string) string {
 	if err != nil {
 		return ""
 	}
+	return countryOf(n)
+}
+
+// countryOf is Country of a number already parsed.
+func countryOf(n *phonenumbers.PhoneNumber) string {
 	switch region := phonenumbers.GetRegionCodeForNumber(n); region {
 	case phonenumbers.UNKNOWN_REGION, phonenumbers.REGION_CODE_FOR_NON_GEO_ENTITY:
 		return ""

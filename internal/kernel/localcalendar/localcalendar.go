@@ -91,10 +91,8 @@ var isoLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999", tim
 // IsISODate reports whether s is a date in one of the ISO forms a datetime Custom field's value
 // takes.
 func IsISODate(s string) bool {
-	return slices.ContainsFunc(isoLayouts, func(layout string) bool {
-		_, err := time.Parse(layout, s)
-		return err == nil
-	})
+	_, ok := ValueDate(s, time.UTC)
+	return ok
 }
 
 // ValueDate is the calendar date of a datetime Custom field's value, read in the Workspace time

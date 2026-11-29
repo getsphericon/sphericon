@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -50,6 +49,6 @@ func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.Even
 	if err != nil {
 		return nil, err
 	}
-	page := pagination.Paginate(all, convert.Ptr(params.Page), convert.Ptr(params.PageSize))
+	page := pagination.Paginate(all, pagination.ParamsOf(params.Page, params.PageSize))
 	return mapper.EventActionsListPage(page), nil
 }

@@ -3,6 +3,8 @@ package smsrender
 import (
 	"regexp"
 	"strings"
+
+	"github.com/samber/lo"
 )
 
 // link is an absolute http(s) URL as a phone finds it in a text: the scheme, then everything up to
@@ -84,13 +86,6 @@ func MeasureLinked(text string, linkLength int) Size {
 		return Measure(text)
 	}
 	short := strings.Repeat("x", linkLength)
-	var linked strings.Builder
-	at := 0
-	for _, s := range spans(text) {
-		linked.WriteString(text[at:s[0]])
-		linked.WriteString(short)
-		at = s[1]
-	}
-	linked.WriteString(text[at:])
-	return Measure(linked.String())
+	// The replacement never fails.
+	return Measure(lo.Must(RewriteLinks(text, func(string) (string, error) { return short, nil })))
 }

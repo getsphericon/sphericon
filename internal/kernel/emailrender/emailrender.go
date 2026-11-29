@@ -210,13 +210,16 @@ var hidingDeclarations = map[string][]string{
 	"opacity":    {"0"},
 }
 
+// hidingOrder is the properties of hidingDeclarations in name order, the order hidingProperties
+// reports them in.
+var hidingOrder = slices.Sorted(maps.Keys(hidingDeclarations))
+
 // zeroLengths are the values of a zero max-height.
 var zeroLengths = []string{"0", "0px", "0pt", "0em"}
 
 // hidesElement reports whether an inline style hides its element (hidingProperties).
 func hidesElement(style string) bool {
-	hiding := hidingProperties(style)
-	return len(hiding) > 0
+	return len(hidingProperties(style)) > 0
 }
 
 // hidingProperties are the properties by which an inline style hides its element, in name order:
@@ -226,7 +229,7 @@ func hidesElement(style string) bool {
 func hidingProperties(style string) []string {
 	parsed := parseStyle(style)
 	var out []string
-	for _, prop := range slices.Sorted(maps.Keys(hidingDeclarations)) {
+	for _, prop := range hidingOrder {
 		value := strings.ToLower(parsed[prop])
 		if slices.Contains(hidingDeclarations[prop], value) {
 			out = append(out, prop)
@@ -241,9 +244,11 @@ func hidingProperties(style string) []string {
 
 // hiddenByStyle reports whether n is an element whose inline style hides it (hidesElement).
 func hiddenByStyle(n *html.Node) bool {
-	return n.Type == html.ElementNode && slices.ContainsFunc(n.Attr, func(a html.Attribute) bool {
-		return a.Key == "style" && hidesElement(a.Val)
-	})
+	if n.Type != html.ElementNode {
+		return false
+	}
+	style := attr(n, "style")
+	return style != "" && hidesElement(style)
 }
 
 // dropHidden removes, in place, every element whose inline style hides it.
@@ -260,15 +265,15 @@ func dropHidden(n *html.Node) {
 }
 
 // CheckFields is what every save path calls (site API, external API and MCP all reach it through
-// the broadcasts and templates modules): it refuses content that cannot render (Lint). The body is
+// the broadcasts and templates modules): it refuses content that cannot render (Check). The body is
 // stored as it was written (ADR 0118). A nil field is not provided, so it is not checked.
 func CheckFields(subject, body *string) error {
-	var msg Message
+	var s, b string
 	if subject != nil {
-		msg.Subject = *subject
+		s = *subject
 	}
 	if body != nil {
-		msg.Body = *body
+		b = *body
 	}
-	return Lint(msg).Error
+	return Check(s, b)
 }

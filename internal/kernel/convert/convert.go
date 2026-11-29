@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/go-faster/jx"
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -111,14 +110,6 @@ func ListPatch[S ~[]E, E any](list S) patch.Field[[]E] {
 		return patch.Keep[[]E]()
 	}
 	return patch.Set([]E(list))
-}
-
-// StringsPatch is ListPatch for a list of named strings, as plain strings.
-func StringsPatch[S ~[]E, E ~string](list S) patch.Field[[]string] {
-	if list == nil {
-		return patch.Keep[[]string]()
-	}
-	return patch.Set(lo.Map(list, func(v E, _ int) string { return string(v) }))
 }
 
 // DocPatch is an opaque editor-document field as a patch field of the JSON the modules render: an

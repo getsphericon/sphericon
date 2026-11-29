@@ -37,10 +37,6 @@ type Awaits interface {
 	AwaitsKind() AwaitsKind
 	// stored is what is awaited as a version stores it.
 	stored() Awaits
-	// eventMatchers and eventCondition are the Event matchers and the Condition of what is awaited
-	// on an Event; none for any other kind.
-	eventMatchers() []eventmatcher.Matcher
-	eventCondition() *conditiontree.WaitForEvent
 }
 
 // AwaitedEvent waits for an Event one of Matchers matches (ADR 0124, ADR 0180): of the matcher's
@@ -54,9 +50,6 @@ type AwaitedEvent struct {
 
 func (AwaitedEvent) AwaitsKind() AwaitsKind { return AwaitsEvent }
 
-func (a AwaitedEvent) eventMatchers() []eventmatcher.Matcher       { return a.Matchers }
-func (a AwaitedEvent) eventCondition() *conditiontree.WaitForEvent { return a.Condition }
-
 // stored trims each matcher's action, as an Event matcher's action is stored.
 func (a AwaitedEvent) stored() Awaits {
 	matchers := make([]eventmatcher.Matcher, len(a.Matchers))
@@ -64,22 +57,6 @@ func (a AwaitedEvent) stored() Awaits {
 		matchers[i] = eventmatcher.Matcher{Action: strings.TrimSpace(m.Action), Filter: m.Filter}
 	}
 	return AwaitedEvent{Matchers: matchers, Condition: a.Condition}
-}
-
-// Actions are the Event actions the matchers name, each once, in their order.
-func (a AwaitedEvent) Actions() []string {
-	return actionsOf(a.Matchers)
-}
-
-// actionsOf are the Event actions the matchers name, each once, in their order.
-func actionsOf(matchers []eventmatcher.Matcher) []string {
-	var out []string
-	for _, m := range matchers {
-		if !slices.Contains(out, m.Action) {
-			out = append(out, m.Action)
-		}
-	}
-	return out
 }
 
 // AwaitedMessage waits for an open or a click (Engagement) of the message the send Step of the id
@@ -93,30 +70,29 @@ func (AwaitedMessage) AwaitsKind() AwaitsKind { return AwaitsMessage }
 
 func (a AwaitedMessage) stored() Awaits { return a }
 
-func (AwaitedMessage) eventMatchers() []eventmatcher.Matcher       { return nil }
-func (AwaitedMessage) eventCondition() *conditiontree.WaitForEvent { return nil }
-
 // Matchers are the Event matchers the Wait for event waits for: none when it waits for an open or
 // a click, or for nothing yet (a request not checked).
 func (w WaitForEvent) Matchers() []eventmatcher.Matcher {
-	if w.Awaits == nil {
-		return nil
-	}
-	return w.Awaits.eventMatchers()
+	e, _ := w.Awaits.(AwaitedEvent)
+	return e.Matchers
 }
 
 // Actions are the Event actions the Wait for event's matchers name, each once, in their order.
 func (w WaitForEvent) Actions() []string {
-	return actionsOf(w.Matchers())
+	var out []string
+	for _, m := range w.Matchers() {
+		if !slices.Contains(out, m.Action) {
+			out = append(out, m.Action)
+		}
+	}
+	return out
 }
 
 // Condition is the Condition of a Wait for event on an Event, nil for none and for one on an open
 // or a click.
 func (w WaitForEvent) Condition() *conditiontree.WaitForEvent {
-	if w.Awaits == nil {
-		return nil
-	}
-	return w.Awaits.eventCondition()
+	e, _ := w.Awaits.(AwaitedEvent)
+	return e.Condition
 }
 
 // Message is the open or click of a message the Wait for event waits for, false when it waits for
@@ -193,18 +169,7 @@ func (w WaitForEvent) MarshalJSON() ([]byte, error) {
 	if w.Awaits == nil {
 		return nil, errors.New("automationstep: a wait for event that awaits nothing")
 	}
-	b, err := json.Marshal(w.Awaits)
-	if err != nil {
-		return nil, err
-	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(b, &fields); err != nil {
-		return nil, err
-	}
-	if fields["kind"], err = json.Marshal(w.Awaits.AwaitsKind()); err != nil {
-		return nil, err
-	}
-	awaits, err := json.Marshal(fields)
+	awaits, err := tagged(w.Awaits, map[string]any{"kind": w.Awaits.AwaitsKind()})
 	if err != nil {
 		return nil, err
 	}
@@ -236,22 +201,9 @@ func (w *WaitForEvent) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(raw.Awaits, &fields); err != nil {
 		return fmt.Errorf("awaits: %w", err)
 	}
-	var kind AwaitsKind
-	if err := json.Unmarshal(fields["kind"], &kind); err != nil {
-		return fmt.Errorf("awaits kind: %w", err)
-	}
-	decode, ok := awaitsDecoders[kind]
-	if !ok {
-		return fmt.Errorf("awaits kind %q is unknown", kind)
-	}
-	delete(fields, "kind")
-	rest, err := json.Marshal(fields)
+	a, err := untagged(fields, "awaits", "kind", awaitsDecoders)
 	if err != nil {
 		return err
-	}
-	a, err := decode(rest)
-	if err != nil {
-		return fmt.Errorf("awaits %s: %w", kind, err)
 	}
 	*w = WaitForEvent{Name: raw.Name, TimeoutSeconds: raw.TimeoutSeconds, Awaits: a, Arrived: raw.Arrived, TimedOut: raw.TimedOut, Unknown: raw.Unknown}
 	return nil

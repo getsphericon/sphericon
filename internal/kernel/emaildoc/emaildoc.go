@@ -31,8 +31,6 @@ import (
 	"time"
 
 	"github.com/jackc/puddle/v2"
-
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // Errors a call can end with, to be told apart with errors.Is. An invalid document is an
@@ -128,22 +126,17 @@ type Engine interface {
 }
 
 // Option configures New.
-type Option func(*Renderer, *int)
-
-// WithRuntimes sets how many runtimes the Renderer may run at once (default 1). Each costs about 16
-// MB and seconds to start, the first about 68 MB.
-func WithRuntimes(n int) Option { return func(_ *Renderer, runtimes *int) { *runtimes = max(n, 1) } }
+type Option func(*Renderer)
 
 // WithEngine runs engine in place of the editor's code in goja: a test that saves documents
 // without testing their export passes a fake, and starts no runtime.
-func WithEngine(engine Engine) Option { return func(r *Renderer, _ *int) { r.engine = engine } }
+func WithEngine(engine Engine) Option { return func(r *Renderer) { r.engine = engine } }
 
 // New returns a Renderer. It starts nothing: the first call does, or Warm.
 func New(opts ...Option) *Renderer {
 	r := &Renderer{limits: DefaultLimits()}
-	runtimes := 1
 	for _, opt := range opts {
-		opt(r, &runtimes)
+		opt(r)
 	}
 	pool, err := puddle.NewPool(&puddle.Config[*vm]{
 		// The start cannot be interrupted, so the constructor ignores its context: puddle keeps
@@ -151,9 +144,10 @@ func New(opts ...Option) *Renderer {
 		Constructor: func(context.Context) (*vm, error) { return startVM() },
 		// A runtime holds nothing but memory, which the collector takes back.
 		Destructor: func(*vm) {},
-		MaxSize:    narrow.Int32(runtimes),
+		// One runtime at a time: each costs about 16 MB and seconds to start, the first about 68 MB.
+		MaxSize: 1,
 	})
-	must(err) // only a MaxSize under 1, which WithRuntimes rules out
+	must(err) // only a MaxSize under 1
 	r.runtimes = pool
 	return r
 }

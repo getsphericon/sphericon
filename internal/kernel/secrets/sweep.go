@@ -29,8 +29,9 @@ type Stored struct {
 }
 
 // Sweep is one column of stored secrets, as the module that owns its table reads and writes it:
-// by a compare-and-swap of the text it holds (Page, Swap, Seal), or, for a document whose writes
-// its owner's revision guards, row by row (Page, Rewrite).
+// by a compare-and-swap of the text it holds, rewrapped whole under the primary key (Page, Swap,
+// Cipher.Rewrap), or, for a document whose writes its owner's revision guards, row by row (Page,
+// Rewrite).
 type Sweep struct {
 	// Column names it, as "table.column".
 	Column string
@@ -39,10 +40,7 @@ type Sweep struct {
 	// Swap compares and swaps: it stores next on the row only while it still holds prev, and
 	// reports whether it did.
 	Swap func(ctx context.Context, id int64, prev, next string) (bool, error)
-	// Seal maps a stored value to the one to store under the primary key of the cipher; nil
-	// rewraps it whole (Cipher.Rewrap).
-	Seal func(c *Cipher, value string) (string, bool, error)
-	// Rewrite, set in place of Swap and Seal, rewrites the row of each id Page lists on its own
+	// Rewrite, set in place of Swap, rewrites the row of each id Page lists on its own
 	// (Guarded.Rewrite), and reports what it did. Page then lists the ids alone.
 	Rewrite func(ctx context.Context, c *Cipher, id int64) (Outcome, error)
 }
@@ -127,10 +125,6 @@ func (c *Cipher) Reencrypt(ctx context.Context, sweeps ...Sweep) ([]Count, error
 
 func (c *Cipher) sweep(ctx context.Context, s Sweep) (Count, error) {
 	n := Count{Column: s.Column}
-	seal := s.Seal
-	if seal == nil {
-		seal = (*Cipher).Rewrap
-	}
 	var after int64
 	for {
 		rows, err := s.Page(ctx, after, sweepPageSize)
@@ -150,7 +144,7 @@ func (c *Cipher) sweep(ctx context.Context, s Sweep) (Count, error) {
 			if r.Value == "" {
 				continue
 			}
-			next, changed, err := seal(c, r.Value)
+			next, changed, err := c.Rewrap(r.Value)
 			if err != nil {
 				return n, fmt.Errorf("row %d: %w", r.ID, err)
 			}

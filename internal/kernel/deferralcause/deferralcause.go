@@ -3,6 +3,8 @@
 // can type a column with it. The first three are per source, the last two per recipient.
 package deferralcause
 
+import "github.com/samber/lo"
+
 // Cause is what a Deferral waits for, and what paces the rest of a sending Broadcast. Each surface
 // maps it to its own enum once, in its converter.
 type Cause string
@@ -26,11 +28,7 @@ var all = []Cause{ProviderLimit, SendCap, SlowDown, SendingWindow, FrequencyCap}
 
 // Values is every cause, as an ent enum column takes them.
 func (Cause) Values() []string {
-	values := make([]string, len(all))
-	for i, c := range all {
-		values[i] = string(c)
-	}
-	return values
+	return lo.Map(all, func(c Cause, _ int) string { return string(c) })
 }
 
 // Count is how many sends wait for one cause.

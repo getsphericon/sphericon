@@ -120,16 +120,9 @@ const maxWarnings = 50
 // contrast ratio formulas of https://www.w3.org/TR/WCAG22/#dfn-relative-luminance and
 // https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio.
 func Lint(msg Message) Report {
-	renderedSubject, rendered, err := renderBoth(msg.Subject, msg.Body, map[string]any{})
+	renderedSubject, root, err := renderChecked(msg.Subject, msg.Body)
 	if err != nil {
-		return Report{Error: fmt.Errorf("%w: %w", ErrInvalidContent, err)}
-	}
-	if err := checkHTML(rendered); err != nil {
-		return Report{Error: fmt.Errorf("%w: %w", ErrInvalidContent, err)}
-	}
-	root, err := html.Parse(strings.NewReader(rendered))
-	if err != nil {
-		return Report{Error: fmt.Errorf("%w: %w", ErrInvalidContent, err)}
+		return Report{Error: err}
 	}
 	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}}
 	l.sender()
@@ -138,6 +131,29 @@ func Lint(msg Message) Report {
 	l.hiddenContent(renderedSubject, root, seen)
 	l.imagesOnly(root, seen)
 	return Report{Warnings: l.found}
+}
+
+// Check is Lint's Error alone, for a caller that needs no warnings: it refuses a message that
+// cannot render (ErrInvalidContent wrapped).
+func Check(subject, body string) error {
+	_, _, err := renderChecked(subject, body)
+	return err
+}
+
+// renderChecked renders the message with no recipient data, checks its HTML and parses it,
+// refusing it (ErrInvalidContent wrapped) when it cannot render.
+func renderChecked(subject, body string) (renderedSubject string, root *html.Node, err error) {
+	renderedSubject, rendered, err := renderBoth(subject, body, map[string]any{})
+	if err == nil {
+		err = checkHTML(rendered)
+	}
+	if err == nil {
+		root, err = html.Parse(strings.NewReader(rendered))
+	}
+	if err != nil {
+		return "", nil, fmt.Errorf("%w: %w", ErrInvalidContent, err)
+	}
+	return renderedSubject, root, nil
 }
 
 type linter struct {

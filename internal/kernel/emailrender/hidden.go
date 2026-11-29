@@ -294,11 +294,7 @@ func classesIn(selector []css.Token) []string {
 // does not.
 func shows(prop string, values []css.Token) bool {
 	values, _ = withoutImportant(values)
-	var sb strings.Builder
-	for _, t := range values {
-		sb.Write(t.Data)
-	}
-	value := strings.ToLower(strings.TrimSpace(sb.String()))
+	value := strings.ToLower(valueOf(values))
 	if hiding, ok := hidingDeclarations[prop]; ok {
 		return !slices.Contains(hiding, value)
 	}

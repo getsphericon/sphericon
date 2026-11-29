@@ -4,7 +4,11 @@
 // Send-eligibility gives the first five; Outbound send the rest.
 package skipreason
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/samber/lo"
+)
 
 // Reason is why a send is Skipped.
 type Reason string
@@ -50,11 +54,7 @@ func All() []Reason { return slices.Clone(all) }
 
 // Values is every reason, as an ent enum column takes them.
 func (Reason) Values() []string {
-	values := make([]string, len(all))
-	for i, r := range all {
-		values[i] = string(r)
-	}
-	return values
+	return lo.Map(all, func(r Reason, _ int) string { return string(r) })
 }
 
 // Count is how many sends were Skipped for one reason.

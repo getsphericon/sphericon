@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -15,7 +14,7 @@ func (h *Handlers) SiteTagsList(ctx context.Context, params siteapi.SiteTagsList
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListPage(pagination.Paginate(all, convert.Ptr(params.Page), convert.Ptr(params.PageSize))), nil
+	return mapper.TagsListPage(pagination.Paginate(all, pagination.ParamsOf(params.Page, params.PageSize))), nil
 }
 
 func (h *Handlers) SiteTagsListForContact(ctx context.Context, params siteapi.SiteTagsListForContactParams) (*siteapi.SiteTagsListForContactOK, error) {
@@ -26,7 +25,7 @@ func (h *Handlers) SiteTagsListForContact(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListForContactPage(pagination.Paginate(mine, convert.Ptr(params.Page), convert.Ptr(params.PageSize))), nil
+	return mapper.TagsListForContactPage(pagination.Paginate(mine, pagination.ParamsOf(params.Page, params.PageSize))), nil
 }
 
 func (h *Handlers) SiteTagsApply(ctx context.Context, req *siteapi.ApplyTagInput, params siteapi.SiteTagsApplyParams) (*siteapi.SiteTagResource, error) {

@@ -1,7 +1,6 @@
 package automationstep
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -90,13 +89,6 @@ func decodeUntilAs[U Until](b []byte) (Until, error) {
 	return u, nil
 }
 
-// decodeClosed decodes b into v, refusing a field v does not hold.
-func decodeClosed(b []byte, v any) error {
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.DisallowUnknownFields()
-	return d.Decode(v)
-}
-
 // waitUntilJSON is a Wait until as it is stored: its moment, an object with its form beside the
 // form's fields.
 type waitUntilJSON struct {
@@ -108,18 +100,7 @@ func (w WaitUntil) MarshalJSON() ([]byte, error) {
 	if w.Until == nil {
 		return nil, errors.New("automationstep: a wait until without a moment")
 	}
-	b, err := json.Marshal(w.Until)
-	if err != nil {
-		return nil, err
-	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(b, &fields); err != nil {
-		return nil, err
-	}
-	if fields["form"], err = json.Marshal(w.Until.Form()); err != nil {
-		return nil, err
-	}
-	until, err := json.Marshal(fields)
+	until, err := tagged(w.Until, map[string]any{"form": w.Until.Form()})
 	if err != nil {
 		return nil, err
 	}
@@ -137,22 +118,9 @@ func (w *WaitUntil) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(raw.Until, &fields); err != nil {
 		return fmt.Errorf("until: %w", err)
 	}
-	var form Form
-	if err := json.Unmarshal(fields["form"], &form); err != nil {
-		return fmt.Errorf("until form: %w", err)
-	}
-	decode, ok := untilDecoders[form]
-	if !ok {
-		return fmt.Errorf("until form %q is unknown", form)
-	}
-	delete(fields, "form")
-	rest, err := json.Marshal(fields)
+	u, err := untagged(fields, "until", "form", untilDecoders)
 	if err != nil {
 		return err
-	}
-	u, err := decode(rest)
-	if err != nil {
-		return fmt.Errorf("until %s: %w", form, err)
 	}
 	*w = WaitUntil{Until: u}
 	return nil

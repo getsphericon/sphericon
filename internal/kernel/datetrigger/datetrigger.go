@@ -10,16 +10,14 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 )
 
 // Values are the kinds of date field, the values of a column that stores one.
 func (FieldKind) Values() []string {
-	values := make([]string, len(FieldKinds))
-	for i, k := range FieldKinds {
-		values[i] = string(k)
-	}
-	return values
+	return lo.Map(FieldKinds, func(k FieldKind, _ int) string { return string(k) })
 }
 
 // Field names the date: the birthday, or a Custom field by its key (empty for the birthday).

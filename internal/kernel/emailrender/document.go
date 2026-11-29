@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
@@ -88,26 +89,17 @@ func ResolveContent(ctx context.Context, r *emaildoc.Renderer, subject, body *st
 
 // isDocumentRefusal tells what the author can fix (the document) from what they cannot.
 func isDocumentRefusal(err error) bool {
-	for _, target := range []error{
-		emaildoc.ErrInvalid, emaildoc.ErrTooLarge, emaildoc.ErrTooDeep, emaildoc.ErrTooManyNodes,
-	} {
-		if errors.Is(err, target) {
-			return true
-		}
-	}
-	return false
+	return isAny(err, emaildoc.ErrInvalid, emaildoc.ErrTooLarge, emaildoc.ErrTooDeep, emaildoc.ErrTooManyNodes)
 }
 
 // isRenderUnavailable is a render that ended for a reason outside the document.
 func isRenderUnavailable(err error) bool {
-	for _, target := range []error{
-		emaildoc.ErrTimeout, emaildoc.ErrMemoryLimit, context.Canceled, context.DeadlineExceeded,
-	} {
-		if errors.Is(err, target) {
-			return true
-		}
-	}
-	return false
+	return isAny(err, emaildoc.ErrTimeout, emaildoc.ErrMemoryLimit, context.Canceled, context.DeadlineExceeded)
+}
+
+// isAny reports whether err is any of targets (errors.Is).
+func isAny(err error, targets ...error) bool {
+	return slices.ContainsFunc(targets, func(target error) bool { return errors.Is(err, target) })
 }
 
 var (

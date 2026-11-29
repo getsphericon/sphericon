@@ -48,11 +48,6 @@ func newBundle() *goi18n.Bundle {
 	return b
 }
 
-// Supported returns the locales the binary ships with (copy; safe to mutate).
-func Supported() []string {
-	return slices.Clone(supported)
-}
-
 // Normalize coerces an arbitrary locale string to a supported one, falling back
 // to "en" for anything unknown. Used by config and the SPA locale injection so
 // there is a single definition of "which locales are valid".

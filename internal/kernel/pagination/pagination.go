@@ -29,21 +29,6 @@ type Page[T any] struct {
 	TotalPages int `json:"totalPages"`
 }
 
-// Normalize is the page and the page size a list reads: the contract's defaults for one left out or
-// below the contract's minimum, and a page size above the contract's maximum held to it, so a
-// caller that skips ogen (a job, a use case, the CLI) reads the pages a client could ask for.
-func Normalize(page, pageSize *int32) (normalPage, normalPageSize int) {
-	p := DefaultPage
-	ps := DefaultPageSize
-	if page != nil && *page >= bounds.PageMin {
-		p = int(*page)
-	}
-	if pageSize != nil && *pageSize >= bounds.PageSizeMin {
-		ps = min(int(*pageSize), bounds.PageSizeMax)
-	}
-	return p, ps
-}
-
 func Offset(page, pageSize int) int {
 	return (page - 1) * pageSize
 }
@@ -61,16 +46,15 @@ func TotalPages(totalItems, pageSize int) int {
 
 // Paginate returns the requested page of an in-memory slice (for small catalogues
 // that are cheaper to load whole than to page in SQL). Items is never nil.
-func Paginate[T any](items []T, page, pageSize *int32) Page[T] {
-	p, ps := Normalize(page, pageSize)
-	start := min(Offset(p, ps), len(items))
-	end := min(start+ps, len(items))
+func Paginate[T any](items []T, p Params) Page[T] {
+	start := min(p.Offset(), len(items))
+	end := min(start+p.PageSize, len(items))
 	return Page[T]{
 		Items:      append([]T{}, items[start:end]...),
-		Page:       p,
-		PageSize:   ps,
+		Page:       p.Page,
+		PageSize:   p.PageSize,
 		TotalItems: len(items),
-		TotalPages: TotalPages(len(items), ps),
+		TotalPages: TotalPages(len(items), p.PageSize),
 	}
 }
 
@@ -86,17 +70,18 @@ func (p Params) Offset() int { return Offset(p.Page, p.PageSize) }
 // optional is satisfied by the generated optional integer page params of every surface.
 type optional interface{ Get() (int32, bool) }
 
-// ParamsOf normalizes the generated optional page params, applying the defaults.
+// ParamsOf is the page and the page size a list reads of the generated optional page params: the
+// contract's defaults for one left out or below the contract's minimum, and a page size above the
+// contract's maximum held to it.
 func ParamsOf(page, pageSize optional) Params {
-	var pp, sp *int32
-	if v, ok := page.Get(); ok {
-		pp = &v
+	p := Params{Page: DefaultPage, PageSize: DefaultPageSize}
+	if v, ok := page.Get(); ok && v >= bounds.PageMin {
+		p.Page = int(v)
 	}
-	if v, ok := pageSize.Get(); ok {
-		sp = &v
+	if v, ok := pageSize.Get(); ok && v >= bounds.PageSizeMin {
+		p.PageSize = min(int(v), bounds.PageSizeMax)
 	}
-	p, s := Normalize(pp, sp)
-	return Params{Page: p, PageSize: s}
+	return p
 }
 
 // Query is what List needs of a query: every generated ent *XQuery satisfies it, with Q the

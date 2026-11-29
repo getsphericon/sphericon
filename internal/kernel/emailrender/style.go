@@ -30,13 +30,18 @@ func parseStyle(style string) map[string]string {
 		if important[prop] && !isImportant {
 			continue
 		}
-		var value strings.Builder
-		for _, t := range values {
-			value.Write(t.Data)
-		}
-		out[prop], important[prop] = strings.TrimSpace(value.String()), isImportant
+		out[prop], important[prop] = valueOf(values), isImportant
 	}
 	return out
+}
+
+// valueOf is a declaration's value as written, its tokens joined, without surrounding spaces.
+func valueOf(values []css.Token) string {
+	var value strings.Builder
+	for _, t := range values {
+		value.Write(t.Data)
+	}
+	return strings.TrimSpace(value.String())
 }
 
 // withoutImportant drops the "!important" a declaration's value ends in (the parser has already

@@ -4,13 +4,11 @@
 package automationstep
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"strconv"
 	"strings"
 
@@ -422,9 +420,7 @@ var decoders = map[Kind]func([]byte) (Payload, error){
 
 func decodeAs[P Payload](b []byte) (Payload, error) {
 	var p P
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.DisallowUnknownFields()
-	if err := d.Decode(&p); err != nil {
+	if err := decodeClosed(b, &p); err != nil {
 		return nil, err
 	}
 	return p, nil
@@ -435,24 +431,7 @@ func (s Step) MarshalJSON() ([]byte, error) {
 	if s.Payload == nil {
 		return nil, errors.New("automationstep: a step without a payload")
 	}
-	b, err := json.Marshal(s.Payload)
-	if err != nil {
-		return nil, err
-	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(b, &fields); err != nil {
-		return nil, err
-	}
-	if fields == nil {
-		fields = map[string]json.RawMessage{}
-	}
-	if fields["id"], err = json.Marshal(s.ID); err != nil {
-		return nil, err
-	}
-	if fields["type"], err = json.Marshal(s.Payload.Kind()); err != nil {
-		return nil, err
-	}
-	return json.Marshal(fields)
+	return tagged(s.Payload, map[string]any{"id": s.ID, "type": s.Payload.Kind()})
 }
 
 // UnmarshalJSON reads a Step written by MarshalJSON. A kind nobody knows, and a field the Step's
@@ -463,43 +442,18 @@ func (s *Step) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	var id ID
-	var kind Kind
 	if raw, ok := fields["id"]; ok {
 		if err := json.Unmarshal(raw, &id); err != nil {
 			return fmt.Errorf("step id: %w", err)
 		}
 	}
-	if err := json.Unmarshal(fields["type"], &kind); err != nil {
-		return fmt.Errorf("step type: %w", err)
-	}
-	decode, ok := decoders[kind]
-	if !ok {
-		return fmt.Errorf("step type %q is unknown", kind)
-	}
-	rest := maps.Clone(fields)
-	delete(rest, "id")
-	delete(rest, "type")
-	payload, err := json.Marshal(rest)
+	delete(fields, "id")
+	p, err := untagged(fields, "step", "type", decoders)
 	if err != nil {
 		return err
 	}
-	p, err := decode(payload)
-	if err != nil {
-		return fmt.Errorf("%s step: %w", kind, err)
-	}
 	*s = Step{ID: id, Payload: p}
 	return nil
-}
-
-// SendsEmail reports whether the path contains an email Step: steps with none have no email
-// sending dependency.
-func SendsEmail(p Path) bool {
-	for _, st := range All(p) {
-		if st.Kind() == KindEmail {
-			return true
-		}
-	}
-	return false
 }
 
 // ErrBadID is a Step's or a path's id that is not a UUID in its lowercase text form, or that
