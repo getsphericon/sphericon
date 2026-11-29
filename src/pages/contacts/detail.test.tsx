@@ -127,7 +127,16 @@ test('lists the contact events and filters them by contact id', async () => {
     handleSiteEventsList(({ request }) => {
       requestedContactId = new URL(request.url).searchParams.get('contactId')
       return HttpResponse.json(
-        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }]),
+        page([
+          {
+            id: 'e1',
+            subjectId: 's1',
+            action: 'page.viewed',
+            createdAt: NOW,
+            occurredAt: NOW,
+            properties: { path: '/pricing' },
+          },
+        ]),
       )
     }),
   )
@@ -137,6 +146,8 @@ test('lists the contact events and filters them by contact id', async () => {
   await screen.getByRole('tab', { name: 'Events' }).click()
   await expect.element(screen.getByText('page.viewed')).toBeInTheDocument()
   expect(requestedContactId).toBe(testId(9))
+  await screen.getByText('page.viewed').click()
+  await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
 })
 
 const eventsBySwitch = (requested: (string | null)[]) =>

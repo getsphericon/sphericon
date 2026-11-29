@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { EventRowDetails } from '../../components/EventRowDetails.tsx'
+import { ContactEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -249,7 +249,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
             render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
           },
         ]}
-        rowExpansion={{ content: EventRowDetails }}
+        rowExpansion={{ content: ContactEventRowDetails }}
         totalRecords={eventsTotal}
         paginationText={paginationText}
         recordsPerPage={EVENTS_PAGE_SIZE}
