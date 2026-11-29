@@ -24,6 +24,7 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
+import { HostUse } from '../../generated/site/types.gen.ts'
 import type {
   Author,
   BroadcastReview,
@@ -1028,9 +1029,9 @@ const REVIEW: BroadcastReview = {
   authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken, workspaceToken],
   segmentAuthor: inApp('Grace Hopper'),
   hosts: [
-    { host: 'acme.com', new: false, uses: ['link'] },
-    { host: 'shopfront.io', new: true, uses: ['link', 'image'] },
-    { new: false, uses: ['link'], url: PER_RECIPIENT_URL },
+    { host: 'acme.com', new: false, uses: [HostUse.LINK] },
+    { host: 'shopfront.io', new: true, uses: [HostUse.LINK, HostUse.IMAGE] },
+    { new: false, uses: [HostUse.LINK], url: PER_RECIPIENT_URL },
   ],
 }
 
