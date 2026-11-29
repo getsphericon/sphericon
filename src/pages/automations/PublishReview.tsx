@@ -41,14 +41,12 @@ export function PublishReview({
   )
 }
 
-// The review of the stored draft, read each time the confirmation opens: gcTime 0 drops it once
-// the confirmation closes, so the next Publish never shows an earlier one.
+// The review of the stored draft, read as the confirmation opens.
 function Review({ automationId }: { automationId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery({
-    ...siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
-    gcTime: 0,
-  })
+  const { data } = useSuspenseQuery(
+    siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
+  )
   return <ReviewBlock authors={data.authors} hosts={data.hosts} />
 }
 

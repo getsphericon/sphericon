@@ -49,32 +49,34 @@ export function RuleEditPage() {
   // Publish asks first, with the review of the draft (ADR 0132), as on the Rule's page.
   const publishReview = usePublishReview()
   return (
-    <ruleResource.EditPage>
-      {(rule, editor) => (
-        <>
-          {publishReview.modal}
-          <DraftActions
-            pending={rule.live !== null && rule.draft !== null}
-            publishable={editor.can('PUBLISH')}
-            publishing={editor.operation === 'PUBLISH'}
-            reverting={editor.operation === 'REVERT'}
-            disabled={editor.busy}
-            {...(editor.dirty && { unsaved: t(($) => $.leave.message) })}
-            onPublish={() => {
-              publishReview.review({
-                ruleId,
-                publish: () => {
-                  void editor.run('PUBLISH')
-                },
-              })
-            }}
-            onRevert={() => {
-              void editor.run('REVERT')
-            }}
-          />
-          <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} />
-        </>
-      )}
-    </ruleResource.EditPage>
+    <>
+      {publishReview.modal}
+      <ruleResource.EditPage>
+        {(rule, editor) => (
+          <>
+            <DraftActions
+              pending={rule.live !== null && rule.draft !== null}
+              publishable={editor.can('PUBLISH')}
+              publishing={editor.operation === 'PUBLISH'}
+              reverting={editor.operation === 'REVERT'}
+              disabled={editor.busy}
+              {...(editor.dirty && { unsaved: t(($) => $.leave.message) })}
+              onPublish={() => {
+                publishReview.review({
+                  ruleId,
+                  publish: () => {
+                    void editor.run('PUBLISH')
+                  },
+                })
+              }}
+              onRevert={() => {
+                void editor.run('REVERT')
+              }}
+            />
+            <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} />
+          </>
+        )}
+      </ruleResource.EditPage>
+    </>
   )
 }

@@ -139,6 +139,8 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
+  // The second confirmation read the review again, not the one the first showed.
+  expect(reviewed).toEqual([testId(1), testId(1)])
 })
 
 test('deactivating an active rule calls deactivate', async () => {

@@ -2137,7 +2137,7 @@
     "client": "Its client declares itself as",
     "connection": "Connection acting for {{user}}",
     "hosts": "Hosts",
-    "intro": "Who wrote it and where its messages link to or load images from. A new host is one the workspace never sent to.",
+    "intro": "Who wrote it and every host it reaches: where its messages link to or load images from, and where its HTTP calls go. A new host is one the workspace never used.",
     "new": "New",
     "noHost": "no host",
     "perRecipient": "Decided per recipient",
