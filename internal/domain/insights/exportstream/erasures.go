@@ -2,11 +2,9 @@ package exportstream
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
@@ -32,62 +30,17 @@ type ErasureRow struct {
 // Position is the row's (updated_at, id).
 func (r ErasureRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: int64(r.ID)} }
 
-// erasureRow is the stream's row of an Erasure, its hashes opened with the cipher: a hash that does
-// not open fails the page rather than leave the row out or hand out ciphertext.
-func (st *Streams) erasureRow(e *ent.Erasure) (ErasureRow, error) {
-	email, err := st.open(e.EmailHashEncrypted)
-	if err != nil {
-		return ErasureRow{}, err
-	}
-	phone, err := st.open(e.PhoneHashEncrypted)
-	if err != nil {
-		return ErasureRow{}, err
-	}
-	return ErasureRow{
-		ID:         publicid.ID(e.ID),
-		ContactID:  publicid.Ptr(e.ContactID),
-		SubjectID:  e.SubjectID,
-		VisitorIDs: e.VisitorIds,
-		EmailHash:  email,
-		PhoneHash:  phone,
-		ErasedAt:   e.ErasedAt.UTC(),
-		CreatedAt:  e.CreatedAt.UTC(),
-		UpdatedAt:  e.UpdatedAt.UTC(),
-	}, nil
-}
-
-// open is a sealed hash in the clear; nil for none.
-func (st *Streams) open(sealed *string) (*string, error) {
-	if sealed == nil {
-		return nil, nil
-	}
-	hash, err := st.cipher.Decrypt(*sealed)
-	if err != nil {
-		return nil, fmt.Errorf("open an erasure hash: %w", err)
-	}
-	return new(string(hash)), nil
+// ErasureReader fetches the stream's rows from the Enterprise Edition.
+type ErasureReader interface {
+	ErasureRows(ctx context.Context, s *ent.Scoped, after Cursor, limit int) ([]ErasureRow, error)
 }
 
 // Erasures serves a page of the Workspace's Erasures stream.
 func (st *Streams) Erasures(ctx context.Context, s *ent.Scoped, token string, limit int) (Page, error) {
-	if !st.offered() {
+	if !st.offered() || st.erasures == nil {
 		return Page{}, ErrNotOffered
 	}
 	return Read(token, limit, func(after Cursor, n int) ([]ErasureRow, error) {
-		rows, err := s.Erasure().Query().
-			Where(predicate.Erasure(Seek(after))).
-			Order(Order).
-			Limit(n).
-			All(ctx)
-		if err != nil {
-			return nil, err
-		}
-		out := make([]ErasureRow, len(rows))
-		for i, e := range rows {
-			if out[i], err = st.erasureRow(e); err != nil {
-				return nil, err
-			}
-		}
-		return out, nil
+		return st.erasures.ErasureRows(ctx, s, after, n)
 	})
 }
