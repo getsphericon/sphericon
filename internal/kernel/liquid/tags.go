@@ -1,4 +1,4 @@
-package emailrender
+package liquid
 
 // The standard tags of Liquid, adapted from osteele/liquid v1.9.2 (tags/iteration_tags.go,
 // tags/control_flow_tags.go, tags/standard_tags.go) so that each loop iteration, assign and capture

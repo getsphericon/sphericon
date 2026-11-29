@@ -1,4 +1,4 @@
-package emailrender
+package liquid
 
 import (
 	"errors"
@@ -34,9 +34,9 @@ const (
 	MaxOutputBytes = 1 << 20
 )
 
-// ErrTooMuchWork is a render that goes past a bound above: the content's own failure, the same on
+// ErrTooMuchWork is a render that goes past a bound above: the template's own failure, the same on
 // every attempt, so a send never retries it.
-var ErrTooMuchWork = errors.New("the template does more work than a message may")
+var ErrTooMuchWork = errors.New("the template does more work than a render may")
 
 // budget is one render's count of steps, carried in its bindings under budgetKey.
 type budget struct{ steps int }
@@ -79,20 +79,17 @@ func newEngine(escaper render.Replacer) *boundedEngine {
 // expect, such as an identifier of characters it cannot read.
 var ErrUnparsable = errors.New("the template cannot be read")
 
-// render parses source and renders it with bindings, within the bounds above. A panic of the library
-// is the content's failure, never the process's.
+// render renders source with bindings, within the bounds above: its compiled tree (compiled) and a
+// budget of its own. A panic of the library is the template's failure, never the process's.
 func (e *boundedEngine) render(source string, bindings map[string]any) (out string, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			out, err = "", fmt.Errorf("%w: %v", ErrUnparsable, r)
 		}
 	}()
-	if err := checkRanges(source); err != nil {
+	root, err := e.compiled(source)
+	if err != nil {
 		return "", err
-	}
-	root, perr := e.cfg.Compile(source, parser.SourceLoc{})
-	if perr != nil {
-		return "", perr
 	}
 	vars := make(map[string]any, len(bindings)+1)
 	maps.Copy(vars, bindings)

@@ -3,16 +3,12 @@
 // Tracked links are layered on by the Outbound send, not here.
 package smsrender
 
-import "github.com/getsphericon/sphericon/internal/kernel/emailrender"
+import "github.com/getsphericon/sphericon/internal/kernel/liquid"
 
 // Render renders text for one recipient. An error is a template that does not render: the message
 // must not go out with its tags unrendered.
 func Render(text string, bindings map[string]any) (string, error) {
-	out, err := emailrender.Render(text, bindings)
-	if err != nil {
-		return "", err
-	}
-	return out, nil
+	return liquid.Render(text, bindings)
 }
 
 // Check refuses a text whose merge tags do not render, with no values bound: what a save of the

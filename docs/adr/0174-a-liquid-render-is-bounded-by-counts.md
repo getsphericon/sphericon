@@ -38,8 +38,12 @@ the check made when the content is saved.
 
 ## Consequences
 
-- `internal/kernel/emailrender` holds the engine (`budget.go`, `tags.go`); the library's version is
-  pinned, and an upgrade compares its tags with these.
+- `internal/kernel/liquid` holds the engine (`budget.go`, `tags.go`), and every Liquid template renders
+  through it: an email's subject and body, an SMS, a Telegram text and an HTTP step's or Action's
+  JSON body. The library's version is pinned, and an upgrade compares its tags with these.
+- A source is compiled once and its tree kept (`cache.go`, bounded by weight), so a Broadcast renders
+  one tree for every recipient and its ranges are checked once. A kept tree holds no state of a
+  render; an upgrade of the library reads its render package again for that.
 - A template that loops more, or builds larger values, than a message needs fails with a message
   that names the bound.
 

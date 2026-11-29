@@ -22,7 +22,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // MaxText is the longest text Telegram accepts in a message, in characters.
@@ -186,7 +186,7 @@ var dropped = map[string]bool{"script": true, "style": true, "template": true, "
 // a merge tag never adds markup), then the sanitizer. An error is a Liquid error: the message must
 // not be sent as written.
 func Render(text string, bindings map[string]any) (string, error) {
-	rendered, err := emailrender.RenderBody(text, bindings)
+	rendered, err := liquid.RenderHTML(text, bindings)
 	if err != nil {
 		return "", fmt.Errorf("render text: %w", err)
 	}

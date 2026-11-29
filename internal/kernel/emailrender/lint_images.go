@@ -19,7 +19,7 @@ func (l *linter) imagesOnly(root *html.Node, seen view) {
 			switch {
 			case c.Type == html.TextNode:
 				text = n.Type == html.ElementNode && strings.IndexFunc(c.Data, isNotFiller) >= 0
-			case seen.skipped(c) || hiddenFromReader(c, seen.shown) || l.footer(c):
+			case seen.skipped(c) || l.hiddenFromReader(c, seen.shown) || l.footer(c):
 			case c.DataAtom == atom.Img:
 				if image == nil {
 					image = c
