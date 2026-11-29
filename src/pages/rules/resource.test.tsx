@@ -23,7 +23,14 @@ import type {
 import { zUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
-import { EMPTY_CONDITION, page, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  EMPTY_CONDITION,
+  eventActions,
+  page,
+  stepId,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -85,12 +92,7 @@ const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId:
 function serveCatalogue() {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['signed_up', 'purchased'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['signed_up', 'purchased']),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
     handleSiteEventsList({ body: page([], 0) }),

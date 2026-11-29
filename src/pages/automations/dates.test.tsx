@@ -23,11 +23,12 @@ import type {
 import { zWeekday } from '../../generated/site/zod.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
+  eventActions,
   NO_AUTOMATION_REPORT,
   page as pageOf,
   stepId,
-  TIMESTAMPS,
   testId,
+  TIMESTAMPS,
   workspace,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -102,7 +103,7 @@ async function editing(trigger: AutomationTrigger, steps: AutomationStep[]) {
       return HttpResponse.json(stored)
     }),
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),

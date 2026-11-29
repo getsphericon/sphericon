@@ -118,7 +118,7 @@ const WORKSPACE = {
 const workspaces = handleSiteWorkspacesList({ body: [WORKSPACE] })
 
 function empty() {
-  return HttpResponse.json({ items: [], totalItems: 0 })
+  return HttpResponse.json(page([]))
 }
 
 function sendingDomain(domain: string, verified: boolean) {

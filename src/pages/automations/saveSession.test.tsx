@@ -15,7 +15,13 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { NO_AUTOMATION_REPORT, stepId, testId } from '../../test/payloads.ts'
+import {
+  eventActions,
+  NO_AUTOMATION_REPORT,
+  page as pageOf,
+  stepId,
+  testId,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -71,10 +77,10 @@ function noEnrollmentsOrIntegrations() {
     handleSiteIntegrationsList({ body: [] }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
 }

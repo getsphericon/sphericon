@@ -23,11 +23,12 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
+  eventActions,
   NO_AUTOMATION_REPORT,
   page as pageOf,
   stepId,
-  TIMESTAMPS,
   testId,
+  TIMESTAMPS,
   workspace,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -114,7 +115,7 @@ async function editing(steps: AutomationStep[]) {
     }),
     handleSiteAutomationsUnknownPath({ body: { needed: false } }),
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteCustomFieldsList({ body: pageOf([]) }),

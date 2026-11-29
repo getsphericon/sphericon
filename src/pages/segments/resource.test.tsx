@@ -20,7 +20,7 @@ import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -60,7 +60,7 @@ function DetailProbe() {
 function serveCatalogue() {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
   )
@@ -77,7 +77,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     }),
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -137,7 +137,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
     }),
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteSegmentsGet(() => {
       detailFetches++
@@ -214,7 +214,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   serveCatalogue()
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchased'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchased']),
     }),
     handleSiteSegmentsGet({
       body: { id: testId(7), name: 'Buyers', condition, revision: 1, ...TIMESTAMPS },
@@ -387,7 +387,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
   serveCatalogue()
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchased'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchased']),
     }),
     handleSiteCustomFieldsList({
       body: page([

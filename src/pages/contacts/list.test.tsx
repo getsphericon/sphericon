@@ -142,7 +142,7 @@ test('the page in the URL is the page of the contacts requested', async () => {
   worker.use(
     handleSiteContactsList(({ request }) => {
       pages.push(new URL(request.url).searchParams.get('page'))
-      return HttpResponse.json({ items: [ALICE], totalItems: 25 })
+      return HttpResponse.json(page([ALICE], 25))
     }),
   )
 
@@ -155,7 +155,7 @@ test('the page in the URL is the page of the contacts requested', async () => {
 })
 
 test('choosing a page of the contacts puts it in the URL', async () => {
-  worker.use(handleSiteContactsList(() => HttpResponse.json({ items: [ALICE], totalItems: 25 })))
+  worker.use(handleSiteContactsList({ body: page([ALICE], 25) }))
 
   const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()

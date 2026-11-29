@@ -20,6 +20,7 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import {
   emailIntegration,
   NO_AUTOMATION_REPORT,
+  page as pageOf,
   stepId,
   testId,
   TIMESTAMPS,
@@ -95,7 +96,7 @@ async function editing(steps: AutomationStep[]) {
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)

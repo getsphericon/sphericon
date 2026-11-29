@@ -15,7 +15,7 @@ import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
 import { Route as signupSurveyRoute } from './routes/signup-survey.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
-import { testId, workspace as workspacePayload } from './test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from './test/payloads.ts'
 import { problem } from './test/problem.ts'
 import { worker } from './test/worker.ts'
 
@@ -144,7 +144,7 @@ test('the console opens an Enterprise section the server serves', async () => {
   worker.use(
     signedInStaff(),
     handleStaffWorkspacesList({
-      body: { items: [], page: 1, pageSize: 1, totalItems: 0, totalPages: 0 },
+      body: page([]),
     }),
   )
 
@@ -158,7 +158,7 @@ test('a console that serves the Enterprise sections opens on the Workspaces, as 
   worker.use(
     signedInStaff(),
     handleStaffWorkspacesList({
-      body: { items: [], page: 1, pageSize: 1, totalItems: 0, totalPages: 0 },
+      body: page([]),
     }),
   )
 

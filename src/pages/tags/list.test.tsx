@@ -48,10 +48,7 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
   worker.use(
     handleSiteTagsList(() => {
       listFetches++
-      return HttpResponse.json({
-        items: deleted.length > 0 ? [TRIAL] : [VIP, TRIAL],
-        totalItems: 2,
-      })
+      return HttpResponse.json(page(deleted.length > 0 ? [TRIAL] : [VIP, TRIAL], 2))
     }),
     handleSiteTagsDelete(({ params }) => {
       deleted.push(params.id)

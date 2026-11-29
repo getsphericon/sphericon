@@ -18,7 +18,14 @@ import type {
   UpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { NO_AUTOMATION_REPORT, stepId, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import {
+  NO_AUTOMATION_REPORT,
+  page as pageOf,
+  stepId,
+  TIMESTAMPS,
+  testId,
+  workspace,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -66,11 +73,11 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
     }),
     handleSiteIntegrationsList({ body: [] }),
     handleSiteContactsList({
-      body: { items: [], page: 1, pageSize: 50, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)

@@ -24,11 +24,12 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
+  eventActions,
   NO_AUTOMATION_REPORT,
   page as pageOf,
   stepId,
-  TIMESTAMPS,
   testId,
+  TIMESTAMPS,
   workspace,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -115,7 +116,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
       })
     }),
     handleSiteEventsActions({
-      body: { actions: ['email.opened'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['email.opened']),
     }),
     handleSiteCustomFieldsList({ body: pageOf([]) }),
     handleSiteIntegrationsList({ body: [] }),

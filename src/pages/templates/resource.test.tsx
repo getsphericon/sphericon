@@ -14,7 +14,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
-import { testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -48,7 +48,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
     }),
     handleSiteTemplatesList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -102,7 +102,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
     }),
     handleSiteTemplatesList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteTemplatesGet(async () => {
       detailFetches++

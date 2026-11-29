@@ -17,7 +17,7 @@ import {
   TextOperator,
 } from '../../generated/site/types.gen.ts'
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup } from './condition.ts'
@@ -28,7 +28,7 @@ import { ConditionBuilder } from './ConditionBuilder.tsx'
 function serve(previewBodies: unknown[] = []) {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchase'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchase']),
     }),
     handleSiteCustomFieldsList({
       body: page([
@@ -145,12 +145,7 @@ test('an event field names a System event by its words and a tracked action as i
   serve()
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['purchase', 'email.opened'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['purchase', 'email.opened']),
     }),
   )
   const { screen } = await renderWithRouter(
@@ -598,12 +593,7 @@ const clickedLastMonth: SegmentCondition = {
 function serveClicks(previewBodies: unknown[]) {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['email.clicked'],
-        eventsKeptDays: 400,
-        messageActions: ['email.clicked'],
-        keptActions: [],
-      },
+      body: eventActions(['email.clicked'], { messageActions: ['email.clicked'] }),
     }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: ['url'] } }),
@@ -614,9 +604,7 @@ function serveClicks(previewBodies: unknown[]) {
         : [{ id: testId(8), name: 'Newsletter', archivedAt: null }]
       return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
     }),
-    handleSiteAutomationsList(() =>
-      HttpResponse.json({ items: [], page: 1, pageSize: 100, totalItems: 0, totalPages: 0 }),
-    ),
+    handleSiteAutomationsList(() => HttpResponse.json(page([]))),
     handleSiteSegmentsPreview(async ({ request }) => {
       previewBodies.push(await request.json())
       return HttpResponse.json({ count: 1, unknownEngagement: 0, eventsKeptDays: 400 })

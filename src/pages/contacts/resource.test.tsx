@@ -50,7 +50,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     }),
     handleSiteContactsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -182,7 +182,7 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
     }),
     handleSiteContactsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteContactsGet(() => {
       detailFetches++

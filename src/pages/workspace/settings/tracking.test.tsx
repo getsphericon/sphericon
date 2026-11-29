@@ -20,7 +20,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -57,7 +57,7 @@ function serveTrackingDomains(
       body: [{ ...workspace, permissions, trackingTarget: 'edge.sphericon.test' }],
     }),
     handleSiteEventsList({
-      body: { items: [], page: 1, pageSize: 1, totalItems: 0, totalPages: 0 },
+      body: page([]),
     }),
     handleSiteTrackingDomainsList({ body: domains }),
   )
@@ -357,7 +357,7 @@ test('generates the identity secret for an owner and shows it', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['tokens:manage'] }] }),
     handleSiteEventsList({
-      body: { items: [], page: 1, pageSize: 1, totalItems: 0, totalPages: 0 },
+      body: page([]),
     }),
     handleSiteIdentitySecretGet(() => HttpResponse.json(secret ? { secret } : {})),
     handleSiteIdentitySecretRegenerate(() => {

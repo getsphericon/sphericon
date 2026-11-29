@@ -19,6 +19,7 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import {
   emailIntegration,
   NO_AUTOMATION_REPORT,
+  page as pageOf,
   stepId,
   testId,
   TIMESTAMPS,
@@ -106,7 +107,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
     }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
@@ -146,7 +147,7 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
     ),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
@@ -167,7 +168,7 @@ test('adding an image switches the counter to the caption limit, and buttons and
     }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
@@ -217,7 +218,7 @@ test('the unsubscribe button of a Telegram step is switched on with a label and 
     }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
@@ -245,7 +246,7 @@ test('a Telegram step with an unsubscribe button loads its label, and switching 
     }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)

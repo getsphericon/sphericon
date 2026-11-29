@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { testId } from '../../test/payloads.ts'
+import { eventActions, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -32,12 +32,7 @@ interface Query {
 function serveEvents(queries: Query[], totalItems = 1) {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['email.opened', 'purchase'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['email.opened', 'purchase']),
     }),
     handleSiteEventsList(({ request }) => {
       const params = new URL(request.url).searchParams
@@ -113,7 +108,7 @@ test('an action in the URL the Workspace has not recorded stays the filter', asy
 test('shows an error alert when the feed fails to load', async () => {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEventsList(() => problem(500)),
   )

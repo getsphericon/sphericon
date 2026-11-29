@@ -6,7 +6,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
-import { page } from '../../test/payloads.ts'
+import { eventActions, page } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -15,7 +15,7 @@ import { SegmentCreatePage } from './resource.tsx'
 function serveCatalogue() {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
   )

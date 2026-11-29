@@ -19,7 +19,7 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -133,7 +133,7 @@ const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
 
 beforeEach(() => {
   worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json({ items: [], totalItems: 0 })),
+    handleSiteBroadcastsList({ body: page([]) }),
     handleSiteAnalyticsOverview({ body: overview }),
     handleSiteSetupChecklistGet({ body: finished }),
     handleSiteAnalyticsRevenue({ body: revenue }),
@@ -537,7 +537,7 @@ test('a broadcast the sending limit will slow says when it is expected to finish
 test('an unfinished checklist is shown with its steps', async () => {
   worker.use(
     handleSiteSendingDomainsList({
-      body: { items: [], page: 1, pageSize: 20, totalItems: 0, totalPages: 1 },
+      body: page([]),
     }),
     handleSiteSetupChecklistGet({
       body: {

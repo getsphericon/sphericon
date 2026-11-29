@@ -89,10 +89,7 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
   worker.use(
     handleSiteTemplatesList(() => {
       listFetches++
-      return HttpResponse.json({
-        items: deleted.length > 0 ? [RECEIPT] : [WELCOME, RECEIPT],
-        totalItems: 2,
-      })
+      return HttpResponse.json(page(deleted.length > 0 ? [RECEIPT] : [WELCOME, RECEIPT], 2))
     }),
     handleSiteTemplatesDelete(({ params }) => {
       deleted.push(params.id)

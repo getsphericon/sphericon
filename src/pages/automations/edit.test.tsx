@@ -23,7 +23,14 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
-import { NO_AUTOMATION_REPORT, stepId, testId, workspace } from '../../test/payloads.ts'
+import {
+  eventActions,
+  NO_AUTOMATION_REPORT,
+  page as pageOf,
+  stepId,
+  testId,
+  workspace,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -48,10 +55,10 @@ beforeEach(async () => {
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
     handleSiteIntegrationsList({ body: [] }),
   )

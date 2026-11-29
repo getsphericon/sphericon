@@ -6,7 +6,7 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
-import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -22,7 +22,7 @@ test('shows the webhooks of the workspace', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWebhooksList({
-      body: { items: [], page: 1, pageSize: 20, totalItems: 0, totalPages: 1 },
+      body: page([]),
     }),
   )
 

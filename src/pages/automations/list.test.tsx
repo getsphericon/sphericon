@@ -11,7 +11,7 @@ import {
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { stepId, testId } from '../../test/payloads.ts'
+import { page, stepId, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -71,11 +71,7 @@ const PAUSED: SiteAutomationResource = {
 }
 
 test('lists automations with their status: Draft until first published', async () => {
-  worker.use(
-    handleSiteAutomationsList(() =>
-      HttpResponse.json({ items: [WELCOME, NURTURE, PAUSED], totalItems: 3 }),
-    ),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE, PAUSED]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -91,9 +87,7 @@ test('lists automations with their status: Draft until first published', async (
 
 test('unpublished changes open as the details of the status', async () => {
   const pending: SiteAutomationResource = { ...WELCOME, draft: NURTURE.draft }
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [pending], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([pending]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'Active' }).click()
@@ -105,9 +99,7 @@ test('unpublished changes open as the details of the status', async () => {
 
 test('an active automation with unpublished changes offers Publish and Deactivate', async () => {
   const pending: SiteAutomationResource = { ...WELCOME, draft: NURTURE.draft }
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [pending], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([pending]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).first().click()
@@ -117,11 +109,7 @@ test('an active automation with unpublished changes offers Publish and Deactivat
 })
 
 test('shows the orders and revenue of an automation and none while the currency is unset', async () => {
-  worker.use(
-    handleSiteAutomationsList(() =>
-      HttpResponse.json({ items: [WELCOME, NURTURE], totalItems: 2 }),
-    ),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -132,7 +120,7 @@ test('shows the orders and revenue of an automation and none while the currency 
 })
 
 test('the empty archived view invites no create action', async () => {
-  worker.use(handleSiteAutomationsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, ARCHIVED_ROUTE)
 
@@ -144,7 +132,7 @@ test('the empty archived view invites no create action', async () => {
 })
 
 test('shows the empty state when there are no automations', async () => {
-  worker.use(handleSiteAutomationsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -164,9 +152,7 @@ test('shows an error alert when the list fails to load', async () => {
 })
 
 test('Create automation opens the create modal and Edit links to the edit page', async () => {
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
@@ -186,7 +172,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
   worker.use(
     handleSiteAutomationsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [NURTURE], totalItems: 1 })
+      return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -205,7 +191,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
 
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [NURTURE], totalItems: 1 })),
+    handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
         code: 'postal_address_required',
@@ -228,7 +214,7 @@ test('a Publish refused for the missing postal address links to the setting', as
 test('deactivating an active automation calls the API', async () => {
   const deactivated: string[] = []
   worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
+    handleSiteAutomationsList({ body: page([WELCOME]) }),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
       return HttpResponse.json({ ...WELCOME, status: 'inactive' })
@@ -244,9 +230,7 @@ test('deactivating an active automation calls the API', async () => {
 })
 
 test('an automation offers no delete: it is archived, never deleted', async () => {
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).first().click()
@@ -256,7 +240,7 @@ test('an automation offers no delete: it is archived, never deleted', async () =
 })
 
 test('the archived control opens the archived view through the URL', async () => {
-  worker.use(handleSiteAutomationsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByText('Archived', { exact: true }).click()
@@ -272,7 +256,7 @@ test('the archived view lists archived automations and restores one', async () =
   worker.use(
     handleSiteAutomationsList(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json({ items: [{ ...NURTURE, archivedAt: NOW }], totalItems: 1 })
+      return HttpResponse.json(page([{ ...NURTURE, archivedAt: NOW }]))
     }),
     handleSiteAutomationsUnarchive(({ params }) => {
       restored.push(params.id)
@@ -296,7 +280,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
   worker.use(
     handleSiteAutomationsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [NURTURE], totalItems: 1 })
+      return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsArchive(({ params }) => {
       archived.push(params.id)
@@ -315,7 +299,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
 
 test('an automation with active enrollments is not archived and their count is shown', async () => {
   worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
+    handleSiteAutomationsList({ body: page([WELCOME]) }),
     handleSiteAutomationsArchive(() =>
       problem(409, {
         usedBy: [{ kind: 'enrollment', id: testId(1), name: 'Welcome flow', count: 3 }],
@@ -335,7 +319,7 @@ test('the list asks the API with the search, the state and the order in the URL'
   worker.use(
     handleSiteAutomationsList(({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json({ items: [WELCOME], totalItems: 1 })
+      return HttpResponse.json(page([WELCOME]))
     }),
   )
 
@@ -359,9 +343,7 @@ test('the list asks the API with the search, the state and the order in the URL'
 })
 
 test('typing a name and picking a state put them in the URL search and keep the order', async () => {
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   // Typed once the list has loaded, so the page does not render anew under the pending search.
@@ -379,7 +361,7 @@ test('typing a name and picking a state put them in the URL search and keep the 
 })
 
 test('a search that matches nothing offers to clear it, not to create an automation', async () => {
-  worker.use(handleSiteAutomationsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, {
     ...LIST_ROUTE,
@@ -395,9 +377,7 @@ test('a search that matches nothing offers to clear it, not to create an automat
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {
-  worker.use(
-    handleSiteAutomationsList(() => HttpResponse.json({ items: [WELCOME], totalItems: 1 })),
-  )
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByTitle('Name').click()

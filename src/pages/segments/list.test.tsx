@@ -88,10 +88,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
   worker.use(
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({
-        items: archived.length > 0 ? [TRIAL] : [VIPS, TRIAL],
-        totalItems: 2,
-      })
+      return HttpResponse.json(page(archived.length > 0 ? [TRIAL] : [VIPS, TRIAL], 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
       archived.push(params.id)
@@ -135,7 +132,7 @@ test('an archive the server refuses names what uses the segment and keeps it', a
 })
 
 test('the archived control opens the archived view through the URL', async () => {
-  worker.use(handleSiteSegmentsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteSegmentsList({ body: page([]) }))
 
   const { screen, navigate } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await screen.getByText('Archived', { exact: true }).click()
@@ -152,10 +149,7 @@ test('the archived view lists archived segments and restores one', async () => {
   worker.use(
     handleSiteSegmentsList(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json({
-        items: [{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }],
-        totalItems: 1,
-      })
+      return HttpResponse.json(page([{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteSegmentsUnarchive(({ params }) => {
       restored.push(params.id)

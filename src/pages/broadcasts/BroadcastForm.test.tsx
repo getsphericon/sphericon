@@ -13,7 +13,7 @@ import {
 import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -103,15 +103,10 @@ function serve(
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
     handleSiteSegmentsList(() =>
-      HttpResponse.json({
-        items: [{ id: testId(9), name: 'VIPs', condition: VIPS }],
-        totalItems: 1,
-      }),
+      HttpResponse.json(page([{ id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
-    handleSiteTemplatesList(() =>
-      HttpResponse.json({ items: templates, totalItems: templates.length }),
-    ),
-    handleSiteSendingDomainsList(() => HttpResponse.json({ items: [], totalItems: 0 })),
+    handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
+    handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
     handleSiteBroadcastsCreate(async ({ request }) => {
       bodies.push(await request.json())

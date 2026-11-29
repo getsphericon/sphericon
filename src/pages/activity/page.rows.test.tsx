@@ -10,7 +10,7 @@ import {
   handleSiteTagsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { NO_CONDITION_TESTS, page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { eventActions, NO_CONDITION_TESTS, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -35,7 +35,7 @@ const event = (id: string, action: string, properties: Record<string, unknown>) 
 function serve(...items: ReturnType<typeof event>[]) {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEventsList({ body: page(items) }),
     handleSiteTagsList({ body: page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }]) }),

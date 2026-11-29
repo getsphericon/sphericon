@@ -45,7 +45,7 @@ function serveEntries() {
     handleSiteSkippedEntriesList(({ request }) => {
       const contactId = new URL(request.url).searchParams.get('contactId')
       const items = ENTRIES.filter((e) => contactId === null || e.contactId === contactId)
-      return HttpResponse.json(page(items, items.length))
+      return HttpResponse.json(page(items))
     }),
   )
 }

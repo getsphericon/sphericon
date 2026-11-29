@@ -19,6 +19,7 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import {
   emailIntegration,
   NO_AUTOMATION_REPORT,
+  page as pageOf,
   stepId,
   testId,
   TIMESTAMPS,
@@ -118,7 +119,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
     }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
     handleSiteWorkspacesList({ body: [WORKSPACE] }),
   )
