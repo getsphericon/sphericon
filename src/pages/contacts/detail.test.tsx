@@ -36,7 +36,7 @@ import { page, testId, workspace as workspacePayload } from '../../test/payloads
 import { problem } from '../../test/problem.ts'
 import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage } from './detail.tsx'
 
@@ -145,10 +145,10 @@ test('machine events are shown when the URL asks for them', async () => {
     eventsBySwitch(requested),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, {
-    ...DETAIL_ROUTE,
-    initialPath: `${DETAIL_ROUTE.initialPath}?machine=true`,
-  })
+  const { screen } = await renderWithRouter(
+    <ContactDetailPage />,
+    withSearch(DETAIL_ROUTE, { machine: 'true' }),
+  )
 
   await expect.element(screen.getByText('Opened an email')).toBeInTheDocument()
   expect(requested.at(-1)).toBe('true')

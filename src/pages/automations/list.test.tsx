@@ -14,7 +14,7 @@ import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/set
 import { page, stepId, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
@@ -27,7 +27,7 @@ const searches = (navigate: Navigate, from: Record<string, unknown>) =>
   navigate.mock.calls.map(([options]) =>
     typeof options.search === 'function' ? options.search(from) : options.search,
   )
-const ARCHIVED_ROUTE = { ...LIST_ROUTE, initialPath: `${LIST_ROUTE.initialPath}?archived=true` }
+const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 const NOW = '2026-01-01T00:00:00Z'
 
 const WELCOME: SiteAutomationResource = {
@@ -323,10 +323,10 @@ test('the list asks the API with the search, the state and the order in the URL'
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?name=welcome&state=active&sort=name&direction=desc`,
-  })
+  const { screen } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { name: 'welcome', state: 'active', sort: 'name', direction: 'desc' }),
+  )
 
   await expect
     .element(screen.getByRole('textbox', { name: 'Search by name' }))
@@ -363,10 +363,10 @@ test('typing a name and picking a state put them in the URL search and keep the 
 test('a search that matches nothing offers to clear it, not to create an automation', async () => {
   worker.use(handleSiteAutomationsList({ body: page([]) }))
 
-  const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?name=nothing&state=draft`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { name: 'nothing', state: 'draft' }),
+  )
 
   await expect.element(screen.getByText('No automations match')).toBeInTheDocument()
   await expect.element(screen.getByText('No automations', { exact: true })).not.toBeInTheDocument()

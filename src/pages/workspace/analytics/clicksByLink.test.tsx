@@ -7,13 +7,13 @@ import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspac
 import { testId } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ClicksByLinkPage } from './clicksByLink.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(clicksByLinkRoute, { workspaceId: 'TestWs01' })
-const mountFor = (range: string) => ({ ...base, initialPath: `${base.initialPath}?range=${range}` })
+const mountFor = (range: string) => withSearch(base, { range })
 
 const report: SiteAnalyticsClicksByLink = {
   eventsRetentionDays: 400,

@@ -12,12 +12,12 @@ import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SigninPendingPage } from './signin-pending.tsx'
 
 const mount = routeMount(signinPendingRoute)
-const MOUNT = { ...mount, initialPath: `${mount.initialPath}?token=tok-p&redirect=%2Fw%2Fnext` }
+const MOUNT = withSearch(mount, { token: 'tok-p', redirect: '/w/next' })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
 const SIGNUP_ITEMS = [

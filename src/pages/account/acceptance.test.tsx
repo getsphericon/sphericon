@@ -18,7 +18,7 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AcceptancePage } from './acceptance.tsx'
 
@@ -96,10 +96,10 @@ test('accepting resumes the page the gate stopped the user on', async () => {
   serveScreen()
   worker.use(handleSiteUserAcceptPending({ body: { ...gated, acceptancesPending: [] } }))
   const consent = '/oauth/consent?client_id=c&state=s'
-  const { screen, navigate } = await renderWithRouter(<AcceptancePage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?${new URLSearchParams({ redirect: consent }).toString()}`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <AcceptancePage />,
+    withSearch(mount, { redirect: consent }),
+  )
 
   await screen.getByRole('button', { name: 'Accept and continue' }).click()
 

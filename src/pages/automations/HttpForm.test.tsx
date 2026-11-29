@@ -7,7 +7,7 @@ import {
   handleSiteContactsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { stepId, testId } from '../../test/payloads.ts'
+import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -54,8 +54,7 @@ const contacts = handleSiteContactsList({
         email: 'alice@example.com',
         tags: [],
         revision: 1,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
+        ...TIMESTAMPS,
       },
     ],
     page: 1,
@@ -173,8 +172,7 @@ test('a contact without an email is offered by its id, and a failed dry run says
             id: testId(12),
             tags: [],
             revision: 1,
-            createdAt: '2026-01-01T00:00:00Z',
-            updatedAt: '2026-01-01T00:00:00Z',
+            ...TIMESTAMPS,
           },
         ],
         page: 1,

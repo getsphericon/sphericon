@@ -7,12 +7,12 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as signinNotMeRoute } from '../../routes/signin-not-me.tsx'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SigninNotMePage } from './signin-not-me.tsx'
 
 const mount = routeMount(signinNotMeRoute)
-const MOUNT = { ...mount, initialPath: `${mount.initialPath}?token=tok-n` }
+const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('unlinks the provider once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []

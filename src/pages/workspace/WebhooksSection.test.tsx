@@ -11,7 +11,7 @@ import {
   handleSiteWebhooksUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
-import { testId } from '../../test/payloads.ts'
+import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -27,8 +27,7 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
     eventTypes: [],
     enabled: true,
     revision: 1,
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    ...TIMESTAMPS,
     ...over,
   }
 }

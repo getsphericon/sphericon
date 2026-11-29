@@ -10,13 +10,13 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: 'TestWs01' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
-const ARCHIVED_ROUTE = { ...LIST_ROUTE, initialPath: `${LIST_ROUTE.initialPath}?archived=true` }
+const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
   id: testId(1),

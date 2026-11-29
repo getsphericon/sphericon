@@ -23,15 +23,17 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  SegmentCondition,
-  SiteIntegrationResource,
-  SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
+import type { SegmentCondition, SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { page, TIMESTAMPS, testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  TIMESTAMPS,
+  testId,
+  workspace as workspacePayload,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -76,37 +78,12 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
   }
 }
 
-const integration = (id: string, name: string, isDefault = false): SiteIntegrationResource => ({
-  id,
-  name,
-  channel: 'email',
-  provider: 'smtp',
-  enabled: true,
-  isDefault,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited'],
-  },
-  config: { kind: 'smtp', host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
-  hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-})
-
 // The SMS Integration is disabled, so email is the one Channel a new Broadcast is offered; it is
 // still listed, and never an email Broadcast's to send through.
 const INTEGRATIONS = [
-  integration(testId(1), 'Primary SMTP', true),
-  integration(testId(21), 'Postmark'),
-  { ...integration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
+  emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),
+  emailIntegration(testId(21), 'Postmark'),
+  { ...emailIntegration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
 ]
 
 const WORKSPACE = {
@@ -583,7 +560,9 @@ test('with no enabled Integration no Channel is offered, and the way to add one 
   serve('draft')
   worker.use(
     handleSiteIntegrationsList({
-      body: [{ ...integration(testId(1), 'Primary SMTP', true), enabled: false }],
+      body: [
+        { ...emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }), enabled: false },
+      ],
     }),
   )
 

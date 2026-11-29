@@ -141,7 +141,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
       {
         name: 'Tag signups',
         triggerEvents: ['signed_up'],
-        condition: { kind: 'group', combinator: 'and', entries: [] },
+        condition: EMPTY_CONDITION,
         actions: [{ type: 'apply_tag', tag: 'new' }],
       },
     ])

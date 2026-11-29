@@ -10,12 +10,12 @@ import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/b
 import { page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: 'TestWs01' })
-const ARCHIVED_ROUTE = { ...LIST_ROUTE, initialPath: `${LIST_ROUTE.initialPath}?archived=true` }
+const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
   recipientsTotal: 120,
@@ -160,10 +160,7 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
     }),
   )
 
-  await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?page=2`,
-  })
+  await renderWithRouter(<BroadcastsListPage />, withSearch(LIST_ROUTE, { page: '2' }))
 
   await expect.poll(() => pages).toEqual(['2'])
 })
@@ -287,10 +284,10 @@ test('a list opened on a Channel asks the API for that Channel only', async () =
     }),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?channel=email`,
-  })
+  const { screen } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { channel: 'email' }),
+  )
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   expect(channels).toEqual(['email'])
@@ -307,10 +304,10 @@ test('the list filters by status through the URL', async () => {
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?status=sending`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { status: 'sending' }),
+  )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('combobox', { name: 'Status' }).click()
   await screen.getByRole('option', { name: 'Cancelled' }).click()

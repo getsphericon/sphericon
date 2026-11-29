@@ -21,6 +21,7 @@ import {
   page as pageOf,
   stepId,
   testId,
+  TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -67,8 +68,7 @@ const STORED: SiteAutomationResource = {
   status: 'active',
   draft: null,
   live: LIVE,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 }
 
 // No Enrollments, Integrations or recent property keys of the Trigger's action.

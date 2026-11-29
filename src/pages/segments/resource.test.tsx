@@ -20,7 +20,7 @@ import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
-import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -96,9 +96,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
 
   await expect.poll(() => bodies.length).toBe(1)
   // A new segment starts as the empty rule group, which matches every contact.
-  expect(bodies).toEqual([
-    { name: 'Everyone', condition: { kind: 'group', combinator: 'and', entries: [] } },
-  ])
+  expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
   await expect.poll(() => navigate.mock.calls.length).toBe(1)
@@ -188,7 +186,7 @@ test('a successful save reloads the Condition editor from the saved definition',
       body: {
         id: testId(7),
         name: 'Everyone',
-        condition: { kind: 'group', combinator: 'and', entries: [] },
+        condition: EMPTY_CONDITION,
         revision: 1,
         ...TIMESTAMPS,
       },

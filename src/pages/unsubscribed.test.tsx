@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { Route as unsubscribedRoute } from '../routes/unsubscribed.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import { UnsubscribedPage } from './unsubscribed.tsx'
 
 const mount = routeMount(unsubscribedRoute)
@@ -21,10 +21,7 @@ test('confirms the opt-out without an escalation link by default', async () => {
 
 test('offers the unsubscribe-from-all link the backend supplied', async () => {
   const all = 'https://example.com/e/u/all-token'
-  const { screen } = await renderWithRouter(<UnsubscribedPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?all=${encodeURIComponent(all)}`,
-  })
+  const { screen } = await renderWithRouter(<UnsubscribedPage />, withSearch(mount, { all }))
 
   await expect
     .element(screen.getByRole('link', { name: 'Unsubscribe from all emails' }))

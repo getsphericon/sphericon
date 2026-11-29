@@ -7,7 +7,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LoginPage } from './login.tsx'
 import { SignUpPage } from './sign-up.tsx'
@@ -46,10 +46,10 @@ test('every enabled provider gets its own button, in the order the server lists 
 
 test('the login page hands its return address to the provider flow', async () => {
   worker.use(handleSiteAuthSigninProviders({ body: GOOGLE }))
-  const { screen } = await renderWithRouter(<LoginPage />, {
-    ...LOGIN,
-    initialPath: `${LOGIN.initialPath}?redirect=%2Fw%2Fabc`,
-  })
+  const { screen } = await renderWithRouter(
+    <LoginPage />,
+    withSearch(LOGIN, { redirect: '/w/abc' }),
+  )
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
@@ -78,10 +78,10 @@ test('a provider sign-in that needs a second factor opens the code step', async 
       return HttpResponse.json({ outcome: 'session' })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, {
-    ...LOGIN,
-    initialPath: `${LOGIN.initialPath}?challenge=signed-challenge`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <LoginPage />,
+    withSearch(LOGIN, { challenge: 'signed-challenge' }),
+  )
 
   await screen.getByLabelText(/^Authentication code/).fill('123456')
   await screen.getByRole('button', { name: 'Verify' }).click()
@@ -91,10 +91,10 @@ test('a provider sign-in that needs a second factor opens the code step', async 
 })
 
 test('a refused provider sign-in is explained on the login page', async () => {
-  const { screen } = await renderWithRouter(<LoginPage />, {
-    ...LOGIN,
-    initialPath: `${LOGIN.initialPath}?error=email_not_trusted`,
-  })
+  const { screen } = await renderWithRouter(
+    <LoginPage />,
+    withSearch(LOGIN, { error: 'email_not_trusted' }),
+  )
 
   await expect
     .element(screen.getByText(/does not vouch for that email address/))

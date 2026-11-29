@@ -20,7 +20,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
-import { page, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -76,8 +76,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
       host: `_sphericon-tracking.${host}`,
       value: 'sphericon-tracking=token',
     },
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    ...TIMESTAMPS,
     ...over,
   }
 }

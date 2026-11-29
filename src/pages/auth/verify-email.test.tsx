@@ -8,13 +8,13 @@ import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { VerifyEmailPage } from './verify-email.tsx'
 
 const LANDING = 'JoinedWs'
 const mount = routeMount(verifyEmailRoute)
-const MOUNT = { ...mount, initialPath: `${mount.initialPath}?token=tok-v` }
+const MOUNT = withSearch(mount, { token: 'tok-v' })
 
 async function fillAndSubmit(
   screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
@@ -111,10 +111,7 @@ test('shows the invalid-link message with a sign-in link when the link is reject
 })
 
 test('offers no form when the address carries no token', async () => {
-  const { screen } = await renderWithRouter(<VerifyEmailPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?token=`,
-  })
+  const { screen } = await renderWithRouter(<VerifyEmailPage />, withSearch(mount, { token: '' }))
 
   await expect
     .element(screen.getByText('This verification link is invalid or has expired.'))

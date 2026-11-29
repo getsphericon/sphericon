@@ -9,10 +9,10 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as emailsRoute } from '../../../routes/workspaces/$workspaceId/settings/emails.tsx'
-import { page, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailsPage } from './emails.tsx'
 
@@ -101,8 +101,7 @@ const telegramBot: SiteIntegrationResource = {
   secretsRetiring: [],
   revision: 1,
   hookUrl: 'https://app.test/hooks/omik_bot',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 }
 
 test('a link to an Integration opens the form that saves its credentials', async () => {
@@ -118,10 +117,10 @@ test('a link to an Integration opens the form that saves its credentials', async
   )
   const mount = routeMount(emailsRoute, { workspaceId: 'TestWs01' })
 
-  const { screen, navigate } = await renderWithRouter(<EmailsPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?integration=${testId(8)}`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <EmailsPage />,
+    withSearch(mount, { integration: testId(8) }),
+  )
 
   const dialog = screen.getByRole('dialog', { name: 'Credentials: News bot' })
   await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()

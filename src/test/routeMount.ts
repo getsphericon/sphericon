@@ -15,3 +15,11 @@ export function routeMount(route: AnyRoute, params: Record<string, string> = {})
   const initialPath = filled.length > 1 ? filled.replace(/\/$/, '') : filled
   return { route, path: route.fullPath, initialPath }
 }
+
+// The same mount entered with a search: the page reads it as the person's link would carry it.
+export function withSearch<Mount extends { initialPath: string }>(
+  mount: Mount,
+  search: Record<string, string>,
+): Mount {
+  return { ...mount, initialPath: `${mount.initialPath}?${new URLSearchParams(search).toString()}` }
+}

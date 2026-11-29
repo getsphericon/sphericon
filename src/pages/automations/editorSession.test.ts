@@ -12,7 +12,7 @@ import {
 import { siteAutomationsGet } from '../../generated/site/sdk.gen.ts'
 import type { AutomationStep, SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { zUpdateAutomationInput } from '../../generated/site/zod.gen.ts'
-import { stepId, testId } from '../../test/payloads.ts'
+import { EMPTY_CONDITION, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { worker } from '../../test/worker.ts'
 import { flowOf } from './definition.ts'
@@ -40,8 +40,7 @@ const RESOURCE: SiteAutomationResource = {
   status: 'active',
   live: { ...DRAFT, number: 1 },
   draft: DRAFT,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 }
 const FLOW = flowOf(DRAFT)
 const sessions = new Set<ActorRefFrom<typeof editorSession>>()
@@ -300,7 +299,7 @@ test('a flow holding a Branch path without a complete Condition has no submissio
           paths: [
             {
               id: stepId(10),
-              condition: { kind: 'group', combinator: 'and', entries: [] },
+              condition: EMPTY_CONDITION,
               steps: [],
             },
           ],

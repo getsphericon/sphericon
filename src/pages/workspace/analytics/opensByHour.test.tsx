@@ -5,13 +5,13 @@ import { handleSiteAnalyticsOpensByHour } from '../../../generated/site/msw.gen.
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { OpensByHourPage } from './opensByHour.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(opensByHourRoute, { workspaceId: 'TestWs01' })
-const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
+const mount = withSearch(base, { range: '30d' })
 
 const report = (opensAt: Record<string, number>) => ({
   total: Object.values(opensAt).reduce((a, b) => a + b, 0),
@@ -38,10 +38,7 @@ test('reads the section window from the URL', async () => {
       return HttpResponse.json(report({}))
     }),
   )
-  await renderWithRouter(<OpensByHourPage />, {
-    ...base,
-    initialPath: `${base.initialPath}?range=7d`,
-  })
+  await renderWithRouter(<OpensByHourPage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual(['7d'])
 })

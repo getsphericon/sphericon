@@ -21,7 +21,7 @@ import type {
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { OverviewPage } from './overview.tsx'
@@ -129,7 +129,7 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
 // about is an item's object, for an item that stands for one failure.
 const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
 
-const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
+const mount = withSearch(base, { range: '30d' })
 
 beforeEach(() => {
   worker.use(
@@ -958,7 +958,7 @@ test('the period of the URL is the one sent to the server', async () => {
     }),
   )
 
-  await renderWithRouter(<OverviewPage />, { ...base, initialPath: `${base.initialPath}?range=7d` })
+  await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7D']])
 })

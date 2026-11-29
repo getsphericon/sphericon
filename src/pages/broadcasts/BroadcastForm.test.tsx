@@ -13,7 +13,13 @@ import {
 import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  testId,
+  TIMESTAMPS,
+  workspace as workspacePayload,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -33,8 +39,7 @@ const template = (n: number, subject: string, doc: object | null = null) => ({
   body: `<p>${n}</p>`,
   doc,
   editorVersion: doc ? '1.7.14' : null,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 })
 
 const workspace = {
@@ -55,30 +60,7 @@ const VIPS: SegmentCondition = {
 }
 
 // The Workspace's one Integration: email is the Channel a new Broadcast is offered.
-const EMAIL_INTEGRATION = {
-  id: testId(1),
-  name: 'Primary SMTP',
-  channel: 'email' as const,
-  provider: 'smtp' as const,
-  enabled: true,
-  isDefault: true,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited' as const],
-  },
-  config: { kind: 'smtp' as const, host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
-  hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-}
+const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
 // The new-Broadcast page past its Channel step: the email editor.
 async function openEmailEditor() {

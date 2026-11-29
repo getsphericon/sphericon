@@ -18,36 +18,16 @@ import type {
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
 
-const smtp: SiteIntegrationResource = {
-  id: testId(1),
-  name: 'Primary SMTP',
-  channel: 'email',
-  provider: 'smtp',
-  enabled: true,
+const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited'],
-  },
-  config: { kind: 'smtp', host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
   hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-}
+})
 
 // The Workspace as the signed-in User sees it: writing Integrations needs integrations:manage.
 const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource => ({

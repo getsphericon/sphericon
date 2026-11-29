@@ -5,13 +5,13 @@ import { handleSiteAnalyticsNewPeople } from '../../../generated/site/msw.gen.ts
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewPeoplePage } from './newPeople.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(newPeopleRoute, { workspaceId: 'TestWs01' })
-const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
+const mount = withSearch(base, { range: '30d' })
 
 // The total counts sign-ups: the CSV import's Contact is in the series only.
 const report = {
@@ -41,10 +41,7 @@ test('reads the section window from the URL', async () => {
       return HttpResponse.json(report)
     }),
   )
-  await renderWithRouter(<NewPeoplePage />, {
-    ...base,
-    initialPath: `${base.initialPath}?range=7d`,
-  })
+  await renderWithRouter(<NewPeoplePage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual(['7d'])
 })

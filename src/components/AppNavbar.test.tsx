@@ -21,7 +21,7 @@ import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
 const SECTIONS = [
@@ -115,11 +115,10 @@ test.each(ANALYTICS_SECTIONS)(
 )
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {
-  const { initialPath, ...rest } = routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' })
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />, {
-    ...rest,
-    initialPath: `${initialPath}?range=90d`,
-  })
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="AcmeWs01" />,
+    withSearch(routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }), { range: '90d' }),
+  )
 
   await expect
     .element(screen.getByRole('link', { name: 'Email metrics', exact: true }))

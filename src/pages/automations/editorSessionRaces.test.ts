@@ -14,7 +14,7 @@ import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { zUpdateAutomationInput } from '../../generated/site/zod.gen.ts'
 import { editorSessionRaces } from '../../test/editorSessionRaces.ts'
 import type { RaceRig } from '../../test/editorSessionRaces.ts'
-import { stepId, testId } from '../../test/payloads.ts'
+import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
@@ -45,8 +45,7 @@ const RESOURCE: SiteAutomationResource = {
   status: 'active',
   live: { ...DRAFT, number: 1 },
   draft: DRAFT,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 }
 const FLOW = flowOf(DRAFT)
 const sessions = new Set<ActorRefFrom<typeof editorSession>>()

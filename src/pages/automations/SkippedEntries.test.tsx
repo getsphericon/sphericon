@@ -5,7 +5,7 @@ import { handleSiteSkippedEntriesList } from '../../generated/site/msw.gen.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SkippedEntriesPage } from './SkippedEntries.tsx'
 
@@ -66,10 +66,10 @@ test('lists the skipped entries with their reasons, each contact a link to the c
 test('the contact in the URL search filters the list', async () => {
   serveEntries()
 
-  const { screen } = await renderWithRouter(<SkippedEntriesPage />, {
-    ...ROUTE,
-    initialPath: `${ROUTE.initialPath}?contactId=${testId(8)}`,
-  })
+  const { screen } = await renderWithRouter(
+    <SkippedEntriesPage />,
+    withSearch(ROUTE, { contactId: testId(8) }),
+  )
 
   await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
   await expect.element(screen.getByText('Enrolled before')).not.toBeInTheDocument()
@@ -91,10 +91,10 @@ test('typing a contact id puts it in the URL search, from the first page', async
 test('a contact with no skipped entries offers to clear the filter', async () => {
   serveEntries()
 
-  const { screen } = await renderWithRouter(<SkippedEntriesPage />, {
-    ...ROUTE,
-    initialPath: `${ROUTE.initialPath}?contactId=${testId(9)}`,
-  })
+  const { screen } = await renderWithRouter(
+    <SkippedEntriesPage />,
+    withSearch(ROUTE, { contactId: testId(9) }),
+  )
 
   await expect.element(screen.getByText('No skipped entries of this contact')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Clear filter' })).toBeInTheDocument()
@@ -112,10 +112,10 @@ test('an automation that skipped no entry says so, with no filter to clear', asy
 test('Clear filter empties the field and drops the contact from the URL search', async () => {
   serveEntries()
 
-  const { screen, navigate } = await renderWithRouter(<SkippedEntriesPage />, {
-    ...ROUTE,
-    initialPath: `${ROUTE.initialPath}?contactId=${testId(9)}`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <SkippedEntriesPage />,
+    withSearch(ROUTE, { contactId: testId(9) }),
+  )
   await screen.getByRole('button', { name: 'Clear filter' }).click()
 
   await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue('')
@@ -142,10 +142,10 @@ test('choosing a row opens its contact', async () => {
 test('going back to another contact in the URL search puts it in the field', async () => {
   serveEntries()
 
-  const { screen, router } = await renderWithRouter(<SkippedEntriesPage />, {
-    ...ROUTE,
-    initialPath: `${ROUTE.initialPath}?contactId=${testId(8)}`,
-  })
+  const { screen, router } = await renderWithRouter(
+    <SkippedEntriesPage />,
+    withSearch(ROUTE, { contactId: testId(8) }),
+  )
   await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue(testId(8))
   router.history.push(`${ROUTE.initialPath}?contactId=${testId(7)}`)
 
