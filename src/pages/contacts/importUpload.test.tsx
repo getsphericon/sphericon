@@ -3,45 +3,15 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { handleSiteContactImportsUpload } from '../../generated/site/msw.gen.ts'
-import type { SiteContactImport } from '../../generated/site/types.gen.ts'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
-import { TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { contactImport, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportUploadPage } from './importUpload.tsx'
 
-const UPLOADED: SiteContactImport = {
-  id: testId(7),
-  state: 'uploaded',
-  delimiter: 'comma',
-  header: ['email'],
-  rows: 1,
-  malformedRows: 0,
-  mapping: {
-    columns: [{ kind: 'key', key: 'email' }],
-    decimalSeparator: 'point',
-    defaultCountry: null,
-    tag: 'Imported 2026-11-27',
-    onlyAddNew: false,
-    asNewSignUps: false,
-  },
-  counts: {
-    processed: 0,
-    created: 0,
-    updated: 0,
-    refused: 0,
-    dropped: 0,
-    optedOut: 0,
-    suppressed: 0,
-  },
-  reportRows: 0,
-  createdAt: TIMESTAMPS.createdAt,
-  startedAt: null,
-  endedAt: null,
-  cancelRequestedAt: null,
-}
+const UPLOADED = contactImport({ mapping: { tag: 'Imported 2026-11-27' } })
 
 // The critical path of an import: the file the Member picks is sent whole as the request's
 // text/csv body, and the page then opens the import to map it.

@@ -6,7 +6,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteContactImport } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
-import { TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -14,36 +14,17 @@ import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
 // An import that ended: it wrote what its counts say, recorded refusals and reported a row.
-const ENDED: SiteContactImport = {
-  id: testId(7),
+const ENDED = contactImport({
   state: 'done',
-  delimiter: 'comma',
   header: ['email', 'status'],
   rows: 3,
   malformedRows: 1,
-  mapping: {
-    columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }],
-    decimalSeparator: 'point',
-    defaultCountry: null,
-    tag: null,
-    onlyAddNew: false,
-    asNewSignUps: false,
-  },
-  counts: {
-    processed: 3,
-    created: 2,
-    updated: 0,
-    refused: 1,
-    dropped: 0,
-    optedOut: 1,
-    suppressed: 1,
-  },
+  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }] },
+  counts: { processed: 3, created: 2, refused: 1, optedOut: 1, suppressed: 1 },
   reportRows: 1,
-  createdAt: TIMESTAMPS.createdAt,
   startedAt: TIMESTAMPS.createdAt,
   endedAt: TIMESTAMPS.updatedAt,
-  cancelRequestedAt: null,
-}
+})
 
 async function renderImport(imp: SiteContactImport) {
   worker.use(handleSiteContactImportsGet({ body: imp }))

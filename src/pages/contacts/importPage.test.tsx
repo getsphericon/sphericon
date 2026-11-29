@@ -5,44 +5,20 @@ import {
   handleSiteContactImportsCancel,
   handleSiteContactImportsGet,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactImport } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
-import { TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
-const RUNNING: SiteContactImport = {
-  id: testId(7),
+const RUNNING = contactImport({
   state: 'running',
-  delimiter: 'comma',
-  header: ['email'],
   rows: 2500,
-  malformedRows: 0,
-  mapping: {
-    columns: [{ kind: 'key', key: 'email' }],
-    decimalSeparator: 'point',
-    defaultCountry: null,
-    tag: null,
-    onlyAddNew: false,
-    asNewSignUps: false,
-  },
-  counts: {
-    processed: 1000,
-    created: 999,
-    updated: 0,
-    refused: 1,
-    dropped: 0,
-    optedOut: 0,
-    suppressed: 0,
-  },
+  counts: { processed: 1000, created: 999, refused: 1 },
   reportRows: 1,
-  createdAt: TIMESTAMPS.createdAt,
   startedAt: TIMESTAMPS.createdAt,
-  endedAt: null,
-  cancelRequestedAt: null,
-}
+})
 
 async function renderImport() {
   return renderWithRouter(

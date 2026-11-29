@@ -11,11 +11,10 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type {
   ContactImportMappingInput,
-  SiteContactImport,
   SiteContactImportPreview,
 } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
-import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -23,40 +22,18 @@ import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
 // An uploaded file of an email, a birthday whose format its sample left open and a status column.
-const UPLOADED: SiteContactImport = {
-  id: testId(7),
-  state: 'uploaded',
-  delimiter: 'comma',
+const UPLOADED = contactImport({
   header: ['email', 'born', 'status'],
   rows: 2,
-  malformedRows: 0,
   mapping: {
     columns: [
       { kind: 'key', key: 'email' },
       { kind: 'attribute', attribute: 'birthday', dateFormat: null },
       { kind: 'ignore' },
     ],
-    decimalSeparator: 'point',
-    defaultCountry: null,
     tag: 'Imported 2026-11-27',
-    onlyAddNew: false,
-    asNewSignUps: false,
   },
-  counts: {
-    processed: 0,
-    created: 0,
-    updated: 0,
-    refused: 0,
-    dropped: 0,
-    optedOut: 0,
-    suppressed: 0,
-  },
-  reportRows: 0,
-  createdAt: TIMESTAMPS.createdAt,
-  startedAt: null,
-  endedAt: null,
-  cancelRequestedAt: null,
-}
+})
 
 // The preview of the file: a row written with a warning, one written without a value and one refused.
 const PREVIEW: SiteContactImportPreview = {
