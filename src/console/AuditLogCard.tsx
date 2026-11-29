@@ -3,6 +3,7 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
+import { CredentialNote } from '../components/CredentialNote.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
@@ -72,6 +73,7 @@ function AuditRows({ workspaceId }: { workspaceId: string }) {
                 <Table.Td>{formatDateTime(entry.occurredAt)}</Table.Td>
                 <Table.Td>
                   <ActorLabel entry={entry} />
+                  {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
                 </Table.Td>
                 <Table.Td>
                   <AuditActionName action={entry.action} />
