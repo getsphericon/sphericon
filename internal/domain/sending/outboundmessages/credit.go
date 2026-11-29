@@ -15,6 +15,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
+// LastClickInput selects one Contact and the inclusive Attribution window.
+type LastClickInput struct {
+	ContactID    int64
+	Since, Until time.Time
+}
+
 // LastClick is the latest human click Event (`email.clicked`, `telegram.clicked`, `sms.clicked`) of
 // the Contact within [since, until] that carries a Broadcast or an Automation and names its
 // Outbound message, among the messages whose tracking was not withdrawn (ADR 0120); nil for none. A
@@ -25,13 +31,13 @@ import (
 // (which takes the message's row for its update) either commits first, and the click is passed over
 // for the one before it, or waits for the Order and then clears its credit. A message that is gone
 // (message retention, ADR 0143) was not withdrawn: its kept click still credits.
-func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, contactID int64, since, until time.Time) (*orders.Credit, error) {
+func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*orders.Credit, error) {
 	var withdrawn []int64
 	for {
 		which := []predicate.Event{
-			event.ContactID(contactID), event.ActionIn(events.ClickActions...), events.HumanOnly(),
+			event.ContactID(in.ContactID), event.ActionIn(events.ClickActions...), events.HumanOnly(),
 			event.Or(event.BroadcastIDNotNil(), event.AutomationIDNotNil()), events.NamesMessage(),
-			event.OccurredAtGTE(since), event.OccurredAtLTE(until),
+			event.OccurredAtGTE(in.Since), event.OccurredAtLTE(in.Until),
 		}
 		if len(withdrawn) > 0 {
 			which = append(which, event.Not(events.NamesMessageIn(withdrawn)))

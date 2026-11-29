@@ -36,7 +36,9 @@ func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in events.OrderEven
 		if err != nil {
 			return err
 		}
-		credit, err = u.messages.LastClick(ctx, s, in.ContactID, since, in.OccurredAt)
+		credit, err = u.messages.LastClick(ctx, s, outboundmessages.LastClickInput{
+			ContactID: in.ContactID, Since: since, Until: in.OccurredAt,
+		})
 		if err != nil {
 			return fmt.Errorf("find the credit of the order: %w", err)
 		}
