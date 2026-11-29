@@ -5,6 +5,7 @@ import {
   handleSiteAutomationsPublish,
   handleSiteAutomationsArchive,
   handleSiteAutomationsDeactivate,
+  handleSiteAutomationsGet,
   handleSiteAutomationsList,
   handleSiteAutomationsReview,
   handleSiteAutomationsUnarchive,
@@ -114,6 +115,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...NURTURE, status: 'active' })
@@ -144,6 +146,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
         hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] }],
       })
     }),
+    handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...NURTURE, status: 'active' })
@@ -177,10 +180,59 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   expect(reviewed).toEqual([testId(2), testId(2)])
 })
 
+// A list row holds no lint warnings: the row menu's confirmation reads the Automation for the
+// Content checks of the version Publish arms (ADR 0188) and shows them beside the review, as the
+// detail page does (spec #1606: #1759's checks and the review in one dialog).
+test('Publish from the row menu shows the Content checks beside the review', async () => {
+  const missingAlt = {
+    code: 'missing_alt' as const,
+    message: 'Image has no alt text',
+    element: '<img src="https://cdn.example.com/hero.png">',
+  }
+  const warned: SiteAutomationResource = {
+    ...NURTURE,
+    draft: {
+      number: 1,
+      trigger: { kind: 'event', action: 'email.opened', entryPolicy: 'once', cooldown: 3600 },
+      exitEvents: [],
+      goalEvent: null,
+      steps: {
+        id: stepId(1),
+        steps: [
+          {
+            id: stepId(11),
+            type: 'email',
+            subject: 'Hi',
+            body: '<img src="https://cdn.example.com/hero.png">',
+          },
+        ],
+      },
+    },
+    warnings: [{ stepId: stepId(11), warnings: [missingAlt] }],
+  }
+  worker.use(
+    handleSiteAutomationsList({ body: page([NURTURE]) }),
+    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada')] } }),
+    handleSiteAutomationsGet({ body: warned }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
+  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
+  await expect
+    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada in the app'))
+    .toBeVisible()
+})
+
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
         code: 'postal_address_required',

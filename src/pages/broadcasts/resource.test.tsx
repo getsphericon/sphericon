@@ -1144,6 +1144,34 @@ test('Send now asks for confirmation with the review and sends only once confirm
   await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
 })
 
+// Each confirmation reads the review afresh (spec story 29): reopened at once, Send now and Schedule
+// do not show the review an earlier opening read, which an edit by someone else may have outdated.
+test('every Send now and Schedule confirmation reads the review again', async () => {
+  const reviewed: string[] = []
+  serveDraft()
+  worker.use(
+    handleSiteBroadcastsReview(({ params }) => {
+      reviewed.push(params.id)
+      return HttpResponse.json(REVIEW)
+    }),
+  )
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now' }).click()
+  const send = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect.element(send.getByRole('list', { name: 'Authors' })).toBeVisible()
+  await send.getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByRole('button', { name: 'Send now' }).click()
+  await expect.element(send.getByRole('list', { name: 'Authors' })).toBeVisible()
+  await send.getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByLabelText('Schedule for').fill('2030-05-07T12:00')
+  await screen.getByRole('button', { name: 'Schedule', exact: true }).click()
+  const schedule = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await expect.element(schedule.getByRole('list', { name: 'Authors' })).toBeVisible()
+
+  expect(reviewed).toEqual([testId(7), testId(7), testId(7)])
+})
+
 // On SMS, Send now's confirmation reads the Sending window at the moment it opened, beside the
 // review.
 test('Send now on an SMS broadcast shows the share its Sending window holds now', async () => {

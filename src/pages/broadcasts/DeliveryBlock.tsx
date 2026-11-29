@@ -3,13 +3,16 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteBroadcastsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteBroadcastsReviewQueryKey,
+  siteBroadcastsTestSendMutation,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteBroadcastResource,
   ScheduleBroadcastInput,
 } from '../../generated/site/types.gen.ts'
-import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import type { ResourceEditor } from '../../resources/defineResource.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -24,7 +27,8 @@ export type BroadcastDelivery = 'SEND' | 'SCHEDULE'
 // status of an email Broadcast, to an address, and of an SMS one, to a phone number: Telegram has
 // none, so its action is not offered (ADR 0080). Schedule and Send now each first show the
 // Recipients it would take now (ADR 0149), on SMS with the share the Sending window would hold at
-// the moment it goes out (ADR 0134), and its review (ADR 0132), and deliver once that is confirmed.
+// the moment it goes out (ADR 0134), and its review (ADR 0132), read afresh each time, and deliver
+// once that is confirmed.
 export function DeliveryBlock({
   broadcast,
   editor,
@@ -36,8 +40,6 @@ export function DeliveryBlock({
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
   const [scheduledAt, setScheduledAt] = useState('')
-  // The moment Send now's confirmation opened: the Sending window is read at it.
-  const [sendingAt, setSendingAt] = useState('')
   // Where the Test send goes: an address on email, a phone number on SMS.
   const [testTo, setTestTo] = useState('')
 
@@ -55,9 +57,14 @@ export function DeliveryBlock({
     }
   }
 
-  const confirmSend = useActionModal(
+  // Each confirmation reads the review afresh. It opens for the moment it goes out: the one chosen
+  // for Schedule, the one it opened at for Send now, which the Sending window is read at.
+  const reviewRead = () => [siteBroadcastsReviewQueryKey({ path })]
+
+  const confirmSend = useReviewModal<string>(
     t(($) => $.broadcasts.sendConfirm.title),
-    (close) => (
+    reviewRead,
+    (sendingAt, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
         scheduledAt={sendingAt}
@@ -72,17 +79,18 @@ export function DeliveryBlock({
     ),
   )
 
-  const confirmSchedule = useActionModal(
+  const confirmSchedule = useReviewModal<string>(
     t(($) => $.broadcasts.scheduleConfirm.title),
-    (close) => (
+    reviewRead,
+    (at, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
-        scheduledAt={new Date(scheduledAt).toISOString()}
+        scheduledAt={at}
         confirmLabel={t(($) => $.broadcasts.scheduleConfirm.confirm)}
         onCancel={close}
         onConfirm={() => {
           close()
-          void deliver('SCHEDULE', { scheduledAt: new Date(scheduledAt).toISOString() })
+          void deliver('SCHEDULE', { scheduledAt: at })
         }}
       />
     ),
@@ -113,10 +121,7 @@ export function DeliveryBlock({
           color="teal"
           disabled={!editor.can('SEND')}
           loading={editor.operation === 'SEND'}
-          onClick={() => {
-            setSendingAt(new Date().toISOString())
-            confirmSend.open()
-          }}
+          onClick={() => confirmSend.open(new Date().toISOString())}
         >
           {t(($) => $.broadcasts.sendNow)}
         </Button>
@@ -130,7 +135,7 @@ export function DeliveryBlock({
           variant="light"
           disabled={!editor.can('SCHEDULE') || scheduledAt === ''}
           loading={editor.operation === 'SCHEDULE'}
-          onClick={confirmSchedule.open}
+          onClick={() => confirmSchedule.open(new Date(scheduledAt).toISOString())}
         >
           {t(($) => $.broadcasts.schedule)}
         </Button>

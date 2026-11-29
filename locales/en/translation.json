@@ -481,6 +481,7 @@
     "pendingDetails": "It runs its last published version: the changes made since then are not published yet.",
     "publish": "Publish",
     "publishReview": {
+      "checksError": "Could not read its content checks",
       "consequence": "It goes live as soon as you confirm: new enrollments start on this version.",
       "description": "Some of its email steps have content warnings. They do not stop it from being published.",
       "title": "Publish this automation?"

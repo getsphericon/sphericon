@@ -1,10 +1,11 @@
-import { Button, Group, Skeleton, Stack, Text } from '@mantine/core'
+import { Skeleton, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
+import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import {
   siteBroadcastsOutsideWindowOptions,
   siteBroadcastsReviewOptions,
@@ -44,37 +45,35 @@ export function DeliveryConfirmation({
 }) {
   const { t } = useTranslation()
   return (
-    <Stack>
-      {consequence !== undefined && <Text>{consequence}</Text>}
-      <QueryBoundary
-        fallback={<Skeleton height={40} />}
-        errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
-      >
-        {broadcast.segmentId ? (
-          <SegmentRecipients
-            broadcast={broadcast}
-            segmentId={broadcast.segmentId}
-            scheduledAt={scheduledAt}
-          />
-        ) : (
-          <Recipients broadcast={broadcast} scheduledAt={scheduledAt} />
-        )}
-      </QueryBoundary>
-      <QueryBoundary fallback={<Skeleton height={80} />} errorTitle={t(($) => $.review.readError)}>
-        <Review broadcastId={broadcast.id} />
-      </QueryBoundary>
+    <ReviewConfirmation
+      consequence={consequence}
+      summary={
+        <QueryBoundary
+          fallback={<Skeleton height={40} />}
+          errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
+        >
+          {broadcast.segmentId ? (
+            <SegmentRecipients
+              broadcast={broadcast}
+              segmentId={broadcast.segmentId}
+              scheduledAt={scheduledAt}
+            />
+          ) : (
+            <Recipients broadcast={broadcast} scheduledAt={scheduledAt} />
+          )}
+        </QueryBoundary>
+      }
+      review={<Review broadcastId={broadcast.id} />}
+      confirmLabel={confirmLabel}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    >
       <LintWarnings warnings={broadcast.warnings} />
-      <Group justify="flex-end">
-        <Button variant="default" onClick={onCancel}>
-          {t(($) => $.actions.cancel)}
-        </Button>
-        <Button onClick={onConfirm}>{confirmLabel}</Button>
-      </Group>
-    </Stack>
+    </ReviewConfirmation>
   )
 }
 
-// The review of the stored Broadcast, read when the confirmation opens.
+// The review of the stored Broadcast, read afresh each time the confirmation opens (DeliveryBlock).
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(

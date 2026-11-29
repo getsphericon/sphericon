@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { PublishConfirmation } from '../../components/PublishConfirmation.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
+import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { siteRulesReviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
@@ -18,9 +18,10 @@ export function PublishReview({
 }) {
   const { t } = useTranslation()
   return (
-    <PublishConfirmation
+    <ReviewConfirmation
       consequence={t(($) => $.rules.publishReview.consequence)}
       review={<Review ruleId={ruleId} />}
+      confirmLabel={t(($) => $.draft.publish)}
       onCancel={onCancel}
       onConfirm={onConfirm}
     />
