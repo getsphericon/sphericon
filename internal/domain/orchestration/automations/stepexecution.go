@@ -86,6 +86,8 @@ type StepExecution struct {
 	firings *rules.Firings
 	// conditions reads a Branch's Conditions for the enrolled Contact (branch).
 	conditions *condition.Module
+	// trees keeps the decoded trees of the versions Enrollments step through (versionTrees).
+	trees *versionTrees
 }
 
 // NewStepExecution builds the Step execution. The bus runs a move and the job that follows it in
@@ -97,7 +99,7 @@ type StepExecution struct {
 // wait.
 func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
 	return &StepExecution{bus: bus, out: out, contacts: people, fence: fence, cipher: cipher, client: client, now: now,
-		locks: contactlock.New(), firings: rules.NewFirings(), conditions: condition.New(now)}
+		locks: contactlock.New(), firings: rules.NewFirings(), conditions: condition.New(now), trees: newVersionTrees()}
 }
 
 // OnEventInput is an Event of a Contact handed to the Automations: the Contact and the Event.
@@ -279,18 +281,17 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		return err
 	}
 	// The steps are the ones of the version the Enrollment began on, whatever the Automation
-	// holds now (ADR 0049).
-	version, err := s.AutomationVersion().Get(ctx, run.VersionID)
+	// holds now (ADR 0049). The tree is indexed once, as it is decoded: where each Step stands and
+	// what follows it.
+	version, err := m.trees.of(ctx, s, run.VersionID)
 	if err != nil {
 		return fmt.Errorf("load version %d of run %d: %w", run.VersionID, run.ID, err)
 	}
-	// The tree is indexed once, as it is decoded: where each Step stands and what follows it.
-	index := automationstep.NewIndex(version.Steps)
-	st, ok := index.Step(step)
+	st, ok := version.index.Step(step)
 	if !ok {
-		return m.fail(ctx, s, run.ID, fmt.Errorf("step %s is not a step of version %d", step, version.ID))
+		return m.fail(ctx, s, run.ID, fmt.Errorf("step %s is not a step of version %d", step, version.id))
 	}
-	at := place{index: index, step: step}
+	at := place{index: version.index, step: step}
 
 	switch p := st.Payload.(type) {
 	case automationstep.Wait, automationstep.WaitUntil:
@@ -324,7 +325,7 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		if a, onMessage := p.Message(); onMessage {
 			return m.awaitMessage(ctx, s, run, at, p, a)
 		}
-		return m.timeout(ctx, s, run, version, at, p)
+		return m.timeout(ctx, s, run, version.enrollmentKey, at, p)
 
 	case automationstep.Split:
 		// The draw holds no random state (ADR 0124): the same Enrollment always lands on the same
