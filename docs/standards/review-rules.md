@@ -203,7 +203,9 @@ or `AGENTS.md`.
     member a branch does not apply to is named in a case that says what happens to it (an error, a
     refusal, nothing); a table keyed by it lists every member. A new member is then added by adding
     it and following the build's errors, never by searching for the places that decide per member,
-    and none of them takes it silently through a fallback.
+    and none of them takes it silently through a fallback. An `if` or `else if` that compares a
+    Channel to one member with `==` or `!=` uses an exhaustive `switch` instead. The analyzer skips
+    comparisons inside switch cases, in test files and in generated code.
 
 ## Untrusted content
 

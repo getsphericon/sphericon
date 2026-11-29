@@ -118,8 +118,10 @@ func (m *Module) Stamped(ctx context.Context, s *ent.Scoped, k Key, fact Fact) (
 // number, so a stamp holds nothing an Erasure would have to find and remove (ADR 0021); on the
 // other Channels the Destination, as its opt-out is kept.
 func Stored(k Key) Key {
-	if k.Channel == channels.SMS {
+	switch k.Channel {
+	case channels.SMS:
 		k.Destination = phone.Hash(k.Destination)
+	case channels.Email, channels.Telegram: // Keep the destination as the stamp key.
 	}
 	return k
 }

@@ -12,3 +12,10 @@ func generated(c channels.Channel) string {
 		panic("unexpected enum element")
 	}
 }
+
+func ignoredGeneratedComparison(c channels.Channel) bool {
+	if c == channels.SMS {
+		return true
+	}
+	return false
+}
