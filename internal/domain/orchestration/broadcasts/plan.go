@@ -53,7 +53,7 @@ func failPlan(ctx context.Context, s *ent.Scoped, id int64, cause error, at time
 	if err := fail(ctx, s, id, at); err != nil {
 		// The cause is kept as text: a refusal in it (content that cannot render) would end the job,
 		// and the Broadcast is not failed yet, so the job has to run again.
-		return fmt.Errorf("fail broadcast %d (%v): %w", id, cause, err)
+		return fmt.Errorf("fail broadcast %d (%s): %w", id, cause.Error(), err)
 	}
 	return fmt.Errorf("%w: %w", ErrPlanFailed, cause)
 }
