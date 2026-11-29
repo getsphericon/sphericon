@@ -198,3 +198,46 @@ func globRoot(pattern string) string {
 	}
 	return strings.Join(segs, "/")
 }
+
+func TestContextOfDomainPackages(t *testing.T) {
+	assert.Equal(t, "contacts", tier.ContextOf(tier.Module+"internal/domain/contacts/tags"))
+	assert.Equal(t, "insights", tier.ContextOf(tier.Module+"ee/domain/insights/auditentries"))
+	assert.Empty(t, tier.ContextOf(tier.Module+"internal/usecase/signup"))
+	assert.Empty(t, tier.ContextOf(tier.Module+"internal/domain/contactsfake/tags"))
+	assert.Empty(t, tier.ContextOf("github.com/other/module/ee/domain/identity"))
+}
+
+func TestContextMayDependOnItselfOrALowerContext(t *testing.T) {
+	assert.True(t, tier.MayDependOn("contacts", "contacts"))
+	assert.True(t, tier.MayDependOn("contacts", "identity"))
+	assert.False(t, tier.MayDependOn("contacts", "sending"))
+	assert.False(t, tier.MayDependOn("unknown", "identity"))
+	assert.False(t, tier.MayDependOn("contacts", ""))
+}
+
+// Layers lists the highest context first. Several adjacent rows may subdivide the same context.
+func TestContextOrderAgreesWithEasementLayers(t *testing.T) {
+	cfg := readEasement(t)
+	var order []string
+	for _, row := range cfg.Layers {
+		contexts := domainContexts(t, rowRoots(cfg, row))
+		require.LessOrEqual(t, len(contexts), 1, "layer %v mixes domain contexts %v", row, contexts)
+		order = append(order, contexts...)
+	}
+	slices.Reverse(order)
+	assert.Equal(t, tier.Contexts(), slices.Compact(order))
+}
+
+func domainContexts(t *testing.T, roots []string) []string {
+	t.Helper()
+	var contexts []string
+	for _, root := range roots {
+		path := tier.Module + root
+		if tier.IsDomain(path) {
+			context := tier.ContextOf(path)
+			require.NotEmpty(t, context, "unrecognized domain context of %s", root)
+			contexts = append(contexts, context)
+		}
+	}
+	return slices.Compact(contexts)
+}
