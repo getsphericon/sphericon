@@ -176,20 +176,14 @@ func collectedActions(t *testing.T, envelopes []events.Envelope) []string {
 	return out
 }
 
-// fixedCurrency adopts nothing: the Workspace has its Reporting currency already.
-type fixedCurrency struct{}
-
-func (fixedCurrency) AdoptReportingCurrency(context.Context, *ent.Scoped, string) error { return nil }
-
 // Two order Events of one Order worked at the same moment leave it as working them one after the
 // other does, whichever runs first: the refund either finds the Order or is held until the Order
-// Completed applies it. One transaction at a time reads a Workspace's order Events.
+// Completed applies it. One transaction at a time reads a Workspace's order Events. The Workspace,
+// which has no Reporting currency, adopts the Order's.
 func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.Committed())
 	sqlDB, client, bus := env.SQLDB, env.DB, env.Bus
-	// test writes: the Workspace's Reporting currency, so no Order Completed adopts one.
-	client.Workspace.UpdateOneID(fixtures.AcmeID).SetReportingCurrency("USD").ExecX(ctx)
 	inserter, err := jobs.NewInserter(sqlDB)
 	require.NoError(t, err)
 	for _, ev := range []*events.CollectedEvent{
@@ -202,7 +196,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, listed.Jobs, 2)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
-		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, orders.New(fixedCurrency{}))))
+		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orders.Module](env))))
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))
@@ -230,4 +224,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{10000, -1000}, lo.Map(movements, func(m *ent.OrderMovement, _ int) int64 { return m.Amount }))
 	assert.Zero(t, held, "nothing waits for an Order that exists")
+	acme, err := client.Workspace.Get(ctx, fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.Equal(t, new("USD"), acme.ReportingCurrency, "the Workspace adopted the Order's currency")
 }

@@ -119,11 +119,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentStatusIn
 type Inputs interface {
-	// The Channel defaults to email, which the handler picks with ConsentChannel and assigns. How
-	// and when an opt-out was made are an internal caller's (a CSV import): the API's is by hand,
-	// now.
+	// The Channel defaults to email, which the handler picks with ConsentChannel and assigns.
 	// goverter:map SendingSource Source
-	// goverter:ignore Channel Via At
+	// goverter:ignore Channel
 	OptOut(source *externalapi.CreateUnsubscribeInput) unsubscriberecording.OptOutInput
 
 	TemplateCreate(source *externalapi.CreateTemplateInput) emailtemplates.CreateInput

@@ -2,7 +2,6 @@ package outboundmessages
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
@@ -268,16 +267,9 @@ func askingUser(s *ent.Scoped) (int64, bool) {
 	return id, err == nil
 }
 
-// errNoUsers is a module asked for a Test send by a User without the Users to find them among: a
-// configuration error (WithUsers), never a silent refusal.
-var errNoUsers = errors.New("outbound: a Test send asked by a User needs the Users (WithUsers)")
-
 // sendTestFromSystem is the Test send of a Workspace with no verified Sending domain, past the
 // Workspace freeze, asked for by the User userID.
 func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req TestRequest, userID int64) (Result, error) {
-	if m.users == nil {
-		return Result{}, errNoUsers
-	}
 	asker, err := m.users.User(ctx, userID)
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: the user who asks for a test send: %w", err)

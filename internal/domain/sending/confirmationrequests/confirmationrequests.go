@@ -209,7 +209,7 @@ func (m *Module) ReadPage(ctx context.Context, s *ent.Scoped, expired bool) (Pag
 	if state == workspaces.StateErased {
 		return Page{}, ErrLinkGone
 	}
-	kit, err := brandkits.NewBrands().Kit(ctx, s)
+	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return Page{}, fmt.Errorf("confirmation page: read the brand kit: %w", err)
 	}

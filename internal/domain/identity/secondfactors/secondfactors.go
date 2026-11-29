@@ -76,34 +76,23 @@ const (
 	MethodRecoveryCode Method = "recovery_code"
 )
 
-// Users is what the module asks of the User (users.Module): the proof of identity the User's own
-// changes of their factor take, the lock and the session epoch of the User's row a change moves,
-// and the Audit entries of the change, in the transaction of the change.
-type Users interface {
-	ProveIdentity(ctx context.Context, u *ent.User, proof users.IdentityProof) error
-	UserByEmailIn(ctx context.Context, tx *ent.Client, email string) (*ent.User, error)
-	LockIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error)
-	BumpSessionEpochFromIn(ctx context.Context, tx *ent.Client, before *ent.User) (*ent.User, error)
-	RecordUserAction(ctx context.Context, tx *ent.Client, in users.UserAction) error
-	RecordActionOnUser(ctx context.Context, tx *ent.Client, in users.ActionOnUser) error
-}
-
 // Module enrolls, verifies and removes Second factors, and reads them.
 type Module struct {
 	ent      *ent.Client
 	bus      *events.Bus
 	cipher   *secrets.Cipher
-	users    Users
+	users    *users.Module
 	passkeys *passkeys.Module
 	members  *memberships.Module
 	now      func() time.Time
 }
 
-// New builds the module. u proves the identity of the User's own steps; keys are the Passkeys a
-// Second factor reset removes; members decides whom a reset may reach and records a reminder on
-// the Membership; now is the Instance clock TOTP codes, the Two-factor grace and its reminders are
-// checked against.
-func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, u Users, keys *passkeys.Module, members *memberships.Module, now func() time.Time) *Module {
+// New builds the module. u is the Users module: it proves the identity of the User's own steps,
+// locks the User's row and moves its session epoch in a change, and records the change's Audit
+// entries in its transaction; keys are the Passkeys a Second factor reset removes; members decides
+// whom a reset may reach and records a reminder on the Membership; now is the Instance clock TOTP
+// codes, the Two-factor grace and its reminders are checked against.
+func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, u *users.Module, keys *passkeys.Module, members *memberships.Module, now func() time.Time) *Module {
 	return &Module{ent: client, bus: bus, cipher: cipher, users: u, passkeys: keys, members: members, now: now}
 }
 

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -75,10 +75,11 @@ type Shared struct {
 	// Tracking records and reads the Engagement tracking consent of a Contact's Destinations.
 	Tracking  *engagementtracking.Module
 	Templates *emailtemplates.Module
-	BrandKit  *brandkits.Module
-	Webhooks  *webhookendpoints.Module
-	Outbound  *outboundmessages.Module
-	Bindings  *bindings.Module
+	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
+	BrandKitSaving *brandkitsaving.UseCase
+	Webhooks       *webhookendpoints.Module
+	Outbound       *outboundmessages.Module
+	Bindings       *bindings.Module
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).

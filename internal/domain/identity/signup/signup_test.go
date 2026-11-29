@@ -121,8 +121,8 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 		o(&cfg)
 	}
 	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
-	module := signup.New(bus, acc, consents, links, testhelper.Passwords(), memberships.New(client, bus, workspaces.NewCreation(workspaceid.New), suspension.NewDefaultSendCap(client, false), time.Now),
-		testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), cfg, signup.SignInConfig{}, time.Now)
+	module := signup.New(bus, acc, consents, links, testhelper.Passwords(), memberships.New(client, bus, workspaces.NewCreation(workspaceid.New), time.Now),
+		suspension.NewDefaultSendCap(client, false), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), cfg, signup.SignInConfig{}, time.Now)
 	return rig{env: env, db: client, queue: q, module: module, users: acc, consents: consents, links: links}
 }
 

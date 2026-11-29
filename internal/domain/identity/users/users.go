@@ -28,14 +28,13 @@ import (
 	"golang.org/x/text/language"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -52,23 +51,15 @@ type Module struct {
 	ent       *ent.Client
 	bus       *events.Bus
 	passwords *credentials.Hasher
-	consents  Consents
-	prover    Prover
-	mods      Modules
+	// consents answers a form's answers against the Sign-up items in effect (Check), says whether a
+	// User has a required acceptance pending (Gated) and which (Pending), and writes the records of a
+	// User's answers in the transaction that writes the User (Write).
+	consents *consentrecords.Module
+	// prover proves a User's current password the way a login does (provePassword).
+	prover *login.Module[*ent.User]
+	mods   Modules
 	// now is the Instance clock an address is verified and proven by, and a Sign-up ages by.
 	now func() time.Time
-}
-
-// Consents answers a form's answers against the Sign-up items in effect: the Consent records they
-// make, or the *validation.FieldsError that refuses them (consentrecords.Module.Check), and says
-// whether a User has a required acceptance pending (consentrecords.Module.Gated) and which
-// (consentrecords.Module.Pending), and writes the records of a User's answers in the transaction
-// that writes the User (consentrecords.Module.Write).
-type Consents interface {
-	Check(ctx context.Context, answers []consentrecords.Answer, source consentrecord.Source) (consentrecords.Consents, error)
-	Gated(ctx context.Context, userID int64) (bool, error)
-	Pending(ctx context.Context, userID int64) ([]signupitems.Document, error)
-	Write(ctx context.Context, tx *ent.Client, userID int64, consents consentrecords.Consents) error
 }
 
 // Modules are the modules a User's own steps write the rows of other modules through: the
@@ -83,10 +74,11 @@ type Modules struct {
 // New builds Module over the ent client; the bus opens the transactions that span several writes
 // and publishes in the transaction of a client an operation is given (events.Bus.PublishIn),
 // passwords hashes the passwords a User sets, consents answers the Sign-up items an account set up
-// from an Invitation is asked (ADR 0062), and prover proves a User's current password the way a
-// login does (Prover). mods are the modules it writes Memberships and Invitations through
-// (Modules). now is the Instance clock.
-func New(client *ent.Client, bus *events.Bus, passwords *credentials.Hasher, consents Consents, prover Prover, mods Modules, now func() time.Time) *Module {
+// from an Invitation is asked (ADR 0062), and prover is the login module over the Users' Login
+// throttle, whose prove path proves a User's current password the way a login does (ADR 0025).
+// mods are the modules it writes Memberships and Invitations through (Modules). now is the Instance
+// clock.
+func New(client *ent.Client, bus *events.Bus, passwords *credentials.Hasher, consents *consentrecords.Module, prover *login.Module[*ent.User], mods Modules, now func() time.Time) *Module {
 	return &Module{ent: client, bus: bus, passwords: passwords, consents: consents, prover: prover, mods: mods, now: now}
 }
 

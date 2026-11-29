@@ -47,7 +47,7 @@ func TestAPendingEnrollmentCannotVerifyRegenerateOrDisable(t *testing.T) {
 }
 
 // factorRace is the Second factors of a committed env, whose transactions wait side by side, on a
-// clock that stands still, built over Users whose every proof holds.
+// clock that stands still, built over the env's Users.
 type factorRace struct {
 	client  *ent.Client
 	bus     *events.Bus
@@ -61,7 +61,7 @@ func newFactorRace(t *testing.T) factorRace {
 	clock := func() time.Time { return now }
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock))
 	return factorRace{client: env.DB, bus: env.Bus, now: now,
-		factors: secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.NewProvenUsers(env), testhelper.Module[*passkeys.Module](env), memberships.New(env.DB, env.Bus, nil, nil, clock), clock)}
+		factors: secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), memberships.New(env.DB, env.Bus, nil, clock), clock)}
 }
 
 // pause holds the first write matches selects, after its operation loaded and checked the User

@@ -3,16 +3,10 @@ package unsubscriberecording_test
 import (
 	"strconv"
 	"testing"
-	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -58,79 +52,33 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 	assert.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation, "another Workspace's Automation is unknown")
 }
 
-// An opt-out an import brings is recorded `via: imported` at the time it states (ADR 0138): on
-// email its email.unsubscribed carries the way and the time, on sms the row does, while an opt-out
-// the API records is `manual` and of now.
-func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
+// An opt-out the API records is `manual` and of now.
+func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	optOuts := testhelper.Module[*unsubscriberecording.UseCase](env)
-	left := time.Now().UTC().Add(-30 * 24 * time.Hour).Truncate(time.Second)
 
-	_, err := optOuts.OptOut(ctx, acme, unsubscriberecording.OptOutInput{
-		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceEverything,
-		Via: events.UnsubscribedByImported, At: left,
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).OptOut(t.Context(), acme, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: "by-hand@example.com",
 	})
-	require.NoError(t, err)
-	_, err = optOuts.OptOut(ctx, acme, unsubscriberecording.OptOutInput{
-		Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Via: events.UnsubscribedByImported, At: left,
-	})
-	require.NoError(t, err)
-	_, err = optOuts.OptOut(ctx, acme, unsubscriberecording.OptOutInput{Channel: channels.Email, Destination: "by-hand@example.com"})
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
-	sms, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(ctx, acme, fixtures.ContactTexterID)
-	require.NoError(t, err)
 
-	vias := lo.SliceToMap(unsubscribed, func(e *events.EmailEngagement) (string, string) { return e.Email, e.Via })
-	assert.Equal(t, map[string]string{
-		fixtures.ContactAliceEmail: events.UnsubscribedByImported, "by-hand@example.com": events.UnsubscribedByManual,
-	}, vias)
-	imported, ok := lo.Find(unsubscribed, func(e *events.EmailEngagement) bool { return e.Email == fixtures.ContactAliceEmail })
-	require.True(t, ok)
-	assert.True(t, left.Equal(imported.ObservedAt), "the time the import states")
-	require.NotNil(t, sms.OptOut)
-	assert.Equal(t, unsubscribe.ViaImported, sms.OptOut.Via)
-	assert.True(t, left.Equal(sms.OptOut.OptedOutAt), "the Contact's SMS consent shows the time the import states")
+	require.Len(t, unsubscribed, 1)
+	assert.Equal(t, events.UnsubscribedByManual, unsubscribed[0].Via)
+	assert.Equal(t, "by-hand@example.com", unsubscribed[0].Email)
 }
 
-// The Channel states read an imported Confirmation and an imported opt-out at the times the import
-// states (ADR 0138, ADR 0154), not when they were recorded, on email and, by the number's hash, on
-// sms.
-func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing.T) {
+// An opt-out by hand of an Automation's source names that Automation on email.unsubscribed, as the
+// link's does.
+func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	given := time.Now().UTC().Add(-60 * 24 * time.Hour).Truncate(time.Second)
-	left := given.Add(30 * 24 * time.Hour)
-	evidence := confirmations.Evidence{Wording: "Send me offers", Source: "old platform", Brand: "Acme", OccurredAt: given}
-	for _, consent := range []confirmations.ConfirmInput{
-		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Evidence: evidence},
-		{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: evidence},
-	} {
-		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, consent)
-		require.NoError(t, err)
-	}
-	for _, optOut := range []unsubscriberecording.OptOutInput{
-		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceBroadcasts},
-		{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone},
-	} {
-		optOut.Via, optOut.At = events.UnsubscribedByImported, left
-		_, err := testhelper.Module[*unsubscriberecording.UseCase](env).OptOut(ctx, acme, optOut)
-		require.NoError(t, err)
-	}
-	ids := []int64{fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactTexterConfirmedID}
-	contacts := acme.Contact().Query().Where(contact.IDIn(ids...)).AllX(ctx)
 
-	states, err := eligibility.New().ChannelStates(ctx, acme, contacts)
-
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+		fixtures.ContactAliceEmail, eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
-	imported := &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceImported, At: given}
-	alice := states[fixtures.ContactAliceID].Email
-	assert.Equal(t, []eligibility.OptOut{{Scope: eligibility.SourceBroadcasts, At: left}}, alice.OptOuts)
-	assert.Equal(t, imported, alice.Confirmation)
-	assert.Equal(t, imported, states[fixtures.ContactTexterID].SMS.Confirmation)
-	stopped := states[fixtures.ContactTexterConfirmedID].SMS.OptOuts
-	assert.Contains(t, stopped, eligibility.OptOut{Scope: eligibility.SourceEverything, At: left})
+	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+
+	require.Len(t, unsubscribed, 1)
+	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), unsubscribed[0].AutomationID)
+	assert.Equal(t, int64(fixtures.ContactAliceID), unsubscribed[0].ContactID)
 }

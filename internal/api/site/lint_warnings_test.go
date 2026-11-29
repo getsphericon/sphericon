@@ -79,6 +79,28 @@ func TestSiteTemplateSaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
 	assert.Empty(t, got[siteapi.LintCodeOffBrandFont])
 }
 
+// The lint reads the Brand kit the Workspace saved: a save that drew no brand warning before the
+// first save of the Brand kit draws them after it.
+func TestSiteTemplateSaveWarnsAgainstTheBrandKitOnceItIsSaved(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	create := func() map[siteapi.LintCode][]string {
+		t.Helper()
+		created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
+			Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
+		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayPublicID})
+		require.NoError(t, err)
+		return findings(created.Warnings)
+	}
+	require.Empty(t, create()[siteapi.LintCodeOffBrandColor], "no Brand kit saved yet")
+
+	saveBrandKit(t, c, fixtures.VandelayPublicID, brandKitInput())
+
+	got := create()[siteapi.LintCodeOffBrandColor]
+	require.NotEmpty(t, got)
+	assert.Contains(t, got[0], "#cc0000", "red is none of the saved kit's colors")
+}
+
 func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

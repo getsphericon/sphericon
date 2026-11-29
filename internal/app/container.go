@@ -54,7 +54,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
@@ -84,7 +83,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -113,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -129,6 +128,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -638,11 +638,9 @@ var identityPackage = do.Package(
 		return workspaces.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Memberships (ADR 0102): the lookup of a Workspace's scope and the changes of a Role, and
-	// the creation of a Workspace with its Owner, which starts with the default Send cap
-	// (suspension's, ADR 0146) where the Instance has Send caps.
+	// the creation of a Workspace with its Owner, with the Send cap its caller hands it.
 	do.Lazy(func(i do.Injector) (*memberships.Module, error) {
 		return memberships.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), workspaces.NewCreation(workspaceid.New),
-			do.MustInvoke[*suspension.DefaultSendCap](i),
 			do.MustInvoke[Clock](i)), nil
 	}),
 	// The Users (ADR 0102), over the raw client. A step that asks for the current password proves it
@@ -666,7 +664,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*signup.Module, error) {
 		return signup.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*users.Links](i),
-			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i),
+			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
 			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i),
 			signup.SignUpConfig{
 				Budget:              do.MustInvoke[*throttle.Attempts](i).For(throttle.KindSignUp),
@@ -780,7 +778,7 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*contactimports.Module, error) {
 		return contactimports.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
-			do.MustInvoke[*unsubscriberecording.UseCase](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
@@ -819,14 +817,11 @@ var contactsPackage = do.Package(
 // contentPackage provides the content context: Templates and Brand kits.
 var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*emailtemplates.Module, error) {
-		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i), brandkits.NewBrands()), nil
+		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i)), nil
 	}),
 	// The views answer a save with its lint, for the surfaces whose contract shows it.
 	do.Lazy(func(i do.Injector) (*emailtemplates.Views, error) {
 		return emailtemplates.NewViews(do.MustInvoke[*emailtemplates.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*brandkits.Module, error) {
-		return brandkits.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
 	}),
 )
 
@@ -927,12 +922,7 @@ var sendingPackage = do.Package(
 		deps := outboundmessages.Deps{
 			Bots:       do.MustInvoke[*messaging.Resolver](i),
 			SMS:        do.MustInvoke[*messaging.Resolver](i),
-			Hooks:      do.MustInvoke[*integrations.Module](i),
 			TestBudget: do.MustInvoke[*throttle.Attempts](i),
-			Users:      do.MustInvoke[*users.Module](i),
-			StartLinks: do.MustInvoke[*bindings.Module](i),
-			// An Instance that offers no Tracking domains serves none (ServingHost is "").
-			TrackingHosts: do.MustInvoke[*trackingdomains.Module](i),
 			// Nil on an Instance with no outbound mail.
 			System: do.MustInvoke[SystemSender](i).EmailSender,
 		}
@@ -943,6 +933,11 @@ var sendingPackage = do.Package(
 			Standing: do.MustInvoke[*integrations.Standing](i),
 			Consents: do.MustInvoke[*engagementtracking.Module](i),
 			Caps:     do.MustInvoke[*frequencycap.Module](i),
+			Users:    do.MustInvoke[*users.Module](i),
+			// An Instance that offers no Tracking domains serves none (ServingHost is "").
+			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
+			Integrations:    do.MustInvoke[*integrations.Module](i),
+			Bindings:        do.MustInvoke[*bindings.Module](i),
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
@@ -1075,11 +1070,11 @@ var instancePackage = do.Package(
 		lic := do.MustInvoke[*licensekey.License](i)
 		lapsedAt, _ := lic.LapsedAt()
 		version := string(do.MustInvoke[Version](i))
-		endpoint, err := upgrade.NewGitHubEndpoint(cfg.GitHubAPIURL)
+		endpoint, err := releasehost.NewGitHubEndpoint(cfg.GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
-		source := upgrade.NewGitHub(endpoint)
+		source := releasehost.NewGitHub(endpoint)
 		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err
@@ -1125,6 +1120,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*brandkitsaving.UseCase, error) {
+		return brandkitsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1141,8 +1139,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*channelstop.Module](i),
-			do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
@@ -1155,7 +1152,8 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*workspaceview.UseCase, error) {
 		return workspaceview.New(do.MustInvoke[*events.Bus](i), workspaceview.Modules{
 			Users: do.MustInvoke[*users.Module](i), Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
-			SecondFactors: do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
+			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
+			SecondFactors:  do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
@@ -1317,7 +1315,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
 		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
 		Templates:             do.MustInvoke[*emailtemplates.Module](i),
-		BrandKit:              do.MustInvoke[*brandkits.Module](i),
+		BrandKitSaving:        do.MustInvoke[*brandkitsaving.UseCase](i),
 		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
 		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
 		Bindings:              do.MustInvoke[*bindings.Module](i),

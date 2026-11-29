@@ -138,6 +138,9 @@ func Roots(t Tier) []string {
 	return nil
 }
 
+// IsEdition holds for a package of the Enterprise Edition: ee/ee.go or a package below it.
+func IsEdition(path string) bool { return In(path, edition) }
+
 // IsTestOrGenerated holds for the generated ent package and for a package of test code outside
 // `_test.go` files: the test harness and the end-to-end suite.
 func IsTestOrGenerated(path string) bool { return In(path, testOrGenerated...) }

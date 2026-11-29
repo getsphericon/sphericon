@@ -51,7 +51,8 @@ included; a package that needs one is not kernel. The infrastructure (`internal/
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
 migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, with
 `dkimstate`, the one definition of a verified Sending domain that the DKIM signer reads), the
-outbound HTTP calls (`httpcall`, `webhook`), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
+outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releasehost`, which the
+Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
 which stays at the root). Every component may import it, and easement fails its import of
 anything of ours but the kernel and the generated ent client: the bus knows no consumer (the
@@ -128,7 +129,9 @@ context above: not `broadcasts`, `automations` or `rules`, not `integrations`, `
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
 `internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
-definition shares. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
+definition shares. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
+so the Brand kit's save, whose first save writes the starter Templates, is the use case
+`brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `bindings`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
 Known hosts, ADR 0132), with two packages
@@ -173,6 +176,22 @@ To move a module into its context: `git mv` its directory, rewrite the import pa
 `forbid_symbol` names in `easement.yml`, the ownership map of `entrywrite`, `.golangci.yml`,
 the ast-grep rules, scopegen's outputs, the docs), put it in the context's component (and in the
 `allow_in` of `ent.Client` if it holds the raw client), regenerate (`mise run generate:scopes`, goverter, `generate:mocks`).
+
+**A port of the core has an outside party, the Edition or several implementations behind it (ADR
+0195, analyzer `coreport`).** A module that needs another module of the core imports it, so its
+dependencies show in its imports, where easement checks their direction; it never declares an
+interface for another module of the core to fill (ADR 0112), and never one that turns a dependency
+around (ADR 0102). A type of the domain or the use case tier, of either edition, is converted to an
+interface of those tiers only when both are declared in one package (variants of one module, or an
+outside party's adapter beside the port it fills), when the interface is in the core and the type
+in the Enterprise Edition (the edition boundary, ADR 0014), or when the interface is one several
+modules implement, named with its reason in the analyzer's list (`shared` in
+`tools/analyzers/coreport`). A sealed interface (one with an unexported
+method) is a sum type, not a port. A port filled from the infrastructure, a driver, the wiring or
+the harness has two real sides and stays: an outside party's adapter that fills the ports of
+several modules lives in the infrastructure (`releasehost`). The fix of a port in front of a module
+of the core is one of ADR 0102's moves: move the code into the module that needs it, move a shared
+piece below both, or compose the two above in a use case.
 
 ## Table ownership
 

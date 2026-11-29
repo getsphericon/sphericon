@@ -2,8 +2,10 @@
 // itself, is read and recorded (ADR 0077):
 // the STOP and START keywords every text Channel shares, and the Telegram and SMS opt-outs that
 // every way of stopping there (a keyword, the unsubscribe button or link, blocking the bot, a send
-// the provider refuses, one recorded by hand) ends in. It records each through the owners of the
-// rows: the Unsubscribe through unsubscribes, and the SMS Confirmation a stop drops through
+// the provider refuses) ends in. It also records every opt-out made by hand or brought by an import,
+// on email, Telegram and SMS, and the contacts effects of an email opt-out by a link or by hand
+// (StopEmail, StopEmailByHand), which the unsubscribe use case runs in its transaction. It records each through the owners of the
+// rows: the Unsubscribe through unsubscribes, and the Confirmation a stop drops through
 // confirmations.
 package channelstop
 

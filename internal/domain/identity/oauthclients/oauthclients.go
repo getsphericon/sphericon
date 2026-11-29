@@ -88,20 +88,15 @@ type Module struct {
 	// fetcher downloads Client ID Metadata Documents; it must be an SSRF-hardened client.
 	fetcher webhook.Doer
 	// admit admits the User deciding to the Workspace their decision names.
-	admit Admitter
+	admit *admission.Module
 	// now is the Instance clock a code and a cached metadata document expire by.
 	now func() time.Time
 }
 
-// Admitter admits a request made on a User's session to a Workspace (admission.Module.Admit).
-type Admitter interface {
-	Admit(ctx context.Context, r admission.Request) (admission.Admitted, error)
-}
-
 // New builds the module over the ent client; fetcher downloads Client ID Metadata Documents and
-// must come from webhook.NewClient or NewClientAllowing; admit admits the User whose decision
-// Decide records; now is the Instance clock.
-func New(client *ent.Client, fetcher webhook.Doer, admit Admitter, now func() time.Time) *Module {
+// must come from webhook.NewClient or NewClientAllowing; admit is the admission module, which
+// admits the User whose decision Decide records; now is the Instance clock.
+func New(client *ent.Client, fetcher webhook.Doer, admit *admission.Module, now func() time.Time) *Module {
 	return &Module{ent: client, fetcher: fetcher, admit: admit, now: now}
 }
 

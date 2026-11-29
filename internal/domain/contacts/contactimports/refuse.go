@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -79,18 +80,32 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 }
 
 // record records one refusal at dest, and reports whether it stands: a Suppression of the manual
-// reason, or an opt-out of its scope `via: imported` with its effects, which changes nothing when
-// it is older than the Destination's return.
+// reason, or an opt-out of its scope `via: imported` at the time it occurred with its effects
+// (channelstop), which changes nothing and leaves no opt-out to read back when it is older than the
+// Destination's return (ADR 0154).
 func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest string, contactID int64) (bool, error) {
 	if f.refusal == csvimport.RefusalSuppression {
 		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: entsuppression.ReasonManual, ContactID: contactID})
 		return err == nil, err
 	}
-	source := eligibility.SourceEverything
+	in := channelstop.HandStop{Destination: dest, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: f.at}
 	if f.refusal == csvimport.RefusalBroadcasts {
-		source = eligibility.SourceBroadcasts
+		in.Source = eligibility.SourceBroadcasts
 	}
-	return b.m.optOuts.OptOutImported(ctx, s, ImportedOptOut{Channel: f.channel, Destination: dest, Source: source, At: f.at})
+	var optOut *ent.Unsubscribe
+	var err error
+	switch f.channel {
+	case channels.Email:
+		optOut, err = b.m.stops.EmailUnsubscribe(ctx, s, in)
+	case channels.Telegram:
+		optOut, err = b.m.stops.TelegramUnsubscribe(ctx, s, in)
+	case channels.SMS:
+		optOut, err = b.m.stops.SMSUnsubscribe(ctx, s, in)
+	}
+	if ent.IsNotFound(err) {
+		return false, nil
+	}
+	return optOut != nil, err
 }
 
 // telegramUsersOf are the Telegram users of the Contact's own Bindings, its Destinations on

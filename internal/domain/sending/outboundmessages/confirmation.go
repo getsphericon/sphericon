@@ -144,7 +144,7 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}
-	kit, err := brandkits.NewBrands().Kit(ctx, s)
+	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: read the brand kit: %w", err)
 	}

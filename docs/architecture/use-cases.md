@@ -71,8 +71,8 @@ ADR 0110; the table of the cycle's moves is `workspaces.DeletionCycle`), with ev
 job of the Workspace left in the queue by the bus (`events.Bus.WithinWorkspacePurgeTx`, [Async jobs](events-and-jobs.md#async-jobs)) in the tombstone's transaction; the
 Workspace view (`internal/usecase/workspaceview`), the operations of the Workspace screens, each answering with the Workspace summary as the caller sees it (ADR 0111, amended by #1218): it creates a Workspace for a Verified User
 through `memberships.Module.CreateWorkspaceIn`, which writes it with its Owner Membership, the Send cap it
-starts with (`suspension.DefaultSendCap.StartingIn`, ADR 0067, ADR 0146) and its `workspace.create`
-Audit entry, moves a deleted one back through
+starts with (which the use case reads in the same transaction, `suspension.DefaultSendCap.StartingIn`,
+ADR 0067, ADR 0146) and its `workspace.create` Audit entry, moves a deleted one back through
 `workspacesunchecked.Module.RestoreIn`, and renames one or changes its postal address through
 `workspacesunchecked.Module.EditIn`, which it applies (`ApplyEdit`) after the Removal check under the Workspace lock when
 the edit takes away an address that marketing email still to send needs (ADR 0156); and User deletion
@@ -149,7 +149,11 @@ The consent of a Destination (`internal/domain/contacts/confirmations`,
 the Channel) sits in the contacts context, below the Broadcasts and Automations an unsubscribe
 touches: easement fails its import of `broadcasts`, `automations` or a use case as an import
 against the order of the contexts (`domain-contacts`), so only `unsubscriberecording` ends the
-Enrollment, in the opt-out's transaction. No opt-out writes a Broadcast row: the recipient row is the
+Enrollment, in the opt-out's transaction. An email opt-out's contacts effects (the opt-out, the
+Confirmation withdrawn on `everything`, `contact.consent_superseded` when a later return stands and
+`email.unsubscribed`) are `channelstop`'s email hand stop: the use case runs it in the transaction it
+opens for a link or an opt-out by hand, and the Contact import (`contactimports`) records each opt-out
+of its refusal columns through `channelstop` on every Channel. No opt-out writes a Broadcast row: the recipient row is the
 `broadcasts` module's (ADR 0102). Every new opt-out made on a received message, by a link on any
 Channel or a Telegram button, publishes the internal `message.unsubscribed` in its transaction
 (`unsubscriberecording`, or `channelstop` for an SMS link and a Telegram button), and the broadcasts

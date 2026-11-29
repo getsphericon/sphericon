@@ -26,6 +26,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
@@ -43,11 +44,11 @@ const maxBinary = 1 << 30
 // Options is one Upgrade step: what it installs over which binary. Where the releases come from
 // and how a binary runs are the Upgrader's (Seams).
 type Options struct {
-	Target   string   // path of the installed binary
-	Current  string   // running version, "v0.1.0" or "0.1.0"
-	Version  string   // pinned release; empty = the newest the Source has
-	Platform Platform // zero = this OS and architecture
-	Yes      bool     // go past Upgrade notes
+	Target   string               // path of the installed binary
+	Current  string               // running version, "v0.1.0" or "0.1.0"
+	Version  string               // pinned release; empty = the newest the Source has
+	Platform releasehost.Platform // zero = this OS and architecture
+	Yes      bool                 // go past Upgrade notes
 	// Service is the systemd unit the restart hint names; "" = "sphericon".
 	Service string
 
@@ -87,8 +88,8 @@ type Seams struct {
 
 // withDefaults fills what the caller left zero.
 func (o Options) withDefaults() Options {
-	if o.Platform == (Platform{}) {
-		o.Platform = Platform{OS: runtime.GOOS, Arch: runtime.GOARCH}
+	if o.Platform == (releasehost.Platform{}) {
+		o.Platform = releasehost.Platform{OS: runtime.GOOS, Arch: runtime.GOARCH}
 	}
 	if o.Service == "" {
 		o.Service = "sphericon"
@@ -257,7 +258,7 @@ func chooseVersion(ctx context.Context, o Options) (string, error) {
 }
 
 // verify checks the archive's sha256 against its line in checksums.txt.
-func verify(rel Release) error {
+func verify(rel releasehost.Release) error {
 	sums, err := os.ReadFile(rel.ChecksumsPath)
 	if err != nil {
 		return err

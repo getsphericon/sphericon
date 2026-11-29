@@ -7,37 +7,38 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost/releasehosttest"
 )
 
 func TestCheckSucceedsWhenTheInstanceIsCurrent(t *testing.T) {
-	gh := githubFake(t, t.TempDir(), fakeRelease{Tag: "v0.2.0"})
-	latest, err := gh.CheckLatest(t.Context(), "v0.2.0")
+	gh := releasehosttest.New(t, t.TempDir(), releasehosttest.Published{Tag: "v0.2.0"})
+	latest, err := upgrade.New(gh, upgrade.Seams{}).CheckLatest(t.Context(), "v0.2.0")
 
 	require.NoError(t, err)
 	assert.Equal(t, upgrade.Latest{Release: "0.2.0", Running: "v0.2.0"}, latest)
 }
 
 func TestCheckSignalsANewerRelease(t *testing.T) {
-	gh := githubFake(t, t.TempDir(), fakeRelease{Tag: "v0.3.0"})
-	latest, err := gh.CheckLatest(t.Context(), "v0.2.0")
+	gh := releasehosttest.New(t, t.TempDir(), releasehosttest.Published{Tag: "v0.3.0"})
+	latest, err := upgrade.New(gh, upgrade.Seams{}).CheckLatest(t.Context(), "v0.2.0")
 
 	require.NoError(t, err)
 	assert.Equal(t, upgrade.Latest{Release: "0.3.0", Running: "v0.2.0", Newer: true}, latest)
 }
 
 func TestCheckIsCurrentWhenTheInstanceIsAheadOfTheLatest(t *testing.T) {
-	gh := githubFake(t, t.TempDir(), fakeRelease{Tag: "v0.1.0"})
+	gh := releasehosttest.New(t, t.TempDir(), releasehosttest.Published{Tag: "v0.1.0"})
 
-	latest, err := gh.CheckLatest(t.Context(), "v0.2.0")
+	latest, err := upgrade.New(gh, upgrade.Seams{}).CheckLatest(t.Context(), "v0.2.0")
 
 	require.NoError(t, err)
 	assert.False(t, latest.Newer)
 }
 
 func TestCheckFailsWhenGitHubDoes(t *testing.T) {
-	gh := githubFake(t, t.TempDir())
+	gh := releasehosttest.New(t, t.TempDir())
 
-	_, err := gh.CheckLatest(t.Context(), "v0.2.0")
+	_, err := upgrade.New(gh, upgrade.Seams{}).CheckLatest(t.Context(), "v0.2.0")
 
 	require.Error(t, err)
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -37,23 +38,16 @@ var (
 )
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
-// It holds the document renderer a save with a document runs, and the Brand kit a lint compares a
-// message to: Lint, and the lint of a save in Views.
+// It holds the document renderer a save with a document runs, and builds the Brand kit module whose
+// brand a lint compares a message to: Lint, and the lint of a save in Views.
 type Module struct {
 	renderer *emaildoc.Renderer
-	brands   Brands
+	kits     *brandkits.Module
 }
 
-// Brands reads the Workspace's brand the lint compares a message to: nil when it has saved no Brand
-// kit (brandkits.Brands). It is given rather than imported: the Brand kit writes its starter
-// Templates through this module.
-type Brands interface {
-	Brand(ctx context.Context, s *ent.Scoped) (*emailrender.Brand, error)
-}
-
-// New builds the templates module.
-func New(renderer *emaildoc.Renderer, brands Brands) *Module {
-	return &Module{renderer: renderer, brands: brands}
+// New builds the templates module over the document renderer.
+func New(renderer *emaildoc.Renderer) *Module {
+	return &Module{renderer: renderer, kits: brandkits.New()}
 }
 
 // Prepare renders a document to the body a save stores (emailrender.FromDocument), for a caller
@@ -98,11 +92,12 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 
 // lint runs emailrender.Lint over a message against the Workspace's Brand kit.
 func (m *Module) lint(ctx context.Context, s *ent.Scoped, msg emailrender.Message) (emailrender.Report, error) {
-	brand, err := m.brands.Brand(ctx, s)
+	kit, err := m.kits.Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	msg.Brand = brand
+	// A Workspace that has saved no Brand kit has no brand: no brand warnings.
+	msg.Brand = kit.Brand()
 	return emailrender.Lint(msg), nil
 }
 

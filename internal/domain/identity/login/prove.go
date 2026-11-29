@@ -20,7 +20,7 @@ type ProvePasswordInput struct {
 // first step (consulted first, so a right password is refused while the delay runs, with the
 // *ratelimit.WaitError every surface answers as the password step's 429), the same decoy for an
 // account without a password, and a failure counted on the same budget as a login failure. The
-// caller holds the account (users.Prover), so it passes its address and hash. It is nil when
+// caller holds the account (users.Module), so it passes its address and hash. It is nil when
 // the password is the account's, and ErrPasswordIncorrect when it is not.
 func (m *Module[P]) ProvePassword(ctx context.Context, in ProvePasswordInput) error {
 	address := emailcase.Of(in.Address)

@@ -1,4 +1,4 @@
-package upgrade
+package releasehost
 
 import (
 	"context"
@@ -24,9 +24,10 @@ const (
 	githubRepo  = "sphericon"
 )
 
-// GitHub reads the public GitHub Releases of the project. It is a Source for `upgrade`, and its
-// LatestRelease is the one question "is there a newer release" that the Release check
-// (ADR 0032) and `upgrade --check` share.
+// GitHub reads the public GitHub Releases of the project. It is the release source of
+// `upgrade` (upgrade.Source), and its LatestRelease is the one question "is there a newer
+// release" that the Release check (ADR 0032, instancestates.ReleaseSource) and `upgrade --check`
+// share.
 type GitHub struct {
 	client *github.Client
 	http   *http.Client

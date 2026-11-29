@@ -11,6 +11,7 @@ import (
 
 	"golang.org/x/mod/semver"
 
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
@@ -126,7 +127,7 @@ func requireArchives(ctx context.Context, o Options, plan []string) error {
 	var missing []string
 	for _, v := range plan {
 		if !slices.Contains(have, v) {
-			missing = append(missing, ArchiveName(v, o.Platform))
+			missing = append(missing, releasehost.ArchiveName(v, o.Platform))
 		}
 	}
 	if len(missing) > 0 {

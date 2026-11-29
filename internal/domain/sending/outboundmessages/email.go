@@ -79,11 +79,11 @@ func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailCont
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	brand, err := brandkits.NewBrands().Brand(ctx, s)
+	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: brand}), nil
+	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: kit.Brand()}), nil
 }
 
 // emailChannel is email's part of the Outbound send: the renderer that adds the unsubscribe footer,
@@ -239,17 +239,14 @@ func (m *Module) layerTracking(ctx context.Context, s *ent.Scoped, req Request, 
 // trackerFor is the Tracker a message's links are built on: the Workspace's serving Tracking domain
 // when it has one (ADR 0038), else the Instance's own host.
 func (m *Module) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.Tracker, error) {
-	tr := m.tracker
-	if m.trackingHosts != nil {
-		host, err := m.trackingHosts.ServingHost(ctx, s)
-		if err != nil {
-			return nil, fmt.Errorf("tracking host: %w", err)
-		}
-		if host != "" {
-			tr = tr.OnHost(host)
-		}
+	host, err := m.trackingDomains.ServingHost(ctx, s)
+	if err != nil {
+		return nil, fmt.Errorf("tracking host: %w", err)
 	}
-	return tr, nil
+	if host == "" {
+		return m.tracker, nil
+	}
+	return m.tracker.OnHost(host), nil
 }
 
 // emailAdapter is email's provider adapter over the EmailSender built for the Integration: SMTP and

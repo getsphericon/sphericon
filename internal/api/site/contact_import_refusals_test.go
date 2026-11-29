@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -90,6 +91,59 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 		assert.Equal(t, events.UnsubscribedByImported, e.Properties["via"])
 		assert.True(t, events.WasHistory(e), "the import's history mark holds it back as a trigger")
 	}
+}
+
+// An imported opt-out of everything withdraws the address's Confirmation, as any opt-out of
+// everything does (ADR 0013).
+func TestAnImportedOptOutOfEverythingWithdrawsTheConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email,status\n"+fixtures.ConfirmationLiamDestination+",left\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "left")
+
+	done := runImport(t, env, owner, imp, in)
+	liam := emailStates(t, env, fixtures.ConfirmationLiamDestination)[fixtures.ConfirmationLiamDestination]
+
+	assert.Equal(t, int32(1), done.Counts.OptedOut)
+	assert.Nil(t, liam.Confirmation, "an opt-out of everything withdraws it")
+}
+
+// An imported opt-out of broadcasts leaves the address's Confirmation.
+func TestAnImportedOptOutOfBroadcastsKeepsTheConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email,status\n"+fixtures.ConfirmationLiamDestination+",newsletter\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeBroadcasts, "newsletter")
+
+	done := runImport(t, env, owner, imp, in)
+	liam := emailStates(t, env, fixtures.ConfirmationLiamDestination)[fixtures.ConfirmationLiamDestination]
+
+	assert.Equal(t, int32(1), done.Counts.OptedOut)
+	assert.NotNil(t, liam.Confirmation, "an opt-out of broadcasts leaves it")
+}
+
+// An SMS stop an import dates before the number's later return changes nothing (ADR 0154), and is
+// not counted as an opt-out. The number's return a day ago is a fixture stamp of Acme.
+func TestAnImportedSMSStopOlderThanTheNumbersReturnIsNotCounted(t *testing.T) {
+	env := testhelper.Setup(t)
+	const returned = "+14155550834"
+	stopped := env.FixturesNow().UTC().Add(-72 * time.Hour).Truncate(time.Second)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "phone,sms status,stopped at\n"+returned+",STOPPED,"+stopped.Format(time.RFC3339)+"\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelSMS, siteapi.ContactImportRefusalUnsubscribeEverything, "STOPPED")
+	in.Columns[2] = timeColumn(1)
+
+	done := runImport(t, env, owner, imp, in)
+	imported, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Phone(returned)).Only(t.Context())
+	require.NoError(t, err)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), imported.ID)
+	require.NoError(t, err)
+
+	assert.Zero(t, done.Counts.OptedOut, "the return came after")
+	assert.Nil(t, consent.OptOut)
 }
 
 // A bounced value records a Suppression of the manual reason, counted apart from the opt-outs;
@@ -203,7 +257,7 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
 	_, err := unsubscriberecording.New(env.Bus, env.OutboundModule(), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*confirmations.Module](env), testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
+		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
 		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, eligibility.SourceEverything)
 	require.NoError(t, err)
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
@@ -223,6 +277,7 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 
 	assert.NotEqual(t, eligibility.StateOptedOut, states[fixtures.ContactAliceEmail].State, "the return came after")
 	assert.Empty(t, states[fixtures.ContactAliceEmail].OptOuts)
+	assert.Equal(t, int32(2), done.Counts.OptedOut, "the opt-out the return came after is not counted")
 	require.Len(t, states["ann.moved@example.com"].OptOuts, 1)
 	assert.False(t, states["ann.moved@example.com"].OptOuts[0].At.Before(before.Add(-time.Second)), "stamped now")
 	assert.Equal(t, eligibility.StateOptedOut, states["bob.moved@example.com"].State)

@@ -9,12 +9,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/passkey"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -22,16 +20,10 @@ import (
 func setup(t *testing.T) (*testhelper.TestEnv, *passkeys.Module) {
 	t.Helper()
 	env := testhelper.Setup(t)
-	// A User proves their identity the way the server's Users do: through the login module's
-	// prove path, over the Login throttle.
-	prover := login.New(login.Config[*ent.User]{
-		Throttle: throttle.NewAttempts(env.DB, time.Now).For(throttle.KindLogin), Passwords: testhelper.Passwords(),
-	})
-	identity := users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.Module[*consentrecords.Module](env), prover, testhelper.UsersModules(env), time.Now)
 	// The ceremony secret only seals the cookies this module opens again.
 	party, err := passkeys.NewRelyingParty(env.AppURL, "passkeys-test-ceremony-secret")
 	require.NoError(t, err)
-	return env, passkeys.New(env.DB, env.Bus, identity, party, time.Now)
+	return env, passkeys.New(env.DB, env.Bus, testhelper.Module[*users.Module](env), party, time.Now)
 }
 
 func user(t *testing.T, env *testhelper.TestEnv, id int64) *ent.User {
@@ -104,6 +96,22 @@ func TestRemovingAPasskeyTakesTheIdentityProofAndTellsWhetherNoneIsLeft(t *testi
 	assert.Equal(t, int64(fixtures.PasskeyPatLaptopID), removal.Passkey.ID)
 	assert.Equal(t, pat.SessionEpoch+1, removal.User.SessionEpoch)
 	assert.Zero(t, passkeysOf(t, env, pat.ID))
+}
+
+// A Passkey is registered only once its User proves their identity: a wrong password refuses the
+// finished ceremony, and no Passkey is stored.
+func TestRegisteringAPasskeyTakesTheIdentityProof(t *testing.T) {
+	env, m := setup(t)
+	pat := user(t, env, fixtures.PasskeyPatID)
+	begun, err := m.BeginRegistration(t.Context(), pat)
+	require.NoError(t, err)
+	response := env.NewAuthenticator(t).Attest(begun.Options)
+	held := passkeysOf(t, env, pat.ID)
+
+	_, err = m.FinishRegistration(t.Context(), pat, passkeys.Registration{Proof: users.IdentityProof{Password: "wrong"}, Ceremony: begun.Ceremony, Response: response, Name: "Pat's phone"})
+
+	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
+	assert.Equal(t, held, passkeysOf(t, env, pat.ID))
 }
 
 func TestANameLeftBlankRefusesTheRegistrationBeforeAnyProof(t *testing.T) {

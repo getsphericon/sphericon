@@ -55,14 +55,15 @@ func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 	assert.False(t, held)
 }
 
-// A User without a password or a Linked identity keeps one Passkey: two removals of their last two
-// take the User row in turn, so the second sees the first gone and is refused.
+// A User without a password or a Linked identity keeps one Passkey: two removals of their last two,
+// each proven by the session's fresh Passkey check, take the User row in turn, so the second sees
+// the first gone and is refused.
 func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 	r := newRace(t)
 	ready, release := pauseFirst(t, r.bus, deletesPasskey)
 	remove := func(id int64) error {
 		rue := r.client.User.GetX(t.Context(), fixtures.PasskeyPairRueID)
-		_, err := r.keys.Remove(t.Context(), rue, passkeys.RemoveInput{ID: id})
+		_, err := r.keys.Remove(t.Context(), rue, passkeys.RemoveInput{ID: id, Proof: users.IdentityProof{PasskeyCheckAt: time.Now()}})
 		return err
 	}
 	first := make(chan error, 1)
@@ -81,7 +82,7 @@ func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 }
 
 // race is the Passkeys and the Second factors of a committed env, whose transactions wait side by
-// side, built over Users whose every proof holds (a passwordless User's removal proves nothing).
+// side, built over the env's Users.
 type race struct {
 	env     *testhelper.TestEnv
 	db      *sql.DB
@@ -96,8 +97,9 @@ func newRace(t *testing.T) race {
 	env := testhelper.Setup(t, testhelper.Committed())
 	party, err := passkeys.NewRelyingParty("https://app.example", "passkeys-test-ceremony-secret")
 	require.NoError(t, err)
-	keys := passkeys.New(env.DB, env.Bus, testhelper.NewProvenUsers(env), party, time.Now)
-	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.NewProvenUsers(env), keys, testhelper.Module[*memberships.Module](env), time.Now)
+	identity := testhelper.Module[*users.Module](env)
+	keys := passkeys.New(env.DB, env.Bus, identity, party, time.Now)
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, identity, keys, testhelper.Module[*memberships.Module](env), time.Now)
 	return race{env: env, db: env.SQLDB, client: env.DB, bus: env.Bus, keys: keys, factors: factors}
 }
 
