@@ -128,17 +128,7 @@ func (c checker) args(args []ast.Expr, sig *types.Signature, variadic bool) {
 		}
 		return nil
 	}
-	if len(args) == 1 {
-		if tuple, ok := c.typeOf(args[0]).(*types.Tuple); ok {
-			for i := range tuple.Len() {
-				c.check(args[0].Pos(), tuple.At(i).Type(), param(i))
-			}
-			return
-		}
-	}
-	for i, arg := range args {
-		c.convert(arg, param(i))
-	}
+	c.spread(args, param)
 }
 
 // ret reads a return against the results of the innermost function around it.
@@ -194,18 +184,27 @@ func (c checker) valueSpec(vs *ast.ValueSpec) {
 
 // pairs matches values to destinations one to one, or a single multi-value call to all of them.
 func (c checker) pairs(values []ast.Expr, dst []types.Type) {
-	if len(values) == 1 && len(dst) > 1 {
-		if tuple, ok := c.typeOf(values[0]).(*types.Tuple); ok {
-			for i := range min(tuple.Len(), len(dst)) {
-				c.check(values[0].Pos(), tuple.At(i).Type(), dst[i])
-			}
+	c.spread(values, func(i int) types.Type {
+		if i < len(dst) {
+			return dst[i]
 		}
-		return
+		return nil
+	})
+}
+
+// spread matches values to the destinations dst gives by position, nil for none, a single
+// multi-value call spread over them.
+func (c checker) spread(values []ast.Expr, dst func(i int) types.Type) {
+	if len(values) == 1 {
+		if tuple, ok := c.typeOf(values[0]).(*types.Tuple); ok {
+			for i := range tuple.Len() {
+				c.check(values[0].Pos(), tuple.At(i).Type(), dst(i))
+			}
+			return
+		}
 	}
 	for i, v := range values {
-		if i < len(dst) {
-			c.convert(v, dst[i])
-		}
+		c.convert(v, dst(i))
 	}
 }
 
