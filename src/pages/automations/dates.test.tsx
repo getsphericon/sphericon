@@ -161,11 +161,16 @@ test('a birthday only repeats every year', async () => {
   await expect.element(trigger.getByRole('radio', { name: 'Every year' })).toBeChecked()
 })
 
-test('a Wait until inserted on an edge, set to the next weekday at 9:00, is saved', async () => {
+test('a Wait until inserted on an edge stops the Save until its time is set, then is saved', async () => {
   const { screen, saved } = await editing(EVENT, [TAG])
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
+  await save(screen)
+  // The node names the field left blank.
+  await expect.element(screen.getByText('Local time is required.')).toBeVisible()
+  expect(saved()).toEqual([])
+
   const waitUntil = panelOf(screen, 'Wait until')
   await waitUntil.getByLabelText('Local time').fill('09:00')
   await waitUntil.getByText('Monday', { exact: true }).click()

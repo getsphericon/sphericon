@@ -95,18 +95,23 @@ function start() {
 
 const PUBLISH = { type: 'PUBLISH', current: 'draft' }
 
-test('the other operations wait while Save is pending', async () => {
+// A second Save sent while the first is pending is not made: the edit it would carry stays in the
+// editor, unsaved.
+test('a second Save and the other operations wait while Save is pending', async () => {
   const session = start()
   const allowedBefore = session.actor.getSnapshot().can(PUBLISH)
   session.save('edited')
   const allowedDuring = session.actor.getSnapshot().can(PUBLISH)
   session.actor.send(PUBLISH)
+  session.save('edited again')
   session.answer()
   await waitFor(session.actor, (state) => state.matches('idle'))
 
   expect(allowedBefore).toBe(true)
   expect(allowedDuring).toBe(false)
   expect(session.page.toasts).toEqual(['accepted SAVE'])
+  expect(session.page.cached).toEqual({ text: 'edited' })
+  expect(session.read()).toBe('edited again')
 })
 
 // The write outlives the editor that started it: leaving does not cancel it, and its answer still
