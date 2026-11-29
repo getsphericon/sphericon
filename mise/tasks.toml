@@ -92,6 +92,10 @@ run = "mise daemons stop --group stack"
 description = "Restart this checkout's dev stack (dev:down, then dev; the shared Postgres keeps running)"
 run = [{ task = "dev:down" }, { task = "dev" }]
 
+["dev:reset"]
+description = "Stop the stack, delete this checkout's dev database, reapply migrations, load fixtures and start the stack"
+run = [{ task = "dev:down" }, { task = "db:reset" }, { task = "db:seed" }, { task = "dev" }]
+
 # A Cloudflare Quick Tunnel to this checkout's Caddy: a random https://<name>.trycloudflare.com,
 # no account, alive until Ctrl+C. The tunnel sends SPHERICON_APP_HOST as Host and SNI, so Caddy, Vite and
 # the backend serve it as the usual origin; SPHERICON_APP_URL stays local, so links in sent mail

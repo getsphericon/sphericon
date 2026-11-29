@@ -26,4 +26,7 @@ Running services
   Stack logs     mise daemons logs --group stack
   Backend logs   mise daemons logs backend
   Stop stack     mise run dev:down
+
+Start fresh with fixtures (deletes all data in $PGDATABASE)
+  mise run dev:reset
 EOF
