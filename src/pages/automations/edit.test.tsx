@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
+  handleSiteAutomationsReview,
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
@@ -23,7 +24,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import { stepId, testId, workspace } from '../../test/payloads.ts'
+import { inAppAuthor, NO_DRAFT_REVIEW, stepId, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
@@ -496,10 +497,11 @@ test("a save shows each email step's warnings in its panel, with their message a
   await expect.element(properties.getByText(missingAlt.element)).toBeVisible()
 })
 
-test('Publish shows the warnings of the email steps first, and still publishes', async () => {
+test('Publish shows the warnings of the email steps beside the review, and still publishes', async () => {
   const published: string[] = []
   const { screen } = await renderEditor(
     WARNED,
+    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada')] } }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...WARNED, status: 'active', live: WARNED.draft, draft: null })
@@ -511,6 +513,10 @@ test('Publish shows the warnings of the email steps first, and still publishes',
   await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
   await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
   await expect.element(dialog.getByText(missingAlt.element)).toBeVisible()
+  // The review of the draft sits beside the warnings, in the same dialog.
+  await expect
+    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada in the app'))
+    .toBeVisible()
   expect(published).toEqual([])
   await dialog.getByRole('button', { name: 'Publish' }).click()
 

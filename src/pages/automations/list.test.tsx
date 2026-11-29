@@ -6,19 +6,31 @@ import {
   handleSiteAutomationsArchive,
   handleSiteAutomationsDeactivate,
   handleSiteAutomationsList,
+  handleSiteAutomationsReview,
   handleSiteAutomationsUnarchive,
 } from '../../generated/site/msw.gen.ts'
+import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { page, stepId, testId } from '../../test/payloads.ts'
+import {
+  connectionAuthor,
+  inAppAuthor,
+  NO_DRAFT_REVIEW,
+  page,
+  stepId,
+  testId,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: 'TestWs01' })
+
+const PUBLISH_DIALOG = 'Publish this automation?'
 
 // Every search the page navigated to, each worked out from the search it was on: a change updates
 // its own keys of the search and leaves the others.
@@ -101,6 +113,37 @@ test('publishing an inactive automation calls the API and refreshes the list', a
       listFetches++
       return HttpResponse.json(page([NURTURE]))
     }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json({ ...NURTURE, status: 'active' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => published).toEqual([testId(2)])
+  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+  await expect.poll(() => listFetches).toBe(2)
+})
+
+// Publish from a row asks first, as on the detail page, with the review of that row's draft.
+test('Publish from the row menu confirms with the draft review and publishes only once confirmed', async () => {
+  const published: string[] = []
+  const reviewed: string[] = []
+  worker.use(
+    handleSiteAutomationsList({ body: page([NURTURE]) }),
+    handleSiteAutomationsReview(({ params }) => {
+      reviewed.push(params.id)
+      return HttpResponse.json({
+        revision: 1,
+        authors: [connectionAuthor(null), inAppAuthor('Ada Lovelace')],
+        hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] }],
+      })
+    }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...NURTURE, status: 'active' })
@@ -111,14 +154,31 @@ test('publishing an inactive automation calls the API and refreshes the list', a
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
 
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  const authors = dialog.getByRole('list', { name: 'Authors' })
+  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('no host')).toBeVisible()
+  await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
+  const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
+  await expect.element(host.getByText('api.shopfront.io', { exact: true })).toBeVisible()
+  await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
+  expect(reviewed).toEqual([testId(2)])
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(published).toEqual([])
+
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
   await expect.poll(() => published).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
 })
 
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
         code: 'postal_address_required',
@@ -130,6 +190,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText(/the workspace has no postal address/)).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Set the postal address' }).click()

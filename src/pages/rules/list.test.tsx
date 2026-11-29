@@ -6,17 +6,29 @@ import {
   handleSiteRulesDeactivate,
   handleSiteRulesDelete,
   handleSiteRulesList,
+  handleSiteRulesReview,
 } from '../../generated/site/msw.gen.ts'
+import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
-import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  connectionAuthor,
+  EMPTY_CONDITION,
+  NO_DRAFT_REVIEW,
+  page,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: 'TestWs01' })
+
+const PUBLISH_DIALOG = 'Publish this rule?'
 
 const WELCOME: SiteRuleResource = {
   id: testId(1),
@@ -63,6 +75,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
         page(published.length > 0 ? [{ ...WELCOME, status: 'active' }] : [WELCOME]),
       )
     }),
+    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...WELCOME, status: 'active' })
@@ -74,11 +87,58 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
   await expect.element(screen.getByText('Active')).toBeInTheDocument()
+})
+
+// Publish from a row asks first, as on the detail page, with the review of that row's draft.
+test('Publish from the row menu confirms with the draft review and publishes only once confirmed', async () => {
+  const published: string[] = []
+  const reviewed: string[] = []
+  worker.use(
+    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesReview(({ params }) => {
+      reviewed.push(params.id)
+      return HttpResponse.json({
+        revision: 1,
+        authors: [connectionAuthor('agent.example')],
+        hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.HTTP] }],
+      })
+    }),
+    handleSiteRulesPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json({ ...WELCOME, status: 'active' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  await expect
+    .element(
+      dialog.getByRole('list', { name: 'Authors' }).getByText('Connection acting for Lena Park'),
+    )
+    .toBeVisible()
+  const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
+  await expect.element(host.getByText('hooks.example.net', { exact: true })).toBeVisible()
+  await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
+  expect(reviewed).toEqual([testId(1)])
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(published).toEqual([])
+
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => published).toEqual([testId(1)])
+  await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
 })
 
 test('deactivating an active rule calls deactivate', async () => {
@@ -104,6 +164,7 @@ test('deactivating an active rule calls deactivate', async () => {
 test('a failed publish shows the problem', async () => {
   worker.use(
     handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(() => problem(422, { detail: 'a Rule needs an Action' })),
   )
 
@@ -112,6 +173,7 @@ test('a failed publish shows the problem', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
   await expect.element(screen.getByText('a Rule needs an Action')).toBeInTheDocument()

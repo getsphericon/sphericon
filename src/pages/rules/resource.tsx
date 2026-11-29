@@ -12,6 +12,7 @@ import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/ru
 import { RuleDryRun } from './RuleDryRun.tsx'
 import { editedRule, ruleOperations, ruleSchema } from './ruleEditor.ts'
 import { RuleForm } from './RuleForm.tsx'
+import { usePublishReview } from './usePublishReview.tsx'
 
 const ruleResource = defineResource({
   schema: ruleSchema,
@@ -45,10 +46,13 @@ export function RuleCreatePage() {
 export function RuleEditPage() {
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesEditRoute.useParams()
+  // Publish asks first, with the review of the draft (ADR 0132), as on the Rule's page.
+  const publishReview = usePublishReview()
   return (
     <ruleResource.EditPage>
       {(rule, editor) => (
         <>
+          {publishReview.modal}
           <DraftActions
             pending={rule.live !== null && rule.draft !== null}
             publishable={editor.can('PUBLISH')}
@@ -57,7 +61,12 @@ export function RuleEditPage() {
             disabled={editor.busy}
             {...(editor.dirty && { unsaved: t(($) => $.leave.message) })}
             onPublish={() => {
-              void editor.run('PUBLISH')
+              publishReview.review({
+                ruleId,
+                publish: () => {
+                  void editor.run('PUBLISH')
+                },
+              })
             }}
             onRevert={() => {
               void editor.run('REVERT')

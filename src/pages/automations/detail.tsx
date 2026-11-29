@@ -151,8 +151,10 @@ function AutomationDetail() {
   // The version Publish arms: the draft, else the live version made active again (ADR 0156).
   const armed = automation.draft ?? automation.live
   const sendsEmail = armed?.steps.steps.some((step) => step.type === 'email')
-  // Publish shows the lint's warnings of the armed version's email steps first (ADR 0188).
-  const publishReview = usePublishReview(editedFlow(automation), automation.warnings)
+  // Publish asks first, with the review of the draft (ADR 0132) and the lint's warnings of the
+  // armed version's email steps (ADR 0188).
+  const publishReview = usePublishReview()
+  const flow = editedFlow(automation)
 
   return (
     <Stack>
@@ -170,7 +172,13 @@ function AutomationDetail() {
                 workspaceId={workspaceId}
                 resource={automation}
                 {...automationDraftActions(t)}
-                beforePublish={publishReview.review}
+                beforePublish={(publish) =>
+                  publishReview.review({
+                    automationId,
+                    checks: { flow, warnings: automation.warnings ?? [] },
+                    publish,
+                  })
+                }
               />
               <ButtonLink
                 variant="default"

@@ -35,6 +35,7 @@ import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/ap
 import { messageRevenueCells } from '../../utils/messageRevenue.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
+import { usePublishReview } from './usePublishReview.tsx'
 
 // The direction a column sorts in until the person turns it: by name A to Z, by creation the
 // newest first.
@@ -87,6 +88,10 @@ export function AutomationsListPage() {
       return true
     },
   })
+
+  // Publish from a row asks first with the review of the draft (ADR 0132); the list holds no
+  // lint warnings (the single read does), so the review stands alone here.
+  const publishReview = usePublishReview()
 
   const deactivateMutation = useResourceMutation({
     mutation: siteAutomationsDeactivateMutation(),
@@ -216,7 +221,13 @@ export function AutomationsListPage() {
         </MenuItemLink>
         {publishable ? (
           <Menu.Item
-            onClick={() => publishMutation.mutate({ path, body: { revision: record.revision } })}
+            onClick={() =>
+              publishReview.review({
+                automationId: record.id,
+                publish: () =>
+                  publishMutation.mutate({ path, body: { revision: record.revision } }),
+              })
+            }
           >
             {t(($) => $.automations.publish)}
           </Menu.Item>
@@ -236,6 +247,7 @@ export function AutomationsListPage() {
   return (
     <Stack flex={1}>
       <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
+      {publishReview.modal}
       <PagedTable
         page={page}
         onPageChange={(next) =>

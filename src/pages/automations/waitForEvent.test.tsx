@@ -21,6 +21,7 @@ import {
 } from '../../test/automationEditor.tsx'
 import { stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits a Wait for event (ADR 0124): a fork with its `arrived` and `timedOut` paths, and
@@ -299,6 +300,7 @@ test("Publish's refusal of a wait for an open without its unknown path shows in 
   worker.use(handleSiteAutomationsPublish(() => problem(422, { detail: refusal })))
 
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.element(screen.getByText(refusal)).toBeVisible()
 })
