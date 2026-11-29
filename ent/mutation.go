@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -184,6 +185,7 @@ const (
 	TypeIntegrationProviderState      = "IntegrationProviderState"
 	TypeInvitation                    = "Invitation"
 	TypeJoinDomain                    = "JoinDomain"
+	TypeKnownHost                     = "KnownHost"
 	TypeLegalDocumentDraft            = "LegalDocumentDraft"
 	TypeLegalDocumentVersion          = "LegalDocumentVersion"
 	TypeMembership                    = "Membership"
@@ -57357,6 +57359,679 @@ func (m *JoinDomainMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown JoinDomain edge %s", name)
 }
 
+// KnownHostMutation represents an operation that mutates the KnownHost nodes in the graph.
+type KnownHostMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	host             *string
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	user             *int64
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*KnownHost, error)
+	predicates       []predicate.KnownHost
+}
+
+var _ ent.Mutation = (*KnownHostMutation)(nil)
+
+// knownhostOption allows management of the mutation configuration using functional options.
+type knownhostOption func(*KnownHostMutation)
+
+// newKnownHostMutation creates new mutation for the KnownHost entity.
+func newKnownHostMutation(c config, op Op, opts ...knownhostOption) *KnownHostMutation {
+	m := &KnownHostMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeKnownHost,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withKnownHostID sets the ID field of the mutation.
+func withKnownHostID(id int64) knownhostOption {
+	return func(m *KnownHostMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *KnownHost
+		)
+		m.oldValue = func(ctx context.Context) (*KnownHost, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().KnownHost.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withKnownHost sets the old KnownHost of the mutation.
+func withKnownHost(node *KnownHost) knownhostOption {
+	return func(m *KnownHostMutation) {
+		m.oldValue = func(context.Context) (*KnownHost, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m KnownHostMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m KnownHostMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of KnownHost entities.
+func (m *KnownHostMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *KnownHostMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *KnownHostMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().KnownHost.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *KnownHostMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *KnownHostMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the KnownHost entity.
+// If the KnownHost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KnownHostMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *KnownHostMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *KnownHostMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *KnownHostMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the KnownHost entity.
+// If the KnownHost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KnownHostMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *KnownHostMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *KnownHostMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *KnownHostMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the KnownHost entity.
+// If the KnownHost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KnownHostMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *KnownHostMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetHost sets the "host" field.
+func (m *KnownHostMutation) SetHost(s string) {
+	m.host = &s
+}
+
+// Host returns the value of the "host" field in the mutation.
+func (m *KnownHostMutation) Host() (r string, exists bool) {
+	v := m.host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHost returns the old "host" field's value of the KnownHost entity.
+// If the KnownHost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KnownHostMutation) OldHost(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHost: %w", err)
+	}
+	return oldValue.Host, nil
+}
+
+// ResetHost resets all changes to the "host" field.
+func (m *KnownHostMutation) ResetHost() {
+	m.host = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *KnownHostMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *KnownHostMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the KnownHost entity.
+// If the KnownHost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KnownHostMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *KnownHostMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[knownhost.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *KnownHostMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[knownhost.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *KnownHostMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, knownhost.FieldUserID)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *KnownHostMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[knownhost.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *KnownHostMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *KnownHostMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *KnownHostMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *KnownHostMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[knownhost.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *KnownHostMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *KnownHostMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *KnownHostMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the KnownHostMutation builder.
+func (m *KnownHostMutation) Where(ps ...predicate.KnownHost) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the KnownHostMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *KnownHostMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.KnownHost, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *KnownHostMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *KnownHostMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (KnownHost).
+func (m *KnownHostMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *KnownHostMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, knownhost.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, knownhost.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, knownhost.FieldWorkspaceID)
+	}
+	if m.host != nil {
+		fields = append(fields, knownhost.FieldHost)
+	}
+	if m.user != nil {
+		fields = append(fields, knownhost.FieldUserID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *KnownHostMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case knownhost.FieldCreatedAt:
+		return m.CreatedAt()
+	case knownhost.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case knownhost.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case knownhost.FieldHost:
+		return m.Host()
+	case knownhost.FieldUserID:
+		return m.UserID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *KnownHostMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case knownhost.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case knownhost.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case knownhost.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case knownhost.FieldHost:
+		return m.OldHost(ctx)
+	case knownhost.FieldUserID:
+		return m.OldUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown KnownHost field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *KnownHostMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case knownhost.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case knownhost.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case knownhost.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case knownhost.FieldHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHost(v)
+		return nil
+	case knownhost.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown KnownHost field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *KnownHostMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *KnownHostMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *KnownHostMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown KnownHost numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *KnownHostMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(knownhost.FieldUserID) {
+		fields = append(fields, knownhost.FieldUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *KnownHostMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *KnownHostMutation) ClearField(name string) error {
+	switch name {
+	case knownhost.FieldUserID:
+		m.ClearUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown KnownHost nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *KnownHostMutation) ResetField(name string) error {
+	switch name {
+	case knownhost.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case knownhost.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case knownhost.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case knownhost.FieldHost:
+		m.ResetHost()
+		return nil
+	case knownhost.FieldUserID:
+		m.ResetUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown KnownHost field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *KnownHostMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, knownhost.EdgeWorkspace)
+	}
+	if m.user != nil {
+		edges = append(edges, knownhost.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *KnownHostMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case knownhost.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case knownhost.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *KnownHostMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *KnownHostMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *KnownHostMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, knownhost.EdgeWorkspace)
+	}
+	if m.cleareduser {
+		edges = append(edges, knownhost.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *KnownHostMutation) EdgeCleared(name string) bool {
+	switch name {
+	case knownhost.EdgeWorkspace:
+		return m.clearedworkspace
+	case knownhost.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *KnownHostMutation) ClearEdge(name string) error {
+	switch name {
+	case knownhost.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case knownhost.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown KnownHost unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *KnownHostMutation) ResetEdge(name string) error {
+	switch name {
+	case knownhost.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case knownhost.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown KnownHost edge %s", name)
+}
+
 // LegalDocumentDraftMutation represents an operation that mutates the LegalDocumentDraft nodes in the graph.
 type LegalDocumentDraftMutation struct {
 	config
@@ -101467,6 +102142,9 @@ type WorkspaceMutation struct {
 	tracking_domains                         map[int64]struct{}
 	removedtracking_domains                  map[int64]struct{}
 	clearedtracking_domains                  bool
+	known_hosts                              map[int64]struct{}
+	removedknown_hosts                       map[int64]struct{}
+	clearedknown_hosts                       bool
 	provider_limiters                        map[int64]struct{}
 	removedprovider_limiters                 map[int64]struct{}
 	clearedprovider_limiters                 bool
@@ -104249,6 +104927,60 @@ func (m *WorkspaceMutation) ResetTrackingDomains() {
 	m.tracking_domains = nil
 	m.clearedtracking_domains = false
 	m.removedtracking_domains = nil
+}
+
+// AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by ids.
+func (m *WorkspaceMutation) AddKnownHostIDs(ids ...int64) {
+	if m.known_hosts == nil {
+		m.known_hosts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.known_hosts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearKnownHosts clears the "known_hosts" edge to the KnownHost entity.
+func (m *WorkspaceMutation) ClearKnownHosts() {
+	m.clearedknown_hosts = true
+}
+
+// KnownHostsCleared reports if the "known_hosts" edge to the KnownHost entity was cleared.
+func (m *WorkspaceMutation) KnownHostsCleared() bool {
+	return m.clearedknown_hosts
+}
+
+// RemoveKnownHostIDs removes the "known_hosts" edge to the KnownHost entity by IDs.
+func (m *WorkspaceMutation) RemoveKnownHostIDs(ids ...int64) {
+	if m.removedknown_hosts == nil {
+		m.removedknown_hosts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.known_hosts, ids[i])
+		m.removedknown_hosts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedKnownHosts returns the removed IDs of the "known_hosts" edge to the KnownHost entity.
+func (m *WorkspaceMutation) RemovedKnownHostsIDs() (ids []int64) {
+	for id := range m.removedknown_hosts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// KnownHostsIDs returns the "known_hosts" edge IDs in the mutation.
+func (m *WorkspaceMutation) KnownHostsIDs() (ids []int64) {
+	for id := range m.known_hosts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetKnownHosts resets all changes to the "known_hosts" edge.
+func (m *WorkspaceMutation) ResetKnownHosts() {
+	m.known_hosts = nil
+	m.clearedknown_hosts = false
+	m.removedknown_hosts = nil
 }
 
 // AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by ids.
@@ -107610,7 +108342,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 69)
+	edges := make([]string, 0, 70)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -107673,6 +108405,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.tracking_domains != nil {
 		edges = append(edges, workspace.EdgeTrackingDomains)
+	}
+	if m.known_hosts != nil {
+		edges = append(edges, workspace.EdgeKnownHosts)
 	}
 	if m.provider_limiters != nil {
 		edges = append(edges, workspace.EdgeProviderLimiters)
@@ -107948,6 +108683,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 	case workspace.EdgeTrackingDomains:
 		ids := make([]ent.Value, 0, len(m.tracking_domains))
 		for id := range m.tracking_domains {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeKnownHosts:
+		ids := make([]ent.Value, 0, len(m.known_hosts))
+		for id := range m.known_hosts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -108243,7 +108984,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 69)
+	edges := make([]string, 0, 70)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -108306,6 +109047,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedtracking_domains != nil {
 		edges = append(edges, workspace.EdgeTrackingDomains)
+	}
+	if m.removedknown_hosts != nil {
+		edges = append(edges, workspace.EdgeKnownHosts)
 	}
 	if m.removedprovider_limiters != nil {
 		edges = append(edges, workspace.EdgeProviderLimiters)
@@ -108578,6 +109322,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 	case workspace.EdgeTrackingDomains:
 		ids := make([]ent.Value, 0, len(m.removedtracking_domains))
 		for id := range m.removedtracking_domains {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeKnownHosts:
+		ids := make([]ent.Value, 0, len(m.removedknown_hosts))
+		for id := range m.removedknown_hosts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -108869,7 +109619,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 69)
+	edges := make([]string, 0, 70)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -108932,6 +109682,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedtracking_domains {
 		edges = append(edges, workspace.EdgeTrackingDomains)
+	}
+	if m.clearedknown_hosts {
+		edges = append(edges, workspace.EdgeKnownHosts)
 	}
 	if m.clearedprovider_limiters {
 		edges = append(edges, workspace.EdgeProviderLimiters)
@@ -109126,6 +109879,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedjoin_domains
 	case workspace.EdgeTrackingDomains:
 		return m.clearedtracking_domains
+	case workspace.EdgeKnownHosts:
+		return m.clearedknown_hosts
 	case workspace.EdgeProviderLimiters:
 		return m.clearedprovider_limiters
 	case workspace.EdgeSendCapLimiters:
@@ -109303,6 +110058,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeTrackingDomains:
 		m.ResetTrackingDomains()
+		return nil
+	case workspace.EdgeKnownHosts:
+		m.ResetKnownHosts()
 		return nil
 	case workspace.EdgeProviderLimiters:
 		m.ResetProviderLimiters()
