@@ -33,6 +33,9 @@ test('General is not current on a page under settings', async () => {
   )
 
   await expect
+    .element(screen.getByRole('link', { name: 'Channels', exact: true }))
+    .toHaveAttribute('href', '/workspaces/AcmeWs01/settings/channels')
+  await expect
     .element(screen.getByRole('link', { name: 'Team and security', exact: true }))
     .toHaveAttribute('aria-current', 'page')
   await expect

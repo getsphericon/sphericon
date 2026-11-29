@@ -67,6 +67,9 @@ test('the people group is open on one of its pages', async () => {
   )
 
   await expect.element(screen.getByRole('link', { name: 'Contacts', exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Suppression list', exact: true }))
+    .toBeVisible()
 })
 
 test('the email sections sit under one group, closed until one of them is viewed', async () => {
@@ -75,7 +78,7 @@ test('the email sections sit under one group, closed until one of them is viewed
   await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Channels', exact: true }))
-    .toHaveAttribute('href', '/workspaces/AcmeWs01/channels')
+    .not.toBeInTheDocument()
   await expect.element(screen.getByText('Emails', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Templates', exact: true }))

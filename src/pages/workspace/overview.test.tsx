@@ -195,7 +195,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/emails')
+    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels?channel=email')
   await expect
     .element(screen.getByText('2 runs of Welcome series failed this week.'))
     .toBeInTheDocument()
@@ -231,7 +231,7 @@ test('a refused integration links to the form that saves its credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Save its credentials' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/emails?integration=${testId(8)}`)
+    .toHaveAttribute('href', `/workspaces/TestWs01/settings/channels?integration=${testId(8)}`)
 })
 
 test('refused integrations in one row each link to their own credentials', async () => {
@@ -269,10 +269,10 @@ test('refused integrations in one row each link to their own credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'News bot' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/emails?integration=${testId(9)}`)
+    .toHaveAttribute('href', `/workspaces/TestWs01/settings/channels?integration=${testId(9)}`)
   await expect
     .element(screen.getByRole('link', { name: 'Twilio' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/emails?integration=${testId(8)}`)
+    .toHaveAttribute('href', `/workspaces/TestWs01/settings/channels?integration=${testId(8)}`)
 })
 
 test('items of one kind are one sentence that names them all, with one link', async () => {
@@ -505,7 +505,7 @@ test('an unfinished checklist is shown with its steps', async () => {
   await expect.element(screen.getByText('Waiting for DNS')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Connect Twilio' }))
-    .toHaveAttribute('href', expect.stringContaining('/settings/emails'))
+    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels?channel=sms')
 })
 
 test('a finished checklist is not shown', async () => {

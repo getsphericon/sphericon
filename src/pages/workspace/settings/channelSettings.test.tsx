@@ -8,13 +8,13 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { Route as emailsRoute } from '../../../routes/workspaces/$workspaceId/settings/emails.tsx'
+import { Route as channelsRoute } from '../../../routes/workspaces/$workspaceId/settings/channels.tsx'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { EmailsPage } from './emails.tsx'
+import { ChannelsPage } from '../channels.tsx'
 
 const workspace = workspacePayload({
   postalAddress: '',
@@ -30,8 +30,8 @@ test('shows the providers and the sending domains', async () => {
   )
 
   const { screen } = await renderWithRouter(
-    <EmailsPage />,
-    routeMount(emailsRoute, { workspaceId: 'TestWs01' }),
+    <ChannelsPage />,
+    withSearch(routeMount(channelsRoute, { workspaceId: 'TestWs01' }), { channel: 'email' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
@@ -50,8 +50,8 @@ test('shows the Send cap the platform set, apart from the Provider limit', async
   )
 
   const { screen } = await renderWithRouter(
-    <EmailsPage />,
-    routeMount(emailsRoute, { workspaceId: 'TestWs01' }),
+    <ChannelsPage />,
+    routeMount(channelsRoute, { workspaceId: 'TestWs01' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Send cap' })).toBeInTheDocument()
@@ -70,11 +70,11 @@ test('shows no Send cap when none applies', async () => {
   )
 
   const { screen } = await renderWithRouter(
-    <EmailsPage />,
-    routeMount(emailsRoute, { workspaceId: 'TestWs01' }),
+    <ChannelsPage />,
+    routeMount(channelsRoute, { workspaceId: 'TestWs01' }),
   )
 
-  await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Channels' })).toBeInTheDocument()
   await expect.element(screen.getByRole('heading', { name: 'Send cap' })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Set by the platform')).not.toBeInTheDocument()
 })
@@ -115,10 +115,10 @@ test('a link to an Integration opens the form that saves its credentials', async
     }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = routeMount(emailsRoute, { workspaceId: 'TestWs01' })
+  const mount = routeMount(channelsRoute, { workspaceId: 'TestWs01' })
 
   const { screen, router } = await renderWithRouter(
-    <EmailsPage />,
+    <ChannelsPage />,
     withSearch(mount, { integration: testId(8) }),
   )
 
@@ -126,7 +126,7 @@ test('a link to an Integration opens the form that saves its credentials', async
   await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => router.state.location.search).toEqual({})
+  await expect.poll(() => router.state.location.search).toEqual({ channel: 'telegram' })
   expect(router.state.location.pathname).toBe(mount.initialPath)
   expect(router.history.length).toBe(1)
 })
