@@ -18,28 +18,33 @@ type Pick struct {
 	Startable []int // a spec's sub-issues with no open blocker; the ticket itself when it has none
 	Outside   []int // open blockers outside the spec (the ticket's own blockers)
 	Unlocks   int   // open tickets outside it that one of its tickets blocks directly
+	Taken     []int // open pull requests that close it: someone is on it already
 }
 
 // Frontier answers "what can be taken next": every spec and every standalone ready-for-agent
-// ticket, the ones that wait for nothing outside them first, then the ones that unlock the most
-// other work, then the ones with more tickets to start at once.
+// ticket: the free ones (no open pull request closes them) before the taken, those that wait for
+// nothing outside them first, then the ones that unlock the most other work, then the ones with more
+// tickets to start at once.
 func Frontier(nodes []Node) []Pick {
 	blocks := map[int][]int{}
-	for _, n := range nodes {
+	for i := range nodes {
+		n := &nodes[i]
 		for _, b := range n.BlockedBy {
 			blocks[b] = append(blocks[b], n.Number)
 		}
 	}
 	byNumber := make(map[int]Node, len(nodes))
-	for _, n := range nodes {
-		byNumber[n.Number] = n
+	for i := range nodes {
+		n := &nodes[i]
+		byNumber[n.Number] = *n
 	}
-	pick := func(n Node, members []int) Pick {
+	pick := func(n *Node, members []int) Pick {
 		inside := map[int]bool{n.Number: true}
 		for _, m := range members {
 			inside[m] = true
 		}
-		p := Pick{Number: n.Number, Title: n.Title, Spec: len(n.SubIssues) > 0, Open: len(members)}
+		p := Pick{Number: n.Number, Title: n.Title, Spec: len(n.SubIssues) > 0, Open: len(members),
+			Taken: n.PullRequests}
 		outside, unlocked := map[int]bool{}, map[int]bool{}
 		for _, m := range members {
 			if len(byNumber[m].BlockedBy) == 0 {
@@ -62,7 +67,8 @@ func Frontier(nodes []Node) []Pick {
 		return p
 	}
 	var picks []Pick
-	for _, n := range nodes {
+	for i := range nodes {
+		n := &nodes[i]
 		switch {
 		case len(n.SubIssues) > 0:
 			picks = append(picks, pick(n, n.SubIssues))
@@ -72,6 +78,7 @@ func Frontier(nodes []Node) []Pick {
 	}
 	slices.SortStableFunc(picks, func(a, b Pick) int {
 		return cmp.Or(
+			cmp.Compare(len(a.Taken), len(b.Taken)),
 			cmp.Compare(len(a.Outside), len(b.Outside)),
 			cmp.Compare(b.Unlocks, a.Unlocks),
 			cmp.Compare(len(b.Startable), len(a.Startable)),
@@ -99,6 +106,9 @@ func (p Pick) String() string {
 	}
 	if len(p.Outside) > 0 {
 		fmt.Fprintf(&b, "\n  waits for %s", refs(p.Outside))
+	}
+	if len(p.Taken) > 0 {
+		fmt.Fprintf(&b, "\n  taken: closed by the open %s", refs(p.Taken))
 	}
 	return b.String()
 }

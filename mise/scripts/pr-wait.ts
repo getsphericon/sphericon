@@ -40,11 +40,11 @@ function sleep(seconds: number): void {
 const merge = process.env.usage_merge === 'true'
 let pr = process.env.usage_pr ?? ''
 if (pr === '') {
-  const view = gh(['pr', 'view', '--json', 'number', '--jq', '.number'])
-  if (view.status !== 0) {
-    fail(`no pull request for this branch: ${view.err}`)
+  const current = gh(['pr', 'view', '--json', 'number', '--jq', '.number'])
+  if (current.status !== 0) {
+    fail(`no pull request for this branch: ${current.err}`)
   }
-  pr = view.out
+  pr = current.out
 }
 if (!/^\d+$/.test(pr)) {
   fail(`'${pr}' is not a pull request number`)
@@ -127,39 +127,65 @@ function reportFailures(list: Check[]): never {
   fail(`#${pr} is red`)
 }
 
+function view(field: string): string {
+  return gh(['pr', 'view', pr, '--json', field, '--jq', `.${field}`]).out
+}
+
+// GitHub computes the merge state after the checks settle and reads UNKNOWN until then.
+function mergeState(): string {
+  for (let i = 0; i < 6; i++) {
+    const state = view('mergeStateStatus')
+    if (state !== 'UNKNOWN') {
+      return state
+    }
+    sleep(5)
+  }
+  return 'UNKNOWN'
+}
+
 for (let rebases = 0; ; rebases++) {
+  // The commit whose checks are watched: the merge is refused if the head moves on from it.
+  const head = view('headRefOid')
   const list = waitForChecks()
   if (list.some((c) => c.bucket === 'fail' || c.bucket === 'cancel')) {
     reportFailures(list)
   }
-  process.stdout.write(`#${pr}: CI green\n`)
+  if (view('headRefOid') !== head) {
+    process.stdout.write(`#${pr}: the branch moved on while CI ran, waiting for the new head\n`)
+    continue
+  }
+  process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
   if (!merge) {
     process.exit(0)
   }
 
-  const state = gh([
-    'pr',
-    'view',
-    pr,
-    '--json',
-    'mergeStateStatus',
-    '--jq',
-    '.mergeStateStatus',
-  ]).out
+  const state = mergeState()
   if (state === 'BEHIND' && rebases < 3) {
     process.stdout.write(`#${pr}: behind main, rebasing it and waiting for CI again\n`)
     const update = gh(['pr', 'update-branch', pr, '--rebase'])
     if (update.status !== 0) {
       fail(`gh pr update-branch: ${update.err}`)
     }
-    sleep(pollSeconds)
+    // Until GitHub reports the rebased head: before that, the old head's green checks would answer.
+    for (let i = 0; view('headRefOid') === head; i++) {
+      if (i === 24) {
+        fail('the rebased head did not show up within two minutes')
+      }
+      sleep(5)
+    }
     continue
   }
-  const merged = gh(['pr', 'merge', pr, '--squash'])
-  if (merged.status !== 0) {
-    fail(`gh pr merge (${state}): ${merged.err}`)
+  // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
+  // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
+  if (state !== 'CLEAN') {
+    fail(`#${pr} is green but its merge state is ${state}; merge it by hand once that is resolved`)
   }
-  const oid = gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out
-  process.stdout.write(`#${pr}: merged as ${oid}\n`)
+  const merged = gh(['pr', 'merge', pr, '--squash', '--match-head-commit', head])
+  if (merged.status !== 0) {
+    fail(`gh pr merge: ${merged.err}`)
+  }
+  process.stdout.write(
+    `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
+  )
   process.exit(0)
 }

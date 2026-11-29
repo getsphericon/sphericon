@@ -383,7 +383,7 @@ if [ "$used_gb" -le "$limit_gb" ]; then
 elif [ -z "$apply" ]; then
   echo "would trim the Go build cache to the entries used within a day ($used_gb GB, limit $limit_gb GB)"
 else
-  find "$cache" -mindepth 2 -type f -mmin +1440 -delete
+  find "$cache" -mindepth 2 -maxdepth 2 -path "$cache/[0-9a-f][0-9a-f]/*" -type f -mmin +1440 -delete
   echo "trimmed the Go build cache to the entries used within a day ($used_gb GB before, now $(( $(du -sk "$cache" | cut -f1) / 1024 / 1024 )) GB)"
 fi
 '''
@@ -715,7 +715,7 @@ description = "Each named issue, or every open ready-for-agent issue, is ready f
 run = "go run ./tools/ticketcheck issues"
 
 ["tickets:frontier"]
-description = "What can be taken next: every spec (with its tickets startable now) and every standalone ready-for-agent ticket, those that wait for nothing outside them first, then by how many open tickets they unlock; one GraphQL query through gh"
+description = "What can be taken next: every spec (with its tickets startable now) and every standalone ready-for-agent ticket, those that wait for nothing outside them first, then by how many open tickets they unlock, and last those an open pull request already closes; one GraphQL query through gh"
 run = "go run ./tools/ticketcheck frontier"
 
 ["tickets:graph"]
