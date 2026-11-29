@@ -4,9 +4,17 @@
 // Workspace-level reasons and Outbound send the source-level ones, each from this list.
 package holdreason
 
-import "github.com/samber/lo"
+import (
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
+)
 
 // Reason is why a send is Held.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new reason is added by adding
+// its constant, then following the lint errors, which name order and source below among the tables
+// and switches that do not list it.
 type Reason string
 
 // The Workspace-level reasons: they describe the Workspace, not one send, and the layout's banner
@@ -34,18 +42,23 @@ const (
 	ProviderRefused Reason = "provider_refused"
 )
 
-// all is every reason, Workspace-level first.
-var all = []Reason{
-	WorkspaceSuspended, WorkspacePendingDeletion, StaffHold,
-	NoIntegration, UnverifiedDomain, ProviderStopped, ProviderRefused,
+// order is every reason, Workspace-level first.
+var order = closedset.Order[Reason]{
+	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
+	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6,
+}
+
+// source says of every reason whether it is source-level (a member fixes it on what sends) rather
+// than Workspace-level.
+var source = map[Reason]bool{
+	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
+	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true,
 }
 
 // Values is every reason, as an ent enum column takes them.
-func (Reason) Values() []string {
-	return lo.Map(all, func(r Reason, _ int) string { return string(r) })
-}
+func (Reason) Values() []string { return order.Values() }
 
-// Source is the source-level reasons.
+// Source is the source-level reasons, in order.
 func Source() []Reason {
-	return []Reason{NoIntegration, UnverifiedDomain, ProviderStopped, ProviderRefused}
+	return lo.Filter(order.Members(), func(r Reason, _ int) bool { return source[r] })
 }

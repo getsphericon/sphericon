@@ -29,9 +29,10 @@ func Message(reason holdreason.Reason) string {
 		return "this workspace is deleted and pending erasure"
 	case holdreason.StaffHold:
 		return "sending is on hold for this workspace"
-	default:
-		return ""
+	case holdreason.NoIntegration, holdreason.UnverifiedDomain, holdreason.ProviderStopped, holdreason.ProviderRefused:
+		// A source-level reason: Outbound send words it (outboundmessages.HoldDetail).
 	}
+	return ""
 }
 
 // ActiveAt is the one rule for an active hold: its expiry is after now. It exists only as

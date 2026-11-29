@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -84,8 +85,8 @@ type PathFigures struct {
 type StepFigures struct {
 	StepID          automationstep.ID
 	Sent, Skipped   int
-	SkippedByReason []skipreason.Count
-	WaitingByCause  []deferralcause.Count
+	SkippedByReason []closedset.Count[skipreason.Reason]
+	WaitingByCause  []closedset.Count[deferralcause.Cause]
 	SingleZone      int
 }
 
@@ -95,8 +96,8 @@ type VersionStepFigures struct {
 	Version         int
 	StepID          automationstep.ID
 	Sent, Skipped   int
-	SkippedByReason []skipreason.Count
-	WaitingByCause  []deferralcause.Count
+	SkippedByReason []closedset.Count[skipreason.Reason]
+	WaitingByCause  []closedset.Count[deferralcause.Cause]
 	SingleZone      int
 }
 
@@ -429,7 +430,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 			if k.versionID == v.ID {
 				figures = append(figures, VersionStepFigures{
 					Version: v.Version, StepID: k.stepID, Sent: c.sent, Skipped: c.skipped, SingleZone: c.singleZone,
-					SkippedByReason: skipreason.Counts(c.skippedBy), WaitingByCause: deferralcause.Counts(c.waiting),
+					SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
 				})
 			}
 		}
@@ -457,7 +458,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 		sum := sums[stepID]
 		return StepFigures{
 			StepID: stepID, Sent: sum.sent, Skipped: sum.skipped, SingleZone: sum.singleZone,
-			SkippedByReason: skipreason.Counts(sum.skippedBy), WaitingByCause: deferralcause.Counts(sum.waiting),
+			SkippedByReason: closedset.Counts(skipreason.All(), sum.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), sum.waiting),
 		}
 	})
 	return nil

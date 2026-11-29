@@ -10,21 +10,29 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 )
 
-func TestAPITokenRoundTripsThroughItsValueAndParses(t *testing.T) {
-	prefix := credentials.GenerateTokenPrefix()
-	secret := credentials.GenerateTokenSecret()
-	assert.Len(t, prefix, 12)
-	assert.Len(t, secret, 40)
+func TestAGeneratedCredentialParsesBackIntoItsParts(t *testing.T) {
+	for _, kind := range []credentials.Kind{credentials.APIToken, credentials.ServiceCredential} {
+		issued := kind.Generate()
+		assert.Len(t, issued.Prefix, 12)
+		assert.Len(t, issued.Secret, 40)
 
-	parsed := credentials.ParseToken(credentials.TokenValue(prefix, secret))
-	require.NotNil(t, parsed)
-	assert.Equal(t, prefix, parsed.Prefix)
-	assert.Equal(t, secret, parsed.Secret)
+		parsed := kind.Parse(issued.Value)
+		require.NotNil(t, parsed)
+		assert.Equal(t, issued.Parts, *parsed)
+	}
 }
 
-func TestParseTokenRejectsMalformedValues(t *testing.T) {
+func TestACredentialValueIsItsTagThenItsParts(t *testing.T) {
+	value := credentials.APIToken.Value("prefix", "secret")
+	assert.Equal(t, "omtk_prefix_secret", value)
+
+	service := credentials.ServiceCredential.Value("prefix", "secret")
+	assert.Equal(t, "smsc_prefix_secret", service)
+}
+
+func TestParseRejectsMalformedValues(t *testing.T) {
 	prefix, secret := strings.Repeat("p", 12), strings.Repeat("s", 40)
-	require.NotNil(t, credentials.ParseToken("omtk_"+prefix+"_"+secret), "the well-formed base of the cases below")
+	require.NotNil(t, credentials.APIToken.Parse("omtk_"+prefix+"_"+secret), "the well-formed base of the cases below")
 	for _, bad := range []string{
 		"", "omtk", "omtk_" + prefix, "xxxx_" + prefix + "_" + secret, "omtk__" + secret,
 		"omtk_" + strings.ToUpper(prefix) + "_" + secret,
@@ -32,15 +40,15 @@ func TestParseTokenRejectsMalformedValues(t *testing.T) {
 		"omtk_" + prefix[1:] + "_" + secret, "omtk_" + prefix + "p_" + secret,
 		"omtk_" + prefix + "_" + secret[1:], "omtk_" + prefix + "_" + secret + "s",
 	} {
-		assert.Nil(t, credentials.ParseToken(bad), "%q", bad)
+		assert.Nil(t, credentials.APIToken.Parse(bad), "%q", bad)
 	}
 }
 
 func TestGeneratedPrefixesAndSecretsDrawFromTheWholeAlphabetOnly(t *testing.T) {
 	prefixChars, secretChars := map[rune]bool{}, map[rune]bool{}
 	for range 300 {
-		prefix := credentials.GenerateTokenPrefix()
-		secret := credentials.GenerateTokenSecret()
+		issued := credentials.APIToken.Generate()
+		prefix, secret := issued.Prefix, issued.Secret
 		assert.Regexp(t, `^[a-z0-9]{12}$`, prefix)
 		assert.Regexp(t, `^[A-Za-z0-9_-]{40}$`, secret)
 		for _, c := range prefix {
@@ -55,14 +63,11 @@ func TestGeneratedPrefixesAndSecretsDrawFromTheWholeAlphabetOnly(t *testing.T) {
 }
 
 func TestAPITokenAndServiceCredentialDoNotParseAsEachOther(t *testing.T) {
-	prefix, secret, value := credentials.GenerateServiceCredential()
-	parsed := credentials.ParseServiceCredential(value)
-	require.NotNil(t, parsed)
-	assert.Equal(t, prefix, parsed.Prefix)
-	assert.Equal(t, secret, parsed.Secret)
+	issued := credentials.ServiceCredential.Generate()
+	token := credentials.APIToken.Value(issued.Prefix, issued.Secret)
 
-	assert.Nil(t, credentials.ParseToken(value))
-	assert.Nil(t, credentials.ParseServiceCredential(credentials.TokenValue(prefix, secret)))
+	assert.Nil(t, credentials.APIToken.Parse(issued.Value))
+	assert.Nil(t, credentials.ServiceCredential.Parse(token))
 }
 
 func TestSecretHashVerifiesOnlyTheOriginal(t *testing.T) {

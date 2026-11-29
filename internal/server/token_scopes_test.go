@@ -53,9 +53,9 @@ func TestAnUnusableTokenAnswers401WhateverItsScopes(t *testing.T) {
 	for name, bearer := range map[string]string{
 		"missing":      "",
 		"malformed":    "not-a-token",
-		"wrong secret": credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
-		"revoked":      credentials.TokenValue(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret),
-		"expired":      credentials.TokenValue(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
+		"wrong secret": credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
+		"revoked":      credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret),
+		"expired":      credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
 	} {
 		var got answer
 		c := env.ExternalVia(t, bearer, capture(&got))

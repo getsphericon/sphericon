@@ -91,13 +91,12 @@ func DefaultLimits() Limits {
 	}
 }
 
-// Rendered is the editor's export of a document.
+// Rendered is the editor's export of a document. It has no plain-text part: the sender derives
+// one from the final HTML, tracked links and footer included (ADR 0056).
 type Rendered struct {
 	// HTML is the full email document, unformatted: no whitespace the editor's markup does not
 	// hold itself, so a whole email can be one line.
 	HTML string
-	// Text is the plain-text part derived from it.
-	Text string
 }
 
 // Renderer renders and validates documents. It is safe for concurrent use. The zero value is not
@@ -121,7 +120,8 @@ type Renderer struct {
 type Engine interface {
 	// Check answers nil when the document fits the editor's schema, else an *InvalidError.
 	Check(doc []byte) error
-	// Export renders a document that passed Check.
+	// Export renders a document, refusing one that does not fit the editor's schema as Check
+	// does: Render calls it alone.
 	Export(doc []byte) (Rendered, error)
 }
 
@@ -179,7 +179,7 @@ func (r *Renderer) Warm(ctx context.Context) <-chan struct{} {
 	go func() {
 		defer close(done)
 		began := time.Now()
-		err := r.withRuntime(ctx, r.config(), true, func(*vm) error { return nil })
+		err := r.withRuntime(ctx, true, func(*vm) error { return nil })
 		if err != nil {
 			slog.WarnContext(ctx, "document runtime warm-up failed", "error", err, "duration_ms", time.Since(began).Milliseconds())
 			return
@@ -187,15 +187,6 @@ func (r *Renderer) Warm(ctx context.Context) <-chan struct{} {
 		slog.InfoContext(ctx, "document runtime ready", "duration_ms", time.Since(began).Milliseconds())
 	}()
 	return done
-}
-
-type callConfig struct {
-	timeout      time.Duration
-	memoryGrowth uint64
-}
-
-func (r *Renderer) config() callConfig {
-	return callConfig{timeout: r.limits.Timeout, memoryGrowth: r.limits.MemoryGrowth}
 }
 
 // Validate answers nil when doc is a document the editor can hold and Render can export, else an
@@ -210,13 +201,14 @@ func (r *Renderer) Validate(ctx context.Context, doc []byte) error {
 		}
 		return r.engine.Check(doc)
 	}
-	return r.withRuntime(ctx, r.config(), false, func(rt *vm) error {
+	return r.withRuntime(ctx, false, func(rt *vm) error {
 		return rt.checkDoc(doc)
 	})
 }
 
-// Render validates doc and exports it as an email: HTML and a plain-text part. It never repairs a
-// document; an invalid one is refused with the reason.
+// Render validates doc and exports it as an email's HTML. It never repairs a document; an invalid
+// one is refused with the reason, the one Validate gives. The editor's schema is checked by the
+// export itself, so a render parses the document in the runtime once.
 func (r *Renderer) Render(ctx context.Context, doc []byte) (Rendered, error) {
 	root, err := r.prepare(doc)
 	if err != nil {
@@ -226,16 +218,10 @@ func (r *Renderer) Render(ctx context.Context, doc []byte) (Rendered, error) {
 		if err := ctx.Err(); err != nil {
 			return Rendered{}, err
 		}
-		if err := r.engine.Check(doc); err != nil {
-			return Rendered{}, err
-		}
 		return r.engine.Export(doc)
 	}
 	var out Rendered
-	err = r.withRuntime(ctx, r.config(), holdsCodeBlock(root), func(rt *vm) error {
-		if err := rt.checkDoc(doc); err != nil {
-			return err
-		}
+	err = r.withRuntime(ctx, holdsCodeBlock(root), func(rt *vm) error {
 		var err error
 		out, err = rt.renderDoc(doc)
 		return err
@@ -274,7 +260,7 @@ func holdsCodeBlock(node any) bool {
 // registered on it when languages asks for them. Readying the runtime (waiting for one, starting
 // one, registering the languages) waits no longer than ctx and the Renderer's StartTimeout. A
 // runtime that was stopped, or whose state is unknown after an error, is discarded.
-func (r *Renderer) withRuntime(ctx context.Context, cfg callConfig, languages bool, fn func(*vm) error) error {
+func (r *Renderer) withRuntime(ctx context.Context, languages bool, fn func(*vm) error) error {
 	readyCtx, cancel := context.WithTimeout(ctx, r.limits.StartTimeout)
 	res, err := r.acquire(readyCtx, languages)
 	// Read before cancel, which would end readyCtx whatever became of the call.
@@ -294,12 +280,12 @@ func (r *Renderer) withRuntime(ctx context.Context, cfg callConfig, languages bo
 	keep := false
 	defer func() { settle(res, keep) }()
 	rt := res.Value()
-	stop := rt.guard(ctx, cfg)
+	stop := rt.guard(ctx, r.limits.Timeout, r.limits.MemoryGrowth)
 	err = fn(rt)
-	reason := stop()
+	stopped := stop()
 	switch {
-	case reason != stopNone:
-		return reason.err(ctx)
+	case stopped != nil:
+		return stopped
 	case err != nil && !errors.Is(err, ErrInvalid):
 		return err
 	}

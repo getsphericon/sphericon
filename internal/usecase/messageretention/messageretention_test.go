@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -145,15 +146,15 @@ func TestPrunedMessagesStayUnderTheirVersionAndStep(t *testing.T) {
 
 	firstEmail := automationstep.ID("2a17428c-014b-5b9e-866e-a08363b2780d")
 	drip := figures[fixtures.AutomationOnboardingDripID]
-	none := deferralcause.Counts(nil)
+	none := closedset.Counts(deferralcause.All(), nil)
 	// Version 1's skip was pruned before, version 2's now: each keeps its reason (ADR 0178).
-	suppressed := skipreason.Counts(map[skipreason.Reason]int{skipreason.Suppressed: 1})
-	noDestination := skipreason.Counts(map[skipreason.Reason]int{skipreason.NoDestination: 1})
+	suppressed := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.Suppressed: 1})
+	noDestination := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.NoDestination: 1})
 	assert.Equal(t, []automations.VersionStepFigures{
 		{Version: 1, StepID: firstEmail, Sent: 4, Skipped: 1, SkippedByReason: suppressed, WaitingByCause: none},
 		{Version: 2, StepID: firstEmail, Skipped: 1, SkippedByReason: noDestination, WaitingByCause: none},
 	}, drip.VersionSteps)
-	both := skipreason.Counts(map[skipreason.Reason]int{skipreason.Suppressed: 1, skipreason.NoDestination: 1})
+	both := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.Suppressed: 1, skipreason.NoDestination: 1})
 	assert.Equal(t, []automations.StepFigures{{StepID: firstEmail, Sent: 4, Skipped: 2, SkippedByReason: both, WaitingByCause: none}}, drip.Steps)
 }
 

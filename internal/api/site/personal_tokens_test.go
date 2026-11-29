@@ -49,9 +49,9 @@ func personalTokensOf(t *testing.T, env *testhelper.TestEnv, email string, works
 
 // The fixture Personal tokens (fixtures/api_tokens.yml), as their Users were shown them at minting.
 var (
-	melsToken  = credentials.TokenValue(fixtures.VehementMemberPersonalTokenPrefix, fixtures.VehementMemberPersonalTokenSecret)
-	adasToken  = credentials.TokenValue(fixtures.VehementAdminPersonalTokenPrefix, fixtures.VehementAdminPersonalTokenSecret)
-	ritasToken = credentials.TokenValue(fixtures.UmbrellaRitaPersonalTokenPrefix, fixtures.UmbrellaRitaPersonalTokenSecret)
+	melsToken  = credentials.APIToken.Value(fixtures.VehementMemberPersonalTokenPrefix, fixtures.VehementMemberPersonalTokenSecret)
+	adasToken  = credentials.APIToken.Value(fixtures.VehementAdminPersonalTokenPrefix, fixtures.VehementAdminPersonalTokenSecret)
+	ritasToken = credentials.APIToken.Value(fixtures.UmbrellaRitaPersonalTokenPrefix, fixtures.UmbrellaRitaPersonalTokenSecret)
 )
 
 // A member mints a Personal token of her own: its secret is shown once, it calls /api within its

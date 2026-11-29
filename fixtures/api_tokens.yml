@@ -106,7 +106,8 @@
 
 # The token a contributor gives an MCP client (CONTRIBUTING.md, Dev accounts): it reads and
 # writes Contacts, Segments, Broadcasts and Templates, and has no mcp:send, so no send tool.
-# The prefix is lowercase letters and digits only: ParseToken rejects an underscore in it.
+# The prefix is lowercase letters and digits only: credentials.APIToken.Parse rejects an underscore
+# in it.
 - id: 20006 # fixture: BrightpathDevMcpToken
   name: 'Dev MCP'
   prefix: 'devmcp000001'
@@ -118,7 +119,7 @@
 
 # Personal tokens (ADR 0061): an API token of a Membership, minted on /site, with no client. Mel's
 # and Ada's in Vehement (workspace 91), Rita's in Umbrella (workspace 4, the Two-factor
-# requirement). The token is credentials.TokenValue(<Name>Prefix, <Name>Secret).
+# requirement). The token is credentials.APIToken.Value(<Name>Prefix, <Name>Secret).
 - id: 7600 # fixture: VehementMemberPersonalToken
   name: import script
   prefix: vehmelpers01

@@ -3,10 +3,7 @@
 // contract's channel enums carry. It is a leaf, so the ent schema types those columns with it.
 package channels
 
-import (
-	"cmp"
-	"slices"
-)
+import "github.com/getsphericon/sphericon/internal/kernel/closedset"
 
 // Channel identifies a delivery medium.
 //
@@ -27,20 +24,10 @@ const (
 )
 
 // rank is every Channel with its place in the order the columns list them.
-var rank = map[Channel]int{Email: 0, Telegram: 1, SMS: 2}
+var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2}
 
 // Values is every Channel as a string, for the ent enum columns typed with it.
-func (Channel) Values() []string {
-	values := make([]string, 0, len(rank))
-	for c := range rank {
-		values = append(values, string(c))
-	}
-	slices.SortFunc(values, func(a, b string) int { return cmp.Compare(rank[Channel(a)], rank[Channel(b)]) })
-	return values
-}
+func (Channel) Values() []string { return rank.Values() }
 
 // Valid reports whether c is a Channel: one a stored or signed value may name.
-func (c Channel) Valid() bool {
-	_, ok := rank[c]
-	return ok
-}
+func (c Channel) Valid() bool { return rank.Has(c) }

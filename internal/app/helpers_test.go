@@ -94,7 +94,7 @@ func (c inProcess) Do(r *http.Request) (*http.Response, error) {
 type bearer struct{}
 
 func (bearer) BearerAuth(context.Context, externalapi.OperationName) (externalapi.BearerAuth, error) {
-	return externalapi.BearerAuth{Token: credentials.TokenValue(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)}, nil
+	return externalapi.BearerAuth{Token: credentials.APIToken.Value(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)}, nil
 }
 
 // externalClient is the app's /api, called in process with the fixture token that carries every

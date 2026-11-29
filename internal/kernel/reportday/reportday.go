@@ -1,65 +1,17 @@
 // Package reportday is the Report day of ADR 0057: a calendar day in the Workspace time zone.
-// It loads the zone and cuts a trailing window of whole local days, so every report counts days
-// the same way and a 23- or 25-hour day at a daylight-saving change is one bucket.
+// It cuts a trailing window of whole local days in a zone internal/kernel/timezone loaded, so every
+// report counts days the same way and a 23- or 25-hour day at a daylight-saving change is one
+// bucket.
 package reportday
 
 import (
-	"errors"
-	"fmt"
-	"sync"
 	"time"
-	// The zone database is linked into the binary, so a zone loads on a host that has none
-	// installed or an older one: the host's database is still read first.
-	_ "time/tzdata"
 
 	"entgo.io/ent/dialect/sql"
 )
 
-// ErrUnknownZone is a name the zone database does not know.
-var ErrUnknownZone = errors.New("unknown time zone")
-
 // Format is the layout of a Report day's label.
 const Format = time.DateOnly
-
-// Name is the zone name a Workspace's timezone column stands for: UTC while unset.
-func Name(name *string) string {
-	if name == nil {
-		return "UTC"
-	}
-	return *name
-}
-
-// Location is the zone named by a Workspace's timezone column; an unset one (nil) is UTC.
-func Location(name *string) (*time.Location, error) {
-	if name == nil {
-		return time.UTC, nil
-	}
-	return Load(*name)
-}
-
-// loaded holds every zone Load has read, by name: time.LoadLocation reads and parses the zone
-// file on each call, and a send loads one per recipient. Only known names are kept, so the map is
-// bounded by the zone database.
-var loaded sync.Map
-
-// Load is the zone an IANA name stands for. The empty name and "Local" (the machine's zone,
-// which no Workspace may depend on) are refused like any unknown name.
-func Load(name string) (*time.Location, error) {
-	if name == "" || name == "Local" {
-		return nil, fmt.Errorf("%w: %q", ErrUnknownZone, name)
-	}
-	if v, ok := loaded.Load(name); ok {
-		if loc, ok := v.(*time.Location); ok {
-			return loc, nil
-		}
-	}
-	loc, err := time.LoadLocation(name)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %q", ErrUnknownZone, name)
-	}
-	loaded.Store(name, loc)
-	return loc, nil
-}
 
 // Window is a run of whole Report days: Since is the first instant of the first day, Until the
 // first instant after the last (exclusive), and Dates one label per day, oldest first.

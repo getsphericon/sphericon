@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -95,8 +96,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 )
 
@@ -1008,6 +1009,10 @@ type Converter interface {
 	SkippedReasonToResource(source skipreason.Reason) siteapi.SkippedReason
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) siteapi.DeferralCause
+	// goverter:map Member Reason
+	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) siteapi.SkippedReasonCount
+	// goverter:map Member Cause
+	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) siteapi.DeferralCauseCount
 	// goverter:enum:transform value
 	TrackingStateToResource(source trackingdomain.State) siteapi.TrackingState
 	// goverter:enum:transform value
@@ -1240,7 +1245,7 @@ func durationSeconds(d *time.Duration) siteapi.NilInt64 {
 
 // workspaceTimezone is the Workspace time zone, UTC while an Owner has not set one (ADR 0057).
 func workspaceTimezone(v *string) siteapi.TimeZoneName {
-	return siteapi.TimeZoneName(reportday.Name(v))
+	return siteapi.TimeZoneName(timezone.Name(v))
 }
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).

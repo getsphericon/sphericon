@@ -34,7 +34,7 @@ func TestMintStoresAHashedTokenAndReturnsTheValueOnce(t *testing.T) {
 	assert.NotNil(t, got.Token.ExpiresAt)
 	assert.Equal(t, int64(fixtures.AcmeID), got.Token.WorkspaceID)
 
-	parsed := credentials.ParseToken(got.Value)
+	parsed := credentials.APIToken.Parse(got.Value)
 	require.NotNil(t, parsed, "the value is a well-formed token")
 	assert.Equal(t, got.Token.Prefix, parsed.Prefix)
 	assert.True(t, credentials.VerifySecret(parsed.Secret, got.Token.SecretHash))

@@ -30,7 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -180,13 +180,13 @@ var ErrEngagementTrackingDefault = validation.RefuseField(fieldname.EngagementTr
 var ErrUnknownCurrency = validation.RefuseField(fieldname.ReportingCurrency, "workspaces: unknown currency code", i18n.ErrorsCurrencyUnknown)
 
 // ErrUnknownZone refuses a Workspace or a User time zone the zone database does not know. It
-// wraps reportday.ErrUnknownZone.
+// wraps timezone.ErrUnknown.
 var ErrUnknownZone = validation.RefuseField(fieldname.Timezone, "workspaces: unknown time zone", i18n.ErrorsTimezoneUnknown)
 
 // CheckZone refuses with ErrUnknownZone an IANA name the zone database does not know.
 func CheckZone(name string) error {
-	if _, err := reportday.Load(name); err != nil {
-		if errors.Is(err, reportday.ErrUnknownZone) {
+	if _, err := timezone.Load(name); err != nil {
+		if errors.Is(err, timezone.ErrUnknown) {
 			return fmt.Errorf("%w: %w", ErrUnknownZone, err)
 		}
 		return err

@@ -37,7 +37,7 @@ import (
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("api_tokens_prefix_key", "the prefix is drawn at random (credentials.GenerateTokenPrefix)"),
+	db.Fault("api_tokens_prefix_key", "the prefix is drawn at random (credentials.APIToken.Generate)"),
 	db.Fault("oauth_refresh_tokens_token_hash_key", "the refresh token is drawn at random and stored as its hash"),
 )
 
@@ -120,13 +120,12 @@ func checked(in Input) (name string, scopes []string, err error) {
 // mint stores a token of name and scopes, the Workspace's when owner is nil and otherwise that
 // Membership's own, and returns it with its secret.
 func mint(ctx context.Context, s *ent.Scoped, name string, scopes []string, expiresAt *time.Time, owner *int64) (Minted, error) {
-	prefix := credentials.GenerateTokenPrefix()
-	secret := credentials.GenerateTokenSecret()
+	issued := credentials.APIToken.Generate()
 
 	create := s.ApiToken().Create().
 		SetName(name).
-		SetPrefix(prefix).
-		SetSecretHash(credentials.HashSecret(secret)).
+		SetPrefix(issued.Prefix).
+		SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetScopes(scopes).
 		SetNillableExpiresAt(expiresAt).
 		SetNillableMembershipID(owner)
@@ -134,7 +133,7 @@ func mint(ctx context.Context, s *ent.Scoped, name string, scopes []string, expi
 	if err != nil {
 		return Minted{}, err
 	}
-	return Minted{Token: token, Value: credentials.TokenValue(prefix, secret)}, nil
+	return Minted{Token: token, Value: issued.Value}, nil
 }
 
 // MintWithin is Mint for a token acting as minter: every requested scope must be

@@ -63,7 +63,7 @@ and auth scheme:
   the `staff` license and always serves the core `GET /tls/ask`): the public mux answers 404 for it.
   Handlers and security handler in `ee/api/staff` (`service.go`) over the module `ee/domain/insights/workspaceoversight` and, for the credential, the module `ee/domain/identity/servicecredentials`; every operation names its scopes in
   `ServiceOperationScopes`, generated from the `@requiresServiceScopes(#[ServiceScope.…])` on each TypeSpec operation (an empty list = any valid credential; a missing declaration fails `tsp compile`; no entry = refused to all). Tests: `env.Internal`, `env.ServiceClient`
-  with a fixture credential (`testhelper.ServiceCredentialValue`).
+  with a fixture credential (`credentials.ServiceCredential.Value` of its prefix and secret).
 
 ## Sign-in
 

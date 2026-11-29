@@ -17,7 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -121,7 +121,7 @@ func ValueDate(value any, workspace *time.Location) (Date, bool) {
 // Zone(nil, workspace) is the Workspace time zone, in which ValueDate reads a value. A Workspace
 // zone the database does not load is an error: it was checked when it was written.
 func Zone(contact, workspace *string) (*time.Location, error) {
-	fallback, err := reportday.Location(workspace)
+	fallback, err := timezone.Location(workspace)
 	if err != nil {
 		return nil, fmt.Errorf("workspace time zone: %w", err)
 	}
@@ -137,7 +137,7 @@ func contactZone(name *string) (*time.Location, bool) {
 	if name == nil {
 		return nil, false
 	}
-	loc, err := reportday.Load(*name)
+	loc, err := timezone.Load(*name)
 	return loc, err == nil
 }
 

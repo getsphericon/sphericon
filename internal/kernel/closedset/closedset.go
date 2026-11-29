@@ -1,0 +1,60 @@
+// Package closedset lists the members of a closed enum (rule 19 of docs/standards/review-rules.md)
+// from the one table the enum keeps of them: an Order, a map literal keyed by the enum that the
+// closedenum analyzer checks names every member. A member added to the enum without its place there
+// fails the lint, so the lists read from it (an ent enum column's values, a report's counts) never
+// miss one.
+package closedset
+
+import (
+	"cmp"
+	"slices"
+)
+
+// Order is every member of a closed enum with its place in the order the enum lists them: the
+// order of an ent enum column's values, of a check constraint's arms, of a report's counts. The
+// places are distinct; members that shared one would follow each other by value.
+type Order[T ~string] map[T]int
+
+// Members is every member, in order.
+func (o Order[T]) Members() []T {
+	members := make([]T, 0, len(o))
+	for m := range o {
+		members = append(members, m)
+	}
+	slices.SortFunc(members, func(a, b T) int { return cmp.Or(cmp.Compare(o[a], o[b]), cmp.Compare(a, b)) })
+	return members
+}
+
+// Values is every member as a string, in order, as an ent enum column typed with the enum takes
+// them.
+func (o Order[T]) Values() []string {
+	members := o.Members()
+	values := make([]string, len(members))
+	for i, m := range members {
+		values[i] = string(m)
+	}
+	return values
+}
+
+// Has reports whether m is a member: one a stored or signed value may name.
+func (o Order[T]) Has(m T) bool {
+	_, ok := o[m]
+	return ok
+}
+
+// Count is how many of something one member counts: the sends Skipped for a reason, the ones
+// waiting for a cause.
+type Count[T ~string] struct {
+	Member T
+	Count  int
+}
+
+// Counts lists the count by holds of every member, in the order of members: a member by lacks
+// reads zero, so a report names every member whatever its rows hold.
+func Counts[T ~string](members []T, by map[T]int) []Count[T] {
+	counts := make([]Count[T], len(members))
+	for i, m := range members {
+		counts[i] = Count[T]{Member: m, Count: by[m]}
+	}
+	return counts
+}

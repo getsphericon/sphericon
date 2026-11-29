@@ -151,10 +151,9 @@ const (
 // HoldDetail words a Hold reason for a human (an API problem detail). The single place the wording
 // lives, so every surface that reports a Held outcome agrees.
 func HoldDetail(reason holdreason.Reason) string {
-	if msg := holds.Message(reason); msg != "" {
-		return msg
-	}
 	switch reason {
+	case holdreason.WorkspaceSuspended, holdreason.WorkspacePendingDeletion, holdreason.StaffHold:
+		return holds.Message(reason)
 	case holdreason.NoIntegration:
 		return "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default"
 	case holdreason.UnverifiedDomain:
@@ -163,9 +162,8 @@ func HoldDetail(reason holdreason.Reason) string {
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:
 		return "the provider refused the integration's credentials or account: save the integration again with working ones"
-	default:
-		return "sending is currently on hold for this workspace: " + string(reason)
 	}
+	return "sending is currently on hold for this workspace: " + string(reason)
 }
 
 // RefuseDetail words the reason a Test send was Refused for a human, as HoldDetail does a Hold's.

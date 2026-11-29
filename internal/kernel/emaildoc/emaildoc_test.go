@@ -69,7 +69,6 @@ func TestRenderMatchesGolden(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, string(want), got.HTML,
 				"the render changed: a dependency update altered the editor's output (rerun with -update to accept it)")
-			require.NotEmpty(t, got.Text)
 		})
 	}
 }
@@ -259,8 +258,8 @@ func TestValidationGivesReasons(t *testing.T) {
 				require.ErrorContains(t, err, part)
 			}
 
-			_, err = shared().Render(t.Context(), tc.doc)
-			require.ErrorIs(t, err, emaildoc.ErrInvalid, "Render refuses what Validate refuses")
+			_, rendered := shared().Render(t.Context(), tc.doc)
+			require.EqualError(t, rendered, err.Error(), "Render refuses what Validate refuses, for the same reason")
 		})
 	}
 }

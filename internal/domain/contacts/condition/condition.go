@@ -53,8 +53,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -347,7 +347,7 @@ func (c *compiler) location(ctx context.Context) (*time.Location, error) {
 	if err != nil {
 		return nil, err
 	}
-	loc, err := reportday.Location(ws.Timezone)
+	loc, err := timezone.Location(ws.Timezone)
 	if err != nil {
 		return nil, fmt.Errorf("workspace time zone: %w", err)
 	}

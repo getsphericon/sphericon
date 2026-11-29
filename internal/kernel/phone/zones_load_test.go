@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Every zone the Sending window may judge a number by loads (ADR 0134): a zone that fails to load
@@ -15,7 +15,7 @@ import (
 func TestEveryZoneANumberMayBeInLoads(t *testing.T) {
 	for _, number := range exampleNumbers() {
 		for _, zone := range phone.Zones(number) {
-			_, err := reportday.Load(zone)
+			_, err := timezone.Load(zone)
 			assert.NoError(t, err, "%s of %s", zone, number)
 		}
 	}

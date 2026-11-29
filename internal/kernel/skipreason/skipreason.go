@@ -4,13 +4,13 @@
 // Send-eligibility gives the first five; Outbound send the rest.
 package skipreason
 
-import (
-	"slices"
-
-	"github.com/samber/lo"
-)
+import "github.com/getsphericon/sphericon/internal/kernel/closedset"
 
 // Reason is why a send is Skipped.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new reason is added by adding
+// its constant, then following the lint errors, which name order below among the tables and
+// switches that do not list it, and TestEveryReasonHasItsColumnInTheFigures.
 type Reason string
 
 // The reasons Send-eligibility gives a Destination (ADR 0001, 0013, 0077, 0163).
@@ -43,32 +43,14 @@ const (
 	FrequencyCap Reason = "frequency_cap"
 )
 
-// all is every reason, Send-eligibility's first.
-var all = []Reason{
-	Suppressed, UnsubscribedEverything, UnsubscribedSource, ControlGroup, Unconfirmed,
-	NoDestination, ContactErased, NoLocalTime, FrequencyCap,
+// order is every reason, Send-eligibility's first.
+var order = closedset.Order[Reason]{
+	Suppressed: 0, UnsubscribedEverything: 1, UnsubscribedSource: 2, ControlGroup: 3, Unconfirmed: 4,
+	NoDestination: 5, ContactErased: 6, NoLocalTime: 7, FrequencyCap: 8,
 }
 
 // All is every reason, in the order of the closed list.
-func All() []Reason { return slices.Clone(all) }
+func All() []Reason { return order.Members() }
 
 // Values is every reason, as an ent enum column takes them.
-func (Reason) Values() []string {
-	return lo.Map(all, func(r Reason, _ int) string { return string(r) })
-}
-
-// Count is how many sends were Skipped for one reason.
-type Count struct {
-	Reason Reason
-	Count  int
-}
-
-// Counts lists the count by holds of every reason, in the order of the closed list: a reason by
-// lacks reads zero, so a report names every reason whatever its rows hold.
-func Counts(by map[Reason]int) []Count {
-	counts := make([]Count, len(all))
-	for i, r := range all {
-		counts[i] = Count{Reason: r, Count: by[r]}
-	}
-	return counts
-}
+func (Reason) Values() []string { return order.Values() }

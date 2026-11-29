@@ -79,7 +79,7 @@ func (env *TestEnv) SiteAnonymous(t *testing.T) *siteapi.Client {
 // (scopes contacts, tokens and events, read and write).
 func (env *TestEnv) ExternalAnchor(t *testing.T) *externalapi.Client {
 	t.Helper()
-	return env.ExternalWithToken(t, credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
+	return env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 }
 
 // ExternalScoped returns an /api client bearing a fresh Acme token that has
@@ -100,16 +100,15 @@ func (env *TestEnv) ScopedBearer(t *testing.T, scopes ...apitokens.Scope) string
 // tests, e.g. fixtures.GlobexID).
 func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) string {
 	t.Helper()
-	prefix := credentials.GenerateTokenPrefix()
-	secret := credentials.GenerateTokenSecret()
+	issued := credentials.APIToken.Generate()
 	// test writes: a token of exactly the scopes the caller names, through the production hash
 	// (internal/AGENTS.md, Actors): no fixture can hold every scope set a test asks for.
 	_, err := env.DB.ApiToken.Create().
-		SetName("actor-token").SetPrefix(prefix).SetSecretHash(credentials.HashSecret(secret)).SetScopes(scopeStrings(scopes)).
+		SetName("actor-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
 		SetWorkspaceID(workspaceID).
 		Save(t.Context())
 	require.NoError(t, err)
-	return credentials.TokenValue(prefix, secret)
+	return issued.Value
 }
 
 // fixtureOAuthClientID is the anchor OAuth client of fixtures/oauth_clients.yml.
@@ -131,15 +130,14 @@ func (env *TestEnv) ConnectionBearerIn(t *testing.T, workspaceID int64, email st
 		Where(membership.WorkspaceID(workspaceID), membership.HasUserWith(user.EmailEqualFold(email))).
 		Only(t.Context())
 	require.NoError(t, err)
-	prefix := credentials.GenerateTokenPrefix()
-	secret := credentials.GenerateTokenSecret()
+	issued := credentials.APIToken.Generate()
 	// test writes: as ScopedBearerFor, a Connection of exactly the scopes the caller names.
 	_, err = env.DB.ApiToken.Create().
-		SetName("Fixture Connector").SetPrefix(prefix).SetSecretHash(credentials.HashSecret(secret)).SetScopes(scopeStrings(scopes)).
+		SetName("Fixture Connector").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
 		SetWorkspaceID(workspaceID).SetMembershipID(m.ID).SetOauthClientID(fixtureOAuthClientID).
 		Save(t.Context())
 	require.NoError(t, err)
-	return credentials.TokenValue(prefix, secret)
+	return issued.Value
 }
 
 // ExternalAnonymous returns an /api client carrying no credential.

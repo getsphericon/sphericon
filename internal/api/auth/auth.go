@@ -242,7 +242,7 @@ func guardedAuth[T any](ctx context.Context, authenticate func() (T, error), cha
 }
 
 func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
-	parsed := credentials.ParseToken(t.Token)
+	parsed := credentials.APIToken.Parse(t.Token)
 	if parsed == nil {
 		return ctx, ErrUnauthorized
 	}

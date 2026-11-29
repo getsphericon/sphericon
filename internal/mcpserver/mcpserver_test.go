@@ -645,7 +645,7 @@ func TestMCPEmailsSendAcceptsTrack(t *testing.T) {
 // lists no send tool.
 func TestMCPDevTokenReadsAndWritesBrightpath(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, credentials.TokenValue(fixtures.BrightpathDevMcpTokenPrefix, fixtures.BrightpathDevMcpTokenSecret))
+	s := env.MCPClient(t, credentials.APIToken.Value(fixtures.BrightpathDevMcpTokenPrefix, fixtures.BrightpathDevMcpTokenSecret))
 
 	names := toolNames(listedTools(t, s))
 	assert.Contains(t, names, "contacts_create")

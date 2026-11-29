@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -72,8 +73,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // automationVersionOrNull is a version of the Automation, or null when it has none.
@@ -906,6 +907,10 @@ type Converter interface {
 	SkippedReasonToResource(source skipreason.Reason) externalapi.SkippedReason
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) externalapi.DeferralCause
+	// goverter:map Member Reason
+	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) externalapi.SkippedReasonCount
+	// goverter:map Member Cause
+	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
 	// goverter:enum:transform value
 	TransactionalSendStatusToResource(source outboundmessages.TransactionalStatus) externalapi.TransactionalSendStatus
 	// goverter:enum:transform value
@@ -955,7 +960,7 @@ func maxPerDay(n int) externalapi.MaxPerDay { return externalapi.MaxPerDay(narro
 
 // workspaceTimezone is the Workspace time zone, UTC while an Owner has not set one (ADR 0057).
 func workspaceTimezone(v *string) externalapi.TimeZoneName {
-	return externalapi.TimeZoneName(reportday.Name(v))
+	return externalapi.TimeZoneName(timezone.Name(v))
 }
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).

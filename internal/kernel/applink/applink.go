@@ -15,23 +15,21 @@ import (
 // Link is a path of the Instance with its query: String is the relative link, and On the absolute
 // one.
 type Link struct {
-	// path is the path as it reads, escaped the path with each parameter escaped as one segment.
-	path, escaped string
-	query         url.Values
+	// path is the path as a link writes it: the prefix or the pattern as written, each parameter
+	// escaped as one path segment.
+	path  string
+	query url.Values
 }
 
 // At is the link of a path: prefix as written (a constant of paths), then each segment escaped as
 // one path segment.
 func At(prefix string, segments ...string) Link {
-	var path, escaped strings.Builder
-	prefix = strings.TrimSuffix(prefix, "/")
-	path.WriteString(prefix)
-	escaped.WriteString(prefix)
+	var path strings.Builder
+	path.WriteString(strings.TrimSuffix(prefix, "/"))
 	for _, s := range segments {
-		path.WriteString("/" + s)
-		escaped.WriteString("/" + url.PathEscape(s))
+		path.WriteString("/" + url.PathEscape(s))
 	}
-	return Link{path: path.String(), escaped: escaped.String()}
+	return Link{path: path.String()}
 }
 
 // With is l with the parameters of q added to its query.
@@ -47,17 +45,15 @@ func (l Link) With(q url.Values) Link {
 	return l
 }
 
-// String is the relative link: the escaped path and, when there is one, the query.
+// String is the relative link: the path and, when it has any parameter, the query.
 func (l Link) String() string {
-	if len(l.query) == 0 {
-		return l.escaped
+	query := l.query.Encode()
+	if query == "" {
+		return l.path
 	}
-	return l.escaped + "?" + l.query.Encode()
+	return l.path + "?" + query
 }
 
-// On is the absolute link on o; on no origin (empty) it is the relative link.
-func (l Link) On(o origin.Origin) string {
-	scheme, host, _ := strings.Cut(o.String(), "://")
-	u := url.URL{Scheme: scheme, Host: host, Path: l.path, RawPath: l.escaped, RawQuery: l.query.Encode()}
-	return u.String()
-}
+// On is the absolute link on o; on no origin (empty) it is the relative link. An Origin is a scheme
+// and a host with no path, so the link follows it as written.
+func (l Link) On(o origin.Origin) string { return o.String() + l.String() }

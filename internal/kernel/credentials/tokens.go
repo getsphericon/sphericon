@@ -14,66 +14,106 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/randtext"
 )
 
+// Kind is a credential its holder presents as `<tag>_<prefix>_<secret>`: an API token (`omtk`) or
+// a Service credential (`smsc`). The prefix is the public half, by which the credential is looked
+// up; the secret is stored only by its hash (HashSecret). The tags differ, so a value of one kind
+// never parses as the other.
+type Kind struct {
+	tag string
+	// re matches a value of the kind and captures its prefix and its secret. Both have exactly the
+	// generated length, so a value of any other shape is refused before it costs a database lookup.
+	re *regexp.Regexp
+}
+
+// The kinds of credential the application issues.
+var (
+	// APIToken is a Workspace's API token, a Personal token or a Connection (ADR 0061).
+	APIToken = newKind("omtk")
+	// ServiceCredential is a credential of a service that calls the Service API.
+	ServiceCredential = newKind("smsc")
+)
+
 const (
-	tokenPrefix      = "omtk"
-	collectKeyPrefix = "omck"
-	ingestKeyPrefix  = "omik"
+	collectKeyTag = "omck"
+	ingestKeyTag  = "omik"
 
 	prefixAlphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
 	prefixLen      = 12
 	secretLen      = 40
 )
 
-var tokenRe = prefixedTokenRe(tokenPrefix)
-
-// prefixedTokenRe matches `<kind>_<prefix>_<secret>` and captures the prefix and the secret.
-// Both have exactly the generated length, so a value of any other shape is refused before
-// it costs a database lookup.
-func prefixedTokenRe(kind string) *regexp.Regexp {
-	return regexp.MustCompile(fmt.Sprintf(`^%s_([a-z0-9]{%d})_([A-Za-z0-9_-]{%d})$`,
-		regexp.QuoteMeta(kind), prefixLen, secretLen))
+func newKind(tag string) Kind {
+	return Kind{tag: tag, re: regexp.MustCompile(fmt.Sprintf(`^%s_([a-z0-9]{%d})_([A-Za-z0-9_-]{%d})$`,
+		regexp.QuoteMeta(tag), prefixLen, secretLen))}
 }
 
-type ParsedToken struct {
+// Parts are the two halves of a credential's value.
+type Parts struct {
 	Prefix string
 	Secret string
 }
 
-// GenerateTokenPrefix returns prefixLen random characters of [a-z0-9]: the public half of an API
-// token or a service credential, by which it is looked up.
-func GenerateTokenPrefix() string {
+// Issued is a credential just generated: its parts, which are stored (the secret by its hash), and
+// the value its holder is shown once.
+type Issued struct {
+	Parts
+
+	Value string
+}
+
+// Generate draws a new credential of the kind.
+func (k Kind) Generate() Issued {
+	parts := Parts{Prefix: generatePrefix(), Secret: GenerateTokenSecret()}
+	return Issued{Parts: parts, Value: k.Value(parts.Prefix, parts.Secret)}
+}
+
+// Value is what the holder of a credential of the kind with these parts presents.
+func (k Kind) Value(prefix, secret string) string {
+	return k.tag + "_" + prefix + "_" + secret
+}
+
+// Parse splits a presented value into its parts; nil when the value is not shaped like a
+// credential of the kind.
+func (k Kind) Parse(value string) *Parts {
+	m := k.re.FindStringSubmatch(value)
+	if m == nil {
+		return nil
+	}
+	return &Parts{Prefix: m[1], Secret: m[2]}
+}
+
+// generatePrefix returns prefixLen random characters of [a-z0-9]: the public half of a credential.
+func generatePrefix() string {
 	return randtext.FromAlphabet(prefixAlphabet, prefixLen)
 }
 
 // GenerateTokenSecret returns secretLen URL-safe base64 characters. secretLen is a multiple of
-// 4, so the random bytes fill every character and the last one carries no zero padding bits.
-// Like GenerateTokenPrefix it returns no error: crypto/rand.Read never fails (the runtime aborts
-// if the system source does).
+// 4, so the random bytes fill every character and the last one carries no zero padding bits. It
+// is the secret of a credential of every Kind, and the whole of a random token that is looked up
+// by its hash (an Invitation's, a Binding's, a download link's). It returns no error:
+// crypto/rand.Read never fails (the runtime aborts if the system source does).
 func GenerateTokenSecret() string {
 	b := make([]byte, base64.RawURLEncoding.DecodedLen(secretLen))
 	_, _ = rand.Read(b)
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 
-func TokenValue(prefix, secret string) string {
-	return tokenPrefix + "_" + prefix + "_" + secret
-}
-
 // GenerateCollectKey returns a per-workspace collect write-key (x-collect-key).
 func GenerateCollectKey() string {
-	return prefixedKey(collectKeyPrefix)
+	return prefixedKey(collectKeyTag)
 }
 
 // GenerateIngestKey returns an Integration's hook key (POST /hooks/{key}): the
 // address of one Integration's inbound provider callbacks, which also names its
 // Workspace. Unlike the collect key it is never exposed in the browser tracker.
 func GenerateIngestKey() string {
-	return prefixedKey(ingestKeyPrefix)
+	return prefixedKey(ingestKeyTag)
 }
 
-// prefixedKey returns `<kind>_<secret>` with a fresh secret.
-func prefixedKey(kind string) string {
-	return kind + "_" + GenerateTokenSecret()
+// prefixedKey returns `<tag>_<secret>` with a fresh secret. A collect or an ingest key has no
+// prefix: it is looked up by its whole value and never parsed, so it is no Kind.
+func prefixedKey(tag string) string {
+	return tag + "_" + GenerateTokenSecret()
 }
 
 // HashSecret is the stored form of a generated secret: its SHA-256 hex.
@@ -87,17 +127,4 @@ func HashSecret(secret string) string {
 // VerifySecret reports whether secret hashes to the stored hash, in constant time.
 func VerifySecret(secret, hash string) bool {
 	return subtle.ConstantTimeCompare([]byte(HashSecret(secret)), []byte(hash)) == 1
-}
-
-func ParseToken(value string) *ParsedToken {
-	return parseWith(tokenRe, value)
-}
-
-// parseWith splits value by a prefixedTokenRe pattern; nil when it does not match.
-func parseWith(re *regexp.Regexp, value string) *ParsedToken {
-	m := re.FindStringSubmatch(value)
-	if m == nil {
-		return nil
-	}
-	return &ParsedToken{Prefix: m[1], Secret: m[2]}
 }

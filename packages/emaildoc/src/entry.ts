@@ -55,20 +55,36 @@ function nodeType(name: string) {
   return type
 }
 
-// Returns null when the document fits the editor's schema, else ProseMirror's reason.
-function check(json: string): string | null {
+// The document parsed and checked against the editor's schema, or ProseMirror's reason it does not
+// fit.
+function checked(json: string): { doc: Doc } | { invalid: string } {
   try {
-    parse(json).check()
-    return null
+    const doc = parse(json)
+    doc.check()
+    return { doc }
   } catch (error) {
-    return error instanceof Error ? error.message : String(error)
+    return { invalid: error instanceof Error ? error.message : String(error) }
   }
 }
 
-// Returns a promise of {"html","text"} as a JSON string.
+// Returns null when the document fits the editor's schema, else ProseMirror's reason.
+function check(json: string): string | null {
+  const result = checked(json)
+  return 'invalid' in result ? result.invalid : null
+}
+
+// Returns a promise of {"html"} as a JSON string, or of {"invalid"} with check's reason for a
+// document that does not fit the editor's schema: a render checks the document itself, so the host
+// does not call check first.
 async function render(json: string): Promise<string> {
-  const doc = withContainer(parse(json))
-  doc.check()
+  const result = checked(json)
+  if ('invalid' in result) {
+    return JSON.stringify({ invalid: result.invalid })
+  }
+  const doc = withContainer(result.doc)
+  if (doc !== result.doc) {
+    doc.check()
+  }
   const editor = {
     schema,
     state: { doc },
@@ -77,9 +93,10 @@ async function render(json: string): Promise<string> {
   }
   // The HTML is stored and sent, and read as source only in the Test inbox's HTML tab: Prettier's
   // pass would be most of a render's time under goja and inflate the body, so it is skipped and
-  // `html` is the unformatted export.
-  const { html, text } = await composeReactEmail({ editor, pretty: false })
-  return JSON.stringify({ html, text })
+  // `html` is the unformatted export. The plain-text part composeReactEmail would derive from it is
+  // not computed (build.ts): the sender derives its own from the final HTML.
+  const { html } = await composeReactEmail({ editor, pretty: false })
+  return JSON.stringify({ html })
 }
 
 // What an agent may write: every node and mark with its content expression and its attributes'

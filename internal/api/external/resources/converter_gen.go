@@ -48,6 +48,7 @@ import (
 	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
+	closedset "github.com/getsphericon/sphericon/internal/kernel/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -440,13 +441,13 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	if source.Figures.SkippedByReason != nil {
 		externalapiBroadcastReport.SkippedByReason = make([]external.SkippedReasonCount, len(source.Figures.SkippedByReason))
 		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			externalapiBroadcastReport.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.Figures.SkippedByReason[i])
+			externalapiBroadcastReport.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
 		}
 	}
 	if source.Figures.WaitingByCause != nil {
 		externalapiBroadcastReport.WaitingByCause = make([]external.DeferralCauseCount, len(source.Figures.WaitingByCause))
 		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			externalapiBroadcastReport.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.Figures.WaitingByCause[j])
+			externalapiBroadcastReport.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 		}
 	}
 	externalapiBroadcastReport.SingleZoneCount = nilInt32(source.Figures.SingleZone)
@@ -907,6 +908,12 @@ func (c *ConverterImpl) DateTriggerToResource(source datetrigger.Date) external.
 	externalapiDateTrigger.OffsetDays = dateOffsetDays(source.OffsetDays)
 	externalapiDateTrigger.LocalTime = external.LocalTime(source.LocalTime)
 	return externalapiDateTrigger
+}
+func (c *ConverterImpl) DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) external.DeferralCauseCount {
+	var externalapiDeferralCauseCount external.DeferralCauseCount
+	externalapiDeferralCauseCount.Cause = c.DeferralCauseToResource(source.Member)
+	externalapiDeferralCauseCount.Count = count(source.Count)
+	return externalapiDeferralCauseCount
 }
 func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) external.DeferralCause {
 	var externalapiDeferralCause external.DeferralCause
@@ -2114,6 +2121,12 @@ func (c *ConverterImpl) SkippedEntryToResource(source *ent.AutomationSkippedEntr
 	}
 	return externalapiSkippedEntryResource
 }
+func (c *ConverterImpl) SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) external.SkippedReasonCount {
+	var externalapiSkippedReasonCount external.SkippedReasonCount
+	externalapiSkippedReasonCount.Reason = c.SkippedReasonToResource(source.Member)
+	externalapiSkippedReasonCount.Count = count(source.Count)
+	return externalapiSkippedReasonCount
+}
 func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) external.SkippedReason {
 	var externalapiSkippedReason external.SkippedReason
 	switch source {
@@ -2769,13 +2782,13 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	if source.SkippedByReason != nil {
 		externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
 		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationStepFigures.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.SkippedByReason[i])
+			externalapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 		}
 	}
 	if source.WaitingByCause != nil {
 		externalapiAutomationStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
 		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationStepFigures.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.WaitingByCause[j])
+			externalapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 		}
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
@@ -2790,13 +2803,13 @@ func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVers
 	if source.SkippedByReason != nil {
 		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
 		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.SkippedByReason[i])
+			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 		}
 	}
 	if source.WaitingByCause != nil {
 		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
 		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.WaitingByCause[j])
+			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 		}
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
@@ -2812,12 +2825,6 @@ func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUn
 }
 func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationstep.ID) external.StepId {
 	return external.StepId(source)
-}
-func (c *ConverterImpl) deferralcauseCountToExternalapiDeferralCauseCount(source deferralcause.Count) external.DeferralCauseCount {
-	var externalapiDeferralCauseCount external.DeferralCauseCount
-	externalapiDeferralCauseCount.Cause = c.DeferralCauseToResource(source.Cause)
-	externalapiDeferralCauseCount.Count = count(source.Count)
-	return externalapiDeferralCauseCount
 }
 func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(source emaildoc.AgentAttr) external.EmailSchemaAttribute {
 	var externalapiEmailSchemaAttribute external.EmailSchemaAttribute
@@ -2895,10 +2902,4 @@ func (c *ConverterImpl) schemaCapturedHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Name = source.Name
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
-}
-func (c *ConverterImpl) skipreasonCountToExternalapiSkippedReasonCount(source skipreason.Count) external.SkippedReasonCount {
-	var externalapiSkippedReasonCount external.SkippedReasonCount
-	externalapiSkippedReasonCount.Reason = c.SkippedReasonToResource(source.Reason)
-	externalapiSkippedReasonCount.Count = count(source.Count)
-	return externalapiSkippedReasonCount
 }

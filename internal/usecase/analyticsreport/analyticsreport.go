@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Window is the selectable trailing window in Report days, today included.
@@ -126,7 +127,7 @@ func (m *UseCase) days(ctx context.Context, s *ent.Scoped, w Window) (reportday.
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	loc, err := reportday.Location(ws.Timezone)
+	loc, err := timezone.Location(ws.Timezone)
 	if err != nil {
 		return reportday.Window{}, err
 	}
