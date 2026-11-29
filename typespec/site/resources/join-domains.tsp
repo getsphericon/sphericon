@@ -20,10 +20,10 @@ model SiteJoinDomainResource {
   record: DnsRecord;
 
   /** When the TXT record was most recently checked (null = never) */
-  lastCheckedAt?: Timestamp | null;
+  lastCheckedAt: Timestamp | null;
 
   /** When the domain most recently became verified (null = pending) */
-  verifiedAt?: Timestamp | null;
+  verifiedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

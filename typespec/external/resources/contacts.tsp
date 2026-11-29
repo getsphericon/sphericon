@@ -13,45 +13,45 @@ model ContactResource {
   @key
   id: EntityId;
 
-  /** The customer's own user id — an alias key. May be absent. */
-  subjectId?: string | null;
+  /** The customer's own user id — an alias key. May be null. */
+  subjectId: string | null;
 
-  /** Email address — an alias key. May be absent for anonymous contacts. */
-  email?: EmailAddress | null;
+  /** Email address — an alias key. May be null for anonymous contacts. */
+  email: EmailAddress | null;
 
-  /** Phone number in E.164 (`+14155550100`) — an alias key. May be absent. */
-  phone?: string | null;
+  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
+  phone: string | null;
 
   /** First name */
   @untrusted
-  firstName?: string | null;
+  firstName: string | null;
 
   /** Last name */
   @untrusted
-  lastName?: string | null;
+  lastName: string | null;
 
   /** IANA time zone identifier */
-  timeZone?: TimeZoneName | null;
+  timeZone: TimeZoneName | null;
 
   /** ISO 3166-1 alpha-2 country code */
-  country?: CountryCode | null;
+  country: CountryCode | null;
 
   /** BCP 47 language tag of the language the contact reads in */
-  locale?: LocaleTag | null;
+  locale: LocaleTag | null;
 
   /** Date of birth */
-  birthday?: plainDate | null;
+  birthday: plainDate | null;
 
   /** City */
   @maxLength(255)
-  city?: string | null;
+  city: string | null;
 
   /** https URL of the contact's photo */
-  avatar?: ImageUrl | null;
+  avatar: ImageUrl | null;
 
   /** Typed custom field values keyed by the field's machine key */
   @untrusted
-  customFields?: JsonObject | null;
+  customFields: JsonObject | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -44,8 +45,9 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	sum := v.Summary
 	r := mapper.WorkspaceToResource(sum.Workspace)
 	r.Role = mapper.MembershipRoleToResource(v.Membership.Role)
+	r.SupportEmail = siteapi.NilString{Null: true}
 	if suspension.Is(sum.Workspace) && h.supportEmail != "" {
-		r.SupportEmail = siteapi.NewOptNilString(h.supportEmail)
+		r.SupportEmail = siteapi.NewNilString(h.supportEmail)
 	}
 	r.McpUrl = h.origins.MCP.String()
 	r.TrackerUrl = h.origins.Tracker.String()
@@ -55,12 +57,8 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	held := memberships.Permissions(v.Membership.Role)
 	r.Permissions = mapper.PermissionsToResources(held)
 	r.AccountLinkAvailable = h.accountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
-	if end := v.SecondFactorGraceEndsAt; end != nil {
-		r.SecondFactorGraceEndsAt = siteapi.NewOptNilTimestamp(siteapi.Timestamp(*end))
-	}
-	if end := sum.SecondFactorRequirementGraceEndsAt; end != nil {
-		r.SecondFactorRequirementGraceEndsAt = siteapi.NewOptNilTimestamp(siteapi.Timestamp(*end))
-	}
+	r.SecondFactorGraceEndsAt = convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v.SecondFactorGraceEndsAt))
+	r.SecondFactorRequirementGraceEndsAt = convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(sum.SecondFactorRequirementGraceEndsAt))
 	r.Holds = mapper.HoldsToResources(sum.Holds)
 	r.SendCap = mapper.SendCapStatusToResource(sum.SendCap)
 	r.ShortLinkLength = narrow.Int32(sum.ShortLinkLength)

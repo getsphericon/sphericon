@@ -84,14 +84,14 @@ model ConfirmationResource {
   /** How the consent was obtained */
   provenance: ConfirmationProvenance;
 
-  /** The consent wording the person was shown; absent when the confirmation carries no evidence */
-  wording?: string | null;
+  /** The consent wording the person was shown; null when the confirmation carries no evidence */
+  wording: string | null;
 
-  /** Where the consent was collected; absent when the confirmation carries no evidence */
-  source?: string | null;
+  /** Where the consent was collected; null when the confirmation carries no evidence */
+  source: string | null;
 
-  /** The brand the person agreed to hear from; absent when the confirmation carries no evidence */
-  brand?: string | null;
+  /** The brand the person agreed to hear from; null when the confirmation carries no evidence */
+  brand: string | null;
 
   /** When the consent was recorded */
   createdAt: Timestamp;

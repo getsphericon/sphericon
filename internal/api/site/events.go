@@ -30,9 +30,10 @@ func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEvents
 	res := mapper.EventsListPage(page)
 	// The page and its items are in the same order.
 	for i, e := range page.Items {
+		res.Items[i].EmailSubject = siteapi.NilString{Null: true}
 		if id, ok := events.OutboundMessageID(e); ok {
 			if subject, kept := subjects[id]; kept {
-				res.Items[i].EmailSubject = siteapi.NewOptNilString(subject)
+				res.Items[i].EmailSubject = siteapi.NewNilString(subject)
 			}
 		}
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -136,8 +137,6 @@ func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.S
 		return nil, err
 	}
 	out := &siteapi.SiteSegmentContactList{Items: mapper.ContactsToResources(page.Contacts)}
-	if page.Next != "" {
-		out.NextCursor = siteapi.NewOptNilString(page.Next)
-	}
+	out.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)
 	return out, nil
 }

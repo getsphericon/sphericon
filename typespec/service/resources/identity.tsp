@@ -37,8 +37,8 @@ model ServiceIdentityResource {
   /** The scopes the credential carries */
   scopes: ServiceScope[];
 
-  /** When the credential stops working; absent when it never expires */
-  expiresAt?: Timestamp | null;
+  /** When the credential stops working; null when it never expires */
+  expiresAt: Timestamp | null;
 }
 
 @tag("Service Identity")

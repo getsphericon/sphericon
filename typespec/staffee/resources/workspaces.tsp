@@ -16,7 +16,7 @@ model StaffSuspensionActor {
   kind: StaffSuspensionActorKind;
 
   /** The Staff member id; present only for the `staff` kind */
-  id?: string | null;
+  id: string | null;
 }
 
 /** A Workspace's suspension state (ADR 0007) */
@@ -28,7 +28,7 @@ model StaffSuspension {
   actor: StaffSuspensionActor;
 
   /** Why, as given by the actor */
-  reason?: string | null;
+  reason: string | null;
 }
 
 /** A Workspace as the Staff console sees it: metadata only, never Contacts,
@@ -43,13 +43,13 @@ model StaffWorkspaceResource {
   createdAt: Timestamp;
 
   /** When the Workspace was deleted; present from deletion until a restore (ADR 0043) */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
 
   /** When the Workspace's data was erased; the row stays as a tombstone */
-  erasedAt?: Timestamp | null;
+  erasedAt: Timestamp | null;
 
   /** Present only while sending is suspended */
-  suspension?: StaffSuspension | null;
+  suspension: StaffSuspension | null;
 
   /** Exempt from the abuse detector (set by a Staff member) */
   exempt: boolean;
@@ -64,16 +64,16 @@ model StaffAbuse {
   exempt: boolean;
 
   /** When a Staff member last lifted a suspension; the detector counts only Events after it */
-  clearedAt?: Timestamp | null;
+  clearedAt: Timestamp | null;
 
-  /** When the owners were told of the current warning; absent outside an episode */
-  warningNotifiedAt?: Timestamp | null;
+  /** When the owners were told of the current warning; null outside an episode */
+  warningNotifiedAt: Timestamp | null;
 
   /** When the owners were last told of a suspension */
-  freezeNotifiedAt?: Timestamp | null;
+  freezeNotifiedAt: Timestamp | null;
 
   /** Present while the Workspace is in the warning tier, computed now */
-  warning?: AbuseWarning | null;
+  warning: AbuseWarning | null;
 }
 
 /** A rate as the (numerator, denominator, rate) triple (ADR 0011) */
@@ -140,8 +140,8 @@ model StaffHold {
   /** Who set it: the name of its Service credential */
   setBy: string;
 
-  /** Where an Owner or Admin can resolve the hold, as the setter gave it; absent when none was given */
-  actionUrl?: string | null;
+  /** Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given */
+  actionUrl: string | null;
 }
 
 /** A Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across

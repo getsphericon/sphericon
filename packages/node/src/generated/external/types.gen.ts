@@ -9,9 +9,9 @@ export type ApiTokenInfo = {
   id: EntityId;
   name: string;
   scopes: Array<ApiTokenScope>;
-  expiresAt?: Timestamp | null;
-  revokedAt?: Timestamp | null;
-  lastUsedAt?: Timestamp | null;
+  expiresAt: Timestamp | null;
+  revokedAt: Timestamp | null;
+  lastUsedAt: Timestamp | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 };
@@ -272,13 +272,13 @@ export type AuditActor = {
    */
   kind: AuditActorKind;
   /**
-   * The actor's id (a User id or an API token id); absent for the system
+   * The actor's id (a User id or an API token id); null for the system
    */
-  id?: string | null;
+  id: string | null;
   /**
    * Display name snapshot taken when the entry was written
    */
-  name?: string | null;
+  name: string | null;
 };
 
 /**
@@ -302,9 +302,9 @@ export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 export type AuditEntryList = {
   items: Array<AuditEntryResource>;
   /**
-   * Pass as `cursor` for the next page; absent on the last page
+   * Pass as `cursor` for the next page; null on the last page
    */
-  nextCursor?: string | null;
+  nextCursor: string | null;
 };
 
 /**
@@ -334,19 +334,19 @@ export type AuditEntryResource = {
   /**
    * Before/after of the changed fields; secrets appear as changed only
    */
-  diff?: JsonObject | null;
+  diff: JsonObject | null;
   /**
    * Request id of the change
    */
-  requestId?: string | null;
+  requestId: string | null;
   /**
    * Client address of the change
    */
-  ip?: string | null;
+  ip: string | null;
   /**
    * Client user agent of the change
    */
-  userAgent?: string | null;
+  userAgent: string | null;
 };
 
 /**
@@ -360,11 +360,11 @@ export type AuditTarget = {
   /**
    * The target's id
    */
-  id?: string | null;
+  id: string | null;
   /**
-   * Name snapshot taken when the entry was written; absent for a Contact
+   * Name snapshot taken when the entry was written; null for a Contact
    */
-  name?: string | null;
+  name: string | null;
 };
 
 /**
@@ -624,7 +624,7 @@ export type AutomationResource = {
   /**
    * When the automation was archived; null while it is kept
    */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
    */
@@ -1443,9 +1443,9 @@ export type BrandKitResource = {
    */
   footerText: string;
   /**
-   * When the Brand kit was last saved; absent while it is not saved
+   * When the Brand kit was last saved; null while it is not saved
    */
-  updatedAt?: Timestamp | null;
+  updatedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet is revision 1
    */
@@ -1502,7 +1502,7 @@ export type BroadcastReport = {
   /**
    * Why sending is currently held, when it is
    */
-  holdReason?: HoldReason | null;
+  holdReason: HoldReason | null;
   /**
    * Recipients the broadcast targets
    */
@@ -1608,7 +1608,7 @@ export type BroadcastResource = {
   /**
    * Segment this broadcast goes to; null means all contacts. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
    */
-  segmentId?: EntityId | null;
+  segmentId: EntityId | null;
   /**
    * Lifecycle status. Broadcasts created here are always drafts.
    */
@@ -1616,7 +1616,7 @@ export type BroadcastResource = {
   /**
    * When the broadcast is scheduled to send
    */
-  scheduledAt?: Timestamp | null;
+  scheduledAt: Timestamp | null;
   /**
    * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
    */
@@ -1628,15 +1628,15 @@ export type BroadcastResource = {
   /**
    * When the broadcast finished sending
    */
-  sentAt?: Timestamp | null;
+  sentAt: Timestamp | null;
   /**
    * When the broadcast failed
    */
-  failedAt?: Timestamp | null;
+  failedAt: Timestamp | null;
   /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
    */
@@ -1938,17 +1938,17 @@ export type ConfirmationResource = {
    */
   provenance: ConfirmationProvenance;
   /**
-   * The consent wording the person was shown; absent when the confirmation carries no evidence
+   * The consent wording the person was shown; null when the confirmation carries no evidence
    */
-  wording?: string | null;
+  wording: string | null;
   /**
-   * Where the consent was collected; absent when the confirmation carries no evidence
+   * Where the consent was collected; null when the confirmation carries no evidence
    */
-  source?: string | null;
+  source: string | null;
   /**
-   * The brand the person agreed to hear from; absent when the confirmation carries no evidence
+   * The brand the person agreed to hear from; null when the confirmation carries no evidence
    */
-  brand?: string | null;
+  brand: string | null;
   /**
    * When the consent was recorded
    */
@@ -2104,7 +2104,7 @@ export type ContactExportBroadcastRecipient = {
   /**
    * When the contact unsubscribed from it
    */
-  unsubscribedAt?: Timestamp | null;
+  unsubscribedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -2134,15 +2134,15 @@ export type ContactExportConfirmation = {
   /**
    * The consent wording the person was shown, on a confirmation recorded with its evidence
    */
-  wording?: string | null;
+  wording: string | null;
   /**
    * Where the consent was collected, on a confirmation recorded with its evidence
    */
-  source?: string | null;
+  source: string | null;
   /**
    * The brand the person agreed to hear from, on a confirmation recorded with its evidence
    */
-  brand?: string | null;
+  brand: string | null;
   /**
    * Creation timestamp
    */
@@ -2160,51 +2160,51 @@ export type ContactExportContact = {
   /**
    * Canonical subject identifier
    */
-  subjectId?: string | null;
+  subjectId: string | null;
   /**
    * Email address
    */
-  email?: string | null;
+  email: string | null;
   /**
    * Phone number
    */
-  phone?: string | null;
+  phone: string | null;
   /**
    * Given name
    */
-  firstName?: string | null;
+  firstName: string | null;
   /**
    * Family name
    */
-  lastName?: string | null;
+  lastName: string | null;
   /**
    * IANA time zone identifier
    */
-  timeZone?: string | null;
+  timeZone: string | null;
   /**
    * ISO 3166-1 alpha-2 country code
    */
-  country?: string | null;
+  country: string | null;
   /**
    * BCP 47 language tag
    */
-  locale?: string | null;
+  locale: string | null;
   /**
    * Date of birth
    */
-  birthday?: string | null;
+  birthday: string | null;
   /**
    * City
    */
-  city?: string | null;
+  city: string | null;
   /**
    * https URL of the contact's photo
    */
-  avatar?: string | null;
+  avatar: string | null;
   /**
    * Typed custom field values keyed by the field's machine key
    */
-  customFields?: JsonObject | null;
+  customFields: JsonObject | null;
   /**
    * The door the contact came through
    */
@@ -2274,11 +2274,11 @@ export type ContactExportEvent = {
   /**
    * Source identifier
    */
-  sourceId?: string | null;
+  sourceId: string | null;
   /**
    * Visitor id the event was tracked under
    */
-  visitorId?: string | null;
+  visitorId: string | null;
   /**
    * Canonical subject identifier
    */
@@ -2286,11 +2286,11 @@ export type ContactExportEvent = {
   /**
    * Email address associated with the event
    */
-  email?: string | null;
+  email: string | null;
   /**
    * Phone number associated with the event
    */
-  phone?: string | null;
+  phone: string | null;
   /**
    * Event action
    */
@@ -2298,7 +2298,7 @@ export type ContactExportEvent = {
   /**
    * Event properties
    */
-  properties?: JsonObject | null;
+  properties: JsonObject | null;
   /**
    * When the event happened: the time the source gave, or when it was published if it gave none
    */
@@ -2337,19 +2337,19 @@ export type ContactExportOutboundMessage = {
    * Every address a message rendered once for several went to (a Telegram message to the
    * contact's chats), `destination` among them; null for a message to one
    */
-  destinations?: Array<string> | null;
+  destinations: Array<string> | null;
   /**
    * Sending source
    */
-  sendingSource?: string | null;
+  sendingSource: string | null;
   /**
    * Sending domain
    */
-  sendingDomain?: string | null;
+  sendingDomain: string | null;
   /**
    * The provider's message id
    */
-  providerMessageId?: string | null;
+  providerMessageId: string | null;
   /**
    * Delivery status
    */
@@ -2357,11 +2357,11 @@ export type ContactExportOutboundMessage = {
   /**
    * Why a skipped message was skipped
    */
-  skippedReason?: SkippedReason | null;
+  skippedReason: SkippedReason | null;
   /**
    * What a failed message failed with
    */
-  failure?: string | null;
+  failure: string | null;
   /**
    * When the send was claimed
    */
@@ -2369,35 +2369,35 @@ export type ContactExportOutboundMessage = {
   /**
    * When the message was sent
    */
-  sentAt?: Timestamp | null;
+  sentAt: Timestamp | null;
   /**
    * When the provider first reported the message delivered
    */
-  deliveredAt?: Timestamp | null;
+  deliveredAt: Timestamp | null;
   /**
    * When the provider first reported the message bounced
    */
-  bouncedAt?: Timestamp | null;
+  bouncedAt: Timestamp | null;
   /**
    * When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after
    */
-  undeliveredAt?: Timestamp | null;
+  undeliveredAt: Timestamp | null;
   /**
    * The provider's error code of the undelivered report (Twilio's ErrorCode)
    */
-  undeliveredCode?: string | null;
+  undeliveredCode: string | null;
   /**
    * When the provider first reported a spam complaint about the message
    */
-  complainedAt?: Timestamp | null;
+  complainedAt: Timestamp | null;
   /**
    * When the contact first opened the message (a person, not a mail client)
    */
-  openedAt?: Timestamp | null;
+  openedAt: Timestamp | null;
   /**
    * When the contact first clicked a link of the message (a person, not a mail client)
    */
-  clickedAt?: Timestamp | null;
+  clickedAt: Timestamp | null;
   /**
    * True when the message went through a Test inbox: captured, not delivered
    */
@@ -2412,28 +2412,28 @@ export type ContactExportOutboundMessage = {
    * When a render decided whether the message goes out tracked; null for a message no render
    * decided, and for one sent before the moment was recorded, which went out tracked
    */
-  trackingDecidedAt?: Timestamp | null;
+  trackingDecidedAt: Timestamp | null;
   /**
    * When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace's
    * default turned to `dont_track`); null while it was not
    */
-  trackingWithdrawnAt?: Timestamp | null;
+  trackingWithdrawnAt: Timestamp | null;
   /**
    * Broadcast that produced the message
    */
-  broadcastId?: EntityId | null;
+  broadcastId: EntityId | null;
   /**
    * Automation that produced the message
    */
-  automationId?: EntityId | null;
+  automationId: EntityId | null;
   /**
    * Id of the automation Step that produced the message, the same in every version
    */
-  automationStepId?: string | null;
+  automationStepId: string | null;
   /**
    * Template the message was rendered from
    */
-  templateId?: EntityId | null;
+  templateId: EntityId | null;
   /**
    * Creation timestamp
    */
@@ -2478,7 +2478,7 @@ export type ContactExportSuppression = {
   /**
    * When the suppression was lifted; null while it is active
    */
-  liftedAt?: Timestamp | null;
+  liftedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -2524,9 +2524,9 @@ export type ContactExportUnsubscribe = {
    */
   sendingSource: string;
   /**
-   * How the person stopped; absent on email
+   * How the person stopped; null on email
    */
-  via?: OptOutVia | null;
+  via: OptOutVia | null;
   /**
    * Creation timestamp
    */
@@ -2564,53 +2564,53 @@ export type ContactResource = {
    */
   id: EntityId;
   /**
-   * The customer's own user id — an alias key. May be absent.
+   * The customer's own user id — an alias key. May be null.
    */
-  subjectId?: string | null;
+  subjectId: string | null;
   /**
-   * Email address — an alias key. May be absent for anonymous contacts.
+   * Email address — an alias key. May be null for anonymous contacts.
    */
-  email?: EmailAddress | null;
+  email: EmailAddress | null;
   /**
-   * Phone number in E.164 (`+14155550100`) — an alias key. May be absent.
+   * Phone number in E.164 (`+14155550100`) — an alias key. May be null.
    */
-  phone?: string | null;
+  phone: string | null;
   /**
    * First name
    */
-  firstName?: string | null;
+  firstName: string | null;
   /**
    * Last name
    */
-  lastName?: string | null;
+  lastName: string | null;
   /**
    * IANA time zone identifier
    */
-  timeZone?: TimeZoneName | null;
+  timeZone: TimeZoneName | null;
   /**
    * ISO 3166-1 alpha-2 country code
    */
-  country?: CountryCode | null;
+  country: CountryCode | null;
   /**
    * BCP 47 language tag of the language the contact reads in
    */
-  locale?: LocaleTag | null;
+  locale: LocaleTag | null;
   /**
    * Date of birth
    */
-  birthday?: string | null;
+  birthday: string | null;
   /**
    * City
    */
-  city?: string | null;
+  city: string | null;
   /**
    * https URL of the contact's photo
    */
-  avatar?: ImageUrl | null;
+  avatar: ImageUrl | null;
   /**
    * Typed custom field values keyed by the field's machine key
    */
-  customFields?: JsonObject | null;
+  customFields: JsonObject | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed
    */
@@ -3443,11 +3443,11 @@ export type EmailBroadcastContent = {
   /**
    * Sender display name (defaults to the integration's)
    */
-  fromName?: string | null;
+  fromName: string | null;
   /**
    * Sender email address (defaults to the integration's)
    */
-  fromEmail?: EmailAddress | null;
+  fromEmail: EmailAddress | null;
   /**
    * HTML body with Liquid merge tags
    */
@@ -3455,11 +3455,11 @@ export type EmailBroadcastContent = {
   /**
    * The editor's JSON document the body was built from; null when the body was written as HTML
    */
-  doc?: EditorDocument | null;
+  doc: EditorDocument | null;
   /**
    * Version of the editor that rendered the document; null with it
    */
-  editorVersion?: string | null;
+  editorVersion: string | null;
 };
 
 /**
@@ -3679,17 +3679,17 @@ export type EngagementTrackingConsent = {
    */
   state: EngagementTrackingReading;
   /**
-   * Who recorded the consent; absent while none is recorded
+   * Who recorded the consent; null while none is recorded
    */
-  provenance?: EngagementTrackingProvenance | null;
+  provenance: EngagementTrackingProvenance | null;
   /**
    * Whether the Destination's opens and clicks are tracked: what the consent says, else the Workspace's default
    */
   effective: EngagementTrackingDecision;
   /**
-   * When the consent last changed; absent while none is recorded
+   * When the consent last changed; null while none is recorded
    */
-  updatedAt?: Timestamp | null;
+  updatedAt: Timestamp | null;
 };
 
 /**
@@ -5183,7 +5183,7 @@ export type IntegrationResource = {
   /**
    * When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks.
    */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
    */
@@ -6499,11 +6499,11 @@ export type RuleResource = {
   /**
    * When the Rule last became active by Publish. It acts only on Events recorded after it.
    */
-  activatedAt?: Timestamp | null;
+  activatedAt: Timestamp | null;
   /**
    * When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
    */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
    */
@@ -6669,7 +6669,7 @@ export type SegmentResource = {
   /**
    * When the segment was archived; null while it is kept
    */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
@@ -6903,29 +6903,29 @@ export type SendingDomainResource = {
   /**
    * When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
    */
-  dmarcCheckedAt?: Timestamp | null;
+  dmarcCheckedAt: Timestamp | null;
   /**
    * When a lookup first found a DMARC record published for the domain, at the domain or a parent
    * of it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).
    * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
    */
-  dmarcFoundAt?: Timestamp | null;
+  dmarcFoundAt: Timestamp | null;
   /**
    * When the DKIM DNS was most recently checked (null = never)
    */
-  lastCheckedAt?: Timestamp | null;
+  lastCheckedAt: Timestamp | null;
   /**
    * When the domain most recently became verified (null = never); kept after a loss
    */
-  verifiedAt?: Timestamp | null;
+  verifiedAt: Timestamp | null;
   /**
    * When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
    */
-  verificationLostAt?: Timestamp | null;
+  verificationLostAt: Timestamp | null;
   /**
    * When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
    */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -7047,19 +7047,19 @@ export type SesConfig = {
   kind: 'ses';
   region: string;
   from: EmailAddress;
-  fromName?: string | null;
+  fromName: string | null;
   /**
    * Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
    */
-  endpoint?: string | null;
+  endpoint: string | null;
   /**
    * Last 4 chars of the access key id, for recognition
    */
-  accessKeyIdLast4?: string | null;
+  accessKeyIdLast4: string | null;
   /**
    * The SES configuration set every send names; empty when sends go through the account's default pool
    */
-  configurationSet?: SesConfigurationSetName | null;
+  configurationSet: SesConfigurationSetName | null;
   /**
    * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
    */
@@ -7314,17 +7314,17 @@ export type SmsConfirmation = {
    */
   provenance: ConfirmationProvenance;
   /**
-   * The consent wording the person was shown; absent when the confirmation carries no evidence
+   * The consent wording the person was shown; null when the confirmation carries no evidence
    */
-  wording?: string | null;
+  wording: string | null;
   /**
-   * Where the consent was collected; absent when the confirmation carries no evidence
+   * Where the consent was collected; null when the confirmation carries no evidence
    */
-  source?: string | null;
+  source: string | null;
   /**
-   * The brand the person agreed to hear from; absent when the confirmation carries no evidence
+   * The brand the person agreed to hear from; null when the confirmation carries no evidence
    */
-  brand?: string | null;
+  brand: string | null;
   /**
    * When the consent was recorded
    */
@@ -7336,17 +7336,17 @@ export type SmsConfirmation = {
  */
 export type SmsConsent = {
   /**
-   * The contact's phone in E.164; absent when it has none, and then nothing else is
+   * The contact's phone in E.164; null when it has none, and then nothing else is
    */
-  phone?: string | null;
+  phone: string | null;
   /**
-   * The phone's SMS Confirmation; absent when the number never consented, and a text does not go to it
+   * The phone's SMS Confirmation; null when the number never consented, and a text does not go to it
    */
-  confirmation?: SmsConfirmation | null;
+  confirmation: SmsConfirmation | null;
   /**
-   * The phone's opt-out of every SMS of the Workspace; absent while it has none
+   * The phone's opt-out of every SMS of the Workspace; null while it has none
    */
-  optOut?: SmsOptOut | null;
+  optOut: SmsOptOut | null;
 };
 
 /**
@@ -7454,9 +7454,9 @@ export type SmtpConfig = {
   kind: 'smtp';
   host: string;
   port: number;
-  username?: string | null;
+  username: string | null;
   from: EmailAddress;
-  fromName?: string | null;
+  fromName: string | null;
 };
 
 /**
@@ -7862,7 +7862,7 @@ export type TelegramBroadcastContent = {
   /**
    * The https image sent with the message, its caption being the text; null for a text message
    */
-  imageUrl?: string | null;
+  imageUrl: string | null;
   /**
    * The link buttons under the message, one per row, in order
    */
@@ -7874,7 +7874,7 @@ export type TelegramBroadcastContent = {
   /**
    * The label of the unsubscribe button under the message; null for none
    */
-  unsubscribeButton?: string | null;
+  unsubscribeButton: string | null;
 };
 
 /**
@@ -8092,11 +8092,11 @@ export type TemplateResource = {
   /**
    * The editor's JSON document the body was built from; null when the body was written as HTML
    */
-  doc?: EditorDocument | null;
+  doc: EditorDocument | null;
   /**
    * Version of the editor that rendered the document; null with it
    */
-  editorVersion?: string | null;
+  editorVersion: string | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
@@ -8243,15 +8243,15 @@ export type TrackingDomainResource = {
   /**
    * When the host first served (null = never): only a host that served is retired rather than deleted
    */
-  servedAt?: Timestamp | null;
+  servedAt: Timestamp | null;
   /**
    * When the host was most recently checked (null = never)
    */
-  lastCheckedAt?: Timestamp | null;
+  lastCheckedAt: Timestamp | null;
   /**
    * When the state most recently changed (null = never)
    */
-  stateChangedAt?: Timestamp | null;
+  stateChangedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -9480,7 +9480,7 @@ export type WorkspaceResource = {
    * The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null
    * when no Send cap applies
    */
-  sendCap?: SendCap | null;
+  sendCap: SendCap | null;
   /**
    * The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
    * Read-only: only a person changes them, in the console's Workspace settings.

@@ -141,6 +141,13 @@ export const $lib = createTypeSpecLibrary({
           'A model of a request body is also in a response, where it must stay open: give the request a model of its own, such as an `Input` instance of a shared template (ADR 0148)',
       },
     },
+    'optional-null-in-response': {
+      severity: 'error',
+      messages: {
+        default:
+          'A property of a response is optional and nullable, two ways to say it has no value: a response carries every property it has, so declare it `name: T | null` (ADR 0197)',
+      },
+    },
     'outside-workspace': {
       severity: 'error',
       messages: {
@@ -771,6 +778,49 @@ function refuseClosedInResponses(program: Program, operations: HttpOperation[]) 
   }
 }
 
+/**
+ * Refuses an optional nullable property anywhere a response reaches: a response carries every
+ * property it has, `null` when it has no value, never an absent one (ADR 0197). A request keeps
+ * both, absent to keep and `null` to clear (ADR 0119). A property of a template or of a model that
+ * versioning copies reports once, where it is written.
+ */
+function refuseOptionalNullInResponses(program: Program, services: HttpService[]) {
+  const seen = new Set<string>()
+  const walk = walkTypes(program, (model) => {
+    for (const property of model.properties.values()) {
+      if (!property.optional || !isNullable(property.type)) {
+        continue
+      }
+      const at = getSourceLocation(property)
+      const key = `${at.file.path}:${at.pos}`
+      if (!seen.has(key)) {
+        seen.add(key)
+        report(program, { code: 'optional-null-in-response', target: property })
+      }
+    }
+    return true
+  })
+  for (const httpOperation of services.flatMap((service) => service.operations)) {
+    for (const response of httpOperation.responses) {
+      for (const content of response.responses) {
+        if (content.body?.bodyKind === 'single') {
+          walk(content.body.type, content.body.type)
+        }
+      }
+    }
+  }
+}
+
+/** Whether the type is a union with a `null` variant. */
+function isNullable(type: Type) {
+  return (
+    type.kind === 'Union' &&
+    [...type.variants.values()].some(
+      (variant) => variant.type.kind === 'Intrinsic' && variant.type.name === 'null',
+    )
+  )
+}
+
 /** Whether the closing has been applied to the model. */
 function isClosed(model: Model) {
   return model.decorators.some((application) => application.decorator === $closed)
@@ -796,4 +846,5 @@ export function $onValidate(program: Program) {
   const [services] = getAllHttpServices(program)
   checkSurfaces(program, services)
   closeRequestBodies(program, services)
+  refuseOptionalNullInResponses(program, services)
 }

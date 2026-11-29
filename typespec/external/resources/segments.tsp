@@ -20,7 +20,7 @@ model SegmentResource {
   condition: SegmentCondition;
 
   /** When the segment was archived; null while it is kept */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update names it */
   revision: Revision;

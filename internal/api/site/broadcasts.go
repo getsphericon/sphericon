@@ -5,6 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -15,9 +16,7 @@ import (
 func broadcastResource(v broadcasts.View) siteapi.SiteBroadcastResource {
 	res := mapper.BroadcastToResource(v.Broadcast)
 	res.Stats = mapper.BroadcastStatsToResource(v.Stats.Figures())
-	if v.Progress != nil {
-		res.Progress = siteapi.NewOptNilSiteBroadcastProgress(mapper.BroadcastProgressToResource(*v.Progress))
-	}
+	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
 	if v.Recipients != nil {
 		res.Recipients = siteapi.NewOptInt32(narrow.Int32(*v.Recipients))
 	}

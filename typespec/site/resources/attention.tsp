@@ -87,29 +87,29 @@ model SiteAttentionItem {
   kind: SiteAttentionKind;
   severity: SiteAttentionSeverity;
 
-  /** The object the item is about; absent for the Workspace's own Send cap, a deliverability
+  /** The object the item is about; null for the Workspace's own Send cap, a deliverability
    * warning and a missing postal address */
-  subject?: SiteAttentionSubject | null;
+  subject: SiteAttentionSubject | null;
 
   /** How many the item stands for: failed runs of an Automation, the estimated audience of a
    * `scheduledBroadcastOverSendCap` Broadcast, 1 for every other kind */
   count: int32;
 
   /** When the problem began, when that is known */
-  since?: Timestamp | null;
+  since: Timestamp | null;
 
   /** Why sending is held, set on a `broadcastHeld` item (the Broadcast's own hold reason) and an
    * `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
    * reason of the object's own source makes an item: a Workspace-level hold is the layout's banner */
-  holdReason?: HoldReason | null;
+  holdReason: HoldReason | null;
 
   /** The rate behind a deliverability warning */
-  abuse?: AbuseWarning | null;
+  abuse: AbuseWarning | null;
 
   /** When the Send cap is expected to have let the Broadcast out, set on a
    * `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once
    * it is sending */
-  estimatedCompletionAt?: Timestamp | null;
+  estimatedCompletionAt: Timestamp | null;
 }
 
 /** What in the Workspace needs a member's action now, most urgent first and, within a severity,

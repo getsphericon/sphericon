@@ -23,10 +23,10 @@ model SiteEmailTemplateResource {
   body: string;
 
   /** The editor's JSON document the body was built from; null when the body was written as HTML */
-  doc?: EditorDocument | null;
+  doc: EditorDocument | null;
 
   /** Version of the editor that rendered the document; null with it */
-  editorVersion?: string | null;
+  editorVersion: string | null;
 
   /** Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it */
   warnings?: LintFinding[];

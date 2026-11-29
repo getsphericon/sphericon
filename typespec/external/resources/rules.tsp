@@ -29,10 +29,10 @@ model RuleResource {
   draft: RuleVersion | null;
 
   /** When the Rule last became active by Publish. It acts only on Events recorded after it. */
-  activatedAt?: Timestamp | null;
+  activatedAt: Timestamp | null;
 
   /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
   revision: Revision;

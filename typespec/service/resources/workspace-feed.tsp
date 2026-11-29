@@ -13,8 +13,8 @@ model ServiceWorkspaceOwner {
   /** The owner's current email */
   email: EmailAddress;
 
-  /** When the owner confirmed their email; absent while it is unverified */
-  emailVerifiedAt?: Timestamp | null;
+  /** When the owner confirmed their email; null while it is unverified */
+  emailVerifiedAt: Timestamp | null;
 }
 
 /** A Workspace with all of its owners, as the feed reports it */
@@ -27,13 +27,13 @@ model ServiceWorkspaceResource {
   /** When the Workspace was created */
   createdAt: Timestamp;
 
-  /** When the Workspace was deleted; absent while it is live or after a restore. Its
+  /** When the Workspace was deleted; null while it is live or after a restore. Its
    * 30-day window runs from here. */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
 
-  /** When the erasure job removed the Workspace's data; absent until then. An erased
+  /** When the erasure job removed the Workspace's data; null until then. An erased
    * Workspace stays in the feed as a tombstone: its name is blank and it has no owners. */
-  erasedAt?: Timestamp | null;
+  erasedAt: Timestamp | null;
 
   /** Every owner of the Workspace as of this entry */
   owners: ServiceWorkspaceOwner[];

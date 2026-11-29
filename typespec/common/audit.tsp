@@ -290,10 +290,10 @@ model AuditTarget {
   type: string;
 
   /** The target's id */
-  id?: string | null;
+  id: string | null;
 
-  /** Name snapshot taken when the entry was written; absent for a Contact */
-  name?: string | null;
+  /** Name snapshot taken when the entry was written; null for a Contact */
+  name: string | null;
 }
 
 /** One immutable Audit entry, by the actor model of the surface that shows it */
@@ -314,14 +314,14 @@ model AuditEntryOf<Actor> {
   target: AuditTarget;
 
   /** Before/after of the changed fields; secrets appear as changed only */
-  diff?: JsonObject | null;
+  diff: JsonObject | null;
 
   /** Request id of the change */
-  requestId?: string | null;
+  requestId: string | null;
 
   /** Client address of the change */
-  ip?: string | null;
+  ip: string | null;
 
   /** Client user agent of the change */
-  userAgent?: string | null;
+  userAgent: string | null;
 }

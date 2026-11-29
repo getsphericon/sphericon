@@ -13,25 +13,25 @@ model StaffSignupSurveyResponseResource {
   role: SignupRole;
 
   /** What the User does, when `role` is `other` */
-  roleOtherText?: string | null;
+  roleOtherText: string | null;
 
   /** How many people work at the User's company */
   companySize: SignupCompanySize;
 
   /** The company size, when `companySize` is `other` */
-  companySizeOtherText?: string | null;
+  companySizeOtherText: string | null;
 
   /** What the User mainly wants to do with the product */
   mainGoal: SignupGoal;
 
   /** The main goal, when `mainGoal` is `other` */
-  mainGoalOtherText?: string | null;
+  mainGoalOtherText: string | null;
 
-  /** Where the User heard about the product; absent when the optional question was skipped */
-  heardFrom?: SignupSource | null;
+  /** Where the User heard about the product; null when the optional question was skipped */
+  heardFrom: SignupSource | null;
 
   /** Where the User heard about the product, when `heardFrom` is `other` */
-  heardFromOtherText?: string | null;
+  heardFromOtherText: string | null;
 
   /** When the User answered */
   answeredAt: Timestamp;

@@ -28,7 +28,7 @@ model AutomationResource {
   draft: AutomationVersion | null;
 
   /** When the automation was archived; null while it is kept */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
   revision: Revision;

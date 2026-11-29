@@ -24,13 +24,13 @@ model SiteApiTokenResource {
   scopes: ApiTokenScope[];
 
   /** Last time the token authenticated, if ever */
-  lastUsedAt?: Timestamp | null;
+  lastUsedAt: Timestamp | null;
 
   /** Expiry, if set */
-  expiresAt?: Timestamp | null;
+  expiresAt: Timestamp | null;
 
   /** When the token was revoked, if it was (revoked tokens stay listed) */
-  revokedAt?: Timestamp | null;
+  revokedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

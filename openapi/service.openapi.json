@@ -618,6 +618,7 @@
           "key",
           "reasonCode",
           "message",
+          "actionUrl",
           "expiresAt",
           "setBy",
           "createdAt",
@@ -639,7 +640,7 @@
           "actionUrl": {
             "type": "string",
             "nullable": true,
-            "description": "Where the Workspace's Owners and Admins can resolve the hold; absent when none was given"
+            "description": "Where the Workspace's Owners and Admins can resolve the hold; null when none was given"
           },
           "expiresAt": {
             "allOf": [
@@ -864,7 +865,7 @@
       },
       "ServiceIdentityResource": {
         "type": "object",
-        "required": ["name", "scopes"],
+        "required": ["name", "scopes", "expiresAt"],
         "properties": {
           "name": {
             "type": "string",
@@ -885,7 +886,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the credential stops working; absent when it never expires"
+            "description": "When the credential stops working; null when it never expires"
           }
         },
         "description": "What a Service credential is: its name, its scopes and its expiry"
@@ -981,7 +982,13 @@
       },
       "ServiceUserResource": {
         "type": "object",
-        "required": ["id", "mailingsConsent"],
+        "required": [
+          "id",
+          "emailVerifiedAt",
+          "deletedAt",
+          "mailingsConsent",
+          "mailingsConsentChangedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -1011,7 +1018,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the User confirmed their email; absent while it is unverified and on a tombstone"
+            "description": "When the User confirmed their email; null while it is unverified and on a tombstone"
           },
           "createdAt": {
             "allOf": [
@@ -1029,7 +1036,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the User was deleted; absent while the User exists. A tombstone carries nothing\nelse: the control plane erases the User from its mailing list."
+            "description": "When the User was deleted; null while the User exists. A tombstone carries nothing\nelse: the control plane erases the User from its mailing list."
           },
           "mailingsConsent": {
             "type": "boolean",
@@ -1043,7 +1050,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the User made that latest decision; absent when they never answered the item"
+            "description": "When the User made that latest decision; null when they never answered the item"
           }
         },
         "description": "A User as the feed reports it, with their current consent to the operator's mailings\n(ADR 0062). A deleted User is a tombstone: only its id and when it was deleted, nothing\nelse of theirs is kept."
@@ -1072,7 +1079,7 @@
       },
       "ServiceWorkspaceOwner": {
         "type": "object",
-        "required": ["userId", "email"],
+        "required": ["userId", "email", "emailVerifiedAt"],
         "properties": {
           "userId": {
             "allOf": [
@@ -1098,14 +1105,14 @@
               }
             ],
             "nullable": true,
-            "description": "When the owner confirmed their email; absent while it is unverified"
+            "description": "When the owner confirmed their email; null while it is unverified"
           }
         },
         "description": "One owner of a Workspace in the feed"
       },
       "ServiceWorkspaceResource": {
         "type": "object",
-        "required": ["id", "name", "createdAt", "owners"],
+        "required": ["id", "name", "createdAt", "discardedAt", "erasedAt", "owners"],
         "properties": {
           "id": {
             "allOf": [
@@ -1134,7 +1141,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the Workspace was deleted; absent while it is live or after a restore. Its\n30-day window runs from here."
+            "description": "When the Workspace was deleted; null while it is live or after a restore. Its\n30-day window runs from here."
           },
           "erasedAt": {
             "type": "string",
@@ -1144,7 +1151,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the erasure job removed the Workspace's data; absent until then. An erased\nWorkspace stays in the feed as a tombstone: its name is blank and it has no owners."
+            "description": "When the erasure job removed the Workspace's data; null until then. An erased\nWorkspace stays in the feed as a tombstone: its name is blank and it has no owners."
           },
           "owners": {
             "type": "array",

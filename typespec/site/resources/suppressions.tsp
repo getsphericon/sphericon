@@ -24,7 +24,7 @@ model SiteSuppressionResource {
   reason: SuppressionReason;
 
   /** When the suppression was lifted; null while it is active. A lifted one no longer blocks sends. */
-  liftedAt?: Timestamp | null;
+  liftedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

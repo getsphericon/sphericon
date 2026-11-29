@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // AuditEntriesList reads the Workspace's Audit log, newest first, for a token with
@@ -33,8 +34,6 @@ func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.Audi
 		return nil, err
 	}
 	out := &externalapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}
-	if page.Next != "" {
-		out.NextCursor = externalapi.NewOptNilString(page.Next)
-	}
+	out.NextCursor = convert.NilNonZero[externalapi.NilString](page.Next)
 	return out, nil
 }

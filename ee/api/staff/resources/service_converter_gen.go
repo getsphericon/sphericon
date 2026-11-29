@@ -44,7 +44,7 @@ func (c *ServiceConverterImpl) IdentityToResource(source *ent.ServiceCredential)
 		for i := 0; i < len((*source).Scopes); i++ {
 			serviceapiServiceIdentityResource.Scopes[i] = service.ServiceScope((*source).Scopes[i])
 		}
-		serviceapiServiceIdentityResource.ExpiresAt = serviceOptNilTimestamp((*source).ExpiresAt)
+		serviceapiServiceIdentityResource.ExpiresAt = serviceNilTimestamp((*source).ExpiresAt)
 	}
 	return serviceapiServiceIdentityResource
 }
@@ -53,7 +53,7 @@ func (c *ServiceConverterImpl) OwnerToResource(source *ent.User) service.Service
 	if source != nil {
 		serviceapiServiceWorkspaceOwner.UserId = service.EntityId((*source).ID)
 		serviceapiServiceWorkspaceOwner.Email = service.EmailAddress((*source).Email)
-		serviceapiServiceWorkspaceOwner.EmailVerifiedAt = serviceOptNilTimestamp((*source).EmailVerifiedAt)
+		serviceapiServiceWorkspaceOwner.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
 	}
 	return serviceapiServiceWorkspaceOwner
 }
@@ -73,7 +73,7 @@ func (c *ServiceConverterImpl) TombstoneToResource(source *ent.UserTombstone) se
 		// serviceapiServiceUserResource.Email: ignore
 		// serviceapiServiceUserResource.EmailVerifiedAt: ignore
 		// serviceapiServiceUserResource.CreatedAt: ignore
-		serviceapiServiceUserResource.DeletedAt = serviceOptNilTimestampAt((*source).CreatedAt)
+		serviceapiServiceUserResource.DeletedAt = serviceNilTimestampAt((*source).CreatedAt)
 		// serviceapiServiceUserResource.MailingsConsent: ignore
 		// serviceapiServiceUserResource.MailingsConsentChangedAt: ignore
 	}
@@ -166,7 +166,7 @@ func (c *ServiceConverterImpl) UserToResource(source *ent.User) service.ServiceU
 		serviceapiServiceUserResource.ID = service.EntityId((*source).ID)
 		serviceapiServiceUserResource.Name = serviceOptString((*source).Name)
 		serviceapiServiceUserResource.Email = serviceOptEmail((*source).Email)
-		serviceapiServiceUserResource.EmailVerifiedAt = serviceOptNilTimestamp((*source).EmailVerifiedAt)
+		serviceapiServiceUserResource.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
 		serviceapiServiceUserResource.CreatedAt = serviceOptTimestamp((*source).CreatedAt)
 		// serviceapiServiceUserResource.DeletedAt: ignore
 		// serviceapiServiceUserResource.MailingsConsent: ignore
@@ -187,8 +187,8 @@ func (c *ServiceConverterImpl) WorkspaceToResource(source *ent.Workspace) servic
 		serviceapiServiceWorkspaceResource.ID = service.WorkspaceId((*source).PublicID)
 		serviceapiServiceWorkspaceResource.Name = (*source).Name
 		serviceapiServiceWorkspaceResource.CreatedAt = serviceTimestamp((*source).CreatedAt)
-		serviceapiServiceWorkspaceResource.DiscardedAt = serviceOptNilTimestamp((*source).DiscardedAt)
-		serviceapiServiceWorkspaceResource.ErasedAt = serviceOptNilTimestamp((*source).ErasedAt)
+		serviceapiServiceWorkspaceResource.DiscardedAt = serviceNilTimestamp((*source).DiscardedAt)
+		serviceapiServiceWorkspaceResource.ErasedAt = serviceNilTimestamp((*source).ErasedAt)
 		// serviceapiServiceWorkspaceResource.Owners: ignore
 	}
 	return serviceapiServiceWorkspaceResource

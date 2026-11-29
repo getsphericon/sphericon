@@ -36,7 +36,7 @@ model SiteSetupProgress {
   steps: SiteSetupSteps;
 
   /** When every step was first found done; null until then. A step that regresses later does not undo it */
-  completedAt?: Timestamp | null;
+  completedAt: Timestamp | null;
 }
 
 @route("/workspaces/{workspaceId}/setup-checklist")

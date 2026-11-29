@@ -115,25 +115,23 @@ import (
 // goverter:extend revision
 // goverter:extend controlGroupShare
 // goverter:extend nilFloat64
-// goverter:extend optNilString
-// goverter:extend optNilStrings
-// goverter:extend optNilStepID
-// goverter:extend optNilOptOutVia
-// goverter:extend optNilEngagementTrackingProvenance
-// goverter:extend optNilHoldReason
+// goverter:extend nilString
+// goverter:extend nilStepID
+// goverter:extend nilOptOutVia
+// goverter:extend nilEngagementTrackingProvenance
+// goverter:extend nilHoldReason
 // goverter:extend omitEmpty
 // goverter:extend omitEmptyConfigurationSet
-// goverter:extend optNilEmailAddress
-// goverter:extend optNilEntityID
+// goverter:extend nilEmailAddress
+// goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
-// goverter:extend optNilTimeZone
-// goverter:extend optNilCountry
-// goverter:extend optNilLocale
-// goverter:extend optNilImageURL
-// goverter:extend optNilDate
-// goverter:extend nilCurrencyCode
 // goverter:extend nilTimeZone
+// goverter:extend nilCountry
+// goverter:extend nilLocale
+// goverter:extend nilImageURL
+// goverter:extend nilDate
+// goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
 // goverter:extend attributionWindowDays
 // goverter:extend nilCountryCode
@@ -141,7 +139,6 @@ import (
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend minuteOfDay
 // goverter:extend workspaceTimezone
-// goverter:extend optNilTimestamp
 // goverter:extend nilTimestamp
 // goverter:extend jsonObject
 // goverter:extend editorDocument
@@ -181,22 +178,21 @@ import (
 // goverter:extend transactionalError
 // goverter:extend nilInt32
 // goverter:extend nilFloat32
-// goverter:extend nilString
 // goverter:extend count
 // goverter:extend maxPerDay
 // goverter:extend providerLimitSource
 // goverter:extend broadcastLimit
-// goverter:extend optNilSendCap
+// goverter:extend nilSendCap
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend optString
 // goverter:extend optEmail
 // goverter:extend optEditorDocument
 // goverter:extend optMessageRevenue
-// goverter:extend optAttentionSubject
-// goverter:extend optAbuseWarning
+// goverter:extend nilAttentionSubject
+// goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
-// goverter:extend optSkippedReason
+// goverter:extend nilSkippedReason
 // goverter:extend optDeferralCause
 // goverter:extend timestampOf
 // goverter:extend tagNames
@@ -208,8 +204,8 @@ import (
 // goverter:extend emailContentChannel
 // goverter:extend telegramContentChannel
 // goverter:extend smsContentChannel
-// goverter:extend optNilSmsConfirmation
-// goverter:extend optNilSmsOptOut
+// goverter:extend nilSmsConfirmation
+// goverter:extend nilSmsOptOut
 type Converter interface {
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
@@ -556,7 +552,7 @@ type Converter interface {
 	// goverter:map Sent24h SentLast24h
 	SendCapToResource(source providerlimit.SendCapStatus) siteapi.SendCap
 	// The Send cap that applies (outboundmessages.Module.SendCapStatus), null when none does.
-	SendCapStatusToResource(source *providerlimit.SendCapStatus) siteapi.OptNilSendCap
+	SendCapStatusToResource(source *providerlimit.SendCapStatus) siteapi.NilSendCap
 	PasskeyToResource(source *ent.Passkey) siteapi.SitePasskey
 	// goverter:useEmptyOnNil:slice
 	PasskeysToResources(source []*ent.Passkey) []siteapi.SitePasskey
@@ -1084,25 +1080,25 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
 }
 
-// optNilSendCap is null exactly when no Send cap applies.
-func optNilSendCap(c Converter, v *providerlimit.SendCapStatus) siteapi.OptNilSendCap {
-	return convert.NilVia[siteapi.OptNilSendCap](v, c.SendCapToResource)
+// nilSendCap is null exactly when no Send cap applies.
+func nilSendCap(c Converter, v *providerlimit.SendCapStatus) siteapi.NilSendCap {
+	return convert.NilVia[siteapi.NilSendCap](v, c.SendCapToResource)
 }
 
-// optNilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
-func optNilSmsConfirmation(c Converter, v *ent.Confirmation) siteapi.OptNilSmsConfirmation {
+// nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
+func nilSmsConfirmation(c Converter, v *ent.Confirmation) siteapi.NilSmsConfirmation {
 	if v == nil {
-		return siteapi.OptNilSmsConfirmation{}
+		return siteapi.NilSmsConfirmation{Null: true}
 	}
-	return siteapi.NewOptNilSmsConfirmation(c.SmsConfirmationToResource(v))
+	return siteapi.NewNilSmsConfirmation(c.SmsConfirmationToResource(v))
 }
 
-// optNilSmsOptOut is absent exactly when the phone has no SMS opt-out.
-func optNilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.OptNilSmsOptOut {
+// nilSmsOptOut is absent exactly when the phone has no SMS opt-out.
+func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.NilSmsOptOut {
 	if v == nil {
-		return siteapi.OptNilSmsOptOut{}
+		return siteapi.NilSmsOptOut{Null: true}
 	}
-	return siteapi.NewOptNilSmsOptOut(c.SmsOptOutToResource(v))
+	return siteapi.NewNilSmsOptOut(c.SmsOptOutToResource(v))
 }
 
 // broadcastLimit is null exactly when nothing limits the Broadcast (its limit is empty).
@@ -1151,18 +1147,18 @@ func emailContentChannel(channels.Channel) siteapi.EmailBroadcastContentChannel 
 // no keys.
 // eventProperties is an Event's properties as a client sees them, a System event's keys by their
 // public form (systemevent.PublicProperties).
-func eventProperties(e *ent.Event) siteapi.OptNilJsonObject {
+func eventProperties(e *ent.Event) siteapi.NilJsonObject {
 	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
 }
 
-func jsonObject(m map[string]any) siteapi.OptNilJsonObject {
-	return convert.OptObject[siteapi.OptNilJsonObject](convert.RawObject[siteapi.JsonObject](m))
+func jsonObject(m map[string]any) siteapi.NilJsonObject {
+	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
 }
 
 // editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
 // the contract; a message written as HTML has none.
-func editorDocument(doc json.RawMessage) siteapi.OptNilEditorDocument {
-	return convert.OptObject[siteapi.OptNilEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
+func editorDocument(doc json.RawMessage) siteapi.NilEditorDocument {
+	return convert.NilObject[siteapi.NilEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
 }
 
 // emailVerified derives the verified flag from the nullable timestamp.
@@ -1196,27 +1192,11 @@ func transactionalStatus(m *ent.OutboundMessage) siteapi.SiteTransactionalEmailS
 }
 
 // transactionalError exposes the failure text only for a failed send.
-func transactionalError(m *ent.OutboundMessage) siteapi.OptNilString {
+func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
 	if m.Status != outboundmessage.StatusFailed || m.Failure == nil {
-		return siteapi.OptNilString{}
+		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewOptNilString(*m.Failure)
-}
-
-func optNilString(v *string) siteapi.OptNilString {
-	return convert.Opt[siteapi.OptNilString](v)
-}
-
-// optNilStrings is a list stored as NULL when it has nothing to say (nil), absent then.
-func optNilStrings(v []string) siteapi.OptNilStringArray {
-	if v == nil {
-		return siteapi.OptNilStringArray{}
-	}
-	return siteapi.NewOptNilStringArray(v)
-}
-
-func optNilEmailAddress(v *string) siteapi.OptNilEmailAddress {
-	return convert.Opt[siteapi.OptNilEmailAddress]((*siteapi.EmailAddress)(v))
+	return siteapi.NewNilString(*m.Failure)
 }
 
 // optStepID is a Step id absent when there is none.
@@ -1224,18 +1204,14 @@ func optStepID(v *automationstep.ID) siteapi.OptStepId {
 	return convert.Opt[siteapi.OptStepId]((*siteapi.StepId)(v))
 }
 
-// optNilStepID is the Step id an Automation message names, null for another kind of message.
-func optNilStepID(v *automationstep.ID) siteapi.OptNilString {
-	return convert.Opt[siteapi.OptNilString]((*string)(v))
+// nilStepID is the Step id an Automation message names, null for another kind of message.
+func nilStepID(v *automationstep.ID) siteapi.NilString {
+	return convert.Nil[siteapi.NilString]((*string)(v))
 }
 
 // optEntityID is an id absent when there is none.
 func optEntityID(v *int64) siteapi.OptEntityId {
 	return convert.Opt[siteapi.OptEntityId]((*siteapi.EntityId)(v))
-}
-
-func optNilEntityID(v *int64) siteapi.OptNilEntityId {
-	return convert.Opt[siteapi.OptNilEntityId]((*siteapi.EntityId)(v))
 }
 
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
@@ -1292,27 +1268,19 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 
 func minuteOfDay(v int) siteapi.MinuteOfDay { return siteapi.MinuteOfDay(narrow.Int32(v)) }
 
-func optNilTimeZone(v *string) siteapi.OptNilTimeZoneName {
-	return convert.Opt[siteapi.OptNilTimeZoneName]((*siteapi.TimeZoneName)(v))
+func nilCountry(v *string) siteapi.NilCountryCode {
+	return convert.Nil[siteapi.NilCountryCode]((*siteapi.CountryCode)(v))
 }
 
-func optNilCountry(v *string) siteapi.OptNilCountryCode {
-	return convert.Opt[siteapi.OptNilCountryCode]((*siteapi.CountryCode)(v))
+func nilLocale(v *string) siteapi.NilLocaleTag {
+	return convert.Nil[siteapi.NilLocaleTag]((*siteapi.LocaleTag)(v))
 }
 
-func optNilLocale(v *string) siteapi.OptNilLocaleTag {
-	return convert.Opt[siteapi.OptNilLocaleTag]((*siteapi.LocaleTag)(v))
+func nilImageURL(v *string) siteapi.NilImageUrl {
+	return convert.Nil[siteapi.NilImageUrl]((*siteapi.ImageUrl)(v))
 }
 
-func optNilImageURL(v *string) siteapi.OptNilImageUrl {
-	return convert.Opt[siteapi.OptNilImageUrl]((*siteapi.ImageUrl)(v))
-}
-
-func optNilDate(v *time.Time) siteapi.OptNilDate { return convert.Opt[siteapi.OptNilDate](v) }
-
-func optNilTimestamp(v *time.Time) siteapi.OptNilTimestamp {
-	return convert.Opt[siteapi.OptNilTimestamp]((*siteapi.Timestamp)(v))
-}
+func nilDate(v *time.Time) siteapi.NilDate { return convert.Nil[siteapi.NilDate](v) }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).
 func nilTimestamp(v *time.Time) siteapi.NilTimestamp {
@@ -1672,9 +1640,9 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) siteapi.OptTrackin
 	return convert.OptVia[siteapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
-// optSkippedReason is absent on every message but a skipped one.
-func optSkippedReason(c Converter, v *skipreason.Reason) siteapi.OptNilSkippedReason {
-	return convert.OptVia[siteapi.OptNilSkippedReason](v, c.SkippedReasonToResource)
+// nilSkippedReason is absent on every message but a skipped one.
+func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
+	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -1710,11 +1678,11 @@ func pendingEmail(email *string) siteapi.EmailAddress {
 }
 
 // inviterEmail is the inviting User's address when the inviter edge is loaded.
-func inviterEmail(inv ent.Invitation) siteapi.OptNilString {
+func inviterEmail(inv ent.Invitation) siteapi.NilString {
 	if inv.Edges.Inviter == nil {
-		return siteapi.OptNilString{}
+		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewOptNilString(inv.Edges.Inviter.Email)
+	return siteapi.NewNilString(inv.Edges.Inviter.Email)
 }
 
 // enrollmentOccurrence is the occurrence of a date Trigger the enrollment was made for (ADR 0126):
@@ -1801,15 +1769,15 @@ func cnameRecordType(trackingdomains.Record) siteapi.CnameRecordType {
 }
 
 // brandKitUpdatedAt is set only once the Brand kit has been saved.
-func brandKitUpdatedAt(k brandkits.Kit) siteapi.OptNilTimestamp {
+func brandKitUpdatedAt(k brandkits.Kit) siteapi.NilTimestamp {
 	if !k.Saved {
-		return siteapi.OptNilTimestamp{}
+		return siteapi.NilTimestamp{Null: true}
 	}
-	return siteapi.NewOptNilTimestamp(siteapi.Timestamp(k.UpdatedAt))
+	return siteapi.NewNilTimestamp(siteapi.Timestamp(k.UpdatedAt))
 }
 
-func auditDiff(d map[string]jx.Raw) siteapi.OptNilJsonObject {
-	return convert.OptObject[siteapi.OptNilJsonObject](siteapi.JsonObject(d))
+func auditDiff(d map[string]jx.Raw) siteapi.NilJsonObject {
+	return convert.NilObject[siteapi.NilJsonObject](siteapi.JsonObject(d))
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
@@ -1833,13 +1801,13 @@ func optWebhookDisabledReason(c Converter, v *webhookendpoint.DisabledReason) si
 }
 
 // omitEmpty is unset for an empty value, so redacted optional fields are omitted.
-func omitEmpty(s string) siteapi.OptNilString {
-	return convert.OptNonZero[siteapi.OptNilString](s)
+func omitEmpty(s string) siteapi.NilString {
+	return convert.NilNonZero[siteapi.NilString](s)
 }
 
 // omitEmptyConfigurationSet is an SES Integration's configuration set, absent when it names none.
-func omitEmptyConfigurationSet(s string) siteapi.OptNilSesConfigurationSetName {
-	return convert.OptNonZero[siteapi.OptNilSesConfigurationSetName](siteapi.SesConfigurationSetName(s))
+func omitEmptyConfigurationSet(s string) siteapi.NilSesConfigurationSetName {
+	return convert.NilNonZero[siteapi.NilSesConfigurationSetName](siteapi.SesConfigurationSetName(s))
 }
 
 func smtpConfigKind(integrations.RedactedSMTP) siteapi.SmtpConfigKind {
@@ -1929,16 +1897,16 @@ func ruleResults(c Converter, stored string) []siteapi.RuleActionResult {
 	})
 }
 
-func optNilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.OptNilOptOutVia {
-	return convert.OptVia[siteapi.OptNilOptOutVia](v, c.OptOutViaToResource)
+func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {
+	return convert.NilVia[siteapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
 
-func optNilEngagementTrackingProvenance(c Converter, v *engagementtracking.Provenance) siteapi.OptNilEngagementTrackingProvenance {
-	return convert.OptVia[siteapi.OptNilEngagementTrackingProvenance](v, c.EngagementTrackingProvenanceToResource)
+func nilEngagementTrackingProvenance(c Converter, v *engagementtracking.Provenance) siteapi.NilEngagementTrackingProvenance {
+	return convert.NilVia[siteapi.NilEngagementTrackingProvenance](v, c.EngagementTrackingProvenanceToResource)
 }
 
-func optNilHoldReason(c Converter, v *holdreason.Reason) siteapi.OptNilHoldReason {
-	return convert.OptVia[siteapi.OptNilHoldReason](v, c.HoldReasonToResource)
+func nilHoldReason(c Converter, v *holdreason.Reason) siteapi.NilHoldReason {
+	return convert.NilVia[siteapi.NilHoldReason](v, c.HoldReasonToResource)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
@@ -1947,14 +1915,14 @@ func customFieldConditionTests(c Converter, t customfield.Type) siteapi.CustomFi
 	return c.ConditionTestsToResource(condition.CustomFieldTests(t))
 }
 
-// optAttentionSubject is the object an attention item is about, absent for the Workspace's own.
-func optAttentionSubject(c Converter, v *needsattentionreport.Subject) siteapi.OptNilSiteAttentionSubject {
-	return convert.OptVia[siteapi.OptNilSiteAttentionSubject](v, c.AttentionSubjectToResource)
+// nilAttentionSubject is the object an attention item is about, absent for the Workspace's own.
+func nilAttentionSubject(c Converter, v *needsattentionreport.Subject) siteapi.NilSiteAttentionSubject {
+	return convert.NilVia[siteapi.NilSiteAttentionSubject](v, c.AttentionSubjectToResource)
 }
 
-// optAbuseWarning is the rate behind a deliverability warning, absent on every other item.
-func optAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.OptNilAbuseWarning {
-	return convert.OptVia[siteapi.OptNilAbuseWarning](v, c.AbuseWarningToResource)
+// nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.
+func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarning {
+	return convert.NilVia[siteapi.NilAbuseWarning](v, c.AbuseWarningToResource)
 }
 
 // optMessageRevenue is the revenue of a message, present wherever the module read it.

@@ -18,19 +18,19 @@ model SiteEventResource {
   subjectId: string;
 
   /** Email associated with the event, if known */
-  email?: string | null;
+  email: string | null;
 
   /** Event action: a System event's (`SystemEventAction`) or the customer's own */
   action: string;
 
   /** Arbitrary event properties */
-  properties?: JsonObject | null;
+  properties: JsonObject | null;
 
   /**
    * The subject the Contact received on the email the event is about, merge tags filled; null for
    * an event that is about no email, or whose email kept no subject (erased with the Contact)
    */
-  emailSubject?: string | null;
+  emailSubject: string | null;
 
   /** When the event happened: the time the source gave, or when it was published if it gave none */
   occurredAt: Timestamp;

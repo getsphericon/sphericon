@@ -87,8 +87,9 @@ func (h *Handlers) StaffWorkspacesGet(ctx context.Context, params staffeeapi.Sta
 	res := staffMapper.WorkspaceDetailToResource(w)
 	res.Holds = staffMapper.HoldsToResources(d.Holds)
 	res.Abuse = staffMapper.AbuseToResource(w)
+	res.Abuse.Warning = staffeeapi.NilAbuseWarning{Null: true}
 	if d.Breach.Tier != abusedetector.TierNone {
-		res.Abuse.Warning = staffeeapi.NewOptNilAbuseWarning(staffMapper.BreachToWarning(d.Breach))
+		res.Abuse.Warning = staffeeapi.NewNilAbuseWarning(staffMapper.BreachToWarning(d.Breach))
 	}
 	res.Deliverability = staffMapper.DeliverabilityToResource(d.Deliverability)
 	if d.SentLast24h != nil {

@@ -42,7 +42,7 @@ model WorkspaceResource {
 
   /** The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null
    * when no Send cap applies */
-  sendCap?: SendCap | null;
+  sendCap: SendCap | null;
 
   /** The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
    * Read-only: only a person changes them, in the console's Workspace settings. */

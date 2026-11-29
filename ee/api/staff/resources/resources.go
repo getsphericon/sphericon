@@ -42,11 +42,11 @@ const PeriodLayout = "2006-01"
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend staffTimestamp
 // goverter:extend nilableString
-// goverter:extend optNilTimestamp
+// goverter:extend nilTimestamp
 // goverter:extend staffAuditDiff
 // goverter:extend nilFloat64
 // goverter:extend count
-// goverter:extend optNilSource
+// goverter:extend nilSource
 type StaffConverter interface {
 	// The console's view of a Workspace: metadata and suspension state only. The Staff
 	// member sees the real actor id, which a customer never does.
@@ -159,11 +159,11 @@ type StaffConverter interface {
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend serviceTimestamp
 // goverter:extend serviceNilableString
-// goverter:extend serviceOptNilTimestamp
+// goverter:extend serviceNilTimestamp
 // goverter:extend serviceOptString
 // goverter:extend serviceOptEmail
 // goverter:extend serviceOptTimestamp
-// goverter:extend serviceOptNilTimestampAt
+// goverter:extend serviceNilTimestampAt
 // goverter:extend count
 type ServiceConverter interface {
 	// The calling credential as it sees itself.
@@ -243,20 +243,20 @@ func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timest
 
 func serviceTimestamp(t time.Time) serviceapi.Timestamp { return serviceapi.Timestamp(t) }
 
-func nilableString(v *string) staffeeapi.OptNilString {
-	return convert.Opt[staffeeapi.OptNilString](v)
+func nilableString(v *string) staffeeapi.NilString {
+	return convert.Nil[staffeeapi.NilString](v)
 }
 
-func serviceNilableString(v *string) serviceapi.OptNilString {
-	return convert.Opt[serviceapi.OptNilString](v)
+func serviceNilableString(v *string) serviceapi.NilString {
+	return convert.Nil[serviceapi.NilString](v)
 }
 
-func optNilTimestamp(t *time.Time) staffeeapi.OptNilTimestamp {
-	return convert.Opt[staffeeapi.OptNilTimestamp]((*staffeeapi.Timestamp)(t))
+func nilTimestamp(t *time.Time) staffeeapi.NilTimestamp {
+	return convert.Nil[staffeeapi.NilTimestamp]((*staffeeapi.Timestamp)(t))
 }
 
-func serviceOptNilTimestamp(t *time.Time) serviceapi.OptNilTimestamp {
-	return convert.Opt[serviceapi.OptNilTimestamp]((*serviceapi.Timestamp)(t))
+func serviceNilTimestamp(t *time.Time) serviceapi.NilTimestamp {
+	return convert.Nil[serviceapi.NilTimestamp]((*serviceapi.Timestamp)(t))
 }
 
 func serviceOptString(v string) serviceapi.OptString { return serviceapi.NewOptString(v) }
@@ -269,8 +269,8 @@ func serviceOptTimestamp(t time.Time) serviceapi.OptTimestamp {
 	return serviceapi.NewOptTimestamp(serviceapi.Timestamp(t))
 }
 
-func serviceOptNilTimestampAt(t time.Time) serviceapi.OptNilTimestamp {
-	return serviceapi.NewOptNilTimestamp(serviceapi.Timestamp(t))
+func serviceNilTimestampAt(t time.Time) serviceapi.NilTimestamp {
+	return serviceapi.NewNilTimestamp(serviceapi.Timestamp(t))
 }
 
 // abuseWarned reports whether the Workspace's owners were warned of the current breach: its
@@ -280,13 +280,13 @@ func abuseWarned(w *ent.Workspace) bool {
 }
 
 // abuseWarningNotifiedAt is when the Workspace's owners were warned of the current breach.
-func abuseWarningNotifiedAt(w *ent.Workspace) staffeeapi.OptNilTimestamp {
-	return optNilTimestamp(workspaces.StandingOf(w).AbuseWarningNotifiedAt)
+func abuseWarningNotifiedAt(w *ent.Workspace) staffeeapi.NilTimestamp {
+	return nilTimestamp(workspaces.StandingOf(w).AbuseWarningNotifiedAt)
 }
 
 // abuseFreezeNotifiedAt is when the Workspace's owners were told of its freeze.
-func abuseFreezeNotifiedAt(w *ent.Workspace) staffeeapi.OptNilTimestamp {
-	return optNilTimestamp(workspaces.StandingOf(w).AbuseFreezeNotifiedAt)
+func abuseFreezeNotifiedAt(w *ent.Workspace) staffeeapi.NilTimestamp {
+	return nilTimestamp(workspaces.StandingOf(w).AbuseFreezeNotifiedAt)
 }
 
 func breachRate(b abusedetector.Breach) float64 { return b.Rate() }
@@ -294,26 +294,26 @@ func breachRate(b abusedetector.Breach) float64 { return b.Rate() }
 func periodString(t time.Time) string { return t.Format(PeriodLayout) }
 
 // workspaceSuspension is the Workspace's suspension and who set it; absent unless it is suspended.
-func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.OptNilStaffSuspension {
+func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaffSuspension {
 	if w.SuspendedAt == nil {
-		return staffeeapi.OptNilStaffSuspension{}
+		return staffeeapi.NilStaffSuspension{Null: true}
 	}
 	actor := staffeeapi.StaffSuspensionActor{}
 	if w.SuspendedByKind != nil {
 		actor.Kind = c.SuspensionActorKindToResource(*w.SuspendedByKind)
 	}
 	if w.SuspendedByKind != nil && *w.SuspendedByKind == workspace.SuspendedByKindStaff && w.SuspendedByID != nil {
-		actor.ID = staffeeapi.NewOptNilString(*w.SuspendedByID)
+		actor.ID = staffeeapi.NewNilString(*w.SuspendedByID)
 	}
-	return staffeeapi.NewOptNilStaffSuspension(staffeeapi.StaffSuspension{
+	return staffeeapi.NewNilStaffSuspension(staffeeapi.StaffSuspension{
 		At:     staffeeapi.Timestamp(*w.SuspendedAt),
 		Actor:  actor,
 		Reason: nilableString(w.SuspensionReason),
 	})
 }
 
-func staffAuditDiff(d map[string]jx.Raw) staffeeapi.OptNilJsonObject {
-	return convert.OptObject[staffeeapi.OptNilJsonObject](staffeeapi.JsonObject(d))
+func staffAuditDiff(d map[string]jx.Raw) staffeeapi.NilJsonObject {
+	return convert.NilObject[staffeeapi.NilJsonObject](staffeeapi.JsonObject(d))
 }
 
 func nilFloat64(v *float64) staffeeapi.NilFloat64 {
@@ -328,8 +328,8 @@ func nilMaxPerDay(v *int) staffeeapi.NilMaxPerDay {
 // count narrows a count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
 
-func optNilSource(c StaffConverter, v *signupsurveyresponse.HeardFrom) staffeeapi.OptNilSignupSource {
-	return convert.OptVia[staffeeapi.OptNilSignupSource](v, c.SignupSourceToResource)
+func nilSource(c StaffConverter, v *signupsurveyresponse.HeardFrom) staffeeapi.NilSignupSource {
+	return convert.NilVia[staffeeapi.NilSignupSource](v, c.SignupSourceToResource)
 }
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }

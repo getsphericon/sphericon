@@ -139,8 +139,8 @@ type HoldResource struct {
 	ReasonCode string `json:"reasonCode"`
 	// The message shown to the Workspace Owner, as given.
 	Message string `json:"message"`
-	// Where the Workspace's Owners and Admins can resolve the hold; absent when none was given.
-	ActionUrl OptNilString `json:"actionUrl"`
+	// Where the Workspace's Owners and Admins can resolve the hold; null when none was given.
+	ActionUrl NilString `json:"actionUrl"`
 	// When the hold stops freezing sending unless its setter renews it.
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// The name of the Service credential that last set it.
@@ -167,7 +167,7 @@ func (s *HoldResource) GetMessage() string {
 }
 
 // GetActionUrl returns the value of ActionUrl.
-func (s *HoldResource) GetActionUrl() OptNilString {
+func (s *HoldResource) GetActionUrl() NilString {
 	return s.ActionUrl
 }
 
@@ -207,7 +207,7 @@ func (s *HoldResource) SetMessage(val string) {
 }
 
 // SetActionUrl sets the value of ActionUrl.
-func (s *HoldResource) SetActionUrl(val OptNilString) {
+func (s *HoldResource) SetActionUrl(val NilString) {
 	s.ActionUrl = val
 }
 
@@ -258,6 +258,96 @@ func (s *HoldSetResult) SetChanged(val bool) {
 // SetHold sets the value of Hold.
 func (s *HoldSetResult) SetHold(val HoldResource) {
 	s.Hold = val
+}
+
+// NewNilString returns new NilString with value set to v.
+func NewNilString(v string) NilString {
+	return NilString{
+		Value: v,
+	}
+}
+
+// NilString is nullable string.
+type NilString struct {
+	Value string
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilString) SetTo(v string) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilString) SetToNull() {
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTimestamp returns new NilTimestamp with value set to v.
+func NewNilTimestamp(v Timestamp) NilTimestamp {
+	return NilTimestamp{
+		Value: v,
+	}
+}
+
+// NilTimestamp is nullable Timestamp.
+type NilTimestamp struct {
+	Value Timestamp
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTimestamp) SetTo(v Timestamp) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTimestamp) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTimestamp) SetToNull() {
+	o.Null = true
+	var v Timestamp
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTimestamp) Get() (v Timestamp, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTimestamp) Or(d Timestamp) Timestamp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
 }
 
 // NewOptEmailAddress returns new OptEmailAddress with value set to v.
@@ -414,74 +504,6 @@ func (o OptNilString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilTimestamp returns new OptNilTimestamp with value set to v.
-func NewOptNilTimestamp(v Timestamp) OptNilTimestamp {
-	return OptNilTimestamp{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilTimestamp is optional nullable Timestamp.
-type OptNilTimestamp struct {
-	Value Timestamp
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilTimestamp was set.
-func (o OptNilTimestamp) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilTimestamp) Reset() {
-	var v Timestamp
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilTimestamp) SetTo(v Timestamp) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilTimestamp) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilTimestamp) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v Timestamp
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilTimestamp) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilTimestamp) Get() (v Timestamp, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilTimestamp) Or(d Timestamp) Timestamp {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1135,8 +1157,8 @@ type ServiceIdentityResource struct {
 	Name string `json:"name"`
 	// The scopes the credential carries.
 	Scopes []ServiceScope `json:"scopes"`
-	// When the credential stops working; absent when it never expires.
-	ExpiresAt OptNilTimestamp `json:"expiresAt"`
+	// When the credential stops working; null when it never expires.
+	ExpiresAt NilTimestamp `json:"expiresAt"`
 }
 
 // GetName returns the value of Name.
@@ -1150,7 +1172,7 @@ func (s *ServiceIdentityResource) GetScopes() []ServiceScope {
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
-func (s *ServiceIdentityResource) GetExpiresAt() OptNilTimestamp {
+func (s *ServiceIdentityResource) GetExpiresAt() NilTimestamp {
 	return s.ExpiresAt
 }
 
@@ -1165,7 +1187,7 @@ func (s *ServiceIdentityResource) SetScopes(val []ServiceScope) {
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
-func (s *ServiceIdentityResource) SetExpiresAt(val OptNilTimestamp) {
+func (s *ServiceIdentityResource) SetExpiresAt(val NilTimestamp) {
 	s.ExpiresAt = val
 }
 
@@ -1495,19 +1517,19 @@ type ServiceUserResource struct {
 	Name OptString `json:"name"`
 	// The User's current email; absent on a tombstone.
 	Email OptEmailAddress `json:"email"`
-	// When the User confirmed their email; absent while it is unverified and on a tombstone.
-	EmailVerifiedAt OptNilTimestamp `json:"emailVerifiedAt"`
+	// When the User confirmed their email; null while it is unverified and on a tombstone.
+	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
 	// When the User was created; absent on a tombstone.
 	CreatedAt OptTimestamp `json:"createdAt"`
-	// When the User was deleted; absent while the User exists. A tombstone carries nothing else: the
-	// control plane erases the User from its mailing list.
-	DeletedAt OptNilTimestamp `json:"deletedAt"`
+	// When the User was deleted; null while the User exists. A tombstone carries nothing else: the control
+	// plane erases the User from its mailing list.
+	DeletedAt NilTimestamp `json:"deletedAt"`
 	// Whether the User's latest decision on the Sign-up item that stands for consent to the operator's
 	// mailings is an acceptance. False when they declined or withdrew it, never answered it, on a
 	// tombstone, and when no item stands for it.
 	MailingsConsent bool `json:"mailingsConsent"`
-	// When the User made that latest decision; absent when they never answered the item.
-	MailingsConsentChangedAt OptNilTimestamp `json:"mailingsConsentChangedAt"`
+	// When the User made that latest decision; null when they never answered the item.
+	MailingsConsentChangedAt NilTimestamp `json:"mailingsConsentChangedAt"`
 }
 
 // GetID returns the value of ID.
@@ -1526,7 +1548,7 @@ func (s *ServiceUserResource) GetEmail() OptEmailAddress {
 }
 
 // GetEmailVerifiedAt returns the value of EmailVerifiedAt.
-func (s *ServiceUserResource) GetEmailVerifiedAt() OptNilTimestamp {
+func (s *ServiceUserResource) GetEmailVerifiedAt() NilTimestamp {
 	return s.EmailVerifiedAt
 }
 
@@ -1536,7 +1558,7 @@ func (s *ServiceUserResource) GetCreatedAt() OptTimestamp {
 }
 
 // GetDeletedAt returns the value of DeletedAt.
-func (s *ServiceUserResource) GetDeletedAt() OptNilTimestamp {
+func (s *ServiceUserResource) GetDeletedAt() NilTimestamp {
 	return s.DeletedAt
 }
 
@@ -1546,7 +1568,7 @@ func (s *ServiceUserResource) GetMailingsConsent() bool {
 }
 
 // GetMailingsConsentChangedAt returns the value of MailingsConsentChangedAt.
-func (s *ServiceUserResource) GetMailingsConsentChangedAt() OptNilTimestamp {
+func (s *ServiceUserResource) GetMailingsConsentChangedAt() NilTimestamp {
 	return s.MailingsConsentChangedAt
 }
 
@@ -1566,7 +1588,7 @@ func (s *ServiceUserResource) SetEmail(val OptEmailAddress) {
 }
 
 // SetEmailVerifiedAt sets the value of EmailVerifiedAt.
-func (s *ServiceUserResource) SetEmailVerifiedAt(val OptNilTimestamp) {
+func (s *ServiceUserResource) SetEmailVerifiedAt(val NilTimestamp) {
 	s.EmailVerifiedAt = val
 }
 
@@ -1576,7 +1598,7 @@ func (s *ServiceUserResource) SetCreatedAt(val OptTimestamp) {
 }
 
 // SetDeletedAt sets the value of DeletedAt.
-func (s *ServiceUserResource) SetDeletedAt(val OptNilTimestamp) {
+func (s *ServiceUserResource) SetDeletedAt(val NilTimestamp) {
 	s.DeletedAt = val
 }
 
@@ -1586,7 +1608,7 @@ func (s *ServiceUserResource) SetMailingsConsent(val bool) {
 }
 
 // SetMailingsConsentChangedAt sets the value of MailingsConsentChangedAt.
-func (s *ServiceUserResource) SetMailingsConsentChangedAt(val OptNilTimestamp) {
+func (s *ServiceUserResource) SetMailingsConsentChangedAt(val NilTimestamp) {
 	s.MailingsConsentChangedAt = val
 }
 
@@ -1639,8 +1661,8 @@ type ServiceWorkspaceOwner struct {
 	UserId EntityId `json:"userId"`
 	// The owner's current email.
 	Email EmailAddress `json:"email"`
-	// When the owner confirmed their email; absent while it is unverified.
-	EmailVerifiedAt OptNilTimestamp `json:"emailVerifiedAt"`
+	// When the owner confirmed their email; null while it is unverified.
+	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
 }
 
 // GetUserId returns the value of UserId.
@@ -1654,7 +1676,7 @@ func (s *ServiceWorkspaceOwner) GetEmail() EmailAddress {
 }
 
 // GetEmailVerifiedAt returns the value of EmailVerifiedAt.
-func (s *ServiceWorkspaceOwner) GetEmailVerifiedAt() OptNilTimestamp {
+func (s *ServiceWorkspaceOwner) GetEmailVerifiedAt() NilTimestamp {
 	return s.EmailVerifiedAt
 }
 
@@ -1669,7 +1691,7 @@ func (s *ServiceWorkspaceOwner) SetEmail(val EmailAddress) {
 }
 
 // SetEmailVerifiedAt sets the value of EmailVerifiedAt.
-func (s *ServiceWorkspaceOwner) SetEmailVerifiedAt(val OptNilTimestamp) {
+func (s *ServiceWorkspaceOwner) SetEmailVerifiedAt(val NilTimestamp) {
 	s.EmailVerifiedAt = val
 }
 
@@ -1681,12 +1703,12 @@ type ServiceWorkspaceResource struct {
 	Name string      `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
-	// When the Workspace was deleted; absent while it is live or after a restore. Its 30-day window runs
+	// When the Workspace was deleted; null while it is live or after a restore. Its 30-day window runs
 	// from here.
-	DiscardedAt OptNilTimestamp `json:"discardedAt"`
-	// When the erasure job removed the Workspace's data; absent until then. An erased Workspace stays in
-	// the feed as a tombstone: its name is blank and it has no owners.
-	ErasedAt OptNilTimestamp `json:"erasedAt"`
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the erasure job removed the Workspace's data; null until then. An erased Workspace stays in the
+	// feed as a tombstone: its name is blank and it has no owners.
+	ErasedAt NilTimestamp `json:"erasedAt"`
 	// Every owner of the Workspace as of this entry.
 	Owners []ServiceWorkspaceOwner `json:"owners"`
 }
@@ -1707,12 +1729,12 @@ func (s *ServiceWorkspaceResource) GetCreatedAt() Timestamp {
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *ServiceWorkspaceResource) GetDiscardedAt() OptNilTimestamp {
+func (s *ServiceWorkspaceResource) GetDiscardedAt() NilTimestamp {
 	return s.DiscardedAt
 }
 
 // GetErasedAt returns the value of ErasedAt.
-func (s *ServiceWorkspaceResource) GetErasedAt() OptNilTimestamp {
+func (s *ServiceWorkspaceResource) GetErasedAt() NilTimestamp {
 	return s.ErasedAt
 }
 
@@ -1737,12 +1759,12 @@ func (s *ServiceWorkspaceResource) SetCreatedAt(val Timestamp) {
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *ServiceWorkspaceResource) SetDiscardedAt(val OptNilTimestamp) {
+func (s *ServiceWorkspaceResource) SetDiscardedAt(val NilTimestamp) {
 	s.DiscardedAt = val
 }
 
 // SetErasedAt sets the value of ErasedAt.
-func (s *ServiceWorkspaceResource) SetErasedAt(val OptNilTimestamp) {
+func (s *ServiceWorkspaceResource) SetErasedAt(val NilTimestamp) {
 	s.ErasedAt = val
 }
 

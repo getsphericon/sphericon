@@ -21,11 +21,11 @@ model AuditActor {
   /** The kind of actor; a staff member is shown to the customer as "Sphericon staff" */
   kind: AuditActorKind;
 
-  /** The actor's id (a User id or an API token id); absent for the system */
-  id?: string | null;
+  /** The actor's id (a User id or an API token id); null for the system */
+  id: string | null;
 
   /** Display name snapshot taken when the entry was written */
-  name?: string | null;
+  name: string | null;
 }
 
 /** One immutable Audit entry (Enterprise) */
