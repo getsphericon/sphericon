@@ -76,9 +76,13 @@ depends = ["install", "db:seed"]
 run = [{ task = "worktrees:gc --apply" }]
 
 [dev]
-description = "Migrate, then start the whole dev stack (https://sphericon.localhost in the primary checkout, `mise env | grep SPHERICON_APP_URL` elsewhere)"
+description = "Migrate, start the dev stack and show where to find each service"
 depends = ["db:migrate"]
-run = ["node mise/scripts/check-dev-ports.ts", "mise daemons start caddy"]
+run = [
+  "node mise/scripts/check-dev-ports.ts",
+  "mise daemons start caddy",
+  "sh mise/scripts/dev-summary.sh",
+]
 
 ["dev:down"]
 description = "Stop this checkout's dev stack (never the shared Postgres: `mise -C <primary checkout> daemons stop db` stops it for everyone)"
@@ -87,6 +91,10 @@ run = "mise daemons stop --group stack"
 ["dev:restart"]
 description = "Restart this checkout's dev stack (dev:down, then dev; the shared Postgres keeps running)"
 run = [{ task = "dev:down" }, { task = "dev" }]
+
+["dev:reset"]
+description = "Stop the stack, delete this checkout's dev database, reapply migrations, load fixtures and start the stack"
+run = [{ task = "dev:down" }, { task = "db:reset" }, { task = "db:seed" }, { task = "dev" }]
 
 # A Cloudflare Quick Tunnel to this checkout's Caddy: a random https://<name>.trycloudflare.com,
 # no account, alive until Ctrl+C. The tunnel sends SPHERICON_APP_HOST as Host and SNI, so Caddy, Vite and
