@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -21,7 +22,7 @@ func TestVerifyEmailLandsOnlyOnAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 	creation := signup.New(env.Bus, acc, nil, nil, testhelper.Passwords(), testhelper.Module[*memberships.Module](env),
-		testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), signup.SignUpConfig{}, signup.SignInConfig{}, time.Now)
+		testhelper.Module[*suspension.DefaultSendCap](env), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), signup.SignUpConfig{}, signup.SignInConfig{}, time.Now)
 	u, err := acc.CreateUnverified(t.Context(), users.NewUser{Name: "Grace", Email: "grace@example.com", PasswordHash: "signed-up-hash"})
 	require.NoError(t, err)
 

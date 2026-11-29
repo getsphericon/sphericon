@@ -28,20 +28,18 @@ import (
 
 // Module reads and writes Memberships over the raw client.
 type Module struct {
-	client      *ent.Client
-	bus         *events.Bus
-	creation    *workspaces.Creation
-	startingCap StartingSendCap
-	now         func() time.Time
+	client   *ent.Client
+	bus      *events.Bus
+	creation *workspaces.Creation
+	now      func() time.Time
 }
 
 // New builds the module over the ent client; the bus opens the transactions of a Role change,
 // a removal and Leaving, names the actor of a scope and publishes in the transaction of a client an
 // operation is given (events.Bus.PublishIn). creation writes the Workspace CreateWorkspaceIn
-// creates, with the Send cap startingCap says it starts with, and now is the Instance clock a
-// Second factor reminder is stamped by.
-func New(client *ent.Client, bus *events.Bus, creation *workspaces.Creation, startingCap StartingSendCap, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, creation: creation, startingCap: startingCap, now: now}
+// creates, and now is the Instance clock a Second factor reminder is stamped by.
+func New(client *ent.Client, bus *events.Bus, creation *workspaces.Creation, now func() time.Time) *Module {
+	return &Module{client: client, bus: bus, creation: creation, now: now}
 }
 
 // MemberScope is a User's Membership of a Workspace and the scoped client of that Workspace,

@@ -16,32 +16,32 @@ var _ = db.Declare(
 	db.Fault("membership_user_id_workspace_id", "AddInvitedIn writes with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn runs only for a User the Join decision found without a Membership"),
 )
 
-// StartingSendCap answers the Send cap a Workspace created now starts with, read on tx, the
-// transaction that creates it (suspension.DefaultSendCap.StartingIn, ADR 0067, ADR 0146): nil for
-// none. suspension sits above this module in identity, so the caller hands it in.
-type StartingSendCap interface {
-	StartingIn(ctx context.Context, tx *ent.Client) (*int, error)
-}
-
 // ErrCreatorUnverified refuses a Workspace whose creator's email is not proven yet (ADR 0030), so
 // sign-up verification is not bypassed by creating Workspaces first.
 var ErrCreatorUnverified = validation.Denied("memberships: the creator's email is not verified", i18n.ErrorsEmailVerificationRequired).Coded(validation.CodeEmailVerificationRequired)
 
-// CreateWorkspaceIn creates a Workspace named name in tx, the transaction of the bus it is bound to,
-// with a fresh Workspace id and the Send cap the module's StartingSendCap says it starts with, its
-// creator as its Owner (source creator, ADR 0043), and records `workspace.create` in its Audit log,
-// the creator its actor: a Workspace is reached through its Memberships, so it is never created
-// without its Owner. The name is held to the name rule (workspaces.Creation.CreateIn). An
-// Unverified creator is ErrCreatorUnverified (ADR 0030) and nothing is written.
-func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, creator *ent.User, name string) (*ent.Workspace, error) {
+// CreateWorkspaceInput is a Workspace to create with its Owner: its creator, its name and the Send
+// cap it starts with, nil for none. The caller reads SendCap in the creating transaction from the
+// default Send cap (suspension.DefaultSendCap.StartingIn, ADR 0067, ADR 0146), which sits above
+// this module in identity.
+type CreateWorkspaceInput struct {
+	Creator *ent.User
+	Name    string
+	SendCap *int
+}
+
+// CreateWorkspaceIn creates a Workspace named in.Name in tx, the transaction of the bus it is bound
+// to, with a fresh Workspace id and the Send cap in.SendCap, its creator as its Owner (source
+// creator, ADR 0043), and records `workspace.create` in its Audit log, the creator its actor: a
+// Workspace is reached through its Memberships, so it is never created without its Owner. The name
+// and the Send cap are held to the Workspace's rules (workspaces.Creation.CreateIn). An Unverified
+// creator is ErrCreatorUnverified (ADR 0030) and nothing is written.
+func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in CreateWorkspaceInput) (*ent.Workspace, error) {
+	creator := in.Creator
 	if creator.EmailVerifiedAt == nil {
 		return nil, ErrCreatorUnverified
 	}
-	sendCap, err := ms.startingCap.StartingIn(ctx, tx)
-	if err != nil {
-		return nil, err
-	}
-	ws, err := ms.creation.CreateIn(ctx, tx, name, sendCap)
+	ws, err := ms.creation.CreateIn(ctx, tx, in.Name, in.SendCap)
 	if err != nil {
 		return nil, err
 	}

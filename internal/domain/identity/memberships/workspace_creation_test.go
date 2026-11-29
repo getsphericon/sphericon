@@ -2,7 +2,6 @@ package memberships_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -12,37 +11,30 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/workspaceid"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Workspace is created with its creator as its only Owner, the Send cap a Workspace starts with
-// and the `workspace.create` entry in its own Audit log, the creator its actor.
-func TestAWorkspaceIsCreatedWithItsOwnerItsStartingSendCapAndItsAuditEntry(t *testing.T) {
+// A Workspace is created with its creator as its only Owner, the Send cap its caller hands it and
+// the `workspace.create` entry in its own Audit log, the creator its actor.
+func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	startingCap := suspension.NewDefaultSendCap(env.DB, true)
-	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		_, err := startingCap.SetIn(ctx, tx, new(500))
-		return err
-	}))
 	creator := env.DB.User.GetX(ctx, fixtures.UmbrellaOwnerRitaID)
-	ms := memberships.New(env.DB, env.Bus, workspaces.NewCreation(workspaceid.New), startingCap, time.Now)
+	ms := testhelper.Module[*memberships.Module](env)
 
 	var ws *ent.Workspace
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
-		ws, err = ms.CreateWorkspaceIn(ctx, tx, creator, "  Second Brand  ")
+		ws, err = ms.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "  Second Brand  ", SendCap: new(500)})
 		return err
 	}))
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	assert.Equal(t, "Second Brand", ws.Name)
-	assert.Equal(t, 500, lo.FromPtr(ws.SendCap), "the Workspace starts with the default Send cap")
+	assert.Equal(t, 500, lo.FromPtr(ws.SendCap), "the Workspace starts with the Send cap it is handed")
 	members, err := env.DB.Membership.Query().Where(membership.WorkspaceID(ws.ID)).All(ctx)
 	require.NoError(t, err)
 	require.Len(t, members, 1)
@@ -69,10 +61,27 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	ms := testhelper.Module[*memberships.Module](env)
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		_, err := ms.CreateWorkspaceIn(ctx, tx, creator, "Fresh")
+		_, err := ms.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Fresh"})
 		return err
 	})
 
 	require.ErrorIs(t, err, memberships.ErrCreatorUnverified)
+	assert.Equal(t, before, env.DB.Workspace.Query().CountX(ctx))
+}
+
+// A Send cap outside the contract's bounds is refused by the Workspace's own rule
+// (workspaces.CheckSendCap), and nothing is written.
+func TestAWorkspaceHandedAnInvalidSendCapIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	creator := env.DB.User.GetX(ctx, fixtures.UmbrellaOwnerRitaID)
+	before := env.DB.Workspace.Query().CountX(ctx)
+
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		_, err := testhelper.Module[*memberships.Module](env).CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Capped", SendCap: new(0)})
+		return err
+	})
+
+	require.ErrorIs(t, err, validation.ErrOutOfRange)
 	assert.Equal(t, before, env.DB.Workspace.Query().CountX(ctx))
 }
