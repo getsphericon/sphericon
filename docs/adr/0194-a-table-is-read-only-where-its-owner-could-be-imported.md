@@ -50,11 +50,11 @@ Two stricter rules were weighed and rejected:
 
 ## Decisions
 
-- **A package reads an entity only if it owns it, or if its component may depend on the owner's
-  component.** "May depend" means by easement's `layers`, or by a component's own `may_depend_on`.
-  Data dependencies then follow the order that code dependencies follow. A domain module reads the
-  tables of its own context and of the contexts below it. A use case reads every domain table. A
-  driver keeps the narrower rules it has (review rule 5, `entityaccess`'s ban on handlers).
+- **Domain reads follow the order of the contexts in easement's `layers`.** A domain module
+  reads the tables of its own context and the contexts below it. Reads within a context are free,
+  including across its finer import boundaries, such as the base of identity. A use case can
+  compose reads across contexts. The Edition boundary applies to every core reader. Drivers keep
+  their existing restrictions on starting a read through ent (review rule 5).
 - **Infrastructure reads only the tables it owns,** with one exception. The kernel reads none.
 - **The exception: the Workspace's row is the tenant root.** Every tier may read it, infrastructure
   included: its id, its lifecycle moments (erased, discarded) and its lock (ADR 0099). The scoped
