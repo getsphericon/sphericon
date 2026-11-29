@@ -4,7 +4,11 @@
 // contactimports module runs the import.
 package csvimport
 
-import "github.com/getsphericon/sphericon/internal/kernel/channels"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+)
 
 // Kind is what a column of an import is: the kinds of the contract's ContactImportColumn union. A
 // kind added by a later column (consent, refusal, time, a new Custom field) is a constant here and
@@ -183,7 +187,7 @@ func (f DateFormat) Layout() string {
 	case DateMDYDash:
 		return "1-2-2006"
 	case DateTimeRFC3339:
-		return "2006-01-02T15:04:05Z07:00"
+		return time.RFC3339
 	case dateFormatAbsent:
 	}
 	return ""

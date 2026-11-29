@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"iter"
-	"slices"
 	"strings"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
@@ -79,13 +80,7 @@ func (w WaitForEvent) Matchers() []eventmatcher.Matcher {
 
 // Actions are the Event actions the Wait for event's matchers name, each once, in their order.
 func (w WaitForEvent) Actions() []string {
-	var out []string
-	for _, m := range w.Matchers() {
-		if !slices.Contains(out, m.Action) {
-			out = append(out, m.Action)
-		}
-	}
-	return out
+	return lo.Uniq(lo.Map(w.Matchers(), func(m eventmatcher.Matcher, _ int) string { return m.Action }))
 }
 
 // Condition is the Condition of a Wait for event on an Event, nil for none and for one on an open
