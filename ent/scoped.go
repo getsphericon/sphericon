@@ -38584,8 +38584,8 @@ func (t *EmailTemplateScoped) Get(ctx context.Context, id int64) (*EmailTemplate
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
-// one of whose Authored fields it changes, records the scope's Author in the EmailTemplateAuthor rows, in
-// the same transaction (ADR 0132).
+// one of whose Authored fields it changes, records the scope's Author in the EmailTemplateAuthor rows
+// of its EmailTemplate, in the same transaction (ADR 0132).
 func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []predicate.EmailTemplate, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplate], error)) error {
 	if s.auditing() {
 		author, err := s.Author()
@@ -38641,7 +38641,11 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 					}
 				}
 				if author.Kind != "" && authoredEmailTemplate(beforeByID[id], afterByID[id]) {
-					if err := ts.recordAuthorEmailTemplate(ctx, author, id); err != nil {
+					object, err := ts.authorObjectEmailTemplate(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorEmailTemplate(ctx, author, object); err != nil {
 						return err
 					}
 				}
@@ -72574,8 +72578,8 @@ func (t *SegmentScoped) Get(ctx context.Context, id int64) (*Segment, error) {
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
-// one of whose Authored fields it changes, records the scope's Author in the SegmentAuthor rows, in
-// the same transaction (ADR 0132).
+// one of whose Authored fields it changes, records the scope's Author in the SegmentAuthor rows
+// of its Segment, in the same transaction (ADR 0132).
 func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicate.Segment, unchanged unchangedRows, run func(s *Scoped) (wrote[Segment], error)) error {
 	if s.auditing() {
 		author, err := s.Author()
@@ -72631,7 +72635,11 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 					}
 				}
 				if author.Kind != "" && authoredSegment(beforeByID[id], afterByID[id]) {
-					if err := ts.recordAuthorSegment(ctx, author, id); err != nil {
+					object, err := ts.authorObjectSegment(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorSegment(ctx, author, object); err != nil {
 						return err
 					}
 				}
