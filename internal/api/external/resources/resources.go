@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -906,6 +907,10 @@ type Converter interface {
 	SkippedReasonToResource(source skipreason.Reason) externalapi.SkippedReason
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) externalapi.DeferralCause
+	// goverter:map Member Reason
+	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) externalapi.SkippedReasonCount
+	// goverter:map Member Cause
+	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
 	// goverter:enum:transform value
 	TransactionalSendStatusToResource(source outboundmessages.TransactionalStatus) externalapi.TransactionalSendStatus
 	// goverter:enum:transform value

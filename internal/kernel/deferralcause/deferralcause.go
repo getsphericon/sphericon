@@ -3,10 +3,14 @@
 // can type a column with it. The first three are per source, the last two per recipient.
 package deferralcause
 
-import "github.com/samber/lo"
+import "github.com/getsphericon/sphericon/internal/kernel/closedset"
 
 // Cause is what a Deferral waits for, and what paces the rest of a sending Broadcast. Each surface
 // maps it to its own enum once, in its converter.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new cause is added by adding
+// its constant, then following the lint errors, which name order below among the tables and
+// switches that do not list it.
 type Cause string
 
 const (
@@ -23,26 +27,11 @@ const (
 	FrequencyCap Cause = "frequency_cap"
 )
 
-// all is every cause, the per-source ones first.
-var all = []Cause{ProviderLimit, SendCap, SlowDown, SendingWindow, FrequencyCap}
+// order is every cause, the per-source ones first.
+var order = closedset.Order[Cause]{ProviderLimit: 0, SendCap: 1, SlowDown: 2, SendingWindow: 3, FrequencyCap: 4}
+
+// All is every cause, in the order of the closed list.
+func All() []Cause { return order.Members() }
 
 // Values is every cause, as an ent enum column takes them.
-func (Cause) Values() []string {
-	return lo.Map(all, func(c Cause, _ int) string { return string(c) })
-}
-
-// Count is how many sends wait for one cause.
-type Count struct {
-	Cause Cause
-	Count int
-}
-
-// Counts lists the count by holds of every cause, in the order of the closed list: a cause by
-// lacks reads zero, so a report names every cause whatever its rows hold.
-func Counts(by map[Cause]int) []Count {
-	counts := make([]Count, len(all))
-	for i, c := range all {
-		counts[i] = Count{Cause: c, Count: by[c]}
-	}
-	return counts
-}
+func (Cause) Values() []string { return order.Values() }

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
@@ -83,8 +84,8 @@ type Figures struct {
 
 	// SkippedByReason and WaitingByCause name every reason and cause of the closed lists, in
 	// their order, one the Stats have none of at zero.
-	SkippedByReason []skipreason.Count
-	WaitingByCause  []deferralcause.Count
+	SkippedByReason []closedset.Count[skipreason.Reason]
+	WaitingByCause  []closedset.Count[deferralcause.Cause]
 
 	Opened, Delivered, Undelivered, Bounced, Complained, Captured, SingleZone *int
 
@@ -99,7 +100,7 @@ func (st Stats) Figures() Figures {
 	f := Figures{
 		Recipients: st.Recipients, Sent: st.Sent, Skipped: st.Skipped, Failed: st.Failed,
 		Cancelled: st.Cancelled, Pending: st.Pending,
-		SkippedByReason: skipreason.Counts(st.SkippedBy), WaitingByCause: deferralcause.Counts(st.Waiting),
+		SkippedByReason: closedset.Counts(skipreason.All(), st.SkippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), st.Waiting),
 		Clicked: st.Clicked, Unsubscribed: st.Unsubscribed, Untracked: st.Untracked,
 		ClickRate: st.ClickRate(), UnsubscribeRate: st.UnsubscribeRate(), FailureRate: st.FailureRate(),
 		Revenue: st.Revenue,

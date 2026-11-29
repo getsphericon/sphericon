@@ -3,12 +3,13 @@
 //
 // A closed enum is a named type of the list below; its members are the constants of that type its
 // package declares. A switch whose tag is of the enum's type has no default clause and names every
-// member in its cases, and a map literal keyed by it lists every member. A type declared from the
-// enum (`type Medium channels.Channel`, or from such a type) is the enum too: the type, not a
-// variable's name, decides. Go keeps no link from such a type to the enum it was declared from, so
-// the package that declares it exports a fact on it naming the enum and its members, which the
-// packages that switch on it read. A member is matched by its constant value, so a conversion of a
-// member (`Medium(channels.Email)`) names it.
+// member in its cases, and a map literal keyed by it lists every member, a literal of a named map
+// type keyed by it (`closedset.Order[channels.Channel]`, the table an enum keeps of its members)
+// too. A type declared from the enum (`type Medium channels.Channel`, or from such a type) is the
+// enum too: the type, not a variable's name, decides. Go keeps no link from such a type to the enum
+// it was declared from, so the package that declares it exports a fact on it naming the enum and its
+// members, which the packages that switch on it read. A member is matched by its constant value, so
+// a conversion of a member (`Medium(channels.Email)`) names it.
 //
 // Generated files are not read: a generator that maps an enum (goverter's enum mapping) checks its
 // members itself when it runs, and its output is not edited by hand. Test files are not read either:
@@ -34,6 +35,9 @@ import (
 // here, with every switch and map literal on it brought to the rule in the same change.
 var enums = []struct{ path, name string }{
 	{path: tier.Module + "internal/kernel/channels", name: "Channel"},
+	{path: tier.Module + "internal/kernel/deferralcause", name: "Cause"},
+	{path: tier.Module + "internal/kernel/holdreason", name: "Reason"},
+	{path: tier.Module + "internal/kernel/providers", name: "Provider"},
 	{path: tier.Module + "internal/kernel/skipreason", name: "Reason"},
 }
 
@@ -41,7 +45,7 @@ var enums = []struct{ path, name string }{
 // map literal keyed by one that leaves a member out.
 var Analyzer = &analysis.Analyzer{
 	Name:      "closedenum",
-	Doc:       "refuses a switch over a closed enum (channels.Channel, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member",
+	Doc:       "refuses a switch over a closed enum (channels.Channel, deferralcause.Cause, holdreason.Reason, providers.Provider, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member",
 	Requires:  []*analysis.Analyzer{inspect.Analyzer},
 	Run:       run,
 	FactTypes: []analysis.Fact{new(Derived)},

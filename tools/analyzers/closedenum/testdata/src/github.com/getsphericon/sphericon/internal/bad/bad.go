@@ -55,3 +55,8 @@ var partial = map[channels.Channel]string{ // want `rule 19: the map keyed by ch
 type table map[medium.Medium]int
 
 var derivedTable = table{medium.SMS: 1} // want `rule 19: the map keyed by channels.Channel does not list channels.Email, channels.Telegram`
+
+// order stands in for closedset.Order: a generic map type, instantiated with the enum as its key.
+type order[T ~string] map[T]int
+
+var genericTable = order[channels.Channel]{channels.Email: 0, channels.SMS: 1} // want `rule 19: the map keyed by channels.Channel does not list channels.Telegram`

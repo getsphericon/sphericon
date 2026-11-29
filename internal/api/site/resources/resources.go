@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -1008,6 +1009,10 @@ type Converter interface {
 	SkippedReasonToResource(source skipreason.Reason) siteapi.SkippedReason
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) siteapi.DeferralCause
+	// goverter:map Member Reason
+	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) siteapi.SkippedReasonCount
+	// goverter:map Member Cause
+	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) siteapi.DeferralCauseCount
 	// goverter:enum:transform value
 	TrackingStateToResource(source trackingdomain.State) siteapi.TrackingState
 	// goverter:enum:transform value

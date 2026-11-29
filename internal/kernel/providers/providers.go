@@ -3,9 +3,18 @@
 // carries. It is a leaf, so the ent schema types those columns with it.
 package providers
 
-import "github.com/getsphericon/sphericon/internal/kernel/channels"
+import (
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
+)
 
 // Provider identifies a concrete provider implementation.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new Provider is added by
+// adding its constant, then following the lint errors, which name order and channelOf below among
+// the tables and switches that do not list it.
 type Provider string
 
 const (
@@ -20,49 +29,30 @@ const (
 	Twilio Provider = "twilio"
 )
 
-// channelOf is the Channel each Provider sends on, in the order the enum lists them. A Provider
-// belongs to exactly one Channel: an Integration's channel is read from here, and the database
-// refuses an Integration whose channel is not its provider's (ent/schema/integration.go).
-var channelOf = []struct {
-	provider Provider
-	channel  channels.Channel
-}{
-	{SMTP, channels.Email},
-	{SES, channels.Email},
-	{Inbox, channels.Email},
-	{Telegram, channels.Telegram},
-	{Twilio, channels.SMS},
+// order is every Provider, in the order the enum lists them.
+var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, Twilio: 4}
+
+// channelOf is the Channel each Provider sends on. A Provider belongs to exactly one Channel: an
+// Integration's channel is read from here, and the database refuses an Integration whose channel is
+// not its provider's (ent/schema/integration.go).
+var channelOf = map[Provider]channels.Channel{
+	SMTP:     channels.Email,
+	SES:      channels.Email,
+	Inbox:    channels.Email,
+	Telegram: channels.Telegram,
+	Twilio:   channels.SMS,
 }
 
 // Channel is the Channel the Provider sends on, "" for a value that names no Provider.
-func (p Provider) Channel() channels.Channel {
-	for _, c := range channelOf {
-		if c.provider == p {
-			return c.channel
-		}
-	}
-	return ""
-}
+func (p Provider) Channel() channels.Channel { return channelOf[p] }
 
 // OnChannel is every Provider of the Channel, in enum order.
 func OnChannel(ch channels.Channel) []Provider {
-	var out []Provider
-	for _, c := range channelOf {
-		if c.channel == ch {
-			out = append(out, c.provider)
-		}
-	}
-	return out
+	return lo.Filter(order.Members(), func(p Provider, _ int) bool { return channelOf[p] == ch })
 }
 
 // Values is every Provider as a string, for the ent enum column typed with it.
-func (Provider) Values() []string {
-	values := make([]string, len(channelOf))
-	for i, c := range channelOf {
-		values[i] = string(c.provider)
-	}
-	return values
-}
+func (Provider) Values() []string { return order.Values() }
 
 // Enforcement is a provider's measure against an account for the mail it sent (SES
 // EnforcementStatus).
