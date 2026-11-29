@@ -259,9 +259,12 @@ func TestMCPCapturedMessagesHideDeleteAll(t *testing.T) {
 
 func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend))
+	bearer := env.ConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
+	s := env.MCPClient(t, bearer)
 	got := listedTools(t, s)
-	assert.ElementsMatch(t, slices.Concat(authoringTools, sendTools), toolNames(got))
+	names := toolNames(got)
+	wantNames := slices.Concat(authoringTools, sendTools)
+	assert.ElementsMatch(t, wantNames, names)
 
 	for _, group := range []struct {
 		names []string
@@ -276,11 +279,13 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	} {
 		for _, name := range group.names {
 			require.Contains(t, got, name)
-			assert.Equal(t, &group.want, got[name].Annotations, name)
+			annotations := got[name].Annotations
+			assert.Equal(t, &group.want, annotations, name)
 		}
 	}
 
-	assert.NotEmpty(t, got["contacts_list"].Description)
+	description := got["contacts_list"].Description
+	assert.NotEmpty(t, description)
 }
 
 // The Audit log is not an agent capability (ADR 0016, ADR 0022): even a token that

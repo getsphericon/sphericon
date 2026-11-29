@@ -263,14 +263,15 @@ func annotationsFor(e effect, method string) (*mcp.ToolAnnotations, error) {
 	switch e {
 	case effectRead:
 		a.ReadOnlyHint = true
+		return a, nil
 	case effectCreate:
 		a.DestructiveHint = new(false)
+		return a, nil
 	case effectChange, effectRemove, effectSend:
 		a.DestructiveHint = new(true)
-	default:
-		return nil, fmt.Errorf("unknown or missing x-effect %q", e)
+		return a, nil
 	}
-	return a, nil
+	return nil, fmt.Errorf("unknown or missing x-effect %q", e)
 }
 
 // defaultToolName turns `Contacts_list` into `contacts_list` and
