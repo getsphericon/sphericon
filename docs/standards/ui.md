@@ -69,6 +69,21 @@ server reaches its fields the same way: the mutation's `onError` hands the error
 `form.showFieldErrors`, which shows each message under its field and focuses the first one, and
 returns what no field of the form could show, for the page to show as an `ApiErrorAlert` or a toast.
 
+## Disabled actions
+
+When someone can enable an action, explain the next step beside the control. In
+`src/pages/broadcasts/DeliveryBlock.tsx`, a message beside the delivery buttons tells the user to
+save the draft before sending or scheduling it.
+[Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
+
+## Scheduling
+
+**Target** ([#1803](https://github.com/getsphericon/sphericon/issues/1803)): When scheduling a
+Broadcast for a single moment, show the time zone beside the date and time field. Interpret the
+entry in that zone and repeat the date, time and zone in the confirmation. Use the User time zone,
+falling back to the browser's zone (ADR 0068).
+[Timestamps](https://cloudscape.design/patterns/general/timestamps/).
+
 ## Lists and tables
 
 [Table view](https://cloudscape.design/patterns/resource-management/view/table-view/) and
