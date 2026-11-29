@@ -356,11 +356,11 @@ func (m *StepExecution) begunOnSource(ctx context.Context, s *ent.Scoped, run *e
 // and found it false for is no candidate (declined), and the first other one is handled here, the
 // Condition read now, whatever an earlier Event's handling found. The move is the compare-and-set on the cursor, so a wake that committed
 // first leaves this job nothing to move.
-func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, version *ent.AutomationVersion, at place, w automationstep.WaitForEvent) error {
+func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, enrollmentKey *string, at place, w automationstep.WaitForEvent) error {
 	if run.ResumeAt != nil && run.ResumeAt.After(m.now()) {
 		return m.requeue(ctx, s, run.ID, at.step, *run.ResumeAt)
 	}
-	win, open, err := m.windowOf(ctx, s, run, version.EnrollmentKey, at.step, w)
+	win, open, err := m.windowOf(ctx, s, run, enrollmentKey, at.step, w)
 	if err != nil || !open {
 		return err
 	}

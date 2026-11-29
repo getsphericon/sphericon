@@ -45,12 +45,11 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	} else if !live || lo.FromPtr(run.CurrentStepID) != step {
 		return httpcall.Execution{}, nil
 	}
-	version, err := s.AutomationVersion().Get(ctx, run.VersionID)
+	version, err := m.trees.of(ctx, s, run.VersionID)
 	if err != nil {
 		return httpcall.Execution{}, err
 	}
-	index := automationstep.NewIndex(version.Steps)
-	st, ok := index.Step(step)
+	st, ok := version.index.Step(step)
 	if !ok {
 		return httpcall.Execution{}, nil
 	}
@@ -69,7 +68,7 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if err != nil {
 		return httpcall.Execution{}, err
 	}
-	kept, err := keptOn(ctx, s, run.ID, index)
+	kept, err := keptOn(ctx, s, run.ID, version.index)
 	if err != nil {
 		return httpcall.Execution{}, err
 	}
@@ -95,7 +94,7 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	}
 	if sendErr == nil {
 		// The response is kept on the Step's record for the Steps after it (ADR 0161).
-		return httpcall.Execution{}, m.advance(ctx, s, run.ID, place{index: index, step: step}, stepMove{response: keptAnswer(answer)})
+		return httpcall.Execution{}, m.advance(ctx, s, run.ID, place{index: version.index, step: step}, stepMove{response: keptAnswer(answer)})
 	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
 	switch {
