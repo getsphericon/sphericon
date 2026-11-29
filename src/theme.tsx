@@ -5,6 +5,7 @@ import { IconInbox } from '@tabler/icons-react'
 // a color, a component default, a size. Both main.tsx and the test providers mount it, so a
 // component renders the same in the app and in a test.
 export const theme = createTheme({
+  cursorType: 'pointer',
   respectReducedMotion: true,
   components: {
     // A link without a size of its own takes the size of the text it stands in (a table cell, an

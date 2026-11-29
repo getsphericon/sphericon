@@ -1,4 +1,4 @@
-import { Anchor, Table, Text } from '@mantine/core'
+import { Anchor, Button, Table, Text } from '@mantine/core'
 import { expect, test } from 'vitest'
 
 import { renderWithProviders } from './test/renderWithProviders.tsx'
@@ -33,4 +33,24 @@ test('a link keeps the size it is given', async () => {
 
   const link = screen.getByRole('link', { name: 'Tags' }).element()
   expect(fontSize(link)).not.toBe(fontSize(screen.getByTestId('text').element()))
+})
+
+test('links and enabled buttons show a pointer while disabled buttons keep the disabled cursor', async () => {
+  const screen = await renderWithProviders(
+    <>
+      <Anchor href="#tags">{'Tags'}</Anchor>
+      <Button>{'Connect provider'}</Button>
+      <Button disabled>{'Save'}</Button>
+    </>,
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Tags' }))
+    .toHaveStyle({ cursor: 'pointer' })
+  await expect
+    .element(screen.getByRole('button', { name: 'Connect provider' }))
+    .toHaveStyle({ cursor: 'pointer' })
+  await expect
+    .element(screen.getByRole('button', { name: 'Save' }))
+    .toHaveStyle({ cursor: 'not-allowed' })
 })

@@ -94,14 +94,13 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
                   <Table.Tr
                     key={channel}
                     data-hover
-                    styles={{ tr: { cursor: 'pointer' } }}
+                    styles={{ tr: { cursor: 'var(--mantine-cursor-type)' } }}
                     onClick={() => void navigate({ search: { channel } })}
                   >
                     <Table.Td>
                       <Group gap="xs" wrap="nowrap">
                         <Icon size={18} aria-hidden />
                         <AnchorLink
-                          styles={{ root: { cursor: 'inherit' } }}
                           c="inherit"
                           fw={500}
                           underline="never"
