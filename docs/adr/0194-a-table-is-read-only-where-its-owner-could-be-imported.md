@@ -79,9 +79,11 @@ Two stricter rules were weighed and rejected:
   - **What a tracked message is moves to `outboundmessages`,** the owner of the columns it reads
     (`IsTracked`, `TrackedMessages`, `UntrackedMessages`). Its users in sending and orchestration
     import it there.
-  - **An Order's credit stops reading the Outbound message.** Either the click's Event carries the
-    clicked message's tracking state, or the tracking Withdrawal, a use case above both, withdraws
-    the credit. The change that builds it picks between the two by ADR 0120's race.
+  - **Order recording composes the credit above Orders and Outbound messages.** Orders supplies the
+    Attribution window and stores the credit once. Outbound messages finds the latest eligible
+    human click and locks its message FOR SHARE through the consumer's transaction. A refusal
+    that races the Order skips or clears the credit. A change of the default leaves clicks in
+    place, so the message's current tracking state decides whether a kept click still credits.
   - **The bus links an Event only to a Contact its producer names as held.** The Erasure, which
     removes a Contact in the same transaction, publishes unlinked, and the bus stops querying the
     Contact. Its Workspace reads stay, under the tenant root.

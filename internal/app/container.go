@@ -134,6 +134,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -472,7 +473,7 @@ var infraPackage = do.Package(
 			Users:                do.MustInvoke[*users.Module](i),
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
-			Orders:               do.MustInvoke[*orders.Module](i),
+			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
 			Suppressions:         do.MustInvoke[*suppressions.Module](i),
 			Contacts:             do.MustInvoke[*contacts.Module](i),
 			ContactImports:       do.MustInvoke[*contactimports.Module](i),
@@ -1086,6 +1087,9 @@ var instancePackage = do.Package(
 
 // usecasePackage provides the use cases (ADR 0111), each over the modules it coordinates.
 var usecasePackage = do.Package(
+	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
+		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
 	// The reach-back of a refusal of tracking (ADR 0120).
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
