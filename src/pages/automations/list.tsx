@@ -89,8 +89,8 @@ export function AutomationsListPage() {
     },
   })
 
-  // Publish from a row asks first with the review of the draft (ADR 0132); the list holds no
-  // lint warnings (the single read does), so the review stands alone here.
+  // Publish from a row asks first with the review of the draft (ADR 0132) and the lint's warnings
+  // of the version it arms (ADR 0188), which the confirmation reads: the list holds none.
   const publishReview = usePublishReview()
 
   const deactivateMutation = useResourceMutation({

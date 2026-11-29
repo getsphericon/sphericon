@@ -1,0 +1,47 @@
+import { Button, Group, Skeleton, Stack, Text } from '@mantine/core'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { QueryBoundary } from './QueryBoundary.tsx'
+
+// ReviewConfirmation is the last look before a move arms what it reviews (ADR 0132): a Broadcast's
+// Schedule or Send now, an Automation's or a Rule's Publish. It shows what confirming does, what the
+// move reaches (`summary`: a Broadcast's recipients), the review (`review`, a component that reads
+// it and renders ReviewBlock) under a boundary of its own, then whatever else warns (`children`: the
+// Content checks, ADR 0188). Nothing in it blocks: confirm and Cancel stay outside every boundary,
+// so a slow or failed read never holds the confirm button back.
+export function ReviewConfirmation({
+  consequence,
+  summary,
+  review,
+  children,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+}: {
+  consequence?: string | undefined
+  summary?: ReactNode
+  review: ReactNode
+  children?: ReactNode
+  confirmLabel: string
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Stack>
+      {consequence !== undefined && <Text>{consequence}</Text>}
+      {summary}
+      <QueryBoundary fallback={<Skeleton height={80} />} errorTitle={t(($) => $.review.readError)}>
+        {review}
+      </QueryBoundary>
+      {children}
+      <Group justify="flex-end">
+        <Button variant="default" onClick={onCancel}>
+          {t(($) => $.actions.cancel)}
+        </Button>
+        <Button onClick={onConfirm}>{confirmLabel}</Button>
+      </Group>
+    </Stack>
+  )
+}
