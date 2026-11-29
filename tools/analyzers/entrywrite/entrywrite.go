@@ -60,6 +60,9 @@ const eventsPath = tier.Module + "internal/infra/events"
 // automationsPath is the package of the automations module, which owns several tables.
 const automationsPath = "internal/domain/orchestration/automations"
 
+// rulesPath is the package of the rules module, which owns several tables.
+const rulesPath = "internal/domain/orchestration/rules"
+
 // workspacesPath is the package of the workspaces module, which owns the Workspace and the settings
 // beside it.
 const workspacesPath = "internal/domain/identity/workspaces"
@@ -135,11 +138,11 @@ var owners = map[string]string{
 	"PrivateRelayRange":             "internal/domain/sending/privaterelayranges",
 	"ProviderLimiter":               "internal/domain/sending/providerlimit",
 	"RecoveryCode":                  "internal/domain/identity/secondfactors",
-	"Rule":                          "internal/domain/orchestration/rules",
-	"RuleAuthor":                    "internal/domain/orchestration/rules",
-	"RuleFiring":                    "internal/domain/orchestration/rules",
-	"RuleVersion":                   "internal/domain/orchestration/rules",
-	"RuleVersionTrigger":            "internal/domain/orchestration/rules",
+	"Rule":                          rulesPath,
+	"RuleAuthor":                    rulesPath,
+	"RuleFiring":                    rulesPath,
+	"RuleVersion":                   rulesPath,
+	"RuleVersionTrigger":            rulesPath,
 	"SchemaState":                   "internal/infra/db",
 	"SecondFactor":                  "internal/domain/identity/secondfactors",
 	"Segment":                       "internal/domain/contacts/segments",
