@@ -739,6 +739,7 @@ export default interface Resources {
       },
       "recipientsLabel": "Recipients",
       "report": "Report",
+      "reviewError": "Could not read the review",
       "schedule": "Schedule",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
@@ -755,6 +756,11 @@ export default interface Resources {
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
       "sendCapWarning": "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} day. You can still send or schedule it." | "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} days. You can still send or schedule it.",
       "sendCapWarningError": "Could not read the Send cap",
+      "sendConfirm": {
+        "confirm": "Send broadcast",
+        "consequence": "It starts sending as soon as you confirm.",
+        "title": "Send this broadcast now?"
+      },
       "sendNow": "Send now",
       "stats": {
         "bounced": "Bounced",
@@ -2087,6 +2093,24 @@ export default interface Resources {
       "submitButton": "Set password",
       "successMessage": "Your password has been reset. Please sign in.",
       "title": "Set a new password"
+    },
+    "review": {
+      "apiToken": "API token {{token}}",
+      "authors": "Authors",
+      "client": "Its client declares itself as",
+      "connection": "Connection acting for {{user}}",
+      "hosts": "Hosts",
+      "intro": "Who wrote it and where its messages link to or load images from. A new host is one the workspace never sent to.",
+      "new": "New",
+      "noHost": "no host",
+      "perRecipient": "Decided per recipient",
+      "personalToken": "API token {{token}} of {{user}}",
+      "segmentAuthor": "Segment last changed by",
+      "user": "{{name}} in the app",
+      "uses": {
+        "image": "Image",
+        "link": "Link"
+      }
     },
     "rules": {
       "actionAutomationLabel": "Automation",
