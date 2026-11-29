@@ -20,13 +20,6 @@ import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: 'TestWs01' })
 
-// Every search the page navigated to, each worked out from the search it was on: a change updates
-// its own keys of the search and leaves the others.
-type Navigate = Awaited<ReturnType<typeof renderWithRouter>>['navigate']
-const searches = (navigate: Navigate, from: Record<string, unknown>) =>
-  navigate.mock.calls.map(([options]) =>
-    typeof options.search === 'function' ? options.search(from) : options.search,
-  )
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 const NOW = '2026-01-01T00:00:00Z'
 
@@ -127,15 +120,15 @@ test('a Publish refused for the missing postal address links to the setting', as
     ),
   )
 
-  const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
 
   await expect.element(screen.getByText(/the workspace has no postal address/)).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Set the postal address' }).click()
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ to: settingsRoute.to, params: { workspaceId: 'TestWs01' } }),
-  )
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(settingsRoute, { workspaceId: 'TestWs01' }).initialPath)
 })
 
 test('deactivating an active automation calls the API', async () => {
@@ -159,12 +152,13 @@ test('deactivating an active automation calls the API', async () => {
 test('the archived control opens the archived view through the URL', async () => {
   worker.use(handleSiteAutomationsList({ body: page([]) }))
 
-  const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { name: 'flow', page: '2' }),
+  )
   await screen.getByText('Archived', { exact: true }).click()
 
-  await expect
-    .poll(() => searches(navigate, { name: 'flow', page: 2 }))
-    .toContainEqual({ archived: true, name: 'flow', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ archived: true, name: 'flow' })
 })
 
 test('the archived view lists archived automations and restores one', async () => {
@@ -262,48 +256,46 @@ test('the list asks the API with the search, the state and the order in the URL'
 test('typing a name and picking a state put them in the URL search and keep the order', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
-  const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { sort: 'name', page: '2' }),
+  )
   // Typed once the list has loaded, so the page does not render anew under the pending search.
   await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Search by name' }).fill(' welcome ')
-  await expect
-    .poll(() => searches(navigate, { sort: 'name', page: 2 }))
-    .toContainEqual({ sort: 'name', name: 'welcome', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name', name: 'welcome' })
 
   await screen.getByRole('combobox', { name: 'Status' }).click()
   await screen.getByRole('option', { name: 'Draft' }).click()
   await expect
-    .poll(() => searches(navigate, { sort: 'name', page: 2 }))
-    .toContainEqual({ sort: 'name', state: 'draft', page: undefined })
+    .poll(() => router.state.location.search)
+    .toEqual({ sort: 'name', name: 'welcome', state: 'draft' })
 })
 
 test('a search that matches nothing offers to clear it, not to create an automation', async () => {
   worker.use(handleSiteAutomationsList({ body: page([]) }))
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { name: 'nothing', state: 'draft' }),
+    withSearch(LIST_ROUTE, { name: 'nothing', state: 'draft', sort: 'name' }),
   )
 
   await expect.element(screen.getByText('No automations match')).toBeInTheDocument()
   await expect.element(screen.getByText('No automations', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Clear filter' }).click()
-  await expect
-    .poll(() => searches(navigate, { name: 'nothing', state: 'draft', sort: 'name' }))
-    .toContainEqual({ name: undefined, state: undefined, sort: 'name', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
-  const { screen, navigate } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByTitle('Name').click()
-  await expect
-    .poll(() => searches(navigate, {}))
-    .toContainEqual({ sort: 'name', direction: undefined, page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 
+  // Back to the newest first, the default order, is the plain URL; turned round, the oldest first.
   await screen.getByTitle('Created').click()
-  await expect
-    .poll(() => searches(navigate, { sort: 'name' }))
-    .toContainEqual({ sort: undefined, direction: 'asc', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({})
+  await screen.getByTitle('Created').click()
+  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
 })

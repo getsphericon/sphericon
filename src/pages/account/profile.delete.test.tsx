@@ -81,7 +81,7 @@ const noContent = () => new Response(null, { status: 204 })
 test('deleting the user sends the typed email and password, then lands on the login screen', async () => {
   const bodies: unknown[] = []
   serve(bodies)(noContent)
-  const { screen, navigate } = await renderWithRouter(<ProfilePage />)
+  const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
@@ -91,13 +91,13 @@ test('deleting the user sends the typed email and password, then lands on the lo
   await expect
     .poll(() => bodies)
     .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass' }])
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('a user with a second factor also sends a code', async () => {
   const bodies: unknown[] = []
   serve(bodies, { enabled: true })(noContent)
-  const { screen, navigate } = await renderWithRouter(<ProfilePage />)
+  const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
@@ -110,7 +110,7 @@ test('a user with a second factor also sends a code', async () => {
     .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass', code: '123456' }])
   // The deletion's success refetches the page's reads and leaves for the login screen; the test
   // ends only after, so no read reaches the worker once its handlers are reset.
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('a workspace waiting for erasure is named with the no-restore warning', async () => {
@@ -149,7 +149,7 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
       workspaces: [{ id: 'PiperW10', name: 'Pied Piper' }],
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<ProfilePage />)
+  const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
@@ -157,7 +157,7 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
   await expect.element(screen.getByText(/only owner of: Pied Piper/)).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalledWith({ to: loginRoute.to })
+  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
 })
 
 test('a user with no password asks for the mailed link with their typed email', async () => {

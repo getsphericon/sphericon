@@ -8,8 +8,6 @@ import {
 } from '@tanstack/react-router'
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
-import { vi } from 'vitest'
-import type { MockInstance } from 'vitest'
 
 import { renderWithProviders } from './renderWithProviders.tsx'
 
@@ -58,10 +56,10 @@ function flatTree(path: string, ui: ReactElement) {
   return root.addChildren([createRoute({ getParentRoute: () => root, path, component: () => ui })])
 }
 
-// renderWithRouter mounts `ui` inside a minimal in-memory TanStack router so
-// components that call useNavigate/useParams render without the real route tree.
-// Navigation is not actually performed — `router.navigate` is replaced with a
-// spy the test can assert against (e.g. expect(navigate).toHaveBeenCalledWith).
+// renderWithRouter mounts `ui` inside a minimal in-memory TanStack router so components that call
+// useNavigate/useParams render without the real route tree. Navigation happens: a test reads where
+// the page sent the person in `router.state.location` (its pathname and parsed search). A target
+// outside the mirrored tree renders nothing, and its location is still the target.
 export async function renderWithRouter(
   ui: ReactElement,
   {
@@ -73,15 +71,9 @@ export async function renderWithRouter(
   const router = createRouter({
     routeTree: route ? mirroredTree(route, ui) : flatTree(path, ui),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
+    // The page a navigation leaves for is not in the test's tree: nothing renders there.
+    defaultNotFoundComponent: () => null,
   })
-
-  // Typed as MockInstance so the inferred return type stays nameable (no leaked
-  // @vitest/spy internals). navigate is stubbed so tests can assert on it.
-  const navigate: MockInstance<typeof router.navigate> = vi
-    .spyOn(router, 'navigate')
-    .mockResolvedValue(undefined)
-
   const screen = await renderWithProviders(<RouterProvider router={router} />)
-  // `router.history` moves the URL as the browser's back and forward do, past the stubbed navigate.
-  return { screen, navigate, router }
+  return { screen, router }
 }

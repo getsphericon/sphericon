@@ -106,13 +106,13 @@ test('choosing a review state sends it to the API', async () => {
 
 test('opening a row navigates to the workspace', async () => {
   worker.use(handleStaffWorkspacesList({ body: page([workspace({ id: 'Seven007' })]) }))
-  const { screen, navigate } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
+  const { screen, router } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
   await screen.getByText('Seven007', { exact: true }).click()
 
   await expect
-    .poll(() => navigate.mock.calls[0]?.[0])
-    .toMatchObject({ to: consoleWorkspaceRoute.to, params: { workspaceId: 'Seven007' } })
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(consoleWorkspaceRoute, { workspaceId: 'Seven007' }).initialPath)
 })
 
 test('a failed load shows the error', async () => {

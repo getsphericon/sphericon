@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import { handleSiteContactImportsUpload } from '../../generated/site/msw.gen.ts'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
+import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { contactImport, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -23,7 +24,7 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
       return HttpResponse.json(UPLOADED)
     }),
   )
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <ContactImportUploadPage />,
     routeMount(importRoute, { workspaceId: 'TestWs01' }),
   )
@@ -37,8 +38,8 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
 
   await expect.poll(() => sent).toEqual([{ type: 'text/csv', body: 'email\nann@example.com\n' }])
   await expect
-    .poll(() => navigate.mock.calls[0]?.[0])
-    .toMatchObject({ params: { workspaceId: 'TestWs01', importId: testId(7) } })
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }).initialPath)
 })
 
 // Nothing is sent before a file is chosen; a file the server refuses says why.

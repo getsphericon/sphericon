@@ -78,7 +78,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <>
       <ListProbe />
       <SegmentCreatePage />
@@ -96,10 +96,11 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate.mock.calls[0]?.[0]).toMatchObject({
-    params: { workspaceId: 'TestWs01', segmentId: testId(42) },
-  })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(42) }).initialPath,
+    )
 })
 
 test('a blank name is rejected before anything is sent', async () => {
@@ -301,15 +302,15 @@ test('an archived segment opens its page instead of the form', async () => {
     ),
   )
 
-  const { screen, navigate } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
 
   await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: segmentsDetailRoute.to,
-      params: { workspaceId: 'TestWs01', segmentId: testId(7) },
-      replace: true,
-    })
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
+        .initialPath,
+    )
+  expect(router.history.length).toBe(1)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

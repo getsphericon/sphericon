@@ -24,13 +24,13 @@ test('logout calls the site logout operation and navigates to login', async () =
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
 
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
   await expect.poll(() => calls).toBe(1)
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/login' }])
+  await expect.poll(() => router.state.location.pathname).toBe('/login')
 })
 
 test('names its icon-only button, so assistive technology can find the menu', async () => {
@@ -51,12 +51,12 @@ test('shows workspace settings only when a workspace is active', async () => {
 
 test('a failed logout shows an error and stays put', async () => {
   worker.use(handleSiteAuthLogout(() => HttpResponse.error()))
-  const { screen, navigate } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
   await expect.element(screen.getByText('Sign out failed').first()).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
 })
 
 test('shows the label and its initial in the avatar when given', async () => {
@@ -141,7 +141,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
       })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button').click()
 
   await expect.element(screen.getByText('Deleted workspaces')).toBeInTheDocument()
@@ -149,9 +149,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
   await screen.getByRole('menuitem', { name: 'Restore Initech' }).click()
 
   await expect.poll(() => restored).toEqual(['InitcWs3'])
-  await expect
-    .poll(() => navigate.mock.calls)
-    .toContainEqual([{ to: '/workspaces/$workspaceId', params: { workspaceId: 'InitcWs3' } }])
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/InitcWs3')
 })
 
 test('shows no deleted-workspaces section when none is pending', async () => {

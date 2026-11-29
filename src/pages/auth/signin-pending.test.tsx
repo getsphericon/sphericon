@@ -54,7 +54,7 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
   await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeInTheDocument()
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
@@ -66,8 +66,8 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   await terms.click()
   await screen.getByRole('button', { name: 'Create account' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate).toHaveBeenCalledWith({ href: '/w/next' })
+  await expect.poll(() => router.state.location.pathname).toBe('/w/next')
+  expect(router.history.length).toBe(2)
   expect(bodies).toEqual([
     {
       token: 'tok-p',
@@ -90,7 +90,7 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
       }),
     ),
   )
-  const { screen, navigate } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
   await screen.getByRole('button', { name: 'Create account' }).click()
 
@@ -98,7 +98,8 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
   await expect.element(terms).toHaveFocus()
   await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(mount.initialPath)
+  expect(router.history.length).toBe(1)
 
   await terms.click()
   await expect.element(terms).not.toHaveAccessibleDescription(/accept the Terms of service/)
@@ -113,12 +114,12 @@ test('declining sends the reference and goes back to sign up', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate).toHaveBeenCalledWith({ to: signUpRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(signUpRoute.to)
+  expect(router.history.length).toBe(2)
   expect(bodies).toEqual([{ token: 'tok-p' }])
 })
 

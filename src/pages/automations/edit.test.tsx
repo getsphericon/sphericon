@@ -25,6 +25,7 @@ import {
 } from '../../test/automationEditor.tsx'
 import { stepId, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
 
@@ -399,18 +400,18 @@ test('the builder edits the draft and shows it pending above the live version', 
 // An archived Automation is read-only until it is unarchived (ADR 0100): its edit URL opens its page,
 // which has no Edit, instead of a builder whose Save would answer 409.
 test('an archived automation opens its page instead of the builder', async () => {
-  // Mounted by hand rather than through renderEditor, for the router's navigate spy.
+  // Mounted by hand rather than through renderEditor, for the router it navigates.
   worker.use(handleSiteAutomationsGet({ body: { ...STORED, archivedAt: NOW } }))
 
-  const { screen, navigate } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
+  const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
 
   await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: automationsDetailRoute.to,
-      params: { workspaceId: 'TestWs01', automationId: testId(5) },
-      replace: true,
-    })
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(automationsDetailRoute, { workspaceId: 'TestWs01', automationId: testId(5) })
+        .initialPath,
+    )
+  expect(router.history.length).toBe(1)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

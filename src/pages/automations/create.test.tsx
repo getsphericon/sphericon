@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import { handleSiteAutomationsCreate } from '../../generated/site/msw.gen.ts'
+import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -40,7 +41,7 @@ test('creating an automation sends the trimmed name and the default trigger, the
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <AutomationCreateModal opened onClose={onClose} />,
     CREATE_ROUTE,
   )
@@ -53,10 +54,11 @@ test('creating an automation sends the trimmed name and the default trigger, the
     .poll(() => bodies)
     .toEqual([{ name: 'Welcome', trigger: { kind: 'event', action: 'contact.created' } }])
   await expect.element(screen.getByText('Automation created')).toBeInTheDocument()
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate.mock.calls[0]?.[0]).toMatchObject({
-    params: { workspaceId: 'TestWs01', automationId: testId(7) },
-  })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(automationsEditRoute, { ...WORKSPACE_ID, automationId: testId(7) }).initialPath,
+    )
 })
 
 test('a refused create shows an error toast', async () => {

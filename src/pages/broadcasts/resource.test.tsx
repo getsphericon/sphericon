@@ -50,6 +50,12 @@ const EDIT_ROUTE = routeMount(broadcastsEditRoute, {
   broadcastId: testId(7),
 })
 
+// Where a sent or scheduled broadcast takes the person: its report.
+const REPORT = routeMount(broadcastsReportRoute, {
+  workspaceId: 'TestWs01',
+  broadcastId: testId(7),
+}).initialPath
+
 function ListProbe() {
   useQuery(siteBroadcastsListOptions({ path: { workspaceId: 'TestWs01' } }))
   return null
@@ -141,7 +147,7 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
 test('creating a broadcast sends only the filled keys, refreshes the list and opens the edit page', async () => {
   const { bodies, fetches } = serve('draft')
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <>
       <ListProbe />
       <BroadcastCreatePage />
@@ -162,10 +168,12 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     .toEqual([{ name: 'Launch', segmentId: null, content: { channel: 'email', subject: 'Hello' } }])
   await expect.element(screen.getByText('Broadcast created')).toBeInTheDocument()
   await expect.poll(() => fetches.list).toBe(2)
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate.mock.calls[0]?.[0]).toMatchObject({
-    params: { workspaceId: 'TestWs01', broadcastId: testId(42) },
-  })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(broadcastsEditRoute, { workspaceId: 'TestWs01', broadcastId: testId(42) })
+        .initialPath,
+    )
 })
 
 // A Broadcast's audience is always named (ADR 0149): the picker has no default, a Save with no
@@ -286,14 +294,14 @@ test('editing a Telegram draft loads its message content and clears what is empt
 
 test('a draft can be sent now', async () => {
   serve('draft')
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   const send = screen.getByRole('button', { name: 'Send now' })
   await expect.element(send).toBeEnabled()
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 test('a draft larger than the Send cap is warned about and can still be sent now', async () => {
@@ -304,7 +312,7 @@ test('a draft larger than the Send cap is warned about and can still be sent now
     }),
     handleSiteSegmentsPreview({ body: { count: 2500, unknownEngagement: 0 } }),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   // 1000 go at once, 1000 more within the day and the last 500 on the second.
   await expect.element(screen.getByText(/2,500 contacts.*about 2 days/)).toBeInTheDocument()
@@ -313,7 +321,7 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 test('send and schedule are disabled for a non-draft broadcast, test send stays available', async () => {
@@ -543,23 +551,14 @@ test('an archived broadcast opens its report instead of the form', async () => {
     ),
   )
 
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
-  await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: broadcastsReportRoute.to,
-      params: { workspaceId: 'TestWs01', broadcastId: testId(7) },
-      replace: true,
-    })
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+  expect(router.history.length).toBe(1)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 
 const SEND_FAILED = 'Failed to send broadcast'
-const REPORT = {
-  to: broadcastsReportRoute.to,
-  params: { workspaceId: 'TestWs01', broadcastId: testId(7) },
-}
 
 // The draft the edit page opens, of the Channel the test is about; `as` is it in another status.
 function serveDraft(content?: Record<string, unknown>, channel = 'email') {
@@ -600,7 +599,7 @@ test('Send now and Schedule wait while Save is pending, then deliver what was sa
       return HttpResponse.json(broadcast('sending'))
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
   await screen.getByLabelText(/^Name/).fill('Launch, edited')
   await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -613,7 +612,7 @@ test('Send now and Schedule wait while Save is pending, then deliver what was sa
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Send now' }).click()
   await expect.poll(() => sent).toEqual([testId(7)])
-  await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 test('scheduling a draft posts the chosen time as an ISO timestamp and opens the report', async () => {
@@ -623,7 +622,7 @@ test('scheduling a draft posts the chosen time as an ISO timestamp and opens the
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
   await screen.getByRole('button', { name: 'Schedule', exact: true }).click()
@@ -631,7 +630,7 @@ test('scheduling a draft posts the chosen time as an ISO timestamp and opens the
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
-  await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 // Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace
@@ -751,13 +750,14 @@ test('a refused Send now shows the error toast and stays on the page', async () 
   worker.use(
     handleSiteBroadcastsSend(() => problem(409, { title: 'Conflict', detail: 'Already sending' })),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now' }).click()
 
   await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
   await expect.element(screen.getByText('Already sending')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
+  expect(router.state.location.search).toEqual({})
 })
 
 // Send now names the revision the editor shows (ADR 0119). A draft changed since (its segment set
@@ -772,7 +772,7 @@ test('Send now names the revision it shows, and a draft changed since is refused
       return problem(409, { title: 'Changed', code: 'revision_changed' })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now' }).click()
 
@@ -780,7 +780,8 @@ test('Send now names the revision it shows, and a draft changed since is refused
   await expect
     .element(screen.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
+  expect(router.state.location.search).toEqual({})
 })
 
 test('a test send posts the typed address and confirms without navigating', async () => {
@@ -791,7 +792,7 @@ test('a test send posts the typed address and confirms without navigating', asyn
       recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
     ),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('Send a test to').fill('qa@example.com')
   await screen.getByRole('button', { name: 'Send test' }).click()
@@ -799,7 +800,8 @@ test('a test send posts the typed address and confirms without navigating', asyn
   await expect.element(screen.getByText('Test email sent')).toBeInTheDocument()
   await expect.element(screen.getByText(/Sent from noreply@sphericon\.test/)).toBeInTheDocument()
   expect(bodies).toEqual([{ email: 'qa@example.com' }])
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
+  expect(router.state.location.search).toEqual({})
 })
 
 test('a test send captured by a Test inbox says it was not sent to the address named', async () => {
@@ -923,7 +925,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
-  const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
   await screen.getByRole('button', { name: 'Schedule', exact: true }).click()
@@ -935,5 +937,5 @@ test('scheduling shows the warnings of the saved message and still schedules', a
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toHaveLength(1)
-  await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })

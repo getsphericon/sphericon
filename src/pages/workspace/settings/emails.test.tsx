@@ -116,7 +116,7 @@ test('a link to an Integration opens the form that saves its credentials', async
   )
   const mount = routeMount(emailsRoute, { workspaceId: 'TestWs01' })
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <EmailsPage />,
     withSearch(mount, { integration: testId(8) }),
   )
@@ -125,5 +125,7 @@ test('a link to an Integration opens the form that saves its credentials', async
   await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ search: {}, replace: true }))
+  await expect.poll(() => router.state.location.search).toEqual({})
+  expect(router.state.location.pathname).toBe(mount.initialPath)
+  expect(router.history.length).toBe(1)
 })

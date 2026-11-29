@@ -138,14 +138,11 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
 test('choosing a page of the broadcasts puts it in the URL', async () => {
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 25))))
 
-  const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('button', { name: '2', exact: true }).click()
 
-  const searches = navigate.mock.calls.map(([options]) =>
-    typeof options.search === 'function' ? options.search({}) : options.search,
-  )
-  expect(searches).toContainEqual({ page: 2 })
+  await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
 })
 
 test('a failed archive shows the error toast and keeps the broadcast', async () => {
@@ -226,15 +223,15 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByRole('cell', { name: 'Email' })).toBeInTheDocument()
   await screen.getByRole('combobox', { name: 'Channel' }).click()
   await screen.getByRole('option', { name: 'Email' }).click()
 
-  expect(channels).toEqual([null])
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ search: { channel: 'email' }, replace: true }),
-  )
+  // The Channel replaces the entry it was picked on, and the list is asked for it anew.
+  await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
+  expect(router.history.length).toBe(1)
+  await expect.poll(() => channels).toEqual([null, 'email'])
 })
 
 test('a list opened on a Channel asks the API for that Channel only', async () => {
@@ -266,7 +263,7 @@ test('the list filters by status through the URL', async () => {
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
     withSearch(LIST_ROUTE, { status: 'sending' }),
   )
@@ -274,10 +271,10 @@ test('the list filters by status through the URL', async () => {
   await screen.getByRole('combobox', { name: 'Status' }).click()
   await screen.getByRole('option', { name: 'Cancelled' }).click()
 
-  expect(statuses).toEqual([['sending']])
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ search: { status: 'cancelled' }, replace: true }),
-  )
+  // The status replaces the entry it was picked on, and the list is asked for it anew.
+  await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
+  expect(router.history.length).toBe(1)
+  await expect.poll(() => statuses).toEqual([['sending'], ['cancelled']])
 })
 
 // A cancelled broadcast says in the list how many it left unsent (ADR 0150).

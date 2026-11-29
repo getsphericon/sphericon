@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteTagsDelete, handleSiteTagsList } from '../../generated/site/msw.gen.ts'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -54,14 +55,11 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
 test('a tag opens the contacts that carry it', async () => {
   worker.use(handleSiteTagsList({ body: page([VIP, TRIAL], 2) }))
 
-  const { screen, navigate } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
   await screen.getByText('vip').click()
 
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({
-      to: '/workspaces/$workspaceId/contacts',
-      params: { workspaceId: 'TestWs01' },
-      search: { tag: 'vip' },
-    }),
-  )
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(contactsRoute, { workspaceId: 'TestWs01' }).initialPath)
+  expect(router.state.location.search).toEqual({ tag: 'vip' })
 })

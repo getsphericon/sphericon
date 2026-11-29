@@ -99,12 +99,12 @@ test('moving an item sends the new order of every item', async () => {
       return HttpResponse.json({ items })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+  const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
   await screen.getByRole('button', { name: 'Move Terms of service down' }).click()
 
   await expect.poll(() => orders).toEqual([[testId(8), testId(7), testId(9)]])
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LIST.initialPath)
   await expect
     .element(screen.getByRole('button', { name: 'Move Terms of service up' }))
     .toBeDisabled()
@@ -125,7 +125,7 @@ test('adding an item sends it and opens it', async () => {
       )
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+  const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('News')
@@ -140,8 +140,8 @@ test('adding an item sends it and opens it', async () => {
       { key: 'news', title: 'News', kind: SignupItemKind.OPTIONAL_CONSENT, mailingsConsent: true },
     ])
   await expect
-    .poll(() => navigate.mock.calls[0]?.[0])
-    .toMatchObject({ to: consoleSignupItemRoute.to, params: { itemId: testId(9) } })
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(consoleSignupItemRoute, { itemId: testId(9) }).initialPath)
 })
 
 test('an item is checked against the contract before it is sent', async () => {
@@ -339,7 +339,7 @@ test('deleting asks for the key first, then goes back to the list', async () => 
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
+  const { screen, router } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
   await screen.getByRole('button', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
@@ -352,7 +352,7 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(1)
-  await expect.poll(() => navigate.mock.calls).toEqual([[{ to: consoleSignupItemsRoute.to }]])
+  await expect.poll(() => router.state.location.pathname).toBe(LIST.initialPath)
 })
 
 test('a deleted item is shown read-only', async () => {

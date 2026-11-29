@@ -89,7 +89,7 @@ test('the last question is optional and nothing is sent before it', async () => 
 
 test('finishing without the optional answer sends the three required ones and leaves', async () => {
   const bodies = captureSubmissions()
-  const { screen, navigate } = await renderSurvey()
+  const { screen, router } = await renderSurvey()
   await answerRequired(screen)
 
   await screen.getByRole('button', { name: 'Finish' }).click()
@@ -97,8 +97,7 @@ test('finishing without the optional answer sends the three required ones and le
   await expect
     .poll(() => bodies)
     .toEqual([{ role: 'founder', companySize: '1', mainGoal: 'tracking' }])
-  await expect.poll(() => navigate).toHaveBeenCalled()
-  expect(navigate).toHaveBeenCalledWith({ to: indexRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('sends the optional answer with its trimmed other text', async () => {
@@ -125,12 +124,11 @@ test('sends the optional answer with its trimmed other text', async () => {
 
 test('a 409 means the survey is not due: the page is left without an error', async () => {
   worker.use(handleSiteSignupSurveySubmit(() => problem(409, 'the sign-up survey is not due')))
-  const { screen, navigate } = await renderSurvey()
+  const { screen, router } = await renderSurvey()
   await answerRequired(screen)
 
   await screen.getByRole('button', { name: 'Finish' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalled()
-  expect(navigate).toHaveBeenCalledWith({ to: indexRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
   expect(screen.getByText('the sign-up survey is not due').elements()).toHaveLength(0)
 })

@@ -26,7 +26,7 @@ async function fill(
 test('sends the token and new password, then navigates to login', async () => {
   const bodies: unknown[] = []
   worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
-  const { screen, navigate } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
 
@@ -34,29 +34,29 @@ test('sends the token and new password, then navigates to login', async () => {
     .element(screen.getByText('Your password has been reset. Please sign in.'))
     .toBeInTheDocument()
   expect(bodies).toEqual([{ token: 'tok-9', password: 'new-secret' }])
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: loginRoute.to }])
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('rejects mismatching passwords without calling the API', async () => {
   const bodies: unknown[] = []
   worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
-  const { screen, navigate } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'one', 'two')
 
   await expect.element(screen.getByText('Passwords do not match')).toBeInTheDocument()
   expect(bodies).toEqual([])
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(mount.initialPath)
 })
 
 test('shows the API error and clears both fields on failure', async () => {
   worker.use(handleSiteAuthResetPassword(() => problem(400, { detail: 'Token expired' })))
-  const { screen, navigate } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
 
   await expect.element(screen.getByText('Token expired')).toBeInTheDocument()
   await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('')
   await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('')
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(mount.initialPath)
 })

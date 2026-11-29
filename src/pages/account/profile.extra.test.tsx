@@ -157,25 +157,25 @@ test('reports a failed email change', async () => {
 test('signing out everywhere asks first, then ends the sessions and goes to login', async () => {
   const calls: Call[] = []
   serveProfile(calls)
-  const { screen, navigate } = await renderWithRouter(<ProfilePage />)
+  const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Sign out everywhere' }).click()
   expect(calls).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.poll(() => calls.map((c) => c.op)).toEqual(['signOutEverywhere'])
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('reports a failed sign out everywhere and stays put', async () => {
   serveProfile([], {
     signOutEverywhere: () => problem(500, { detail: 'boom' }),
   })
-  const { screen, navigate } = await renderWithRouter(<ProfilePage />)
+  const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Sign out everywhere' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.element(screen.getByText('Could not sign out everywhere')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalledWith({ to: loginRoute.to })
+  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
 })

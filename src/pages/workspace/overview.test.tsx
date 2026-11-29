@@ -798,13 +798,14 @@ test('picking a period puts it in the URL', async () => {
       body: { ...overview, contacts: { total: 3, active: 3, unsubscribed: 0 } },
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
 
   await screen.getByText('Last 90 days').click()
 
   await expect
-    .poll(() => navigate.mock.lastCall?.[0])
-    .toMatchObject({ search: { range: SiteAnalyticsRange['90D'] } })
+    .poll(() => router.state.location.search)
+    .toEqual({ range: SiteAnalyticsRange['90D'] })
+  expect(router.state.location.pathname).toBe(base.initialPath)
 })
 
 test('a Workspace that never sent an Order has no revenue block, whatever its currency', async () => {

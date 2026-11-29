@@ -122,7 +122,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
   serveCatalogue()
   worker.use(handleSiteRulesCreate(recording(bodies, { ...STORED, id: testId(42) }, 201)))
 
-  const { screen, navigate } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
+  const { screen, router } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
 
   await screen.getByLabelText('Name', { exact: false }).fill('Tag signups')
   await screen.getByRole('combobox', { name: 'Trigger events' }).fill('signed_up')
@@ -142,10 +142,9 @@ test('creating a rule sends its name, trigger events, empty condition and action
       },
     ])
   await expect.element(screen.getByText('Rule created')).toBeInTheDocument()
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
-  expect(navigate.mock.calls[0]?.[0]).toMatchObject({
-    params: { workspaceId: 'TestWs01', ruleId: testId(42) },
-  })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(42) }).initialPath)
 })
 
 test('a rule without trigger events is rejected before anything is sent', async () => {

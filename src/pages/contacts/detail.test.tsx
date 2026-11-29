@@ -1,10 +1,3 @@
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
@@ -35,7 +28,6 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
-import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -159,12 +151,12 @@ test('machine events are shown when the URL asks for them', async () => {
 test('the machine events switch puts the choice in the URL', async () => {
   worker.use(handleSiteContactsGet({ body: { ...ADA, customFields: null } }), eventsBySwitch([]))
 
-  const { screen, navigate } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('switch', { name: 'Show machine events' }).click()
 
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ search: { machine: true }, replace: true }),
-  )
+  await expect.poll(() => router.state.location.search).toEqual({ machine: true })
+  expect(router.state.location.pathname).toBe(DETAIL_ROUTE.initialPath)
+  expect(router.history.length).toBe(1)
 })
 
 // A one-pixel GIF: an image that loads without the network, so the photo never falls back.
@@ -243,19 +235,8 @@ test('moving to another contact resets the events page to the first', async () =
     }),
   )
 
-  // A real in-memory router (renderWithRouter stubs navigation) so the same page
-  // instance sees its contactId param change.
-  const rootRoute = createRootRoute()
-  const detailRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: DETAIL_ROUTE.path,
-    component: ContactDetailPage,
-  })
-  const router = createRouter({
-    routeTree: rootRoute.addChildren([detailRoute]),
-    history: createMemoryHistory({ initialEntries: [DETAIL_ROUTE.initialPath] }),
-  })
-  const screen = await renderWithProviders(<RouterProvider router={router} />)
+  // The same page instance sees its contactId param change.
+  const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
   await screen.getByRole('button', { name: '2', exact: true }).click()
@@ -307,7 +288,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await screen.getByRole('button', { name: 'Erase' }).click()
   await expect.element(screen.getByRole('dialog').getByText(/cannot be undone/)).toBeInTheDocument()
@@ -317,8 +298,8 @@ test('contacts:erase erases a contact only after confirming the irreversible act
 
   await expect.poll(() => erased).toEqual([testId(9)])
   await expect
-    .poll(() => navigate.mock.calls.at(-1)?.[0])
-    .toMatchObject({ to: contactsRoute.to, params: { workspaceId: 'TestWs01' } })
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(contactsRoute, { workspaceId: 'TestWs01' }).initialPath)
 })
 
 test('a member sends a confirmation request after confirming, and is told the email is on its way', async () => {

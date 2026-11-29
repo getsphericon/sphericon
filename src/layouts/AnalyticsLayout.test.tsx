@@ -11,12 +11,12 @@ const mount = (range: string) =>
   withSearch(routeMount(eventsRoute, { workspaceId: 'AcmeWs01' }), { range })
 
 test('choosing a window keeps the report and puts the window in the URL', async () => {
-  const { screen, navigate, router } = await renderWithRouter(<AnalyticsLayout />, mount('30d'))
+  const { screen, router } = await renderWithRouter(<AnalyticsLayout />, mount('30d'))
 
   await screen.getByText('Last 90 days').click()
 
-  expect(navigate).toHaveBeenCalledOnce()
-  const target = router.buildLocation(navigate.mock.calls[0]?.[0] ?? {})
-  expect(target.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
-  expect(target.search).toEqual({ range: '90d' })
+  await expect.poll(() => router.state.location.search).toEqual({ range: '90d' })
+  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
+  // One entry pushed on top of the one the layout was opened on.
+  expect(router.history.length).toBe(2)
 })

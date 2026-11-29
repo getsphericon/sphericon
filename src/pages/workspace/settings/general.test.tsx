@@ -161,7 +161,7 @@ test('workspace:delete deletes the workspace only after typing its name', async 
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+  const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await screen.getByRole('button', { name: 'Delete workspace' }).click()
   const confirm = screen.getByRole('dialog').getByRole('button', { name: 'Delete workspace' })
@@ -172,7 +172,7 @@ test('workspace:delete deletes the workspace only after typing its name', async 
 
   await expect.poll(() => posts.length).toBe(1)
   expect(posts[0]).toContain('"name":"Acme"')
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
 test('without workspace:delete the workspace can be left but not deleted', async () => {
@@ -209,14 +209,14 @@ test('leaves the workspace after confirmation', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+  const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await screen.getByRole('button', { name: 'Leave workspace' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
 
   await expect.poll(() => left).toBe(true)
   // The index route picks the next Workspace, or the create screen when none is left.
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
 test('keeps the workspace and says why when the only owner tries to leave', async () => {

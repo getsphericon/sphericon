@@ -29,7 +29,7 @@ test('a User with no workspace creates one by name and lands in it', async () =>
       recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
     ),
   )
-  const { screen, navigate } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByText(/You are not in a workspace yet/)).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Cancel' })).not.toBeInTheDocument()
@@ -38,8 +38,8 @@ test('a User with no workspace creates one by name and lands in it', async () =>
 
   await expect.poll(() => bodies).toEqual([{ name: 'Brand' }])
   await expect
-    .poll(() => navigate.mock.calls)
-    .toContainEqual([{ to: overviewRoute.to, params: { workspaceId: 'NewWs001' } }])
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(overviewRoute, { workspaceId: 'NewWs001' }).initialPath)
 })
 
 test('a User with workspaces can cancel back to the app', async () => {
