@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -12,6 +11,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
@@ -67,10 +67,9 @@ test('turning confirmed opt-in on asks the person to affirm the list consented',
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
-    handleSiteWorkspacesSetConfirmedOptIn(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(workspace({ requireConfirmedOptIn: true }))
-    }),
+    handleSiteWorkspacesSetConfirmedOptIn(
+      recording(sent, workspace({ requireConfirmedOptIn: true })),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)

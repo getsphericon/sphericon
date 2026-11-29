@@ -18,6 +18,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { MembersSection } from './MembersSection.tsx'
@@ -165,10 +166,7 @@ test('changes a member role', async () => {
   worker.use(
     ...members(),
     invites([]),
-    handleSiteMembershipsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...member, role: 'admin' })
-    }),
+    handleSiteMembershipsUpdate(recording(bodies, { ...member, role: 'admin' })),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 

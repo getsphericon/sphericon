@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -11,6 +10,7 @@ import {
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -51,10 +51,7 @@ test('editing an http action keeps its id and sends no URL or header value it wa
     handleSiteCustomFieldsList({ body: page([], 0) }),
     handleSiteEventsList({ body: page([], 0) }),
     handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
+    handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)

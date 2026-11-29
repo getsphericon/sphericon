@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -15,6 +14,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -66,10 +66,7 @@ async function renderImport(permissions: Permission[]) {
 test('maps a column to a new datetime field, and its preview counts the new field', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteContactImportsSaveMapping(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(UPLOADED)
-    }),
+    handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
     handleSiteContactImportsPreview({
       body: {
         rows: [],

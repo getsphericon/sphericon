@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -11,6 +10,7 @@ import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceI
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { hex, TIMESTAMPS, UNSAVED_BRAND_KIT, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -50,12 +50,7 @@ const AS_HTML = {
 
 function captureUpdates(saved: object) {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteTemplatesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(saved)
-    }),
-  )
+  worker.use(handleSiteTemplatesUpdate(recording(bodies, saved)))
   return bodies
 }
 
@@ -137,12 +132,7 @@ test('a new message is authored in the Brand kit and its palette is written into
     }),
   )
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteTemplatesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(WITH_DOC, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteTemplatesCreate(recording(bodies, WITH_DOC, 201)))
 
   const { screen } = await renderWithRouter(
     <TemplateCreatePage />,

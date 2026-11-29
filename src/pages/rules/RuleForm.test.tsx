@@ -1,5 +1,4 @@
 import { Button } from '@mantine/core'
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -16,6 +15,7 @@ import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -92,12 +92,7 @@ test('a failed dry run shows the problem', async () => {
 test('removing the last trigger event is refused before anything is sent', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
-  )
+  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
@@ -115,12 +110,7 @@ test('removing the last trigger event is refused before anything is sent', async
 test('switching an action to a URL call shows its fields and saves the headers kept', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
-  )
+  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')

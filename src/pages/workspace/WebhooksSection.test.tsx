@@ -13,6 +13,7 @@ import {
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
 import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { WebhooksSection } from './WebhooksSection.tsx'
@@ -115,13 +116,7 @@ test('shows an endpoint turned off for failing with its last error', async () =>
 
 test('creates an endpoint from the form', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    handleSiteWebhooksCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(endpoint(), { status: 201 })
-    }),
-  )
+  worker.use(list([]), handleSiteWebhooksCreate(recording(bodies, endpoint(), 201)))
   const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
 
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
@@ -136,10 +131,7 @@ test('toggles an endpoint off', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([endpoint({ eventTypes: ['email.opened'] })]),
-    handleSiteWebhooksUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(endpoint({ enabled: false }))
-    }),
+    handleSiteWebhooksUpdate(recording(bodies, endpoint({ enabled: false }))),
   )
   const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
 
@@ -171,10 +163,9 @@ test('sends a test event and shows what the receiver answered', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksTest(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ delivered: false, kind: 'http_status', status: 410 })
-    }),
+    handleSiteWebhooksTest(
+      recording(bodies, { delivered: false, kind: 'http_status', status: 410 }),
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
 

@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteJoinDomainResource } from '../../generated/site/types.gen.ts'
 import { testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
@@ -51,10 +52,7 @@ test('adds a domain', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteJoinDomainsList({ body: [] }),
-    handleSiteJoinDomainsAdd(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(domain(), { status: 201 })
-    }),
+    handleSiteJoinDomainsAdd(recording(bodies, domain(), 201)),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -114,10 +112,7 @@ test('switches domain join on', async () => {
   worker.use(
     handleSiteJoinDomainsList({ body: [] }),
     handleSiteDomainJoinGet({ body: { enabled: false, revision: 1 } }),
-    handleSiteDomainJoinSet(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ enabled: true })
-    }),
+    handleSiteDomainJoinSet(recording(bodies, { enabled: true })),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 

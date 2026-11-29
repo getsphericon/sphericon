@@ -31,6 +31,7 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -119,12 +120,7 @@ function RefetchRule() {
 test('creating a rule sends its name, trigger events, empty condition and actions, then opens the editor', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(
-    handleSiteRulesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...STORED, id: testId(42) }, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteRulesCreate(recording(bodies, { ...STORED, id: testId(42) }, 201)))
 
   const { screen, navigate } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
 
@@ -155,12 +151,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
 test('a rule without trigger events is rejected before anything is sent', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(
-    handleSiteRulesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteRulesCreate(recording(bodies, STORED, 201)))
 
   const { screen } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
 
@@ -244,10 +235,7 @@ test('an enroll action picks one of the automations and saves it', async () => {
         },
       },
     }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
+    handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -530,10 +518,7 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
         draft: { number: 1, triggerEvents: ['signed_up'], condition: WITH_PROPERTY, actions: [] },
       },
     }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
+    handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -590,10 +575,7 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
         draft: { number: 1, triggerEvents: ['signed_up'], condition: keyed, actions: [] },
       },
     }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(STORED)
-    }),
+    handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)

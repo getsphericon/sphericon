@@ -11,6 +11,7 @@ import type { SiteSuppressionResource } from '../../generated/site/types.gen.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -85,10 +86,7 @@ test('adds a suppression', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(suppression({ reason: 'manual' }), { status: 201 })
-    }),
+    handleSiteSuppressionsCreate(recording(bodies, suppression({ reason: 'manual' }), 201)),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 

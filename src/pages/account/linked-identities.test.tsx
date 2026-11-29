@@ -13,6 +13,7 @@ import type { SiteLinkedIdentities } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -89,12 +90,7 @@ test('connecting a provider asks for the password and starts the link with it', 
 test('a User with no password and a fresh proof connects without typing one', async () => {
   serve({ items: [], passwordSet: false, identityProofFresh: true })
   const sent: unknown[] = []
-  worker.use(
-    handleSiteIdentitiesLink(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json({ redirectUrl: '#done' })
-    }),
-  )
+  worker.use(handleSiteIdentitiesLink(recording(sent, { redirectUrl: '#done' })))
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Connect' }).click()

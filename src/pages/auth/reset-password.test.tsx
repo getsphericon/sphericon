@@ -1,10 +1,10 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteAuthResetPassword } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -25,12 +25,7 @@ async function fill(
 
 test('sends the token and new password, then navigates to login', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteAuthResetPassword(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
-  )
+  worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
   const { screen, navigate } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
@@ -44,12 +39,7 @@ test('sends the token and new password, then navigates to login', async () => {
 
 test('rejects mismatching passwords without calling the API', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteAuthResetPassword(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
-  )
+  worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
   const { screen, navigate } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'one', 'two')

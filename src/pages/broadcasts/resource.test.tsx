@@ -35,6 +35,7 @@ import {
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -119,14 +120,8 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
   const fetches = { list: 0, detail: 0 }
   worker.use(
     workspaces,
-    handleSiteBroadcastsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...broadcast('draft'), id: testId(42) }, { status: 201 })
-    }),
-    handleSiteBroadcastsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(broadcast(status))
-    }),
+    handleSiteBroadcastsCreate(recording(bodies, { ...broadcast('draft'), id: testId(42) }, 201)),
+    handleSiteBroadcastsUpdate(recording(bodies, broadcast(status))),
     handleSiteBroadcastsSend(() => HttpResponse.json(broadcast(status))),
     handleSiteBroadcastsList(() => {
       fetches.list++
@@ -627,10 +622,7 @@ test('scheduling a draft posts the chosen time as an ISO timestamp and opens the
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(broadcast('scheduled'))
-    }),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
   const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -651,14 +643,8 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   const bodies: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteSegmentsPreview(async ({ request }) => {
-      previews.push(await request.json())
-      return HttpResponse.json({ count: 1500, recipients: 1234 })
-    }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(broadcast('scheduled'))
-    }),
+    handleSiteSegmentsPreview(recording(previews, { count: 1500, recipients: 1234 })),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -701,10 +687,7 @@ test("scheduling a Segment's broadcast counts the Segment's recipients on its In
     ),
     handleSiteSegmentsList({ body: page([VIP_SEGMENT]) }),
     handleSiteSegmentsGet({ body: VIP_SEGMENT }),
-    handleSiteSegmentsPreview(async ({ request }) => {
-      previews.push(await request.json())
-      return HttpResponse.json({ count: 40, recipients: 37 })
-    }),
+    handleSiteSegmentsPreview(recording(previews, { count: 40, recipients: 37 })),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -723,10 +706,9 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   serveDraft({ text: 'Hello' }, 'sms')
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(async ({ request }) => {
-      asked.push(await request.json())
-      return HttpResponse.json({ held: 4, reachedAt: '2030-05-07T12:00:00Z' })
-    }),
+    handleSiteBroadcastsOutsideWindow(
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+    ),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -753,10 +735,7 @@ test('scheduling an email broadcast says nothing of a Sending window', async () 
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(async ({ request }) => {
-      asked.push(await request.json())
-      return HttpResponse.json({ held: 0 })
-    }),
+    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0 })),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -809,10 +788,9 @@ test('a test send posts the typed address and confirms without navigating', asyn
   const bodies: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteBroadcastsTestSend(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ from: 'noreply@sphericon.test', captured: false })
-    }),
+    handleSiteBroadcastsTestSend(
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
+    ),
   )
   const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -862,10 +840,7 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   const draft = serveDraft({ text: 'Hello', buttons: [], linkPreview: true }, 'telegram')
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(draft.as('scheduled'))
-    }),
+    handleSiteBroadcastsSchedule(recording(bodies, draft.as('scheduled'))),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -885,16 +860,10 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   const schedules: unknown[] = []
   const draft = serveDraft({ text: 'Hello', linkTracking: true }, 'sms')
   worker.use(
-    handleSiteBroadcastsTestSend(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ captured: false })
-    }),
+    handleSiteBroadcastsTestSend(recording(bodies, { captured: false })),
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsOutsideWindow({ body: { held: 0 } }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      schedules.push(await request.json())
-      return HttpResponse.json(draft.as('scheduled'))
-    }),
+    handleSiteBroadcastsSchedule(recording(schedules, draft.as('scheduled'))),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -953,10 +922,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
       HttpResponse.json({ ...broadcast('draft'), warnings: [missingAlt] }),
     ),
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(broadcast('scheduled'))
-    }),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
   const { screen, navigate } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 

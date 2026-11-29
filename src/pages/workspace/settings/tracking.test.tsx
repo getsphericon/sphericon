@@ -21,6 +21,7 @@ import type {
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -149,12 +150,7 @@ test('keeps the snippet on the tracker origin while the current Tracking domain 
 test('sets the first Tracking domain', async () => {
   const bodies: unknown[] = []
   serveTrackingDomains([])
-  worker.use(
-    handleSiteTrackingDomainsSet(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(trackingDomain())
-    }),
-  )
+  worker.use(handleSiteTrackingDomainsSet(recording(bodies, trackingDomain())))
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 

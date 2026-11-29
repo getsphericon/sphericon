@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -6,6 +5,7 @@ import {
   handleSiteAuthSigninProviders,
 } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -63,12 +63,7 @@ test('with no provider enabled the login page has no provider button', async () 
 
 test('a provider sign-in that needs a second factor opens the code step', async () => {
   const secondStepBodies: unknown[] = []
-  worker.use(
-    handleSiteAuthSecondFactor(async ({ request }) => {
-      secondStepBodies.push(await request.json())
-      return HttpResponse.json({ outcome: 'session' })
-    }),
-  )
+  worker.use(handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })))
   const { screen, navigate } = await renderWithRouter(
     <LoginPage />,
     withSearch(LOGIN, { challenge: 'signed-challenge' }),

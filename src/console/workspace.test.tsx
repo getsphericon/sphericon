@@ -15,6 +15,7 @@ import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.ge
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
@@ -351,10 +352,9 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
   const set: unknown[] = []
   worker.use(
     handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } } }),
-    handleStaffWorkspacesSetSendCap(async ({ request }) => {
-      set.push(await request.json())
-      return HttpResponse.json({ changed: true, sendCap: { perDay: 1, sentLast24h: 3 } })
-    }),
+    handleStaffWorkspacesSetSendCap(
+      recording(set, { changed: true, sendCap: { perDay: 1, sentLast24h: 3 } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 

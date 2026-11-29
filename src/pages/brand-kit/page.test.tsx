@@ -15,6 +15,7 @@ import type {
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -66,10 +67,7 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
   const bodies: unknown[] = []
   worker.use(
     handleSiteBrandKitGet({ body: UNSAVED }),
-    handleSiteBrandKitSave(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(KIT)
-    }),
+    handleSiteBrandKitSave(recording(bodies, KIT)),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 

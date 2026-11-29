@@ -15,6 +15,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
@@ -115,10 +116,7 @@ test('a reset before 30 days says the period is short, then draws a new group', 
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetControlGroup({ body: running }),
     handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
-    handleSiteWorkspacesUpdateControlGroup(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json({ ...running, revision: 7 })
-    }),
+    handleSiteWorkspacesUpdateControlGroup(recording(sent, { ...running, revision: 7 })),
   )
 
   const { screen } = await renderWithRouter(

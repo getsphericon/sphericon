@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -10,6 +9,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -26,10 +26,9 @@ test('a User with no workspace creates one by name and lands in it', async () =>
   const bodies: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
-    handleSiteWorkspacesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...existing, id: 'NewWs001', name: 'Brand' }, { status: 201 })
-    }),
+    handleSiteWorkspacesCreate(
+      recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
+    ),
   )
   const { screen, navigate } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 

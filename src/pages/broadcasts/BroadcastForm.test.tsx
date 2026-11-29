@@ -19,6 +19,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -89,10 +90,7 @@ function serve(
     handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
-    handleSiteBroadcastsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(42), name: 'x' }, { status: 201 })
-    }),
+    handleSiteBroadcastsCreate(recording(bodies, { id: testId(42), name: 'x' }, 201)),
   )
 }
 

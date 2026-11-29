@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
@@ -6,6 +5,7 @@ import { handleSiteAuthSigninNotMe } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as signinNotMeRoute } from '../../routes/signin-not-me.tsx'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -16,12 +16,7 @@ const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('unlinks the provider once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteAuthSigninNotMe(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({})
-    }),
-  )
+  worker.use(handleSiteAuthSigninNotMe(recording(bodies, {})))
   const { screen } = await renderWithRouter(
     <StrictMode>
       <SigninNotMePage />

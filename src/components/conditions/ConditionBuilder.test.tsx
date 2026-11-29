@@ -18,6 +18,7 @@ import {
 } from '../../generated/site/types.gen.ts'
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
 import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup } from './condition.ts'
@@ -79,10 +80,7 @@ function serve(previewBodies: unknown[] = []) {
         },
       ]),
     }),
-    handleSiteSegmentsPreview(async ({ request }) => {
-      previewBodies.push(await request.json())
-      return HttpResponse.json({ count: 3, unknownEngagement: 2 })
-    }),
+    handleSiteSegmentsPreview(recording(previewBodies, { count: 3, unknownEngagement: 2 })),
   )
 }
 
@@ -532,10 +530,9 @@ function serveClicks(previewBodies: unknown[]) {
       return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
     }),
     handleSiteAutomationsList(() => HttpResponse.json(page([]))),
-    handleSiteSegmentsPreview(async ({ request }) => {
-      previewBodies.push(await request.json())
-      return HttpResponse.json({ count: 1, unknownEngagement: 0, eventsKeptDays: 400 })
-    }),
+    handleSiteSegmentsPreview(
+      recording(previewBodies, { count: 1, unknownEngagement: 0, eventsKeptDays: 400 }),
+    ),
   )
 }
 

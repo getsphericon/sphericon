@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -11,6 +10,7 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -81,10 +81,7 @@ test('renames an API key from its row menu', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteTokensList({ body: [token] }),
     handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensUpdate(async ({ request }) => {
-      renamed.push(await request.json())
-      return HttpResponse.json({ ...token, name: 'Deploys' })
-    }),
+    handleSiteTokensUpdate(recording(renamed, { ...token, name: 'Deploys' })),
   )
 
   const { screen } = await renderWithRouter(

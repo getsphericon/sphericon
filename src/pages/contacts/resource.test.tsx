@@ -17,6 +17,7 @@ import {
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -79,10 +80,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
 test('picking a country sends its code', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(42), email: 'ada@example.com' }, { status: 201 })
-    }),
+    handleSiteContactsCreate(recording(bodies, { id: testId(42), email: 'ada@example.com' }, 201)),
   )
 
   const { screen } = await renderWithRouter(
@@ -101,10 +99,7 @@ test('picking a country sends its code', async () => {
 test('the city, the locale and the photo are sent as typed', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(42), email: 'ada@example.com' }, { status: 201 })
-    }),
+    handleSiteContactsCreate(recording(bodies, { id: testId(42), email: 'ada@example.com' }, 201)),
   )
 
   const { screen } = await renderWithRouter(
@@ -133,12 +128,7 @@ test('the city, the locale and the photo are sent as typed', async () => {
 
 test('a malformed email is rejected before anything is sent', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteContactsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(1) }, { status: 201 })
-    }),
-  )
+  worker.use(handleSiteContactsCreate(recording(bodies, { id: testId(1) }, 201)))
 
   const { screen } = await renderWithRouter(
     <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
@@ -175,10 +165,9 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
   let detailFetches = 0
   let listFetches = 0
   worker.use(
-    handleSiteContactsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ id: testId(7), email: 'ada@example.com', revision: 2 })
-    }),
+    handleSiteContactsUpdate(
+      recording(bodies, { id: testId(7), email: 'ada@example.com', revision: 2 }),
+    ),
     handleSiteContactsList(() => {
       listFetches++
       return HttpResponse.json(page([]))
@@ -232,10 +221,9 @@ test('clearing the last Tag submits an empty collection and shows the normalized
   const bodies: unknown[] = []
   worker.use(
     handleSiteContactsGet({ body: { ...LOADED_CONTACT, ...TIMESTAMPS } }),
-    handleSiteContactsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ ...LOADED_CONTACT, firstName: 'Grace', tags: [] })
-    }),
+    handleSiteContactsUpdate(
+      recording(bodies, { ...LOADED_CONTACT, firstName: 'Grace', tags: [] }),
+    ),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('First name')).toHaveValue('Ada')
