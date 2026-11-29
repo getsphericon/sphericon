@@ -27,9 +27,9 @@ test('shows every channel before setup and distinguishes disabled providers', as
   ] as const
   await Promise.all(
     channels.map(async ([channel, label]) => {
-      await expect
-        .element(screen.getByRole('link', { name: label, exact: true }))
-        .toHaveAttribute('href', withSearch(mount, { channel }).initialPath)
+      const link = screen.getByRole('link', { name: label, exact: true })
+      await expect.element(link).toHaveAttribute('href', withSearch(mount, { channel }).initialPath)
+      await expect.element(link).toHaveStyle({ cursor: 'pointer' })
     }),
   )
   await Promise.all(

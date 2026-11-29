@@ -101,6 +101,7 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
                       <Group gap="xs" wrap="nowrap">
                         <Icon size={18} aria-hidden />
                         <AnchorLink
+                          styles={{ root: { cursor: 'inherit' } }}
                           c="inherit"
                           fw={500}
                           underline="never"
