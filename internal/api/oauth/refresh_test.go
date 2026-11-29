@@ -48,7 +48,7 @@ func connect(t *testing.T, env *testhelper.TestEnv, scope string) tokenResponse 
 // connectionOf is the Connection the access token was issued for.
 func connectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.ApiToken {
 	t.Helper()
-	parsed := credentials.ParseToken(accessToken)
+	parsed := credentials.APIToken.Parse(accessToken)
 	require.NotNil(t, parsed, "an access token is an API token")
 	row, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(t.Context())
 	require.NoError(t, err)
@@ -64,10 +64,10 @@ func connection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.ApiToken {
 // The access tokens of the fixture Connections (fixtures/api_tokens.yml), as the client was issued
 // them; their refresh tokens are fixtures.VehementOwnerRefreshToken and VehementMemberRefreshToken.
 var (
-	valsConnection  = credentials.TokenValue(fixtures.VehementOwnerConnectionPrefix, fixtures.VehementOwnerConnectionSecret)
-	adasConnection  = credentials.TokenValue(fixtures.VehementAdminConnectionPrefix, fixtures.VehementAdminConnectionSecret)
-	melsConnection  = credentials.TokenValue(fixtures.VehementMemberConnectionPrefix, fixtures.VehementMemberConnectionSecret)
-	ritasConnection = credentials.TokenValue(fixtures.UmbrellaRitaConnectionPrefix, fixtures.UmbrellaRitaConnectionSecret)
+	valsConnection  = credentials.APIToken.Value(fixtures.VehementOwnerConnectionPrefix, fixtures.VehementOwnerConnectionSecret)
+	adasConnection  = credentials.APIToken.Value(fixtures.VehementAdminConnectionPrefix, fixtures.VehementAdminConnectionSecret)
+	melsConnection  = credentials.APIToken.Value(fixtures.VehementMemberConnectionPrefix, fixtures.VehementMemberConnectionSecret)
+	ritasConnection = credentials.APIToken.Value(fixtures.UmbrellaRitaConnectionPrefix, fixtures.UmbrellaRitaConnectionSecret)
 )
 
 func refreshForm(refreshToken string) url.Values {

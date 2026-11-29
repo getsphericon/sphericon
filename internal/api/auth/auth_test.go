@@ -64,7 +64,7 @@ func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.DB, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
 
 	ctx, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
-		Token: credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
+		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
 	})
 	require.NoError(t, err)
 	got := auth.GetTokenAuth(ctx)
@@ -85,17 +85,17 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.DB, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
 	ctx := t.Context()
-	valid := credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
+	valid := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 
 	revoked := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	parsed := credentials.ParseToken(revoked)
+	parsed := credentials.APIToken.Parse(revoked)
 	require.NotNil(t, parsed)
 	n, err := env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
 	require.Equal(t, 1, n)
 
 	expired := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	parsed = credentials.ParseToken(expired)
+	parsed = credentials.APIToken.Parse(expired)
 	require.NotNil(t, parsed)
 	n, err = env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(time.Now().Add(-time.Minute)).Save(ctx)
 	require.NoError(t, err)
@@ -104,9 +104,9 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	for name, token := range map[string]string{
 		"empty":            "",
 		"malformed":        "not-a-token",
-		"unknown prefix":   credentials.TokenValue("nosuchprefix", fixtures.AnchorTokenSecret),
-		"wrong secret":     credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
-		"short secret":     credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret[1:]),
+		"unknown prefix":   credentials.APIToken.Value("nosuchprefix", fixtures.AnchorTokenSecret),
+		"wrong secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
+		"short secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret[1:]),
 		"revoked":          revoked,
 		"expired":          expired,
 		"valid prefix cut": valid[:len(valid)-len(fixtures.AnchorTokenSecret)-1],
@@ -144,7 +144,7 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: testhelper.ClosedClient(t)})
 	_, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
-		Token: credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
+		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
 	})
 	require.Error(t, err)
 	assert.NotErrorIs(t, err, auth.ErrUnauthorized, "a database outage is a 500, not a 401 for a valid token")

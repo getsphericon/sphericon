@@ -8,15 +8,15 @@ import (
 	"github.com/stretchr/testify/require"
 
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 )
 
 const serviceBase = "http://local/service"
 
 // ServiceClient returns a service-endpoints client presenting value as its bearer
 // credential, served by the internal listener's handler (env.Internal), the only place
-// the service endpoints exist. Build the value of a fixture credential with
-// ServiceCredentialValue.
+// the service endpoints exist. The value of a fixture credential is
+// credentials.ServiceCredential.Value(fixtures.ServiceCredentialPrimaryPrefix,
+// fixtures.ServiceCredentialPrimarySecret), say.
 func (env *TestEnv) ServiceClient(t *testing.T, value string) *serviceapi.Client {
 	t.Helper()
 	require.NotNil(t, env.Internal, "the instance serves no service endpoints (no staff license)")
@@ -35,13 +35,6 @@ func (env *TestEnv) serviceClientOn(t *testing.T, transport ht.Client, value str
 	c, err := serviceapi.NewClient(serviceBase, serviceBearer{value}, serviceapi.WithClient(transport))
 	require.NoError(t, err)
 	return c
-}
-
-// ServiceCredentialValue is the value a service presents for a fixture credential, from
-// the fixture catalog's prefix and secret (fixtures.ServiceCredentialPrimaryPrefix and
-// fixtures.ServiceCredentialPrimarySecret, say).
-func ServiceCredentialValue(prefix, secret string) string {
-	return credentials.ServiceCredentialValue(prefix, secret)
 }
 
 type serviceBearer struct{ value string }

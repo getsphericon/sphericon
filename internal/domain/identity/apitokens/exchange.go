@@ -191,12 +191,11 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 // it ends with it, named after the client and naming it, which tells it apart from a Personal
 // token. The scopes are the consent's, which oauthclients checked against the User's Role.
 func issueConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCode, expiresAt time.Time) (Minted, error) {
-	prefix := credentials.GenerateTokenPrefix()
-	secret := credentials.GenerateTokenSecret()
+	issued := credentials.APIToken.Generate()
 	token, err := s.ApiToken().Create().
 		SetName(grant.Edges.Client.Name).
-		SetPrefix(prefix).
-		SetSecretHash(credentials.HashSecret(secret)).
+		SetPrefix(issued.Prefix).
+		SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetScopes(grant.Scopes).
 		SetMembershipID(grant.MembershipID).
 		SetOauthClientID(grant.ClientID).
@@ -205,7 +204,7 @@ func issueConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCode, e
 	if err != nil {
 		return Minted{}, err
 	}
-	return Minted{Token: token, Value: credentials.TokenValue(prefix, secret)}, nil
+	return Minted{Token: token, Value: issued.Value}, nil
 }
 
 // rotateConnection gives the active Connection token of the Workspace s a fresh secret, scopes
@@ -222,7 +221,7 @@ func rotateConnection(ctx context.Context, s *ent.Scoped, token *ent.ApiToken, s
 	if err != nil || n == 0 {
 		return "", false, err
 	}
-	return credentials.TokenValue(token.Prefix, secret), true, nil
+	return credentials.APIToken.Value(token.Prefix, secret), true, nil
 }
 
 // newRefreshToken stores a fresh refresh token of the client clientRowID for the grant of the

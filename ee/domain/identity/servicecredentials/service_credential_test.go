@@ -25,8 +25,8 @@ import (
 // the service endpoints of the internal listener.
 
 var (
-	primary = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialPrimarySecret)
-	second  = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialSecondPrefix, fixtures.ServiceCredentialSecondSecret)
+	primary = credentials.ServiceCredential.Value(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialPrimarySecret)
+	second  = credentials.ServiceCredential.Value(fixtures.ServiceCredentialSecondPrefix, fixtures.ServiceCredentialSecondSecret)
 )
 
 type harness struct {
@@ -71,7 +71,7 @@ func TestIssuingShowsTheValueOnceAndStoresOnlyAHash(t *testing.T) {
 	assert.True(t, strings.HasPrefix(issued.Value, "smsc_"))
 	row := h.env.DB.ServiceCredential.GetX(t.Context(), issued.ID)
 	assert.NotContains(t, issued.Value, row.SecretHash)
-	parsed := credentials.ParseServiceCredential(issued.Value)
+	parsed := credentials.ServiceCredential.Parse(issued.Value)
 	require.NotNil(t, parsed)
 	assert.NotContains(t, row.SecretHash, parsed.Secret, "only a hash of the secret is stored")
 	assert.Equal(t, "service-c", identity(t, h.env.ServiceClient(t, issued.Value)).Name, "the value works")

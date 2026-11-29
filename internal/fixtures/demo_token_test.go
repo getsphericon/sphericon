@@ -27,7 +27,7 @@ func TestTheBrightpathSiteUsesBrightpathsDemoSiteToken(t *testing.T) {
 	require.NoError(t, err)
 	m := demoAPIToken.FindSubmatch(raw)
 	require.NotNil(t, m, ".mise.toml sets SPHERICON_DEMO_API_TOKEN")
-	parsed := credentials.ParseToken(string(m[1]))
+	parsed := credentials.APIToken.Parse(string(m[1]))
 	require.NotNil(t, parsed, "SPHERICON_DEMO_API_TOKEN parses as an API token")
 	demoSite, err := env.DB.ApiToken.Get(t.Context(), fixtures.BrightpathDemoSiteTokenID)
 	require.NoError(t, err)

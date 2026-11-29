@@ -29,7 +29,7 @@ func TestSiteTokensCreateListRevoke(t *testing.T) {
 	require.NoError(t, err)
 	resp := created
 	assert.NotEmpty(t, resp.Token)
-	assert.NotNil(t, credentials.ParseToken(resp.Token), "returned a well-formed token value")
+	assert.NotNil(t, credentials.APIToken.Parse(resp.Token), "returned a well-formed token value")
 	assert.Equal(t, "CI", resp.Resource.Name)
 
 	// The new token is persisted and live (selected from the DB by its public prefix).

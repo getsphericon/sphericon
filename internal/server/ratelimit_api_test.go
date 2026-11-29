@@ -37,7 +37,7 @@ func getAPI(t *testing.T, env *testhelper.TestEnv, bearer string, headers map[st
 }
 
 func anchorBearer() string {
-	return credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
+	return credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 }
 
 func remaining(t *testing.T, rec *httptest.ResponseRecorder) int {

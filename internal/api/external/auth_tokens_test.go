@@ -132,7 +132,7 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	revoked, err := env.DB.ApiToken.Get(ctx, fixtures.ContractTokenID)
 	require.NoError(t, err)
 	assert.NotNil(t, revoked.RevokedAt, "delete revokes rather than removes")
-	bearer := credentials.TokenValue(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)
+	bearer := credentials.APIToken.Value(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)
 	_, err = env.ExternalWithToken(t, bearer).ContactsList(ctx, externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized, "a revoked token no longer authenticates")
 

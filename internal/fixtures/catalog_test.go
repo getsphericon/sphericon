@@ -37,7 +37,7 @@ func TestCatalogPlaintextSecretsVerifyAgainstLoadedHashes(t *testing.T) {
 	require.True(t, credentials.VerifySecret(fixtures.AnchorTokenSecret, tok.SecretHash))
 	require.False(t, credentials.VerifySecret(fixtures.AnchorTokenSecret+"x", tok.SecretHash))
 
-	parsed := credentials.ParseToken(credentials.TokenValue(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
+	parsed := credentials.APIToken.Parse(credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.NotNil(t, parsed)
 	require.Equal(t, fixtures.AnchorTokenPrefix, parsed.Prefix)
 	require.Equal(t, 1, env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).CountX(ctx))

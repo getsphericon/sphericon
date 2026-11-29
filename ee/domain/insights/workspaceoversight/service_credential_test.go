@@ -22,20 +22,21 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 var (
-	primary  = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialPrimarySecret)
-	second   = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialSecondPrefix, fixtures.ServiceCredentialSecondSecret)
-	readOnly = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialReadOnlyPrefix, fixtures.ServiceCredentialReadOnlySecret)
-	revoked  = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialRevokedPrefix, fixtures.ServiceCredentialRevokedSecret)
-	expired  = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialExpiredPrefix, fixtures.ServiceCredentialExpiredSecret)
+	primary  = credentials.ServiceCredential.Value(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialPrimarySecret)
+	second   = credentials.ServiceCredential.Value(fixtures.ServiceCredentialSecondPrefix, fixtures.ServiceCredentialSecondSecret)
+	readOnly = credentials.ServiceCredential.Value(fixtures.ServiceCredentialReadOnlyPrefix, fixtures.ServiceCredentialReadOnlySecret)
+	revoked  = credentials.ServiceCredential.Value(fixtures.ServiceCredentialRevokedPrefix, fixtures.ServiceCredentialRevokedSecret)
+	expired  = credentials.ServiceCredential.Value(fixtures.ServiceCredentialExpiredPrefix, fixtures.ServiceCredentialExpiredSecret)
 	// usersOnly, domainsOnly and holdsOnly each carry one scope only.
-	usersOnly   = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialUsersReaderPrefix, fixtures.ServiceCredentialUsersReaderSecret)
-	domainsOnly = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialDomainsReaderPrefix, fixtures.ServiceCredentialDomainsReaderSecret)
-	holdsOnly   = testhelper.ServiceCredentialValue(fixtures.ServiceCredentialHoldsOnlyPrefix, fixtures.ServiceCredentialHoldsOnlySecret)
+	usersOnly   = credentials.ServiceCredential.Value(fixtures.ServiceCredentialUsersReaderPrefix, fixtures.ServiceCredentialUsersReaderSecret)
+	domainsOnly = credentials.ServiceCredential.Value(fixtures.ServiceCredentialDomainsReaderPrefix, fixtures.ServiceCredentialDomainsReaderSecret)
+	holdsOnly   = credentials.ServiceCredential.Value(fixtures.ServiceCredentialHoldsOnlyPrefix, fixtures.ServiceCredentialHoldsOnlySecret)
 )
 
 // identity reads the credential's own identity, failing unless it is answered.
@@ -116,19 +117,19 @@ func TestTheInternalListenerServesNothingButTheServiceEndpoints(t *testing.T) {
 
 func TestAnUnknownMalformedRevokedOrExpiredCredentialIsRefused(t *testing.T) {
 	h := newHarness(t)
-	wrongSecret := testhelper.ServiceCredentialValue(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialSecondSecret)
+	wrongSecret := credentials.ServiceCredential.Value(fixtures.ServiceCredentialPrimaryPrefix, fixtures.ServiceCredentialSecondSecret)
 	anAPIToken := "omtk_" + fixtures.AnchorTokenPrefix + "_" + fixtures.AnchorTokenSecret
 
 	for name, bearer := range map[string]string{
 		"none":          "",
 		"malformed":     "garbage",
-		"unknown":       testhelper.ServiceCredentialValue("nosuchprefix", fixtures.ServiceCredentialPrimarySecret),
+		"unknown":       credentials.ServiceCredential.Value("nosuchprefix", fixtures.ServiceCredentialPrimarySecret),
 		"wrong secret":  wrongSecret,
 		"revoked":       revoked,
 		"expired":       expired,
 		"an api token":  anAPIToken,
 		"the site JWT":  "eyJhbGciOiJIUzI1NiJ9.e30.x",
-		"empty secret":  testhelper.ServiceCredentialValue(fixtures.ServiceCredentialPrimaryPrefix, ""),
+		"empty secret":  credentials.ServiceCredential.Value(fixtures.ServiceCredentialPrimaryPrefix, ""),
 		"upper-cased":   strings.ToUpper(primary),
 		"extra segment": primary + "_x",
 	} {

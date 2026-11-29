@@ -32,7 +32,7 @@ import (
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("service_credentials_prefix_key", "the prefix is drawn at random (credentials.GenerateServiceCredential)"),
+	db.Fault("service_credentials_prefix_key", "the prefix is drawn at random (credentials.ServiceCredential.Generate)"),
 )
 
 var (
@@ -129,11 +129,11 @@ func (m *Module) IssueServiceCredential(ctx context.Context, in IssueInput) (*Is
 	if err != nil {
 		return nil, err
 	}
-	prefix, secret, value := credentials.GenerateServiceCredential()
+	issued := credentials.ServiceCredential.Generate()
 	create := m.ent.ServiceCredential.Create().
 		SetName(name).
-		SetPrefix(prefix).
-		SetSecretHash(credentials.HashSecret(secret)).
+		SetPrefix(issued.Prefix).
+		SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetScopes(scopeStrings(scopes))
 	if in.ExpiresAt != nil {
 		create.SetExpiresAt(*in.ExpiresAt)
@@ -142,7 +142,7 @@ func (m *Module) IssueServiceCredential(ctx context.Context, in IssueInput) (*Is
 	if err != nil {
 		return nil, err
 	}
-	return &Issued{ID: row.ID, Name: row.Name, Scopes: scopes, ExpiresAt: row.ExpiresAt, Value: value}, nil
+	return &Issued{ID: row.ID, Name: row.Name, Scopes: scopes, ExpiresAt: row.ExpiresAt, Value: issued.Value}, nil
 }
 
 // RotateServiceCredential issues a new credential with the name and scopes of an
@@ -222,7 +222,7 @@ func (m *Module) AuthenticateService(ctx context.Context, value string) (*ent.Se
 	if err := m.licensed(); err != nil {
 		return nil, ErrUnauthorized
 	}
-	parsed := credentials.ParseServiceCredential(value)
+	parsed := credentials.ServiceCredential.Parse(value)
 	if parsed == nil {
 		return nil, ErrUnauthorized
 	}
