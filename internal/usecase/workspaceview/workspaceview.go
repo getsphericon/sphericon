@@ -10,7 +10,8 @@
 // a Workspace that answers with that View is here, since use cases do not import each other and a
 // driver makes one call: the change in identity and the read of sending that follows it are one
 // operation. Those are the changes of its settings, creating a Workspace (ADR 0043: the Workspace
-// with its Owner Membership and the Send cap it starts with, ADR 0067) and restoring one inside its
+// with its Owner Membership and the Send cap it starts with, read from suspension's default, ADR
+// 0067, ADR 0146) and restoring one inside its
 // deletion window. What depends on the surface (the Permissions a Role maps to, the Instance's own
 // addresses) is the surface's mapping.
 //
@@ -29,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
@@ -131,6 +133,7 @@ type UseCase struct {
 	users           *users.Module
 	workspaces      *workspaces.Module
 	memberships     *memberships.Module
+	defaultSendCap  *suspension.DefaultSendCap
 	secondFactors   *secondfactors.Module
 	holds           *holds.Holds
 	outbound        *outboundmessages.Module
@@ -143,11 +146,12 @@ type UseCase struct {
 
 // Modules are the modules the use case reads and changes the Workspace through. RemovalCheck finds the marketing email still to send that holds the postal address
 // (ADR 0156); Confirmations records the grandfathered Confirmations turning confirmed opt-in on
-// asserts (ADR 0013).
+// asserts (ADR 0013); DefaultSendCap is the Send cap a created Workspace starts with (ADR 0146).
 type Modules struct {
 	Users           *users.Module
 	Workspaces      *workspaces.Module
 	Memberships     *memberships.Module
+	DefaultSendCap  *suspension.DefaultSendCap
 	SecondFactors   *secondfactors.Module
 	Holds           *holds.Holds
 	Outbound        *outboundmessages.Module
@@ -162,7 +166,8 @@ type Modules struct {
 // default turned to dont_track queues.
 func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships, secondFactors: mods.SecondFactors,
+		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
+		defaultSendCap: mods.DefaultSendCap, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
 		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(now), now: now,
 	}

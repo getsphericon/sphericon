@@ -71,8 +71,8 @@ ADR 0110; the table of the cycle's moves is `workspaces.DeletionCycle`), with ev
 job of the Workspace left in the queue by the bus (`events.Bus.WithinWorkspacePurgeTx`, [Async jobs](events-and-jobs.md#async-jobs)) in the tombstone's transaction; the
 Workspace view (`internal/usecase/workspaceview`), the operations of the Workspace screens, each answering with the Workspace summary as the caller sees it (ADR 0111, amended by #1218): it creates a Workspace for a Verified User
 through `memberships.Module.CreateWorkspaceIn`, which writes it with its Owner Membership, the Send cap it
-starts with (`suspension.DefaultSendCap.StartingIn`, ADR 0067, ADR 0146) and its `workspace.create`
-Audit entry, moves a deleted one back through
+starts with (which the use case reads in the same transaction, `suspension.DefaultSendCap.StartingIn`,
+ADR 0067, ADR 0146) and its `workspace.create` Audit entry, moves a deleted one back through
 `workspacesunchecked.Module.RestoreIn`, and renames one or changes its postal address through
 `workspacesunchecked.Module.EditIn`, which it applies (`ApplyEdit`) after the Removal check under the Workspace lock when
 the edit takes away an address that marketing email still to send needs (ADR 0156); and User deletion
