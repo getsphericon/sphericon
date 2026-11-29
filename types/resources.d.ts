@@ -1482,6 +1482,7 @@ export default interface Resources {
     },
     "contacts": {
       "addContact": "Add contact",
+      "channelsTitle": "Channels",
       "confirmationRequest": "Send confirmation request",
       "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to an address that is already confirmed.",
       "confirmationRequestConfirmTitle": "Send a confirmation email?",

@@ -1,4 +1,15 @@
-import { EmptyState, Button, Badge, Group, Stack, Switch, Table, Text, Title } from '@mantine/core'
+import {
+  EmptyState,
+  Button,
+  Badge,
+  Group,
+  Stack,
+  Switch,
+  Table,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -27,7 +38,10 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
+import {
+  contactTab,
+  Route as contactsDetailRoute,
+} from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
@@ -200,7 +214,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           onChange={(e) =>
             // Another set of events: back to its first page.
             void navigate({
-              search: { machine: e.currentTarget.checked || undefined },
+              search: { tab: 'events', machine: e.currentTarget.checked || undefined },
               replace: true,
               viewTransition: false,
             })
@@ -305,6 +319,10 @@ function ContactDetail() {
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
   )
 
+  const search = contactsDetailRoute.useSearch()
+  const navigate = contactsDetailRoute.useNavigate()
+  const tab =
+    search.tab ?? (search.machine !== undefined || search.page !== undefined ? 'events' : 'details')
   const fullName = contactFullName(contact)
 
   return (
@@ -324,29 +342,63 @@ function ContactDetail() {
         />
       </Group>
 
-      <Title order={5}>{t(($) => $.contacts.detailsTitle)}</Title>
-      <ContactDetails contact={contact} />
+      <Tabs
+        value={tab}
+        keepMounted={false}
+        onChange={(value) => {
+          const next = contactTab.safeParse(value)
+          if (next.success) {
+            void navigate({ search: { tab: next.data }, viewTransition: false })
+          }
+        }}
+      >
+        <Tabs.List mb="md">
+          <Tabs.Tab value="details">{t(($) => $.contacts.detailsTitle)}</Tabs.Tab>
+          <Tabs.Tab value="events">{t(($) => $.contacts.eventsTitle)}</Tabs.Tab>
+          <Tabs.Tab value="channels">{t(($) => $.contacts.channelsTitle)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="details">
+          <Stack>
+            <ContactDetails contact={contact} />
 
-      {contact.tags.length > 0 ? (
-        <>
-          <Title order={5}>{t(($) => $.contacts.tagsTitle)}</Title>
-          <Group gap="xs">
-            {contact.tags.map((tag) => (
-              <Badge key={tag} variant="light">
-                {tag}
-              </Badge>
-            ))}
-          </Group>
-        </>
-      ) : null}
+            {contact.tags.length > 0 ? (
+              <>
+                <Title order={5}>{t(($) => $.contacts.tagsTitle)}</Title>
+                <Group gap="xs">
+                  {contact.tags.map((tag) => (
+                    <Badge key={tag} variant="light">
+                      {tag}
+                    </Badge>
+                  ))}
+                </Group>
+              </>
+            ) : null}
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="channels">
+          <Stack>
+            <AttributeTable
+              rows={[
+                { label: t(($) => $.table.email), value: contact.email ?? '' },
+                {
+                  label: t(($) => $.table.phone),
+                  value: contact.phone ? formatPhone(contact.phone) : '',
+                },
+              ]}
+            />
+            <TrackingSection workspaceId={workspaceId} contactId={contactId} />
 
-      <TrackingSection workspaceId={workspaceId} contactId={contactId} />
+            <SmsSection workspaceId={workspaceId} contactId={contactId} />
 
-      <SmsSection workspaceId={workspaceId} contactId={contactId} />
-
-      <TelegramSection workspaceId={workspaceId} contactId={contactId} />
-
-      <ContactEvents workspaceId={workspaceId} contactId={contactId} />
+            <TelegramSection workspaceId={workspaceId} contactId={contactId} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="events">
+          <Stack>
+            <ContactEvents workspaceId={workspaceId} contactId={contactId} />
+          </Stack>
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }

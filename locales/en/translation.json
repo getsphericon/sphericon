@@ -1505,6 +1505,7 @@
     "confirmationRequestError": "Could not send the confirmation request",
     "confirmationRequestSent": "The confirmation email is on its way.",
     "countryFilter": "Country",
+    "channelsTitle": "Channels",
     "detailsTitle": "Details",
     "erase": "Erase",
     "eraseConfirmDescription": "This permanently removes the contact's personal data, events, tags and custom fields, and anonymizes its delivery records. Unsubscribes and suppressions are kept so the person is never mailed again. This cannot be undone.",

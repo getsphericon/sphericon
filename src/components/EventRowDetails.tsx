@@ -1,5 +1,5 @@
 import { JsonViewer } from '@mantine/code-highlight'
-import { DataList, Stack, Text } from '@mantine/core'
+import { DataList, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteEventResource } from '../generated/site/types.gen.ts'
@@ -19,28 +19,30 @@ export function EventRowDetails({
   return (
     <Stack p="md" gap="xs">
       {detailed ? <Text fw={700}>{t(($) => $.activity.details)}</Text> : null}
-      <DataList>
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.activity.subjectId)}</DataList.ItemLabel>
-          <DataList.ItemValue>{record.subjectId}</DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.activity.occurredAt)}</DataList.ItemLabel>
-          <DataList.ItemValue>{formatDateTime(record.occurredAt)}</DataList.ItemValue>
-        </DataList.Item>
-        {detailed ? (
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+        <DataList>
           <DataList.Item>
-            <DataList.ItemLabel>{t(($) => $.activity.createdAt)}</DataList.ItemLabel>
-            <DataList.ItemValue>{formatDateTime(record.createdAt)}</DataList.ItemValue>
+            <DataList.ItemLabel>{t(($) => $.activity.subjectId)}</DataList.ItemLabel>
+            <DataList.ItemValue>{record.subjectId}</DataList.ItemValue>
           </DataList.Item>
-        ) : null}
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.activity.properties)}</DataList.ItemLabel>
-          <DataList.ItemValue>
-            <JsonViewer value={record.properties} withChevrons />
-          </DataList.ItemValue>
-        </DataList.Item>
-      </DataList>
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.activity.occurredAt)}</DataList.ItemLabel>
+            <DataList.ItemValue>{formatDateTime(record.occurredAt)}</DataList.ItemValue>
+          </DataList.Item>
+          {detailed ? (
+            <DataList.Item>
+              <DataList.ItemLabel>{t(($) => $.activity.createdAt)}</DataList.ItemLabel>
+              <DataList.ItemValue>{formatDateTime(record.createdAt)}</DataList.ItemValue>
+            </DataList.Item>
+          ) : null}
+        </DataList>
+        <Stack gap="xs" miw={0}>
+          <Text size="sm" fw={500}>
+            {t(($) => $.activity.properties)}
+          </Text>
+          <JsonViewer value={record.properties} withChevrons />
+        </Stack>
+      </SimpleGrid>
     </Stack>
   )
 }
