@@ -71,8 +71,8 @@ type Message struct {
 	Text string
 	// ImageURL is a Telegram message's image; blank for none.
 	ImageURL string
-	// Buttons are the URLs of a Telegram message's link buttons.
-	Buttons []string
+	// Buttons are a Telegram message's link buttons, as written.
+	Buttons []telegramrender.Button
 }
 
 // Of is every URL of the message that reaches a host, in the order written, by its Channel's
@@ -100,7 +100,11 @@ func sms(text string) []Ref {
 func telegram(m Message) []Ref {
 	refs := read(telegramrender.Links(m.Text), Link)
 	refs = append(refs, read([]string{m.ImageURL}, Image)...)
-	return append(refs, read(m.Buttons, Link)...)
+	urls := make([]string, len(m.Buttons))
+	for i, b := range m.Buttons {
+		urls[i] = b.URL
+	}
+	return append(refs, read(urls, Link)...)
 }
 
 // read is the URLs of raws that reach a host, each for use.
