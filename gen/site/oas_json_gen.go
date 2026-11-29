@@ -12510,11 +12510,18 @@ func (s *BroadcastReview) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		if s.SegmentAuthor.Set {
+			e.FieldStart("segmentAuthor")
+			s.SegmentAuthor.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfBroadcastReview = [2]string{
+var jsonFieldsNameOfBroadcastReview = [3]string{
 	0: "revision",
 	1: "authors",
+	2: "segmentAuthor",
 }
 
 // Decode decodes BroadcastReview from json.
@@ -12553,6 +12560,16 @@ func (s *BroadcastReview) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authors\"")
+			}
+		case "segmentAuthor":
+			if err := func() error {
+				s.SegmentAuthor.Reset()
+				if err := s.SegmentAuthor.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentAuthor\"")
 			}
 		default:
 			return d.Skip()
@@ -38048,6 +38065,39 @@ func (s OptAttributionWindowDays) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptAttributionWindowDays) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes Author as json.
+func (o OptAuthor) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes Author from json.
+func (o *OptAuthor) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptAuthor to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptAuthor) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptAuthor) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -64398,6 +64448,14 @@ func (s *SiteEmailTemplateResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("authors")
+		e.ArrStart()
+		for _, elem := range s.Authors {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		if s.Warnings != nil {
 			e.FieldStart("warnings")
 			e.ArrStart()
@@ -64421,17 +64479,18 @@ func (s *SiteEmailTemplateResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEmailTemplateResource = [10]string{
-	0: "id",
-	1: "name",
-	2: "subject",
-	3: "body",
-	4: "doc",
-	5: "editorVersion",
-	6: "warnings",
-	7: "revision",
-	8: "createdAt",
-	9: "updatedAt",
+var jsonFieldsNameOfSiteEmailTemplateResource = [11]string{
+	0:  "id",
+	1:  "name",
+	2:  "subject",
+	3:  "body",
+	4:  "doc",
+	5:  "editorVersion",
+	6:  "authors",
+	7:  "warnings",
+	8:  "revision",
+	9:  "createdAt",
+	10: "updatedAt",
 }
 
 // Decode decodes SiteEmailTemplateResource from json.
@@ -64509,6 +64568,24 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"editorVersion\"")
 			}
+		case "authors":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				s.Authors = make([]Author, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem Author
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Authors = append(s.Authors, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"authors\"")
+			}
 		case "warnings":
 			if err := func() error {
 				s.Warnings = make([]LintFinding, 0)
@@ -64527,7 +64604,7 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
 		case "revision":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -64537,7 +64614,7 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -64547,7 +64624,7 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -64566,8 +64643,8 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10001111,
-		0b00000011,
+		0b01001111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -75158,6 +75235,14 @@ func (s *SiteSegmentResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("authors")
+		e.ArrStart()
+		for _, elem := range s.Authors {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -75171,14 +75256,15 @@ func (s *SiteSegmentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSegmentResource = [7]string{
+var jsonFieldsNameOfSiteSegmentResource = [8]string{
 	0: "id",
 	1: "name",
 	2: "condition",
 	3: "archivedAt",
-	4: "revision",
-	5: "createdAt",
-	6: "updatedAt",
+	4: "authors",
+	5: "revision",
+	6: "createdAt",
+	7: "updatedAt",
 }
 
 // Decode decodes SiteSegmentResource from json.
@@ -75232,8 +75318,26 @@ func (s *SiteSegmentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
-		case "revision":
+		case "authors":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Authors = make([]Author, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem Author
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Authors = append(s.Authors, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"authors\"")
+			}
+		case "revision":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -75243,7 +75347,7 @@ func (s *SiteSegmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -75253,7 +75357,7 @@ func (s *SiteSegmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -75272,7 +75376,7 @@ func (s *SiteSegmentResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01110111,
+		0b11110111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

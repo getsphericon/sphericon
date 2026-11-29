@@ -446,6 +446,7 @@ type Converter interface {
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
 	// goverter:useEmptyOnNil:slice
+	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -454,6 +455,8 @@ type Converter interface {
 	// goverter:map . Token | authorToken
 	// goverter:map . Client | authorClient
 	AuthorToResource(source ent.AuthorRecord) externalapi.Author
+	// goverter:useEmptyOnNil:slice
+	AuthorsToResources(source []ent.AuthorRecord) []externalapi.Author
 	// goverter:map UserID ID | optEntityID
 	// goverter:map UserName Name
 	AuthorUserToResource(source ent.Author) externalapi.AuthorUser
@@ -480,9 +483,13 @@ type Converter interface {
 	ApiTokenToInfo(source *ent.ApiToken) externalapi.ApiTokenInfo
 	// goverter:useEmptyOnNil:slice
 	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.ApiTokenInfo
+	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
+	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
@@ -1609,4 +1616,19 @@ func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 // nilNonEmpty renders a text that may be empty: null for none.
 func nilNonEmpty(s string) externalapi.NilString {
 	return convert.Nil[externalapi.NilString](lo.EmptyableToPtr(s))
+}
+
+// optAuthor is an author that may be absent: the review's Segment author.
+func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
+	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// segmentAuthors are the loaded authors of a Segment, earliest first.
+func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.SegmentAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+// templateAuthors are the loaded authors of a Template, earliest first.
+func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }

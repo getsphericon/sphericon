@@ -31,6 +31,7 @@ const SEGMENT = handleSiteSegmentsGet({
     id: testId(1),
     name: 'VIP customers',
     condition: EMPTY_CONDITION,
+    authors: [],
     revision: 1,
     ...TIMESTAMPS,
   },

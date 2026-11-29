@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -75,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -1036,6 +1038,21 @@ func init() {
 	emailtemplateDescBody := emailtemplateFields[3].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
+	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()
+	emailtemplateauthorMixinFields0 := emailtemplateauthorMixin[0].Fields()
+	_ = emailtemplateauthorMixinFields0
+	emailtemplateauthorFields := schema.EmailTemplateAuthor{}.Fields()
+	_ = emailtemplateauthorFields
+	// emailtemplateauthorDescCreatedAt is the schema descriptor for created_at field.
+	emailtemplateauthorDescCreatedAt := emailtemplateauthorMixinFields0[0].Descriptor()
+	// emailtemplateauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailtemplateauthor.DefaultCreatedAt = emailtemplateauthorDescCreatedAt.Default.(func() time.Time)
+	// emailtemplateauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	emailtemplateauthorDescUpdatedAt := emailtemplateauthorMixinFields0[1].Descriptor()
+	// emailtemplateauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailtemplateauthor.DefaultUpdatedAt = emailtemplateauthorDescUpdatedAt.Default.(func() time.Time)
+	// emailtemplateauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailtemplateauthor.UpdateDefaultUpdatedAt = emailtemplateauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	emailtemplatetransactionaluseMixin := schema.EmailTemplateTransactionalUse{}.Mixin()
 	emailtemplatetransactionaluseMixinFields0 := emailtemplatetransactionaluseMixin[0].Fields()
 	_ = emailtemplatetransactionaluseMixinFields0
@@ -1963,6 +1980,21 @@ func init() {
 	segmentDescCondition := segmentFields[2].Descriptor()
 	// segment.DefaultCondition holds the default value on creation for the condition field.
 	segment.DefaultCondition = segmentDescCondition.Default.(conditiontree.Segment)
+	segmentauthorMixin := schema.SegmentAuthor{}.Mixin()
+	segmentauthorMixinFields0 := segmentauthorMixin[0].Fields()
+	_ = segmentauthorMixinFields0
+	segmentauthorFields := schema.SegmentAuthor{}.Fields()
+	_ = segmentauthorFields
+	// segmentauthorDescCreatedAt is the schema descriptor for created_at field.
+	segmentauthorDescCreatedAt := segmentauthorMixinFields0[0].Descriptor()
+	// segmentauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segmentauthor.DefaultCreatedAt = segmentauthorDescCreatedAt.Default.(func() time.Time)
+	// segmentauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	segmentauthorDescUpdatedAt := segmentauthorMixinFields0[1].Descriptor()
+	// segmentauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	segmentauthor.DefaultUpdatedAt = segmentauthorDescUpdatedAt.Default.(func() time.Time)
+	// segmentauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	segmentauthor.UpdateDefaultUpdatedAt = segmentauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	sendcaplimiterMixin := schema.SendCapLimiter{}.Mixin()
 	sendcaplimiterMixinFields0 := sendcaplimiterMixin[0].Fields()
 	_ = sendcaplimiterMixinFields0

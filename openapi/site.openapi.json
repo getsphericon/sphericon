@@ -12619,7 +12619,7 @@
                 "$ref": "#/components/schemas/Timestamp"
               }
             ],
-            "description": "The author's first write since the object was last approved"
+            "description": "The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template)"
           },
           "lastWriteAt": {
             "allOf": [
@@ -14382,9 +14382,17 @@
               "$ref": "#/components/schemas/Author"
             },
             "description": "Every author of a change to the broadcast since it was last scheduled or sent, earliest first"
+          },
+          "segmentAuthor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Author"
+              }
+            ],
+            "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment"
           }
         },
-        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks."
+        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks."
       },
       "BroadcastStatus": {
         "type": "string",
@@ -24214,7 +24222,16 @@
       },
       "SiteEmailTemplateResource": {
         "type": "object",
-        "required": ["id", "name", "subject", "body", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "subject",
+          "body",
+          "authors",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -24253,6 +24270,13 @@
             "type": "string",
             "nullable": true,
             "description": "Version of the editor that rendered the document; null with it"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it"
           },
           "warnings": {
             "type": "array",
@@ -26236,7 +26260,7 @@
       },
       "SiteSegmentResource": {
         "type": "object",
-        "required": ["id", "name", "condition", "revision", "createdAt", "updatedAt"],
+        "required": ["id", "name", "condition", "authors", "revision", "createdAt", "updatedAt"],
         "properties": {
           "id": {
             "allOf": [
@@ -26267,6 +26291,13 @@
             ],
             "nullable": true,
             "description": "When the segment was archived; null while it is kept"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved"
           },
           "revision": {
             "allOf": [

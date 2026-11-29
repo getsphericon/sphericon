@@ -561,6 +561,29 @@ func HasTransactionalUseWith(preds ...predicate.EmailTemplateTransactionalUse) p
 	})
 }
 
+// HasAuthors applies the HasEdge predicate on the "authors" edge.
+func HasAuthors() predicate.EmailTemplate {
+	return predicate.EmailTemplate(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAuthorsWith applies the HasEdge predicate on the "authors" edge with a given conditions (other predicates).
+func HasAuthorsWith(preds ...predicate.EmailTemplateAuthor) predicate.EmailTemplate {
+	return predicate.EmailTemplate(func(s *sql.Selector) {
+		step := newAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.EmailTemplate) predicate.EmailTemplate {
 	return predicate.EmailTemplate(sql.AndPredicates(predicates...))

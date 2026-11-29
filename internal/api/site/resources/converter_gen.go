@@ -422,6 +422,14 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) site.AuthorUser 
 	siteapiAuthorUser.Name = source.UserName
 	return siteapiAuthorUser
 }
+func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Author {
+	var siteapiAuthorList []site.Author
+	siteapiAuthorList = make([]site.Author, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiAuthorList[i] = c.AuthorToResource(source[i])
+	}
+	return siteapiAuthorList
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
 	siteapiAutomationHttpHeader.Name = source.Name
@@ -842,10 +850,8 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.BroadcastReview {
 	var siteapiBroadcastReview site.BroadcastReview
 	siteapiBroadcastReview.Revision = revision(source.Revision)
-	siteapiBroadcastReview.Authors = make([]site.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		siteapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
-	}
+	siteapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
 	return siteapiBroadcastReview
 }
 func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site.SiteBroadcastStats {
@@ -1727,6 +1733,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
 		siteapiSiteEmailTemplateResource.Doc = editorDocument((*source).Doc)
 		siteapiSiteEmailTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
+		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
 		siteapiSiteEmailTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -3103,6 +3110,7 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegment
 		}
 		siteapiSiteSegmentResource.Condition = siteapiSegmentCondition
 		siteapiSiteSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		siteapiSiteSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		siteapiSiteSegmentResource.Revision = revision((*source).Revision)
 		siteapiSiteSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)

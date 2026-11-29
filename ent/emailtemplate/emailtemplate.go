@@ -36,6 +36,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeTransactionalUse holds the string denoting the transactional_use edge name in mutations.
 	EdgeTransactionalUse = "transactional_use"
+	// EdgeAuthors holds the string denoting the authors edge name in mutations.
+	EdgeAuthors = "authors"
 	// Table holds the table name of the emailtemplate in the database.
 	Table = "email_templates"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -52,6 +54,13 @@ const (
 	TransactionalUseInverseTable = "email_template_transactional_uses"
 	// TransactionalUseColumn is the table column denoting the transactional_use relation/edge.
 	TransactionalUseColumn = "template_id"
+	// AuthorsTable is the table that holds the authors relation/edge.
+	AuthorsTable = "email_template_authors"
+	// AuthorsInverseTable is the table name for the EmailTemplateAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "emailtemplateauthor" package.
+	AuthorsInverseTable = "email_template_authors"
+	// AuthorsColumn is the table column denoting the authors relation/edge.
+	AuthorsColumn = "email_template_id"
 )
 
 // Columns holds all SQL columns for emailtemplate fields.
@@ -158,6 +167,20 @@ func ByTransactionalUseField(field string, opts ...sql.OrderTermOption) OrderOpt
 		sqlgraph.OrderByNeighborTerms(s, newTransactionalUseStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAuthorsCount orders the results by authors count.
+func ByAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAuthorsStep(), opts...)
+	}
+}
+
+// ByAuthors orders the results by authors terms.
+func ByAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -170,5 +193,12 @@ func newTransactionalUseStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TransactionalUseInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, TransactionalUseTable, TransactionalUseColumn),
+	)
+}
+func newAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
 	)
 }

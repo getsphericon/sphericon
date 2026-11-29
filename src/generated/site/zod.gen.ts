@@ -4454,11 +4454,12 @@ export const zBrandKitResource = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,
-  authors: z.array(zAuthor)
+  authors: z.array(zAuthor),
+  segmentAuthor: zAuthor.exactOptional()
 });
 
 /**
@@ -5083,6 +5084,7 @@ export const zSiteEmailTemplateResource = z.object({
   body: z.string(),
   doc: zEditorDocument.nullable().exactOptional(),
   editorVersion: z.string().nullable().exactOptional(),
+  authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
@@ -6994,6 +6996,7 @@ export const zSiteSegmentResource = z.object({
   name: z.string(),
   condition: zSegmentCondition,
   archivedAt: zTimestamp.nullable().exactOptional(),
+  authors: z.array(zAuthor),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
