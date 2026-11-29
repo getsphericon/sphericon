@@ -49,7 +49,6 @@ import (
 	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
-	closedset "github.com/getsphericon/sphericon/internal/kernel/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -78,9 +77,9 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.ApiTokenIn
 				externalapiApiTokenInfo.Scopes[i] = external.ApiTokenScope((*source).Scopes[i])
 			}
 		}
-		externalapiApiTokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
-		externalapiApiTokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
-		externalapiApiTokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
+		externalapiApiTokenInfo.ExpiresAt = optNilTimestamp((*source).ExpiresAt)
+		externalapiApiTokenInfo.RevokedAt = optNilTimestamp((*source).RevokedAt)
+		externalapiApiTokenInfo.LastUsedAt = optNilTimestamp((*source).LastUsedAt)
 		externalapiApiTokenInfo.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiApiTokenInfo.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -104,8 +103,8 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) exter
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.AuditActor {
 	var externalapiAuditActor external.AuditActor
 	externalapiAuditActor.Kind = external.AuditActorKind(source.ActorKind)
-	externalapiAuditActor.ID = nilString(source.ActorID)
-	externalapiAuditActor.Name = nilString(source.ActorName)
+	externalapiAuditActor.ID = optNilString(source.ActorID)
+	externalapiAuditActor.Name = optNilString(source.ActorName)
 	return externalapiAuditActor
 }
 func (c *ConverterImpl) AuditCredentialToResource(source auditlog.Credential) external.AuditCredential {
@@ -134,16 +133,16 @@ func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.Audi
 	externalapiAuditEntryResource.Action = external.AuditAction(source.Action)
 	externalapiAuditEntryResource.Target = c.AuditTargetToResource(source)
 	externalapiAuditEntryResource.Diff = auditDiff(source.Diff)
-	externalapiAuditEntryResource.RequestId = nilString(source.RequestID)
-	externalapiAuditEntryResource.IP = nilString(source.IP)
-	externalapiAuditEntryResource.UserAgent = nilString(source.UserAgent)
+	externalapiAuditEntryResource.RequestId = optNilString(source.RequestID)
+	externalapiAuditEntryResource.IP = optNilString(source.IP)
+	externalapiAuditEntryResource.UserAgent = optNilString(source.UserAgent)
 	return externalapiAuditEntryResource
 }
 func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) external.AuditTarget {
 	var externalapiAuditTarget external.AuditTarget
 	externalapiAuditTarget.Type = source.TargetType
-	externalapiAuditTarget.ID = nilString(source.TargetID)
-	externalapiAuditTarget.Name = nilString(source.TargetName)
+	externalapiAuditTarget.ID = optNilString(source.TargetID)
+	externalapiAuditTarget.Name = optNilString(source.TargetName)
 	return externalapiAuditTarget
 }
 func (c *ConverterImpl) AuthorClientToResource(source ent.Author) external.AuthorClient {
@@ -187,6 +186,14 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) external.AuthorU
 	externalapiAuthorUser.ID = optEntityID(source.UserID)
 	externalapiAuthorUser.Name = source.UserName
 	return externalapiAuthorUser
+}
+func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external.Author {
+	var externalapiAuthorList []external.Author
+	externalapiAuthorList = make([]external.Author, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAuthorList[i] = c.AuthorToResource(source[i])
+	}
+	return externalapiAuthorList
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
@@ -329,7 +336,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 			return externalapiAutomationResource, err
 		}
 		externalapiAutomationResource.Draft = externalapiNilAutomationVersion2
-		externalapiAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiAutomationResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
 		externalapiAutomationResource.Revision = revision((*source).Revision)
 		externalapiAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -479,7 +486,7 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 	if source != nil {
 		externalapiContactExportBroadcastRecipient.ID = external.EntityId((*source).ID)
 		externalapiContactExportBroadcastRecipient.BroadcastId = external.EntityId((*source).BroadcastID)
-		externalapiContactExportBroadcastRecipient.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
+		externalapiContactExportBroadcastRecipient.UnsubscribedAt = optNilTimestamp((*source).UnsubscribedAt)
 		externalapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportBroadcastRecipient
@@ -487,20 +494,20 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) external.BroadcastReport {
 	var externalapiBroadcastReport external.BroadcastReport
 	externalapiBroadcastReport.Status = c.BroadcastStatusToResource(source.Status)
-	externalapiBroadcastReport.HoldReason = nilHoldReason(c, source.HoldReason)
+	externalapiBroadcastReport.HoldReason = optNilHoldReason(c, source.HoldReason)
 	externalapiBroadcastReport.RecipientsTotal = count(source.Figures.Recipients)
 	externalapiBroadcastReport.SentCount = count(source.Figures.Sent)
 	externalapiBroadcastReport.SkippedCount = count(source.Figures.Skipped)
 	if source.Figures.SkippedByReason != nil {
 		externalapiBroadcastReport.SkippedByReason = make([]external.SkippedReasonCount, len(source.Figures.SkippedByReason))
 		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			externalapiBroadcastReport.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+			externalapiBroadcastReport.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.Figures.SkippedByReason[i])
 		}
 	}
 	if source.Figures.WaitingByCause != nil {
 		externalapiBroadcastReport.WaitingByCause = make([]external.DeferralCauseCount, len(source.Figures.WaitingByCause))
 		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			externalapiBroadcastReport.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+			externalapiBroadcastReport.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.Figures.WaitingByCause[j])
 		}
 	}
 	externalapiBroadcastReport.SingleZoneCount = nilInt32(source.Figures.SingleZone)
@@ -523,10 +530,8 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
 	var externalapiBroadcastReview external.BroadcastReview
 	externalapiBroadcastReview.Revision = revision(source.Revision)
-	externalapiBroadcastReview.Authors = make([]external.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		externalapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
-	}
+	externalapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	externalapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
 	return externalapiBroadcastReview
 }
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) external.BroadcastStatus {
@@ -557,14 +562,14 @@ func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) external.Broa
 		externalapiBroadcastResource.Name = (*source).Name
 		externalapiBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
 		externalapiBroadcastResource.Content = broadcastContent(c, source)
-		externalapiBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiBroadcastResource.SegmentId = optNilEntityID((*source).SegmentID)
 		externalapiBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		externalapiBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiBroadcastResource.ScheduledAt = optNilTimestamp((*source).ScheduledAt)
 		// externalapiBroadcastResource.Recipients: ignore
 		// externalapiBroadcastResource.Unsent: ignore
-		externalapiBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		externalapiBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		externalapiBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiBroadcastResource.SentAt = optNilTimestamp((*source).SentAt)
+		externalapiBroadcastResource.FailedAt = optNilTimestamp((*source).FailedAt)
+		externalapiBroadcastResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
 		externalapiBroadcastResource.Revision = revision((*source).Revision)
 		externalapiBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -722,9 +727,9 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.
 		externalapiContactExportConfirmation.Channel = string((*source).Channel)
 		externalapiContactExportConfirmation.Destination = (*source).Destination
 		externalapiContactExportConfirmation.Provenance = string((*source).Provenance)
-		externalapiContactExportConfirmation.Wording = nilString((*source).Wording)
-		externalapiContactExportConfirmation.Source = nilString((*source).Source)
-		externalapiContactExportConfirmation.Brand = nilString((*source).Brand)
+		externalapiContactExportConfirmation.Wording = optNilString((*source).Wording)
+		externalapiContactExportConfirmation.Source = optNilString((*source).Source)
+		externalapiContactExportConfirmation.Brand = optNilString((*source).Brand)
 		externalapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportConfirmation
@@ -736,9 +741,9 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 		externalapiConfirmationResource.Channel = c.ConsentChannelToResource((*source).Channel)
 		externalapiConfirmationResource.Destination = (*source).Destination
 		externalapiConfirmationResource.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
-		externalapiConfirmationResource.Wording = nilString((*source).Wording)
-		externalapiConfirmationResource.Source = nilString((*source).Source)
-		externalapiConfirmationResource.Brand = nilString((*source).Brand)
+		externalapiConfirmationResource.Wording = optNilString((*source).Wording)
+		externalapiConfirmationResource.Source = optNilString((*source).Source)
+		externalapiConfirmationResource.Brand = optNilString((*source).Brand)
 		externalapiConfirmationResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiConfirmationResource
@@ -813,17 +818,17 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 	var externalapiContactExportContact external.ContactExportContact
 	if source != nil {
 		externalapiContactExportContact.ID = external.EntityId((*source).ID)
-		externalapiContactExportContact.SubjectId = nilString((*source).SubjectID)
-		externalapiContactExportContact.Email = nilString((*source).Email)
-		externalapiContactExportContact.Phone = nilString((*source).Phone)
-		externalapiContactExportContact.FirstName = nilString((*source).FirstName)
-		externalapiContactExportContact.LastName = nilString((*source).LastName)
-		externalapiContactExportContact.TimeZone = nilString((*source).TimeZone)
-		externalapiContactExportContact.Country = nilString((*source).Country)
-		externalapiContactExportContact.Locale = nilString((*source).Locale)
-		externalapiContactExportContact.Birthday = nilDate((*source).Birthday)
-		externalapiContactExportContact.City = nilString((*source).City)
-		externalapiContactExportContact.Avatar = nilString((*source).Avatar)
+		externalapiContactExportContact.SubjectId = optNilString((*source).SubjectID)
+		externalapiContactExportContact.Email = optNilString((*source).Email)
+		externalapiContactExportContact.Phone = optNilString((*source).Phone)
+		externalapiContactExportContact.FirstName = optNilString((*source).FirstName)
+		externalapiContactExportContact.LastName = optNilString((*source).LastName)
+		externalapiContactExportContact.TimeZone = optNilString((*source).TimeZone)
+		externalapiContactExportContact.Country = optNilString((*source).Country)
+		externalapiContactExportContact.Locale = optNilString((*source).Locale)
+		externalapiContactExportContact.Birthday = optNilDate((*source).Birthday)
+		externalapiContactExportContact.City = optNilString((*source).City)
+		externalapiContactExportContact.Avatar = optNilString((*source).Avatar)
 		externalapiContactExportContact.CustomFields = jsonObject((*source).CustomFields)
 		externalapiContactExportContact.Source = c.ContactExportSourceToResource((*source).Source)
 		externalapiContactExportContact.CreatedAt = timestamp((*source).CreatedAt)
@@ -835,17 +840,17 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) external.ContactR
 	var externalapiContactResource external.ContactResource
 	if source != nil {
 		externalapiContactResource.ID = external.EntityId((*source).ID)
-		externalapiContactResource.SubjectId = nilString((*source).SubjectID)
-		externalapiContactResource.Email = nilEmailAddress((*source).Email)
-		externalapiContactResource.Phone = nilString((*source).Phone)
-		externalapiContactResource.FirstName = nilString((*source).FirstName)
-		externalapiContactResource.LastName = nilString((*source).LastName)
-		externalapiContactResource.TimeZone = nilTimeZone((*source).TimeZone)
-		externalapiContactResource.Country = nilCountry((*source).Country)
-		externalapiContactResource.Locale = nilLocale((*source).Locale)
-		externalapiContactResource.Birthday = nilDate((*source).Birthday)
-		externalapiContactResource.City = nilString((*source).City)
-		externalapiContactResource.Avatar = nilImageURL((*source).Avatar)
+		externalapiContactResource.SubjectId = optNilString((*source).SubjectID)
+		externalapiContactResource.Email = optNilEmailAddress((*source).Email)
+		externalapiContactResource.Phone = optNilString((*source).Phone)
+		externalapiContactResource.FirstName = optNilString((*source).FirstName)
+		externalapiContactResource.LastName = optNilString((*source).LastName)
+		externalapiContactResource.TimeZone = optNilTimeZone((*source).TimeZone)
+		externalapiContactResource.Country = optNilCountry((*source).Country)
+		externalapiContactResource.Locale = optNilLocale((*source).Locale)
+		externalapiContactResource.Birthday = optNilDate((*source).Birthday)
+		externalapiContactResource.City = optNilString((*source).City)
+		externalapiContactResource.Avatar = optNilImageURL((*source).Avatar)
 		externalapiContactResource.CustomFields = jsonObject((*source).CustomFields)
 		externalapiContactResource.Revision = revision((*source).Revision)
 		externalapiContactResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -971,12 +976,6 @@ func (c *ConverterImpl) DateTriggerToResource(source datetrigger.Date) external.
 	externalapiDateTrigger.LocalTime = external.LocalTime(source.LocalTime)
 	return externalapiDateTrigger
 }
-func (c *ConverterImpl) DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) external.DeferralCauseCount {
-	var externalapiDeferralCauseCount external.DeferralCauseCount
-	externalapiDeferralCauseCount.Cause = c.DeferralCauseToResource(source.Member)
-	externalapiDeferralCauseCount.Count = count(source.Count)
-	return externalapiDeferralCauseCount
-}
 func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) external.DeferralCause {
 	var externalapiDeferralCause external.DeferralCause
 	switch source {
@@ -1009,13 +1008,13 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		if (*source).Subject != nil {
 			externalapiEmailBroadcastContent.Subject = *(*source).Subject
 		}
-		externalapiEmailBroadcastContent.FromName = nilString((*source).FromName)
-		externalapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
+		externalapiEmailBroadcastContent.FromName = optNilString((*source).FromName)
+		externalapiEmailBroadcastContent.FromEmail = optNilEmailAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
 		externalapiEmailBroadcastContent.Doc = editorDocument((*source).Doc)
-		externalapiEmailBroadcastContent.EditorVersion = nilString((*source).EditorVersion)
+		externalapiEmailBroadcastContent.EditorVersion = optNilString((*source).EditorVersion)
 	}
 	return externalapiEmailBroadcastContent
 }
@@ -1059,7 +1058,8 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.Subject = (*source).Subject
 		externalapiTemplateResource.Body = (*source).Body
 		externalapiTemplateResource.Doc = editorDocument((*source).Doc)
-		externalapiTemplateResource.EditorVersion = nilString((*source).EditorVersion)
+		externalapiTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
+		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiTemplateResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1099,9 +1099,9 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	externalapiEngagementTrackingConsent.Channel = c.EngagementTrackingChannelToResource(source.Channel)
 	externalapiEngagementTrackingConsent.Destination = source.Destination
 	externalapiEngagementTrackingConsent.State = c.EngagementTrackingReadingToResource(source.State)
-	externalapiEngagementTrackingConsent.Provenance = nilEngagementTrackingProvenance(c, source.Provenance)
+	externalapiEngagementTrackingConsent.Provenance = optNilEngagementTrackingProvenance(c, source.Provenance)
 	externalapiEngagementTrackingConsent.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
-	externalapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
+	externalapiEngagementTrackingConsent.UpdatedAt = optNilTimestamp(source.UpdatedAt)
 	return externalapiEngagementTrackingConsent
 }
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) external.EngagementTrackingDecision {
@@ -1270,11 +1270,11 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
 		externalapiContactExportEvent.ID = external.EntityId((*source).ID)
-		externalapiContactExportEvent.SourceId = nilString((*source).SourceID)
-		externalapiContactExportEvent.VisitorId = nilString((*source).VisitorID)
+		externalapiContactExportEvent.SourceId = optNilString((*source).SourceID)
+		externalapiContactExportEvent.VisitorId = optNilString((*source).VisitorID)
 		externalapiContactExportEvent.SubjectId = (*source).SubjectID
-		externalapiContactExportEvent.Email = nilString((*source).Email)
-		externalapiContactExportEvent.Phone = nilString((*source).Phone)
+		externalapiContactExportEvent.Email = optNilString((*source).Email)
+		externalapiContactExportEvent.Phone = optNilString((*source).Phone)
 		externalapiContactExportEvent.Action = (*source).Action
 		externalapiContactExportEvent.Properties = eventProperties(source)
 		externalapiContactExportEvent.OccurredAt = timestamp((*source).OccurredAt)
@@ -1300,7 +1300,7 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) e
 func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) external.FrequencyCap {
 	var externalapiFrequencyCap external.FrequencyCap
 	externalapiFrequencyCap.Channel = c.FrequencyCapChannelToResource(source.Channel)
-	externalapiFrequencyCap.Country = nilCountry(source.Country)
+	externalapiFrequencyCap.Country = nilCountryCode(source.Country)
 	externalapiFrequencyCap.MaxMessages = nilFrequencyCapMaxMessages(source.MaxMessages)
 	externalapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return externalapiFrequencyCap
@@ -1391,7 +1391,7 @@ func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) external.
 		// externalapiIntegrationResource.Params: ignore
 		// externalapiIntegrationResource.SecretsRetiring: ignore
 		// externalapiIntegrationResource.HookUrl: ignore
-		externalapiIntegrationResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		externalapiIntegrationResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
 		externalapiIntegrationResource.Revision = revision((*source).Revision)
 		externalapiIntegrationResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiIntegrationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1590,35 +1590,30 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		externalapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		externalapiContactExportOutboundMessage.Destination = (*source).Destination
-		if (*source).Destinations != nil {
-			externalapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
-			for i := 0; i < len((*source).Destinations); i++ {
-				externalapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
-			}
-		}
-		externalapiContactExportOutboundMessage.SendingSource = nilString((*source).SendingSource)
-		externalapiContactExportOutboundMessage.SendingDomain = nilString((*source).SendingDomain)
-		externalapiContactExportOutboundMessage.ProviderMessageId = nilString((*source).ProviderMessageID)
+		externalapiContactExportOutboundMessage.Destinations = optNilStrings((*source).Destinations)
+		externalapiContactExportOutboundMessage.SendingSource = optNilString((*source).SendingSource)
+		externalapiContactExportOutboundMessage.SendingDomain = optNilString((*source).SendingDomain)
+		externalapiContactExportOutboundMessage.ProviderMessageId = optNilString((*source).ProviderMessageID)
 		externalapiContactExportOutboundMessage.Status = string((*source).Status)
-		externalapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
-		externalapiContactExportOutboundMessage.Failure = nilString((*source).Failure)
+		externalapiContactExportOutboundMessage.SkippedReason = optSkippedReason(c, (*source).SkippedReason)
+		externalapiContactExportOutboundMessage.Failure = optNilString((*source).Failure)
 		externalapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
-		externalapiContactExportOutboundMessage.SentAt = nilTimestamp((*source).SentAt)
-		externalapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
-		externalapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
-		externalapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
-		externalapiContactExportOutboundMessage.UndeliveredCode = nilString((*source).UndeliveredCode)
-		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
-		externalapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
-		externalapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
+		externalapiContactExportOutboundMessage.SentAt = optNilTimestamp((*source).SentAt)
+		externalapiContactExportOutboundMessage.DeliveredAt = optNilTimestamp((*source).DeliveredAt)
+		externalapiContactExportOutboundMessage.BouncedAt = optNilTimestamp((*source).BouncedAt)
+		externalapiContactExportOutboundMessage.UndeliveredAt = optNilTimestamp((*source).UndeliveredAt)
+		externalapiContactExportOutboundMessage.UndeliveredCode = optNilString((*source).UndeliveredCode)
+		externalapiContactExportOutboundMessage.ComplainedAt = optNilTimestamp((*source).ComplainedAt)
+		externalapiContactExportOutboundMessage.OpenedAt = optNilTimestamp((*source).OpenedAt)
+		externalapiContactExportOutboundMessage.ClickedAt = optNilTimestamp((*source).ClickedAt)
 		externalapiContactExportOutboundMessage.Captured = (*source).Captured
 		externalapiContactExportOutboundMessage.Tracked = (*source).Tracked
-		externalapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)
-		externalapiContactExportOutboundMessage.TrackingWithdrawnAt = nilTimestamp((*source).TrackingWithdrawnAt)
-		externalapiContactExportOutboundMessage.BroadcastId = nilEntityID((*source).BroadcastID)
-		externalapiContactExportOutboundMessage.AutomationId = nilEntityID((*source).AutomationID)
-		externalapiContactExportOutboundMessage.AutomationStepId = nilStepID((*source).AutomationStepID)
-		externalapiContactExportOutboundMessage.TemplateId = nilEntityID((*source).TemplateID)
+		externalapiContactExportOutboundMessage.TrackingDecidedAt = optNilTimestamp((*source).TrackingDecidedAt)
+		externalapiContactExportOutboundMessage.TrackingWithdrawnAt = optNilTimestamp((*source).TrackingWithdrawnAt)
+		externalapiContactExportOutboundMessage.BroadcastId = optNilEntityID((*source).BroadcastID)
+		externalapiContactExportOutboundMessage.AutomationId = optNilEntityID((*source).AutomationID)
+		externalapiContactExportOutboundMessage.AutomationStepId = optNilStepID((*source).AutomationStepID)
+		externalapiContactExportOutboundMessage.TemplateId = optNilEntityID((*source).TemplateID)
 		externalapiContactExportOutboundMessage.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportOutboundMessage
@@ -1880,8 +1875,8 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource,
 			return externalapiRuleResource, err
 		}
 		externalapiRuleResource.Draft = externalapiNilRuleVersion2
-		externalapiRuleResource.ActivatedAt = nilTimestamp((*source).ActivatedAt)
-		externalapiRuleResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		externalapiRuleResource.ActivatedAt = optNilTimestamp((*source).ActivatedAt)
+		externalapiRuleResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
 		externalapiRuleResource.Revision = revision((*source).Revision)
 		externalapiRuleResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiRuleResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1937,7 +1932,8 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 			return externalapiSegmentResource, err
 		}
 		externalapiSegmentResource.Condition = externalapiSegmentCondition
-		externalapiSegmentResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		externalapiSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		externalapiSegmentResource.Revision = revision((*source).Revision)
 		externalapiSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1969,8 +1965,8 @@ func (c *ConverterImpl) SegmentsToResources(source []*ent.Segment) ([]external.S
 	}
 	return externalapiSegmentResourceList, nil
 }
-func (c *ConverterImpl) SendCapStatusToResource(source *providerlimit.SendCapStatus) external.NilSendCap {
-	return nilSendCap(c, source)
+func (c *ConverterImpl) SendCapStatusToResource(source *providerlimit.SendCapStatus) external.OptNilSendCap {
+	return optNilSendCap(c, source)
 }
 func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) external.SendCap {
 	var externalapiSendCap external.SendCap
@@ -2063,12 +2059,12 @@ func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) exter
 		// externalapiSendingDomainResource.DkimRecord: ignore
 		// externalapiSendingDomainResource.Envelopes: ignore
 		// externalapiSendingDomainResource.DmarcRecord: ignore
-		externalapiSendingDomainResource.DmarcCheckedAt = nilTimestamp((*source).DmarcCheckedAt)
-		externalapiSendingDomainResource.DmarcFoundAt = nilTimestamp((*source).DmarcFoundAt)
-		externalapiSendingDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
-		externalapiSendingDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
-		externalapiSendingDomainResource.VerificationLostAt = nilTimestamp((*source).VerificationLostAt)
-		externalapiSendingDomainResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		externalapiSendingDomainResource.DmarcCheckedAt = optNilTimestamp((*source).DmarcCheckedAt)
+		externalapiSendingDomainResource.DmarcFoundAt = optNilTimestamp((*source).DmarcFoundAt)
+		externalapiSendingDomainResource.LastCheckedAt = optNilTimestamp((*source).LastCheckedAt)
+		externalapiSendingDomainResource.VerifiedAt = optNilTimestamp((*source).VerifiedAt)
+		externalapiSendingDomainResource.VerificationLostAt = optNilTimestamp((*source).VerificationLostAt)
+		externalapiSendingDomainResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
 		externalapiSendingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiSendingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -2119,7 +2115,7 @@ func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours
 func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) external.SendingWindow {
 	var externalapiSendingWindow external.SendingWindow
 	externalapiSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
-	externalapiSendingWindow.Country = nilCountry(source.Country)
+	externalapiSendingWindow.Country = nilCountryCode(source.Country)
 	externalapiSendingWindow.Hours = make([]external.SendingWindowHours, len(source.Hours))
 	for i := 0; i < len(source.Hours); i++ {
 		externalapiSendingWindow.Hours[i] = c.SendingWindowHoursToResource(source.Hours[i])
@@ -2188,12 +2184,6 @@ func (c *ConverterImpl) SkippedEntryToResource(source *ent.AutomationSkippedEntr
 	}
 	return externalapiSkippedEntryResource
 }
-func (c *ConverterImpl) SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) external.SkippedReasonCount {
-	var externalapiSkippedReasonCount external.SkippedReasonCount
-	externalapiSkippedReasonCount.Reason = c.SkippedReasonToResource(source.Member)
-	externalapiSkippedReasonCount.Count = count(source.Count)
-	return externalapiSkippedReasonCount
-}
 func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) external.SkippedReason {
 	var externalapiSkippedReason external.SkippedReason
 	switch source {
@@ -2235,18 +2225,18 @@ func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) exte
 	var externalapiSmsConfirmation external.SmsConfirmation
 	if source != nil {
 		externalapiSmsConfirmation.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
-		externalapiSmsConfirmation.Wording = nilString((*source).Wording)
-		externalapiSmsConfirmation.Source = nilString((*source).Source)
-		externalapiSmsConfirmation.Brand = nilString((*source).Brand)
+		externalapiSmsConfirmation.Wording = optNilString((*source).Wording)
+		externalapiSmsConfirmation.Source = optNilString((*source).Source)
+		externalapiSmsConfirmation.Brand = optNilString((*source).Brand)
 		externalapiSmsConfirmation.ConfirmedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiSmsConfirmation
 }
 func (c *ConverterImpl) SmsConsentToResource(source confirmations.ContactSMS) external.SmsConsent {
 	var externalapiSmsConsent external.SmsConsent
-	externalapiSmsConsent.Phone = nilString(source.Phone)
-	externalapiSmsConsent.Confirmation = nilSmsConfirmation(c, source.Confirmation)
-	externalapiSmsConsent.OptOut = nilSmsOptOut(c, source.OptOut)
+	externalapiSmsConsent.Phone = optNilString(source.Phone)
+	externalapiSmsConsent.Confirmation = optNilSmsConfirmation(c, source.Confirmation)
+	externalapiSmsConsent.OptOut = optNilSmsOptOut(c, source.OptOut)
 	return externalapiSmsConsent
 }
 func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) external.SmsFromKind {
@@ -2408,7 +2398,7 @@ func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) external.Co
 		externalapiContactExportSuppression.Channel = string((*source).Channel)
 		externalapiContactExportSuppression.Destination = (*source).Destination
 		externalapiContactExportSuppression.Reason = string((*source).Reason)
-		externalapiContactExportSuppression.LiftedAt = nilTimestamp((*source).LiftedAt)
+		externalapiContactExportSuppression.LiftedAt = optNilTimestamp((*source).LiftedAt)
 		externalapiContactExportSuppression.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportSuppression
@@ -2475,7 +2465,7 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		if (*source).Text != nil {
 			externalapiTelegramBroadcastContent.Text = *(*source).Text
 		}
-		externalapiTelegramBroadcastContent.ImageUrl = nilString((*source).ImageURL)
+		externalapiTelegramBroadcastContent.ImageUrl = optNilString((*source).ImageURL)
 		if (*source).Buttons != nil {
 			externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len((*source).Buttons))
 			for i := 0; i < len((*source).Buttons); i++ {
@@ -2483,7 +2473,7 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 			}
 		}
 		externalapiTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
-		externalapiTelegramBroadcastContent.UnsubscribeButton = nilString((*source).UnsubscribeButton)
+		externalapiTelegramBroadcastContent.UnsubscribeButton = optNilString((*source).UnsubscribeButton)
 	}
 	return externalapiTelegramBroadcastContent
 }
@@ -2566,9 +2556,9 @@ func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) ext
 		externalapiTrackingDomainResource.Reason = optTrackingReason(c, (*source).Reason)
 		// externalapiTrackingDomainResource.Record: ignore
 		// externalapiTrackingDomainResource.OwnershipRecord: ignore
-		externalapiTrackingDomainResource.ServedAt = nilTimestamp((*source).ServedAt)
-		externalapiTrackingDomainResource.LastCheckedAt = nilTimestamp((*source).CheckedAt)
-		externalapiTrackingDomainResource.StateChangedAt = nilTimestamp((*source).StateChangedAt)
+		externalapiTrackingDomainResource.ServedAt = optNilTimestamp((*source).ServedAt)
+		externalapiTrackingDomainResource.LastCheckedAt = optNilTimestamp((*source).CheckedAt)
+		externalapiTrackingDomainResource.StateChangedAt = optNilTimestamp((*source).StateChangedAt)
 		externalapiTrackingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiTrackingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -2628,7 +2618,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.Co
 		externalapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		externalapiContactExportUnsubscribe.Destination = (*source).Destination
 		externalapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
-		externalapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
+		externalapiContactExportUnsubscribe.Via = optNilOptOutVia(c, (*source).Via)
 		externalapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportUnsubscribe
@@ -2849,13 +2839,13 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	if source.SkippedByReason != nil {
 		externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
 		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+			externalapiAutomationStepFigures.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.SkippedByReason[i])
 		}
 	}
 	if source.WaitingByCause != nil {
 		externalapiAutomationStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
 		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+			externalapiAutomationStepFigures.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.WaitingByCause[j])
 		}
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
@@ -2870,13 +2860,13 @@ func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVers
 	if source.SkippedByReason != nil {
 		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
 		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.skipreasonCountToExternalapiSkippedReasonCount(source.SkippedByReason[i])
 		}
 	}
 	if source.WaitingByCause != nil {
 		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
 		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.deferralcauseCountToExternalapiDeferralCauseCount(source.WaitingByCause[j])
 		}
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
@@ -2892,6 +2882,12 @@ func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUn
 }
 func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationstep.ID) external.StepId {
 	return external.StepId(source)
+}
+func (c *ConverterImpl) deferralcauseCountToExternalapiDeferralCauseCount(source deferralcause.Count) external.DeferralCauseCount {
+	var externalapiDeferralCauseCount external.DeferralCauseCount
+	externalapiDeferralCauseCount.Cause = c.DeferralCauseToResource(source.Cause)
+	externalapiDeferralCauseCount.Count = count(source.Count)
+	return externalapiDeferralCauseCount
 }
 func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(source emaildoc.AgentAttr) external.EmailSchemaAttribute {
 	var externalapiEmailSchemaAttribute external.EmailSchemaAttribute
@@ -2969,4 +2965,10 @@ func (c *ConverterImpl) schemaCapturedHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Name = source.Name
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
+}
+func (c *ConverterImpl) skipreasonCountToExternalapiSkippedReasonCount(source skipreason.Count) external.SkippedReasonCount {
+	var externalapiSkippedReasonCount external.SkippedReasonCount
+	externalapiSkippedReasonCount.Reason = c.SkippedReasonToResource(source.Reason)
+	externalapiSkippedReasonCount.Count = count(source.Count)
+	return externalapiSkippedReasonCount
 }

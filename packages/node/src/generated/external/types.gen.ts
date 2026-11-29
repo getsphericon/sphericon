@@ -433,7 +433,7 @@ export type Author = {
    */
   client?: AuthorClient;
   /**
-   * The author's first write since the object was last approved
+   * The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template)
    */
   firstWriteAt: Timestamp;
   /**
@@ -1783,7 +1783,7 @@ export type BroadcastResource = {
 };
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
  */
 export type BroadcastReview = {
   /**
@@ -1794,6 +1794,10 @@ export type BroadcastReview = {
    * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
    */
   authors: Array<Author>;
+  /**
+   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment
+   */
+  segmentAuthor?: Author;
 };
 
 /**
@@ -6836,6 +6840,10 @@ export type SegmentResource = {
    */
   archivedAt: Timestamp | null;
   /**
+   * Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved
+   */
+  authors: Array<Author>;
+  /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
   revision: Revision;
@@ -8262,6 +8270,10 @@ export type TemplateResource = {
    * Version of the editor that rendered the document; null with it
    */
   editorVersion: string | null;
+  /**
+   * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
+   */
+  authors: Array<Author>;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */

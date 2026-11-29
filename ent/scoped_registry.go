@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -57,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -1890,6 +1892,79 @@ func ScopedEntities() []*ScopedEntity {
 						return s.EmailTemplate().UpdateOneID(id).SetTransactionalUseID(target).Exec(ctx)
 					},
 				},
+				{
+					Name: "authors", Target: "EmailTemplateAuthor",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EmailTemplate().UpdateOneID(id).AddAuthorIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["EmailTemplateAuthor"],
+			Name:         "EmailTemplateAuthor",
+			Wrapper:      reflect.TypeFor[*EmailTemplateAuthorScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.EmailTemplateAuthor.Query().Where(emailtemplateauthor.WorkspaceID(ws)).Order(Asc(emailtemplateauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.EmailTemplateAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EmailTemplateAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EmailTemplateAuthor().Update().Where(emailtemplateauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EmailTemplateAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EmailTemplateAuthor().Delete().Where(emailtemplateauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.EmailTemplateAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.EmailTemplateAuthor().Create()
+				b.SetEmailTemplateID(remap("EmailTemplate", src.EmailTemplateID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				if src.TokenID != nil {
+					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EmailTemplateAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
+					},
+				},
 			},
 		},
 		{
@@ -3352,7 +3427,81 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "authors", Target: "SegmentAuthor",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Segment().UpdateOneID(id).AddAuthorIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["SegmentAuthor"],
+			Name:         "SegmentAuthor",
+			Wrapper:      reflect.TypeFor[*SegmentAuthorScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.SegmentAuthor.Query().Where(segmentauthor.WorkspaceID(ws)).Order(Asc(segmentauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.SegmentAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentAuthor().Update().Where(segmentauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentAuthor().Delete().Where(segmentauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.SegmentAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.SegmentAuthor().Create()
+				b.SetSegmentID(remap("Segment", src.SegmentID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				if src.TokenID != nil {
+					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.SegmentAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:         Kinds["SendCapLimiter"],

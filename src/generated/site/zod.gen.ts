@@ -183,8 +183,8 @@ export const zAuditActorKind = z.enum([
  */
 export const zAuditActor = z.object({
   kind: zAuditActorKind,
-  id: z.string().nullable(),
-  name: z.string().nullable()
+  id: z.string().nullable().exactOptional(),
+  name: z.string().nullable().exactOptional()
 });
 
 /**
@@ -213,8 +213,8 @@ export const zAuditCredential = z.object({
  */
 export const zAuditTarget = z.object({
   type: z.string(),
-  id: z.string().nullable(),
-  name: z.string().nullable()
+  id: z.string().nullable().exactOptional(),
+  name: z.string().nullable().exactOptional()
 });
 
 /**
@@ -988,11 +988,11 @@ export const zEmailAddress = z.email().max(320);
 export const zEmailBroadcastContent = z.object({
   channel: z.enum(['email']),
   subject: z.string(),
-  fromName: z.string().nullable(),
-  fromEmail: zEmailAddress.nullable(),
+  fromName: z.string().nullable().exactOptional(),
+  fromEmail: zEmailAddress.nullable().exactOptional(),
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable()
+  doc: zEditorDocument.nullable().exactOptional(),
+  editorVersion: z.string().nullable().exactOptional()
 });
 
 /**
@@ -2035,10 +2035,10 @@ export const zSesConfig = z.object({
   kind: z.enum(['ses']),
   region: z.string(),
   from: zEmailAddress,
-  fromName: z.string().nullable(),
-  endpoint: z.string().nullable(),
-  accessKeyIdLast4: z.string().nullable(),
-  configurationSet: zSesConfigurationSetName.nullable(),
+  fromName: z.string().nullable().exactOptional(),
+  endpoint: z.string().nullable().exactOptional(),
+  accessKeyIdLast4: z.string().nullable().exactOptional(),
+  configurationSet: zSesConfigurationSetName.nullable().exactOptional(),
   configurationSetMissing: z.boolean()
 });
 
@@ -3541,9 +3541,9 @@ export const zSmtpConfig = z.object({
   kind: z.enum(['smtp']),
   host: z.string(),
   port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  username: z.string().nullable(),
+  username: z.string().nullable().exactOptional(),
   from: zEmailAddress,
-  fromName: z.string().nullable()
+  fromName: z.string().nullable().exactOptional()
 });
 
 /**
@@ -4066,10 +4066,10 @@ export const zTelegramButton = z.object({
 export const zTelegramBroadcastContent = z.object({
   channel: z.enum(['telegram']),
   text: z.string(),
-  imageUrl: z.string().nullable(),
+  imageUrl: z.string().nullable().exactOptional(),
   buttons: z.array(zTelegramButton),
   linkPreview: z.boolean(),
-  unsubscribeButton: z.string().nullable()
+  unsubscribeButton: z.string().nullable().exactOptional()
 });
 
 /**
@@ -4404,10 +4404,10 @@ export const zAuditEntryResource = z.object({
   credential: zAuditCredential.nullable().exactOptional(),
   action: zAuditAction,
   target: zAuditTarget,
-  diff: zJsonObject.nullable(),
-  requestId: z.string().nullable(),
-  ip: z.string().nullable(),
-  userAgent: z.string().nullable()
+  diff: zJsonObject.nullable().exactOptional(),
+  requestId: z.string().nullable().exactOptional(),
+  ip: z.string().nullable().exactOptional(),
+  userAgent: z.string().nullable().exactOptional()
 });
 
 /**
@@ -4415,7 +4415,7 @@ export const zAuditEntryResource = z.object({
  */
 export const zAuditEntryList = z.object({
   items: z.array(zAuditEntryResource),
-  nextCursor: z.string().nullable()
+  nextCursor: z.string().nullable().exactOptional()
 });
 
 /**
@@ -4449,16 +4449,17 @@ export const zBrandKitResource = z.object({
   buttonTextColor: z.string(),
   buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   footerText: z.string(),
-  updatedAt: zTimestamp.nullable(),
+  updatedAt: zTimestamp.nullable().exactOptional(),
   revision: zRevision
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,
-  authors: z.array(zAuthor)
+  authors: z.array(zAuthor),
+  segmentAuthor: zAuthor.exactOptional()
 });
 
 /**
@@ -4467,7 +4468,7 @@ export const zBroadcastReview = z.object({
 export const zContactExportBroadcastRecipient = z.object({
   id: zEntityId,
   broadcastId: zEntityId,
-  unsubscribedAt: zTimestamp.nullable(),
+  unsubscribedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4479,9 +4480,9 @@ export const zContactExportConfirmation = z.object({
   channel: z.string(),
   destination: z.string(),
   provenance: z.string(),
-  wording: z.string().nullable(),
-  source: z.string().nullable(),
-  brand: z.string().nullable(),
+  wording: z.string().nullable().exactOptional(),
+  source: z.string().nullable().exactOptional(),
+  brand: z.string().nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4490,18 +4491,18 @@ export const zContactExportConfirmation = z.object({
  */
 export const zContactExportContact = z.object({
   id: zEntityId,
-  subjectId: z.string().nullable(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  firstName: z.string().nullable(),
-  lastName: z.string().nullable(),
-  timeZone: z.string().nullable(),
-  country: z.string().nullable(),
-  locale: z.string().nullable(),
-  birthday: z.iso.date().nullable(),
-  city: z.string().nullable(),
-  avatar: z.string().nullable(),
-  customFields: zJsonObject.nullable(),
+  subjectId: z.string().nullable().exactOptional(),
+  email: z.string().nullable().exactOptional(),
+  phone: z.string().nullable().exactOptional(),
+  firstName: z.string().nullable().exactOptional(),
+  lastName: z.string().nullable().exactOptional(),
+  timeZone: z.string().nullable().exactOptional(),
+  country: z.string().nullable().exactOptional(),
+  locale: z.string().nullable().exactOptional(),
+  birthday: z.iso.date().nullable().exactOptional(),
+  city: z.string().nullable().exactOptional(),
+  avatar: z.string().nullable().exactOptional(),
+  customFields: zJsonObject.nullable().exactOptional(),
   source: zContactExportSource,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -4512,13 +4513,13 @@ export const zContactExportContact = z.object({
  */
 export const zContactExportEvent = z.object({
   id: zEntityId,
-  sourceId: z.string().nullable(),
-  visitorId: z.string().nullable(),
+  sourceId: z.string().nullable().exactOptional(),
+  visitorId: z.string().nullable().exactOptional(),
   subjectId: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
+  email: z.string().nullable().exactOptional(),
+  phone: z.string().nullable().exactOptional(),
   action: z.string(),
-  properties: zJsonObject.nullable(),
+  properties: zJsonObject.nullable().exactOptional(),
   occurredAt: zTimestamp,
   backfill: z.boolean(),
   createdAt: zTimestamp
@@ -4532,30 +4533,30 @@ export const zContactExportOutboundMessage = z.object({
   kind: z.string(),
   channel: z.string(),
   destination: z.string(),
-  destinations: z.array(z.string()).nullable(),
-  sendingSource: z.string().nullable(),
-  sendingDomain: z.string().nullable(),
-  providerMessageId: z.string().nullable(),
+  destinations: z.array(z.string()).nullable().exactOptional(),
+  sendingSource: z.string().nullable().exactOptional(),
+  sendingDomain: z.string().nullable().exactOptional(),
+  providerMessageId: z.string().nullable().exactOptional(),
   status: z.string(),
-  skippedReason: zSkippedReason.nullable(),
-  failure: z.string().nullable(),
+  skippedReason: zSkippedReason.nullable().exactOptional(),
+  failure: z.string().nullable().exactOptional(),
   claimedAt: zTimestamp,
-  sentAt: zTimestamp.nullable(),
-  deliveredAt: zTimestamp.nullable(),
-  bouncedAt: zTimestamp.nullable(),
-  undeliveredAt: zTimestamp.nullable(),
-  undeliveredCode: z.string().nullable(),
-  complainedAt: zTimestamp.nullable(),
-  openedAt: zTimestamp.nullable(),
-  clickedAt: zTimestamp.nullable(),
+  sentAt: zTimestamp.nullable().exactOptional(),
+  deliveredAt: zTimestamp.nullable().exactOptional(),
+  bouncedAt: zTimestamp.nullable().exactOptional(),
+  undeliveredAt: zTimestamp.nullable().exactOptional(),
+  undeliveredCode: z.string().nullable().exactOptional(),
+  complainedAt: zTimestamp.nullable().exactOptional(),
+  openedAt: zTimestamp.nullable().exactOptional(),
+  clickedAt: zTimestamp.nullable().exactOptional(),
   captured: z.boolean(),
   tracked: z.boolean(),
-  trackingDecidedAt: zTimestamp.nullable(),
-  trackingWithdrawnAt: zTimestamp.nullable(),
-  broadcastId: zEntityId.nullable(),
-  automationId: zEntityId.nullable(),
-  automationStepId: z.string().nullable(),
-  templateId: zEntityId.nullable(),
+  trackingDecidedAt: zTimestamp.nullable().exactOptional(),
+  trackingWithdrawnAt: zTimestamp.nullable().exactOptional(),
+  broadcastId: zEntityId.nullable().exactOptional(),
+  automationId: zEntityId.nullable().exactOptional(),
+  automationStepId: z.string().nullable().exactOptional(),
+  templateId: zEntityId.nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4567,7 +4568,7 @@ export const zContactExportSuppression = z.object({
   channel: z.string(),
   destination: z.string(),
   reason: z.string(),
-  liftedAt: zTimestamp.nullable(),
+  liftedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4588,7 +4589,7 @@ export const zContactExportUnsubscribe = z.object({
   channel: z.string(),
   destination: z.string(),
   sendingSource: z.string(),
-  via: zOptOutVia.nullable(),
+  via: zOptOutVia.nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4661,9 +4662,9 @@ export const zEngagementTrackingConsent = z.object({
   channel: zEngagementTrackingChannel,
   destination: z.string(),
   state: zEngagementTrackingReading,
-  provenance: zEngagementTrackingProvenance.nullable(),
+  provenance: zEngagementTrackingProvenance.nullable().exactOptional(),
   effective: zEngagementTrackingDecision,
-  updatedAt: zTimestamp.nullable()
+  updatedAt: zTimestamp.nullable().exactOptional()
 });
 
 /**
@@ -4753,12 +4754,12 @@ export const zSendingDomainResource = z.object({
   dkimRecord: zDnsRecord,
   envelopes: z.array(zSendingDomainEnvelope),
   dmarcRecord: zDnsRecord,
-  dmarcCheckedAt: zTimestamp.nullable(),
-  dmarcFoundAt: zTimestamp.nullable(),
-  lastCheckedAt: zTimestamp.nullable(),
-  verifiedAt: zTimestamp.nullable(),
-  verificationLostAt: zTimestamp.nullable(),
-  discardedAt: zTimestamp.nullable(),
+  dmarcCheckedAt: zTimestamp.nullable().exactOptional(),
+  dmarcFoundAt: zTimestamp.nullable().exactOptional(),
+  lastCheckedAt: zTimestamp.nullable().exactOptional(),
+  verifiedAt: zTimestamp.nullable().exactOptional(),
+  verificationLostAt: zTimestamp.nullable().exactOptional(),
+  discardedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -4813,9 +4814,9 @@ export const zSiteApiTokenResource = z.object({
   name: z.string(),
   prefix: z.string(),
   scopes: z.array(zApiTokenScope),
-  lastUsedAt: zTimestamp.nullable(),
-  expiresAt: zTimestamp.nullable(),
-  revokedAt: zTimestamp.nullable(),
+  lastUsedAt: zTimestamp.nullable().exactOptional(),
+  expiresAt: zTimestamp.nullable().exactOptional(),
+  revokedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -4825,12 +4826,12 @@ export const zSiteApiTokenResource = z.object({
 export const zSiteAttentionItem = z.object({
   kind: zSiteAttentionKind,
   severity: zSiteAttentionSeverity,
-  subject: zSiteAttentionSubject.nullable(),
+  subject: zSiteAttentionSubject.nullable().exactOptional(),
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  since: zTimestamp.nullable(),
-  holdReason: zHoldReason.nullable(),
-  abuse: zAbuseWarning.nullable(),
-  estimatedCompletionAt: zTimestamp.nullable()
+  since: zTimestamp.nullable().exactOptional(),
+  holdReason: zHoldReason.nullable().exactOptional(),
+  abuse: zAbuseWarning.nullable().exactOptional(),
+  estimatedCompletionAt: zTimestamp.nullable().exactOptional()
 });
 
 /**
@@ -4849,7 +4850,7 @@ export const zSiteBindingResource = z.object({
   id: zEntityId,
   integrationId: zEntityId,
   integrationName: z.string(),
-  botUsername: z.string().nullable(),
+  botUsername: z.string().nullable().exactOptional(),
   boundAt: zTimestamp
 });
 
@@ -4870,7 +4871,7 @@ export const zSiteBroadcastOutsideWindowResult = z.object({
 export const zSiteBroadcastProgress = z.object({
   processedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   remainingCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  estimatedCompletionAt: zTimestamp.nullable(),
+  estimatedCompletionAt: zTimestamp.nullable().exactOptional(),
   limitedBy: zSiteBroadcastLimit.nullable()
 });
 
@@ -4883,18 +4884,18 @@ export const zSiteBroadcastResource = z.object({
   channel: zBroadcastChannel,
   content: zBroadcastContent,
   warnings: z.array(zLintFinding).exactOptional(),
-  segmentId: zEntityId.nullable(),
-  integrationId: zEntityId.nullable(),
+  segmentId: zEntityId.nullable().exactOptional(),
+  integrationId: zEntityId.nullable().exactOptional(),
   status: zBroadcastStatus,
-  holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  holdReason: zHoldReason.nullable().exactOptional(),
+  scheduledAt: zTimestamp.nullable().exactOptional(),
   recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   unsent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  sentAt: zTimestamp.nullable(),
-  failedAt: zTimestamp.nullable(),
+  sentAt: zTimestamp.nullable().exactOptional(),
+  failedAt: zTimestamp.nullable().exactOptional(),
   stats: zSiteBroadcastStats,
-  progress: zSiteBroadcastProgress.nullable(),
-  archivedAt: zTimestamp.nullable(),
+  progress: zSiteBroadcastProgress.nullable().exactOptional(),
+  archivedAt: zTimestamp.nullable().exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -5002,18 +5003,18 @@ export const zSiteContactImport = z.object({
  */
 export const zSiteContactResource = z.object({
   id: zEntityId,
-  subjectId: z.string().nullable(),
-  email: zEmailAddress.nullable(),
-  phone: z.string().nullable(),
-  firstName: z.string().nullable(),
-  lastName: z.string().nullable(),
-  timeZone: zTimeZoneName.nullable(),
-  country: zCountryCode.nullable(),
-  locale: zLocaleTag.nullable(),
-  birthday: z.iso.date().nullable(),
-  city: z.string().max(255).nullable(),
-  avatar: zImageUrl.nullable(),
-  customFields: zJsonObject.nullable(),
+  subjectId: z.string().nullable().exactOptional(),
+  email: zEmailAddress.nullable().exactOptional(),
+  phone: z.string().nullable().exactOptional(),
+  firstName: z.string().nullable().exactOptional(),
+  lastName: z.string().nullable().exactOptional(),
+  timeZone: zTimeZoneName.nullable().exactOptional(),
+  country: zCountryCode.nullable().exactOptional(),
+  locale: zLocaleTag.nullable().exactOptional(),
+  birthday: z.iso.date().nullable().exactOptional(),
+  city: z.string().max(255).nullable().exactOptional(),
+  avatar: zImageUrl.nullable().exactOptional(),
+  customFields: zJsonObject.nullable().exactOptional(),
   tags: z.array(z.string()),
   revision: zRevision,
   createdAt: zTimestamp,
@@ -5081,8 +5082,9 @@ export const zSiteEmailTemplateResource = z.object({
   name: z.string(),
   subject: z.string(),
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable(),
+  doc: zEditorDocument.nullable().exactOptional(),
+  editorVersion: z.string().nullable().exactOptional(),
+  authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
@@ -5095,10 +5097,10 @@ export const zSiteEmailTemplateResource = z.object({
 export const zSiteEventResource = z.object({
   id: zEntityId,
   subjectId: z.string(),
-  email: z.string().nullable(),
+  email: z.string().nullable().exactOptional(),
   action: z.string(),
-  properties: zJsonObject.nullable(),
-  emailSubject: z.string().nullable(),
+  properties: zJsonObject.nullable().exactOptional(),
+  emailSubject: z.string().nullable().exactOptional(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
 });
@@ -5111,7 +5113,7 @@ export const zSiteInvitationResource = z.object({
   email: zEmailAddress,
   role: zSiteInvitableRole,
   expiresAt: zTimestamp,
-  invitedByEmail: z.string().nullable(),
+  invitedByEmail: z.string().nullable().exactOptional(),
   createdAt: zTimestamp
 });
 
@@ -5134,8 +5136,8 @@ export const zSiteJoinDomainResource = z.object({
   domain: z.string(),
   verified: z.boolean(),
   record: zDnsRecord,
-  lastCheckedAt: zTimestamp.nullable(),
-  verifiedAt: zTimestamp.nullable(),
+  lastCheckedAt: zTimestamp.nullable().exactOptional(),
+  verifiedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -5235,7 +5237,7 @@ export const zSitePersonalTokenResource = z.object({
   name: z.string(),
   prefix: z.string(),
   scopes: z.array(zPersonalScope),
-  expiresAt: zTimestamp.nullable(),
+  expiresAt: zTimestamp.nullable().exactOptional(),
   userId: zEntityId,
   userName: z.string(),
   userEmail: zEmailAddress,
@@ -5255,7 +5257,7 @@ export const zSiteCreatePersonalTokenResponse = z.object({
  */
 export const zSiteSegmentContactList = z.object({
   items: z.array(zSiteContactResource),
-  nextCursor: z.string().nullable()
+  nextCursor: z.string().nullable().exactOptional()
 });
 
 /**
@@ -5264,7 +5266,7 @@ export const zSiteSegmentContactList = z.object({
  */
 export const zSiteSetupProgress = z.object({
   steps: zSiteSetupSteps,
-  completedAt: zTimestamp.nullable()
+  completedAt: zTimestamp.nullable().exactOptional()
 });
 
 /**
@@ -5275,7 +5277,7 @@ export const zSiteSuppressionResource = z.object({
   channel: zSuppressionChannel,
   destination: z.string(),
   reason: zSuppressionReason,
-  liftedAt: zTimestamp.nullable(),
+  liftedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -5297,9 +5299,9 @@ export const zSiteTransactionalEmailResource = z.object({
   channel: zSiteTransactionalEmailChannel,
   destination: z.string(),
   templateId: zEntityId,
-  contactId: zEntityId.nullable(),
+  contactId: zEntityId.nullable().exactOptional(),
   status: zSiteTransactionalEmailStatus,
-  error: z.string().nullable(),
+  error: z.string().nullable().exactOptional(),
   captured: z.boolean(),
   createdAt: zTimestamp
 });
@@ -5329,7 +5331,7 @@ export const zSiteWorkspaceHold = z.object({
   reasonCode: z.string(),
   message: z.string(),
   since: zTimestamp,
-  actionUrl: z.string().nullable()
+  actionUrl: z.string().nullable().exactOptional()
 });
 
 /**
@@ -5352,9 +5354,9 @@ export const zSkippedEntryResource = z.object({
  */
 export const zSmsConfirmation = z.object({
   provenance: zConfirmationProvenance,
-  wording: z.string().nullable(),
-  source: z.string().nullable(),
-  brand: z.string().nullable(),
+  wording: z.string().nullable().exactOptional(),
+  source: z.string().nullable().exactOptional(),
+  brand: z.string().nullable().exactOptional(),
   confirmedAt: zTimestamp
 });
 
@@ -5370,9 +5372,9 @@ export const zSmsOptOut = z.object({
  * Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number
  */
 export const zSmsConsent = z.object({
-  phone: z.string().nullable(),
-  confirmation: zSmsConfirmation.nullable(),
-  optOut: zSmsOptOut.nullable()
+  phone: z.string().nullable().exactOptional(),
+  confirmation: zSmsConfirmation.nullable().exactOptional(),
+  optOut: zSmsOptOut.nullable().exactOptional()
 });
 
 /**
@@ -5432,9 +5434,9 @@ export const zTrackingDomainResource = z.object({
   reason: zTrackingReason.exactOptional(),
   record: zCnameRecord,
   ownershipRecord: zDnsRecord,
-  servedAt: zTimestamp.nullable(),
-  lastCheckedAt: zTimestamp.nullable(),
-  stateChangedAt: zTimestamp.nullable(),
+  servedAt: zTimestamp.nullable().exactOptional(),
+  lastCheckedAt: zTimestamp.nullable().exactOptional(),
+  stateChangedAt: zTimestamp.nullable().exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -5570,7 +5572,7 @@ export const zSiteIntegrationResource = z.object({
   params: zJsonObject,
   secretsRetiring: z.array(z.string()),
   hookUrl: z.string(),
-  discardedAt: zTimestamp.nullable(),
+  discardedAt: zTimestamp.nullable().exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -6189,19 +6191,19 @@ export const zSiteWorkspaceResource = z.object({
   linkIdentityHosts: z.array(z.string()),
   role: zSiteMembershipRole,
   permissions: z.array(zPermission),
-  suspendedAt: zTimestamp.nullable(),
-  suspensionReason: z.string().nullable(),
-  supportEmail: z.string().nullable(),
+  suspendedAt: zTimestamp.nullable().exactOptional(),
+  suspensionReason: z.string().nullable().exactOptional(),
+  supportEmail: z.string().nullable().exactOptional(),
   mcpUrl: z.string(),
   trackerUrl: z.string(),
   trackingTarget: z.string().exactOptional(),
   shortLinkLength: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   smsMaxLength: zSiteSmsLengthLimit,
   holds: z.array(zSiteWorkspaceHold),
-  secondFactorRequiredAt: zTimestamp.nullable(),
-  secondFactorGraceEndsAt: zTimestamp.nullable(),
-  secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
-  sendCap: zSendCap.nullable(),
+  secondFactorRequiredAt: zTimestamp.nullable().exactOptional(),
+  secondFactorGraceEndsAt: zTimestamp.nullable().exactOptional(),
+  secondFactorRequirementGraceEndsAt: zTimestamp.nullable().exactOptional(),
+  sendCap: zSendCap.nullable().exactOptional(),
   accountLinkAvailable: z.boolean(),
   createdAt: zTimestamp,
   revision: zRevision
@@ -6943,7 +6945,7 @@ export const zSiteAutomationResource = z.object({
   status: zAutomationStatus,
   live: zAutomationVersion.nullable(),
   draft: zAutomationVersion.nullable(),
-  archivedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable().exactOptional(),
   revenue: zMessageRevenue.exactOptional(),
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
   revision: zRevision,
@@ -6979,8 +6981,8 @@ export const zSiteRuleResource = z.object({
   status: zRuleStatus,
   live: zRuleVersion.nullable(),
   draft: zRuleVersion.nullable(),
-  activatedAt: zTimestamp.nullable(),
-  discardedAt: zTimestamp.nullable(),
+  activatedAt: zTimestamp.nullable().exactOptional(),
+  discardedAt: zTimestamp.nullable().exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -6993,7 +6995,8 @@ export const zSiteSegmentResource = z.object({
   id: zEntityId,
   name: z.string(),
   condition: zSegmentCondition,
-  archivedAt: zTimestamp.nullable(),
+  archivedAt: zTimestamp.nullable().exactOptional(),
+  authors: z.array(zAuthor),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp

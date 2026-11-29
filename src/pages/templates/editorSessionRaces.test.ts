@@ -28,6 +28,7 @@ const RESOURCE: SiteEmailTemplateResource = {
   body: '<p>Hello</p>',
   doc: null,
   editorVersion: null,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }
