@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -297,7 +298,7 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionPatch
 	SegmentUpdate(source *siteapi.UpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
-	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segments.PreviewInput, error)
+	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).

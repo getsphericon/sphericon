@@ -31,12 +31,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -1478,13 +1478,13 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 }
 
 // checkIntegration refuses an Integration that is missing or archived, the rule a Broadcast
-// save applies too (messaging.IntegrationKept). A live version whose step already points at one
+// save applies too (integrations.Routes.Kept). A live version whose step already points at one
 // keeps it as history.
 func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 	if id == nil {
 		return nil
 	}
-	ok, err := messaging.IntegrationKept(ctx, s, *id)
+	ok, err := integrations.NewRoutes().Kept(ctx, s, *id)
 	if err != nil {
 		return err
 	}

@@ -51,6 +51,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -1171,18 +1172,18 @@ func (c *InputsImpl) SegmentCreate(source *site.CreateSegmentInput) (segments.Cr
 	}
 	return segmentsCreateInput, nil
 }
-func (c *InputsImpl) SegmentPreview(source *site.SitePreviewSegmentInput) (segments.PreviewInput, error) {
-	var segmentsPreviewInput segments.PreviewInput
+func (c *InputsImpl) SegmentPreview(source *site.SitePreviewSegmentInput) (segmentpreview.Input, error) {
+	var segmentpreviewInput segmentpreview.Input
 	if source != nil {
 		pConditiontreeSegment, err := segmentConditionIn((*source).Condition)
 		if err != nil {
-			return segmentsPreviewInput, err
+			return segmentpreviewInput, err
 		}
-		segmentsPreviewInput.Condition = pConditiontreeSegment
-		segmentsPreviewInput.Channel = broadcastChannelPtrIn(c, (*source).Channel)
-		segmentsPreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
+		segmentpreviewInput.Condition = pConditiontreeSegment
+		segmentpreviewInput.Channel = broadcastChannelPtrIn(c, (*source).Channel)
+		segmentpreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
-	return segmentsPreviewInput, nil
+	return segmentpreviewInput, nil
 }
 func (c *InputsImpl) SegmentUpdate(source *site.UpdateSegmentInput) (segments.UpdateInput, error) {
 	var segmentsUpdateInput segments.UpdateInput

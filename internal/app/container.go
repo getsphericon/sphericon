@@ -134,6 +134,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -1123,6 +1124,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*brandkitsaving.UseCase, error) {
 		return brandkitsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
+		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1306,6 +1310,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Erasure:               do.MustInvoke[*contacterasure.UseCase](i),
 		Segments:              do.MustInvoke[*segments.Module](i),
 		SegmentSaving:         do.MustInvoke[*segmentsaving.UseCase](i),
+		SegmentPreview:        do.MustInvoke[*segmentpreview.UseCase](i),
 		Tags:                  do.MustInvoke[*tags.Module](i),
 		TagDeletion:           do.MustInvoke[*tagdeletion.UseCase](i),
 		CustomFieldRetyping:   do.MustInvoke[*customfieldretyping.UseCase](i),

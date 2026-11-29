@@ -124,14 +124,14 @@ func As(err error) (*Error, bool) {
 
 // Send is one send of Live use (ADR 0099): who sends, on which Channel, and the route it takes.
 // broadcastsuse.Module.LiveSends and automationsuse.Module.LiveSends read them, by the Send route's own
-// resolution of the Integration (messaging.Through), so the Removal check and the send path agree
+// resolution of the Integration (integrations.Routes.Through), so the Removal check and the send path agree
 // on where work sends.
 type Send struct {
 	// User is the work that sends: a Broadcast, or an Automation for a send step of one of its
 	// versions.
 	User    User
 	Channel channels.Channel
-	// Integration is the Integration the send goes through (messaging.Through): the one it names,
+	// Integration is the Integration the send goes through (integrations.Routes.Through): the one it names,
 	// else its Channel's default, enabled or not. Nil when it names one that is gone or of another
 	// Channel, or names none while its Channel has no default.
 	Integration *ent.Integration

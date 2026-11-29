@@ -1,4 +1,4 @@
-package messaging_test
+package integrations_test
 
 import (
 	"testing"
@@ -6,8 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -28,8 +30,25 @@ func TestIntegrationKeptIsTrueOnlyForAKeptIntegrationOfTheWorkspace(t *testing.T
 		"kept but not default":  {fixtures.IntegrationAcmeSesID, true},
 		"the Workspace default": {fixtures.IntegrationAcmeDefaultID, true},
 	} {
-		got, err := messaging.IntegrationKept(t.Context(), acme, tc.id)
+		got, err := integrations.NewRoutes().Kept(t.Context(), acme, tc.id)
 		require.NoError(t, err, name)
 		assert.Equal(t, tc.want, got, name)
 	}
+}
+
+func TestASendRequiresAnEnabledIntegrationOfItsWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	routes := integrations.NewRoutes()
+	other := env.DB.Scoped(fixtures.GlobexID)
+	id := int64(fixtures.IntegrationAcmeMailgunID)
+
+	_, err := routes.ForSend(ctx, other, channels.Email, nil)
+	require.ErrorIs(t, err, messaging.ErrNoProvider, "no default")
+	_, err = routes.ForSend(ctx, other, channels.Email, &id)
+	require.ErrorIs(t, err, messaging.ErrNoProvider, "another Workspace's Integration")
+
+	env.DB.Integration.UpdateOneID(id).SetEnabled(false).ExecX(ctx)
+	_, err = routes.ForSend(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, &id)
+	require.ErrorIs(t, err, messaging.ErrNoProvider, "a disabled Integration")
 }

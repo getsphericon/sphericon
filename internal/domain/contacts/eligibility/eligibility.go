@@ -33,7 +33,6 @@ package eligibility
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
@@ -46,7 +45,6 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -250,10 +248,10 @@ func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 // BroadcastAudience narrows a Contact query to the Contacts a Broadcast on the channel reaches (ADR
 // 0080): those reachable at the Channel's Destination from the "broadcasts" source. On email the
 // Contact's address, on SMS its phone, on Telegram its Bindings on the Integration the Broadcast
-// routes through, the one integrationID names or the Channel's default (nil); a route with none
+// routes through, named by the resolved integrationID; a route with none (0)
 // reaches nobody. It is the audience a Broadcast's plan takes and the one a Segment preview counts
 // for a Broadcast form, so the two cannot drift.
-func (m *Module) BroadcastAudience(ctx context.Context, s *ent.Scoped, channel channels.Channel, integrationID *int64) (predicate.Contact, error) {
+func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate.Contact, error) {
 	var dest Destination
 	switch channel {
 	case channels.Email:
@@ -261,15 +259,7 @@ func (m *Module) BroadcastAudience(ctx context.Context, s *ent.Scoped, channel c
 	case channels.SMS:
 		dest = PhoneDestination()
 	case channels.Telegram:
-		integ, err := messaging.Integration(ctx, s, channels.Telegram, integrationID)
-		switch {
-		case errors.Is(err, messaging.ErrNoProvider):
-			dest = BindingDestination(channels.Telegram, 0)
-		case err != nil:
-			return nil, fmt.Errorf("integration: %w", err)
-		default:
-			dest = BindingDestination(channels.Telegram, integ.ID)
-		}
+		dest = BindingDestination(channels.Telegram, integrationID)
 	}
 	if dest == nil {
 		return nil, fmt.Errorf("channel %q has no destination", channel)

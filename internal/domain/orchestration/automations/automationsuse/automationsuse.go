@@ -13,6 +13,7 @@ import (
 	"context"
 	"slices"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/tagname"
 
 	"github.com/samber/lo"
@@ -25,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
@@ -170,7 +170,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 	if err != nil {
 		return nil, err
 	}
-	through := messaging.NewThroughs(l.Scope())
+	through := integrations.NewThroughs(l.Scope())
 	var sends []liveuse.Send
 	for _, a := range autos {
 		user := liveuse.User{Kind: liveuse.Automation, ID: a.ID, Name: a.Name}

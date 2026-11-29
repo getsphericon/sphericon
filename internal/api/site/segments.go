@@ -114,7 +114,7 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 	if err != nil {
 		return nil, err
 	}
-	preview, err := h.segments.Preview(ctx, workspaceScope(ctx), in)
+	preview, err := h.segmentPreview.Run(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
