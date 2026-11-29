@@ -53,6 +53,9 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		{"auditalways", []string{"Thing audit-always"}},
 		{"authoredwithoutauthors", []string{"Thing authored-without-authors"}},
 		{"authorswithoutauthored", []string{"ThingAuthor authors-without-authored"}},
+		{"authoredthroughedge", []string{
+			"Part authored-through", "Part authored-without-authors", "Piece authored-through", "Piece authored-without-authors",
+		}},
 		{"statewithoutform", []string{
 			"Thing.enabled state-without-form", "Thing.seen_at state-without-form", "Thing.status state-without-form",
 		}},
@@ -94,6 +97,31 @@ func TestClassifyGivesEachEntityItsKind(t *testing.T) {
 		"Definition":        {WorkspaceOwned: true, Archivable: true, Versioned: true, Revised: true},
 		"DefinitionVersion": {WorkspaceOwned: true},
 	}, kinds)
+}
+
+// An entity authored through another records its authors on the object at the end of its edges: a
+// part on its Thing, a piece of the part through the part on the same Thing. The Thing's author
+// table needs no Authored field of the Thing's own.
+func TestAnEntityAuthoredThroughAnotherRecordsOnItsObject(t *testing.T) {
+	graph, err := entc.LoadGraph("./"+filepath.Join("testdata", "authoredthrough"), entgen.Config())
+	require.NoError(t, err)
+	s, problems := entgen.Classify(graph)
+	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
+
+	path, ok := s.Funcs()["authorPath"].(func(*gen.Type) *entgen.AuthorPath)
+	require.True(t, ok, "the templates reach an authored object through authorPath")
+	nodes := lo.SliceToMap(graph.Nodes, func(n *gen.Type) (string, *gen.Type) { return n.Name, n })
+	hops := func(p *entgen.AuthorPath) []string {
+		return lo.Map(p.Hops, func(h entgen.AuthorHop, _ int) string { return h.From.Name + "." + h.Field.Name + "->" + h.To.Name })
+	}
+	piece := path(nodes["Piece"])
+	part := path(nodes["Part"])
+	thing := path(nodes["Thing"])
+	assert.Equal(t, "Thing", piece.Object.Name)
+	assert.Equal(t, "ThingAuthor", piece.Table.Name)
+	assert.Equal(t, []string{"Piece.part_id->Part", "Part.thing_id->Thing"}, hops(piece))
+	assert.Equal(t, []string{"Part.thing_id->Thing"}, hops(part))
+	assert.Nil(t, thing, "the Thing has no Authored field: its own writes record no author")
 }
 
 // The real schema breaks no rule of the generation, and its entities have the kinds the product

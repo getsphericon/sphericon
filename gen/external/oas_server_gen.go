@@ -101,6 +101,14 @@ type Handler interface {
 	//
 	// POST /automations/{id}/revert
 	AutomationsRevert(ctx context.Context, req *RevisionInput, params AutomationsRevertParams) (*AutomationResource, error)
+	// AutomationsReview implements Automations_review operation.
+	//
+	// Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
+	// since it was last published, and the revision that was read on. It warns and never blocks: Publish
+	// does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+	//
+	// GET /automations/{id}/review
+	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error)
 	// AutomationsUnarchive implements Automations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -573,6 +581,14 @@ type Handler interface {
 	//
 	// POST /rules/{id}/revert
 	RulesRevert(ctx context.Context, req *RevisionInput, params RulesRevertParams) (*RuleResource, error)
+	// RulesReview implements Rules_review operation.
+	//
+	// Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
+	// it was last published, and the revision that was read on. It warns and never blocks: Publish does
+	// not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+	//
+	// GET /rules/{id}/review
+	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
 	// RulesUpdate implements Rules_update operation.
 	//
 	// Update a resource.

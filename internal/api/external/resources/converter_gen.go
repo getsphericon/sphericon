@@ -187,6 +187,15 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) external.AuthorU
 	externalapiAuthorUser.Name = source.UserName
 	return externalapiAuthorUser
 }
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) external.AutomationDraftReview {
+	var externalapiAutomationDraftReview external.AutomationDraftReview
+	externalapiAutomationDraftReview.Revision = revision(source.Revision)
+	externalapiAutomationDraftReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiAutomationDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return externalapiAutomationDraftReview
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
 	externalapiAutomationHttpHeader.Name = source.Name
@@ -1776,6 +1785,15 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiRuleActionType
+}
+func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) external.RuleDraftReview {
+	var externalapiRuleDraftReview external.RuleDraftReview
+	externalapiRuleDraftReview.Revision = revision(source.Revision)
+	externalapiRuleDraftReview.Authors = make([]external.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		externalapiRuleDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return externalapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) external.RuleDryRunOutcome {
 	var externalapiRuleDryRunOutcome external.RuleDryRunOutcome

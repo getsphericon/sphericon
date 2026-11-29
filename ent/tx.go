@@ -22,6 +22,8 @@ type Tx struct {
 	AuthAttempt *AuthAttemptClient
 	// Automation is the client for interacting with the Automation builders.
 	Automation *AutomationClient
+	// AutomationAuthor is the client for interacting with the AutomationAuthor builders.
+	AutomationAuthor *AutomationAuthorClient
 	// AutomationFigure is the client for interacting with the AutomationFigure builders.
 	AutomationFigure *AutomationFigureClient
 	// AutomationOccurrenceCursor is the client for interacting with the AutomationOccurrenceCursor builders.
@@ -142,6 +144,8 @@ type Tx struct {
 	RecoveryCode *RecoveryCodeClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
+	// RuleAuthor is the client for interacting with the RuleAuthor builders.
+	RuleAuthor *RuleAuthorClient
 	// RuleFiring is the client for interacting with the RuleFiring builders.
 	RuleFiring *RuleFiringClient
 	// RuleVersion is the client for interacting with the RuleVersion builders.
@@ -337,6 +341,7 @@ func (tx *Tx) init() {
 	tx.AuditEntry = NewAuditEntryClient(tx.config)
 	tx.AuthAttempt = NewAuthAttemptClient(tx.config)
 	tx.Automation = NewAutomationClient(tx.config)
+	tx.AutomationAuthor = NewAutomationAuthorClient(tx.config)
 	tx.AutomationFigure = NewAutomationFigureClient(tx.config)
 	tx.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(tx.config)
 	tx.AutomationRun = NewAutomationRunClient(tx.config)
@@ -397,6 +402,7 @@ func (tx *Tx) init() {
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
+	tx.RuleAuthor = NewRuleAuthorClient(tx.config)
 	tx.RuleFiring = NewRuleFiringClient(tx.config)
 	tx.RuleVersion = NewRuleVersionClient(tx.config)
 	tx.RuleVersionTrigger = NewRuleVersionTriggerClient(tx.config)

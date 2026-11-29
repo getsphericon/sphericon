@@ -422,6 +422,15 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) site.AuthorUser 
 	siteapiAuthorUser.Name = source.UserName
 	return siteapiAuthorUser
 }
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.AutomationDraftReview {
+	var siteapiAutomationDraftReview site.AutomationDraftReview
+	siteapiAutomationDraftReview.Revision = revision(source.Revision)
+	siteapiAutomationDraftReview.Authors = make([]site.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		siteapiAutomationDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return siteapiAutomationDraftReview
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
 	siteapiAutomationHttpHeader.Name = source.Name
@@ -2953,6 +2962,15 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiRuleActionType
+}
+func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) site.RuleDraftReview {
+	var siteapiRuleDraftReview site.RuleDraftReview
+	siteapiRuleDraftReview.Revision = revision(source.Revision)
+	siteapiRuleDraftReview.Authors = make([]site.Author, len(source.Authors))
+	for i := 0; i < len(source.Authors); i++ {
+		siteapiRuleDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	return siteapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) site.RuleDryRunOutcome {
 	var siteapiRuleDryRunOutcome site.RuleDryRunOutcome

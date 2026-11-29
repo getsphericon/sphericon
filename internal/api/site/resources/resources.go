@@ -848,6 +848,13 @@ type Converter interface {
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
+	// The review of an Automation's draft (ADR 0132): the revision it was read on and its unapproved
+	// authors.
+	// goverter:useEmptyOnNil:slice
+	AutomationDraftReviewToResource(source automations.Review) siteapi.AutomationDraftReview
+	// The review of a Rule's draft (ADR 0132), as an Automation's.
+	// goverter:useEmptyOnNil:slice
+	RuleDraftReviewToResource(source rules.Review) siteapi.RuleDraftReview
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name

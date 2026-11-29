@@ -332,6 +332,77 @@ const (
 	RoleOf_AutomationCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for AutomationAuthor.
+const (
+	TypeOf_AutomationAuthor             = TypeEntity
+	TypeOf_AutomationAuthors            = TypeOther
+	TypeOf_AutomationAuthorEdges        = TypeOther
+	EntityOf_AutomationAuthorEdges      = "AutomationAuthor"
+	TypeOf_AutomationAuthorMutation     = TypeOther
+	TypeOf_AutomationAuthorClient       = TypeClient
+	TypeOf_AutomationAuthorQuery        = TypeQuery
+	TypeOf_AutomationAuthorSelect       = TypeQuery
+	TypeOf_AutomationAuthorGroupBy      = TypeQuery
+	TypeOf_AutomationAuthorCreate       = TypeCreate
+	TypeOf_AutomationAuthorCreateBulk   = TypeCreate
+	TypeOf_AutomationAuthorUpdate       = TypeUpdate
+	TypeOf_AutomationAuthorUpdateOne    = TypeUpdate
+	TypeOf_AutomationAuthorDelete       = TypeDelete
+	TypeOf_AutomationAuthorDeleteOne    = TypeDelete
+	TypeOf_AutomationAuthorUpsert       = TypeUpsert
+	TypeOf_AutomationAuthorUpsertOne    = TypeUpsert
+	TypeOf_AutomationAuthorUpsertBulk   = TypeUpsert
+	EntityOf_AutomationAuthors          = "AutomationAuthor"
+	EntityOf_AutomationAuthor           = "AutomationAuthor"
+	EntityOf_AutomationAuthorMutation   = "AutomationAuthor"
+	EntityOf_AutomationAuthorClient     = "AutomationAuthor"
+	EntityOf_AutomationAuthorQuery      = "AutomationAuthor"
+	EntityOf_AutomationAuthorSelect     = "AutomationAuthor"
+	EntityOf_AutomationAuthorGroupBy    = "AutomationAuthor"
+	EntityOf_AutomationAuthorCreate     = "AutomationAuthor"
+	EntityOf_AutomationAuthorCreateBulk = "AutomationAuthor"
+	EntityOf_AutomationAuthorUpdate     = "AutomationAuthor"
+	EntityOf_AutomationAuthorUpdateOne  = "AutomationAuthor"
+	EntityOf_AutomationAuthorDelete     = "AutomationAuthor"
+	EntityOf_AutomationAuthorDeleteOne  = "AutomationAuthor"
+	EntityOf_AutomationAuthorUpsert     = "AutomationAuthor"
+	EntityOf_AutomationAuthorUpsertOne  = "AutomationAuthor"
+	EntityOf_AutomationAuthorUpsertBulk = "AutomationAuthor"
+)
+
+// The reads and the writes ent's methods for AutomationAuthor start.
+const (
+	RoleOf_AutomationAuthorClient_Create                = RoleStart
+	RoleOf_AutomationAuthorClient_CreateBulk            = RoleStart
+	RoleOf_AutomationAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_AutomationAuthorClient_Update                = RoleStart
+	RoleOf_AutomationAuthorClient_UpdateOne             = RoleStart
+	RoleOf_AutomationAuthorClient_Delete                = RoleStart
+	RoleOf_AutomationAuthorClient_Query                 = RoleRead
+	RoleOf_AutomationAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_AutomationAuthorClient_DeleteOne             = RoleStart
+	RoleOf_AutomationAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_AutomationAuthorClient_Get                   = RoleRead
+	RoleOf_AutomationAuthorClient_GetX                  = RoleRead
+	RoleOf_AutomationAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_AutomationAuthor_QueryWorkspace              = RoleRead
+	RoleOf_AutomationAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_AutomationAuthorClient_QueryAutomation       = RoleRead
+	RoleOf_AutomationAuthor_QueryAutomation             = RoleRead
+	RoleOf_AutomationAuthorQuery_QueryAutomation        = RoleRead
+	RoleOf_AutomationAuthorClient_QueryUser             = RoleRead
+	RoleOf_AutomationAuthor_QueryUser                   = RoleRead
+	RoleOf_AutomationAuthorQuery_QueryUser              = RoleRead
+	RoleOf_AutomationAuthorClient_QueryToken            = RoleRead
+	RoleOf_AutomationAuthor_QueryToken                  = RoleRead
+	RoleOf_AutomationAuthorQuery_QueryToken             = RoleRead
+	RoleOf_AutomationAuthor_Update                      = RoleStart
+	RoleOf_AutomationAuthorCreate_OnConflict            = RoleStart
+	RoleOf_AutomationAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_AutomationAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_AutomationAuthorCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for AutomationFigure.
 const (
 	TypeOf_AutomationFigure             = TypeEntity
@@ -4301,6 +4372,77 @@ const (
 	RoleOf_RuleCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for RuleAuthor.
+const (
+	TypeOf_RuleAuthor             = TypeEntity
+	TypeOf_RuleAuthors            = TypeOther
+	TypeOf_RuleAuthorEdges        = TypeOther
+	EntityOf_RuleAuthorEdges      = "RuleAuthor"
+	TypeOf_RuleAuthorMutation     = TypeOther
+	TypeOf_RuleAuthorClient       = TypeClient
+	TypeOf_RuleAuthorQuery        = TypeQuery
+	TypeOf_RuleAuthorSelect       = TypeQuery
+	TypeOf_RuleAuthorGroupBy      = TypeQuery
+	TypeOf_RuleAuthorCreate       = TypeCreate
+	TypeOf_RuleAuthorCreateBulk   = TypeCreate
+	TypeOf_RuleAuthorUpdate       = TypeUpdate
+	TypeOf_RuleAuthorUpdateOne    = TypeUpdate
+	TypeOf_RuleAuthorDelete       = TypeDelete
+	TypeOf_RuleAuthorDeleteOne    = TypeDelete
+	TypeOf_RuleAuthorUpsert       = TypeUpsert
+	TypeOf_RuleAuthorUpsertOne    = TypeUpsert
+	TypeOf_RuleAuthorUpsertBulk   = TypeUpsert
+	EntityOf_RuleAuthors          = "RuleAuthor"
+	EntityOf_RuleAuthor           = "RuleAuthor"
+	EntityOf_RuleAuthorMutation   = "RuleAuthor"
+	EntityOf_RuleAuthorClient     = "RuleAuthor"
+	EntityOf_RuleAuthorQuery      = "RuleAuthor"
+	EntityOf_RuleAuthorSelect     = "RuleAuthor"
+	EntityOf_RuleAuthorGroupBy    = "RuleAuthor"
+	EntityOf_RuleAuthorCreate     = "RuleAuthor"
+	EntityOf_RuleAuthorCreateBulk = "RuleAuthor"
+	EntityOf_RuleAuthorUpdate     = "RuleAuthor"
+	EntityOf_RuleAuthorUpdateOne  = "RuleAuthor"
+	EntityOf_RuleAuthorDelete     = "RuleAuthor"
+	EntityOf_RuleAuthorDeleteOne  = "RuleAuthor"
+	EntityOf_RuleAuthorUpsert     = "RuleAuthor"
+	EntityOf_RuleAuthorUpsertOne  = "RuleAuthor"
+	EntityOf_RuleAuthorUpsertBulk = "RuleAuthor"
+)
+
+// The reads and the writes ent's methods for RuleAuthor start.
+const (
+	RoleOf_RuleAuthorClient_Create                = RoleStart
+	RoleOf_RuleAuthorClient_CreateBulk            = RoleStart
+	RoleOf_RuleAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_RuleAuthorClient_Update                = RoleStart
+	RoleOf_RuleAuthorClient_UpdateOne             = RoleStart
+	RoleOf_RuleAuthorClient_Delete                = RoleStart
+	RoleOf_RuleAuthorClient_Query                 = RoleRead
+	RoleOf_RuleAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_RuleAuthorClient_DeleteOne             = RoleStart
+	RoleOf_RuleAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_RuleAuthorClient_Get                   = RoleRead
+	RoleOf_RuleAuthorClient_GetX                  = RoleRead
+	RoleOf_RuleAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_RuleAuthor_QueryWorkspace              = RoleRead
+	RoleOf_RuleAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_RuleAuthorClient_QueryRule             = RoleRead
+	RoleOf_RuleAuthor_QueryRule                   = RoleRead
+	RoleOf_RuleAuthorQuery_QueryRule              = RoleRead
+	RoleOf_RuleAuthorClient_QueryUser             = RoleRead
+	RoleOf_RuleAuthor_QueryUser                   = RoleRead
+	RoleOf_RuleAuthorQuery_QueryUser              = RoleRead
+	RoleOf_RuleAuthorClient_QueryToken            = RoleRead
+	RoleOf_RuleAuthor_QueryToken                  = RoleRead
+	RoleOf_RuleAuthorQuery_QueryToken             = RoleRead
+	RoleOf_RuleAuthor_Update                      = RoleStart
+	RoleOf_RuleAuthorCreate_OnConflict            = RoleStart
+	RoleOf_RuleAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_RuleAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_RuleAuthorCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for RuleFiring.
 const (
 	TypeOf_RuleFiring             = TypeEntity
@@ -6256,6 +6398,12 @@ const (
 	RoleOf_WorkspaceClient_QueryBroadcastAuthors               = RoleRead
 	RoleOf_Workspace_QueryBroadcastAuthors                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastAuthors                = RoleRead
+	RoleOf_WorkspaceClient_QueryAutomationAuthors              = RoleRead
+	RoleOf_Workspace_QueryAutomationAuthors                    = RoleRead
+	RoleOf_WorkspaceQuery_QueryAutomationAuthors               = RoleRead
+	RoleOf_WorkspaceClient_QueryRuleAuthors                    = RoleRead
+	RoleOf_Workspace_QueryRuleAuthors                          = RoleRead
+	RoleOf_WorkspaceQuery_QueryRuleAuthors                     = RoleRead
 	RoleOf_WorkspaceClient_QueryBroadcastRecipients            = RoleRead
 	RoleOf_Workspace_QueryBroadcastRecipients                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastRecipients             = RoleRead

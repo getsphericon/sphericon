@@ -438,6 +438,17 @@ func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *Revi
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAutomationsReview implements SiteAutomations_review operation.
+//
+// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
+// it was last published, and the revision that was read on. It warns and never blocks: Publish does
+// not need it read.
+//
+// GET /workspaces/{workspaceId}/automations/{id}/review
+func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (r *AutomationDraftReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 //
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -1612,6 +1623,17 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
 func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteRulesReview implements SiteRules_review operation.
+//
+// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+// was last published, and the revision that was read on. It warns and never blocks: Publish does not
+// need it read.
+//
+// GET /workspaces/{workspaceId}/rules/{id}/review
+func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (r *RuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

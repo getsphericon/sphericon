@@ -146,3 +146,14 @@ func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteR
 	}
 	return mapper.RuleFiringsListPage(page), nil
 }
+
+// SiteRulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft
+// since it was last published.
+func (h *Handlers) SiteRulesReview(ctx context.Context, params siteapi.SiteRulesReviewParams) (*siteapi.RuleDraftReview, error) {
+	r, err := h.rules.Review(ctx, workspaceScope(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.RuleDraftReviewToResource(r)
+	return &res, nil
+}

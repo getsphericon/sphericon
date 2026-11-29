@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -53,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -344,6 +346,73 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "occurrence_cursor", Target: "AutomationOccurrenceCursor",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).SetOccurrenceCursorID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["AutomationAuthor"],
+			Name:         "AutomationAuthor",
+			Wrapper:      reflect.TypeFor[*AutomationAuthorScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AutomationAuthor.Query().Where(automationauthor.WorkspaceID(ws)).Order(Asc(automationauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AutomationAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationAuthor().Update().Where(automationauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationAuthor().Delete().Where(automationauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.AutomationAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AutomationAuthor().Create()
+				b.SetAutomationID(remap("Automation", src.AutomationID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				if src.TokenID != nil {
+					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AutomationAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
 				},
 			},
@@ -3133,6 +3202,73 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "firings", Target: "RuleFiring",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Rule().UpdateOneID(id).AddFiringIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["RuleAuthor"],
+			Name:         "RuleAuthor",
+			Wrapper:      reflect.TypeFor[*RuleAuthorScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.RuleAuthor.Query().Where(ruleauthor.WorkspaceID(ws)).Order(Asc(ruleauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.RuleAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.RuleAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.RuleAuthor().Update().Where(ruleauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.RuleAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.RuleAuthor().Delete().Where(ruleauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.RuleAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.RuleAuthor().Create()
+				b.SetRuleID(remap("Rule", src.RuleID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				if src.TokenID != nil {
+					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.RuleAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
 				},
 			},

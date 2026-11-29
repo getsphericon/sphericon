@@ -53,6 +53,13 @@ type Definition[O, V, E, B any] interface {
 	// Archivable refuses to archive the object while live work still needs it, read under the
 	// Workspace lock (ADR 0108).
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
+	// Approve stamps the object's unapproved Authors approved (ADR 0132), in the transaction of a
+	// Publish that made a version live and active, after the move: the review of its next draft
+	// lists only who writes after it.
+	Approve(ctx context.Context, ts *ent.Scoped, id int64) error
+	// Disown deletes the object's unapproved Authors (ADR 0132), in the transaction of a Revert,
+	// after its draft went: the live version is again the latest, and it shows no one.
+	Disown(ctx context.Context, ts *ent.Scoped, id int64) error
 	// Editable refuses an edit or a Revert of the object at its loaded position: a deleted Rule,
 	// kept for its Firings, takes neither. An archived object is refused by the lifecycle itself
 	// (Errors.Archived).
@@ -303,11 +310,14 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 	return l.Get(ctx, s, id)
 }
 
-// publish makes the version st stands on live and the object active: the write that makes it Live
-// use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live, which
+// publish makes the version st stands on live and the object active, and approves its Authors: the
+// write that makes it Live use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live, which
 // an Activating kind is told of once it is.
 func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLocked, st ent.VersionState[O, V], version *V) error {
 	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Publish, 0, ""); err != nil {
+		return err
+	}
+	if err := l.def.Approve(ctx, wl.Scope(), st.ID); err != nil {
 		return err
 	}
 	if l.published == nil {
@@ -318,7 +328,8 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 
 // Revert drops the draft: the live version is again the latest. It is refused (NothingToRevert)
 // unless there is a draft above a live version, since a never-published object's draft is its
-// whole definition. Nothing stands on a draft, so the version goes. Revert is authoring. revision is
+// whole definition. Nothing stands on a draft, so the version goes, and with it the draft's
+// unapproved Authors. Revert is authoring. revision is
 // the one of what the editor shows (ADR 0119): an object that moved past it is RevisionChanged.
 func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*O, error) {
 	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -341,7 +352,10 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, r
 		if err := l.move(ctx, store, st, Revert, 0, ""); err != nil {
 			return err
 		}
-		return store.DeleteVersion(ctx, id, st.DraftID)
+		if err := store.DeleteVersion(ctx, id, st.DraftID); err != nil {
+			return err
+		}
+		return l.def.Disown(ctx, ts, id)
 	})
 	if err != nil {
 		return nil, err

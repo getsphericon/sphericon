@@ -57,6 +57,18 @@ func (f AutomationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationMutation", m)
 }
 
+// The AutomationAuthorFunc type is an adapter to allow the use of ordinary
+// function as AutomationAuthor mutator.
+type AutomationAuthorFunc func(context.Context, *ent.AutomationAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AutomationAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AutomationAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationAuthorMutation", m)
+}
+
 // The AutomationFigureFunc type is an adapter to allow the use of ordinary
 // function as AutomationFigure mutator.
 type AutomationFigureFunc func(context.Context, *ent.AutomationFigureMutation) (ent.Value, error)
@@ -775,6 +787,18 @@ func (f RuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RuleMutation", m)
+}
+
+// The RuleAuthorFunc type is an adapter to allow the use of ordinary
+// function as RuleAuthor mutator.
+type RuleAuthorFunc func(context.Context, *ent.RuleAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RuleAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RuleAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RuleAuthorMutation", m)
 }
 
 // The RuleFiringFunc type is an adapter to allow the use of ordinary

@@ -469,7 +469,7 @@ func (x *{{ $N }}ScopedCreate) Save(ctx context.Context) (*{{ $N }}, error) {
 		if created, err = b.Save(ctx); err != nil {
 			return wrote[{{ $N }}]{}, err
 		}
-		{{- if or $A (authorsOf $n) }}
+		{{- if or $A (authorPath $n) }}
 		return wrote[{{ $N }}]{created: []int64{created.ID}}, nil
 		{{- else }}
 		return wrote[{{ $N }}]{}, nil
@@ -536,7 +536,7 @@ func (b *{{ $N }}ScopedCreateBulk) Save(ctx context.Context) ([]*{{ $N }}, error
 		if created, err = raw.Save(ctx); err != nil {
 			return wrote[{{ $N }}]{}, err
 		}
-		{{- if or $A (authorsOf $n) }}
+		{{- if or $A (authorPath $n) }}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
@@ -1187,7 +1187,7 @@ const RoleOf_{{ $B }}_Remove{{ $e.StructField }} = RoleStep
 {{- $N := $n.Name }}
 {{- $P := $n.Package }}
 {{- $A := auditOf $n }}
-{{- $W := authorsOf $n }}
+{{- $W := authorPath $n }}
 // write{{ $N }} runs a write of {{ $N }} rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. {{ if $A }}Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
@@ -1195,8 +1195,8 @@ const RoleOf_{{ $B }}_Remove{{ $e.StructField }} = RoleStep
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope{{ else }}The
 // entity is not audited, so{{ end }} run gets the scope itself.{{ if $W }} A row the write creates, or
-// one of whose Authored fields it changes, records the scope's Author in the {{ $W.Name }} rows, in
-// the same transaction (ADR 0132).{{ end }}
+// one of whose Authored fields it changes, records the scope's Author in the {{ $W.Table.Name }} rows
+// of its {{ $W.Object.Name }}, in the same transaction (ADR 0132).{{ end }}
 func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) (wrote[{{ $N }}], error)) error {
 	{{- if or $A $W }}
 	if s.auditing() {
@@ -1258,7 +1258,11 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 				{{- end }}
 				{{- if $W }}
 				if author.Kind != "" && authored{{ $N }}(beforeByID[id], afterByID[id]) {
-					if err := ts.recordAuthor{{ $N }}(ctx, author, id); err != nil {
+					object, err := ts.authorObject{{ $N }}(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthor{{ $W.Object.Name }}(ctx, author, object); err != nil {
 						return err
 					}
 				}

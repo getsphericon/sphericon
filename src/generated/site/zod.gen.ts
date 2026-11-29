@@ -4431,6 +4431,14 @@ export const zAuthor = z.object({
 });
 
 /**
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ */
+export const zAutomationDraftReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor)
+});
+
+/**
  * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
  * It sets the palette the editor offers and what an agent is told to use: write a message in these
  * values.
@@ -4701,6 +4709,14 @@ export const zMomentTestInput = z.strictObject({
   kind: z.enum(['moment']),
   operator: zMomentOperator,
   at: zTimestamp
+});
+
+/**
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ */
+export const zRuleDraftReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor)
 });
 
 /**
@@ -8395,6 +8411,16 @@ export const zSiteSkippedEntriesListResponse = z.object({
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
+export const zSiteAutomationsReviewPath = z.object({
+  workspaceId: zWorkspaceId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAutomationsReviewResponse = zAutomationDraftReview;
+
 export const zSiteBrandKitGetPath = z.object({
   workspaceId: zWorkspaceId
 });
@@ -9452,6 +9478,16 @@ export const zSiteRulesDryRunPath = z.object({
  * The request has succeeded.
  */
 export const zSiteRulesDryRunResponse = zRuleDryRunResource;
+
+export const zSiteRulesReviewPath = z.object({
+  workspaceId: zWorkspaceId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteRulesReviewResponse = zRuleDraftReview;
 
 export const zSiteRuleFiringsListPath = z.object({
   workspaceId: zWorkspaceId,

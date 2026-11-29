@@ -2419,6 +2419,52 @@ func HasBroadcastAuthorsWith(preds ...predicate.BroadcastAuthor) predicate.Works
 	})
 }
 
+// HasAutomationAuthors applies the HasEdge predicate on the "automation_authors" edge.
+func HasAutomationAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AutomationAuthorsTable, AutomationAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationAuthorsWith applies the HasEdge predicate on the "automation_authors" edge with a given conditions (other predicates).
+func HasAutomationAuthorsWith(preds ...predicate.AutomationAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAutomationAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasRuleAuthors applies the HasEdge predicate on the "rule_authors" edge.
+func HasRuleAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RuleAuthorsTable, RuleAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRuleAuthorsWith applies the HasEdge predicate on the "rule_authors" edge with a given conditions (other predicates).
+func HasRuleAuthorsWith(preds ...predicate.RuleAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newRuleAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasBroadcastRecipients applies the HasEdge predicate on the "broadcast_recipients" edge.
 func HasBroadcastRecipients() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
