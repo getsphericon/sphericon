@@ -1,4 +1,5 @@
 import { HttpResponse } from 'msw'
+import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -26,6 +27,26 @@ import type { ConditionDraft } from './condition.ts'
 import { ConditionBuilder } from './ConditionBuilder.tsx'
 
 // The Custom fields of each type, with what the server lists for the type.
+type Props = ComponentProps<typeof ConditionBuilder>
+
+// The builder of a Segment's Condition (or of the place given) in the Workspace TestWs01.
+async function renderBuilder(
+  initialValue: Props['initialValue'],
+  {
+    place = 'segment',
+    onChange = vi.fn<() => void>(),
+  }: Partial<Pick<Props, 'place' | 'onChange'>> = {},
+) {
+  return renderWithRouter(
+    <ConditionBuilder
+      workspaceId="TestWs01"
+      place={place}
+      initialValue={initialValue}
+      onChange={onChange}
+    />,
+  )
+}
+
 function serve(previewBodies: unknown[] = []) {
   worker.use(
     handleSiteEventsActions({
@@ -99,14 +120,7 @@ const emailContains: SegmentCondition = {
 test('sends the current Condition to the segment preview', async () => {
   const previews: unknown[] = []
   serve(previews)
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emailContains}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(emailContains)
 
   await screen.getByRole('button', { name: 'Preview segment' }).click()
 
@@ -120,14 +134,7 @@ test('sends the current Condition to the segment preview', async () => {
 
 test("a Segment's builder offers no test of the triggering Event", async () => {
   serve()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emailContains}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(emailContains)
 
   await screen.getByRole('combobox', { name: 'Field' }).click()
 
@@ -146,14 +153,7 @@ test('an event field names a System event by its words and a tracked action as i
       body: eventActions(['purchase', 'email.opened']),
     }),
   )
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emailContains}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(emailContains)
 
   await screen.getByRole('combobox', { name: 'Field' }).click()
 
@@ -164,14 +164,7 @@ test('an event field names a System event by its words and a tracked action as i
 test("a Rule's builder offers the test of the triggering Event, with its key, and no segment preview", async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="rule"
-      initialValue={emptyGroup}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(emptyGroup, { place: 'rule', onChange })
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -213,14 +206,7 @@ test("a property's presence test keeps its key and asks for no value", async () 
       },
     ],
   }
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="rule"
-      initialValue={value}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(value, { place: 'rule', onChange })
 
   await screen.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'is set' }).click()
@@ -242,14 +228,7 @@ test("a property's presence test keeps its key and asks for no value", async () 
 test('adding a rule emits the typed Condition', async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emptyGroup}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(emptyGroup, { onChange })
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
 
@@ -276,14 +255,7 @@ const counted: SegmentCondition = {
 test('an event rule edits its count and its window, and previews what it shows', async () => {
   const previews: unknown[] = []
   serve(previews)
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={counted}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(counted)
 
   await screen.getByLabelText('Times').fill('3')
   await screen.getByLabelText('In the last (days)').fill('14')
@@ -309,14 +281,7 @@ test('an event rule edits its count and its window, and previews what it shows',
 // 15 is not turned into the "performed" preset, and an emptied count stays empty and required.
 test('a count is typed digit by digit and can be emptied', async () => {
   serve()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={counted}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(counted)
   const times = screen.getByLabelText('Times')
 
   await userEvent.clear(times)
@@ -344,14 +309,7 @@ test('a loaded count of at least once shows as the performed preset, with only i
     combinator: 'and',
     entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 1 }],
   }
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={value}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(value)
 
   await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('performed')
   await expect.element(screen.getByLabelText('In the last (days)')).toHaveValue('')
@@ -370,14 +328,7 @@ const customFieldTests: SegmentCondition = {
 
 test('a number Custom field shows a comparison with its number', async () => {
   serve()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={customFieldTests}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(customFieldTests)
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Operator' }).first())
@@ -388,14 +339,7 @@ test('a number Custom field shows a comparison with its number', async () => {
 test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emptyGroup}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(emptyGroup, { onChange })
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -419,14 +363,7 @@ test('a rule picks the SMS field: has, no value, and does not have round-trips',
 test('a rule picks a tracking consent field: is a state picked from the list, or is not set', async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={emptyGroup}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(emptyGroup, { onChange })
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -468,14 +405,7 @@ test('a loaded Tag shows its name and is edited as the Tag it tests', async () =
     combinator: 'and',
     entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
   }
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={value}
-      onChange={onChange}
-    />,
-  )
+  const { screen } = await renderBuilder(value, { onChange })
 
   await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('Tag')
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('vip')
@@ -539,14 +469,7 @@ function serveClicks(previewBodies: unknown[]) {
 test("an event test's filter opens in its own builder, offering the senders of the message", async () => {
   const previews: unknown[] = []
   serveClicks(previews)
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={clickedLastMonth}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(clickedLastMonth)
 
   await expect
     .element(screen.getByText('Events of the last 400 days are kept').first())
@@ -566,14 +489,7 @@ test("an event test's filter opens in its own builder, offering the senders of t
 
 test("a Branch path's event test opens its filter's builder as a Segment's does", async () => {
   serveClicks([])
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="branch"
-      initialValue={clickedLastMonth}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
+  const { screen } = await renderBuilder(clickedLastMonth, { place: 'branch' })
 
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
 

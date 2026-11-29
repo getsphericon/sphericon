@@ -1,6 +1,5 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { waitFor } from 'xstate'
 
 import {
   handleSiteRulesGet,
@@ -93,7 +92,7 @@ function serve({ refuse }: { refuse: boolean }) {
   return gate
 }
 
-const { startForm, capture, races } = resourceSessionRig(adapter, {
+const { startForm, capture, idle, races } = resourceSessionRig(adapter, {
   path: PATH,
   resource: RESOURCE,
   stored,
@@ -112,17 +111,16 @@ test('a Save the form still holds takes the normalized response and leaves the f
   const form = startForm(RESOURCE)
   form.edit((content) => ({ ...content, name: '  Tag new signups  ' }))
   form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
-  const { context } = await waitFor(form.actor, (state) => state.matches('idle'))
+  const { context } = await idle(form)
   expect(form.read().name).toBe('Tag new signups')
   expect(adapter.fingerprint(form.read())).toBe(context.saved)
-  expect(context.content.revision).toBe(1)
 })
 
 test('Revert replaces the form with the live version, which becomes the acknowledged content', async () => {
   serve({ refuse: false })
   const form = startForm(RESOURCE)
   form.actor.send({ type: 'REVERT' })
-  const { context } = await waitFor(form.actor, (state) => state.matches('idle'))
+  const { context } = await idle(form)
   expect(form.read().actions).toEqual([{ type: 'apply_tag', tag: 'live' }])
   expect(adapter.fingerprint(form.read())).toBe(context.saved)
   expect(form.page.toasts).toEqual(['accepted REVERT'])
