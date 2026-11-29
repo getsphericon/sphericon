@@ -1,0 +1,27 @@
+id: no-source-path-from-caller
+valid:
+  - |
+    func callerPackage() string {
+    	pc, _, _, ok := runtime.Caller(2)
+    	if !ok {
+    		return ""
+    	}
+    	return runtime.FuncForPC(pc).Name()
+    }
+  - |
+    func reference() ([]byte, error) {
+    	return os.ReadFile(filepath.Join("..", "docs", "configuration.md"))
+    }
+invalid:
+  - |
+    func root() string {
+    	_, file, _, _ := runtime.Caller(0)
+    	return filepath.Dir(file)
+    }
+  - |
+    func root() (file string) {
+    	var ok bool
+    	_, file, _, ok = runtime.Caller(0)
+    	_ = ok
+    	return file
+    }

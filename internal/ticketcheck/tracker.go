@@ -261,8 +261,8 @@ func gh(ctx context.Context, args ...string) (string, error) {
 	return stdout.String(), nil
 }
 
-// OpenGraph reads every open issue with its labels, its parent and its edges to other open issues,
-// in one paginated query.
+// OpenGraph reads every open issue with its labels, its parent, its edges to other open issues and
+// the open pull requests that close it, in one paginated query.
 func (Tracker) OpenGraph(ctx context.Context) ([]Node, error) {
 	const query = `query($owner: String!, $name: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
@@ -274,6 +274,7 @@ func (Tracker) OpenGraph(ctx context.Context) ([]Node, error) {
         parent { number }
         blockedBy(first: 100) { nodes { number state } }
         subIssues(first: 100) { nodes { number state } }
+        closedByPullRequestsReferences(first: 10, includeClosedPrs: false) { nodes { number } }
       }
     }
   }
@@ -304,6 +305,9 @@ func (Tracker) OpenGraph(ctx context.Context) ([]Node, error) {
 						SubIssues struct {
 							Nodes []ref `json:"nodes"`
 						} `json:"subIssues"`
+						PullRequests struct {
+							Nodes []ref `json:"nodes"`
+						} `json:"closedByPullRequestsReferences"`
 					} `json:"nodes"`
 				} `json:"issues"`
 			} `json:"repository"`
@@ -323,7 +327,9 @@ func (Tracker) OpenGraph(ctx context.Context) ([]Node, error) {
 	}
 	var nodes []Node
 	for _, page := range pages {
-		for _, issue := range page.Data.Repository.Issues.Nodes {
+		issues := page.Data.Repository.Issues.Nodes
+		for i := range issues {
+			issue := &issues[i]
 			node := Node{Number: issue.Number, Title: issue.Title,
 				BlockedBy: open(issue.BlockedBy.Nodes), SubIssues: open(issue.SubIssues.Nodes)}
 			for _, label := range issue.Labels.Nodes {
@@ -331,6 +337,9 @@ func (Tracker) OpenGraph(ctx context.Context) ([]Node, error) {
 			}
 			if issue.Parent != nil {
 				node.Parent = issue.Parent.Number
+			}
+			for _, pr := range issue.PullRequests.Nodes {
+				node.PullRequests = append(node.PullRequests, pr.Number)
 			}
 			nodes = append(nodes, node)
 		}

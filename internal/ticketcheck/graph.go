@@ -8,12 +8,13 @@ import (
 
 // Node is an open ticket with its native edges to other open tickets.
 type Node struct {
-	Number    int
-	Title     string
-	Labels    []string
-	Parent    int   // the issue it is a sub-issue of, or 0
-	BlockedBy []int // its open blockers
-	SubIssues []int // its open sub-issues
+	Number       int
+	Title        string
+	Labels       []string
+	Parent       int   // the issue it is a sub-issue of, or 0
+	BlockedBy    []int // its open blockers
+	SubIssues    []int // its open sub-issues
+	PullRequests []int // the open pull requests that close it: work already taken
 }
 
 // Row is what the graph says of one open ticket.
@@ -31,8 +32,9 @@ type Row struct {
 // edge already says. The rows come longest wait first.
 func Graph(nodes []Node) []Row {
 	byNumber := make(map[int]Node, len(nodes))
-	for _, n := range nodes {
-		byNumber[n.Number] = n
+	for i := range nodes {
+		n := &nodes[i]
+		byNumber[n.Number] = *n
 	}
 	closure := func(from int) map[int]bool {
 		seen := map[int]bool{}
@@ -49,9 +51,10 @@ func Graph(nodes []Node) []Row {
 		return seen
 	}
 	rows := make([]Row, 0, len(nodes))
-	for _, n := range nodes {
+	for i := range nodes {
+		n := &nodes[i]
 		waits := closure(n.Number)
-		row := Row{Node: n, Waits: len(waits), Cycle: waits[n.Number], Redundant: map[int]int{}}
+		row := Row{Node: *n, Waits: len(waits), Cycle: waits[n.Number], Redundant: map[int]int{}}
 		if row.Cycle {
 			row.Waits--
 		}

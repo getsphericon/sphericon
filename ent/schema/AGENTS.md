@@ -1,16 +1,18 @@
 # Database and migrations
 
 
-- ORM is **ent**; schemas live in `ent/schema/*.go`, generated code in `ent/`.
+- ORM is **ent**; schemas live in `ent/schema/*.go`, generated code in `ent/`. After a schema or
+  `ent/template` edit `mise run generate:ent` regenerates `ent/` alone, in seconds; the full
+  `mise run generate` is for a TypeSpec change too.
 - A new `_at` field, `status` or `state` enum or bool declares its form, `Annotations(Machine())`,
   `Annotations(Latch())` or `Annotations(Attribute("<why no move depends on it>"))` (`state.go`,
-  ADR 0109, review rule 7); the generation (`internal/entgen`, `mise run generate`) fails without it
+  ADR 0109, review rule 7); the generation (`internal/entgen`, `mise run generate:ent`) fails without it
   and brings the `statemoment` analyzer's list (`ent/stateform.go`) up to date.
 - **An entity's kind comes from its mixins.** `WorkspaceMixin` (Workspace-owned), `ArchiveMixin`,
   `DiscardMixin`, `VersionedMixin` and `RevisionMixin` each declare their kind with a marker
   (`kinds.go`), and a singleton is a whole unique index on `workspace_id` alone. `internal/entgen`
   classifies every entity by them, never by a column name, checks the schema against every rule of
-  generation (each problem at once, from `mise run generate`; `TestTheSchemaBreaksNoRule`) and writes
+  generation (each problem at once, from `mise run generate:ent`; `TestTheSchemaBreaksNoRule`) and writes
   the manifest of kinds (`ent.Kinds`). A unique index or field of an archivable or discardable entity
   is partial, or says why it holds over every row (`UniqueOverAll{Reason}`); a `workspace_id` outside
   `WorkspaceMixin` says why it does not make its entity Workspace-owned (`NotWorkspaceOwned{Reason}`).

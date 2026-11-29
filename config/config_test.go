@@ -3,7 +3,6 @@ package config_test
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -191,9 +190,8 @@ func TestSecretValuesRedactTheDatabasePassword(t *testing.T) {
 // TestEveryVariableIsInTheReference keeps docs/configuration.md, which envdoc writes, in step
 // with the env tags: a variable missing from it means the generation was not rerun.
 func TestEveryVariableIsInTheReference(t *testing.T) {
-	_, file, _, ok := runtime.Caller(0)
-	require.True(t, ok)
-	raw, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "docs", "configuration.md"))
+	// go test runs in the package's directory; runtime.Caller cannot say it under -trimpath.
+	raw, err := os.ReadFile(filepath.Join("..", "docs", "configuration.md"))
 	require.NoError(t, err)
 	reference := string(raw)
 	for _, name := range config.Variables() {

@@ -56,8 +56,9 @@ deleted any other way; `--apply` to act, a dry run otherwise. It drops the share
 no live worktree's `SPHERICON_DB_NAMES` covers and runs `mise daemons prune --yes` for dead state; it
 refuses to drop anything when it cannot enumerate or read a live worktree, including one on a
 commit from before `SPHERICON_DB_NAMES` (rebase it onto main), and never touches the primary's daemon.
-It also empties the Go build cache once it outgrows `SPHERICON_GO_CACHE_LIMIT_GB` (40 by default): the
-cache keys carry each worktree's path, so every worktree compiles everything again into it.
+Once the Go build cache outgrows `SPHERICON_GO_CACHE_LIMIT_GB` (40 by default) it also deletes the
+entries unused for a day. `GOFLAGS=-trimpath` in `.mise.toml` keeps each worktree's path out of the
+cache keys, so a worktree builds the code it shares with another from the cache.
 The `testdb_tpl_*` databases are what pgtestdb left behind: `testhelper.RealDB` no longer uses it,
 but the server still holds its leftovers, owned by no checkout. gc drops an instance after a day (a
 plain `DROP DATABASE`, refused while anything is connected) and a template after a week. Delete

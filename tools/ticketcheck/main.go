@@ -62,6 +62,21 @@ func newRoot() *cli.Command {
 				},
 			},
 			{
+				Name: "frontier",
+				Usage: "what can be taken next: every spec and standalone ready-for-agent ticket, the ones " +
+					"that wait for nothing outside them first, then by the open tickets they unlock",
+				Action: func(ctx context.Context, _ *cli.Command) error {
+					nodes, err := ticketcheck.Tracker{}.OpenGraph(ctx)
+					if err != nil {
+						return err
+					}
+					for _, p := range ticketcheck.Frontier(nodes) {
+						fmt.Println(p)
+					}
+					return nil
+				},
+			},
+			{
 				Name: "graph",
 				Usage: "every open issue with its native blockers, how many tickets it waits for, the edges to a " +
 					"whole spec and the edges another edge already implies, longest wait first",

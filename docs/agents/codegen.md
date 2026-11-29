@@ -114,7 +114,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   `// Field: ignore` line into the generated code for each field the converter leaves to the
   handler. The extends' bodies are the generic helpers of `internal/kernel/convert` (`Opt`, `Nil`, `OptVia`, …),
   which hold the absent-or-null rule once for every surface.
-- **Enums go member by member.** `mise run generate:backend` runs our build of goverter
+- **Enums go member by member.** `mise run generate:goverter` runs our build of goverter
   (`tools/goverter`), which adds the `value` transformer (`internal/goverterenum`): members match by
   value, as ent and the contracts name them differently. Each pair of enums is a method in the
   converter's Enums block, `// goverter:enum:transform value`; goverter then refuses a member with
@@ -209,11 +209,13 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   words of `GLOSSARY.md`. Its fixture is `typespec/lib/testdata/descriptions.tsp`.
 
 - `mise run generate` — full cycle: typespec → openapi → backend (ent + ogen) → fixture catalog → configuration reference → frontend → i18n types → format.
-- `mise run generate:typespec` / `mise run generate:backend` / `mise run generate:openapi` — partial regens.
-  goverter alone is `GOEXPERIMENT=nojsonv2 go run ./tools/goverter gen <package>`: `generate:backend`
-  runs it with Go's json v2 experiment off, and with the experiment on goverter writes
-  `jsontext.Value` for `json.RawMessage`, which `generate:check` then reports. A generated file is
-  regenerated that way, never edited by hand.
+- Partial regens, the smallest that covers the change: `generate:ent` after an `ent/schema` or
+  `ent/template` edit (seconds; then `db:generate` for the migration), `generate:goverter [-- <package>]`
+  after a Converter edit, `generate:ogen` after an OpenAPI change, `generate:typespec`,
+  `generate:openapi`; `generate:backend` is the three Go ones. They run Go with its json v2
+  experiment off (with it on, entc and goverter write `jsontext.Value` for `json.RawMessage`, which
+  `generate:check` then reports), so call them, not `go run entc.go` or `tools/goverter` by hand. A
+  generated file is regenerated that way, never edited by hand.
 
 ### What is generated vs hand-written
 
