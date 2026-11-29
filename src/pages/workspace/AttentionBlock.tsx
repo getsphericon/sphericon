@@ -17,7 +17,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { Route as emailsRoute } from '../../routes/workspaces/$workspaceId/settings/emails.tsx'
+import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
@@ -154,8 +154,22 @@ interface ActionProps {
 function EmailsAction({ workspaceId }: ActionProps) {
   const { t } = useTranslation()
   return (
-    <AnchorLink to={emailsRoute.to} params={{ workspaceId }} size="sm">
+    <AnchorLink
+      to={channelsRoute.to}
+      params={{ workspaceId }}
+      search={{ channel: 'email' }}
+      size="sm"
+    >
       {t(($) => $.overview.attention.actions.emails)}
+    </AnchorLink>
+  )
+}
+
+function ChannelsAction({ workspaceId }: ActionProps) {
+  const { t } = useTranslation()
+  return (
+    <AnchorLink to={channelsRoute.to} params={{ workspaceId }} size="sm">
+      {t(($) => $.overview.attention.actions.channels)}
     </AnchorLink>
   )
 }
@@ -164,7 +178,12 @@ function EmailsAction({ workspaceId }: ActionProps) {
 function CredentialsAction({ workspaceId, id, label }: ActionProps) {
   const { t } = useTranslation()
   return (
-    <AnchorLink to={emailsRoute.to} params={{ workspaceId }} search={{ integration: id }} size="sm">
+    <AnchorLink
+      to={channelsRoute.to}
+      params={{ workspaceId }}
+      search={{ integration: id }}
+      size="sm"
+    >
       {label ?? t(($) => $.overview.attention.actions.credentials)}
     </AnchorLink>
   )
@@ -218,16 +237,16 @@ function SuppressionsAction({ workspaceId }: ActionProps) {
 // ACTION is where each kind of item is fixed; the Send cap refills by itself and has none.
 const ACTION = {
   sendingDomainVerificationLost: EmailsAction,
-  integrationProviderStopped: EmailsAction,
+  integrationProviderStopped: ChannelsAction,
   integrationProviderRefused: CredentialsAction,
   broadcastHeld: BroadcastAction,
   automationCannotSend: AutomationAction,
   deliverabilityWarning: SuppressionsAction,
   sendCapSpent: null,
   scheduledBroadcastOverSendCap: BroadcastAction,
-  providerLimitSpent: EmailsAction,
-  integrationProviderProbation: EmailsAction,
-  integrationProviderSandbox: EmailsAction,
+  providerLimitSpent: ChannelsAction,
+  integrationProviderProbation: ChannelsAction,
+  integrationProviderSandbox: ChannelsAction,
   enrollmentsFailed: AutomationAction,
   broadcastFailed: BroadcastAction,
   webhookDisabled: WebhooksAction,

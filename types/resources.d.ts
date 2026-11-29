@@ -859,7 +859,11 @@ export default interface Resources {
     "channelDirectory": {
       "disabled": "Disabled",
       "empty": "Not connected",
-      "enabled": "Connected"
+      "enabled": "Connected",
+      "mobilePush": "Mobile Push",
+      "planned": "In development",
+      "webPush": "Web Push",
+      "whatsApp": "WhatsApp"
     },
     "conditions": {
       "archivedSender": "{{name}} (archived)",
@@ -1940,6 +1944,7 @@ export default interface Resources {
         "actions": {
           "automation": "Open the automation",
           "broadcast": "Open the broadcast",
+          "channels": "Open channel settings",
           "credentials": "Save its credentials",
           "emails": "Open email settings",
           "postalAddress": "Set the postal address",
@@ -2733,7 +2738,6 @@ export default interface Resources {
       "nav": {
         "apiKeys": "API keys",
         "auditLog": "Audit log",
-        "emails": "Emails",
         "general": "General",
         "mcp": "AI agents (MCP)",
         "privacy": "Privacy requests",

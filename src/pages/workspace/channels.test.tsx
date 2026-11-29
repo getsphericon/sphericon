@@ -4,7 +4,7 @@ import {
   handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/channels.tsx'
+import { Route } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
 import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -15,6 +15,7 @@ const mount = routeMount(Route, { workspaceId: 'TestWs01' })
 
 test('shows every channel before setup and distinguishes disabled providers', async () => {
   worker.use(
+    handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteIntegrationsList({ body: [emailIntegration(testId(1), 'SMTP', { enabled: false })] }),
   )
   const { screen } = await renderWithRouter(<ChannelsPage />, mount)
@@ -31,6 +32,13 @@ test('shows every channel before setup and distinguishes disabled providers', as
         .toHaveAttribute('href', withSearch(mount, { channel }).initialPath)
     }),
   )
+  await Promise.all(
+    ['Web Push', 'WhatsApp', 'Mobile Push'].map(async (name) => {
+      await expect.element(screen.getByText(name, { exact: true })).toBeVisible()
+      await expect.element(screen.getByRole('link', { name, exact: true })).not.toBeInTheDocument()
+    }),
+  )
+  await expect.poll(() => screen.getByText('In development', { exact: true }).all().length).toBe(3)
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeVisible()
   await expect.poll(() => screen.getByText('Not connected', { exact: true }).all().length).toBe(2)
 })

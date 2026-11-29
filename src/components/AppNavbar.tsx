@@ -5,7 +5,6 @@ import {
   IconBolt,
   IconBrowser,
   IconChartBar,
-  IconMessages,
   IconForms,
   IconLayoutBottombar,
   IconLayoutDashboard,
@@ -41,7 +40,6 @@ import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/aut
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceId/captured-messages/index.tsx'
-import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/channels.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
@@ -99,6 +97,11 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
       label: t(($) => $.nav.customFields),
       icon: <IconForms size={18} />,
     },
+    {
+      route: suppressionsRoute,
+      label: t(($) => $.nav.suppressions),
+      icon: <IconMailOff size={18} />,
+    },
   ]
 
   const emails = [
@@ -113,11 +116,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
       route: capturedMessagesRoute,
       label: t(($) => $.nav.capturedMessages),
       icon: <IconMailOpened size={18} />,
-    },
-    {
-      route: suppressionsRoute,
-      label: t(($) => $.nav.suppressions),
-      icon: <IconMailOff size={18} />,
     },
   ]
 
@@ -165,11 +163,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         route: broadcastsRoute,
         label: t(($) => $.nav.broadcasts),
         icon: <IconMailbox size={18} />,
-      })}
-      {link({
-        route: channelsRoute,
-        label: t(($) => $.nav.channels),
-        icon: <IconMessages size={18} />,
       })}
       <NavLink
         label={t(($) => $.nav.emails)}

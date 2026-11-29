@@ -254,11 +254,6 @@ func WorkspacesWorkspaceIdCapturedMessagesMessageId(workspaceId, messageId strin
 	return applink.NewEndpoint("/workspaces/{workspaceId}/captured-messages/{messageId}").Link(workspaceId, messageId)
 }
 
-// WorkspacesWorkspaceIdChannels is the link of the app's page /workspaces/$workspaceId/channels.
-func WorkspacesWorkspaceIdChannels(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/channels").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdContacts is the link of the app's page /workspaces/$workspaceId/contacts.
 func WorkspacesWorkspaceIdContacts(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts").Link(workspaceId)
@@ -344,9 +339,9 @@ func WorkspacesWorkspaceIdSettingsAuditLog(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/audit-log").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsEmails is the link of the app's page /workspaces/$workspaceId/settings/emails.
-func WorkspacesWorkspaceIdSettingsEmails(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/emails").Link(workspaceId)
+// WorkspacesWorkspaceIdSettingsChannels is the link of the app's page /workspaces/$workspaceId/settings/channels.
+func WorkspacesWorkspaceIdSettingsChannels(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/channels").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsMcp is the link of the app's page /workspaces/$workspaceId/settings/mcp.
