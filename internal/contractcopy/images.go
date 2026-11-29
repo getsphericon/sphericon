@@ -92,7 +92,7 @@ func readImageRule(path string) (imageRule, error) {
 		switch n := node.(type) {
 		case map[string]any:
 			if kind, _ := n["kind"].(string); kind == "identifier" || kind == "property_identifier" {
-				if m := namesRegex.FindStringSubmatch(fmt.Sprint(n["regex"])); m != nil && !isAttribute(m[1]) {
+				if m := namesRegex.FindStringSubmatch(fmt.Sprint(n["regex"])); len(m) == 2 && !isAttribute(m[1]) {
 					r.names = append(r.names, strings.Split(m[1], "|"))
 				}
 			}
