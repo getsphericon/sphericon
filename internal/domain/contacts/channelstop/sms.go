@@ -99,6 +99,9 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 		return nil, ErrSMSSource
 	}
 	stop := &events.SmsStopObserved{Phone: number, Via: in.Via, ObservedAt: in.At}
+	if stop.ObservedAt.IsZero() {
+		stop.ObservedAt = m.now()
+	}
 	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		stop.WorkspaceID = ts.WorkspaceID()
 		return m.bus.PublishIn(ctx, ts, stop)
