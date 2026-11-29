@@ -55,29 +55,19 @@ const ALICE = {
 }
 const BOB = { id: testId(2), email: 'bob@example.com', tags: [], revision: 1, ...TIMESTAMPS }
 
-test('lists the workspace contacts', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB], 2) }))
+test('lists the workspace contacts with their country flag and tags', async () => {
+  worker.use(
+    handleSiteContactsList({
+      body: page([{ ...ALICE, country: 'GB', tags: ['vip', 'beta'] }, BOB]),
+    }),
+  )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Alice Smith', { exact: true })).toBeInTheDocument()
-})
-
-test('shows the country flag of a contact next to its name', async () => {
-  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, country: 'GB' }, BOB], 2) }))
-
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-
   await expect.element(screen.getByRole('img', { name: 'United Kingdom' })).toBeInTheDocument()
-})
-
-test('shows the tags of each contact', async () => {
-  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, tags: ['vip', 'beta'] }, BOB], 2) }))
-
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-
   await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
 })
