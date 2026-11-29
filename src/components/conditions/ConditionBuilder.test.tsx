@@ -255,7 +255,7 @@ test('adding a rule emits the typed Condition', async () => {
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
 
-  await expect.poll(() => onChange.mock.calls.length).toBeGreaterThan(0)
+  await expect.poll(() => onChange).toHaveBeenCalled()
   expect(onChange.mock.calls[0]?.[0]).toEqual({
     kind: 'group',
     combinator: 'and',

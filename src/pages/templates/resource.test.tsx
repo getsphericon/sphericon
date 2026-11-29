@@ -68,7 +68,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
   await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi' }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', templateId: testId(42) },
   })

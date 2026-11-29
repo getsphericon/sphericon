@@ -53,7 +53,7 @@ test('creating an automation sends the trimmed name and the default trigger, the
     .poll(() => bodies)
     .toEqual([{ name: 'Welcome', trigger: { kind: 'event', action: 'contact.created' } }])
   await expect.element(screen.getByText('Automation created')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', automationId: testId(7) },
   })

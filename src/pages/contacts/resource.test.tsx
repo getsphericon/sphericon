@@ -74,7 +74,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     .toEqual([{ email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => onClose.mock.calls.length).toBe(1)
+  await expect.poll(() => onClose).toHaveBeenCalledOnce()
 })
 
 test('picking a country sends its code', async () => {

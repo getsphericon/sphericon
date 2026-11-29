@@ -99,7 +99,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', segmentId: testId(42) },
   })
@@ -302,27 +302,27 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
 })
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {
-  const received = Promise.withResolvers<undefined>()
+  const gate = requestGate()
+  const segment = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({
-      body: { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS },
-    }),
+    handleSiteSegmentsGet({ body: segment }),
     handleSiteSegmentsUpdate(async () => {
-      received.resolve(undefined)
-      // The write is never answered.
-      return Promise.withResolvers<never>().promise
+      await gate.hold()
+      return HttpResponse.json(segment)
     }),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Saved name')
   await screen.getByRole('button', { name: 'Save' }).click()
-  await received.promise
+  await gate.received
   router.history.push('/workspaces/TestWs01')
 
   await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
+  // Answered only now, so the write was pending through all of the above.
+  gate.release()
 })
 
 // An archived Segment is read-only until it is unarchived (ADR 0100): its edit URL opens its page,

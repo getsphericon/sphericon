@@ -173,7 +173,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     .toEqual([{ name: 'Launch', segmentId: null, content: { channel: 'email', subject: 'Hello' } }])
   await expect.element(screen.getByText('Broadcast created')).toBeInTheDocument()
   await expect.poll(() => fetches.list).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', broadcastId: testId(42) },
   })
@@ -304,7 +304,7 @@ test('a draft can be sent now', async () => {
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
 })
 
 test('a draft larger than the Send cap is warned about and can still be sent now', async () => {
@@ -324,7 +324,7 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
 })
 
 test('send and schedule are disabled for a non-draft broadcast, test send stays available', async () => {

@@ -66,7 +66,7 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   await terms.click()
   await screen.getByRole('button', { name: 'Create account' }).click()
 
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate).toHaveBeenCalledWith({ href: '/w/next' })
   expect(bodies).toEqual([
     {
@@ -117,7 +117,7 @@ test('declining sends the reference and goes back to sign up', async () => {
 
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate).toHaveBeenCalledWith({ to: signUpRoute.to })
   expect(bodies).toEqual([{ token: 'tok-p' }])
 })

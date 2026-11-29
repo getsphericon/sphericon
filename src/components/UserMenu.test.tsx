@@ -104,7 +104,6 @@ test('a failed account link shows an error and opens nothing', async () => {
 
   await expect.element(screen.getByText('Could not open the account page')).toBeInTheDocument()
   expect(open).not.toHaveBeenCalled()
-  open.mockRestore()
 })
 
 test('the account link item opens the external page with the token', async () => {
@@ -129,7 +128,6 @@ test('the account link item opens the external page with the token', async () =>
       '_blank',
       'noopener',
     ])
-  open.mockRestore()
 })
 
 const deletedInitech = {

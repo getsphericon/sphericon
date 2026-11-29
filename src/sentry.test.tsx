@@ -18,7 +18,6 @@ vi.mock('@sentry/react', () => ({
 }))
 
 afterEach(() => {
-  sentry.init.mockClear()
   sentry.captured.length = 0
   Reflect.deleteProperty(window, '__SENTRY_DSN__')
 })

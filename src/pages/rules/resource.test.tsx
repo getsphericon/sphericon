@@ -146,7 +146,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
       },
     ])
   await expect.element(screen.getByText('Rule created')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', ruleId: testId(42) },
   })
