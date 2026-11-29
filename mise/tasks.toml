@@ -822,7 +822,7 @@ description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, t
 run = ["ast-grep test", "ast-grep scan"]
 
 ["check:copies"]
-description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen)"
+description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
 run = "go run ./tools/contractcopy"
 
 ["check:generated"]
