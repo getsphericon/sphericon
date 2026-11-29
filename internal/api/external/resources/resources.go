@@ -321,7 +321,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend timestamp
 // goverter:extend revision
 // goverter:extend controlGroupShare
-// goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend minuteOfDay
@@ -1534,11 +1533,6 @@ func revision(v int64) externalapi.Revision {
 // ownershipRecordType is the type of a Tracking domain's ownership record (ADR 0173).
 func ownershipRecordType(trackingdomains.OwnershipRecord) externalapi.DnsRecordType {
 	return externalapi.DnsRecordTypeTXT
-}
-
-// nilCountryCode is a country of a sending rule, null for the Channel's own.
-func nilCountryCode(v *string) externalapi.NilCountryCode {
-	return convert.Nil[externalapi.NilCountryCode]((*externalapi.CountryCode)(v))
 }
 
 // nilFrequencyCapMaxMessages is a Frequency cap's maximum, null where the row removes the cap.

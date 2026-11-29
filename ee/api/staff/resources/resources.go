@@ -300,7 +300,8 @@ func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaff
 	if w.SuspendedAt == nil {
 		return staffeeapi.NilStaffSuspension{Null: true}
 	}
-	actor := staffeeapi.StaffSuspensionActor{}
+	// Only a StaffMember's suspension names its actor: the system's and the CLI's carry a null id.
+	actor := staffeeapi.StaffSuspensionActor{ID: staffeeapi.NilString{Null: true}}
 	if w.SuspendedByKind != nil {
 		actor.Kind = c.SuspensionActorKindToResource(*w.SuspendedByKind)
 	}
