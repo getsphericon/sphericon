@@ -857,6 +857,19 @@ export default interface Resources {
         "time_zone": "Time zone"
       },
       "awaitedProperty": "Property of awaited.{{name}}",
+      "builder": {
+        "addGroup": "+ Group",
+        "addGroupTitle": "Add group",
+        "addRule": "+ Rule",
+        "addRuleTitle": "Add rule",
+        "combinator": "Combinator",
+        "field": "Field",
+        "operator": "Operator",
+        "removeGroup": "Remove group",
+        "removeRule": "Remove rule",
+        "value": "Value",
+        "values": "Values"
+      },
       "eventOperators": {
         "atLeast": "at least (times)",
         "atMost": "at most (times)",
