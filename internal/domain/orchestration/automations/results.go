@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // ReportPeriod is the length of the period an Automation's results are read over, in Report days
@@ -155,7 +156,7 @@ func (m *Module) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (r
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	loc, err := reportday.Location(ws.Timezone)
+	loc, err := timezone.Location(ws.Timezone)
 	if err != nil {
 		return reportday.Window{}, err
 	}

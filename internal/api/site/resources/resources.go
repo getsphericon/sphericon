@@ -95,8 +95,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 )
 
@@ -1240,7 +1240,7 @@ func durationSeconds(d *time.Duration) siteapi.NilInt64 {
 
 // workspaceTimezone is the Workspace time zone, UTC while an Owner has not set one (ADR 0057).
 func workspaceTimezone(v *string) siteapi.TimeZoneName {
-	return siteapi.TimeZoneName(reportday.Name(v))
+	return siteapi.TimeZoneName(timezone.Name(v))
 }
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).

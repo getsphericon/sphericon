@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -116,10 +117,7 @@ func text(s string) (string, bool) {
 
 func timeZoneName(s string) (string, bool) {
 	s = strings.TrimSpace(s)
-	if s == "" || s == "Local" {
-		return "", false
-	}
-	_, err := time.LoadLocation(s)
+	_, err := timezone.Load(s)
 	return s, err == nil
 }
 

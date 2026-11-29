@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +57,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 	at := time.Now().AddDate(0, 0, 10)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	loc, err := reportday.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
 	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	today := at.In(loc).Format(time.DateOnly)

@@ -9,25 +9,13 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 var zones = []string{"UTC", "America/New_York", "Europe/Berlin", "Asia/Kolkata", "Pacific/Auckland", "Australia/Lord_Howe", "America/Sao_Paulo"}
 
-func TestAnUnsetZoneIsUTC(t *testing.T) {
-	loc, err := reportday.Location(nil)
-	require.NoError(t, err)
-	assert.Equal(t, time.UTC, loc)
-}
-
-func TestUnknownNamesAreRefused(t *testing.T) {
-	for _, name := range []string{"", "Local"} {
-		_, err := reportday.Load(name)
-		require.ErrorIs(t, err, reportday.ErrUnknownZone, name)
-	}
-}
-
 func TestADaylightSavingDayIsOneBucket(t *testing.T) {
-	loc, err := reportday.Load("America/New_York")
+	loc, err := timezone.Load("America/New_York")
 	require.NoError(t, err)
 
 	spring := reportday.Trailing(time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC), loc, 7)
@@ -41,7 +29,7 @@ func TestADaylightSavingDayIsOneBucket(t *testing.T) {
 
 func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		loc, err := reportday.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
+		loc, err := timezone.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
 		require.NoError(t, err)
 		now := time.Unix(rapid.Int64Range(1_600_000_000, 1_900_000_000).Draw(t, "now"), 0)
 		days := rapid.SampledFrom([]int{7, 30, 90}).Draw(t, "days")
@@ -65,7 +53,7 @@ func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 
 func TestThePreviousWindowIsAsManyLocalDaysEndingWhereTheWindowBegins(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		loc, err := reportday.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
+		loc, err := timezone.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
 		require.NoError(t, err)
 		now := time.Unix(rapid.Int64Range(1_600_000_000, 1_900_000_000).Draw(t, "now"), 0)
 		days := rapid.SampledFrom([]int{7, 14, 30, 90}).Draw(t, "days")
@@ -86,7 +74,7 @@ func TestThePreviousWindowIsAsManyLocalDaysEndingWhereTheWindowBegins(t *testing
 
 func TestAWindowIsNamedByTheReportDaysItBeginsAndEndsOn(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		loc, err := reportday.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
+		loc, err := timezone.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
 		require.NoError(t, err)
 		now := time.Unix(rapid.Int64Range(1_600_000_000, 1_900_000_000).Draw(t, "now"), 0)
 		w := reportday.Trailing(now, loc, rapid.SampledFrom([]int{7, 14, 30, 90}).Draw(t, "days"))
@@ -99,7 +87,7 @@ func TestAWindowIsNamedByTheReportDaysItBeginsAndEndsOn(t *testing.T) {
 }
 
 func TestThePreviousWindowOverADaylightSavingChangeHoldsItsShortDay(t *testing.T) {
-	loc, err := reportday.Load("America/New_York")
+	loc, err := timezone.Load("America/New_York")
 	require.NoError(t, err)
 
 	prev := reportday.Trailing(time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC), loc, 7).Previous()

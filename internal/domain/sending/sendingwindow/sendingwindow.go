@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Module is the Sending window module. It is stateless.
@@ -105,7 +105,7 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 	names := phone.Zones(number)
 	locs := make([]*time.Location, 0, len(names)+1)
 	for _, name := range names {
-		loc, err := reportday.Load(name)
+		loc, err := timezone.Load(name)
 		if err != nil {
 			return Judgement{}, fmt.Errorf("sendingwindow: a zone of %s: %w", number, err)
 		}
@@ -137,6 +137,6 @@ func contactLocation(name *string) (*time.Location, bool) {
 	if name == nil {
 		return nil, false
 	}
-	loc, err := reportday.Load(*name)
+	loc, err := timezone.Load(*name)
 	return loc, err == nil
 }

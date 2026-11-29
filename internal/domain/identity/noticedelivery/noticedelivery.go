@@ -41,7 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Notice is one message to one person: the address it goes to, its subject and its plain-text
@@ -349,7 +349,7 @@ func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, dead
 // zone's name, which, unlike an abbreviation, every zone has. A User with none, or with a name the
 // zone database no longer knows, reads UTC.
 func mailTime(t time.Time, zone *string) string {
-	loc, err := reportday.Location(zone)
+	loc, err := timezone.Location(zone)
 	if err != nil {
 		loc = time.UTC
 	}

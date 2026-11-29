@@ -72,8 +72,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // automationVersionOrNull is a version of the Automation, or null when it has none.
@@ -955,7 +955,7 @@ func maxPerDay(n int) externalapi.MaxPerDay { return externalapi.MaxPerDay(narro
 
 // workspaceTimezone is the Workspace time zone, UTC while an Owner has not set one (ADR 0057).
 func workspaceTimezone(v *string) externalapi.TimeZoneName {
-	return externalapi.TimeZoneName(reportday.Name(v))
+	return externalapi.TimeZoneName(timezone.Name(v))
 }
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).
