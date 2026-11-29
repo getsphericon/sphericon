@@ -29,36 +29,39 @@ type profileRig struct {
 	env  *testhelper.TestEnv
 	acc  *users.Module
 	john *ent.User
+	// now is the Instance's clock.
+	now func() time.Time
 }
 
 // newProfileRig is the env's Users, whose current password is proven through the login module, as
 // a login proves it.
 func newProfileRig(t *testing.T) profileRig {
 	t.Helper()
-	return profileRigOver(t, testhelper.Setup(t))
+	return profileRigOver(t, testhelper.Setup(t), time.Now)
 }
 
 // newThrottledProfileRig is the env's Users while the Login throttle's delay runs for John and
 // for Pia: a proof of a password is refused whatever the password. Five failures over a budget of
-// one make the delay 16 seconds, which outlasts the test.
+// one start the delay, and the Instance's clock stands still, so it never runs out.
 func newThrottledProfileRig(t *testing.T) profileRig {
 	t.Helper()
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 1}))
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 1}), testhelper.WithClock(clock.Now))
 	attempts := testhelper.Module[*throttle.Attempts](env)
 	for _, address := range []string{fixtures.OwnerJohnEmail, fixtures.ProviderOnlyPiaEmail} {
 		for range 5 {
 			require.NoError(t, attempts.RecordFailure(t.Context(), throttle.KindLogin, address))
 		}
 	}
-	return profileRigOver(t, env)
+	return profileRigOver(t, env, clock.Now)
 }
 
-func profileRigOver(t *testing.T, env *testhelper.TestEnv) profileRig {
+func profileRigOver(t *testing.T, env *testhelper.TestEnv, now func() time.Time) profileRig {
 	t.Helper()
 	acc := testhelper.Module[*users.Module](env)
 	john, err := acc.User(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
-	return profileRig{env: env, acc: acc, john: john}
+	return profileRig{env: env, acc: acc, john: john, now: now}
 }
 
 // throttled asserts that err is the refusal of a proof while the Login throttle's delay runs.
@@ -203,7 +206,7 @@ func TestAUserWithNoPasswordProvesTheirIdentityWithAFreshSessionProof(t *testing
 	pia, err := r.acc.User(t.Context(), fixtures.ProviderOnlyPiaID)
 	require.NoError(t, err)
 
-	fresh := r.acc.ProveIdentity(t.Context(), pia, users.IdentityProof{PasskeyCheckAt: time.Now()})
+	fresh := r.acc.ProveIdentity(t.Context(), pia, users.IdentityProof{PasskeyCheckAt: r.now()})
 	stale := r.acc.ProveIdentity(t.Context(), pia, users.IdentityProof{Password: "anything"})
 
 	require.NoError(t, fresh)

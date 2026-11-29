@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -58,8 +57,8 @@ func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*e
 
 // Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
 // email), with the same effects as the unsubscribe link (RecordLink): the Channel stops' email
-// effects (StopEmail) and the automation exit, atomically and idempotently. When the destination
-// is a Contact of the Workspace the event is attributed to it. The source is validated first.
+// effects (StopEmailByHand, which attributes the event to the Contact whose address it is) and the
+// automation exit, atomically and idempotently. The address is checked first, then the source.
 func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, source string) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Email, destination)
 	if err != nil {
@@ -70,12 +69,7 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, s
 	}
 
 	target := linktarget.Unsubscribe{Channel: channels.Email, Source: source, Destination: dest, WorkspaceID: s.WorkspaceID()}
-	if c, err := s.Contact().Query().Where(contact.EmailEQ(dest)).First(ctx); err == nil {
-		target.ContactID = c.ID
-	} else if !ent.IsNotFound(err) {
-		return nil, err
-	}
-	if err := u.record(ctx, s, target, stop{via: events.UnsubscribedByManual, at: u.now()}); err != nil {
+	if err := u.record(ctx, s, target, stop{via: events.UnsubscribedByManual, at: u.now(), byHand: true}); err != nil {
 		return nil, err
 	}
 	return u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest, Source: source})

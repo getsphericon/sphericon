@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -75,7 +76,6 @@ func TestAWorkspaceHandedAnInvalidSendCapIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	creator := env.DB.User.GetX(ctx, fixtures.UmbrellaOwnerRitaID)
-	before := env.DB.Workspace.Query().CountX(ctx)
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		_, err := testhelper.Module[*memberships.Module](env).CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Capped", SendCap: new(0)})
@@ -83,5 +83,7 @@ func TestAWorkspaceHandedAnInvalidSendCapIsRefused(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, validation.ErrOutOfRange)
-	assert.Equal(t, before, env.DB.Workspace.Query().CountX(ctx))
+	created, err := env.DB.Workspace.Query().Where(workspace.Name("Capped")).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, created, "no Workspace is created")
 }

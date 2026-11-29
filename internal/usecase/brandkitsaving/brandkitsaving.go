@@ -28,10 +28,10 @@ type UseCase struct {
 	templates *emailtemplates.Module
 }
 
-// New builds the use case over the bus, the Brand kit module and the templates module, through which
-// the starter Templates are written so they are ordinary Templates in every respect.
-func New(bus *events.Bus, kits *brandkits.Module, templates *emailtemplates.Module) *UseCase {
-	return &UseCase{bus: bus, kits: kits, templates: templates}
+// New builds the use case over the bus and the templates module, through which the starter
+// Templates are written so they are ordinary Templates in every respect.
+func New(bus *events.Bus, templates *emailtemplates.Module) *UseCase {
+	return &UseCase{bus: bus, kits: brandkits.New(), templates: templates}
 }
 
 // Save stores the Brand kit (brandkits.Module.SaveIn). The first save creates it and, in the same

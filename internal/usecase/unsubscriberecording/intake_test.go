@@ -67,3 +67,18 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	assert.Equal(t, events.UnsubscribedByManual, unsubscribed[0].Via)
 	assert.Equal(t, "by-hand@example.com", unsubscribed[0].Email)
 }
+
+// An opt-out by hand of an Automation's source names that Automation on email.unsubscribed, as the
+// link's does.
+func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+		fixtures.ContactAliceEmail, eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))
+	require.NoError(t, err)
+	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+
+	require.Len(t, unsubscribed, 1)
+	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), unsubscribed[0].AutomationID)
+	assert.Equal(t, int64(fixtures.ContactAliceID), unsubscribed[0].ContactID)
+}

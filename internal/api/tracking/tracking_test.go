@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -312,6 +313,26 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
 	assert.Equal(t, automationrun.StatusExited, env.DB.AutomationRun.GetX(ctx, run.ID).Status,
 		"the active enrollment is exited")
+}
+
+// A link opt-out of an Automation publishes the end of the Enrollment it exits before
+// email.unsubscribed, in the order the Contact's history reads them.
+func TestUnsubscribeFromAnAutomationPublishesTheExitBeforeTheUnsubscribe(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email,
+		Source:  eligibility.AutomationSource(fixtures.AutomationTagOnEngagementID), Destination: *c.Email,
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+	}), nil)
+	resp := env.Serve(req)
+	published := lo.Map(env.QueuedEnvelopes(t, systemevent.AutomationExited, systemevent.EmailUnsubscribed),
+		func(e events.Envelope, _ int) string { return e.Name })
+
+	assert.Equal(t, http.StatusNoContent, resp.Code)
+	assert.Equal(t, []string{systemevent.AutomationExited, systemevent.EmailUnsubscribed}, published)
 }
 
 // An unsubscribe from a keyed Automation ends every one of the Contact's Enrollments in it, one per

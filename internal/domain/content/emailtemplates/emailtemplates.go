@@ -38,16 +38,16 @@ var (
 )
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
-// It holds the document renderer a save with a document runs, and the Brand kit module whose brand
-// a lint compares a message to: Lint, and the lint of a save in Views.
+// It holds the document renderer a save with a document runs, and builds the Brand kit module whose
+// brand a lint compares a message to: Lint, and the lint of a save in Views.
 type Module struct {
 	renderer *emaildoc.Renderer
 	kits     *brandkits.Module
 }
 
-// New builds the templates module.
-func New(renderer *emaildoc.Renderer, kits *brandkits.Module) *Module {
-	return &Module{renderer: renderer, kits: kits}
+// New builds the templates module over the document renderer.
+func New(renderer *emaildoc.Renderer) *Module {
+	return &Module{renderer: renderer, kits: brandkits.New()}
 }
 
 // Prepare renders a document to the body a save stores (emailrender.FromDocument), for a caller
