@@ -62,6 +62,19 @@ func TestAnHTTPStepTheDraftAddsShowsOnlyItsHost(t *testing.T) {
 	assert.Equal(t, []reviewedHost{{Host: "api.shopfront.io", New: true, Uses: httpUse}}, got)
 }
 
+// The live version's HTTP step resent with the same URL is not listed: the URL is compared in the
+// clear, not as the ciphertext a save seals anew.
+func TestAnHTTPStepResentWithTheLiveURLIsNotListed(t *testing.T) {
+	env := testhelper.Setup(t)
+	resent := slackStep
+	resent.URL = siteapi.NewOptString("https://hooks.slack.com/services/T000/B000/XXXX")
+	editSlackSteps(t, env, resent)
+
+	got := automationReview(t, env, int64(fixtures.AutomationNotifySlackID)).Hosts
+
+	assert.Empty(t, got)
+}
+
 // The live version's HTTP step whose URL the draft changes is listed by its new host: the step
 // keeps its id, but what the draft calls is a URL the live version does not.
 func TestAnHTTPStepWhoseURLTheDraftChangesIsListed(t *testing.T) {
@@ -190,6 +203,25 @@ func TestPublishInTheAppMakesTheDraftsHostsKnown(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Empty(t, knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io"))
+}
+
+// Publish confirms only the hosts the review listed: the host of the HTTP step the draft adds
+// becomes known, while the host the live version already called, which the review did not list,
+// stays as it was.
+func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.AutomationNotifySlackID)
+	editSlackSteps(t, env, slackStep, siteapi.HttpStepInput{
+		Name: "orders", Body: `{}`, URL: siteapi.NewOptString("https://api.shopfront.io/v1/orders?key=s3cret"),
+	})
+
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
+		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"hooks.slack.com"}, knownToABroadcast(t, env, "hooks.slack.com", "api.shopfront.io"))
 }
 
 // The same Publish through a Connection with mcp:send, a Personal token or the Workspace's API

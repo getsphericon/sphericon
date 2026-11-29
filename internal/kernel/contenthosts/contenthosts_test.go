@@ -237,15 +237,21 @@ func TestAHostOfALinkAndACallIsListedOnceAsBoth(t *testing.T) {
 	assert.Equal(t, []contenthosts.Host{host("acme.com", contenthosts.Link, contenthosts.Image, contenthosts.HTTP)}, got)
 }
 
-// Whatever its URLs, a call is listed by a host alone: never per recipient, never with a URL.
+// Whatever its path and query, a call is listed by its host alone: never per recipient, never with
+// its URL.
 func TestACallCarriesNoURL(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		urls := rapid.SliceOf(rapid.String()).Draw(t, "urls")
+		hosts := rapid.SliceOf(rapid.StringMatching(`[a-z][a-z0-9-]{0,9}\.[a-z]{2,5}`)).Draw(t, "hosts")
+		urls := lo.Map(hosts, func(h string, _ int) string {
+			rest := rapid.StringMatching(`(/[a-z0-9{}]{0,8}){0,3}(\?[a-z]=[a-z0-9{}]{0,8})?`).Draw(t, "rest")
+			return "https://" + h + rest
+		})
 
 		got := contenthosts.Called(urls, nil)
 
+		assert.Equal(t, hosts, lo.Map(got, func(r contenthosts.Ref, _ int) string { return r.Host }))
 		assert.True(t, lo.EveryBy(got, func(r contenthosts.Ref) bool {
-			return r.Use == contenthosts.HTTP && !r.PerRecipient && r.URL == "" && r.Host != ""
+			return r.Use == contenthosts.HTTP && !r.PerRecipient && r.URL == ""
 		}))
 	})
 }
