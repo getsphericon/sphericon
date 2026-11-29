@@ -51,6 +51,7 @@ import (
 	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -63,6 +64,7 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -422,13 +424,18 @@ func (c *ConverterImpl) AuthorUserToResource(source ent.Author) site.AuthorUser 
 	siteapiAuthorUser.Name = source.UserName
 	return siteapiAuthorUser
 }
+func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Author {
+	var siteapiAuthorList []site.Author
+	siteapiAuthorList = make([]site.Author, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiAuthorList[i] = c.AuthorToResource(source[i])
+	}
+	return siteapiAuthorList
+}
 func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
-	siteapiAutomationDraftReview.Authors = make([]site.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		siteapiAutomationDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
-	}
+	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
 	return siteapiAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
@@ -851,9 +858,11 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.BroadcastReview {
 	var siteapiBroadcastReview site.BroadcastReview
 	siteapiBroadcastReview.Revision = revision(source.Revision)
-	siteapiBroadcastReview.Authors = make([]site.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		siteapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	siteapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		siteapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
 	return siteapiBroadcastReview
 }
@@ -1736,6 +1745,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
 		siteapiSiteEmailTemplateResource.Doc = editorDocument((*source).Doc)
 		siteapiSiteEmailTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
+		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
 		siteapiSiteEmailTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -2041,6 +2051,18 @@ func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspac
 		siteapiSiteWorkspaceHoldList[i] = c.HoldToResource(source[i])
 	}
 	return siteapiSiteWorkspaceHoldList
+}
+func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) site.HostUse {
+	var siteapiHostUse site.HostUse
+	switch source {
+	case contenthosts.Image:
+		siteapiHostUse = site.HostUseImage
+	case contenthosts.Link:
+		siteapiHostUse = site.HostUseLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiHostUse
 }
 func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) site.HttpStep {
 	var siteapiHttpStep site.HttpStep
@@ -2931,6 +2953,19 @@ func (c *ConverterImpl) RevenueToResource(source *orders.WorkspaceRevenue) site.
 	}
 	return siteapiSiteAnalyticsRevenue
 }
+func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) site.ReviewHost {
+	var siteapiReviewHost site.ReviewHost
+	siteapiReviewHost.Host = optNonEmpty(source.Host.Host)
+	siteapiReviewHost.New = source.New
+	if source.Host.Uses != nil {
+		siteapiReviewHost.Uses = make([]site.HostUse, len(source.Host.Uses))
+		for i := 0; i < len(source.Host.Uses); i++ {
+			siteapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
+		}
+	}
+	siteapiReviewHost.URL = optNonEmpty(source.Host.URL)
+	return siteapiReviewHost
+}
 func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) site.RuleActionStatus {
 	var siteapiRuleActionStatus site.RuleActionStatus
 	switch source {
@@ -2966,10 +3001,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) site.RuleDraftReview {
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
-	siteapiRuleDraftReview.Authors = make([]site.Author, len(source.Authors))
-	for i := 0; i < len(source.Authors); i++ {
-		siteapiRuleDraftReview.Authors[i] = c.AuthorToResource(source.Authors[i])
-	}
+	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
 	return siteapiRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) site.RuleDryRunOutcome {
@@ -3121,6 +3153,7 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegment
 		}
 		siteapiSiteSegmentResource.Condition = siteapiSegmentCondition
 		siteapiSiteSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		siteapiSiteSegmentResource.Authors = segmentAuthors(c, (*source).Edges.Authors)
 		siteapiSiteSegmentResource.Revision = revision((*source).Revision)
 		siteapiSiteSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)

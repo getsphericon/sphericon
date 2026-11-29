@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -155,6 +156,21 @@ func (_c *EmailTemplateCreate) SetNillableTransactionalUseID(id *int64) *EmailTe
 // SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
 func (_c *EmailTemplateCreate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateCreate {
 	return _c.SetTransactionalUseID(v.ID)
+}
+
+// AddAuthorIDs adds the "authors" edge to the EmailTemplateAuthor entity by IDs.
+func (_c *EmailTemplateCreate) AddAuthorIDs(ids ...int64) *EmailTemplateCreate {
+	_c.mutation.AddAuthorIDs(ids...)
+	return _c
+}
+
+// AddAuthors adds the "authors" edges to the EmailTemplateAuthor entity.
+func (_c *EmailTemplateCreate) AddAuthors(v ...*EmailTemplateAuthor) *EmailTemplateCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAuthorIDs(ids...)
 }
 
 // Mutation returns the EmailTemplateMutation object of the builder.
@@ -341,6 +357,22 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   emailtemplate.AuthorsTable,
+			Columns: []string{emailtemplate.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

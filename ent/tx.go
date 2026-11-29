@@ -78,6 +78,8 @@ type Tx struct {
 	DownloadLink *DownloadLinkClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
+	// EmailTemplateAuthor is the client for interacting with the EmailTemplateAuthor builders.
+	EmailTemplateAuthor *EmailTemplateAuthorClient
 	// EmailTemplateTransactionalUse is the client for interacting with the EmailTemplateTransactionalUse builders.
 	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
@@ -112,6 +114,8 @@ type Tx struct {
 	Invitation *InvitationClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
+	// KnownHost is the client for interacting with the KnownHost builders.
+	KnownHost *KnownHostClient
 	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
 	LegalDocumentDraft *LegalDocumentDraftClient
 	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
@@ -158,6 +162,8 @@ type Tx struct {
 	SecondFactor *SecondFactorClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// SegmentAuthor is the client for interacting with the SegmentAuthor builders.
+	SegmentAuthor *SegmentAuthorClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -369,6 +375,7 @@ func (tx *Tx) init() {
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
+	tx.EmailTemplateAuthor = NewEmailTemplateAuthorClient(tx.config)
 	tx.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(tx.config)
 	tx.EngagementTrackingConsent = NewEngagementTrackingConsentClient(tx.config)
 	tx.Erasure = NewErasureClient(tx.config)
@@ -386,6 +393,7 @@ func (tx *Tx) init() {
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.JoinDomain = NewJoinDomainClient(tx.config)
+	tx.KnownHost = NewKnownHostClient(tx.config)
 	tx.LegalDocumentDraft = NewLegalDocumentDraftClient(tx.config)
 	tx.LegalDocumentVersion = NewLegalDocumentVersionClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)
@@ -409,6 +417,7 @@ func (tx *Tx) init() {
 	tx.SchemaState = NewSchemaStateClient(tx.config)
 	tx.SecondFactor = NewSecondFactorClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
+	tx.SegmentAuthor = NewSegmentAuthorClient(tx.config)
 	tx.SendCapLimiter = NewSendCapLimiterClient(tx.config)
 	tx.SendingDomain = NewSendingDomainClient(tx.config)
 	tx.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(tx.config)

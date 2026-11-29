@@ -102,6 +102,9 @@ type DownloadLink func(*sql.Selector)
 // EmailTemplate is the predicate function for emailtemplate builders.
 type EmailTemplate func(*sql.Selector)
 
+// EmailTemplateAuthor is the predicate function for emailtemplateauthor builders.
+type EmailTemplateAuthor func(*sql.Selector)
+
 // EmailTemplateTransactionalUse is the predicate function for emailtemplatetransactionaluse builders.
 type EmailTemplateTransactionalUse func(*sql.Selector)
 
@@ -152,6 +155,9 @@ type Invitation func(*sql.Selector)
 
 // JoinDomain is the predicate function for joindomain builders.
 type JoinDomain func(*sql.Selector)
+
+// KnownHost is the predicate function for knownhost builders.
+type KnownHost func(*sql.Selector)
 
 // LegalDocumentDraft is the predicate function for legaldocumentdraft builders.
 type LegalDocumentDraft func(*sql.Selector)
@@ -221,6 +227,9 @@ type SecondFactor func(*sql.Selector)
 
 // Segment is the predicate function for segment builders.
 type Segment func(*sql.Selector)
+
+// SegmentAuthor is the predicate function for segmentauthor builders.
+type SegmentAuthor func(*sql.Selector)
 
 // SendCapLimiter is the predicate function for sendcaplimiter builders.
 type SendCapLimiter func(*sql.Selector)

@@ -59,7 +59,9 @@ const (
 )
 
 // WithAuthor returns the scope with the Author its writes record in place of the one its actor
-// gives: the paths that set an Author of their own (ADR 0139's assistant) and nothing else.
+// gives: the paths that set an Author of their own (ADR 0139's assistant), and the zero Author (no
+// author) for a write the app makes in a person's request (a Brand kit's starter Templates), and
+// nothing else.
 func (s *Scoped) WithAuthor(a Author) *Scoped {
 	c := *s
 	c.author = &a

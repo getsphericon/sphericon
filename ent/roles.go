@@ -2204,11 +2204,85 @@ const (
 	RoleOf_EmailTemplateClient_QueryTransactionalUse = RoleRead
 	RoleOf_EmailTemplate_QueryTransactionalUse       = RoleRead
 	RoleOf_EmailTemplateQuery_QueryTransactionalUse  = RoleRead
+	RoleOf_EmailTemplateClient_QueryAuthors          = RoleRead
+	RoleOf_EmailTemplate_QueryAuthors                = RoleRead
+	RoleOf_EmailTemplateQuery_QueryAuthors           = RoleRead
 	RoleOf_EmailTemplate_Update                      = RoleStart
 	RoleOf_EmailTemplateCreate_OnConflict            = RoleStart
 	RoleOf_EmailTemplateCreate_OnConflictColumns     = RoleStart
 	RoleOf_EmailTemplateCreateBulk_OnConflict        = RoleStart
 	RoleOf_EmailTemplateCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for EmailTemplateAuthor.
+const (
+	TypeOf_EmailTemplateAuthor             = TypeEntity
+	TypeOf_EmailTemplateAuthors            = TypeOther
+	TypeOf_EmailTemplateAuthorEdges        = TypeOther
+	EntityOf_EmailTemplateAuthorEdges      = "EmailTemplateAuthor"
+	TypeOf_EmailTemplateAuthorMutation     = TypeOther
+	TypeOf_EmailTemplateAuthorClient       = TypeClient
+	TypeOf_EmailTemplateAuthorQuery        = TypeQuery
+	TypeOf_EmailTemplateAuthorSelect       = TypeQuery
+	TypeOf_EmailTemplateAuthorGroupBy      = TypeQuery
+	TypeOf_EmailTemplateAuthorCreate       = TypeCreate
+	TypeOf_EmailTemplateAuthorCreateBulk   = TypeCreate
+	TypeOf_EmailTemplateAuthorUpdate       = TypeUpdate
+	TypeOf_EmailTemplateAuthorUpdateOne    = TypeUpdate
+	TypeOf_EmailTemplateAuthorDelete       = TypeDelete
+	TypeOf_EmailTemplateAuthorDeleteOne    = TypeDelete
+	TypeOf_EmailTemplateAuthorUpsert       = TypeUpsert
+	TypeOf_EmailTemplateAuthorUpsertOne    = TypeUpsert
+	TypeOf_EmailTemplateAuthorUpsertBulk   = TypeUpsert
+	EntityOf_EmailTemplateAuthors          = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthor           = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorMutation   = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorClient     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorQuery      = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorSelect     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorGroupBy    = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorCreate     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorCreateBulk = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorUpdate     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorUpdateOne  = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorDelete     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorDeleteOne  = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorUpsert     = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorUpsertOne  = "EmailTemplateAuthor"
+	EntityOf_EmailTemplateAuthorUpsertBulk = "EmailTemplateAuthor"
+)
+
+// The reads and the writes ent's methods for EmailTemplateAuthor start.
+const (
+	RoleOf_EmailTemplateAuthorClient_Create                = RoleStart
+	RoleOf_EmailTemplateAuthorClient_CreateBulk            = RoleStart
+	RoleOf_EmailTemplateAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_EmailTemplateAuthorClient_Update                = RoleStart
+	RoleOf_EmailTemplateAuthorClient_UpdateOne             = RoleStart
+	RoleOf_EmailTemplateAuthorClient_Delete                = RoleStart
+	RoleOf_EmailTemplateAuthorClient_Query                 = RoleRead
+	RoleOf_EmailTemplateAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_EmailTemplateAuthorClient_DeleteOne             = RoleStart
+	RoleOf_EmailTemplateAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_EmailTemplateAuthorClient_Get                   = RoleRead
+	RoleOf_EmailTemplateAuthorClient_GetX                  = RoleRead
+	RoleOf_EmailTemplateAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_EmailTemplateAuthor_QueryWorkspace              = RoleRead
+	RoleOf_EmailTemplateAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_EmailTemplateAuthorClient_QueryEmailTemplate    = RoleRead
+	RoleOf_EmailTemplateAuthor_QueryEmailTemplate          = RoleRead
+	RoleOf_EmailTemplateAuthorQuery_QueryEmailTemplate     = RoleRead
+	RoleOf_EmailTemplateAuthorClient_QueryUser             = RoleRead
+	RoleOf_EmailTemplateAuthor_QueryUser                   = RoleRead
+	RoleOf_EmailTemplateAuthorQuery_QueryUser              = RoleRead
+	RoleOf_EmailTemplateAuthorClient_QueryToken            = RoleRead
+	RoleOf_EmailTemplateAuthor_QueryToken                  = RoleRead
+	RoleOf_EmailTemplateAuthorQuery_QueryToken             = RoleRead
+	RoleOf_EmailTemplateAuthor_Update                      = RoleStart
+	RoleOf_EmailTemplateAuthorCreate_OnConflict            = RoleStart
+	RoleOf_EmailTemplateAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_EmailTemplateAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_EmailTemplateAuthorCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for EmailTemplateTransactionalUse.
@@ -3295,6 +3369,71 @@ const (
 	RoleOf_JoinDomainCreate_OnConflictColumns     = RoleStart
 	RoleOf_JoinDomainCreateBulk_OnConflict        = RoleStart
 	RoleOf_JoinDomainCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for KnownHost.
+const (
+	TypeOf_KnownHost             = TypeEntity
+	TypeOf_KnownHosts            = TypeOther
+	TypeOf_KnownHostEdges        = TypeOther
+	EntityOf_KnownHostEdges      = "KnownHost"
+	TypeOf_KnownHostMutation     = TypeOther
+	TypeOf_KnownHostClient       = TypeClient
+	TypeOf_KnownHostQuery        = TypeQuery
+	TypeOf_KnownHostSelect       = TypeQuery
+	TypeOf_KnownHostGroupBy      = TypeQuery
+	TypeOf_KnownHostCreate       = TypeCreate
+	TypeOf_KnownHostCreateBulk   = TypeCreate
+	TypeOf_KnownHostUpdate       = TypeUpdate
+	TypeOf_KnownHostUpdateOne    = TypeUpdate
+	TypeOf_KnownHostDelete       = TypeDelete
+	TypeOf_KnownHostDeleteOne    = TypeDelete
+	TypeOf_KnownHostUpsert       = TypeUpsert
+	TypeOf_KnownHostUpsertOne    = TypeUpsert
+	TypeOf_KnownHostUpsertBulk   = TypeUpsert
+	EntityOf_KnownHosts          = "KnownHost"
+	EntityOf_KnownHost           = "KnownHost"
+	EntityOf_KnownHostMutation   = "KnownHost"
+	EntityOf_KnownHostClient     = "KnownHost"
+	EntityOf_KnownHostQuery      = "KnownHost"
+	EntityOf_KnownHostSelect     = "KnownHost"
+	EntityOf_KnownHostGroupBy    = "KnownHost"
+	EntityOf_KnownHostCreate     = "KnownHost"
+	EntityOf_KnownHostCreateBulk = "KnownHost"
+	EntityOf_KnownHostUpdate     = "KnownHost"
+	EntityOf_KnownHostUpdateOne  = "KnownHost"
+	EntityOf_KnownHostDelete     = "KnownHost"
+	EntityOf_KnownHostDeleteOne  = "KnownHost"
+	EntityOf_KnownHostUpsert     = "KnownHost"
+	EntityOf_KnownHostUpsertOne  = "KnownHost"
+	EntityOf_KnownHostUpsertBulk = "KnownHost"
+)
+
+// The reads and the writes ent's methods for KnownHost start.
+const (
+	RoleOf_KnownHostClient_Create                = RoleStart
+	RoleOf_KnownHostClient_CreateBulk            = RoleStart
+	RoleOf_KnownHostClient_MapCreateBulk         = RoleStart
+	RoleOf_KnownHostClient_Update                = RoleStart
+	RoleOf_KnownHostClient_UpdateOne             = RoleStart
+	RoleOf_KnownHostClient_Delete                = RoleStart
+	RoleOf_KnownHostClient_Query                 = RoleRead
+	RoleOf_KnownHostClient_UpdateOneID           = RoleStart
+	RoleOf_KnownHostClient_DeleteOne             = RoleStart
+	RoleOf_KnownHostClient_DeleteOneID           = RoleStart
+	RoleOf_KnownHostClient_Get                   = RoleRead
+	RoleOf_KnownHostClient_GetX                  = RoleRead
+	RoleOf_KnownHostClient_QueryWorkspace        = RoleRead
+	RoleOf_KnownHost_QueryWorkspace              = RoleRead
+	RoleOf_KnownHostQuery_QueryWorkspace         = RoleRead
+	RoleOf_KnownHostClient_QueryUser             = RoleRead
+	RoleOf_KnownHost_QueryUser                   = RoleRead
+	RoleOf_KnownHostQuery_QueryUser              = RoleRead
+	RoleOf_KnownHost_Update                      = RoleStart
+	RoleOf_KnownHostCreate_OnConflict            = RoleStart
+	RoleOf_KnownHostCreate_OnConflictColumns     = RoleStart
+	RoleOf_KnownHostCreateBulk_OnConflict        = RoleStart
+	RoleOf_KnownHostCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for LegalDocumentDraft.
@@ -4824,11 +4963,85 @@ const (
 	RoleOf_SegmentClient_QueryWorkspace        = RoleRead
 	RoleOf_Segment_QueryWorkspace              = RoleRead
 	RoleOf_SegmentQuery_QueryWorkspace         = RoleRead
+	RoleOf_SegmentClient_QueryAuthors          = RoleRead
+	RoleOf_Segment_QueryAuthors                = RoleRead
+	RoleOf_SegmentQuery_QueryAuthors           = RoleRead
 	RoleOf_Segment_Update                      = RoleStart
 	RoleOf_SegmentCreate_OnConflict            = RoleStart
 	RoleOf_SegmentCreate_OnConflictColumns     = RoleStart
 	RoleOf_SegmentCreateBulk_OnConflict        = RoleStart
 	RoleOf_SegmentCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for SegmentAuthor.
+const (
+	TypeOf_SegmentAuthor             = TypeEntity
+	TypeOf_SegmentAuthors            = TypeOther
+	TypeOf_SegmentAuthorEdges        = TypeOther
+	EntityOf_SegmentAuthorEdges      = "SegmentAuthor"
+	TypeOf_SegmentAuthorMutation     = TypeOther
+	TypeOf_SegmentAuthorClient       = TypeClient
+	TypeOf_SegmentAuthorQuery        = TypeQuery
+	TypeOf_SegmentAuthorSelect       = TypeQuery
+	TypeOf_SegmentAuthorGroupBy      = TypeQuery
+	TypeOf_SegmentAuthorCreate       = TypeCreate
+	TypeOf_SegmentAuthorCreateBulk   = TypeCreate
+	TypeOf_SegmentAuthorUpdate       = TypeUpdate
+	TypeOf_SegmentAuthorUpdateOne    = TypeUpdate
+	TypeOf_SegmentAuthorDelete       = TypeDelete
+	TypeOf_SegmentAuthorDeleteOne    = TypeDelete
+	TypeOf_SegmentAuthorUpsert       = TypeUpsert
+	TypeOf_SegmentAuthorUpsertOne    = TypeUpsert
+	TypeOf_SegmentAuthorUpsertBulk   = TypeUpsert
+	EntityOf_SegmentAuthors          = "SegmentAuthor"
+	EntityOf_SegmentAuthor           = "SegmentAuthor"
+	EntityOf_SegmentAuthorMutation   = "SegmentAuthor"
+	EntityOf_SegmentAuthorClient     = "SegmentAuthor"
+	EntityOf_SegmentAuthorQuery      = "SegmentAuthor"
+	EntityOf_SegmentAuthorSelect     = "SegmentAuthor"
+	EntityOf_SegmentAuthorGroupBy    = "SegmentAuthor"
+	EntityOf_SegmentAuthorCreate     = "SegmentAuthor"
+	EntityOf_SegmentAuthorCreateBulk = "SegmentAuthor"
+	EntityOf_SegmentAuthorUpdate     = "SegmentAuthor"
+	EntityOf_SegmentAuthorUpdateOne  = "SegmentAuthor"
+	EntityOf_SegmentAuthorDelete     = "SegmentAuthor"
+	EntityOf_SegmentAuthorDeleteOne  = "SegmentAuthor"
+	EntityOf_SegmentAuthorUpsert     = "SegmentAuthor"
+	EntityOf_SegmentAuthorUpsertOne  = "SegmentAuthor"
+	EntityOf_SegmentAuthorUpsertBulk = "SegmentAuthor"
+)
+
+// The reads and the writes ent's methods for SegmentAuthor start.
+const (
+	RoleOf_SegmentAuthorClient_Create                = RoleStart
+	RoleOf_SegmentAuthorClient_CreateBulk            = RoleStart
+	RoleOf_SegmentAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_SegmentAuthorClient_Update                = RoleStart
+	RoleOf_SegmentAuthorClient_UpdateOne             = RoleStart
+	RoleOf_SegmentAuthorClient_Delete                = RoleStart
+	RoleOf_SegmentAuthorClient_Query                 = RoleRead
+	RoleOf_SegmentAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_SegmentAuthorClient_DeleteOne             = RoleStart
+	RoleOf_SegmentAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_SegmentAuthorClient_Get                   = RoleRead
+	RoleOf_SegmentAuthorClient_GetX                  = RoleRead
+	RoleOf_SegmentAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_SegmentAuthor_QueryWorkspace              = RoleRead
+	RoleOf_SegmentAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_SegmentAuthorClient_QuerySegment          = RoleRead
+	RoleOf_SegmentAuthor_QuerySegment                = RoleRead
+	RoleOf_SegmentAuthorQuery_QuerySegment           = RoleRead
+	RoleOf_SegmentAuthorClient_QueryUser             = RoleRead
+	RoleOf_SegmentAuthor_QueryUser                   = RoleRead
+	RoleOf_SegmentAuthorQuery_QueryUser              = RoleRead
+	RoleOf_SegmentAuthorClient_QueryToken            = RoleRead
+	RoleOf_SegmentAuthor_QueryToken                  = RoleRead
+	RoleOf_SegmentAuthorQuery_QueryToken             = RoleRead
+	RoleOf_SegmentAuthor_Update                      = RoleStart
+	RoleOf_SegmentAuthorCreate_OnConflict            = RoleStart
+	RoleOf_SegmentAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_SegmentAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_SegmentAuthorCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for SendCapLimiter.
@@ -6317,6 +6530,9 @@ const (
 	RoleOf_WorkspaceClient_QuerySegments                       = RoleRead
 	RoleOf_Workspace_QuerySegments                             = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegments                        = RoleRead
+	RoleOf_WorkspaceClient_QuerySegmentAuthors                 = RoleRead
+	RoleOf_Workspace_QuerySegmentAuthors                       = RoleRead
+	RoleOf_WorkspaceQuery_QuerySegmentAuthors                  = RoleRead
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead
@@ -6362,6 +6578,9 @@ const (
 	RoleOf_WorkspaceClient_QueryTrackingDomains                = RoleRead
 	RoleOf_Workspace_QueryTrackingDomains                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackingDomains                 = RoleRead
+	RoleOf_WorkspaceClient_QueryKnownHosts                     = RoleRead
+	RoleOf_Workspace_QueryKnownHosts                           = RoleRead
+	RoleOf_WorkspaceQuery_QueryKnownHosts                      = RoleRead
 	RoleOf_WorkspaceClient_QueryProviderLimiters               = RoleRead
 	RoleOf_Workspace_QueryProviderLimiters                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryProviderLimiters                = RoleRead
@@ -6422,6 +6641,9 @@ const (
 	RoleOf_WorkspaceClient_QueryEmailTemplates                 = RoleRead
 	RoleOf_Workspace_QueryEmailTemplates                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryEmailTemplates                  = RoleRead
+	RoleOf_WorkspaceClient_QueryEmailTemplateAuthors           = RoleRead
+	RoleOf_Workspace_QueryEmailTemplateAuthors                 = RoleRead
+	RoleOf_WorkspaceQuery_QueryEmailTemplateAuthors            = RoleRead
 	RoleOf_WorkspaceClient_QueryEmailTemplateTransactionalUses = RoleRead
 	RoleOf_Workspace_QueryEmailTemplateTransactionalUses       = RoleRead
 	RoleOf_WorkspaceQuery_QueryEmailTemplateTransactionalUses  = RoleRead

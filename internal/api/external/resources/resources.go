@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -65,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -446,6 +448,7 @@ type Converter interface {
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
 	// goverter:useEmptyOnNil:slice
+	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -454,6 +457,8 @@ type Converter interface {
 	// goverter:map . Token | authorToken
 	// goverter:map . Client | authorClient
 	AuthorToResource(source ent.AuthorRecord) externalapi.Author
+	// goverter:useEmptyOnNil:slice
+	AuthorsToResources(source []ent.AuthorRecord) []externalapi.Author
 	// goverter:map UserID ID | optEntityID
 	// goverter:map UserName Name
 	AuthorUserToResource(source ent.Author) externalapi.AuthorUser
@@ -472,6 +477,13 @@ type Converter interface {
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
 	// goverter:useEmptyOnNil:slice
 	RuleDraftReviewToResource(source rules.Review) externalapi.RuleDraftReview
+	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
+	// goverter:map Host.Host Host | optNonEmpty
+	// goverter:map Host.URL URL | optNonEmpty
+	// goverter:map Host.Uses Uses
+	ReviewHostToResource(source knownhosts.Reviewed) externalapi.ReviewHost
+	// goverter:enum:transform value
+	HostUseToResource(source contenthosts.Use) externalapi.HostUse
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
@@ -487,9 +499,13 @@ type Converter interface {
 	ApiTokenToInfo(source *ent.ApiToken) externalapi.ApiTokenInfo
 	// goverter:useEmptyOnNil:slice
 	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.ApiTokenInfo
+	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
+	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
@@ -1616,4 +1632,19 @@ func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 // nilNonEmpty renders a text that may be empty: null for none.
 func nilNonEmpty(s string) externalapi.NilString {
 	return convert.Nil[externalapi.NilString](lo.EmptyableToPtr(s))
+}
+
+// optAuthor is an author that may be absent: the review's Segment author.
+func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
+	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// segmentAuthors are the loaded authors of a Segment, earliest first.
+func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.SegmentAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+// templateAuthors are the loaded authors of a Template, earliest first.
+func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }

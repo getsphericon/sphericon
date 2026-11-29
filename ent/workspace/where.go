@@ -1798,6 +1798,29 @@ func HasSegmentsWith(preds ...predicate.Segment) predicate.Workspace {
 	})
 }
 
+// HasSegmentAuthors applies the HasEdge predicate on the "segment_authors" edge.
+func HasSegmentAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSegmentAuthorsWith applies the HasEdge predicate on the "segment_authors" edge with a given conditions (other predicates).
+func HasSegmentAuthorsWith(preds ...predicate.SegmentAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newSegmentAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEvents applies the HasEdge predicate on the "events" edge.
 func HasEvents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -2135,6 +2158,29 @@ func HasTrackingDomains() predicate.Workspace {
 func HasTrackingDomainsWith(preds ...predicate.TrackingDomain) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newTrackingDomainsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasKnownHosts applies the HasEdge predicate on the "known_hosts" edge.
+func HasKnownHosts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, KnownHostsTable, KnownHostsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasKnownHostsWith applies the HasEdge predicate on the "known_hosts" edge with a given conditions (other predicates).
+func HasKnownHostsWith(preds ...predicate.KnownHost) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newKnownHostsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -2595,6 +2641,29 @@ func HasEmailTemplates() predicate.Workspace {
 func HasEmailTemplatesWith(preds ...predicate.EmailTemplate) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newEmailTemplatesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEmailTemplateAuthors applies the HasEdge predicate on the "email_template_authors" edge.
+func HasEmailTemplateAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateAuthorsTable, EmailTemplateAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEmailTemplateAuthorsWith applies the HasEdge predicate on the "email_template_authors" edge with a given conditions (other predicates).
+func HasEmailTemplateAuthorsWith(preds ...predicate.EmailTemplateAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEmailTemplateAuthorsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

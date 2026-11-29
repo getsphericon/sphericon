@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -53,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -65,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -560,6 +563,21 @@ func (_c *WorkspaceCreate) AddSegments(v ...*Segment) *WorkspaceCreate {
 	return _c.AddSegmentIDs(ids...)
 }
 
+// AddSegmentAuthorIDs adds the "segment_authors" edge to the SegmentAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddSegmentAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddSegmentAuthorIDs(ids...)
+	return _c
+}
+
+// AddSegmentAuthors adds the "segment_authors" edges to the SegmentAuthor entity.
+func (_c *WorkspaceCreate) AddSegmentAuthors(v ...*SegmentAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSegmentAuthorIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_c *WorkspaceCreate) AddEventIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddEventIDs(ids...)
@@ -783,6 +801,21 @@ func (_c *WorkspaceCreate) AddTrackingDomains(v ...*TrackingDomain) *WorkspaceCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddTrackingDomainIDs(ids...)
+}
+
+// AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
+func (_c *WorkspaceCreate) AddKnownHostIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddKnownHostIDs(ids...)
+	return _c
+}
+
+// AddKnownHosts adds the "known_hosts" edges to the KnownHost entity.
+func (_c *WorkspaceCreate) AddKnownHosts(v ...*KnownHost) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddKnownHostIDs(ids...)
 }
 
 // AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
@@ -1083,6 +1116,21 @@ func (_c *WorkspaceCreate) AddEmailTemplates(v ...*EmailTemplate) *WorkspaceCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddEmailTemplateIDs(ids...)
+}
+
+// AddEmailTemplateAuthorIDs adds the "email_template_authors" edge to the EmailTemplateAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddEmailTemplateAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEmailTemplateAuthorIDs(ids...)
+	return _c
+}
+
+// AddEmailTemplateAuthors adds the "email_template_authors" edges to the EmailTemplateAuthor entity.
+func (_c *WorkspaceCreate) AddEmailTemplateAuthors(v ...*EmailTemplateAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEmailTemplateAuthorIDs(ids...)
 }
 
 // AddEmailTemplateTransactionalUseIDs adds the "email_template_transactional_uses" edge to the EmailTemplateTransactionalUse entity by IDs.
@@ -1949,6 +1997,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.SegmentAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentAuthorsTable,
+			Columns: []string{workspace.SegmentAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.EventsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2182,6 +2246,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.KnownHostsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -2502,6 +2582,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(emailtemplate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EmailTemplateAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EmailTemplateAuthorsTable,
+			Columns: []string{workspace.EmailTemplateAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailtemplateauthor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

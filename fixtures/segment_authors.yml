@@ -1,0 +1,19 @@
+# The Authors of a Segment (ADR 0132). A Segment is never approved, so its reads list every row
+# here: these sit on Segments no test reads as a whole. A test that reads authors makes its own by
+# writing.
+- id: 1
+  workspace_id: 1
+  segment_id: 101
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 2
+  workspace_id: 2
+  segment_id: 900
+  kind: user
+  user_id: 2
+  user_name: Jane
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'

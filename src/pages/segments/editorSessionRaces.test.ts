@@ -36,6 +36,7 @@ const RESOURCE: SiteSegmentResource = {
   name: 'Pros',
   condition: { kind: 'group', combinator: 'and', entries: [] },
   archivedAt: null,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }

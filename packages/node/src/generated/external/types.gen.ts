@@ -433,7 +433,7 @@ export type Author = {
    */
   client?: AuthorClient;
   /**
-   * The author's first write since the object was last approved
+   * The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template)
    */
   firstWriteAt: Timestamp;
   /**
@@ -1797,7 +1797,7 @@ export type BroadcastResource = {
 };
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
  */
 export type BroadcastReview = {
   /**
@@ -1808,6 +1808,14 @@ export type BroadcastReview = {
    * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
    */
   authors: Array<Author>;
+  /**
+   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment
+   */
+  segmentAuthor?: Author;
+  /**
+   * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
+   */
+  hosts: Array<ReviewHost>;
 };
 
 /**
@@ -5088,6 +5096,16 @@ export const HoldReason = {
 export type HoldReason = typeof HoldReason[keyof typeof HoldReason];
 
 /**
+ * What a message uses a host for
+ */
+export const HostUse = { LINK: 'link', IMAGE: 'image' } as const;
+
+/**
+ * What a message uses a host for
+ */
+export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+/**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
  * character, which cannot be stored), it was JSON but not an object, or it weighed more than an
  * Event's properties may (32 KiB).
@@ -6266,6 +6284,28 @@ export type RemoveTagStepInput = {
 };
 
 /**
+ * A host the message reaches, or a link whose host is decided per recipient (ADR 0132)
+ */
+export type ReviewHost = {
+  /**
+   * The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per recipient
+   */
+  host?: string;
+  /**
+   * Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its Sending or Tracking domains; false for a link whose host is decided per recipient
+   */
+  new: boolean;
+  /**
+   * What the message uses the host for: a link, an image or both
+   */
+  uses: Array<HostUse>;
+  /**
+   * The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host
+   */
+  url?: string;
+};
+
+/**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
  * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
  * does not.
@@ -6863,6 +6903,10 @@ export type SegmentResource = {
    * When the segment was archived; null while it is kept
    */
   archivedAt?: Timestamp | null;
+  /**
+   * Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved
+   */
+  authors: Array<Author>;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
@@ -8290,6 +8334,10 @@ export type TemplateResource = {
    * Version of the editor that rendered the document; null with it
    */
   editorVersion?: string | null;
+  /**
+   * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
+   */
+  authors: Array<Author>;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
