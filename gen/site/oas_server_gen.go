@@ -316,6 +316,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
 	SiteAutomationsRevert(ctx context.Context, req *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	// SiteAutomationsReview implements SiteAutomations_review operation.
+	//
+	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
+	// it was last published, and the revision that was read on. It warns and never blocks: Publish does
+	// not need it read.
+	//
+	// GET /workspaces/{workspaceId}/automations/{id}/review
+	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*AutomationDraftReview, error)
 	// SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -1151,6 +1159,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
 	SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	// SiteRulesReview implements SiteRules_review operation.
+	//
+	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+	// was last published, and the revision that was read on. It warns and never blocks: Publish does not
+	// need it read.
+	//
+	// GET /workspaces/{workspaceId}/rules/{id}/review
+	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*RuleDraftReview, error)
 	// SiteRulesUpdate implements SiteRules_update operation.
 	//
 	// Update a resource from the site UI.

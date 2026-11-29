@@ -145,6 +145,10 @@ const (
 	EdgeBroadcasts = "broadcasts"
 	// EdgeBroadcastAuthors holds the string denoting the broadcast_authors edge name in mutations.
 	EdgeBroadcastAuthors = "broadcast_authors"
+	// EdgeAutomationAuthors holds the string denoting the automation_authors edge name in mutations.
+	EdgeAutomationAuthors = "automation_authors"
+	// EdgeRuleAuthors holds the string denoting the rule_authors edge name in mutations.
+	EdgeRuleAuthors = "rule_authors"
 	// EdgeBroadcastRecipients holds the string denoting the broadcast_recipients edge name in mutations.
 	EdgeBroadcastRecipients = "broadcast_recipients"
 	// EdgeBroadcastFigures holds the string denoting the broadcast_figures edge name in mutations.
@@ -464,6 +468,20 @@ const (
 	BroadcastAuthorsInverseTable = "broadcast_authors"
 	// BroadcastAuthorsColumn is the table column denoting the broadcast_authors relation/edge.
 	BroadcastAuthorsColumn = "workspace_id"
+	// AutomationAuthorsTable is the table that holds the automation_authors relation/edge.
+	AutomationAuthorsTable = "automation_authors"
+	// AutomationAuthorsInverseTable is the table name for the AutomationAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "automationauthor" package.
+	AutomationAuthorsInverseTable = "automation_authors"
+	// AutomationAuthorsColumn is the table column denoting the automation_authors relation/edge.
+	AutomationAuthorsColumn = "workspace_id"
+	// RuleAuthorsTable is the table that holds the rule_authors relation/edge.
+	RuleAuthorsTable = "rule_authors"
+	// RuleAuthorsInverseTable is the table name for the RuleAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "ruleauthor" package.
+	RuleAuthorsInverseTable = "rule_authors"
+	// RuleAuthorsColumn is the table column denoting the rule_authors relation/edge.
+	RuleAuthorsColumn = "workspace_id"
 	// BroadcastRecipientsTable is the table that holds the broadcast_recipients relation/edge.
 	BroadcastRecipientsTable = "broadcast_recipients"
 	// BroadcastRecipientsInverseTable is the table name for the BroadcastRecipient entity.
@@ -1505,6 +1523,34 @@ func ByBroadcastAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
+// ByAutomationAuthorsCount orders the results by automation_authors count.
+func ByAutomationAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAutomationAuthorsStep(), opts...)
+	}
+}
+
+// ByAutomationAuthors orders the results by automation_authors terms.
+func ByAutomationAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByRuleAuthorsCount orders the results by rule_authors count.
+func ByRuleAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRuleAuthorsStep(), opts...)
+	}
+}
+
+// ByRuleAuthors orders the results by rule_authors terms.
+func ByRuleAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRuleAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastRecipientsCount orders the results by broadcast_recipients count.
 func ByBroadcastRecipientsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2244,6 +2290,20 @@ func newBroadcastAuthorsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(BroadcastAuthorsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastAuthorsTable, BroadcastAuthorsColumn),
+	)
+}
+func newAutomationAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AutomationAuthorsTable, AutomationAuthorsColumn),
+	)
+}
+func newRuleAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RuleAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RuleAuthorsTable, RuleAuthorsColumn),
 	)
 }
 func newBroadcastRecipientsStep() *sqlgraph.Step {

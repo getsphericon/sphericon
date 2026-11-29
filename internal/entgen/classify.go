@@ -53,9 +53,13 @@ type entity struct {
 	revision   *gen.Field
 	timestamps []*gen.Field
 	audit      *Audit
-	// authors is the author table of an entity with Authored fields (schema.AuthorsOf names it), and
-	// authorsOf the entity an author table keeps the authors of.
+	// authors is the author table of an authored object (schema.AuthorsOf names it), and authorsOf
+	// the entity an author table keeps the authors of.
 	authors, authorsOf *gen.Type
+	// through is the edge schema.AuthoredThrough names, and path how a write of an entity with
+	// Authored fields reaches the object whose authors it records.
+	through *gen.Edge
+	path    *AuthorPath
 	// version and versionOwner are, for a Versioned definition, its version entity and the
 	// version's column that names its owner.
 	version      *gen.Type
@@ -94,6 +98,7 @@ func Classify(g *gen.Graph) (*Schema, []Problem) {
 	for _, n := range g.Nodes {
 		c.relate(n)
 	}
+	c.resolveAuthors()
 	for _, n := range g.Nodes {
 		c.check(n)
 	}
@@ -209,6 +214,9 @@ func (c *checker) relate(n *gen.Type) {
 	if of, ok := decode[schema.AuthorsOf](c, n.Name, n.Annotations); ok {
 		c.relateAuthors(n, of)
 	}
+	if through, ok := decode[schema.AuthoredThrough](c, n.Name, n.Annotations); ok {
+		e.through = c.authoredThrough(n, through)
+	}
 	for _, f := range n.Fields {
 		if t := c.refTarget(n, f); t != nil {
 			e.refs = append(e.refs, ScopedRef{Field: f, Target: t})
@@ -238,12 +246,9 @@ func (c *checker) relate(n *gen.Type) {
 }
 
 // relateAuthors makes the author table n the authors of the entity its marker names, a problem when
-// that is no Workspace-owned entity with Authored fields or already has an author table.
+// that is no Workspace-owned entity or already has an author table. Whether anything records in it
+// is resolveAuthors'.
 func (c *checker) relateAuthors(n *gen.Type, of schema.AuthorsOf) {
-	problem := func(why string) {
-		c.add(Problem{Entity: n.Name, Rule: RuleAuthorsWithoutAuthored, Message: fmt.Sprintf(
-			"an author table keeps the authors of a Workspace-owned entity with schema.Authored fields: %q %s", of.Entity, why)})
-	}
 	for _, t := range c.s.graph.Nodes {
 		if t.Name != of.Entity {
 			continue
@@ -251,18 +256,96 @@ func (c *checker) relateAuthors(n *gen.Type, of schema.AuthorsOf) {
 		owner := c.s.entities[t]
 		switch {
 		case !owner.kind.WorkspaceOwned:
-			problem("is not Workspace-owned")
-		case len(c.s.fieldsOf(t, func(a *fieldAnnotations) bool { return a.authored })) == 0:
-			problem("has no schema.Authored field: annotate its content fields or drop the table")
+			c.authorsProblem(n, of.Entity, "is not Workspace-owned")
 		case owner.authors != nil:
-			problem("has an author table already: " + owner.authors.Name)
+			c.authorsProblem(n, of.Entity, "has an author table already: "+owner.authors.Name)
 		default:
 			owner.authors = n
 			c.s.entities[n].authorsOf = t
 		}
 		return
 	}
-	problem("is no entity of the schema")
+	c.authorsProblem(n, of.Entity, "is no entity of the schema")
+}
+
+func (c *checker) authorsProblem(n *gen.Type, object, why string) {
+	c.add(Problem{Entity: n.Name, Rule: RuleAuthorsWithoutAuthored, Message: fmt.Sprintf(
+		"an author table keeps the authors of a Workspace-owned entity with schema.Authored fields: %q %s", object, why)})
+}
+
+// authoredThrough resolves the edge schema.AuthoredThrough names on n: a unique, required edge
+// with a field, so that every row names the entity it is authored through.
+func (c *checker) authoredThrough(n *gen.Type, through schema.AuthoredThrough) *gen.Edge {
+	for _, edge := range n.Edges {
+		if edge.Name != through.Edge {
+			continue
+		}
+		if !edge.Unique || edge.Optional || edge.Field() == nil {
+			c.add(Problem{Entity: n.Name, Rule: RuleAuthoredThrough, Message: fmt.Sprintf(
+				"schema.AuthoredThrough names the edge %q, which is not a required unique edge with a field: "+
+					"a row without the entity it is authored through has nowhere to record its author", through.Edge)})
+			return nil
+		}
+		return edge
+	}
+	c.add(Problem{Entity: n.Name, Rule: RuleAuthoredThrough, Message: fmt.Sprintf(
+		"schema.AuthoredThrough names the edge %q, which %s does not have", through.Edge, n.Name)})
+	return nil
+}
+
+// AuthorPath is how a write of an entity with Authored fields reaches the object whose authors it
+// records (ADR 0132): the object, its author table, and the edges it is authored through, the
+// entity's own first; no edges when the entity is the object itself.
+type AuthorPath struct {
+	Object, Table *gen.Type
+	Hops          []AuthorHop
+}
+
+// AuthorHop is one edge of an AuthorPath: From's Field names a row of To.
+type AuthorHop struct {
+	From  *gen.Type
+	Field *gen.Field
+	To    *gen.Type
+}
+
+// resolveAuthors gives every entity with Authored fields its AuthorPath, after relate has linked
+// every author table to its object and read every schema.AuthoredThrough, and finds an author
+// table nothing records in.
+func (c *checker) resolveAuthors() {
+	recorded := map[*gen.Type]bool{}
+	for _, n := range c.s.graph.Nodes {
+		if len(c.s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })) == 0 {
+			continue
+		}
+		if p := c.authorPath(n, map[*gen.Type]bool{}); p != nil {
+			c.s.entities[n].path = p
+			recorded[p.Object] = true
+		}
+	}
+	for _, n := range c.s.graph.Nodes {
+		if object := c.s.entities[n].authorsOf; object != nil && !recorded[object] {
+			c.authorsProblem(n, object.Name, "has no schema.Authored field, nor an entity authored through it: annotate its content fields or drop the table")
+		}
+	}
+}
+
+// authorPath is the path from n to the object it records its authors on, nil when its edges reach
+// no author table (or come back to n).
+func (c *checker) authorPath(n *gen.Type, seen map[*gen.Type]bool) *AuthorPath {
+	e := c.s.entities[n]
+	if e.authors != nil {
+		return &AuthorPath{Object: n, Table: e.authors}
+	}
+	if e.through == nil || seen[n] {
+		return nil
+	}
+	seen[n] = true
+	next := c.authorPath(e.through.Type, seen)
+	if next == nil {
+		return nil
+	}
+	hop := AuthorHop{From: n, Field: e.through.Field(), To: e.through.Type}
+	return &AuthorPath{Object: next.Object, Table: next.Table, Hops: append([]AuthorHop{hop}, next.Hops...)}
 }
 
 // audit resolves the Audited annotation a of n, a problem for each name it gets wrong.

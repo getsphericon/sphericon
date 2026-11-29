@@ -207,6 +207,84 @@ var (
 			},
 		},
 	}
+	// AutomationAuthorsColumns holds the columns for the "automation_authors" table.
+	AutomationAuthorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AutomationAuthorsTable holds the schema information for the "automation_authors" table.
+	AutomationAuthorsTable = &schema.Table{
+		Name:       "automation_authors",
+		Columns:    AutomationAuthorsColumns,
+		PrimaryKey: []*schema.Column{AutomationAuthorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "automation_authors_automations_automation",
+				Columns:    []*schema.Column{AutomationAuthorsColumns[9]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "automation_authors_users_user",
+				Columns:    []*schema.Column{AutomationAuthorsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "automation_authors_api_tokens_token",
+				Columns:    []*schema.Column{AutomationAuthorsColumns[11]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "automation_authors_workspaces_automation_authors",
+				Columns:    []*schema.Column{AutomationAuthorsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "automation_authors_unapproved",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationAuthorsColumns[12], AutomationAuthorsColumns[9], AutomationAuthorsColumns[3], AutomationAuthorsColumns[10], AutomationAuthorsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+				},
+			},
+			{
+				Name:    "automationauthor_workspace_id_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationAuthorsColumns[12], AutomationAuthorsColumns[9]},
+			},
+			{
+				Name:    "automationauthor_workspace_id_kind_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationAuthorsColumns[12], AutomationAuthorsColumns[3], AutomationAuthorsColumns[9]},
+			},
+			{
+				Name:    "automationauthor_workspace_id_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationAuthorsColumns[12], AutomationAuthorsColumns[11]},
+			},
+			{
+				Name:    "automationauthor_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationAuthorsColumns[10]},
+			},
+		},
+	}
 	// AutomationFiguresColumns holds the columns for the "automation_figures" table.
 	AutomationFiguresColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -3253,6 +3331,84 @@ var (
 			},
 		},
 	}
+	// RuleAuthorsColumns holds the columns for the "rule_authors" table.
+	RuleAuthorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "rule_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// RuleAuthorsTable holds the schema information for the "rule_authors" table.
+	RuleAuthorsTable = &schema.Table{
+		Name:       "rule_authors",
+		Columns:    RuleAuthorsColumns,
+		PrimaryKey: []*schema.Column{RuleAuthorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "rule_authors_rules_rule",
+				Columns:    []*schema.Column{RuleAuthorsColumns[9]},
+				RefColumns: []*schema.Column{RulesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "rule_authors_users_user",
+				Columns:    []*schema.Column{RuleAuthorsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "rule_authors_api_tokens_token",
+				Columns:    []*schema.Column{RuleAuthorsColumns[11]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "rule_authors_workspaces_rule_authors",
+				Columns:    []*schema.Column{RuleAuthorsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "rule_authors_unapproved",
+				Unique:  true,
+				Columns: []*schema.Column{RuleAuthorsColumns[12], RuleAuthorsColumns[9], RuleAuthorsColumns[3], RuleAuthorsColumns[10], RuleAuthorsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+				},
+			},
+			{
+				Name:    "ruleauthor_workspace_id_rule_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleAuthorsColumns[12], RuleAuthorsColumns[9]},
+			},
+			{
+				Name:    "ruleauthor_workspace_id_kind_rule_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleAuthorsColumns[12], RuleAuthorsColumns[3], RuleAuthorsColumns[9]},
+			},
+			{
+				Name:    "ruleauthor_workspace_id_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleAuthorsColumns[12], RuleAuthorsColumns[11]},
+			},
+			{
+				Name:    "ruleauthor_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleAuthorsColumns[10]},
+			},
+		},
+	}
 	// RuleFiringsColumns holds the columns for the "rule_firings" table.
 	RuleFiringsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4431,6 +4587,7 @@ var (
 		AuditEntriesTable,
 		AuthAttemptsTable,
 		AutomationsTable,
+		AutomationAuthorsTable,
 		AutomationFiguresTable,
 		AutomationOccurrenceCursorsTable,
 		AutomationRunsTable,
@@ -4493,6 +4650,7 @@ var (
 		ProviderLimitersTable,
 		RecoveryCodesTable,
 		RulesTable,
+		RuleAuthorsTable,
 		RuleFiringsTable,
 		RuleVersionsTable,
 		RuleVersionTriggersTable,
@@ -4561,6 +4719,17 @@ func init() {
 	}
 	AutomationsTable.Annotation.Checks = map[string]string{
 		"automations_status_check": "status IN ('active', 'inactive')",
+	}
+	AutomationAuthorsTable.ForeignKeys[0].RefTable = AutomationsTable
+	AutomationAuthorsTable.ForeignKeys[1].RefTable = UsersTable
+	AutomationAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
+	AutomationAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	AutomationAuthorsTable.Annotation = &entsql.Annotation{
+		Table: "automation_authors",
+	}
+	AutomationAuthorsTable.Annotation.Checks = map[string]string{
+		"automation_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
+		"automation_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
 	}
 	AutomationFiguresTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationFiguresTable.ForeignKeys[1].RefTable = AutomationVersionsTable
@@ -5064,6 +5233,17 @@ func init() {
 	}
 	RulesTable.Annotation.Checks = map[string]string{
 		"rules_status_check": "status IN ('active', 'inactive')",
+	}
+	RuleAuthorsTable.ForeignKeys[0].RefTable = RulesTable
+	RuleAuthorsTable.ForeignKeys[1].RefTable = UsersTable
+	RuleAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
+	RuleAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	RuleAuthorsTable.Annotation = &entsql.Annotation{
+		Table: "rule_authors",
+	}
+	RuleAuthorsTable.Annotation.Checks = map[string]string{
+		"rule_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
+		"rule_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
 	}
 	RuleFiringsTable.ForeignKeys[0].RefTable = RulesTable
 	RuleFiringsTable.ForeignKeys[1].RefTable = ContactsTable

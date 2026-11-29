@@ -148,6 +148,19 @@ interface SiteAutomations
     @body body: RevisionInput,
   ): SiteAutomationResource | Problem;
 
+  /**
+   * What publishing the automation would approve (ADR 0132): every author of a change to its draft
+   * since it was last published, and the revision that was read on. It warns and never blocks:
+   * Publish does not need it read.
+   */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  review(...ResourceParameters<SiteAutomationResource>):
+    | AutomationDraftReview
+    | Problem;
+
   /** Deactivate an automation (stops new enrollments). 409 when it is archived. */
   @action("deactivate")
   @autoRoute

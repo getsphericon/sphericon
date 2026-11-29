@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -70,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -221,6 +223,21 @@ func init() {
 	automationDescName := automationFields[1].Descriptor()
 	// automation.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	automation.NameValidator = automationDescName.Validators[0].(func(string) error)
+	automationauthorMixin := schema.AutomationAuthor{}.Mixin()
+	automationauthorMixinFields0 := automationauthorMixin[0].Fields()
+	_ = automationauthorMixinFields0
+	automationauthorFields := schema.AutomationAuthor{}.Fields()
+	_ = automationauthorFields
+	// automationauthorDescCreatedAt is the schema descriptor for created_at field.
+	automationauthorDescCreatedAt := automationauthorMixinFields0[0].Descriptor()
+	// automationauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	automationauthor.DefaultCreatedAt = automationauthorDescCreatedAt.Default.(func() time.Time)
+	// automationauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	automationauthorDescUpdatedAt := automationauthorMixinFields0[1].Descriptor()
+	// automationauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	automationauthor.DefaultUpdatedAt = automationauthorDescUpdatedAt.Default.(func() time.Time)
+	// automationauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	automationauthor.UpdateDefaultUpdatedAt = automationauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	automationfigureMixin := schema.AutomationFigure{}.Mixin()
 	automationfigureMixinFields0 := automationfigureMixin[0].Fields()
 	_ = automationfigureMixinFields0
@@ -1856,6 +1873,21 @@ func init() {
 	ruleDescName := ruleFields[1].Descriptor()
 	// rule.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	rule.NameValidator = ruleDescName.Validators[0].(func(string) error)
+	ruleauthorMixin := schema.RuleAuthor{}.Mixin()
+	ruleauthorMixinFields0 := ruleauthorMixin[0].Fields()
+	_ = ruleauthorMixinFields0
+	ruleauthorFields := schema.RuleAuthor{}.Fields()
+	_ = ruleauthorFields
+	// ruleauthorDescCreatedAt is the schema descriptor for created_at field.
+	ruleauthorDescCreatedAt := ruleauthorMixinFields0[0].Descriptor()
+	// ruleauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ruleauthor.DefaultCreatedAt = ruleauthorDescCreatedAt.Default.(func() time.Time)
+	// ruleauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	ruleauthorDescUpdatedAt := ruleauthorMixinFields0[1].Descriptor()
+	// ruleauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ruleauthor.DefaultUpdatedAt = ruleauthorDescUpdatedAt.Default.(func() time.Time)
+	// ruleauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ruleauthor.UpdateDefaultUpdatedAt = ruleauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	rulefiringMixin := schema.RuleFiring{}.Mixin()
 	rulefiringMixinFields0 := rulefiringMixin[0].Fields()
 	_ = rulefiringMixinFields0

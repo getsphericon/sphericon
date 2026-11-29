@@ -64,7 +64,9 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   client, reads them after and records one entry per row whose audited fields changed (every row, for
   a Versioned definition's move: an edit of its draft changes only the version rows). The same write of an
   entity with `Authored` fields records the scope's Author in its author table when it creates a row or
-  changes one of those fields (`ent/template/scoped_author.tmpl`, ADR 0132). A template never
+  changes one of those fields (`ent/template/scoped_author.tmpl`, ADR 0132); an entity marked
+  `AuthoredThrough` records it in the table of the entity its edges reach (a version on its owner, a
+  version's Trigger event through the version). A template never
   touches ent's unexported fields: an ent upgrade can neither break the build there nor move a write
   out of its transaction (`TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens` commits on a real
   database to catch it, for the create, updates and deletes of the registry). The verbs of an

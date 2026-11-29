@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -41,7 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
@@ -56,7 +56,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
-	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -65,11 +64,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
-	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -101,7 +100,6 @@ type WorkspaceQuery struct {
 	withContactTags                    *ContactTagQuery
 	withContactDates                   *ContactDateQuery
 	withSegments                       *SegmentQuery
-	withSegmentAuthors                 *SegmentAuthorQuery
 	withEvents                         *EventQuery
 	withEventJournalEntries            *EventJournalEntryQuery
 	withOrders                         *OrderQuery
@@ -117,7 +115,6 @@ type WorkspaceQuery struct {
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
 	withTrackingDomains                *TrackingDomainQuery
-	withKnownHosts                     *KnownHostQuery
 	withProviderLimiters               *ProviderLimiterQuery
 	withSendCapLimiters                *SendCapLimiterQuery
 	withHolds                          *HoldQuery
@@ -130,13 +127,14 @@ type WorkspaceQuery struct {
 	withSendingWindows                 *SendingWindowQuery
 	withBroadcasts                     *BroadcastQuery
 	withBroadcastAuthors               *BroadcastAuthorQuery
+	withAutomationAuthors              *AutomationAuthorQuery
+	withRuleAuthors                    *RuleAuthorQuery
 	withBroadcastRecipients            *BroadcastRecipientQuery
 	withBroadcastFigures               *BroadcastFigureQuery
 	withAutomationFigures              *AutomationFigureQuery
 	withAutomationSkippedEntries       *AutomationSkippedEntryQuery
 	withAutomationOccurrenceCursors    *AutomationOccurrenceCursorQuery
 	withEmailTemplates                 *EmailTemplateQuery
-	withEmailTemplateAuthors           *EmailTemplateAuthorQuery
 	withEmailTemplateTransactionalUses *EmailTemplateTransactionalUseQuery
 	withBrandKits                      *BrandKitQuery
 	withIdentitySecrets                *IdentitySecretQuery
@@ -328,28 +326,6 @@ func (_q *WorkspaceQuery) QuerySegments() *SegmentQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(segment.Table, segment.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentsTable, workspace.SegmentsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QuerySegmentAuthors chains the current query on the "segment_authors" edge.
-func (_q *WorkspaceQuery) QuerySegmentAuthors() *SegmentAuthorQuery {
-	query := (&SegmentAuthorClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentAuthorsTable, workspace.SegmentAuthorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -687,28 +663,6 @@ func (_q *WorkspaceQuery) QueryTrackingDomains() *TrackingDomainQuery {
 	return query
 }
 
-// QueryKnownHosts chains the current query on the "known_hosts" edge.
-func (_q *WorkspaceQuery) QueryKnownHosts() *KnownHostQuery {
-	query := (&KnownHostClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(knownhost.Table, knownhost.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.KnownHostsTable, workspace.KnownHostsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryProviderLimiters chains the current query on the "provider_limiters" edge.
 func (_q *WorkspaceQuery) QueryProviderLimiters() *ProviderLimiterQuery {
 	query := (&ProviderLimiterClient{config: _q.config}).Query()
@@ -973,6 +927,50 @@ func (_q *WorkspaceQuery) QueryBroadcastAuthors() *BroadcastAuthorQuery {
 	return query
 }
 
+// QueryAutomationAuthors chains the current query on the "automation_authors" edge.
+func (_q *WorkspaceQuery) QueryAutomationAuthors() *AutomationAuthorQuery {
+	query := (&AutomationAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(automationauthor.Table, automationauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationAuthorsTable, workspace.AutomationAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRuleAuthors chains the current query on the "rule_authors" edge.
+func (_q *WorkspaceQuery) QueryRuleAuthors() *RuleAuthorQuery {
+	query := (&RuleAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(ruleauthor.Table, ruleauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RuleAuthorsTable, workspace.RuleAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryBroadcastRecipients chains the current query on the "broadcast_recipients" edge.
 func (_q *WorkspaceQuery) QueryBroadcastRecipients() *BroadcastRecipientQuery {
 	query := (&BroadcastRecipientClient{config: _q.config}).Query()
@@ -1098,28 +1096,6 @@ func (_q *WorkspaceQuery) QueryEmailTemplates() *EmailTemplateQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(emailtemplate.Table, emailtemplate.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EmailTemplatesTable, workspace.EmailTemplatesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryEmailTemplateAuthors chains the current query on the "email_template_authors" edge.
-func (_q *WorkspaceQuery) QueryEmailTemplateAuthors() *EmailTemplateAuthorQuery {
-	query := (&EmailTemplateAuthorClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(emailtemplateauthor.Table, emailtemplateauthor.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EmailTemplateAuthorsTable, workspace.EmailTemplateAuthorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1963,7 +1939,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withContactTags:                    _q.withContactTags.Clone(),
 		withContactDates:                   _q.withContactDates.Clone(),
 		withSegments:                       _q.withSegments.Clone(),
-		withSegmentAuthors:                 _q.withSegmentAuthors.Clone(),
 		withEvents:                         _q.withEvents.Clone(),
 		withEventJournalEntries:            _q.withEventJournalEntries.Clone(),
 		withOrders:                         _q.withOrders.Clone(),
@@ -1979,7 +1954,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
-		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withProviderLimiters:               _q.withProviderLimiters.Clone(),
 		withSendCapLimiters:                _q.withSendCapLimiters.Clone(),
 		withHolds:                          _q.withHolds.Clone(),
@@ -1992,13 +1966,14 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingWindows:                 _q.withSendingWindows.Clone(),
 		withBroadcasts:                     _q.withBroadcasts.Clone(),
 		withBroadcastAuthors:               _q.withBroadcastAuthors.Clone(),
+		withAutomationAuthors:              _q.withAutomationAuthors.Clone(),
+		withRuleAuthors:                    _q.withRuleAuthors.Clone(),
 		withBroadcastRecipients:            _q.withBroadcastRecipients.Clone(),
 		withBroadcastFigures:               _q.withBroadcastFigures.Clone(),
 		withAutomationFigures:              _q.withAutomationFigures.Clone(),
 		withAutomationSkippedEntries:       _q.withAutomationSkippedEntries.Clone(),
 		withAutomationOccurrenceCursors:    _q.withAutomationOccurrenceCursors.Clone(),
 		withEmailTemplates:                 _q.withEmailTemplates.Clone(),
-		withEmailTemplateAuthors:           _q.withEmailTemplateAuthors.Clone(),
 		withEmailTemplateTransactionalUses: _q.withEmailTemplateTransactionalUses.Clone(),
 		withBrandKits:                      _q.withBrandKits.Clone(),
 		withIdentitySecrets:                _q.withIdentitySecrets.Clone(),
@@ -2098,17 +2073,6 @@ func (_q *WorkspaceQuery) WithSegments(opts ...func(*SegmentQuery)) *WorkspaceQu
 		opt(query)
 	}
 	_q.withSegments = query
-	return _q
-}
-
-// WithSegmentAuthors tells the query-builder to eager-load the nodes that are connected to
-// the "segment_authors" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithSegmentAuthors(opts ...func(*SegmentAuthorQuery)) *WorkspaceQuery {
-	query := (&SegmentAuthorClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withSegmentAuthors = query
 	return _q
 }
 
@@ -2277,17 +2241,6 @@ func (_q *WorkspaceQuery) WithTrackingDomains(opts ...func(*TrackingDomainQuery)
 	return _q
 }
 
-// WithKnownHosts tells the query-builder to eager-load the nodes that are connected to
-// the "known_hosts" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithKnownHosts(opts ...func(*KnownHostQuery)) *WorkspaceQuery {
-	query := (&KnownHostClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withKnownHosts = query
-	return _q
-}
-
 // WithProviderLimiters tells the query-builder to eager-load the nodes that are connected to
 // the "provider_limiters" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithProviderLimiters(opts ...func(*ProviderLimiterQuery)) *WorkspaceQuery {
@@ -2420,6 +2373,28 @@ func (_q *WorkspaceQuery) WithBroadcastAuthors(opts ...func(*BroadcastAuthorQuer
 	return _q
 }
 
+// WithAutomationAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "automation_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAutomationAuthors(opts ...func(*AutomationAuthorQuery)) *WorkspaceQuery {
+	query := (&AutomationAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomationAuthors = query
+	return _q
+}
+
+// WithRuleAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "rule_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithRuleAuthors(opts ...func(*RuleAuthorQuery)) *WorkspaceQuery {
+	query := (&RuleAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRuleAuthors = query
+	return _q
+}
+
 // WithBroadcastRecipients tells the query-builder to eager-load the nodes that are connected to
 // the "broadcast_recipients" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithBroadcastRecipients(opts ...func(*BroadcastRecipientQuery)) *WorkspaceQuery {
@@ -2483,17 +2458,6 @@ func (_q *WorkspaceQuery) WithEmailTemplates(opts ...func(*EmailTemplateQuery)) 
 		opt(query)
 	}
 	_q.withEmailTemplates = query
-	return _q
-}
-
-// WithEmailTemplateAuthors tells the query-builder to eager-load the nodes that are connected to
-// the "email_template_authors" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithEmailTemplateAuthors(opts ...func(*EmailTemplateAuthorQuery)) *WorkspaceQuery {
-	query := (&EmailTemplateAuthorClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withEmailTemplateAuthors = query
 	return _q
 }
 
@@ -2894,14 +2858,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [71]bool{
+		loadedTypes = [70]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
 			_q.withContactTags != nil,
 			_q.withContactDates != nil,
 			_q.withSegments != nil,
-			_q.withSegmentAuthors != nil,
 			_q.withEvents != nil,
 			_q.withEventJournalEntries != nil,
 			_q.withOrders != nil,
@@ -2917,7 +2880,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
 			_q.withTrackingDomains != nil,
-			_q.withKnownHosts != nil,
 			_q.withProviderLimiters != nil,
 			_q.withSendCapLimiters != nil,
 			_q.withHolds != nil,
@@ -2930,13 +2892,14 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingWindows != nil,
 			_q.withBroadcasts != nil,
 			_q.withBroadcastAuthors != nil,
+			_q.withAutomationAuthors != nil,
+			_q.withRuleAuthors != nil,
 			_q.withBroadcastRecipients != nil,
 			_q.withBroadcastFigures != nil,
 			_q.withAutomationFigures != nil,
 			_q.withAutomationSkippedEntries != nil,
 			_q.withAutomationOccurrenceCursors != nil,
 			_q.withEmailTemplates != nil,
-			_q.withEmailTemplateAuthors != nil,
 			_q.withEmailTemplateTransactionalUses != nil,
 			_q.withBrandKits != nil,
 			_q.withIdentitySecrets != nil,
@@ -3028,13 +2991,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadSegments(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Segments = []*Segment{} },
 			func(n *Workspace, e *Segment) { n.Edges.Segments = append(n.Edges.Segments, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withSegmentAuthors; query != nil {
-		if err := _q.loadSegmentAuthors(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.SegmentAuthors = []*SegmentAuthor{} },
-			func(n *Workspace, e *SegmentAuthor) { n.Edges.SegmentAuthors = append(n.Edges.SegmentAuthors, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -3145,13 +3101,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
-	if query := _q.withKnownHosts; query != nil {
-		if err := _q.loadKnownHosts(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.KnownHosts = []*KnownHost{} },
-			func(n *Workspace, e *KnownHost) { n.Edges.KnownHosts = append(n.Edges.KnownHosts, e) }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withProviderLimiters; query != nil {
 		if err := _q.loadProviderLimiters(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.ProviderLimiters = []*ProviderLimiter{} },
@@ -3242,6 +3191,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withAutomationAuthors; query != nil {
+		if err := _q.loadAutomationAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AutomationAuthors = []*AutomationAuthor{} },
+			func(n *Workspace, e *AutomationAuthor) {
+				n.Edges.AutomationAuthors = append(n.Edges.AutomationAuthors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRuleAuthors; query != nil {
+		if err := _q.loadRuleAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.RuleAuthors = []*RuleAuthor{} },
+			func(n *Workspace, e *RuleAuthor) { n.Edges.RuleAuthors = append(n.Edges.RuleAuthors, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withBroadcastRecipients; query != nil {
 		if err := _q.loadBroadcastRecipients(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.BroadcastRecipients = []*BroadcastRecipient{} },
@@ -3289,15 +3254,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadEmailTemplates(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.EmailTemplates = []*EmailTemplate{} },
 			func(n *Workspace, e *EmailTemplate) { n.Edges.EmailTemplates = append(n.Edges.EmailTemplates, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withEmailTemplateAuthors; query != nil {
-		if err := _q.loadEmailTemplateAuthors(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.EmailTemplateAuthors = []*EmailTemplateAuthor{} },
-			func(n *Workspace, e *EmailTemplateAuthor) {
-				n.Edges.EmailTemplateAuthors = append(n.Edges.EmailTemplateAuthors, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -3687,36 +3643,6 @@ func (_q *WorkspaceQuery) loadSegments(ctx context.Context, query *SegmentQuery,
 	}
 	query.Where(predicate.Segment(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.SegmentsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadSegmentAuthors(ctx context.Context, query *SegmentAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *SegmentAuthor)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(segmentauthor.FieldWorkspaceID)
-	}
-	query.Where(predicate.SegmentAuthor(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.SegmentAuthorsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -4185,36 +4111,6 @@ func (_q *WorkspaceQuery) loadTrackingDomains(ctx context.Context, query *Tracki
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadKnownHosts(ctx context.Context, query *KnownHostQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *KnownHost)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(knownhost.FieldWorkspaceID)
-	}
-	query.Where(predicate.KnownHost(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.KnownHostsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *WorkspaceQuery) loadProviderLimiters(ctx context.Context, query *ProviderLimiterQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ProviderLimiter)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -4575,6 +4471,66 @@ func (_q *WorkspaceQuery) loadBroadcastAuthors(ctx context.Context, query *Broad
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadAutomationAuthors(ctx context.Context, query *AutomationAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(automationauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.AutomationAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AutomationAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadRuleAuthors(ctx context.Context, query *RuleAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *RuleAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(ruleauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.RuleAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.RuleAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadBroadcastRecipients(ctx context.Context, query *BroadcastRecipientQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastRecipient)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -4740,36 +4696,6 @@ func (_q *WorkspaceQuery) loadEmailTemplates(ctx context.Context, query *EmailTe
 	}
 	query.Where(predicate.EmailTemplate(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.EmailTemplatesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadEmailTemplateAuthors(ctx context.Context, query *EmailTemplateAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *EmailTemplateAuthor)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(emailtemplateauthor.FieldWorkspaceID)
-	}
-	query.Where(predicate.EmailTemplateAuthor(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.EmailTemplateAuthorsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
