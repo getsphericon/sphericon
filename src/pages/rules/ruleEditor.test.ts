@@ -2,6 +2,7 @@ import { expect, expectTypeOf, test } from 'vitest'
 import type { z } from 'zod'
 
 import type { RuleConditionInput } from '../../generated/site/types.gen.ts'
+import { EMPTY_CONDITION } from '../../test/payloads.ts'
 import { ruleSchema } from './ruleEditor.ts'
 
 // The generated create input reaches the Condition through a lazy schema typed any: what the
@@ -37,7 +38,7 @@ test("an action is sent with its own kind's fields alone", () => {
   const payload = ruleSchema.update.parse({
     name: 'Tag signups',
     triggerEvents: ['signed_up'],
-    condition: { kind: 'group', combinator: 'and', entries: [] },
+    condition: EMPTY_CONDITION,
     actions: [{ type: 'apply_tag', tag: 'vip', automationId: 'x', secret: 'not a secret' }],
   })
 

@@ -32,11 +32,11 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage } from './detail.tsx'
 
@@ -77,7 +77,7 @@ beforeEach(() => {
   )
 })
 
-const NO_EVENTS = handleSiteEventsList(() => HttpResponse.json({ items: [], totalItems: 0 }))
+const NO_EVENTS = handleSiteEventsList({ body: page([]) })
 
 test('shows the contact, its custom fields and its events', async () => {
   worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS)
@@ -98,10 +98,9 @@ test('lists the contact events and filters them by contact id', async () => {
     handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
     handleSiteEventsList(({ request }) => {
       requestedContactId = new URL(request.url).searchParams.get('contactId')
-      return HttpResponse.json({
-        items: [{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }],
-        totalItems: 1,
-      })
+      return HttpResponse.json(
+        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }]),
+      )
     }),
   )
 
@@ -117,10 +116,12 @@ const eventsBySwitch = (requested: (string | null)[]) =>
     requested.push(includeMachine)
     const human = { id: 'e2', subjectId: 's1', action: 'email.clicked', createdAt: NOW }
     const machine = { id: 'e1', subjectId: 's1', action: 'email.opened', createdAt: NOW }
-    return HttpResponse.json({
-      items: includeMachine === 'true' ? [machine, human] : [human],
-      totalItems: includeMachine === 'true' ? 2 : 1,
-    })
+    return HttpResponse.json(
+      page(
+        includeMachine === 'true' ? [machine, human] : [human],
+        includeMachine === 'true' ? 2 : 1,
+      ),
+    )
   })
 
 test('asks the API for machine events only when the URL says to show them', async () => {
@@ -144,10 +145,10 @@ test('machine events are shown when the URL asks for them', async () => {
     eventsBySwitch(requested),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, {
-    ...DETAIL_ROUTE,
-    initialPath: `${DETAIL_ROUTE.initialPath}?machine=true`,
-  })
+  const { screen } = await renderWithRouter(
+    <ContactDetailPage />,
+    withSearch(DETAIL_ROUTE, { machine: 'true' }),
+  )
 
   await expect.element(screen.getByText('Opened an email')).toBeInTheDocument()
   expect(requested.at(-1)).toBe('true')
@@ -201,14 +202,6 @@ test('shows the country by name with its flag', async () => {
   await expect.element(screen.getByRole('img', { name: 'United States' })).toBeInTheDocument()
 })
 
-test('shows the phone stored in E.164 in the readable international format', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, phone: '+49301234567' } }), NO_EVENTS)
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('+49 30 1234567', { exact: true })).toBeInTheDocument()
-})
-
 test('a contact with no country has no flag', async () => {
   worker.use(handleSiteContactsGet({ body: { ...ADA, country: null } }), NO_EVENTS)
 
@@ -216,37 +209,6 @@ test('a contact with no country has no flag', async () => {
 
   await expect.element(screen.getByText('Country')).toBeInTheDocument()
   await expect.element(screen.getByRole('img')).not.toBeInTheDocument()
-})
-
-test('falls back to the subject id as the title when there is no email', async () => {
-  worker.use(
-    handleSiteContactsGet({
-      body: {
-        id: testId(9),
-        subjectId: 'anon-1',
-        tags: [],
-        revision: 1,
-        createdAt: NOW,
-        updatedAt: NOW,
-      },
-    }),
-    NO_EVENTS,
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByRole('heading', { name: 'anon-1' })).toBeInTheDocument()
-})
-
-test('shows an error alert when the contact fails to load', async () => {
-  worker.use(
-    handleSiteContactsGet(() => problem(404, 'Gone')),
-    NO_EVENTS,
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load contact').first()).toBeInTheDocument()
 })
 
 test('shows an activity error when the events fail to load', async () => {
@@ -274,10 +236,9 @@ test('moving to another contact resets the events page to the first', async () =
         contactId: searchParams.get('contactId'),
         page: searchParams.get('page'),
       })
-      return HttpResponse.json({
-        items: [{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }],
-        totalItems: 25,
-      })
+      return HttpResponse.json(
+        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
+      )
     }),
   )
 

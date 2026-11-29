@@ -97,7 +97,7 @@ test('finishing without the optional answer sends the three required ones and le
   await expect
     .poll(() => bodies)
     .toEqual([{ role: 'founder', companySize: '1', mainGoal: 'tracking' }])
-  await expect.poll(() => navigate.mock.calls.length).toBeGreaterThan(0)
+  await expect.poll(() => navigate).toHaveBeenCalled()
   expect(navigate).toHaveBeenCalledWith({ to: indexRoute.to })
 })
 
@@ -130,7 +130,7 @@ test('a 409 means the survey is not due: the page is left without an error', asy
 
   await screen.getByRole('button', { name: 'Finish' }).click()
 
-  await expect.poll(() => navigate.mock.calls.length).toBeGreaterThan(0)
+  await expect.poll(() => navigate).toHaveBeenCalled()
   expect(navigate).toHaveBeenCalledWith({ to: indexRoute.to })
   expect(screen.getByText('the sign-up survey is not due').elements()).toHaveLength(0)
 })

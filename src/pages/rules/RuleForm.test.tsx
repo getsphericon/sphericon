@@ -14,7 +14,7 @@ import {
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
-import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -53,15 +53,10 @@ const HTTP_ID = '01J00000000000000000000001'
 function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['signed_up', 'purchased'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['signed_up', 'purchased']),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteEventsList({ body: page(events, events.length) }),
+    handleSiteEventsList({ body: page(events) }),
     handleSiteRulesGet({ body: rule }),
   )
 }

@@ -7,7 +7,7 @@ import type { InstanceAuditAction } from '../generated/staff/types.gen.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 
 // An action of a Workspace's Audit log or of the Instance audit log, as the contract declares it.
-export type AnyAuditAction = AuditAction | InstanceAuditAction
+type AnyAuditAction = AuditAction | InstanceAuditAction
 
 type AuditActionKey = CodeKey<AnyAuditAction>
 

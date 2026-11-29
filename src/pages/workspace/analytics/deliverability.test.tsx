@@ -4,13 +4,13 @@ import { handleSiteAnalyticsDeliverability } from '../../../generated/site/msw.g
 import { Route as deliverabilityRoute } from '../../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { DeliverabilityPage } from './deliverability.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(deliverabilityRoute, { workspaceId: 'TestWs01' })
-const mount = { ...base, initialPath: `${base.initialPath}?range=7d` }
+const mount = withSearch(base, { range: '7d' })
 
 test('lists each domain with its counts and its rates, an undefined one as a dash', async () => {
   worker.use(

@@ -139,15 +139,6 @@ test('a failed revoke shows the error toast', async () => {
   await expect.element(screen.getByText(REVOKE_FAILED)).toBeInTheDocument()
 })
 
-test('shows an error alert when the tokens fail to load', async () => {
-  worker.use(handleSiteTokensList(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
-
-  await expect
-    .element(screen.getByRole('alert', { name: 'Failed to load tokens' }))
-    .toBeInTheDocument()
-})
-
 test('closing the modal drops the one-time secret', async () => {
   worker.use(
     listTokens([]),

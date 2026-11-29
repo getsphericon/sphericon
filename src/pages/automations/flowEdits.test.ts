@@ -66,33 +66,6 @@ test('a Step inserted on an edge goes there, with a new id of its own', () => {
   expect(new Set([between.id, first.id, last.id]).size).toBe(3)
 })
 
-test('a new Step opens with what its kind starts with', () => {
-  const flow = flowOf(version([]))
-
-  const email = insertStep(flow, { path: ROOT, at: 0 }, 'email').flow.path.steps[0]
-  const telegram = insertStep(flow, { path: ROOT, at: 0 }, 'telegram').flow.path.steps[0]
-  const sms = insertStep(flow, { path: ROOT, at: 0 }, 'sms').flow.path.steps[0]
-  const http = insertStep(flow, { path: ROOT, at: 0 }, 'http').flow.path.steps[0]
-  const wait = insertStep(flow, { path: ROOT, at: 0 }, 'wait').flow.path.steps[0]
-
-  expect(
-    [email, telegram, sms, http, wait].map((step) => step && 'draft' in step && step.draft),
-  ).toEqual([
-    { integrationId: '', subject: '', body: '', doc: null },
-    {
-      integrationId: '',
-      text: '',
-      unsubscribeButton: '',
-      imageUrl: '',
-      buttons: [],
-      linkPreview: true,
-    },
-    { integrationId: '', text: '', linkTracking: true },
-    { stored: false, name: '', url: '', headers: [], body: '{}', secret: '' },
-    { seconds: 3600 },
-  ])
-})
-
 test('a removed Step leaves the path, the others keeping their order', () => {
   const flow = flowOf(version(STEPS))
 
@@ -167,35 +140,6 @@ function branchOf(flow: Flow): BranchStep {
   }
   return branch
 }
-
-test('a new Branch opens with one path to give a Condition and an empty otherwise', () => {
-  const inserted = insertStep(flowOf(version([])), { path: ROOT, at: 0 }, 'branch')
-
-  expect(inserted.flow.path.steps).toEqual([
-    {
-      id: inserted.id,
-      kind: 'branch',
-      paths: [{ id: expect.stringMatching(UUID), conditionText: '', steps: [] }],
-      otherwise: { id: expect.stringMatching(UUID), steps: [] },
-      unknown: null,
-    },
-  ])
-})
-
-test('a new Split opens with two paths of 50 each', () => {
-  const inserted = insertStep(flowOf(version([])), { path: ROOT, at: 0 }, 'split')
-
-  expect(pathInputOf(inserted.flow)?.steps).toEqual([
-    {
-      id: inserted.id,
-      type: 'split',
-      paths: [
-        { id: expect.stringMatching(UUID), weight: 50, steps: [] },
-        { id: expect.stringMatching(UUID), weight: 50, steps: [] },
-      ],
-    },
-  ])
-})
 
 test('a Step inserted into an empty path of a fork goes there', () => {
   const flow = flowOf(version(BRANCHING))

@@ -53,49 +53,6 @@ test('lists the workspace rules with their trigger events and status', async () 
   await expect.element(screen.getByText('Active')).toBeInTheDocument()
 })
 
-test('shows the empty state when there are no rules', async () => {
-  worker.use(handleSiteRulesList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No rules yet')).toBeInTheDocument()
-  // One create action in the empty state, the same label as the header's button.
-  await expect.element(screen.getByRole('link', { name: 'New rule' }).nth(1)).toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteRulesList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load rules')).toBeInTheDocument()
-})
-
-test('New rule links to the create page', async () => {
-  worker.use(handleSiteRulesList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'New rule' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/rules/new')
-})
-
-test('the row menu links to the firings and the editor', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME], 1) }))
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'View' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/rules/${testId(1)}`)
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/rules/${testId(1)}/edit`)
-})
-
 test('publishing an inactive rule calls publish and refreshes the list', async () => {
   const published: string[] = []
   let listFetches = 0

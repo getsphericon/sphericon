@@ -11,7 +11,7 @@ import type {
   SendingDomainEnvelope,
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
-import { page, testId } from '../../test/payloads.ts'
+import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -28,8 +28,7 @@ function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResourc
     dkimRecord: { type: 'TXT', host: 'om1._domainkey.mail.acme.com', value: 'v=DKIM1; p=KEY' },
     dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
     envelopes: [],
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    ...TIMESTAMPS,
     ...over,
   }
 }
@@ -178,27 +177,6 @@ test('a domain that live work sends from is not deleted and the work is named', 
 
   await expect.element(screen.getByText('Failed to delete the domain')).toBeInTheDocument()
   await expect.element(screen.getByText(/Automation "Welcome series"/)).toBeInTheDocument()
-})
-
-test('offers no archived view: a deleted domain is gone for good', async () => {
-  worker.use(list([domain()]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
-
-  await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-  expect(screen.getByText('Archived', { exact: true }).elements()).toHaveLength(0)
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSendingDomainsList(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
-
-  await expect
-    .element(screen.getByText('Failed to load sending domains').first())
-    .toBeInTheDocument()
 })
 
 test('clicking a domain row opens its DNS records in a modal', async () => {

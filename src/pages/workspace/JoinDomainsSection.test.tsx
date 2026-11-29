@@ -10,7 +10,7 @@ import {
   handleSiteJoinDomainsVerify,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteJoinDomainResource } from '../../generated/site/types.gen.ts'
-import { testId } from '../../test/payloads.ts'
+import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
@@ -28,8 +28,7 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
     domain: 'acme.com',
     verified: false,
     record: { type: 'TXT', host: '_sphericon-join.acme.com', value: 'sphericon-join=abc' },
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    ...TIMESTAMPS,
     ...over,
   }
 }

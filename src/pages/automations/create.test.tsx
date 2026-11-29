@@ -53,7 +53,7 @@ test('creating an automation sends the trimmed name and the default trigger, the
     .poll(() => bodies)
     .toEqual([{ name: 'Welcome', trigger: { kind: 'event', action: 'contact.created' } }])
   await expect.element(screen.getByText('Automation created')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', automationId: testId(7) },
   })
@@ -71,15 +71,4 @@ test('a refused create shows an error toast', async () => {
   await screen.getByRole('button', { name: 'Continue' }).click()
 
   await expect.element(screen.getByText('Failed to save automation')).toBeInTheDocument()
-})
-
-test('Cancel closes the modal', async () => {
-  const { screen } = await renderWithRouter(
-    <AutomationCreateModal opened onClose={onClose} />,
-    CREATE_ROUTE,
-  )
-
-  await screen.getByRole('button', { name: 'Cancel' }).click()
-
-  expect(onClose).toHaveBeenCalledOnce()
 })

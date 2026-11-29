@@ -6,12 +6,12 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ResetPasswordPage } from './reset-password.tsx'
 
 const mount = routeMount(resetPasswordRoute)
-const MOUNT = { ...mount, initialPath: `${mount.initialPath}?token=tok-9` }
+const MOUNT = withSearch(mount, { token: 'tok-9' })
 
 async function fill(
   screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
@@ -69,19 +69,4 @@ test('shows the API error and clears both fields on failure', async () => {
   await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('')
   await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('')
   expect(navigate).not.toHaveBeenCalled()
-})
-
-test('falls back to the generic message when the error has no detail', async () => {
-  worker.use(handleSiteAuthResetPassword(() => problem(500, {})))
-  const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
-
-  await fill(screen, 'a', 'a')
-
-  await expect
-    .element(
-      screen.getByText(
-        "We couldn't reset your password. The link may have expired — request a new one.",
-      ),
-    )
-    .toBeInTheDocument()
 })

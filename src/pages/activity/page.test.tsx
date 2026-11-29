@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { testId } from '../../test/payloads.ts'
+import { eventActions, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -12,7 +12,7 @@ const mount = routeMount(activityRoute, { workspaceId: 'TestWs01' })
 
 const noActions = () =>
   handleSiteEventsActions({
-    body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+    body: eventActions(),
   })
 
 const eventsPage = () =>

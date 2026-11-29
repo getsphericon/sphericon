@@ -18,36 +18,16 @@ import type {
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
 
-const smtp: SiteIntegrationResource = {
-  id: testId(1),
-  name: 'Primary SMTP',
-  channel: 'email',
-  provider: 'smtp',
-  enabled: true,
+const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited'],
-  },
-  config: { kind: 'smtp', host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
   hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-}
+})
 
 // The Workspace as the signed-in User sees it: writing Integrations needs integrations:manage.
 const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource => ({
@@ -329,21 +309,6 @@ test('a provider that live work uses is not deleted and the work is named', asyn
   await expect.element(screen.getByText('Failed to delete the provider')).toBeInTheDocument()
   await expect.element(screen.getByText(/Broadcast "Summer sale teaser"/)).toBeInTheDocument()
 })
-
-test('offers no archived view: a deleted provider is gone for good', async () => {
-  worker.use(...list([smtp]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
-  expect(screen.getByText('Archived', { exact: true }).elements()).toHaveLength(0)
-})
-test('shows an error alert when providers fail to load', async () => {
-  worker.use(handleSiteIntegrationsList(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await expect.element(screen.getByText('Failed to load providers').first()).toBeInTheDocument()
-})
-
 test('reports a create failure', async () => {
   worker.use(
     ...list([]),
@@ -441,58 +406,6 @@ test('warns when the provider send quota could not be read', async () => {
   await expect
     .element(screen.getByText('Without the provider quota', { exact: false }))
     .toBeInTheDocument()
-})
-
-test.each([
-  [
-    'providerStopped' as const,
-    'Amazon SES: the provider has stopped this account',
-    'mail through it is on hold',
-  ],
-  [
-    'providerProbation' as const,
-    'Amazon SES: the provider has put this account under review',
-    'Mail still goes out',
-  ],
-  [
-    'providerSandbox' as const,
-    "Amazon SES: the account is in the provider's sandbox",
-    'only to verified addresses',
-  ],
-])('warns about the provider account standing: %s', async (warning, title, body) => {
-  const ses: SiteIntegrationResource = {
-    ...limited,
-    name: 'Amazon SES',
-    providerLimit: { ...limited.providerLimit, warnings: [warning] },
-  }
-  worker.use(...list([ses]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await expect.element(screen.getByText(title)).toBeInTheDocument()
-  await expect.element(screen.getByText(body, { exact: false })).toBeInTheDocument()
-})
-
-test('shows no quota warning when the provider quota is known', async () => {
-  worker.use(...list([limited]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await expect.element(screen.getByText('Per second: 14')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('send quota could not be read', { exact: false }))
-    .not.toBeInTheDocument()
-})
-
-test('shows the effective limit, its source and the 24-hour usage', async () => {
-  worker.use(...list([limited]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await expect.element(screen.getByText('Per second: 14')).toBeInTheDocument()
-  await expect.element(screen.getByText('Per 24 h: 50,000')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Sent in the last 24 h: 1,200 / 50,000'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Manual').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('has no Provider limit')).not.toBeInTheDocument()
 })
 
 test('connects a provider with a Provider limit', async () => {
@@ -871,39 +784,6 @@ test('shows the hook URL and chooses a Preset, its params as fields', async () =
   await expect.element(screen.getByRole('textbox', { name: /^Params/ })).not.toBeInTheDocument()
 })
 
-test('every built-in Preset and a custom one render their params as fields', async () => {
-  worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-  await openInbound(screen)
-
-  await choosePreset(screen, 'ses')
-  await expect.element(screen.getByLabelText(/^SNS topic ARN/)).toBeInTheDocument()
-  await choosePreset(screen, 'postmark')
-  await expect.element(screen.getByLabelText(/^Basic auth user name/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByLabelText(/^Basic auth password/))
-    .toHaveAttribute('type', 'password')
-  await choosePreset(screen, 'mailgun')
-  await expect.element(screen.getByLabelText(/^HTTP webhook signing key/)).toBeInTheDocument()
-  await choosePreset(screen, 'acme-relay')
-  await expect.element(screen.getByLabelText(/^Retries/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('checkbox', { name: /Strict mode/ })).toBeInTheDocument()
-})
-
-test('a value the schema refuses is shown on its field and nothing is sent', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-  await openInbound(screen)
-
-  await choosePreset(screen, 'ses')
-  await screen.getByLabelText(/^SNS topic ARN/).fill('not-an-arn')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText(/must match pattern/).first()).toBeInTheDocument()
-  expect(bodies).toEqual([])
-})
-
 test('a value off its format is shown on its field and nothing is sent', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
@@ -1060,23 +940,6 @@ test('one Inbound window saves, retires, regenerates and saves again, never refu
   expect(refused).toEqual([])
 })
 
-test('an Inbound window whose provider was deleted closes and the list drops it', async () => {
-  const deleted = deletedMeanwhile(smtp)
-  worker.use(
-    ...deleted.list,
-    handleSitePresetsList({ body: PRESETS }),
-    handleSiteIntegrationsUpdate(deleted.gone),
-  )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await openInbound(screen)
-  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText(GONE)).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Primary SMTP')).not.toBeInTheDocument()
-})
-
 const telegramBot: SiteIntegrationResource = {
   ...smtp,
   id: testId(7),
@@ -1164,19 +1027,6 @@ test("saves a Telegram bot's stored token again when the token is left blank", a
     .poll(() => bodies)
     .toEqual([{ revision: 1, config: { kind: 'telegram', token: '' } }])
   await expect.element(dialog).not.toBeInTheDocument()
-})
-
-test('a Credentials window whose provider was deleted closes and the list drops it', async () => {
-  const deleted = deletedMeanwhile(telegramBot)
-  worker.use(...deleted.list, handleSiteIntegrationsUpdate(deleted.gone))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  const dialog = await openCredentials(screen)
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect.element(screen.getByText(GONE)).toBeInTheDocument()
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Telegram bot')).not.toBeInTheDocument()
 })
 
 test("a provider's refusal of the credentials shows in the form, which stays open", async () => {

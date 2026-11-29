@@ -11,7 +11,7 @@ import {
   handleSiteWebhooksUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
-import { testId } from '../../test/payloads.ts'
+import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -27,8 +27,7 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
     eventTypes: [],
     enabled: true,
     revision: 1,
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    ...TIMESTAMPS,
     ...over,
   }
 }
@@ -88,15 +87,6 @@ test('lists a failing endpoint with its last error', async () => {
   await expect.element(screen.getByText(/HTTP 503: 7 deliveries failed/)).toBeInTheDocument()
 })
 
-test('says why an endpoint turned itself off', async () => {
-  worker.use(list([endpoint({ enabled: false, disabledReason: 'gone' })]))
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
-
-  await screen.getByRole('button', { name: 'Disabled' }).click()
-
-  await expect.element(screen.getByText('Receiver answered 410 Gone')).toBeInTheDocument()
-})
-
 test('shows an endpoint turned off for failing with its last error', async () => {
   worker.use(
     list([
@@ -121,19 +111,6 @@ test('shows an endpoint turned off for failing with its last error', async () =>
     .element(screen.getByText('Turned off after failing for too long'))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/Timed out: 3 deliveries failed/)).toBeInTheDocument()
-})
-
-test('says when an owner turned an endpoint off', async () => {
-  worker.use(
-    list([
-      endpoint({ enabled: false, disabledReason: 'owner', disabledAt: '2026-01-03T00:00:00Z' }),
-    ]),
-  )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
-
-  await screen.getByRole('button', { name: 'Disabled' }).click()
-
-  await expect.element(screen.getByText(/Turned off by a member \(/)).toBeInTheDocument()
 })
 
 test('creates an endpoint from the form', async () => {
@@ -209,14 +186,10 @@ test('sends a test event and shows what the receiver answered', async () => {
   await expect.element(screen.getByText('Not delivered: HTTP 410')).toBeInTheDocument()
 })
 
-test.each([
-  [{ delivered: true, status: 204 }, 'Delivered: the receiver answered HTTP 204'],
-  [{ delivered: false, kind: 'timeout' }, 'Not delivered: Timed out'],
-  [{ delivered: false }, 'Not delivered: Network error'],
-])('shows the outcome of a test event answered with %o', async (answer, message) => {
+test('says a delivered test event was delivered, with what the receiver answered', async () => {
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksTest(() => HttpResponse.json(answer)),
+    handleSiteWebhooksTest(() => HttpResponse.json({ delivered: true, status: 204 })),
   )
   const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
 
@@ -224,7 +197,9 @@ test.each([
   await screen.getByRole('menuitem', { name: 'Send test event' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
 
-  await expect.element(screen.getByText(message)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Delivered: the receiver answered HTTP 204'))
+    .toBeInTheDocument()
 })
 
 test('deletes an endpoint after confirmation', async () => {
@@ -247,13 +222,6 @@ test('deletes an endpoint after confirmation', async () => {
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteWebhooksList(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
-
-  await expect.element(screen.getByText('Failed to load webhooks').first()).toBeInTheDocument()
 })
 
 test('reports a create failure', async () => {

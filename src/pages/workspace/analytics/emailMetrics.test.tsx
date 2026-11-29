@@ -7,15 +7,14 @@ import type {
   SiteAnalyticsPeriod,
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailMetricsPage } from './emailMetrics.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(emailMetricsRoute, { workspaceId: 'TestWs01' })
-const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
+const mount = withSearch(base, { range: '30d' })
 
 const period: SiteAnalyticsPeriod = {
   from: '2026-10-02',
@@ -75,10 +74,7 @@ test('reads the section window from the URL', async () => {
       return HttpResponse.json(overview)
     }),
   )
-  await renderWithRouter(<EmailMetricsPage />, {
-    ...base,
-    initialPath: `${base.initialPath}?range=7d`,
-  })
+  await renderWithRouter(<EmailMetricsPage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual(['7d'])
 })
@@ -95,14 +91,6 @@ test('a window without sent email shows the empty state instead of the chart', a
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
   await expect.element(screen.getByText('No email sent in this window')).toBeInTheDocument()
-})
-
-test('shows an error alert when analytics fail to load', async () => {
-  worker.use(handleSiteAnalyticsOverview(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
-
-  await expect.element(screen.getByText('Failed to load analytics').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('boom')).toBeInTheDocument()
 })
 
 test('a workspace without contacts shows the empty hint instead of the chart', async () => {

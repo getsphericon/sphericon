@@ -28,7 +28,7 @@ test('a TOTP challenge asks for a code and opens the console', async () => {
   expect(navigate).not.toHaveBeenCalled()
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(bodies).toEqual([{ challenge: 'signed', code: '123456' }])
 })
 
@@ -57,7 +57,7 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByLabelText(/^Authentication code/).fill('654321')
   await screen.getByRole('button', { name: 'Confirm and sign in' }).click()
 
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
 })
 
 test('a wrong password shows the error and stays on the password step', async () => {

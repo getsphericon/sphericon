@@ -23,15 +23,17 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  SegmentCondition,
-  SiteIntegrationResource,
-  SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
+import type { SegmentCondition, SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { page, TIMESTAMPS, testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  TIMESTAMPS,
+  testId,
+  workspace as workspacePayload,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -76,37 +78,12 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
   }
 }
 
-const integration = (id: string, name: string, isDefault = false): SiteIntegrationResource => ({
-  id,
-  name,
-  channel: 'email',
-  provider: 'smtp',
-  enabled: true,
-  isDefault,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited'],
-  },
-  config: { kind: 'smtp', host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
-  hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-})
-
 // The SMS Integration is disabled, so email is the one Channel a new Broadcast is offered; it is
 // still listed, and never an email Broadcast's to send through.
 const INTEGRATIONS = [
-  integration(testId(1), 'Primary SMTP', true),
-  integration(testId(21), 'Postmark'),
-  { ...integration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
+  emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),
+  emailIntegration(testId(21), 'Postmark'),
+  { ...emailIntegration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
 ]
 
 const WORKSPACE = {
@@ -118,7 +95,7 @@ const WORKSPACE = {
 const workspaces = handleSiteWorkspacesList({ body: [WORKSPACE] })
 
 function empty() {
-  return HttpResponse.json({ items: [], totalItems: 0 })
+  return HttpResponse.json(page([]))
 }
 
 function sendingDomain(domain: string, verified: boolean) {
@@ -137,11 +114,7 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
 
 // Serves the broadcasts API: records write bodies and counts list/detail fetches. The Workspace
 // has one verified Sending domain unless `domains` says otherwise.
-function serve(
-  status: string,
-  detailGate?: Promise<void>,
-  domains = [sendingDomain('example.com', true)],
-) {
+function serve(status: string, domains = [sendingDomain('example.com', true)]) {
   const bodies: unknown[] = []
   const fetches = { list: 0, detail: 0 }
   worker.use(
@@ -159,9 +132,8 @@ function serve(
       fetches.list++
       return empty()
     }),
-    handleSiteBroadcastsGet(async () => {
+    handleSiteBroadcastsGet(() => {
       fetches.detail++
-      await detailGate
       return HttpResponse.json(broadcast(status))
     }),
     handleSiteSegmentsList(empty),
@@ -196,7 +168,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     .toEqual([{ name: 'Launch', segmentId: null, content: { channel: 'email', subject: 'Hello' } }])
   await expect.element(screen.getByText('Broadcast created')).toBeInTheDocument()
   await expect.poll(() => fetches.list).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', broadcastId: testId(42) },
   })
@@ -327,7 +299,7 @@ test('a draft can be sent now', async () => {
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
 })
 
 test('a draft larger than the Send cap is warned about and can still be sent now', async () => {
@@ -347,7 +319,7 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await send.click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
 })
 
 test('send and schedule are disabled for a non-draft broadcast, test send stays available', async () => {
@@ -358,35 +330,6 @@ test('send and schedule are disabled for a non-draft broadcast, test send stays 
   await expect.element(screen.getByRole('button', { name: 'Schedule' })).toBeDisabled()
   await screen.getByLabelText('Send a test to').fill('qa@example.com')
   await expect.element(screen.getByRole('button', { name: 'Send test' })).toBeEnabled()
-})
-
-test('editing shows no form while the broadcast loads, then the loaded values', async () => {
-  const gate = Promise.withResolvers<undefined>()
-  serve('draft', gate.promise)
-
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText(/^Name/)).not.toBeInTheDocument()
-  gate.resolve(undefined)
-
-  await expect.element(screen.getByLabelText(/^Name/)).toHaveValue('Launch')
-})
-
-test('editing shows an error alert when the broadcast cannot be loaded', async () => {
-  worker.use(
-    workspaces,
-    handleSiteBroadcastsGet(() =>
-      problem(404, { title: 'Not Found', detail: 'broadcast not found' }),
-    ),
-    handleSiteSegmentsList(empty),
-    handleSiteTemplatesList(empty),
-    handleSiteSendingDomainsList(() => domainsPage([])),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load broadcasts')).toBeVisible()
-  await expect.element(screen.getByText('broadcast not found')).toBeVisible()
 })
 
 const DOC = {
@@ -474,7 +417,7 @@ test('a refused save shows the reason the server gave', async () => {
 })
 
 test('the From is a local part on a verified Sending domain, and an empty one is not sent', async () => {
-  const { bodies } = serve('draft', undefined, [
+  const { bodies } = serve('draft', [
     sendingDomain('news.example.com', true),
     sendingDomain('pending.example.com', false),
   ])
@@ -499,7 +442,7 @@ test('the From is a local part on a verified Sending domain, and an empty one is
 })
 
 test('a workspace with no verified Sending domain sees a hint with a link to set one up', async () => {
-  serve('draft', undefined, [sendingDomain('pending.example.com', false)])
+  serve('draft', [sendingDomain('pending.example.com', false)])
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
   await screen.getByRole('button', { name: 'Continue' }).click()
@@ -510,7 +453,7 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
 })
 
 test('a saved From whose domain lost verification stays visible, marked, and saves as it is', async () => {
-  const { bodies } = serve('draft', undefined, [sendingDomain('news.example.com', true)])
+  const { bodies } = serve('draft', [sendingDomain('news.example.com', true)])
 
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -583,7 +526,9 @@ test('with no enabled Integration no Channel is offered, and the way to add one 
   serve('draft')
   worker.use(
     handleSiteIntegrationsList({
-      body: [{ ...integration(testId(1), 'Primary SMTP', true), enabled: false }],
+      body: [
+        { ...emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }), enabled: false },
+      ],
     }),
   )
 

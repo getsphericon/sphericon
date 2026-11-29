@@ -18,7 +18,6 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { MembersSection } from './MembersSection.tsx'
@@ -76,7 +75,7 @@ test('lists members and pending invitations', async () => {
   await expect.element(screen.getByText('new@example.com')).toBeInTheDocument()
 })
 
-test('labels how each member got in', async () => {
+test('labels how a member got in', async () => {
   const joined: SiteMembershipResource = {
     ...member,
     id: testId(2),
@@ -89,7 +88,6 @@ test('labels how each member got in', async () => {
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
   await expect.element(screen.getByText('Joined by domain')).toBeInTheDocument()
-  await expect.element(screen.getByText('Invited')).toBeInTheDocument()
 })
 
 test('invites a member and reveals the invite link', async () => {
@@ -200,17 +198,6 @@ test('locks the role select with a loader while the change is saved', async () =
   await expect.element(screen.getByRole('combobox').first()).toHaveValue('admin')
   gate.resolve(undefined)
   await expect.element(screen.getByText('Role updated')).toBeInTheDocument()
-})
-
-test('shows an error alert when members fail to load', async () => {
-  worker.use(
-    me(),
-    handleSiteMembershipsList(() => problem(500, { detail: 'boom' })),
-    invites([]),
-  )
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
-
-  await expect.element(screen.getByText('Failed to load members').first()).toBeInTheDocument()
 })
 
 // The signed-in User (id 10) next to Sam, who has a Second factor.

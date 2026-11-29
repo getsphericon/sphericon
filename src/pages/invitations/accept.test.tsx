@@ -15,7 +15,7 @@ import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AcceptInvitationPage } from './accept.tsx'
 
@@ -261,10 +261,10 @@ test('a provider sign-in refused for the invited address says so on the invitati
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
   )
-  const { screen } = await renderWithRouter(<AcceptInvitationPage />, {
-    ...MOUNT,
-    initialPath: `${MOUNT.initialPath}?error=invitation_email_mismatch`,
-  })
+  const { screen } = await renderWithRouter(
+    <AcceptInvitationPage />,
+    withSearch(MOUNT, { error: 'invitation_email_mismatch' }),
+  )
 
   await expect
     .element(screen.getByText(/This invitation is for a different email address/))

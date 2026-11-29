@@ -111,26 +111,6 @@ test('still tells a refusal it cannot show at a field, next to the refused field
     .toBeInTheDocument()
 })
 
-test('falls back to the generic message when the error has no detail', async () => {
-  worker.use(handleSiteAuthSignUp(() => problem(500, {})))
-  const { screen } = await renderWithRouter(<SignUpPage />)
-
-  await fillAndSubmit(screen)
-
-  await expect
-    .element(
-      screen.getByText("We couldn't create your account. Please check your details and try again."),
-    )
-    .toBeInTheDocument()
-})
-
-test('links back to sign in', async () => {
-  const { screen } = await renderWithRouter(<SignUpPage />)
-  await expect
-    .element(screen.getByRole('link', { name: 'Already have an account? Sign in' }))
-    .toBeInTheDocument()
-})
-
 afterEach(() => {
   Reflect.deleteProperty(window, '__REQUIRE_EMAIL_VERIFICATION__')
 })

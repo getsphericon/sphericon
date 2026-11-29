@@ -14,7 +14,7 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SecurityPage } from './security.tsx'
 
@@ -186,10 +186,10 @@ test('an unlink the server refuses is reported', async () => {
 
 test('a refused link is explained when the callback lands on the settings', async () => {
   serve(LINKED)
-  const { screen } = await renderWithRouter(<SecurityPage />, {
-    ...SECURITY,
-    initialPath: `${SECURITY.initialPath}?error=identity_in_use`,
-  })
+  const { screen } = await renderWithRouter(
+    <SecurityPage />,
+    withSearch(SECURITY, { error: 'identity_in_use' }),
+  )
 
   await expect.element(screen.getByText('Could not connect the account')).toBeVisible()
 })

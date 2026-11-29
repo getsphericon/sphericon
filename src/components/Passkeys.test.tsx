@@ -124,6 +124,7 @@ test('a User with no password and no fresh provider login is sent to sign in aga
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
 
   await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Verify with a passkey' }).elements()).toHaveLength(0)
 })
 
 const REQUEST_OPTIONS = { challenge: 'Y2hhbGxlbmdl', rpId: 'sphericon.test' }
@@ -166,16 +167,6 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
   await expect.poll(() => finished).toEqual([{ credential: ASSERTION }])
   expect(registration.check).toHaveBeenCalledWith({ optionsJSON: REQUEST_OPTIONS })
   await expect.element(screen.getByLabelText(/^Name this passkey/)).toBeVisible()
-})
-
-test('a User with no Passkey is not offered a Passkey check', async () => {
-  serve({ items: [], available: true, passwordSet: false, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
-
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
-
-  await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Verify with a passkey' }).elements()).toHaveLength(0)
 })
 
 test('a refused registration is reported', async () => {

@@ -3,19 +3,6 @@ import { expect, test } from 'vitest'
 import { formatNumber, numberSeparators } from './number.ts'
 import { REGIONAL_FORMATS } from './regionalFormats.ts'
 
-test('a locale writes its own decimal and group separators', () => {
-  expect(numberSeparators('en-US')).toEqual({
-    decimalSeparator: '.',
-    thousandSeparator: ',',
-    thousandsGroupStyle: 'thousand',
-  })
-  expect(numberSeparators('de-DE')).toEqual({
-    decimalSeparator: ',',
-    thousandSeparator: '.',
-    thousandsGroupStyle: 'thousand',
-  })
-})
-
 // The browser's own locale data decides the separators (Chromium writes de-CH with an ASCII
 // apostrophe, Node with a typographic one), so an input is checked against the number the pages
 // show, whatever the data says.

@@ -1,9 +1,7 @@
 import { HttpResponse } from 'msw'
-import { afterEach, expect, test } from 'vitest'
-import { createActor, waitFor } from 'xstate'
-import type { ActorRefFrom } from 'xstate'
+import { expect, test } from 'vitest'
+import { waitFor } from 'xstate'
 
-import { defineEditorSession } from '../../editing/editorSession.ts'
 import {
   handleSiteRulesGet,
   handleSiteRulesPublish,
@@ -14,14 +12,12 @@ import { siteRulesGet, siteRulesUpdate } from '../../generated/site/sdk.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { zUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
-import { editorSessionRaces } from '../../test/editorSessionRaces.ts'
-import type { RaceRig } from '../../test/editorSessionRaces.ts'
+import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
 import { EMPTY_CONDITION, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { editedRule, ruleOperations, ruleSchema } from './ruleEditor.ts'
-import type { RuleValues } from './RuleForm.tsx'
 
 type OperationEvent = { type: 'PUBLISH'; current: string } | { type: 'REVERT' }
 
@@ -33,7 +29,6 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteRulesUpdate),
   operations: ruleOperations,
 })
-const session = defineEditorSession(adapter)
 const PATH = { workspaceId: 'TestWs01', id: testId(7) }
 // Published as version 1, with a draft above it.
 const RESOURCE: SiteRuleResource = {
@@ -54,64 +49,6 @@ const RESOURCE: SiteRuleResource = {
   },
   revision: 1,
   ...TIMESTAMPS,
-}
-const sessions = new Set<ActorRefFrom<typeof session>>()
-
-afterEach(() => {
-  for (const actor of sessions) {
-    actor.stop()
-  }
-  sessions.clear()
-})
-
-// A session over the schema-form adapter, with the form's values held in memory and a page whose
-// cache, toasts and refreshes the effects write to.
-function startForm(resource: SiteRuleResource) {
-  const page: RaceRig<OperationEvent>['page'] = { cached: null, toasts: [], refreshedOver: null }
-  let current: RuleValues = adapter.open({ path: PATH, resource })
-  const actor = createActor(session, {
-    input: {
-      path: PATH,
-      resource,
-      editor: {
-        read: () => current,
-        write: (content) => {
-          current = content
-        },
-      },
-      effects: {
-        store: (written) => {
-          page.cached = written
-        },
-        accepted: (operation) => {
-          page.toasts.push(`accepted ${operation}`)
-        },
-        failed: (operation) => {
-          page.toasts.push(`failed ${operation}`)
-        },
-        invalidate: () => {
-          page.refreshedOver = page.cached
-        },
-      },
-    },
-  }).start()
-  sessions.add(actor)
-  return {
-    actor,
-    page,
-    read: () => current,
-    edit: (next: (content: RuleValues) => RuleValues) => {
-      current = next(current)
-    },
-  }
-}
-
-function capture(content: RuleValues) {
-  const submission = adapter.submit(content)
-  if (!submission) {
-    throw new Error('Fixture is not a valid Rule')
-  }
-  return submission
 }
 
 async function stored() {
@@ -156,44 +93,18 @@ function serve({ refuse }: { refuse: boolean }) {
   return gate
 }
 
-function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
-  const gate = serve({ refuse })
-  const form = startForm(RESOURCE)
-  const { actor } = form
-  const fingerprint = () => adapter.fingerprint(form.read())
-  let submitted = ''
-  return {
-    save: () => {
-      const submission = capture(form.read())
-      submitted = submission.fingerprint
-      actor.send({ type: 'SAVE', submission })
-    },
-    canSave: () => actor.getSnapshot().can({ type: 'SAVE', submission: capture(form.read()) }),
-    edit: () => {
-      form.edit((content) => ({ ...content, name: `${content.name} (edited)` }))
-    },
-    operations: [{ type: 'PUBLISH', current: fingerprint() }, { type: 'REVERT' }],
-    send: (event) => {
-      actor.send(event)
-    },
-    can: (event) => actor.getSnapshot().can(event),
-    stop: () => {
-      actor.stop()
-    },
-    settled: async () => {
-      const { context } = await waitFor(actor, (state) => state.matches('idle'))
-      return { saved: context.saved, result: context.result, revision: context.content.revision }
-    },
-    current: fingerprint,
-    submitted: () => submitted,
-    page: form.page,
-    stored,
-    initial: RESOURCE,
-    gate,
-  }
-}
+const { startForm, capture, races } = resourceSessionRig(adapter, {
+  path: PATH,
+  resource: RESOURCE,
+  stored,
+})
 
-editorSessionRaces(startRaces)
+editorSessionRaces(({ refuse }) =>
+  races(serve({ refuse }), {
+    edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
+    operations: (current): OperationEvent[] => [{ type: 'PUBLISH', current }, { type: 'REVERT' }],
+  }),
+)
 
 test('a Save the form still holds takes the normalized response and leaves the form clean', async () => {
   const gate = serve({ refuse: false })

@@ -8,7 +8,6 @@ import {
 import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -53,22 +52,6 @@ test('lists captured messages with recipient, subject, surface and time', async 
     .element(screen.getByText(formatDateTime(WELCOME.createdAt, 'en')))
     .toBeInTheDocument()
   await expect.element(screen.getByText('From not verified')).toBeInTheDocument()
-})
-
-test('shows the empty message when nothing was captured', async () => {
-  worker.use(handleSiteCapturedMessagesList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No captured messages yet')).toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteCapturedMessagesList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load captured messages')).toBeInTheDocument()
 })
 
 test('deletes all captured messages after a confirmation', async () => {

@@ -20,7 +20,7 @@ test('describes the export of every contact, and Cancel closes it', async () => 
     .toBeVisible()
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => closed.mock.calls.length).toBe(1)
+  await expect.poll(() => closed).toHaveBeenCalledOnce()
 })
 
 // The export of a Segment's Contacts names the Segment and the columns chosen; one the Member may

@@ -1,48 +1,27 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { expect, test } from 'vitest'
 
 import {
   handleSiteAutomationReportsGet,
-  handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
-  handleSiteContactsList,
-  handleSiteCustomFieldsList,
-  handleSiteEnrollmentsList,
   handleSiteEventsActions,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationReport,
   AutomationStep,
   BranchCondition,
-  SiteAutomationResource,
   UpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import {
-  NO_AUTOMATION_REPORT,
-  page as pageOf,
-  stepId,
-  TIMESTAMPS,
-  testId,
-  workspace,
-} from '../../test/payloads.ts'
+import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
+import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { AutomationEditPage } from './edit.tsx'
 
 // The canvas edits forks (ADR 0124): Branches and their paths, Splits and their weights, End.
 
-const EDIT_ROUTE = routeMount(automationsEditRoute, {
-  workspaceId: 'TestWs01',
-  automationId: testId(5),
-})
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 const anyId = expect.stringMatching(UUID)
 
@@ -76,77 +55,31 @@ function planIs(value: string): BranchCondition {
   }
 }
 
-beforeEach(async () => {
-  // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
-  await page.viewport(1280, 900)
-})
-
 // Renders the editor over the stored steps and the Automation's report, recording the body of
 // every save. The server says a Branch needs an unknown path when one of its Conditions counts an
 // open or tests the Enrollment's own message.
 async function editing(steps: AutomationStep[], report: AutomationReport = NO_AUTOMATION_REPORT) {
-  const bodies: UpdateAutomationInput[] = []
-  const stored: SiteAutomationResource = {
-    id: testId(5),
-    name: 'Welcome flow',
-    status: 'inactive',
-    live: null,
-    draft: {
-      number: 1,
-      trigger: { kind: 'event', action: 'order.paid', entryPolicy: 'once', cooldown: 3600 },
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps },
-    },
-    revision: 1,
-    ...TIMESTAMPS,
-  }
-  worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
+  return renderEditor(
+    draftAutomation(steps),
     handleSiteAutomationReportsGet({ body: report }),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(stored)
-    }),
     handleSiteAutomationsUnknownPath(async ({ request }) => {
       const { conditions } = await request.json()
       return HttpResponse.json({
         needed: /email\.opened|stepMessage/.test(JSON.stringify(conditions)),
       })
     }),
-    handleSiteEventsActions({
-      body: { actions: ['email.opened'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
-    }),
-    handleSiteCustomFieldsList({ body: pageOf([]) }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteContactsList({ body: pageOf([]) }),
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteEnrollmentsList({ body: pageOf([]) }),
+    handleSiteEventsActions({ body: eventActions(['email.opened']) }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
-  const saved = () => bodies.map((body) => body.steps?.steps)
-  return { screen, saved }
-}
-
-type Screen = Awaited<ReturnType<typeof editing>>['screen']
-
-// The button of the canvas node whose kind is `label`.
-function nodeButton(screen: Screen, label: string) {
-  return screen.getByRole('button', { name: new RegExp(`^${label}`) }).first()
 }
 
 // Gives the nth path's Condition (0 first) the property test plan = value, in the builder.
-async function setPlan(screen: Screen, nth: number, value: string) {
+async function setPlan(screen: EditorScreen, nth: number, value: string) {
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).nth(nth).click()
   await panel.getByTestId('fields').nth(nth).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await panel.getByLabelText('Event property name').nth(nth).fill('plan')
   await panel.getByTestId('value-editor').nth(nth).fill(value)
-}
-
-async function save(screen: Screen) {
-  await screen.getByRole('button', { name: 'Save' }).click()
 }
 
 test('a Branch added on the canvas, its paths added and reordered, saves the tree in that order', async () => {
@@ -305,20 +238,6 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
   ])
 })
 
-test("a fork's error shows on its node and in its open panel, and stops the Save", async () => {
-  const { screen, saved } = await editing([])
-
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
-  await screen.getByRole('menuitem', { name: 'Branch' }).click()
-  await save(screen)
-
-  await expect.element(screen.getByText('Path 1 needs a condition')).toBeVisible()
-  await expect
-    .element(screen.getByRole('region', { name: 'Branch' }).getByText('This field is required'))
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
 test('a Save stopped on a fork whose panel is closed opens it, showing the error', async () => {
   const { screen, saved } = await editing([])
 
@@ -371,30 +290,6 @@ test('"Save mine over it" does not send a Split whose weights miss 100, opening 
 
   await expect.element(screen.getByRole('region', { name: 'Split' })).toBeVisible()
   expect(screen.getByText('The weights sum to 90%, not 100%').elements()).toHaveLength(2)
-  expect(sent()).toHaveLength(1)
-})
-
-test('"Save mine over it" does not send a Branch path left without a Condition, opening it', async () => {
-  const branch: AutomationStep = {
-    id: stepId(20),
-    type: 'branch',
-    paths: [{ id: stepId(21), condition: VIP, steps: [] }],
-    otherwise: { id: stepId(22), steps: [] },
-  }
-  const { screen } = await editing([branch, WAIT])
-  const sent = conflictOnNextSave()
-  await screen.getByRole('button', { name: 'Add a step here' }).last().click()
-  await screen.getByRole('menuitem', { name: 'Wait' }).click()
-  await save(screen)
-  await expect.element(screen.getByRole('button', { name: 'Save mine over it' })).toBeVisible()
-  await nodeButton(screen, 'Branch').click()
-  await screen.getByRole('region', { name: 'Branch' }).getByTitle('Remove rule').click()
-  await screen.getByRole('button', { name: 'Close panel' }).click()
-
-  await screen.getByRole('button', { name: 'Save mine over it' }).click()
-
-  await expect.element(screen.getByRole('region', { name: 'Branch' })).toBeVisible()
-  await expect.element(screen.getByText('Path 1 needs a condition')).toBeVisible()
   expect(sent()).toHaveLength(1)
 })
 

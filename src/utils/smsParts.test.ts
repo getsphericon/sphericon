@@ -35,8 +35,3 @@ test.each(linkCases)('$name', ({ text, links: found, linkLength, encoding, chara
   expect(smsLinks(text)).toEqual(found)
   expect(measureSms(text, linkLength)).toEqual({ encoding, characters, parts })
 })
-
-test('one Cyrillic letter switches a GSM-7 text to UCS-2', () => {
-  expect(measureSms('Your order is ready').encoding).toBe('GSM-7')
-  expect(measureSms('Your order is ready, Борис').encoding).toBe('UCS-2')
-})

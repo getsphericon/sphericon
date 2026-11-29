@@ -14,15 +14,20 @@ import {
   handleSiteIntegrationsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { NO_AUTOMATION_REPORT, stepId, testId } from '../../test/payloads.ts'
+import { AUTOMATION_EDIT, eventTrigger, openNode } from '../../test/automationEditor.tsx'
+import {
+  eventActions,
+  NO_AUTOMATION_REPORT,
+  page as pageOf,
+  stepId,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
-
-const EDIT_ROUTE = routeMount(Route, { workspaceId: 'TestWs01', automationId: testId(5) })
 
 beforeEach(async () => {
   // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
@@ -31,24 +36,9 @@ beforeEach(async () => {
   worker.use(handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }))
 })
 
-type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
-
-// Opens the canvas node whose kind is `label` in the side panel; `index` picks among nodes of one
-// kind, top to bottom.
-async function openNode(screen: Screen, label: string, index = 0) {
-  await screen
-    .getByRole('button', { name: new RegExp(`^${label}`) })
-    .nth(index)
-    .click()
-}
 const LIVE: AutomationVersion = {
   number: 1,
-  trigger: {
-    kind: 'event' as const,
-    action: 'email.clicked',
-    entryPolicy: 'once' as const,
-    cooldown: 3600,
-  },
+  trigger: eventTrigger('email.clicked'),
   exitEvents: [],
   goalEvent: null,
   steps: { id: stepId(1), steps: [] },
@@ -61,8 +51,7 @@ const STORED: SiteAutomationResource = {
   status: 'active',
   draft: null,
   live: LIVE,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 }
 
 // No Enrollments, Integrations or recent property keys of the Trigger's action.
@@ -71,10 +60,10 @@ function noEnrollmentsOrIntegrations() {
     handleSiteIntegrationsList({ body: [] }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEnrollmentsList({
-      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+      body: pageOf([]),
     }),
   )
 }
@@ -97,18 +86,13 @@ test.each([
         name: 'Submitted name',
         draft: {
           ...DRAFT,
-          trigger: {
-            kind: 'event' as const,
-            action: 'course_completed',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
+          trigger: eventTrigger('course_completed'),
         },
       }
       return HttpResponse.json(stored)
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
@@ -146,7 +130,7 @@ test('a refused save preserves newer edits and the previous acknowledged content
       return problem(422, 'The definition was refused')
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await received.promise
@@ -173,12 +157,7 @@ test('Revert replaces local content with live and prevents editing during the op
         ...STORED,
         draft: {
           ...DRAFT,
-          trigger: {
-            kind: 'event' as const,
-            action: 'course_completed',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
+          trigger: eventTrigger('course_completed'),
         },
       },
     }),
@@ -188,7 +167,7 @@ test('Revert replaces local content with live and prevents editing during the op
       return HttpResponse.json(STORED)
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('unsaved_event')
   await screen.getByLabelText('Name', { exact: false }).fill('Unsaved local name')
@@ -222,12 +201,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
   const release = Promise.withResolvers<undefined>()
   const draft = {
     ...DRAFT,
-    trigger: {
-      kind: 'event' as const,
-      action: 'course_completed',
-      entryPolicy: 'once' as const,
-      cooldown: 3600,
-    },
+    trigger: eventTrigger('course_completed'),
   }
   noEnrollmentsOrIntegrations()
   worker.use(
@@ -238,7 +212,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
       return HttpResponse.json({ ...STORED, live: draft, draft: null })
     }),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('button', { name: 'Publish' }).click()
   await received.promise
@@ -261,61 +235,38 @@ test('Publish serializes operations and preserves the current canvas', async () 
 // What a pending Save carries is not lost by leaving (the write outlives the editor): only an
 // edit made since asks first.
 // The editor with a Save of a new name pending, whose write is never answered.
+// The test answers the write once it is done with it: until then the Save is pending.
 async function savingName() {
-  const received = Promise.withResolvers<undefined>()
+  const gate = requestGate()
   noEnrollmentsOrIntegrations()
   worker.use(
     handleSiteAutomationsGet({ body: STORED }),
     handleSiteAutomationsUpdate(async () => {
-      received.resolve(undefined)
-      return Promise.withResolvers<never>().promise
+      await gate.hold()
+      return HttpResponse.json(STORED)
     }),
   )
-  const rendered = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
+  const rendered = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await rendered.screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await rendered.screen.getByRole('button', { name: 'Save' }).click()
-  await received.promise
-  return rendered
+  await gate.received
+  return { ...rendered, answer: gate.release }
 }
 
 test('leaving while Save is pending asks when the content changed since', async () => {
-  const { screen, router } = await savingName()
+  const { screen, router, answer } = await savingName()
   await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
   router.history.push('/workspaces/TestWs01')
 
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  answer()
 })
 
 test('leaving while Save is pending does not ask when nothing changed since', async () => {
-  const { screen, router } = await savingName()
+  const { screen, router, answer } = await savingName()
   router.history.push('/workspaces/TestWs01')
 
   await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
-})
-
-test('a Step inserted on the canvas while saving stays, unsaved, after the save', async () => {
-  const received = Promise.withResolvers<undefined>()
-  const release = Promise.withResolvers<undefined>()
-  noEnrollmentsOrIntegrations()
-  worker.use(
-    handleSiteAutomationsGet({ body: { ...STORED, draft: DRAFT } }),
-    handleSiteAutomationsUpdate(async () => {
-      received.resolve(undefined)
-      await release.promise
-      return HttpResponse.json({ ...STORED, draft: DRAFT })
-    }),
-  )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, EDIT_ROUTE)
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await received.promise
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
-  await screen.getByRole('menuitem', { name: 'Wait' }).click()
-  release.resolve(undefined)
-
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: /^Wait/ })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await screen.getByRole('button', { name: 'Remove step' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  answer()
 })

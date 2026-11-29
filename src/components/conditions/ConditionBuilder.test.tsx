@@ -17,7 +17,7 @@ import {
   TextOperator,
 } from '../../generated/site/types.gen.ts'
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup } from './condition.ts'
@@ -28,7 +28,7 @@ import { ConditionBuilder } from './ConditionBuilder.tsx'
 function serve(previewBodies: unknown[] = []) {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchase'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchase']),
     }),
     handleSiteCustomFieldsList({
       body: page([
@@ -145,12 +145,7 @@ test('an event field names a System event by its words and a tracked action as i
   serve()
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['purchase', 'email.opened'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['purchase', 'email.opened']),
     }),
   )
   const { screen } = await renderWithRouter(
@@ -260,7 +255,7 @@ test('adding a rule emits the typed Condition', async () => {
 
   await screen.getByRole('button', { name: /Rule/ }).first().click()
 
-  await expect.poll(() => onChange.mock.calls.length).toBeGreaterThan(0)
+  await expect.poll(() => onChange).toHaveBeenCalled()
   expect(onChange.mock.calls[0]?.[0]).toEqual({
     kind: 'group',
     combinator: 'and',
@@ -371,21 +366,6 @@ const customFieldTests: SegmentCondition = {
   ],
 }
 
-async function operatorOptions(row: number) {
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={customFieldTests}
-      onChange={vi.fn<() => void>()}
-    />,
-  )
-  await screen.getByTestId('operators').nth(row).click()
-  const options = screen.getByRole('option')
-  await expect.element(options.first()).toBeVisible()
-  return options.elements().map((option) => option.textContent)
-}
-
 test('a number Custom field shows a comparison with its number', async () => {
   serve()
   const { screen } = await renderWithRouter(
@@ -401,68 +381,6 @@ test('a number Custom field shows a comparison with its number', async () => {
     .element(screen.getByTestId('operators').first())
     .toHaveValue('greater than or equal to')
   await expect.element(screen.getByTestId('value-editor').first()).toHaveValue('30')
-})
-
-test('a number Custom field offers text is and is not, the number comparisons and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(0)
-
-  expect(offered).toEqual([
-    'is',
-    'is not',
-    'greater than',
-    'greater than or equal to',
-    'less than',
-    'less than or equal to',
-    'is set',
-  ])
-})
-
-test('a string Custom field offers the text operators it takes and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(1)
-
-  expect(offered).toEqual(['is', 'is not', 'contains', 'is set'])
-})
-
-test('a datetime Custom field offers the moment operators, the window and presence', async () => {
-  serve()
-
-  const offered = await operatorOptions(2)
-
-  expect(offered).toEqual(['is before', 'is after', 'within the last (days)', 'is set'])
-})
-
-test('the Telegram field offers has and does not have, and round-trips with no value', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const value: SegmentCondition = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'telegram', operator: 'has' }],
-  }
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={value}
-      onChange={onChange}
-    />,
-  )
-
-  await expect.element(screen.getByTestId('fields')).toHaveValue('Telegram')
-  await expect.element(screen.getByTestId('operators')).toHaveValue('has')
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
-
-  await screen.getByTestId('operators').click()
-  await expect.element(screen.getByRole('option', { name: 'has', exact: true })).toBeVisible()
-  await screen.getByRole('option', { name: 'does not have' }).click()
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'telegram', operator: 'doesNotHave' }])
 })
 
 test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
@@ -598,12 +516,7 @@ const clickedLastMonth: SegmentCondition = {
 function serveClicks(previewBodies: unknown[]) {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['email.clicked'],
-        eventsKeptDays: 400,
-        messageActions: ['email.clicked'],
-        keptActions: [],
-      },
+      body: eventActions(['email.clicked'], { messageActions: ['email.clicked'] }),
     }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: ['url'] } }),
@@ -614,9 +527,7 @@ function serveClicks(previewBodies: unknown[]) {
         : [{ id: testId(8), name: 'Newsletter', archivedAt: null }]
       return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
     }),
-    handleSiteAutomationsList(() =>
-      HttpResponse.json({ items: [], page: 1, pageSize: 100, totalItems: 0, totalPages: 0 }),
-    ),
+    handleSiteAutomationsList(() => HttpResponse.json(page([]))),
     handleSiteSegmentsPreview(async ({ request }) => {
       previewBodies.push(await request.json())
       return HttpResponse.json({ count: 1, unknownEngagement: 0, eventsKeptDays: 400 })

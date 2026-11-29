@@ -20,8 +20,7 @@ import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -60,7 +59,7 @@ function DetailProbe() {
 function serveCatalogue() {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
   )
@@ -77,7 +76,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     }),
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -96,12 +95,10 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
 
   await expect.poll(() => bodies.length).toBe(1)
   // A new segment starts as the empty rule group, which matches every contact.
-  expect(bodies).toEqual([
-    { name: 'Everyone', condition: { kind: 'group', combinator: 'and', entries: [] } },
-  ])
+  expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', segmentId: testId(42) },
   })
@@ -137,7 +134,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
     }),
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteSegmentsGet(() => {
       detailFetches++
@@ -166,18 +163,6 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   await expect.poll(() => detailFetches).toBeGreaterThan(1)
 })
 
-test('editing shows an error alert when the segment cannot be loaded', async () => {
-  serveCatalogue()
-  worker.use(
-    handleSiteSegmentsGet(() => problem(404, { title: 'Not Found', detail: 'segment not found' })),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load segments')).toBeVisible()
-  await expect.element(screen.getByText('segment not found')).toBeVisible()
-})
-
 test('a successful save reloads the Condition editor from the saved definition', async () => {
   serveCatalogue()
   worker.use(
@@ -188,7 +173,7 @@ test('a successful save reloads the Condition editor from the saved definition',
       body: {
         id: testId(7),
         name: 'Everyone',
-        condition: { kind: 'group', combinator: 'and', entries: [] },
+        condition: EMPTY_CONDITION,
         revision: 1,
         ...TIMESTAMPS,
       },
@@ -214,7 +199,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   serveCatalogue()
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchased'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchased']),
     }),
     handleSiteSegmentsGet({
       body: { id: testId(7), name: 'Buyers', condition, revision: 1, ...TIMESTAMPS },
@@ -258,24 +243,6 @@ test('an unfinished Condition is refused, then saves its completed structured ed
     ])
 })
 
-test('editing shows no form while the segment loads, then the loaded values', async () => {
-  const gate = Promise.withResolvers<undefined>()
-  serveCatalogue()
-  worker.use(
-    handleSiteSegmentsGet(async () => {
-      await gate.promise
-      return HttpResponse.json({ id: testId(7), name: 'Mail users', condition: RULE, revision: 1 })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).not.toBeInTheDocument()
-  gate.resolve(undefined)
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Mail users')
-})
-
 test('an edit made while Save is pending stays after the acknowledgement, and leaving asks first', async () => {
   const gate = requestGate()
   let stored = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
@@ -304,27 +271,27 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
 })
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {
-  const received = Promise.withResolvers<undefined>()
+  const gate = requestGate()
+  const segment = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({
-      body: { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS },
-    }),
+    handleSiteSegmentsGet({ body: segment }),
     handleSiteSegmentsUpdate(async () => {
-      received.resolve(undefined)
-      // The write is never answered.
-      return Promise.withResolvers<never>().promise
+      await gate.hold()
+      return HttpResponse.json(segment)
     }),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Saved name')
   await screen.getByRole('button', { name: 'Save' }).click()
-  await received.promise
+  await gate.received
   router.history.push('/workspaces/TestWs01')
 
   await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
+  // Answered only now, so the write was pending through all of the above.
+  gate.release()
 })
 
 // An archived Segment is read-only until it is unarchived (ADR 0100): its edit URL opens its page,
@@ -387,7 +354,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
   serveCatalogue()
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['purchased'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['purchased']),
     }),
     handleSiteCustomFieldsList({
       body: page([

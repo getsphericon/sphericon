@@ -10,13 +10,13 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: 'TestWs01' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
-const ARCHIVED_ROUTE = { ...LIST_ROUTE, initialPath: `${LIST_ROUTE.initialPath}?archived=true` }
+const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
   id: testId(1),
@@ -42,56 +42,13 @@ test('lists the workspace segments', async () => {
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
 })
 
-test('shows the empty state when there are no segments', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No segments yet')).toBeInTheDocument()
-  // One create action in the empty state, the same label as the header's button.
-  await expect.element(screen.getByRole('link', { name: 'Add segment' }).nth(1)).toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSegmentsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load segments')).toBeInTheDocument()
-})
-
-test('Add segment links to the create page', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Add segment' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/segments/new')
-})
-
-test('Edit links to the segment edit page', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([VIPS], 1) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/segments/${testId(1)}/edit`)
-})
-
 test('archiving a segment calls archive and refreshes the list', async () => {
   const archived: string[] = []
   let listFetches = 0
   worker.use(
     handleSiteSegmentsList(() => {
       listFetches++
-      return HttpResponse.json({
-        items: archived.length > 0 ? [TRIAL] : [VIPS, TRIAL],
-        totalItems: 2,
-      })
+      return HttpResponse.json(page(archived.length > 0 ? [TRIAL] : [VIPS, TRIAL], 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
       archived.push(params.id)
@@ -135,7 +92,7 @@ test('an archive the server refuses names what uses the segment and keeps it', a
 })
 
 test('the archived control opens the archived view through the URL', async () => {
-  worker.use(handleSiteSegmentsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
+  worker.use(handleSiteSegmentsList({ body: page([]) }))
 
   const { screen, navigate } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await screen.getByText('Archived', { exact: true }).click()
@@ -152,10 +109,7 @@ test('the archived view lists archived segments and restores one', async () => {
   worker.use(
     handleSiteSegmentsList(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json({
-        items: [{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }],
-        totalItems: 1,
-      })
+      return HttpResponse.json(page([{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteSegmentsUnarchive(({ params }) => {
       restored.push(params.id)

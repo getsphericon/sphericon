@@ -17,7 +17,6 @@ import {
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -50,7 +49,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     }),
     handleSiteContactsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -74,7 +73,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     .toEqual([{ email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => onClose.mock.calls.length).toBe(1)
+  await expect.poll(() => onClose).toHaveBeenCalledOnce()
 })
 
 test('picking a country sends its code', async () => {
@@ -182,7 +181,7 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
     }),
     handleSiteContactsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteContactsGet(() => {
       detailFetches++
@@ -227,17 +226,6 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
   await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
   await expect.poll(() => detailFetches).toBeGreaterThan(1)
-})
-
-test('editing shows an error alert when the contact cannot be loaded', async () => {
-  worker.use(
-    handleSiteContactsGet(() => problem(404, { title: 'Not Found', detail: 'contact not found' })),
-  )
-
-  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load contacts')).toBeVisible()
-  await expect.element(screen.getByText('contact not found')).toBeVisible()
 })
 
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {

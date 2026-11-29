@@ -3,10 +3,10 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { testId } from '../../test/payloads.ts'
+import { eventActions, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
@@ -32,12 +32,7 @@ interface Query {
 function serveEvents(queries: Query[], totalItems = 1) {
   worker.use(
     handleSiteEventsActions({
-      body: {
-        actions: ['email.opened', 'purchase'],
-        eventsKeptDays: 400,
-        messageActions: [],
-        keptActions: [],
-      },
+      body: eventActions(['email.opened', 'purchase']),
     }),
     handleSiteEventsList(({ request }) => {
       const params = new URL(request.url).searchParams
@@ -62,10 +57,10 @@ test('an event without an email shows its subject id', async () => {
 
 test('picking a System event by its name puts its action in the URL, on the first page, in the same window', async () => {
   serveEvents([], 60)
-  const { screen, navigate, router } = await renderWithRouter(<ActivityPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?range=30d&page=2`,
-  })
+  const { screen, navigate, router } = await renderWithRouter(
+    <ActivityPage />,
+    withSearch(mount, { range: '30d', page: '2' }),
+  )
 
   await screen.getByPlaceholder('Filter by action').click()
   await screen.getByRole('option', { name: /Opened an email/ }).click()
@@ -78,10 +73,7 @@ test('picking a System event by its name puts its action in the URL, on the firs
 test('the page in the URL is the page of the feed requested', async () => {
   const queries: Query[] = []
   serveEvents(queries, 60)
-  await renderWithRouter(<ActivityPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?page=2&action=purchase`,
-  })
+  await renderWithRouter(<ActivityPage />, withSearch(mount, { page: '2', action: 'purchase' }))
 
   await expect.poll(() => queries.at(-1)).toEqual({ page: '2', action: 'purchase' })
 })
@@ -89,10 +81,10 @@ test('the page in the URL is the page of the feed requested', async () => {
 test('the action search param is the starting filter', async () => {
   const queries: Query[] = []
   serveEvents(queries)
-  const { screen } = await renderWithRouter(<ActivityPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?action=purchase`,
-  })
+  const { screen } = await renderWithRouter(
+    <ActivityPage />,
+    withSearch(mount, { action: 'purchase' }),
+  )
 
   await expect.element(screen.getByPlaceholder('Filter by action')).toHaveValue('purchase')
   await expect.poll(() => queries.at(-1)).toEqual({ page: '1', action: 'purchase' })
@@ -101,10 +93,10 @@ test('the action search param is the starting filter', async () => {
 test('an action in the URL the Workspace has not recorded stays the filter', async () => {
   const queries: Query[] = []
   serveEvents(queries)
-  const { screen } = await renderWithRouter(<ActivityPage />, {
-    ...mount,
-    initialPath: `${mount.initialPath}?action=signup`,
-  })
+  const { screen } = await renderWithRouter(
+    <ActivityPage />,
+    withSearch(mount, { action: 'signup' }),
+  )
 
   await expect.element(screen.getByPlaceholder('Filter by action')).toHaveValue('signup')
   await expect.poll(() => queries.at(-1)).toEqual({ page: '1', action: 'signup' })
@@ -113,7 +105,7 @@ test('an action in the URL the Workspace has not recorded stays the filter', asy
 test('shows an error alert when the feed fails to load', async () => {
   worker.use(
     handleSiteEventsActions({
-      body: { actions: [], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(),
     }),
     handleSiteEventsList(() => problem(500)),
   )

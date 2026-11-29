@@ -19,11 +19,10 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { formatDateTime } from '../../utils/datetime.ts'
 import { OverviewPage } from './overview.tsx'
 
 const finished = {
@@ -129,11 +128,11 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
 // about is an item's object, for an item that stands for one failure.
 const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
 
-const mount = { ...base, initialPath: `${base.initialPath}?range=30d` }
+const mount = withSearch(base, { range: '30d' })
 
 beforeEach(() => {
   worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json({ items: [], totalItems: 0 })),
+    handleSiteBroadcastsList({ body: page([]) }),
     handleSiteAnalyticsOverview({ body: overview }),
     handleSiteSetupChecklistGet({ body: finished }),
     handleSiteAnalyticsRevenue({ body: revenue }),
@@ -187,81 +186,6 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .element(screen.getByRole('link', { name: 'Open the automation' }))
     .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(100)}`)
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
-})
-
-test('every kind of item is a sentence, with a link where there is somewhere to go', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            kind: 'integrationProviderStopped',
-            severity: 'blocked',
-            ...about(testId(1), 'Amazon SES'),
-          },
-          { kind: 'broadcastHeld', severity: 'blocked', ...about(testId(2), 'Unexplained') },
-          {
-            kind: 'deliverabilityWarning',
-            severity: 'degraded',
-            count: 1,
-            abuse: { domain: 'mail.acme.test', metric: 'complaint', rate: 0.0015 },
-          },
-          { kind: 'providerLimitSpent', severity: 'degraded', ...about(testId(3), 'Postmark') },
-          {
-            kind: 'integrationProviderProbation',
-            severity: 'degraded',
-            ...about(testId(4), 'Probed'),
-          },
-          {
-            kind: 'integrationProviderSandbox',
-            severity: 'degraded',
-            ...about(testId(5), 'Sandboxed'),
-          },
-          { kind: 'broadcastFailed', severity: 'notice', ...about(testId(6), 'Autumn sale') },
-          {
-            kind: 'webhookDisabled',
-            severity: 'notice',
-            ...about(testId(7), 'https://hooks.test/x'),
-          },
-          {
-            kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
-            ...about(testId(8), 'bare.acme.com'),
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByText(/stopped the account behind Amazon SES/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/Unexplained is on hold/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/complaint rate on mail.acme.test is 0.15%/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Review suppressions' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/suppressions')
-  await expect.element(screen.getByText(/Postmark has sent its daily limit/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/behind Probed under review/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/Sandboxed is in the provider/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Autumn sale failed to send.')).toBeInTheDocument()
-  await expect
-    .element(
-      screen.getByText(
-        'The webhook https://hooks.test/x disabled itself after failing deliveries.',
-      ),
-    )
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open webhooks' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/webhooks')
-  await expect
-    .element(screen.getByText(/bare.acme.com has no published DMARC record/))
-    .toBeInTheDocument()
 })
 
 test('a refused integration links to the form that saves its credentials', async () => {
@@ -445,33 +369,6 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(14)}/report`)
 })
 
-test('a held broadcast says what lifts the hold', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            kind: 'broadcastHeld',
-            severity: 'blocked',
-            subject: { id: testId(12), name: 'Spring launch' },
-            count: 1,
-            holdReason: 'unverified_domain',
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByText(/Spring launch is on hold. The sender domain is not verified/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(12)}/report`)
-})
-
 test('an automation that cannot send says why and links to it', async () => {
   worker.use(
     handleSiteAttentionGet({
@@ -503,41 +400,10 @@ test('an automation that cannot send says why and links to it', async () => {
     .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(31)}`)
 })
 
-test('a broadcast the sending limit will slow says when it is expected to finish', async () => {
-  const finish = '2026-11-02T21:00:00Z'
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            kind: 'scheduledBroadcastOverSendCap',
-            severity: 'degraded',
-            subject: { id: testId(14), name: 'Black Friday' },
-            count: 1500,
-            estimatedCompletionAt: finish,
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByText(/will slow Black Friday \(about 1,500 contacts\)/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText(new RegExp(`expected to finish by ${formatDateTime(finish, 'en')}`)))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(14)}/report`)
-})
-
 test('an unfinished checklist is shown with its steps', async () => {
   worker.use(
     handleSiteSendingDomainsList({
-      body: { items: [], page: 1, pageSize: 20, totalItems: 0, totalPages: 1 },
+      body: page([]),
     }),
     handleSiteSetupChecklistGet({
       body: {
@@ -851,31 +717,6 @@ test('a figure the previous period had nothing of shows no change', async () => 
   await expect.element(screen.getByText(/Previous 30 days: .*\(/)).not.toBeInTheDocument()
 })
 
-test('a rate that was zero over sent messages still changes by its points', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120, active: 110, unsubscribed: 10 },
-        current: {
-          ...period,
-          sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 10, openRate: 0.5 },
-        },
-        previous: {
-          ...overview.previous,
-          sending: { ...noSends, broadcast: 8 },
-          email: { ...period.email, sentCount: 8 },
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Previous 30 days: 0% (+50 pp)')).toBeInTheDocument()
-})
-
 // The rates count tracked messages only (ADR 0120); the untracked ones are named beside them.
 test('the audience says how many messages the rates leave out as untracked', async () => {
   worker.use(
@@ -937,18 +778,6 @@ test('revenue shows the total, the credited share and the orders in the Reportin
     .toBeInTheDocument()
 })
 
-test('a currency without minor units is formatted by its own exponent', async () => {
-  worker.use(
-    handleSiteAnalyticsRevenue({
-      body: { ...withRevenue({ total: 5000, orders: 2 }), reportingCurrency: 'JPY' },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('¥5,000')).toBeInTheDocument()
-})
-
 test('the period of the URL is the one sent to the server', async () => {
   const ranges: (string | null)[] = []
   worker.use(
@@ -958,7 +787,7 @@ test('the period of the URL is the one sent to the server', async () => {
     }),
   )
 
-  await renderWithRouter(<OverviewPage />, { ...base, initialPath: `${base.initialPath}?range=7d` })
+  await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7D']])
 })

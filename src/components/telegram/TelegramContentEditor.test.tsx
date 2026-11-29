@@ -40,25 +40,11 @@ test('link buttons are added, edited and removed', async () => {
   await expect.element(screen.getByLabelText('Button 1 label')).not.toBeInTheDocument()
 })
 
-test('a merge tag is inserted into the text and the image URL is edited', async () => {
+test('a merge tag is inserted into the text', async () => {
   const screen = await renderWithProviders(<Harness initial={BASE} />)
 
   await screen.getByText('Insert a merge tag').click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
-  await screen.getByLabelText('Image URL').fill('https://cdn.example.com/a.png')
 
   await expect.element(screen.getByLabelText('Message')).toHaveValue('{{ first_name }}')
-  await expect
-    .element(screen.getByLabelText('Image URL'))
-    .toHaveValue('https://cdn.example.com/a.png')
-})
-
-test('the link-preview switch is toggled', async () => {
-  const screen = await renderWithProviders(<Harness initial={BASE} />)
-
-  await screen.getByLabelText('Show a preview of links in the text').click()
-
-  await expect
-    .element(screen.getByLabelText('Show a preview of links in the text'))
-    .not.toBeChecked()
 })

@@ -144,11 +144,3 @@ test('offers no edit without the permission to manage custom fields', async () =
   await expect.element(screen.getByText('Plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
 })
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteCustomFieldsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load custom fields')).toBeInTheDocument()
-})

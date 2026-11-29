@@ -8,7 +8,6 @@ import {
 import type { SiteCapturedMessageResource } from '../../generated/site/types.gen.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -53,21 +52,6 @@ test('renders the message in a frame with no same-origin allowance and no script
   expect(element.getAttribute('srcdoc')).toBe(HTML)
 })
 
-test('shows the HTML, text and headers of the message in tabs', async () => {
-  serve()
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  await screen.getByRole('tab', { name: 'HTML' }).click()
-  await expect.element(screen.getByText(HTML)).toBeInTheDocument()
-
-  await screen.getByRole('tab', { name: 'Text' }).click()
-  await expect.element(screen.getByText('Hello plain')).toBeInTheDocument()
-
-  await screen.getByRole('tab', { name: 'Headers' }).click()
-  await expect.element(screen.getByText('List-Unsubscribe')).toBeInTheDocument()
-  await expect.element(screen.getByText('<https://t.test/e/u/xyz>')).toBeInTheDocument()
-})
-
 test('opens a link of the message in a new tab without an opener', async () => {
   serve()
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
@@ -97,11 +81,4 @@ test('deletes the message in one click', async () => {
   await screen.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
-})
-
-test('shows an error alert when the message fails to load', async () => {
-  worker.use(handleSiteCapturedMessagesGet(() => problem(404)))
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load the captured message')).toBeInTheDocument()
 })

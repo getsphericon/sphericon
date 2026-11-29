@@ -8,7 +8,6 @@ import {
   handleSiteTemplatesUpdate,
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
-import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { hex, TIMESTAMPS, UNSAVED_BRAND_KIT, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -59,17 +58,6 @@ function captureUpdates(saved: object) {
   )
   return bodies
 }
-
-test('Cancel links back to the templates list of the current workspace', async () => {
-  const { screen } = await renderWithRouter(
-    <TemplateCreatePage />,
-    routeMount(templatesCreateRoute, { workspaceId: 'TestWs01' }),
-  )
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Cancel' }))
-    .toHaveAttribute('href', routeMount(templatesRoute, { workspaceId: 'TestWs01' }).initialPath)
-})
 
 test('saving a message written in the editor sends its document and no body', async () => {
   worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))

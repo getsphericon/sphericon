@@ -10,12 +10,12 @@ import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.ge
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ConfirmUserDeletionPage } from './confirm-user-deletion.tsx'
 
 const mount = routeMount(deleteRoute)
-const linked = { ...mount, initialPath: `${mount.initialPath}?token=link-token` }
+const linked = withSearch(mount, { token: 'link-token' })
 
 const waiting: SiteDeletedWorkspaceResource = {
   id: 'BluthW12',

@@ -84,6 +84,15 @@ test('the time of the last refresh sits in a polite live region', async () => {
   await expect.element(region.getByRole('time')).toBeInTheDocument()
 })
 
+test('a failed first load shows the alert with the load error title', async () => {
+  const list = source()
+  list.fail(true)
+  const screen = await renderTable(list)
+
+  await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('row-1')).not.toBeInTheDocument()
+})
+
 test('a failed refresh leaves the previous time in place', async () => {
   const list = source()
   const screen = await renderTable(list)

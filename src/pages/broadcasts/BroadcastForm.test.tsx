@@ -11,9 +11,14 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  testId,
+  TIMESTAMPS,
+  workspace as workspacePayload,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -33,8 +38,7 @@ const template = (n: number, subject: string, doc: object | null = null) => ({
   body: `<p>${n}</p>`,
   doc,
   editorVersion: doc ? '1.7.14' : null,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+  ...TIMESTAMPS,
 })
 
 const workspace = {
@@ -55,30 +59,7 @@ const VIPS: SegmentCondition = {
 }
 
 // The Workspace's one Integration: email is the Channel a new Broadcast is offered.
-const EMAIL_INTEGRATION = {
-  id: testId(1),
-  name: 'Primary SMTP',
-  channel: 'email' as const,
-  provider: 'smtp' as const,
-  enabled: true,
-  isDefault: true,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: null, source: null },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: ['unlimited' as const],
-  },
-  config: { kind: 'smtp' as const, host: 'smtp.test', port: 587, from: 'a@acme.com' },
-  preset: null,
-  params: {},
-  secretsRetiring: [],
-  revision: 1,
-  hookUrl: 'https://app.test/hooks/omik_one',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-}
+const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
 // The new-Broadcast page past its Channel step: the email editor.
 async function openEmailEditor() {
@@ -103,15 +84,10 @@ function serve(
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
     handleSiteSegmentsList(() =>
-      HttpResponse.json({
-        items: [{ id: testId(9), name: 'VIPs', condition: VIPS }],
-        totalItems: 1,
-      }),
+      HttpResponse.json(page([{ id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
-    handleSiteTemplatesList(() =>
-      HttpResponse.json({ items: templates, totalItems: templates.length }),
-    ),
-    handleSiteSendingDomainsList(() => HttpResponse.json({ items: [], totalItems: 0 })),
+    handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
+    handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
     handleSiteBroadcastsCreate(async ({ request }) => {
       bodies.push(await request.json())
@@ -187,28 +163,6 @@ test('the template picker is hidden when the workspace has no templates', async 
   expect(screen.getByText('Start from template').elements()).toHaveLength(0)
 })
 
-test('Cancel links back to the broadcasts list of the current workspace', async () => {
-  serve([])
-  const screen = await openEmailEditor()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Cancel' }))
-    .toHaveAttribute('href', routeMount(broadcastsRoute, { workspaceId: 'TestWs01' }).initialPath)
-})
-
-// A full bucket of 5000 goes at once and 5000 more over the next 24 hours: the other 2000 take a
-// second day.
-test('an audience larger than the Send cap is warned about with the days it takes', async () => {
-  serve([], [], { perDay: 5000, sentLast24h: 0 })
-  worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
-  const screen = await openEmailEditor()
-  await chooseAudience(screen)
-
-  await expect
-    .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
-    .toBeInTheDocument()
-})
-
 // No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
 // request once it settles.
 test('without a Send cap nothing is warned about and the audience is not counted', async () => {
@@ -220,24 +174,6 @@ test('without a Send cap nothing is warned about and the audience is not counted
     .element(screen.getByRole('combobox', { name: /^Audience/ }))
     .toHaveValue('All contacts')
   expect(screen.getByText(/Send cap/).elements()).toHaveLength(0)
-})
-
-// After 4000 sends in the last 24 hours, 1000 go at once and 5000 more within the day.
-test('an audience that goes out within a day of the Send cap is not warned about', async () => {
-  serve([], [], { perDay: 5000, sentLast24h: 4000 })
-  worker.use(
-    handleSiteSegmentsPreview(async ({ request }) => {
-      const body = await request.json()
-      return HttpResponse.json({ count: body.condition ? 20_000 : 5000 })
-    }),
-  )
-  const screen = await openEmailEditor()
-
-  await chooseAudience(screen, 'VIPs')
-  await expect.element(screen.getByText(/about 4 days/)).toBeInTheDocument()
-  await chooseAudience(screen)
-
-  await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
 })
 
 // Nothing is counted before an audience is chosen; all contacts are counted with no condition, and

@@ -14,8 +14,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
-import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -48,7 +47,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
     }),
     handleSiteTemplatesList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 
@@ -68,7 +67,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
   await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi' }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => navigate.mock.calls.length).toBe(1)
+  await expect.poll(() => navigate).toHaveBeenCalledOnce()
   expect(navigate.mock.calls[0]?.[0]).toMatchObject({
     params: { workspaceId: 'TestWs01', templateId: testId(42) },
   })
@@ -102,7 +101,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
     }),
     handleSiteTemplatesList(() => {
       listFetches++
-      return HttpResponse.json({ items: [], totalItems: 0 })
+      return HttpResponse.json(page([]))
     }),
     handleSiteTemplatesGet(async () => {
       detailFetches++
@@ -143,19 +142,6 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
   await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
   await expect.poll(() => detailFetches).toBeGreaterThan(1)
-})
-
-test('editing shows an error alert when the template cannot be loaded', async () => {
-  worker.use(
-    handleSiteTemplatesGet(() =>
-      problem(404, { title: 'Not Found', detail: 'template not found' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load templates')).toBeVisible()
-  await expect.element(screen.getByText('template not found')).toBeVisible()
 })
 
 // The lint's warnings of a save (ADR 0040), as the server words them: never a refusal.

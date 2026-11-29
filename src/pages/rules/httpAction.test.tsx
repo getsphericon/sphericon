@@ -10,7 +10,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
-import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -46,7 +46,7 @@ test('editing an http action keeps its id and sends no URL or header value it wa
   const bodies: unknown[] = []
   worker.use(
     handleSiteEventsActions({
-      body: { actions: ['signed_up'], eventsKeptDays: 400, messageActions: [], keptActions: [] },
+      body: eventActions(['signed_up']),
     }),
     handleSiteCustomFieldsList({ body: page([], 0) }),
     handleSiteEventsList({ body: page([], 0) }),

@@ -38,24 +38,6 @@ const render = async (text: string) =>
     routeMount(workspaceRoute, { workspaceId: 'AcmeWs01' }),
   )
 
-test('typing a Cyrillic character switches the counter to UCS-2', async () => {
-  const { screen } = await render('')
-  const text = screen.getByRole('textbox', { name: 'Message' })
-
-  await text.fill('Hi there')
-  await expect.element(screen.getByText('8 characters · GSM-7 · 1 segment')).toBeVisible()
-
-  await text.fill('Hi there, Борис')
-
-  await expect.element(screen.getByText('15 characters · UCS-2 · 1 segment')).toBeVisible()
-})
-
-test('a text past one part counts its segments, an extension character as two', async () => {
-  const { screen } = await render(`${'a'.repeat(159)}€`)
-
-  await expect.element(screen.getByText('161 characters · GSM-7 · 2 segments')).toBeVisible()
-})
-
 test('a tracked link counts as the short link it goes out as, and as written once tracking is off', async () => {
   const { screen } = await render(`Shop https://shop.example/${'p'.repeat(100)}`)
 

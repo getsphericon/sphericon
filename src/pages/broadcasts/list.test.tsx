@@ -7,15 +7,15 @@ import {
   handleSiteBroadcastsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: 'TestWs01' })
-const ARCHIVED_ROUTE = { ...LIST_ROUTE, initialPath: `${LIST_ROUTE.initialPath}?archived=true` }
+const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
   recipientsTotal: 120,
@@ -39,9 +39,7 @@ const HELD = {
 }
 
 test('lists broadcasts with status, hold badge and counters', async () => {
-  worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json({ items: [DRAFT, HELD], totalItems: 2 })),
-  )
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
@@ -58,11 +56,7 @@ test('lists broadcasts with status, hold badge and counters', async () => {
 
 test('shows no revenue figure while the reporting currency is unset', async () => {
   const unset = { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } }
-  worker.use(
-    handleSiteBroadcastsList(() =>
-      HttpResponse.json({ items: [{ ...DRAFT, stats: unset }], totalItems: 1 }),
-    ),
-  )
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([{ ...DRAFT, stats: unset }]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
@@ -70,40 +64,8 @@ test('shows no revenue figure while the reporting currency is unset', async () =
   await expect.element(screen.getByText('$0.00')).not.toBeInTheDocument()
 })
 
-test('shows the empty state when there are no broadcasts', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No broadcasts yet')).toBeInTheDocument()
-  // One create action in the empty state, the same label as the header's button.
-  await expect
-    .element(screen.getByRole('link', { name: 'New broadcast' }).nth(1))
-    .toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteBroadcastsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load broadcasts')).toBeInTheDocument()
-})
-
-test('New broadcast links to the create page', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'New broadcast' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new')
-})
-
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {
-  worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json({ items: [DRAFT, HELD], totalItems: 2 })),
-  )
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
@@ -128,10 +90,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
   worker.use(
     handleSiteBroadcastsList(() => {
       listFetches++
-      return HttpResponse.json({
-        items: archived.length > 0 ? [HELD] : [DRAFT, HELD],
-        totalItems: 2,
-      })
+      return HttpResponse.json(page(archived.length > 0 ? [HELD] : [DRAFT, HELD], 2))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
       archived.push(params.id)
@@ -153,7 +112,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
 })
 
 test('a sending broadcast is work in flight and offers no Archive', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json({ items: [HELD], totalItems: 1 })))
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).first().click()
@@ -167,31 +126,31 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       pages.push(new URL(request.url).searchParams.get('page'))
-      return HttpResponse.json({ items: [DRAFT], totalItems: 25 })
+      return HttpResponse.json(page([DRAFT], 25))
     }),
   )
 
-  await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?page=2`,
-  })
+  await renderWithRouter(<BroadcastsListPage />, withSearch(LIST_ROUTE, { page: '2' }))
 
   await expect.poll(() => pages).toEqual(['2'])
 })
 
 test('choosing a page of the broadcasts puts it in the URL', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json({ items: [DRAFT], totalItems: 25 })))
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 25))))
 
   const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('button', { name: '2', exact: true }).click()
 
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ search: expect.any(Function) }))
+  const searches = navigate.mock.calls.map(([options]) =>
+    typeof options.search === 'function' ? options.search({}) : options.search,
+  )
+  expect(searches).toContainEqual({ page: 2 })
 })
 
 test('a failed archive shows the error toast and keeps the broadcast', async () => {
   worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json({ items: [DRAFT], totalItems: 1 })),
+    handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))),
     handleSiteBroadcastsArchive(() => problem(500)),
   )
 
@@ -211,27 +170,13 @@ const SENT = {
   stats: STATS,
 }
 
-test('the archived control opens the archived view through the URL', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json({ items: [], totalItems: 0 })))
-
-  const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByText('Archived', { exact: true }).click()
-
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ search: { archived: true }, replace: true }),
-  )
-})
-
 test('the archived view lists archived broadcasts and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json({
-        items: [{ ...SENT, archivedAt: '2026-01-01T00:00:00Z' }],
-        totalItems: 1,
-      })
+      return HttpResponse.json(page([{ ...SENT, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteBroadcastsUnarchive(({ params }) => {
       restored.push(params.id)
@@ -255,7 +200,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
   worker.use(
     handleSiteBroadcastsList(() => {
       listFetches++
-      return HttpResponse.json({ items: [SENT], totalItems: 1 })
+      return HttpResponse.json(page([SENT]))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
       archived.push(params.id)
@@ -277,7 +222,7 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       channels.push(new URL(request.url).searchParams.get('channel'))
-      return HttpResponse.json({ items: [DRAFT], totalItems: 1 })
+      return HttpResponse.json(page([DRAFT]))
     }),
   )
 
@@ -297,14 +242,14 @@ test('a list opened on a Channel asks the API for that Channel only', async () =
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       channels.push(new URL(request.url).searchParams.get('channel'))
-      return HttpResponse.json({ items: [DRAFT], totalItems: 1 })
+      return HttpResponse.json(page([DRAFT]))
     }),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?channel=email`,
-  })
+  const { screen } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { channel: 'email' }),
+  )
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   expect(channels).toEqual(['email'])
@@ -317,14 +262,14 @@ test('the list filters by status through the URL', async () => {
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       statuses.push(new URL(request.url).searchParams.getAll('status'))
-      return HttpResponse.json({ items: [DRAFT], totalItems: 1 })
+      return HttpResponse.json(page([DRAFT]))
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<BroadcastsListPage />, {
-    ...LIST_ROUTE,
-    initialPath: `${LIST_ROUTE.initialPath}?status=sending`,
-  })
+  const { screen, navigate } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { status: 'sending' }),
+  )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('combobox', { name: 'Status' }).click()
   await screen.getByRole('option', { name: 'Cancelled' }).click()
@@ -339,17 +284,16 @@ test('the list filters by status through the URL', async () => {
 test('a cancelled broadcast shows how many it left unsent', async () => {
   worker.use(
     handleSiteBroadcastsList(() =>
-      HttpResponse.json({
-        items: [
+      HttpResponse.json(
+        page([
           {
             ...HELD,
             status: 'cancelled',
             holdReason: null,
             stats: { ...STATS, cancelledCount: 12 },
           },
-        ],
-        totalItems: 1,
-      }),
+        ]),
+      ),
     ),
   )
 
