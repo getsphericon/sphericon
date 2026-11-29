@@ -3,7 +3,6 @@ package applink
 import (
 	"fmt"
 	"net/url"
-	"slices"
 	"strings"
 )
 
@@ -25,7 +24,6 @@ func (e Endpoint) Pattern(method string) string { return method + " " + e.patter
 // pattern's parameters is a programming error, and it panics.
 func (e Endpoint) Link(params ...string) Link {
 	path := strings.Split(e.pattern, "/")
-	escaped := slices.Clone(path)
 	for i, s := range path {
 		if !strings.HasPrefix(s, "{") || !strings.HasSuffix(s, "}") {
 			continue
@@ -33,10 +31,10 @@ func (e Endpoint) Link(params ...string) Link {
 		if len(params) == 0 {
 			panic(fmt.Sprintf("applink: %s: missing parameter %s", e.pattern, s))
 		}
-		path[i], escaped[i], params = params[0], url.PathEscape(params[0]), params[1:]
+		path[i], params = url.PathEscape(params[0]), params[1:]
 	}
 	if len(params) > 0 {
 		panic(fmt.Sprintf("applink: %s: %d parameters too many", e.pattern, len(params)))
 	}
-	return Link{path: strings.Join(path, "/"), escaped: strings.Join(escaped, "/")}
+	return Link{path: strings.Join(path, "/")}
 }
