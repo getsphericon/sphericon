@@ -52,6 +52,9 @@ interface Rewrite {
 //   compiles; the first read of `Prism.languages` still runs it, in case the host does not. The
 //   same languages register in the same order, so a code block exports as before, and the bundle
 //   compiles in about 0.2 seconds and starts a runtime in about 0.1.
+// - composeReactEmail derives a plain-text part from the HTML on every render, which no caller
+//   reads: the sender derives its own from the final HTML, tracked links and footer included. The
+//   derivation becomes an empty string, so the render skips it (src/entry.ts returns no text).
 const rewrites: Rewrite[] = [
   {
     file: /@react-email[\\/]editor[\\/]dist[\\/].*\.mjs$/,
@@ -64,6 +67,11 @@ const rewrites: Rewrite[] = [
       /Promise\.all\(\[import\("prettier\/standalone"\), import\("prettier\/plugins\/html"\)\]\)/g,
     replacement:
       "Promise.reject(new Error('Prettier is not bundled: the render passes pretty: false'))",
+  },
+  {
+    file: /@react-email[\\/]editor[\\/]dist[\\/]core-[^\\/]*\.mjs$/,
+    pattern: /toPlainText\(unformattedHtml\)/g,
+    replacement: "''",
   },
   {
     file: /react-email[\\/]dist[\\/]components[\\/]code-block[\\/]prism\.mjs$/,
@@ -92,24 +100,25 @@ export { Prism };`,
   },
 ]
 
+// One load applies every rewrite whose file matches, since esbuild takes the contents of the first
+// onLoad that returns any and two rewrites may concern one file.
 const rewritten = new Map<Rewrite, number>()
 const rewriteSources: Plugin = {
   name: 'rewrite-sources',
   setup(b) {
-    for (const rewrite of rewrites) {
-      b.onLoad({ filter: rewrite.file }, (args) => {
-        const contents = readFileSync(args.path, 'utf8').replace(
-          rewrite.pattern,
-          (match: string, ...groups: string[]) => {
-            rewritten.set(rewrite, (rewritten.get(rewrite) ?? 0) + 1)
-            return typeof rewrite.replacement === 'function'
-              ? rewrite.replacement(match, ...groups)
-              : rewrite.replacement
-          },
-        )
-        return { contents, loader: 'js' }
-      })
-    }
+    const filter = new RegExp(rewrites.map((rewrite) => rewrite.file.source).join('|'))
+    b.onLoad({ filter }, (args) => {
+      let contents = readFileSync(args.path, 'utf8')
+      for (const rewrite of rewrites.filter((r) => r.file.test(args.path))) {
+        contents = contents.replace(rewrite.pattern, (match: string, ...groups: string[]) => {
+          rewritten.set(rewrite, (rewritten.get(rewrite) ?? 0) + 1)
+          return typeof rewrite.replacement === 'function'
+            ? rewrite.replacement(match, ...groups)
+            : rewrite.replacement
+        })
+      }
+      return { contents, loader: 'js' }
+    })
   },
 }
 

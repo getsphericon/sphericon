@@ -91,13 +91,12 @@ func DefaultLimits() Limits {
 	}
 }
 
-// Rendered is the editor's export of a document.
+// Rendered is the editor's export of a document. It has no plain-text part: the sender derives
+// one from the final HTML, tracked links and footer included (ADR 0056).
 type Rendered struct {
 	// HTML is the full email document, unformatted: no whitespace the editor's markup does not
 	// hold itself, so a whole email can be one line.
 	HTML string
-	// Text is the plain-text part derived from it.
-	Text string
 }
 
 // Renderer renders and validates documents. It is safe for concurrent use. The zero value is not
@@ -121,7 +120,8 @@ type Renderer struct {
 type Engine interface {
 	// Check answers nil when the document fits the editor's schema, else an *InvalidError.
 	Check(doc []byte) error
-	// Export renders a document that passed Check.
+	// Export renders a document, refusing one that does not fit the editor's schema as Check
+	// does: Render calls it alone.
 	Export(doc []byte) (Rendered, error)
 }
 
@@ -206,8 +206,9 @@ func (r *Renderer) Validate(ctx context.Context, doc []byte) error {
 	})
 }
 
-// Render validates doc and exports it as an email: HTML and a plain-text part. It never repairs a
-// document; an invalid one is refused with the reason.
+// Render validates doc and exports it as an email's HTML. It never repairs a document; an invalid
+// one is refused with the reason, the one Validate gives. The editor's schema is checked by the
+// export itself, so a render parses the document in the runtime once.
 func (r *Renderer) Render(ctx context.Context, doc []byte) (Rendered, error) {
 	root, err := r.prepare(doc)
 	if err != nil {
@@ -217,16 +218,10 @@ func (r *Renderer) Render(ctx context.Context, doc []byte) (Rendered, error) {
 		if err := ctx.Err(); err != nil {
 			return Rendered{}, err
 		}
-		if err := r.engine.Check(doc); err != nil {
-			return Rendered{}, err
-		}
 		return r.engine.Export(doc)
 	}
 	var out Rendered
 	err = r.withRuntime(ctx, holdsCodeBlock(root), func(rt *vm) error {
-		if err := rt.checkDoc(doc); err != nil {
-			return err
-		}
 		var err error
 		out, err = rt.renderDoc(doc)
 		return err

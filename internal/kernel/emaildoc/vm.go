@@ -123,11 +123,18 @@ func (v *vm) checkDoc(doc []byte) error {
 	if goja.IsNull(reason) || goja.IsUndefined(reason) {
 		return nil
 	}
-	return &InvalidError{Reason: "The document does not fit the editor's schema: " + reason.String()}
+	return unfit(reason.String())
 }
 
-// renderDoc exports the document. The editor's export is async; the bundle's timer queue is
-// drained here while its promise is pending.
+// unfit is the refusal of a document that does not fit the editor's schema, for ProseMirror's
+// reason: checkDoc's and renderDoc's alike, so Render refuses what Validate refuses in its words.
+func unfit(reason string) error {
+	return &InvalidError{Reason: "The document does not fit the editor's schema: " + reason}
+}
+
+// renderDoc exports the document, which the bundle checks against the editor's schema first: a
+// document that does not fit is refused as checkDoc refuses it. The editor's export is async; the
+// bundle's timer queue is drained here while its promise is pending.
 func (v *vm) renderDoc(doc []byte) (Rendered, error) {
 	value, err := v.render(goja.Undefined(), v.rt.ToValue(string(doc)))
 	if err != nil {
@@ -150,13 +157,16 @@ func (v *vm) renderDoc(doc []byte) (Rendered, error) {
 		return Rendered{}, &InvalidError{Reason: "The editor could not render the document: " + v.message(promise.Result())}
 	}
 	var out struct {
-		HTML string `json:"html"`
-		Text string `json:"text"`
+		HTML    string `json:"html"`
+		Invalid string `json:"invalid"`
 	}
 	if err := json.Unmarshal([]byte(promise.Result().String()), &out); err != nil {
 		return Rendered{}, fmt.Errorf("read the render: %w", err)
 	}
-	return Rendered{HTML: out.HTML, Text: out.Text}, nil
+	if out.Invalid != "" {
+		return Rendered{}, unfit(out.Invalid)
+	}
+	return Rendered{HTML: out.HTML}, nil
 }
 
 func (v *vm) message(thrown goja.Value) string {

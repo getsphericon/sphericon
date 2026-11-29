@@ -60,7 +60,7 @@ func (fakeEmailEngine) Export(doc []byte) (emaildoc.Rendered, error) {
 		b.WriteString("<p>" + html.EscapeString(text) + "</p>")
 	}
 	b.WriteString("</body></html>")
-	return emaildoc.Rendered{HTML: b.String(), Text: strings.Join(blocks, "\n\n")}, nil
+	return emaildoc.Rendered{HTML: b.String()}, nil
 }
 
 type docNode struct {
