@@ -1,4 +1,4 @@
-package orders_test
+package orderrecording_test
 
 import (
 	"testing"

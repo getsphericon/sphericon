@@ -32,7 +32,7 @@ use is `segmentsuse.Module.UsingTag` and `UnfitForCustomFieldType`, `automations
 `rulesuse.Module.UsingTag` and `UnfitForCustomFieldType` and `broadcastsuse.Module.UsingTag` and
 `UnfitForCustomFieldType`; the Live use that sends is `broadcastsuse.Module.LiveSends` and
 `automationsuse.Module.LiveSends`, which return each send as a `liveuse.Send` (who sends, on which
-Channel, through which Integration by `messaging.Through`, from which From), so the Removal check
+Channel, through which Integration by `integrations.Routes.Through`, from which From), so the Removal check
 and the send path agree on where work sends; a Sending domain's check reads the From an
 Integration sends with from the resolver a send builds its sender with
 (`messaging.EffectiveFrom`). Two easement components, one per context (`domain-contacts-removalcheck-readers`,
