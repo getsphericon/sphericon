@@ -36,11 +36,13 @@ test('a link keeps the size it is given', async () => {
 })
 
 test('links and enabled buttons show a pointer while disabled buttons keep the disabled cursor', async () => {
+  const enabledLabel = 'Connect provider'
+  const disabledLabel = 'Save'
   const screen = await renderWithProviders(
     <>
       <Anchor href="#tags">{'Tags'}</Anchor>
-      <Button>{'Connect provider'}</Button>
-      <Button disabled>{'Save'}</Button>
+      <Button>{enabledLabel}</Button>
+      <Button disabled>{disabledLabel}</Button>
     </>,
   )
 
@@ -48,9 +50,9 @@ test('links and enabled buttons show a pointer while disabled buttons keep the d
     .element(screen.getByRole('link', { name: 'Tags' }))
     .toHaveStyle({ cursor: 'pointer' })
   await expect
-    .element(screen.getByRole('button', { name: 'Connect provider' }))
+    .element(screen.getByRole('button', { name: enabledLabel }))
     .toHaveStyle({ cursor: 'pointer' })
   await expect
-    .element(screen.getByRole('button', { name: 'Save' }))
+    .element(screen.getByRole('button', { name: disabledLabel }))
     .toHaveStyle({ cursor: 'not-allowed' })
 })

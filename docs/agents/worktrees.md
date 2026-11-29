@@ -12,9 +12,6 @@ linters and the link check), rather than the one Claude Code picks by default
 - A worktree made before under `.claude/worktrees/<name>` moves with `git worktree move
   .claude/worktrees/<name> .worktrees/<name>`; its directory name, and with it its database and
   origin, stay the same.
-- Every change is made in a worktree under `.worktrees/<name>`, on a branch of its own; the primary checkout stays on a clean `main` and no branch is created there. The one exception is a small visual fix that has to be seen at once in the app running from the primary checkout: it is made there, committed on `main` and landed with `git fetch origin && git rebase origin/main && git push origin main`. A doc line or a typo is not such a fix.
-  Otherwise the primary checkout only tracks `origin/main` (`git fetch origin && git rebase
-  origin/main`) and is where the dev stack, Postgres and `worktrees:rm` run.
 - Every worktree works on its own branch, which is what `EnterWorktree` and `claude --worktree`
   create (`worktree-<name>`); git allows a branch in one worktree only, and the primary checkout
   holds `main`. Create no branch in the primary checkout, which is shared and stays on `main`.
