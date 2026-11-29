@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -76,7 +75,6 @@ type Shared struct {
 	// Tracking records and reads the Engagement tracking consent of a Contact's Destinations.
 	Tracking  *engagementtracking.Module
 	Templates *emailtemplates.Module
-	BrandKit  *brandkits.Module
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase
 	Webhooks       *webhookendpoints.Module
