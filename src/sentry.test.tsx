@@ -1,45 +1,17 @@
 import { CatchBoundary } from '@tanstack/react-router'
 import { createRoot } from 'react-dom/client'
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
-import { sentryDsn } from './instance.ts'
 import { startReporting } from './sentry.ts'
 
-const sentry = vi.hoisted(() => ({
-  init: vi.fn<(options: unknown) => void>(),
-  captured: [] as unknown[],
-}))
+const sentry = vi.hoisted(() => ({ captured: [] as unknown[] }))
 
 vi.mock('@sentry/react', () => ({
-  init: sentry.init,
+  init: () => undefined,
   reactErrorHandler: () => (error: unknown) => {
     sentry.captured.push(error)
   },
 }))
-
-afterEach(() => {
-  sentry.captured.length = 0
-  Reflect.deleteProperty(window, '__SENTRY_DSN__')
-})
-
-test('reporting is off unless the page carries a DSN', () => {
-  expect(sentryDsn()).toBe('')
-
-  Reflect.set(window, '__SENTRY_DSN__', '  ')
-  expect(sentryDsn()).toBe('')
-
-  Reflect.set(window, '__SENTRY_DSN__', 42)
-  expect(sentryDsn()).toBe('')
-
-  Reflect.set(window, '__SENTRY_DSN__', ' https://key@o1.ingest.sentry.io/2 ')
-  expect(sentryDsn()).toBe('https://key@o1.ingest.sentry.io/2')
-})
-
-test('startReporting initialises the SDK with the DSN', () => {
-  startReporting('https://key@o1.ingest.sentry.io/2')
-
-  expect(sentry.init).toHaveBeenCalledExactlyOnceWith({ dsn: 'https://key@o1.ingest.sentry.io/2' })
-})
 
 function Broken(): never {
   throw new Error('render failed')

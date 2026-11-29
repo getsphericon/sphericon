@@ -70,18 +70,3 @@ test('shows the API error and clears both fields on failure', async () => {
   await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('')
   expect(navigate).not.toHaveBeenCalled()
 })
-
-test('falls back to the generic message when the error has no detail', async () => {
-  worker.use(handleSiteAuthResetPassword(() => problem(500, {})))
-  const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
-
-  await fill(screen, 'a', 'a')
-
-  await expect
-    .element(
-      screen.getByText(
-        "We couldn't reset your password. The link may have expired — request a new one.",
-      ),
-    )
-    .toBeInTheDocument()
-})

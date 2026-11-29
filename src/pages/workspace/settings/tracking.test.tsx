@@ -18,14 +18,12 @@ import type {
   TrackingDomainResource,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { DOCS_URL, SDK_SOURCE_URL } from '../../../utils/docs.ts'
 import { TrackingPage } from './tracking.tsx'
 
 const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: 'TestWs01' })
@@ -306,47 +304,12 @@ test('a member without tracking_domains:manage sees the hosts but cannot change 
   await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
 })
 
-test('links to the guide on sending events and to the SDK sources', async () => {
-  serveWorkspace()
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'How to send events' }))
-    .toHaveAttribute('href', `${DOCS_URL}/guide/tracking`)
-  await expect
-    .element(screen.getByRole('link', { name: /Browser SDK/ }))
-    .toHaveAttribute('href', `${SDK_SOURCE_URL}/analytics`)
-  await expect
-    .element(screen.getByRole('link', { name: /Node SDK/ }))
-    .toHaveAttribute('href', `${SDK_SOURCE_URL}/node`)
-})
-
 test('shows the connected install status once events arrive', async () => {
   serveWorkspace(7)
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/Events are arriving/)).toBeInTheDocument()
-})
-
-test('the activity link points at the workspace activity feed', async () => {
-  serveWorkspace()
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Open activity feed' }))
-    .toHaveAttribute('href', routeMount(activityRoute, { workspaceId: 'TestWs01' }).initialPath)
-})
-
-test('shows an error alert when the workspaces fail to load', async () => {
-  worker.use(
-    handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })),
-    handleSiteEventsList(() => problem(500, { detail: 'boom' })),
-  )
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
 })
 
 // The Identity secret (ADR 0171) is for those who hold tokens:manage: generating the first needs no

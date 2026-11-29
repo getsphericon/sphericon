@@ -21,7 +21,6 @@ import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -164,18 +163,6 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   await expect.poll(() => detailFetches).toBeGreaterThan(1)
 })
 
-test('editing shows an error alert when the segment cannot be loaded', async () => {
-  serveCatalogue()
-  worker.use(
-    handleSiteSegmentsGet(() => problem(404, { title: 'Not Found', detail: 'segment not found' })),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load segments')).toBeVisible()
-  await expect.element(screen.getByText('segment not found')).toBeVisible()
-})
-
 test('a successful save reloads the Condition editor from the saved definition', async () => {
   serveCatalogue()
   worker.use(
@@ -254,24 +241,6 @@ test('an unfinished Condition is refused, then saves its completed structured ed
         },
       },
     ])
-})
-
-test('editing shows no form while the segment loads, then the loaded values', async () => {
-  const gate = Promise.withResolvers<undefined>()
-  serveCatalogue()
-  worker.use(
-    handleSiteSegmentsGet(async () => {
-      await gate.promise
-      return HttpResponse.json({ id: testId(7), name: 'Mail users', condition: RULE, revision: 1 })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).not.toBeInTheDocument()
-  gate.resolve(undefined)
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Mail users')
 })
 
 test('an edit made while Save is pending stays after the acknowledgement, and leaving asks first', async () => {

@@ -11,7 +11,6 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import {
   emailIntegration,
@@ -164,28 +163,6 @@ test('the template picker is hidden when the workspace has no templates', async 
   expect(screen.getByText('Start from template').elements()).toHaveLength(0)
 })
 
-test('Cancel links back to the broadcasts list of the current workspace', async () => {
-  serve([])
-  const screen = await openEmailEditor()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Cancel' }))
-    .toHaveAttribute('href', routeMount(broadcastsRoute, { workspaceId: 'TestWs01' }).initialPath)
-})
-
-// A full bucket of 5000 goes at once and 5000 more over the next 24 hours: the other 2000 take a
-// second day.
-test('an audience larger than the Send cap is warned about with the days it takes', async () => {
-  serve([], [], { perDay: 5000, sentLast24h: 0 })
-  worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
-  const screen = await openEmailEditor()
-  await chooseAudience(screen)
-
-  await expect
-    .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
-    .toBeInTheDocument()
-})
-
 // No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
 // request once it settles.
 test('without a Send cap nothing is warned about and the audience is not counted', async () => {
@@ -197,24 +174,6 @@ test('without a Send cap nothing is warned about and the audience is not counted
     .element(screen.getByRole('combobox', { name: /^Audience/ }))
     .toHaveValue('All contacts')
   expect(screen.getByText(/Send cap/).elements()).toHaveLength(0)
-})
-
-// After 4000 sends in the last 24 hours, 1000 go at once and 5000 more within the day.
-test('an audience that goes out within a day of the Send cap is not warned about', async () => {
-  serve([], [], { perDay: 5000, sentLast24h: 4000 })
-  worker.use(
-    handleSiteSegmentsPreview(async ({ request }) => {
-      const body = await request.json()
-      return HttpResponse.json({ count: body.condition ? 20_000 : 5000 })
-    }),
-  )
-  const screen = await openEmailEditor()
-
-  await chooseAudience(screen, 'VIPs')
-  await expect.element(screen.getByText(/about 4 days/)).toBeInTheDocument()
-  await chooseAudience(screen)
-
-  await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
 })
 
 // Nothing is counted before an audience is chosen; all contacts are counted with no condition, and

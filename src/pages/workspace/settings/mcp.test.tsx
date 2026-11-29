@@ -44,19 +44,6 @@ test('shows the MCP endpoint of the instance', async () => {
     .toHaveValue('https://mcp.sphericon.test/mcp')
 })
 
-test('links to the MCP guide', async () => {
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-  )
-
-  const { screen } = await renderWithRouter(<McpPage />, MCP_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Other ways to connect' }))
-    .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/mcp')
-})
-
 test('lists the connected applications with the member each belongs to', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),

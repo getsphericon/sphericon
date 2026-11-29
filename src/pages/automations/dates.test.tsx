@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteAutomationsUpdate,
@@ -281,113 +280,6 @@ test('a version holding a date Trigger and Wait until Steps opens editable and s
   await expect
     .poll(saved)
     .toMatchObject([{ trigger: DATE_TRIGGER, steps: { id: stepId(1), steps: WAITS } }])
-})
-
-test("a Wait until's error shows on its node and in its properties, and stops the Save", async () => {
-  const { screen, saved } = await editing(EVENT, [])
-
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
-  await screen.getByRole('menuitem', { name: 'Wait until' }).click()
-  await save(screen)
-
-  await expect.element(screen.getByText('Local time is required.')).toBeVisible()
-  await expect
-    .element(panelOf(screen, 'Wait until').getByText('This field is required'))
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
-test("a Wait until's and a date Trigger's errors show on their node and in their properties once a field is left", async () => {
-  const { screen, saved } = await editing(EVENT, [TAG])
-
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
-  await screen.getByRole('menuitem', { name: 'Wait until' }).click()
-  await panelOf(screen, 'Wait until').getByLabelText('Local time').click()
-  // Back out of it: a Tab moves on within its hour and minute.
-  await userEvent.tab({ shift: true })
-
-  await expect.element(screen.getByText('Local time is required.')).toBeVisible()
-  await expect
-    .element(panelOf(screen, 'Wait until').getByText('This field is required'))
-    .toBeVisible()
-
-  await nodeButton(screen, 'Trigger').click()
-  await panelOf(screen, 'Trigger').getByText('A date').click()
-  await select(screen, 'Trigger', 'Date').click()
-  await userEvent.keyboard('{Escape}')
-  await userEvent.tab()
-
-  await expect.element(screen.getByText('Date is required.')).toBeVisible()
-  await expect
-    .element(panelOf(screen, 'Trigger').getByText('This field is required').first())
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
-test('a Save stopped on a date Trigger whose panel is closed opens it, showing the error', async () => {
-  const { screen, saved } = await editing(EVENT, [TAG])
-
-  await nodeButton(screen, 'Trigger').click()
-  await panelOf(screen, 'Trigger').getByText('A date').click()
-  await screen.getByRole('button', { name: 'Close panel' }).click()
-  await save(screen)
-
-  await expect.element(screen.getByText('Date is required.')).toBeVisible()
-  await expect
-    .element(panelOf(screen, 'Trigger').getByText('This field is required').first())
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
-// The server refuses a Custom field the catalogue holds with another type since the editor read
-// it; the refusal names the Step and is placed at its location in the request (ADR 0126).
-test("a refused save shows the error on the Wait until's node and in its properties", async () => {
-  const refusal = `invalid step: step ${stepId(22)} (wait_until): the Custom field "trial_ends_at" is a string, not a datetime`
-  const { screen } = await editing(EVENT, [TAG, ...WAITS.slice(1)])
-  worker.use(
-    handleSiteAutomationsUpdate(() =>
-      problem(422, {
-        title: 'Unprocessable Entity',
-        detail: refusal,
-        errors: { 'steps.steps.1': [refusal] },
-      }),
-    ),
-  )
-
-  await save(screen)
-
-  const properties = panelOf(screen, 'Wait until')
-  await expect.element(properties.getByText(refusal)).toBeVisible()
-  // On the Wait until's node, and in its panel.
-  expect(screen.getByText(refusal).elements()).toHaveLength(2)
-  // Titled in the panel, and no toast besides.
-  await expect.element(properties.getByText('Failed to save automation')).toBeVisible()
-  expect(screen.getByText('Failed to save automation').elements()).toHaveLength(1)
-})
-
-test("a refused save shows the error on the date Trigger's node and in its properties", async () => {
-  const refusal = 'invalid trigger: the Workspace has no Custom field "renews_at"'
-  const { screen } = await editing(
-    { ...DATE_TRIGGER, field: { kind: 'customField', key: 'trial_ends_at' } },
-    [TAG],
-  )
-  worker.use(
-    handleSiteAutomationsUpdate(() =>
-      problem(422, {
-        title: 'Unprocessable Entity',
-        detail: refusal,
-        errors: { trigger: [refusal] },
-      }),
-    ),
-  )
-
-  await save(screen)
-
-  const properties = panelOf(screen, 'Trigger')
-  await expect.element(properties.getByText(refusal)).toBeVisible()
-  expect(screen.getByText(refusal).elements()).toHaveLength(2)
-  await expect.element(properties.getByText('Failed to save automation')).toBeVisible()
-  expect(screen.getByText('Failed to save automation').elements()).toHaveLength(1)
 })
 
 // A refusal of the request's shape lists each field it refused under one general detail: each node

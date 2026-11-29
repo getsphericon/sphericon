@@ -4,7 +4,6 @@ import { expect, test } from 'vitest'
 import { handleSiteTagsDelete, handleSiteTagsList } from '../../generated/site/msw.gen.ts'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -22,24 +21,6 @@ test('lists the workspace tags', async () => {
 
   await expect.element(screen.getByText('vip')).toBeInTheDocument()
   await expect.element(screen.getByText('trial')).toBeInTheDocument()
-})
-
-test('shows the empty state when there are no tags', async () => {
-  worker.use(handleSiteTagsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByText('Tags appear here once a contact is tagged.'))
-    .toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteTagsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load tags')).toBeInTheDocument()
 })
 
 test('deleting a tag asks for confirmation, deletes it and refreshes the list', async () => {

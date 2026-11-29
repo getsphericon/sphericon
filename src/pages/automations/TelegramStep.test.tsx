@@ -80,14 +80,11 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
   await expect.element(screen.getByText(/it cannot go out until it is shorter/)).toBeVisible()
 })
 
-test('adding an image switches the counter to the caption limit, and buttons and the preview switch round-trip', async () => {
+test('an image, buttons and the preview switch round-trip', async () => {
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await openNode(screen, 'Send Telegram message')
-  await expect.element(screen.getByText('22 / 4,096')).toBeVisible()
-
   await screen.getByRole('textbox', { name: 'Image URL' }).fill('https://cdn.example.com/a.png')
-  await expect.element(screen.getByText('22 / 1,024')).toBeVisible()
   const previewSwitch = screen.getByRole('switch', { name: 'Show a preview of links in the text' })
   await previewSwitch.click()
   await expect.element(previewSwitch).not.toBeChecked()

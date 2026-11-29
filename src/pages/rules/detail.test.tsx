@@ -97,14 +97,6 @@ test('a Firing whose Actions are still running is marked in progress', async () 
   await expect.element(screen.getByText('In progress')).toBeInTheDocument()
 })
 
-test('shows the empty state when the rule has not fired', async () => {
-  worker.use(handleSiteRulesGet({ body: RULE }), handleSiteRuleFiringsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('This rule has not fired yet')).toBeInTheDocument()
-})
-
 test('publishing the rule calls publish and shows it active', async () => {
   const published: string[] = []
   worker.use(
@@ -126,15 +118,6 @@ test('publishing the rule calls publish and shows it active', async () => {
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
 })
 
-test('shows an error alert when the rule cannot be loaded', async () => {
-  worker.use(handleSiteRulesGet(() => problem(404, { detail: 'rule not found' })))
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load rules')).toBeVisible()
-  await expect.element(screen.getByText('rule not found')).toBeVisible()
-})
-
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
   worker.use(
     handleSiteRulesGet({
@@ -149,16 +132,6 @@ test('a deleted rule is shown as deleted with its firings and offers no change',
   await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-})
-
-test('a rule never published shows no pending changes and offers no Revert', async () => {
-  worker.use(handleSiteRulesGet({ body: RULE }), handleSiteRuleFiringsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 

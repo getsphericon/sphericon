@@ -164,7 +164,7 @@ function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
     },
     settled: async () => {
       const { context } = await waitFor(actor, (state) => state.matches('idle'))
-      return { saved: context.saved, result: context.result, revision: context.content.revision }
+      return { saved: context.saved, result: context.result }
     },
     current: fingerprint,
     submitted: () => submitted,
@@ -180,7 +180,7 @@ editorSessionRaces(startRaces)
 // The content with the HTTP step's draft changed, as its form writes it.
 function withHttp(
   content: AutomationContent,
-  change: Partial<{ url: string; body: string }>,
+  change: Partial<{ url: string; secret: string; body: string }>,
 ): AutomationContent {
   const steps = content.flow.path.steps.map((step) =>
     step.kind === 'http' ? { ...step, draft: { ...step.draft, ...change } } : step,
@@ -188,23 +188,55 @@ function withHttp(
   return { ...content, flow: { ...content.flow, path: { ...content.flow.path, steps } } }
 }
 
-test('Save leaves a canvas edited meanwhile as edited, each node keeping its Step id, without reloading it', async () => {
+// The API's write-only HTTP fields can be omitted only when the Step's id names a stored step,
+// whose id and secret the server keeps. The first write waits at the gate.
+function httpServer() {
   const gate = requestGate()
+  let server = RESOURCE
   worker.use(
-    handleSiteAutomationsUpdate(async () => {
+    handleSiteAutomationsGet(() => HttpResponse.json(server)),
+    handleSiteAutomationsUpdate(async ({ request }) => {
+      const body = zUpdateAutomationInput.parse(await request.json())
+      const step = body.steps?.steps[0]
+      if (step?.type !== 'http' || step.id === undefined) {
+        return problem(422, 'Expected an HTTP step with its id')
+      }
+      const previous = server.draft?.steps.steps[0]
+      const known = previous?.type === 'http' && step.id === previous.id
+      if (!known && !step.url) {
+        return problem(422, 'A new HTTP step needs a URL')
+      }
       await gate.hold()
-      return HttpResponse.json({
-        ...RESOURCE,
+      server = {
+        ...server,
+        revision: server.revision + 1,
         draft: {
           ...DRAFT,
           steps: {
             id: stepId(1),
-            steps: [{ type: 'http', id: stepId(7), body: '{}', headers: [], hasSecret: false }],
+            steps: [
+              {
+                type: 'http',
+                id: step.id,
+                name: step.name,
+                body: step.body,
+                headers: [],
+                hasSecret: Boolean(step.secret) || (known && previous.hasSecret),
+              },
+            ],
           },
         },
-      })
+      }
+      return HttpResponse.json(server)
     }),
   )
+  return gate
+}
+
+test('Save leaves a canvas edited meanwhile as edited, and the next Save keeps the Step by its id and its stored secret', async () => {
+  const gate = httpServer()
+  // A Step inserted on the canvas: its id, which the client minted, is the Step's from the first
+  // Save.
   const flow = flowOf({
     ...DRAFT,
     steps: {
@@ -215,17 +247,86 @@ test('Save leaves a canvas edited meanwhile as edited, each node keeping its Ste
     },
   })
   const canvas = startCanvas(flow)
-  canvas.edit((content) => withHttp(content, { url: 'https://example.com/hook' }))
+  canvas.edit((content) =>
+    withHttp(content, { url: 'https://example.com/hook', secret: `whsec_${btoa('submitted')}` }),
+  )
   canvas.actor.send({ type: 'SAVE', submission: capture(canvas.read()) })
   await gate.received
   canvas.edit((content) => withHttp(content, { body: '{"newer":true}' }))
   gate.release()
-  const settled = await waitFor(canvas.actor, (state) => state.matches('idle'))
+  const first = await waitFor(canvas.actor, (state) => state.matches('idle'))
   const [http] = canvas.read().flow.path.steps
-  const current = automationAdapter.fingerprint(canvas.read())
+  const edited = automationAdapter.fingerprint(canvas.read())
   expect(http).toMatchObject({ id: stepId(7), draft: { body: '{"newer":true}' } })
-  expect(current).not.toBe(settled.context.saved)
-  expect(settled.context.content.revision).toBe(0)
+  expect(edited).not.toBe(first.context.saved)
+
+  canvas.edit((content) => withHttp(content, { url: '', secret: '' }))
+  canvas.actor.send({ type: 'SAVE', submission: capture(canvas.read()) })
+  const second = await waitFor(canvas.actor, (state) => state.matches('idle'))
+  const persisted = await stored()
+  expect(second.context.result).toBe('success')
+  expect(persisted.draft?.steps.steps).toEqual([
+    {
+      type: 'http',
+      id: stepId(7),
+      name: 'notify',
+      body: '{"newer":true}',
+      headers: [],
+      hasSecret: true,
+    },
+  ])
+})
+
+test.each([
+  {
+    type: 'PUBLISH' as const,
+    current: automationAdapter.fingerprint({ name: RESOURCE.name, flow: FLOW }),
+  },
+  { type: 'REVERT' as const },
+])('a refused $type leaves the canvas as it was, still saved', async (event) => {
+  worker.use(
+    handleSiteAutomationsPublish(() => problem(409, 'Cannot publish')),
+    handleSiteAutomationsRevert(() => problem(409, 'Cannot revert')),
+  )
+  const canvas = startCanvas(FLOW)
+  const before = canvas.read()
+  canvas.actor.send(event)
+  const settled = await waitFor(canvas.actor, (state) => state.matches('idle'))
+  const current = automationAdapter.fingerprint(canvas.read())
+  expect(canvas.read()).toBe(before)
+  expect(canvas.page.toasts).toEqual([`failed ${event.type}`])
+  expect(settled.can({ type: 'SAVE', submission: capture(canvas.read()) })).toBe(true)
+  // The canvas still counts as saved: Publish is offered for it again.
+  expect(settled.can({ type: 'PUBLISH', current })).toBe(true)
+})
+
+// A query refresh brings the lifecycle (the draft reverted elsewhere) and leaves the canvas.
+test('a refresh updates what the toolbar offers without replacing the canvas', () => {
+  const canvas = startCanvas(FLOW)
+  const before = canvas.read()
+  canvas.actor.send({ type: 'REFRESH', resource: { ...RESOURCE, draft: null } })
+  const snapshot = canvas.actor.getSnapshot()
+  expect(canvas.read()).toBe(before)
+  expect(snapshot.can({ type: 'REVERT' })).toBe(false)
+})
+
+// "Load the saved version" of the changed notice (ADR 0119) opens the version as stored now.
+test('a reload puts the version the resource holds now on the canvas', () => {
+  const canvas = startCanvas(FLOW)
+  const newer: SiteAutomationResource = {
+    ...RESOURCE,
+    revision: 2,
+    draft: {
+      ...DRAFT,
+      steps: { id: stepId(1), steps: [{ id: stepId(5), type: 'wait', seconds: 9 }] },
+    },
+  }
+
+  canvas.actor.send({ type: 'RELOAD', resource: newer })
+
+  expect(canvas.read().flow.path.steps).toEqual([
+    { id: stepId(5), kind: 'wait', draft: { seconds: 9 } },
+  ])
 })
 
 // The canvas tells a change made elsewhere from its own (ADR 0119): load, another writer saves, the
@@ -255,8 +356,8 @@ test('a Save over a change made elsewhere is refused and the canvas is kept', as
 
   expect(sent).toEqual([1])
   expect(context.result).toBe('error')
+  // `changed` is what the page's changed notice reads.
   expect(context.changed).toBe(true)
-  expect(context.base).toBe(1)
   expect(canvas.read().name).toBe('Mine')
   expect(canvas.page.toasts).toEqual([])
   const kept = await stored()

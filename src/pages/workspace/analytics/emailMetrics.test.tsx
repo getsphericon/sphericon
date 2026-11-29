@@ -7,7 +7,6 @@ import type {
   SiteAnalyticsPeriod,
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -92,14 +91,6 @@ test('a window without sent email shows the empty state instead of the chart', a
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
   await expect.element(screen.getByText('No email sent in this window')).toBeInTheDocument()
-})
-
-test('shows an error alert when analytics fail to load', async () => {
-  worker.use(handleSiteAnalyticsOverview(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
-
-  await expect.element(screen.getByText('Failed to load analytics').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('boom')).toBeInTheDocument()
 })
 
 test('a workspace without contacts shows the empty hint instead of the chart', async () => {

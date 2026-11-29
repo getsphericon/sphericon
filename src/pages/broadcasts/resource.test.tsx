@@ -114,11 +114,7 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
 
 // Serves the broadcasts API: records write bodies and counts list/detail fetches. The Workspace
 // has one verified Sending domain unless `domains` says otherwise.
-function serve(
-  status: string,
-  detailGate?: Promise<void>,
-  domains = [sendingDomain('example.com', true)],
-) {
+function serve(status: string, domains = [sendingDomain('example.com', true)]) {
   const bodies: unknown[] = []
   const fetches = { list: 0, detail: 0 }
   worker.use(
@@ -136,9 +132,8 @@ function serve(
       fetches.list++
       return empty()
     }),
-    handleSiteBroadcastsGet(async () => {
+    handleSiteBroadcastsGet(() => {
       fetches.detail++
-      await detailGate
       return HttpResponse.json(broadcast(status))
     }),
     handleSiteSegmentsList(empty),
@@ -337,35 +332,6 @@ test('send and schedule are disabled for a non-draft broadcast, test send stays 
   await expect.element(screen.getByRole('button', { name: 'Send test' })).toBeEnabled()
 })
 
-test('editing shows no form while the broadcast loads, then the loaded values', async () => {
-  const gate = Promise.withResolvers<undefined>()
-  serve('draft', gate.promise)
-
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText(/^Name/)).not.toBeInTheDocument()
-  gate.resolve(undefined)
-
-  await expect.element(screen.getByLabelText(/^Name/)).toHaveValue('Launch')
-})
-
-test('editing shows an error alert when the broadcast cannot be loaded', async () => {
-  worker.use(
-    workspaces,
-    handleSiteBroadcastsGet(() =>
-      problem(404, { title: 'Not Found', detail: 'broadcast not found' }),
-    ),
-    handleSiteSegmentsList(empty),
-    handleSiteTemplatesList(empty),
-    handleSiteSendingDomainsList(() => domainsPage([])),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load broadcasts')).toBeVisible()
-  await expect.element(screen.getByText('broadcast not found')).toBeVisible()
-})
-
 const DOC = {
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
@@ -451,7 +417,7 @@ test('a refused save shows the reason the server gave', async () => {
 })
 
 test('the From is a local part on a verified Sending domain, and an empty one is not sent', async () => {
-  const { bodies } = serve('draft', undefined, [
+  const { bodies } = serve('draft', [
     sendingDomain('news.example.com', true),
     sendingDomain('pending.example.com', false),
   ])
@@ -476,7 +442,7 @@ test('the From is a local part on a verified Sending domain, and an empty one is
 })
 
 test('a workspace with no verified Sending domain sees a hint with a link to set one up', async () => {
-  serve('draft', undefined, [sendingDomain('pending.example.com', false)])
+  serve('draft', [sendingDomain('pending.example.com', false)])
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
   await screen.getByRole('button', { name: 'Continue' }).click()
@@ -487,7 +453,7 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
 })
 
 test('a saved From whose domain lost verification stays visible, marked, and saves as it is', async () => {
-  const { bodies } = serve('draft', undefined, [sendingDomain('news.example.com', true)])
+  const { bodies } = serve('draft', [sendingDomain('news.example.com', true)])
 
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 

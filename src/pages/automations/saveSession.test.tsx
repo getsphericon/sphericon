@@ -270,29 +270,3 @@ test('leaving while Save is pending does not ask when nothing changed since', as
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
   answer()
 })
-
-test('a Step inserted on the canvas while saving stays, unsaved, after the save', async () => {
-  const received = Promise.withResolvers<undefined>()
-  const release = Promise.withResolvers<undefined>()
-  noEnrollmentsOrIntegrations()
-  worker.use(
-    handleSiteAutomationsGet({ body: { ...STORED, draft: DRAFT } }),
-    handleSiteAutomationsUpdate(async () => {
-      received.resolve(undefined)
-      await release.promise
-      return HttpResponse.json({ ...STORED, draft: DRAFT })
-    }),
-  )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await received.promise
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
-  await screen.getByRole('menuitem', { name: 'Wait' }).click()
-  release.resolve(undefined)
-
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: /^Wait/ })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await screen.getByRole('button', { name: 'Remove step' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})

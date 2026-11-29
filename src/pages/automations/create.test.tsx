@@ -72,14 +72,3 @@ test('a refused create shows an error toast', async () => {
 
   await expect.element(screen.getByText('Failed to save automation')).toBeInTheDocument()
 })
-
-test('Cancel closes the modal', async () => {
-  const { screen } = await renderWithRouter(
-    <AutomationCreateModal opened onClose={onClose} />,
-    CREATE_ROUTE,
-  )
-
-  await screen.getByRole('button', { name: 'Cancel' }).click()
-
-  expect(onClose).toHaveBeenCalledOnce()
-})

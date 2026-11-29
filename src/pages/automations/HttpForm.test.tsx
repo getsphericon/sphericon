@@ -128,42 +128,7 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   expect(asked).toEqual([{ body: '{"email":"{{ email }}"}', contactId: testId(11) }])
 })
 
-test('a dry run shows why the body is refused', async () => {
-  worker.use(
-    contacts,
-    handleSiteAutomationsDryRunHttpStep({
-      body: { errorKind: 'invalid_body', detail: 'the body is not valid JSON' },
-    }),
-  )
-  const { screen } = await renderWithRouter(<StepField data={{ ...NEW, body: '{' }} />, EDIT_ROUTE)
-
-  await screen.getByRole('combobox', { name: 'Render for contact' }).click()
-  await screen.getByRole('option', { name: 'alice@example.com' }).click()
-  await screen.getByRole('button', { name: 'Dry run' }).click()
-
-  await expect.element(screen.getByText('The body is not valid')).toBeInTheDocument()
-  await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
-})
-
-test('the body is edited as text', async () => {
-  let latest = { ...NEW, body: '' }
-  worker.use(contacts)
-  const { screen } = await renderWithRouter(
-    <StepField
-      data={latest}
-      onChange={(next) => {
-        latest = next
-      }}
-    />,
-    EDIT_ROUTE,
-  )
-
-  await screen.getByRole('textbox', { name: 'JSON body' }).fill('{"a":1}')
-
-  await expect.poll(() => latest.body).toBe('{"a":1}')
-})
-
-test('a contact without an email is offered by its id, and a failed dry run says so', async () => {
+test('a contact without an email is offered by its id, and a dry run says why it refused the body or failed', async () => {
   worker.use(
     handleSiteContactsList({
       body: {
@@ -181,12 +146,20 @@ test('a contact without an email is offered by its id, and a failed dry run says
         totalPages: 1,
       },
     }),
-    handleSiteAutomationsDryRunHttpStep(() => problem(500, { detail: 'renderer down' })),
+    handleSiteAutomationsDryRunHttpStep({
+      body: { errorKind: 'invalid_body', detail: 'the body is not valid JSON' },
+    }),
   )
-  const { screen } = await renderWithRouter(<StepField data={NEW} />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(<StepField data={{ ...NEW, body: '{' }} />, EDIT_ROUTE)
 
   await screen.getByRole('combobox', { name: 'Render for contact' }).click()
   await screen.getByRole('option', { name: testId(12) }).click()
+  await screen.getByRole('button', { name: 'Dry run' }).click()
+
+  await expect.element(screen.getByText('The body is not valid')).toBeInTheDocument()
+  await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
+
+  worker.use(handleSiteAutomationsDryRunHttpStep(() => problem(500, { detail: 'renderer down' })))
   await screen.getByRole('button', { name: 'Dry run' }).click()
 
   await expect.element(screen.getByText('Dry run failed')).toBeInTheDocument()

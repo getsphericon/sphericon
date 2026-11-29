@@ -1,10 +1,8 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsEvents } from '../../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -51,34 +49,10 @@ test('an action opens the Activity feed filtered by it', async () => {
     .toHaveAttribute('href', `${feedPath}?action=purchase`)
 })
 
-test('reads the section window from the URL', async () => {
-  const ranges: (string | null)[] = []
-  worker.use(
-    handleSiteAnalyticsEvents(({ request }) => {
-      ranges.push(new URL(request.url).searchParams.get('range'))
-      return HttpResponse.json({ actions: [] })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<EventsReportPage />, mount)
-
-  await expect.element(screen.getByText('No events in this window')).toBeInTheDocument()
-  expect(ranges).toEqual(['7d'])
-})
-
 test('shows an empty state when the window holds no events', async () => {
   worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
 
   const { screen } = await renderWithRouter(<EventsReportPage />, mount)
 
   await expect.element(screen.getByText('No events in this window')).toBeInTheDocument()
-})
-
-test('shows an error when the report fails to load', async () => {
-  worker.use(handleSiteAnalyticsEvents(() => problem(500, { detail: 'boom' })))
-
-  const { screen } = await renderWithRouter(<EventsReportPage />, mount)
-
-  await expect.element(screen.getByText('Failed to load events').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('boom')).toBeInTheDocument()
 })

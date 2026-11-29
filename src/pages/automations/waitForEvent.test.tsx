@@ -163,23 +163,6 @@ test('a name changed while the first save is pending stays editable until it is 
   await expect.element(name).toBeDisabled()
 })
 
-test('a missing timeout shows on the node and in the panel, and nothing is saved', async () => {
-  const { screen, saved } = await editing([purchase()])
-
-  await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen, 'Wait for event')
-    .getByRole('textbox', { name: 'Timeout (seconds)' })
-    .clear()
-  await save(screen)
-
-  // On the node, and under the field in the panel.
-  await expect.element(screen.getByText('Timeout (seconds) is required.')).toBeVisible()
-  await expect
-    .element(panelOf(screen, 'Wait for event').getByText('This field is required'))
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
 test('removing a Wait for event whose paths hold Steps asks first, naming how many go with it', async () => {
   const { screen, saved } = await editing([purchase([WAIT, { ...TAG, id: stepId(14) }]), TAG])
 
@@ -191,47 +174,6 @@ test('removing a Wait for event whose paths hold Steps asks first, naming how ma
   await save(screen)
 
   await expect.poll(saved).toEqual([[TAG]])
-})
-
-test('an edit made while saving stays unsaved after the save, with the Steps put in its paths', async () => {
-  const release = Promise.withResolvers<undefined>()
-  const { screen, saved, received } = await editing([purchase()], release.promise)
-
-  await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen, 'Wait for event')
-    .getByRole('textbox', { name: 'Timeout (seconds)' })
-    .fill('3600')
-  await save(screen)
-  await received
-  // The places in the canvas's order: the root's first, `arrived`'s, `timedOut`'s, the root's last.
-  await screen.getByRole('button', { name: 'Add a step here' }).nth(1).click()
-  await screen.getByRole('menuitem', { name: 'Apply tag' }).click()
-  await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen, 'Wait for event')
-    .getByRole('textbox', { name: 'Timeout (seconds)' })
-    .fill('7200')
-  release.resolve(undefined)
-
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await expect
-    .element(panelOf(screen, 'Wait for event').getByRole('textbox', { name: 'Timeout (seconds)' }))
-    .toHaveValue('7,200')
-  await nodeButton(screen, 'Apply tag').click()
-  await screen.getByRole('textbox', { name: 'Tag' }).fill('buyer')
-  await save(screen)
-
-  const sent = purchase()
-  await expect.poll(saved).toEqual([
-    [{ ...sent, timeoutSeconds: 3600 }],
-    [
-      {
-        ...sent,
-        timeoutSeconds: 7200,
-        arrived: { id: stepId(21), steps: [{ id: anyId, type: 'apply_tag', tag: 'buyer' }] },
-      },
-    ],
-  ])
 })
 
 const WELCOME: AutomationStep = {

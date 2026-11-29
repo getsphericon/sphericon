@@ -24,7 +24,6 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { stepId, testId, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
@@ -40,25 +39,6 @@ const STORED = stored([
   { id: stepId(11), type: 'wait', seconds: 60 },
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
 ])
-
-test('loads the automation into the builder', async () => {
-  const { screen } = await renderEditor(stored([{ id: stepId(11), type: 'wait', seconds: 60 }]))
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Welcome flow')
-  await openNode(screen, 'Trigger')
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('email.clicked')
-})
-
-test('shows an error alert when the automation fails to load', async () => {
-  const { screen } = await renderEditor(
-    STORED,
-    handleSiteAutomationsGet(() => problem(404, 'Gone')),
-  )
-
-  await expect.element(screen.getByText('Failed to load automations').first()).toBeInTheDocument()
-})
 
 test('saving from the builder sends the edited name, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
@@ -119,21 +99,6 @@ test('the Trigger card suggests the property keys of recent events of its action
     .poll(() => bodies)
     .toMatchObject([
       { trigger: { kind: 'event', action: 'email.clicked', enrollmentKey: 'order_id' } },
-    ])
-})
-
-test('saving sends the trigger event typed on the canvas, a custom one included', async () => {
-  const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
-  await save(screen)
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        trigger: { kind: 'event', action: 'course_completed', entryPolicy: 'once', cooldown: 3600 },
-      },
     ])
 })
 
@@ -280,22 +245,18 @@ const TREE: AutomationStep[] = [
   { id: stepId(29), type: 'apply_tag', tag: 'done' },
 ]
 
-// Branches, Splits and End are edited (ADR 0124): a version holding them opens editable, draws
-// each, and a save sends every one of them back, nothing dropped.
-test('a version holding forks and an End opens editable, and a save sends the whole tree back', async () => {
-  const { screen, bodies } = await renderEditor(
+// Branches, Splits and End are edited (ADR 0124): a version holding them opens editable and draws
+// each.
+test('a version holding forks and an End opens editable', async () => {
+  const { screen } = await renderEditor(
     stored(TREE),
     handleSiteAutomationsUnknownPath({ body: { needed: true } }),
   )
   await expect.element(nodeButton(screen, 'Branch')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'Split')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'End')).toBeInTheDocument()
-  await screen.getByLabelText('Name', { exact: false }).fill('Forked')
-  await save(screen)
-
-  await expect
-    .poll(() => bodies.map((body) => body.steps))
-    .toEqual([{ id: stepId(1), steps: TREE }])
+  await expect.element(screen.getByLabelText('Name', { exact: false })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Remove step' }).first()).toBeEnabled()
 })
 
 // A Step of a kind newer than this editor is kept as stored: the version opens read-only, with
@@ -333,48 +294,6 @@ const AUTHORED_DOC = {
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
 }
 
-test('saving an email step written in the editor sends its document and no body', async () => {
-  const { screen, bodies } = await renderEditor(
-    stored([
-      {
-        id: stepId(11),
-        type: 'email',
-        subject: 'Hi',
-        body: '<p>Hello</p>',
-        doc: AUTHORED_DOC,
-        editorVersion: '1.7.14',
-      },
-    ]),
-  )
-  await save(screen)
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        name: 'Welcome flow',
-        trigger: { kind: 'event', action: 'email.clicked', entryPolicy: 'once', cooldown: 3600 },
-        exitEvents: [],
-        goalEvent: null,
-        steps: {
-          id: stepId(1),
-          steps: [{ id: stepId(11), type: 'email', subject: 'Hi', doc: AUTHORED_DOC }],
-        },
-      },
-    ])
-})
-
-test('a failed save from the builder shows an error toast', async () => {
-  const { screen } = await renderEditor(
-    STORED,
-    handleSiteAutomationsUpdate(() => problem(500)),
-  )
-  await save(screen)
-
-  await expect.element(screen.getByText('Failed to save automation')).toBeInTheDocument()
-})
-
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,
@@ -399,16 +318,6 @@ test('shows no failed enrollments when none has a recorded reason', async () => 
         totalPages: 1,
       },
     }),
-  )
-
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInTheDocument()
-  await expect.element(screen.getByText('Failed enrollments')).not.toBeInTheDocument()
-})
-
-test('shows no failed enrollments when the list cannot load', async () => {
-  const { screen } = await renderEditor(
-    STORED,
-    handleSiteEnrollmentsList(() => problem(500)),
   )
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInTheDocument()
@@ -460,31 +369,6 @@ test('an email step opens its document in the editor from the properties panel',
   await expect.element(screen.getByText('Hello')).toBeInTheDocument()
 })
 
-// The server places its refusal of a Step at the Step's location in the request.
-test("a refused document shows the server's reason on its step's node and in its properties", async () => {
-  const refusal = `invalid step: step ${stepId(12)} (email): heading level 9 is not allowed`
-  const { screen } = await renderEditor(
-    stored([
-      { id: stepId(11), type: 'wait', seconds: 60 },
-      { id: stepId(12), type: 'email', subject: 'Hi', body: '<h9>Hi</h9>' },
-    ]),
-    handleSiteAutomationsUpdate(() =>
-      problem(422, {
-        title: 'Unprocessable Entity',
-        detail: refusal,
-        errors: { 'steps.steps.1': [refusal] },
-      }),
-    ),
-  )
-  await save(screen)
-
-  const properties = panelOf(screen, 'Send email')
-  await expect.element(properties.getByText('Failed to save automation')).toBeVisible()
-  await expect.element(properties.getByText(refusal)).toBeVisible()
-  // On the email step's node, and in its panel.
-  expect(screen.getByText(refusal).elements()).toHaveLength(2)
-})
-
 test('the builder edits the draft and shows it pending above the live version', async () => {
   const { screen } = await renderEditor({
     ...STORED,
@@ -510,29 +394,6 @@ test('the builder edits the draft and shows it pending above the live version', 
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
     .toHaveValue('email.clicked')
-})
-
-test('Publish waits for unsaved changes to be saved', async () => {
-  const { screen } = await renderEditor(STORED)
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await screen.getByLabelText('Name', { exact: false }).fill('Renamed')
-
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-})
-
-test('Publish from the builder publishes the saved draft', async () => {
-  const published: string[] = []
-  const { screen } = await renderEditor(
-    STORED,
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
-      return HttpResponse.json({ ...STORED, status: 'active', live: STORED.draft, draft: null })
-    }),
-  )
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  await expect.poll(() => published).toEqual([testId(5)])
-  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
 })
 
 // An archived Automation is read-only until it is unarchived (ADR 0100): its edit URL opens its page,

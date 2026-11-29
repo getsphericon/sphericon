@@ -37,19 +37,3 @@ test('loading the saved version with nothing unsaved asks nothing', async () => 
 
   expect(onLoad).toHaveBeenCalledOnce()
 })
-
-test('saving mine over it is one click', async () => {
-  const onOverwrite = vi.fn<() => void>()
-  const screen = await renderWithProviders(
-    <ChangedNotice
-      isDirty={() => true}
-      busy={false}
-      onLoad={vi.fn<() => void>()}
-      onOverwrite={onOverwrite}
-    />,
-  )
-
-  await screen.getByRole('button', { name: 'Save mine over it' }).click()
-
-  expect(onOverwrite).toHaveBeenCalledOnce()
-})

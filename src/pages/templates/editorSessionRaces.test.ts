@@ -33,8 +33,8 @@ const RESOURCE: SiteEmailTemplateResource = {
 }
 
 // The server keeps what it is sent when the revision is the stored one and moves it by one; a
-// stale revision is a 409 revision_changed and changes nothing (ADR 0119). `elsewhere` is another
-// writer's save.
+// stale revision is a 409 revision_changed and changes nothing (ADR 0119). `elsewhere` and `unseen`
+// are other writers' saves.
 function serve({ refuse }: { refuse: boolean }) {
   const gate = requestGate()
   let server = RESOURCE
@@ -68,6 +68,11 @@ function serve({ refuse }: { refuse: boolean }) {
       server = { ...server, subject: 'Saved elsewhere', revision: server.revision + 1 }
       return server
     },
+    // Another writer's save of nothing the form shows.
+    unseen: () => {
+      server = { ...server, revision: server.revision + 1, updatedAt: '2026-02-01T00:00:00Z' }
+      return server
+    },
   }
 }
 
@@ -76,7 +81,7 @@ async function stored() {
   return data
 }
 
-const { startForm, capture, races, conflicts } = resourceSessionRig(adapter, {
+const { startForm, capture, idle, races, conflicts } = resourceSessionRig(adapter, {
   path: PATH,
   resource: RESOURCE,
   stored,
@@ -94,29 +99,44 @@ conflicts('subject', serve)
 // A write that changed nothing the form shows (another form of the row, a column no form sends)
 // moves the revision: the refresh that brings it moves the base with no notice, and the next Save
 // names it (ADR 0119).
-test('a refetch whose newer revision changes nothing the form shows moves the base silently', () => {
+test('a refetch whose newer revision changes nothing the form shows moves the base silently', async () => {
   const server = serve({ refuse: false })
   server.gate.release()
   const form = startForm(RESOURCE)
-  const unseen = { ...RESOURCE, revision: 2, updatedAt: '2026-02-01T00:00:00Z' }
+  form.edit((content) => ({ ...content, subject: 'Mine' }))
 
-  form.actor.send({ type: 'REFRESH', resource: unseen })
-  const refreshed = form.actor.getSnapshot().context
-  expect(refreshed.changed).toBe(false)
-  expect(refreshed.base).toBe(2)
+  form.actor.send({ type: 'REFRESH', resource: server.unseen() })
+  // `changed` is what the page's changed notice reads.
+  const { changed } = form.actor.getSnapshot().context
+  form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
+  const { context } = await idle(form)
+
+  expect(changed).toBe(false)
+  expect(server.sent).toEqual([2])
+  expect(context.result).toBe('success')
+  expect(form.page.toasts).toEqual(['accepted SAVE'])
+  const written = await stored()
+  expect(written.subject).toBe('Mine')
 })
 
-test('a notice already given stays when a later refetch changes nothing the form shows', () => {
+test('a notice already given stays when a later refetch changes nothing the form shows', async () => {
   const server = serve({ refuse: false })
   server.gate.release()
   const form = startForm(RESOURCE)
+  form.edit((content) => ({ ...content, subject: 'Mine' }))
   form.actor.send({ type: 'REFRESH', resource: server.elsewhere() })
-  expect(form.actor.getSnapshot().context.changed).toBe(true)
 
   form.actor.send({ type: 'REFRESH', resource: { ...RESOURCE, revision: 3 } })
+  const { changed } = form.actor.getSnapshot().context
+  form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
+  const { context } = await idle(form)
 
-  expect(form.actor.getSnapshot().context.changed).toBe(true)
-  expect(form.actor.getSnapshot().context.base).toBe(1)
+  expect(changed).toBe(true)
+  expect(server.sent).toEqual([1])
+  expect(context.result).toBe('error')
+  expect(context.changed).toBe(true)
+  const kept = await stored()
+  expect(kept.subject).toBe('Saved elsewhere')
 })
 
 test('a newer revision that arrives while a Save is pending is left to that Save', async () => {
@@ -126,9 +146,16 @@ test('a newer revision that arrives while a Save is pending is left to that Save
   form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
   await server.gate.received
 
-  form.actor.send({ type: 'REFRESH', resource: { ...RESOURCE, revision: 2 } })
-
-  expect(form.actor.getSnapshot().context.changed).toBe(true)
-  expect(form.actor.getSnapshot().context.base).toBe(1)
+  form.actor.send({ type: 'REFRESH', resource: server.unseen() })
+  const { changed } = form.actor.getSnapshot().context
   server.gate.release()
+  const { context } = await idle(form)
+
+  expect(changed).toBe(true)
+  expect(server.sent).toEqual([1])
+  expect(context.result).toBe('error')
+  expect(context.changed).toBe(true)
+  expect(form.page.toasts).toEqual([])
+  const kept = await stored()
+  expect(kept.subject).toBe('Hi')
 })

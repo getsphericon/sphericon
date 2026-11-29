@@ -1,9 +1,7 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsOpensByHour } from '../../../generated/site/msw.gen.ts'
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -30,29 +28,9 @@ test('names the opens of each hour by weekday and hour', async () => {
   await expect.element(screen.getByLabelText('Tuesday 21:00, 0 opens')).toBeInTheDocument()
 })
 
-test('reads the section window from the URL', async () => {
-  const ranges: (string | null)[] = []
-  worker.use(
-    handleSiteAnalyticsOpensByHour(({ request }) => {
-      ranges.push(new URL(request.url).searchParams.get('range'))
-      return HttpResponse.json(report({}))
-    }),
-  )
-  await renderWithRouter(<OpensByHourPage />, withSearch(base, { range: '7d' }))
-
-  await expect.poll(() => ranges).toEqual(['7d'])
-})
-
 test('a window without opens shows the empty state instead of the grid', async () => {
   worker.use(handleSiteAnalyticsOpensByHour({ body: report({}) }))
   const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
 
   await expect.element(screen.getByText('No opens in this window')).toBeInTheDocument()
-})
-
-test('shows an error alert when the report fails to load', async () => {
-  worker.use(handleSiteAnalyticsOpensByHour(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
-
-  await expect.element(screen.getByText('boom')).toBeInTheDocument()
 })

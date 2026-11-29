@@ -383,36 +383,6 @@ test('a number Custom field shows a comparison with its number', async () => {
   await expect.element(screen.getByTestId('value-editor').first()).toHaveValue('30')
 })
 
-test('the Telegram field offers has and does not have, and round-trips with no value', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const value: SegmentCondition = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'telegram', operator: 'has' }],
-  }
-  const { screen } = await renderWithRouter(
-    <ConditionBuilder
-      workspaceId="TestWs01"
-      place="segment"
-      initialValue={value}
-      onChange={onChange}
-    />,
-  )
-
-  await expect.element(screen.getByTestId('fields')).toHaveValue('Telegram')
-  await expect.element(screen.getByTestId('operators')).toHaveValue('has')
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
-
-  await screen.getByTestId('operators').click()
-  await expect.element(screen.getByRole('option', { name: 'has', exact: true })).toBeVisible()
-  await screen.getByRole('option', { name: 'does not have' }).click()
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'telegram', operator: 'doesNotHave' }])
-})
-
 test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()

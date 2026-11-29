@@ -16,15 +16,6 @@ const LOGIN = routeMount(loginRoute)
 
 const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }] }
 
-test('the login page offers a button for each enabled sign-in provider', async () => {
-  worker.use(handleSiteAuthSigninProviders({ body: GOOGLE }))
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/auth/signin/google/start')
-})
-
 test('every enabled provider gets its own button, in the order the server lists them', async () => {
   worker.use(
     handleSiteAuthSigninProviders({

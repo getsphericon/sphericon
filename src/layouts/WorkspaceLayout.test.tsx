@@ -40,12 +40,13 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
 
 const list = (items: SiteWorkspaceResource[]) => handleSiteWorkspacesList({ body: items })
 
-test('renders the workspace sidebar and no suspension banner for an active workspace', async () => {
+test('an active workspace renders its sidebar and neither a suspension nor a hold banner', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Overview', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Sending is suspended')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
 test('the last switcher option opens the create screen', async () => {
@@ -94,21 +95,16 @@ test('a suspended workspace tells the owner where to appeal', async () => {
     .toBeInTheDocument()
 })
 
-test('without a support contact the owner is sent to the administrator', async () => {
-  worker.use(list([workspace({ suspendedAt: '2026-02-01T00:00:00Z' })]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await expect
-    .element(screen.getByText(/To appeal, contact your Sphericon administrator/))
-    .toBeInTheDocument()
-})
-
-test('a suspension without a reason omits the reason line', async () => {
+test('a suspension with no reason and no support contact omits the reason, sends the owner to the administrator and shows no hold banner', async () => {
   worker.use(list([workspace({ suspendedAt: '2026-02-01T00:00:00Z' })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Sending is suspended')).toBeInTheDocument()
   await expect.element(screen.getByText(/Reason:/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/To appeal, contact your Sphericon administrator/))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
 const HOLD = {
@@ -137,14 +133,6 @@ test('every active hold message is shown', async () => {
 
   await expect.element(screen.getByText('Please wait a day.')).toBeInTheDocument()
   await expect.element(screen.getByText('Second message.')).toBeInTheDocument()
-})
-
-test('a suspended workspace shows the suspension banner and no hold banner', async () => {
-  worker.use(list([workspace({ suspendedAt: '2026-02-01T00:00:00Z' })]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await expect.element(screen.getByText('Sending is suspended')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
 test('a workspace held and suspended shows both banners', async () => {
@@ -189,14 +177,6 @@ test.each(['owner', 'member'] as const)(
     await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
   },
 )
-
-test('an unaffected workspace shows no hold banner', async () => {
-  worker.use(list([workspace({})]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await expect.element(screen.getByText('Overview', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
-})
 
 test('the switcher navigates to the chosen workspace overview', async () => {
   worker.use(list([workspace({}), workspace({ name: 'Beta', id: 'BetaWs02' })]))

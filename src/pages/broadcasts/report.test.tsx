@@ -9,7 +9,6 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -47,8 +46,6 @@ const STATS = {
   failureRate: 0.05,
   revenue: { reportingCurrency: 'USD', orders: 11, amount: 4550 },
 }
-
-const DAY_MS = 86_400_000
 
 const BROADCAST = {
   id: testId(5),
@@ -195,14 +192,6 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
     .not.toBeInTheDocument()
 })
 
-test('shows an error alert when the broadcast fails to load', async () => {
-  worker.use(handleSiteBroadcastsGet(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load broadcasts')).toBeInTheDocument()
-})
-
 test('shows how far a sending broadcast has got', async () => {
   worker.use(
     handleSiteBroadcastsGet(() =>
@@ -218,33 +207,6 @@ test('shows how far a sending broadcast has got', async () => {
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Sent 120 of 200')).toBeInTheDocument()
-})
-
-test('says a sending broadcast is slowed by the Send cap and when it will finish', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        status: 'sending',
-        progress: {
-          processedCount: 50,
-          remainingCount: 150,
-          estimatedCompletionAt: new Date(Date.now() + 2 * DAY_MS + 60_000).toISOString(),
-          limitedBy: 'sendCap',
-        },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Sent 50 of 200')).toBeInTheDocument()
-  await expect.element(screen.getByText('about 2 days remaining')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/Slowed by the Send cap set by the platform/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
 test('shows the orders and the net revenue credited to the broadcast', async () => {

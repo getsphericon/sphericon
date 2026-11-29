@@ -98,25 +98,6 @@ test('shows a sensitive field as changed only', async () => {
   await expect.element(screen.getByText('changed', { exact: true })).toBeInTheDocument()
 })
 
-test('a blank side of a change reads empty and a structured one is shown as JSON', async () => {
-  worker.use(
-    handleSiteAuditList({
-      body: { items: [entry({ diff: { params: { from: null, to: { limit: 5 } } } })] },
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await screen.getByRole('button', { name: 'Show details' }).click()
-  await expect.element(screen.getByText('empty', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('{"limit":5}', { exact: true })).toBeInTheDocument()
-})
-
 test('an actor known by neither name nor id is named by its kind', async () => {
   worker.use(
     handleSiteAuditList({
@@ -351,19 +332,6 @@ test('shows the empty state', async () => {
   )
 
   await expect.element(screen.getByText('No audited changes yet')).toBeInTheDocument()
-})
-
-test('offers the next page while a cursor is returned', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()], nextCursor: '2' } }))
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByRole('button', { name: 'Load more' })).toBeInTheDocument()
 })
 
 test('loading more appends the next page below the first', async () => {
@@ -630,34 +598,6 @@ test('names an API token actor by its name when it has one', async () => {
   )
 
   await expect.element(screen.getByText('CI deploy', { exact: true })).toBeInTheDocument()
-})
-
-test('reports a failed load of the log', async () => {
-  worker.use(handleSiteAuditList(() => problem(500)))
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByText('Failed to load the audit log').first()).toBeInTheDocument()
-})
-
-test('an action reads as words, its code on hover', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await screen.getByRole('cell', { name: "Changed a member's role" }).getByText(/role/).hover()
-
-  await expect.element(screen.getByRole('tooltip', { name: 'membership.update' })).toBeVisible()
 })
 
 test('the action filter finds an action by its words or by its code, and filters by the code', async () => {

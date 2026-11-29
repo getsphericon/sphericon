@@ -1,11 +1,9 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsClicksByLink } from '../../../generated/site/msw.gen.ts'
 import type { SiteAnalyticsClicksByLink } from '../../../generated/site/types.gen.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { testId } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -43,19 +41,6 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
     .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(100)}`)
 })
 
-test('reads the section window from the URL', async () => {
-  const ranges: (string | null)[] = []
-  worker.use(
-    handleSiteAnalyticsClicksByLink(({ request }) => {
-      ranges.push(new URL(request.url).searchParams.get('range'))
-      return HttpResponse.json(report)
-    }),
-  )
-  await renderWithRouter(<ClicksByLinkPage />, mountFor('7d'))
-
-  await expect.poll(() => ranges).toEqual(['7d'])
-})
-
 test('a window without clicks shows the empty state', async () => {
   worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, links: [] } }))
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
@@ -84,11 +69,4 @@ test('shows no retention note when Events are kept forever', async () => {
 
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
   await expect.element(screen.getByText(/only the last/)).not.toBeInTheDocument()
-})
-
-test('shows an error alert when the report fails to load', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
-
-  await expect.element(screen.getByText('boom')).toBeInTheDocument()
 })

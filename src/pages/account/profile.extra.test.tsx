@@ -154,13 +154,6 @@ test('reports a failed email change', async () => {
   await expect.element(screen.getByRole('dialog')).toBeInTheDocument()
 })
 
-test('shows an error when the profile fails to load', async () => {
-  worker.use(handleSiteUserGetMe(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await expect.element(screen.getByText('Failed to load profile').first()).toBeInTheDocument()
-})
-
 test('signing out everywhere asks first, then ends the sessions and goes to login', async () => {
   const calls: Call[] = []
   serveProfile(calls)

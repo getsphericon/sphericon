@@ -188,40 +188,34 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
     .toBeInTheDocument()
 })
 
-// A new version of an optional consent or a notice stops no one (ADR 0062): it is published
-// without a warning, and the history shows it.
-test.each<SignupItemKind>([SignupItemKind.OPTIONAL_CONSENT, SignupItemKind.NOTICE])(
-  'publishing a version of an item of kind %s sends the label at once and lists it',
-  async (kind) => {
-    const labels: string[] = []
-    let stored = item({ kind, draft: '# Terms' })
-    let versions: StaffLegalDocumentVersion[] = []
-    worker.use(
-      handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
-      handleStaffSignupItemsListVersions(() => HttpResponse.json({ items: versions })),
-      handleStaffSignupItemsPublish(async ({ request }) => {
-        const { label } = await request.json()
-        labels.push(label)
-        stored = { ...stored, currentVersion: version(label) }
-        versions = [version(label)]
-        return HttpResponse.json(stored, { status: 201 })
-      }),
-    )
-    const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
+// A new version of an item that stops no one (ADR 0062; which kinds, utils/signupItems.test.ts) is
+// published without a warning, and the history shows it.
+test('publishing a version of a notice sends the label at once and lists it', async () => {
+  const labels: string[] = []
+  let stored = item({ kind: SignupItemKind.NOTICE, draft: '# Terms' })
+  let versions: StaffLegalDocumentVersion[] = []
+  worker.use(
+    handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
+    handleStaffSignupItemsListVersions(() => HttpResponse.json({ items: versions })),
+    handleStaffSignupItemsPublish(async ({ request }) => {
+      const { label } = await request.json()
+      labels.push(label)
+      stored = { ...stored, currentVersion: version(label) }
+      versions = [version(label)]
+      return HttpResponse.json(stored, { status: 201 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
-    await screen.getByLabelText('Version label').fill('2026-10')
-    await screen.getByRole('button', { name: 'Publish' }).click()
+  await screen.getByLabelText('Version label').fill('2026-10')
+  await screen.getByRole('button', { name: 'Publish' }).click()
 
-    await expect.poll(() => labels).toEqual(['2026-10'])
-    await expect
-      .element(screen.getByText('Current version: 2026-10', { exact: false }))
-      .toBeInTheDocument()
-    await expect
-      .element(screen.getByRole('link', { name: 'Open the public page' }))
-      .toHaveAttribute('href', '/legal/terms')
-    await expect.element(screen.getByRole('cell', { name: '2026-10' })).toBeInTheDocument()
-  },
-)
+  await expect.poll(() => labels).toEqual(['2026-10'])
+  await expect
+    .element(screen.getByText('Current version: 2026-10', { exact: false }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '2026-10' })).toBeInTheDocument()
+})
 
 test('publishing a required acceptance warns that it stops every User who has not accepted it', async () => {
   const labels: string[] = []

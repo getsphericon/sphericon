@@ -1,0 +1,94 @@
+import { expect, test } from 'vitest'
+import { renderHook } from 'vitest-browser-react'
+import type * as z from 'zod'
+
+import { stepId } from '../../test/payloads.ts'
+import type { WaitForEventDraft } from './definition.ts'
+import { useWaitForEventSchema } from './waitForEventRules.ts'
+
+// A Wait for event on order.created, a day long, set in full.
+const PURCHASE: WaitForEventDraft = {
+  name: 'purchase',
+  timeoutSeconds: 86_400,
+  form: 'event',
+  matchers: [{ action: 'order.created', filterText: '' }],
+  conditionText: '',
+  messageStep: '',
+  engagement: 'opened',
+}
+
+// The send Steps before the wait: an email, whose opens are tracked, and an SMS.
+const WELCOME = { id: stepId(30), opens: true }
+const NUDGE = { id: stepId(31), opens: false }
+
+// The parts a draft is refused on, each with what is said under it.
+function refusals(result: z.ZodSafeParseResult<unknown>) {
+  return (result.error?.issues ?? []).map(({ path, message }) => ({ path, message }))
+}
+
+async function schemaOf() {
+  const { result } = await renderHook(() => useWaitForEventSchema())
+  return result.current([WELCOME, NUDGE])
+}
+
+test('a Wait for event set in full is not refused', async () => {
+  const schema = await schemaOf()
+
+  expect(refusals(schema.safeParse(PURCHASE))).toEqual([])
+})
+
+test('a missing timeout is required, and one under a second refused', async () => {
+  const schema = await schemaOf()
+
+  expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: '' }))).toEqual([
+    { path: ['timeoutSeconds'], message: 'This field is required' },
+  ])
+  expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: 0 }))).toEqual([
+    { path: ['timeoutSeconds'], message: 'The timeout must be at least 1 second.' },
+  ])
+})
+
+test('a missing name is required, and one out of format refused', async () => {
+  const schema = await schemaOf()
+
+  expect(refusals(schema.safeParse({ ...PURCHASE, name: '' }))).toEqual([
+    { path: ['name'], message: 'This field is required' },
+  ])
+  expect(refusals(schema.safeParse({ ...PURCHASE, name: 'Purchase' }))).toEqual([
+    {
+      path: ['name'],
+      message: 'Use lower-case letters, digits and underscores, starting with a letter.',
+    },
+  ])
+})
+
+test('a wait for an Event names one', async () => {
+  const schema = await schemaOf()
+
+  expect(
+    refusals(schema.safeParse({ ...PURCHASE, matchers: [{ action: '', filterText: '' }] })),
+  ).toEqual([{ path: ['matchers'], message: 'Name an event to wait for.' }])
+})
+
+// Only the form it awaits is checked: the Events left on the other form are never saved.
+test('a wait for a message names a send Step before it, and an open only of an email', async () => {
+  const schema = await schemaOf()
+  const message: WaitForEventDraft = { ...PURCHASE, form: 'message', matchers: [] }
+
+  expect(refusals(schema.safeParse({ ...message, messageStep: WELCOME.id }))).toEqual([])
+  expect(refusals(schema.safeParse(message))).toEqual([
+    { path: ['messageStep'], message: 'This field is required' },
+  ])
+  expect(refusals(schema.safeParse({ ...message, messageStep: stepId(99) }))).toEqual([
+    { path: ['messageStep'], message: 'Choose a send step that comes before this wait.' },
+  ])
+  expect(refusals(schema.safeParse({ ...message, messageStep: NUDGE.id }))).toEqual([
+    {
+      path: ['engagement'],
+      message: "Only an email's opens are tracked. Wait for a click of this message.",
+    },
+  ])
+  expect(
+    refusals(schema.safeParse({ ...message, messageStep: NUDGE.id, engagement: 'clicked' })),
+  ).toEqual([])
+})

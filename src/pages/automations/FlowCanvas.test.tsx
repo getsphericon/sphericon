@@ -9,7 +9,6 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
 import { NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -25,28 +24,6 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
     handleSiteAutomationReportsGet({ body: report }),
   )
 }
-
-// The top edge of an element on the page.
-function topOf(locator: ReturnType<EditorScreen['getByRole']>) {
-  return locator.element().getBoundingClientRect().top
-}
-
-test('the canvas lays a linear flow out top to bottom, an insertion point under each node', async () => {
-  const { screen } = await editing([WAIT, TAG])
-  await expect.element(nodeButton(screen, 'Apply tag')).toBeVisible()
-
-  const tops = [
-    topOf(nodeButton(screen, 'Trigger')),
-    topOf(screen.getByRole('button', { name: 'Add a step here' }).nth(0)),
-    topOf(nodeButton(screen, 'Wait')),
-    topOf(screen.getByRole('button', { name: 'Add a step here' }).nth(1)),
-    topOf(nodeButton(screen, 'Apply tag')),
-    topOf(screen.getByRole('button', { name: 'Add a step here' }).nth(2)),
-  ]
-
-  expect(tops.toSorted((a, b) => a - b)).toEqual(tops)
-  expect(new Set(tops).size).toBe(tops.length)
-})
 
 test('inserting a Step on an edge puts it there, with an id of its own, edited in its panel', async () => {
   const { screen, saved } = await editing([WAIT, TAG])
@@ -71,18 +48,6 @@ test('removing a single Step needs no confirmation, and leaves the open panel op
   await expect.element(screen.getByRole('textbox', { name: 'Tag' })).toHaveValue('vip')
   await save(screen)
   await expect.poll(saved).toEqual([[TAG]])
-})
-
-test('a copied Step follows its original with an id of its own', async () => {
-  const { screen, saved } = await editing([WAIT, TAG])
-
-  await nodeButton(screen, 'Apply tag').click()
-  await screen.getByRole('button', { name: 'Duplicate step' }).click()
-  await save(screen)
-
-  await expect
-    .poll(saved)
-    .toEqual([[WAIT, TAG, { id: expect.stringMatching(UUID), type: 'apply_tag', tag: 'vip' }]])
 })
 
 test('a wait and a tag step are edited in the side panel and saved', async () => {

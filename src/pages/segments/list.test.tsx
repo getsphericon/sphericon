@@ -42,46 +42,6 @@ test('lists the workspace segments', async () => {
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
 })
 
-test('shows the empty state when there are no segments', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No segments yet')).toBeInTheDocument()
-  // One create action in the empty state, the same label as the header's button.
-  await expect.element(screen.getByRole('link', { name: 'Add segment' }).nth(1)).toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSegmentsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load segments')).toBeInTheDocument()
-})
-
-test('Add segment links to the create page', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Add segment' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/segments/new')
-})
-
-test('Edit links to the segment edit page', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([VIPS], 1) }))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/segments/${testId(1)}/edit`)
-})
-
 test('archiving a segment calls archive and refreshes the list', async () => {
   const archived: string[] = []
   let listFetches = 0

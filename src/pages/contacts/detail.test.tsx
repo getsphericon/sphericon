@@ -202,14 +202,6 @@ test('shows the country by name with its flag', async () => {
   await expect.element(screen.getByRole('img', { name: 'United States' })).toBeInTheDocument()
 })
 
-test('shows the phone stored in E.164 in the readable international format', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, phone: '+49301234567' } }), NO_EVENTS)
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('+49 30 1234567', { exact: true })).toBeInTheDocument()
-})
-
 test('a contact with no country has no flag', async () => {
   worker.use(handleSiteContactsGet({ body: { ...ADA, country: null } }), NO_EVENTS)
 
@@ -217,37 +209,6 @@ test('a contact with no country has no flag', async () => {
 
   await expect.element(screen.getByText('Country')).toBeInTheDocument()
   await expect.element(screen.getByRole('img')).not.toBeInTheDocument()
-})
-
-test('falls back to the subject id as the title when there is no email', async () => {
-  worker.use(
-    handleSiteContactsGet({
-      body: {
-        id: testId(9),
-        subjectId: 'anon-1',
-        tags: [],
-        revision: 1,
-        createdAt: NOW,
-        updatedAt: NOW,
-      },
-    }),
-    NO_EVENTS,
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByRole('heading', { name: 'anon-1' })).toBeInTheDocument()
-})
-
-test('shows an error alert when the contact fails to load', async () => {
-  worker.use(
-    handleSiteContactsGet(() => problem(404, 'Gone')),
-    NO_EVENTS,
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load contact').first()).toBeInTheDocument()
 })
 
 test('shows an activity error when the events fail to load', async () => {

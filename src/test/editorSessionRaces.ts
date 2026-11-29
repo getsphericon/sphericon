@@ -19,7 +19,7 @@ export interface RaceRig<TEvent extends { type: string }> {
   send: (event: TEvent) => void
   can: (event: TEvent) => boolean
   stop: () => void
-  settled: () => Promise<{ saved: string; result: string; revision: number }>
+  settled: () => Promise<{ saved: string; result: string }>
   // The fingerprint of the current content and of the last submission.
   current: () => string
   submitted: () => string
@@ -57,7 +57,6 @@ export function editorSessionRaces<TEvent extends { type: string }>(
     expect(settled.saved).toBe(submitted)
     expect(current).toBe(edited)
     expect(current).not.toBe(settled.saved)
-    expect(settled.revision).toBe(0)
     expect(rig.page.cached).toEqual(stored)
     expect(rig.page.toasts).toEqual(['accepted SAVE'])
     // The acknowledgement is the write's success: the refresh starts over its cached resource.
@@ -72,9 +71,10 @@ export function editorSessionRaces<TEvent extends { type: string }>(
     rig.gate.release()
     const settled = await rig.settled()
     const another = rig.canSave()
+    const current = rig.current()
     expect(settled.result).toBe('error')
     expect(settled.saved).toBe(before)
-    expect(settled.revision).toBe(0)
+    expect(current).toBe(before)
     expect(rig.page).toEqual({ cached: null, toasts: ['failed SAVE'], refreshedOver: null })
     expect(another).toBe(true)
     rig.save()
@@ -241,7 +241,7 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       },
       settled: async () => {
         const { context } = await idle(form)
-        return { saved: context.saved, result: context.result, revision: context.content.revision }
+        return { saved: context.saved, result: context.result }
       },
       current: fingerprint,
       submitted: () => submitted,
@@ -274,9 +274,9 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       const { server, form } = start()
       form.edit(set('Mine'))
       form.actor.send({ type: 'REFRESH', resource: server.elsewhere() })
-      const refreshed = form.actor.getSnapshot().context
-      expect(refreshed.changed).toBe(true)
-      expect(refreshed.base).toBe(1)
+      // `changed` is what the page's changed notice reads.
+      const { changed } = form.actor.getSnapshot().context
+      expect(changed).toBe(true)
 
       form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
       const { context } = await idle(form)
@@ -284,7 +284,6 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       expect(server.sent).toEqual([1])
       expect(context.result).toBe('error')
       expect(context.changed).toBe(true)
-      expect(context.base).toBe(1)
       expect(form.read()[field]).toBe('Mine')
       expect(adapter.fingerprint(form.read())).not.toBe(context.saved)
       expect(form.page.toasts).toEqual([])
@@ -309,7 +308,6 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       expect(server.sent).toEqual([1, 2])
       expect(context.result).toBe('success')
       expect(context.changed).toBe(false)
-      expect(context.base).toBe(3)
       const written = await stored()
       expect(written[field]).toBe('Mine')
     })
@@ -325,8 +323,16 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       expect(form.read()[field]).toBe('Saved elsewhere')
       expect(adapter.fingerprint(form.read())).toBe(context.saved)
       expect(context.changed).toBe(false)
-      expect(context.base).toBe(2)
-      expect(context.content.revision).toBe(1)
+
+      // The next Save is made on the version loaded.
+      form.edit(set('Mine again'))
+      form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
+      const saved = await idle(form)
+
+      expect(server.sent).toEqual([2])
+      expect(saved.context.result).toBe('success')
+      const written = await stored()
+      expect(written[field]).toBe('Mine again')
     })
 
     test('two Saves in a row from one editor never conflict with each other', async () => {

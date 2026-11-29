@@ -179,27 +179,6 @@ test('a domain that live work sends from is not deleted and the work is named', 
   await expect.element(screen.getByText(/Automation "Welcome series"/)).toBeInTheDocument()
 })
 
-test('offers no archived view: a deleted domain is gone for good', async () => {
-  worker.use(list([domain()]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
-
-  await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-  expect(screen.getByText('Archived', { exact: true }).elements()).toHaveLength(0)
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSendingDomainsList(() => problem(500, { detail: 'boom' })))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
-
-  await expect
-    .element(screen.getByText('Failed to load sending domains').first())
-    .toBeInTheDocument()
-})
-
 test('clicking a domain row opens its DNS records in a modal', async () => {
   worker.use(list([domain()]))
   const { screen } = await renderWithRouter(

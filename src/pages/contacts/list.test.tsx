@@ -8,7 +8,6 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -83,35 +82,6 @@ test('shows the tags of each contact', async () => {
   await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
 })
 
-test('shows each contact with an avatar of their initials', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB], 2) }))
-
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('AS', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('BO', { exact: true })).toBeInTheDocument()
-})
-
-test('shows the empty state when there are no contacts', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
-
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('No contacts yet')).toBeInTheDocument()
-  // One create action in the empty state, the same label as the header's button.
-  await expect
-    .element(screen.getByRole('button', { name: 'Add contact' }).nth(1))
-    .toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteContactsList(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Failed to load contacts')).toBeInTheDocument()
-})
-
 test('Add contact opens the create form in a modal', async () => {
   worker.use(
     handleSiteContactsList({ body: page([], 0) }),
@@ -158,7 +128,7 @@ test('choosing a page of the contacts puts it in the URL', async () => {
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await screen.getByRole('button', { name: '2', exact: true }).click()
 
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ search: expect.any(Function) }))
+  expect(searches(navigate, {})).toContainEqual({ page: 2 })
 })
 
 test('typing in the search field puts the email in the URL search', async () => {

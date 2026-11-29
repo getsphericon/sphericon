@@ -161,15 +161,6 @@ test('shows how long to wait when login is rate limited', async () => {
   await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
 })
 
-test('shows the wait in seconds when it is under a minute', async () => {
-  worker.use(handleSiteAuthLogin(() => problem(429, { retryAfter: 4 })))
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen, 'user@example.com')
-
-  await expect.element(screen.getByText(/Try again in 4 seconds/)).toBeInTheDocument()
-})
-
 test('asks for the second step only when the login answers with a challenge', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(

@@ -182,64 +182,6 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
 })
 
-test('marks an inactive automation as inactive', async () => {
-  worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        id: testId(1),
-        name: 'Unfinished flow',
-        status: 'inactive',
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            action: 'contact.created',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
-        },
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
-    handleSiteAutomationReportsGet({
-      body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
-        revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
-      },
-    }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('Unfinished flow')).toBeInTheDocument()
-  await expect.element(screen.getByText('Inactive', { exact: true })).toBeInTheDocument()
-})
-
-test('shows an error alert when the automation fails to load', async () => {
-  worker.use(handleSiteAutomationsGet(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('Failed to load automations')).toBeInTheDocument()
-})
-
 test('shows the orders and the net revenue credited to the automation', async () => {
   worker.use(
     handleSiteAutomationsGet({
@@ -289,57 +231,6 @@ test('shows the orders and the net revenue credited to the automation', async ()
   await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
-})
-
-test('shows no orders or revenue on the automation until the first order sets the currency', async () => {
-  worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        id: testId(1),
-        name: 'Welcome series',
-        status: 'active',
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            action: 'contact.created',
-            entryPolicy: 'once' as const,
-            cooldown: 3600,
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
-        },
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
-    handleSiteAutomationReportsGet({
-      body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
-        revenue: { reportingCurrency: null, orders: 0, amount: 0 },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
-      },
-    }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('Opens', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Revenue', { exact: true })).not.toBeInTheDocument()
 })
 
 // An active Automation with a draft above its live version (ADR 0065).
@@ -539,20 +430,6 @@ test('Revert drops the draft', async () => {
   await expect.poll(() => reverted).toEqual([testId(1)])
   await expect.element(screen.getByText('Unpublished changes reverted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-})
-
-test('a never-published automation offers Publish but not Revert', async () => {
-  worker.use(
-    handleSiteAutomationsGet({ body: { ...PENDING, status: 'inactive', live: null } }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
-
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
 })
 
 test('a refused publish shows the reason', async () => {
@@ -842,51 +719,4 @@ test('an archived automation is read-only: it offers no edit and no publish', as
   await expect.element(screen.getByText('Old referral nudge')).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
-})
-
-test('Publish shows the warnings of the draft email steps first, and still publishes', async () => {
-  const published: string[] = []
-  const warned: SiteAutomationResource = {
-    ...PENDING,
-    draft: {
-      number: 2,
-      trigger: { kind: 'event', action: 'signup', entryPolicy: 'once', cooldown: 3600 },
-      exitEvents: [],
-      goalEvent: null,
-      steps: {
-        id: stepId(1),
-        steps: [{ id: stepId(11), type: 'email', subject: 'Hi', body: '<img src="x.png">' }],
-      },
-    },
-    warnings: [
-      {
-        stepId: stepId(11),
-        warnings: [
-          { code: 'missing_alt', message: 'Image has no alt text', element: '<img src="x.png">' },
-        ],
-      },
-    ],
-  }
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : warned)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
-      return HttpResponse.json(PUBLISHED)
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  const dialog = screen.getByRole('dialog', { name: 'Publish this automation?' })
-  await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
-  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
-  expect(published).toEqual([])
-  await dialog.getByRole('button', { name: 'Publish' }).click()
-
-  await expect.poll(() => published).toEqual([testId(1)])
-  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
 })

@@ -238,20 +238,6 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
   ])
 })
 
-test("a fork's error shows on its node and in its open panel, and stops the Save", async () => {
-  const { screen, saved } = await editing([])
-
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
-  await screen.getByRole('menuitem', { name: 'Branch' }).click()
-  await save(screen)
-
-  await expect.element(screen.getByText('Path 1 needs a condition')).toBeVisible()
-  await expect
-    .element(screen.getByRole('region', { name: 'Branch' }).getByText('This field is required'))
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
 test('a Save stopped on a fork whose panel is closed opens it, showing the error', async () => {
   const { screen, saved } = await editing([])
 
@@ -304,30 +290,6 @@ test('"Save mine over it" does not send a Split whose weights miss 100, opening 
 
   await expect.element(screen.getByRole('region', { name: 'Split' })).toBeVisible()
   expect(screen.getByText('The weights sum to 90%, not 100%').elements()).toHaveLength(2)
-  expect(sent()).toHaveLength(1)
-})
-
-test('"Save mine over it" does not send a Branch path left without a Condition, opening it', async () => {
-  const branch: AutomationStep = {
-    id: stepId(20),
-    type: 'branch',
-    paths: [{ id: stepId(21), condition: VIP, steps: [] }],
-    otherwise: { id: stepId(22), steps: [] },
-  }
-  const { screen } = await editing([branch, WAIT])
-  const sent = conflictOnNextSave()
-  await screen.getByRole('button', { name: 'Add a step here' }).last().click()
-  await screen.getByRole('menuitem', { name: 'Wait' }).click()
-  await save(screen)
-  await expect.element(screen.getByRole('button', { name: 'Save mine over it' })).toBeVisible()
-  await nodeButton(screen, 'Branch').click()
-  await screen.getByRole('region', { name: 'Branch' }).getByTitle('Remove rule').click()
-  await screen.getByRole('button', { name: 'Close panel' }).click()
-
-  await screen.getByRole('button', { name: 'Save mine over it' }).click()
-
-  await expect.element(screen.getByRole('region', { name: 'Branch' })).toBeVisible()
-  await expect.element(screen.getByText('Path 1 needs a condition')).toBeVisible()
   expect(sent()).toHaveLength(1)
 })
 
