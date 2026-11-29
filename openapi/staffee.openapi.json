@@ -697,7 +697,7 @@
       },
       "AuditCredential": {
         "type": "object",
-        "required": ["kind"],
+        "required": ["kind", "tokenId", "tokenName", "clientName", "clientHost"],
         "properties": {
           "kind": {
             "allOf": [
@@ -710,23 +710,23 @@
           "tokenId": {
             "type": "string",
             "nullable": true,
-            "description": "The token's id; absent for a session"
+            "description": "The token's id; null for a session"
           },
           "tokenName": {
             "type": "string",
             "nullable": true,
-            "description": "Name snapshot of the token taken when the entry was written; absent for a session"
+            "description": "Name snapshot of the token taken when the entry was written; null for a session"
           },
           "clientName": {
             "type": "string",
             "nullable": true,
-            "description": "A Connection's client name, as the client declared it when the entry was written",
+            "description": "A Connection's client name, as the client declared it when the entry was written; null for any other credential",
             "x-untrusted": true
           },
           "clientHost": {
             "type": "string",
             "nullable": true,
-            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client",
+            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
             "x-untrusted": true
           }
         },
@@ -1101,6 +1101,7 @@
           "id",
           "occurredAt",
           "actor",
+          "credential",
           "action",
           "target",
           "diff",
@@ -1141,7 +1142,7 @@
               }
             ],
             "nullable": true,
-            "description": "What the actor acted with; absent for the system, a staff member and work the server does for a User"
+            "description": "What the actor acted with; null for the system, a staff member and work the server does for a User"
           },
           "action": {
             "allOf": [

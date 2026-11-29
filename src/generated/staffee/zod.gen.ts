@@ -133,10 +133,10 @@ export const zAuditCredentialKind = z.enum([
  */
 export const zAuditCredential = z.object({
   kind: zAuditCredentialKind,
-  tokenId: z.string().nullable().exactOptional(),
-  tokenName: z.string().nullable().exactOptional(),
-  clientName: z.string().nullable().exactOptional(),
-  clientHost: z.string().nullable().exactOptional()
+  tokenId: z.string().nullable(),
+  tokenName: z.string().nullable(),
+  clientName: z.string().nullable(),
+  clientHost: z.string().nullable()
 });
 
 /**
@@ -481,7 +481,7 @@ export const zStaffAuditEntryResource = z.object({
   id: zEntityId,
   occurredAt: zTimestamp,
   actor: zStaffAuditActor,
-  credential: zAuditCredential.nullable().exactOptional(),
+  credential: zAuditCredential.nullable(),
   action: zAuditAction,
   target: zAuditTarget,
   diff: zJsonObject.nullable(),

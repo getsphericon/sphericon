@@ -305,21 +305,21 @@ export type AuditCredential = {
    */
   kind: AuditCredentialKind;
   /**
-   * The token's id; absent for a session
+   * The token's id; null for a session
    */
-  tokenId?: string | null;
+  tokenId: string | null;
   /**
-   * Name snapshot of the token taken when the entry was written; absent for a session
+   * Name snapshot of the token taken when the entry was written; null for a session
    */
-  tokenName?: string | null;
+  tokenName: string | null;
   /**
-   * A Connection's client name, as the client declared it when the entry was written
+   * A Connection's client name, as the client declared it when the entry was written; null for any other credential
    */
-  clientName?: string | null;
+  clientName: string | null;
   /**
-   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; absent for a dynamically registered client
+   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
    */
-  clientHost?: string | null;
+  clientHost: string | null;
 };
 
 /**
@@ -365,9 +365,9 @@ export type AuditEntryResource = {
    */
   actor: AuditActor;
   /**
-   * What the actor acted with; absent for the system, a staff member and work the server does for a User
+   * What the actor acted with; null for the system, a staff member and work the server does for a User
    */
-  credential?: AuditCredential | null;
+  credential: AuditCredential | null;
   /**
    * What was done
    */
