@@ -62,8 +62,8 @@ func TestTheReviewListsEachHostOnceWithWhatUsesIt(t *testing.T) {
 	writeBody(t, env, id, `<p>
 		<a href="https://acme.com/a">known</a> <a href="https://ACME.com:443/b">known again</a>
 		<a href="https://evil.acme.com/c">a subdomain</a>
-		<a href="https://münchen.test/d">unicode</a> <a href="https://xn--mnchen-3ya.test/e">ascii</a>
-		<img src="https://cdn.shop.test/logo.png"> <a href="https://cdn.shop.test/page">both</a>
+		<a href="https://münchen.de/d">unicode</a> <a href="https://xn--mnchen-3ya.de/e">ascii</a>
+		<img src="https://cdn.shopfront.io/logo.png"> <a href="https://cdn.shopfront.io/page">both</a>
 		<a href="https://{{ shop_host }}/offer">per recipient</a>
 		<a href="mailto:help@acme.com">mail</a> <a href="tel:+15550100">call</a>
 	</p>`)
@@ -72,9 +72,9 @@ func TestTheReviewListsEachHostOnceWithWhatUsesIt(t *testing.T) {
 
 	assert.Equal(t, []reviewedHost{
 		{Host: "acme.com", New: false, Uses: linkUse},
-		{Host: "cdn.shop.test", New: true, Uses: bothUses},
+		{Host: "cdn.shopfront.io", New: true, Uses: bothUses},
 		{Host: "evil.acme.com", New: true, Uses: linkUse},
-		{Host: "xn--mnchen-3ya.test", New: true, Uses: linkUse},
+		{Host: "xn--mnchen-3ya.de", New: true, Uses: linkUse},
 		{URL: "https://{{ shop_host }}/offer", New: false, Uses: linkUse},
 	}, got)
 }
@@ -85,13 +85,13 @@ func TestTheSendingAndTrackingDomainsAreNeverNew(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, `<p><img src="https://mail.acme.com/logo.png"><a href="https://t.acme.com/r">track</a>`+
-		`<a href="https://news.shop.test/">new</a></p>`)
+		`<a href="https://news.shopfront.io/">new</a></p>`)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
 	assert.Equal(t, []reviewedHost{
 		{Host: "mail.acme.com", New: false, Uses: imageUse},
-		{Host: "news.shop.test", New: true, Uses: linkUse},
+		{Host: "news.shopfront.io", New: true, Uses: linkUse},
 		{Host: "t.acme.com", New: false, Uses: linkUse},
 	}, got)
 }
@@ -113,20 +113,25 @@ func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 }
 
 // A Schedule by a User in the app makes the hosts its messages reach known: the next review marks
-// none of them new. The URL decided per recipient stays listed, never new.
+// none of them new. The URL decided per recipient stays listed, never new. A host already known
+// (the fixture's acme.com) is confirmed again without a refusal, and so is every host of a second
+// Schedule by another User.
 func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p><a href="https://news.shop.test/">read</a><img src="https://cdn.shop.test/i.png">`+
-		`<a href="https://{{ shop_host }}/">yours</a></p>`)
-	require.Equal(t, []string{"cdn.shop.test", "news.shop.test"}, newHosts(reviewOf(t, env, id)))
+	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a><img src="https://cdn.shopfront.io/i.png">`+
+		`<a href="https://acme.com/">home</a><a href="https://{{ shop_host }}/">yours</a></p>`)
+	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
 
 	scheduleIn(t, env, fixtures.OwnerJohnEmail, id)
 	unschedule(t, env, id)
 
 	after := reviewOf(t, env, id)
 	assert.Empty(t, newHosts(after))
-	assert.Len(t, after.Hosts, 3)
+	assert.Len(t, after.Hosts, 4)
+
+	scheduleIn(t, env, fixtures.AdminAliceEmail, id)
+	assert.Empty(t, newHosts(reviewOf(t, env, id)))
 }
 
 // The same Schedule through a Connection with mcp:send, a Personal token or the Workspace's API
@@ -152,14 +157,14 @@ func TestAScheduleByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			id := int64(fixtures.BroadcastDraftID)
-			writeBody(t, env, id, `<p><a href="https://news.shop.test/">read</a></p>`)
+			writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, id)), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 				externalapi.BroadcastsScheduleParams{ID: externalapi.EntityId(id)})
 			require.NoError(t, err)
 
-			assert.Equal(t, []string{"news.shop.test"}, newHosts(reviewOf(t, env, id)))
+			assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
 		})
 	}
 }
@@ -168,7 +173,7 @@ func TestAScheduleByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
 func TestATestSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p><a href="https://news.shop.test/">read</a></p>`)
+	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
@@ -176,15 +181,15 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, env.CustomerMail.Messages(), 1)
 
-	assert.Equal(t, []string{"news.shop.test"}, newHosts(reviewOf(t, env, id)))
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
 }
 
 // A Transactional send of a Template that links to a host makes the host known to no review.
-// Fixture: Acme's Template with variables, which the Owner makes link to news.shop.test.
+// Fixture: Acme's Template with variables, which the Owner makes link to news.shopfront.io.
 func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	body := `<p><a href="https://news.shop.test/">read</a></p>`
+	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesUpdate(ctx,
 		&siteapi.UpdateTemplateInput{Revision: 1, Body: siteapi.NewOptString(body)},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
@@ -199,5 +204,5 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, body)
 
-	assert.Equal(t, []string{"news.shop.test"}, newHosts(reviewOf(t, env, id)))
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
 }
