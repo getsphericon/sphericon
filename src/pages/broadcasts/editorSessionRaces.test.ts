@@ -17,10 +17,6 @@ import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastOperations, broadcastSchema } from './broadcastEditor.ts'
 
-type OperationEvent =
-  | { type: 'SEND'; current: string }
-  | { type: 'SCHEDULE'; current: string; input: { scheduledAt: string } }
-
 // The Broadcast's editor session, as its edit page assembles it (defineResource).
 const adapter = resourceEditorAdapter({
   id: 'broadcastId',
@@ -115,9 +111,5 @@ const { races } = resourceSessionRig(adapter, {
 editorSessionRaces(({ refuse }) =>
   races(serve({ refuse }), {
     edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
-    operations: (current): OperationEvent[] => [
-      { type: 'SEND', current },
-      { type: 'SCHEDULE', current, input: { scheduledAt: '2030-05-06T07:08:00Z' } },
-    ],
   }),
 )

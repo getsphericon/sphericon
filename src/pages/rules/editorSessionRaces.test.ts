@@ -18,8 +18,6 @@ import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { editedRule, ruleOperations, ruleSchema } from './ruleEditor.ts'
 
-type OperationEvent = { type: 'PUBLISH'; current: string } | { type: 'REVERT' }
-
 // The Rule's editor session, as its edit page assembles it (defineResource).
 const adapter = resourceEditorAdapter({
   id: 'ruleId',
@@ -101,7 +99,6 @@ const { startForm, capture, idle, races } = resourceSessionRig(adapter, {
 editorSessionRaces(({ refuse }) =>
   races(serve({ refuse }), {
     edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
-    operations: (current): OperationEvent[] => [{ type: 'PUBLISH', current }, { type: 'REVERT' }],
   }),
 )
 

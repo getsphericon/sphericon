@@ -8,17 +8,12 @@ import type { ResourceEditorSubject, ResourceSubmission } from '../resources/res
 // What the race table drives: one editor session (src/editing/editorSession.ts) over a stored
 // resource, with an in-memory editor standing for the form or canvas a person types into, and a
 // page standing for what the session's effects leave behind.
-export interface RaceRig<TEvent extends { type: string }> {
+export interface RaceRig {
   // Captures the current content and sends SAVE, as the editor's Save does.
   save: () => void
   canSave: () => boolean
   // Changes the current content, as a person typing does.
   edit: () => void
-  // The adapter's other operations (Publish, Revert, …), each available while idle.
-  operations: TEvent[]
-  send: (event: TEvent) => void
-  can: (event: TEvent) => boolean
-  stop: () => void
   settled: () => Promise<{ saved: string; result: string }>
   // The fingerprint of the current content and of the last submission.
   current: () => string
@@ -27,21 +22,17 @@ export interface RaceRig<TEvent extends { type: string }> {
   // (`accepted SAVE`, `failed PUBLISH`, …), and the cached resource a refresh of the related
   // queries started over (null until one starts).
   page: { cached: unknown; toasts: string[]; refreshedOver: unknown }
-  // The resource as the server holds it now, and as it was stored when the session opened.
+  // The resource as the server holds it now.
   stored: () => Promise<unknown>
-  initial: unknown
-  // The first write waits at the gate until released; `answered` resolves once its handler has
-  // returned a response.
-  gate: { received: Promise<unknown>; release: () => void; answered: Promise<unknown> }
+  // The first write waits at the gate until released.
+  gate: { received: Promise<unknown>; release: () => void }
 }
 
-// The races every editor session must settle the same way, whatever its adapter. An adapter's test
-// calls this with a rig over its own resource; `start` installs the msw handlers it needs.
-// `operations` is false for an editor with no operation besides Save (a Template's): nothing waits.
-export function editorSessionRaces<TEvent extends { type: string }>(
-  start: (options: { refuse: boolean }) => RaceRig<TEvent>,
-  { operations: withOperations = true }: { operations?: boolean } = {},
-) {
+// The races every editor session must settle the same way over its own adapter: what a Save
+// leaves in the editor and on the page depends on how the adapter folds and saves. An adapter's test
+// calls this with a rig over its own resource; `start` installs the msw handlers it needs. The
+// session's rules that no adapter changes are src/editing/editorSession.test.ts.
+export function editorSessionRaces(start: (options: { refuse: boolean }) => RaceRig) {
   test('an edit during Save stays current and unsaved after the acknowledgement', async () => {
     const rig = start({ refuse: false })
     rig.save()
@@ -81,41 +72,6 @@ export function editorSessionRaces<TEvent extends { type: string }>(
     await rig.settled()
     expect(rig.page.toasts).toEqual(['failed SAVE', 'failed SAVE'])
   })
-
-  test.runIf(withOperations)('the other operations wait while Save is pending', async () => {
-    const rig = start({ refuse: false })
-    const allowedBefore = new Set(rig.operations.map((operation) => rig.can(operation)))
-    rig.save()
-    await rig.gate.received
-    const allowedDuring = new Set(rig.operations.map((operation) => rig.can(operation)))
-    for (const operation of rig.operations) {
-      rig.send(operation)
-    }
-    rig.gate.release()
-    await rig.settled()
-    expect(allowedBefore).toEqual(new Set([true]))
-    expect(allowedDuring).toEqual(new Set([false]))
-    expect(rig.page.toasts).toEqual(['accepted SAVE'])
-  })
-
-  // The write outlives the editor that started it: leaving does not cancel it, and its answer
-  // still reaches the cache. Nothing else on the page changes once the editor closed.
-  test('a Save answered after the session stopped reaches the cache and nothing else', async () => {
-    const rig = start({ refuse: false })
-    const before = rig.current()
-    rig.save()
-    await rig.gate.received
-    rig.stop()
-    rig.gate.release()
-    await rig.gate.answered
-    const stored = await rig.stored()
-    expect(stored).not.toEqual(rig.initial)
-    // The answer reaches the cache once the client has read it, then the refresh starts over it.
-    await expect.poll(() => rig.page.refreshedOver).toEqual(stored)
-    const current = rig.current()
-    expect(current).toBe(before)
-    expect(rig.page).toEqual({ cached: stored, toasts: [], refreshedOver: stored })
-  })
 }
 
 type ResourceAdapter<TResource, TValues, TPayload, TOperation extends string> = EditorAdapter<
@@ -153,7 +109,7 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
   })
 
   function startForm(resource: TResource = initial) {
-    const page: RaceRig<{ type: string }>['page'] = {
+    const page: RaceRig['page'] = {
       cached: null,
       toasts: [],
       refreshedOver: null,
@@ -209,14 +165,11 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
     waitFor(form.actor, (state) => state.matches('idle'))
 
   // The rig of the race table over a form whose writes wait at `gate`. `edit` is a person's
-  // change, and `operations` the adapter's other operations given the form's fingerprint.
-  function races<TEvent extends { type: string }>(
-    gate: RaceRig<TEvent>['gate'],
-    {
-      edit,
-      operations = () => [],
-    }: { edit: (content: TValues) => TValues; operations?: (current: string) => TEvent[] },
-  ): RaceRig<TEvent> {
+  // change.
+  function races(
+    gate: RaceRig['gate'],
+    { edit }: { edit: (content: TValues) => TValues },
+  ): RaceRig {
     const form = startForm()
     const { actor } = form
     const fingerprint = () => adapter.fingerprint(form.read())
@@ -231,14 +184,6 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       edit: () => {
         form.edit(edit)
       },
-      operations: operations(fingerprint()),
-      send: (event) => {
-        actor.send(event)
-      },
-      can: (event) => actor.getSnapshot().can(event),
-      stop: () => {
-        actor.stop()
-      },
       settled: async () => {
         const { context } = await idle(form)
         return { saved: context.saved, result: context.result }
@@ -247,7 +192,6 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
       submitted: () => submitted,
       page: form.page,
       stored,
-      initial,
       gate,
     }
   }

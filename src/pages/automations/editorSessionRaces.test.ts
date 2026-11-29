@@ -23,8 +23,6 @@ import type { Flow } from './definition.ts'
 import { automationAdapter, editorSession } from './editorSession.ts'
 import type { AutomationContent, AutomationOperation } from './editorSession.ts'
 
-type OperationEvent = { type: 'PUBLISH'; current: string } | { type: 'REVERT' }
-
 const PATH = { workspaceId: 'TestWs01', id: testId(5) }
 const DRAFT = {
   number: 2,
@@ -61,7 +59,7 @@ afterEach(() => {
 // toasts and refreshes the effects write to.
 function startCanvas(flow: Flow) {
   let current: AutomationContent = { name: RESOURCE.name, flow }
-  const page: RaceRig<OperationEvent>['page'] = { cached: null, toasts: [], refreshedOver: null }
+  const page: RaceRig['page'] = { cached: null, toasts: [], refreshedOver: null }
   const actor = createActor(editorSession, {
     input: {
       path: PATH,
@@ -112,7 +110,7 @@ async function stored() {
   return data
 }
 
-function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
+function startRaces({ refuse }: { refuse: boolean }): RaceRig {
   const gate = requestGate()
   let server = RESOURCE
   worker.use(
@@ -131,14 +129,6 @@ function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
       }
       return HttpResponse.json(server)
     }),
-    handleSiteAutomationsPublish(() => {
-      server = { ...server, live: server.draft, draft: null }
-      return HttpResponse.json(server)
-    }),
-    handleSiteAutomationsRevert(() => {
-      server = { ...server, draft: null }
-      return HttpResponse.json(server)
-    }),
   )
   const canvas = startCanvas(FLOW)
   const { actor } = canvas
@@ -154,14 +144,6 @@ function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
     edit: () => {
       canvas.edit((content) => ({ ...content, name: `${content.name} (edited)` }))
     },
-    operations: [{ type: 'PUBLISH', current: fingerprint() }, { type: 'REVERT' }],
-    send: (event) => {
-      actor.send(event)
-    },
-    can: (event) => actor.getSnapshot().can(event),
-    stop: () => {
-      actor.stop()
-    },
     settled: async () => {
       const { context } = await waitFor(actor, (state) => state.matches('idle'))
       return { saved: context.saved, result: context.result }
@@ -170,7 +152,6 @@ function startRaces({ refuse }: { refuse: boolean }): RaceRig<OperationEvent> {
     submitted: () => submitted,
     page: canvas.page,
     stored,
-    initial: RESOURCE,
     gate,
   }
 }

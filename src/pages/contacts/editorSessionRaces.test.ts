@@ -77,11 +77,9 @@ const { races, conflicts } = resourceSessionRig(adapter, {
   stored,
 })
 
-editorSessionRaces(
-  ({ refuse }) =>
-    races(serve({ refuse }).gate, {
-      edit: (content) => ({ ...content, firstName: `${content.firstName} (edited)` }),
-    }),
-  { operations: false },
+editorSessionRaces(({ refuse }) =>
+  races(serve({ refuse }).gate, {
+    edit: (content) => ({ ...content, firstName: `${content.firstName} (edited)` }),
+  }),
 )
 conflicts('firstName', serve)

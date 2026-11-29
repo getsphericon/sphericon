@@ -73,11 +73,9 @@ async function stored() {
 
 const rig = resourceSessionRig(adapter, { path: PATH, resource: RESOURCE, stored })
 
-editorSessionRaces(
-  ({ refuse }) =>
-    rig.races(serve({ refuse }).gate, {
-      edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
-    }),
-  { operations: false },
+editorSessionRaces(({ refuse }) =>
+  rig.races(serve({ refuse }).gate, {
+    edit: (content) => ({ ...content, name: `${content.name} (edited)` }),
+  }),
 )
 rig.conflicts('name', serve)
