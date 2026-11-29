@@ -61,8 +61,14 @@ var _ = db.Declare(
 	db.Fault("start_tokens_token_hash", "a Start token is random (newToken), stored by its hash"),
 )
 
+// StartToken is the secret for a start link and the time it expires.
+type StartToken struct {
+	Secret    string
+	ExpiresAt time.Time
+}
+
 // StoreStartToken issues a single-use token on integrationID for owner. Only its hash is stored.
-func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, owner Owner) (string, time.Time, error) {
+func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, owner Owner) (StartToken, error) {
 	token := credentials.GenerateTokenSecret()
 	expires := c.now().Add(TokenTTL)
 	err := s.StartToken().Create().
@@ -73,9 +79,9 @@ func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationI
 		SetExpiresAt(expires).
 		Exec(ctx)
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("store start token: %w", err)
+		return StartToken{}, fmt.Errorf("store start token: %w", err)
 	}
-	return token, expires, nil
+	return StartToken{Secret: token, ExpiresAt: expires}, nil
 }
 
 // Redemption is what a `/start <token>` carries to Redeem.

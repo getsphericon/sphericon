@@ -71,12 +71,12 @@ func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64,
 	if err != nil || cfg.Telegram == nil {
 		return StartLink{}, fmt.Errorf("open the bot of integration %d: %w", row.ID, err)
 	}
-	token, expires, err := m.chats.StoreStartToken(ctx, s, row.ID, owner)
+	token, err := m.chats.StoreStartToken(ctx, s, row.ID, owner)
 	if err != nil {
 		return StartLink{}, err
 	}
-	link := applink.At("", cfg.Telegram.Username).With(url.Values{"start": {token}})
-	return StartLink{URL: link.On(telegramLinks), ExpiresAt: expires}, nil
+	link := applink.At("", cfg.Telegram.Username).With(url.Values{"start": {token.Secret}})
+	return StartLink{URL: link.On(telegramLinks), ExpiresAt: token.ExpiresAt}, nil
 }
 
 // telegramLinks is Telegram's origin of a bot's deep link (t.me/<bot>?start=<token>).
