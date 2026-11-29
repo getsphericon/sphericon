@@ -149,7 +149,11 @@ The consent of a Destination (`internal/domain/contacts/confirmations`,
 the Channel) sits in the contacts context, below the Broadcasts and Automations an unsubscribe
 touches: easement fails its import of `broadcasts`, `automations` or a use case as an import
 against the order of the contexts (`domain-contacts`), so only `unsubscriberecording` ends the
-Enrollment, in the opt-out's transaction. No opt-out writes a Broadcast row: the recipient row is the
+Enrollment, in the opt-out's transaction. An email opt-out's contacts effects (the opt-out, the
+Confirmation withdrawn on `everything`, `contact.consent_superseded` when a later return stands and
+`email.unsubscribed`) are `channelstop`'s email hand stop: the use case runs it in the transaction it
+opens for a link or an opt-out by hand, and the Contact import (`contactimports`) records each opt-out
+of its refusal columns through `channelstop` on every Channel. No opt-out writes a Broadcast row: the recipient row is the
 `broadcasts` module's (ADR 0102). Every new opt-out made on a received message, by a link on any
 Channel or a Telegram button, publishes the internal `message.unsubscribed` in its transaction
 (`unsubscriberecording`, or `channelstop` for an SMS link and a Telegram button), and the broadcasts

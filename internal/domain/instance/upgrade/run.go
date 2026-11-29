@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/mod/semver"
 
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 )
 
@@ -30,14 +31,15 @@ type Request struct {
 
 // Upgrader installs a release over the running binary (ADR 0034): `sphericon upgrade`.
 type Upgrader struct {
-	// gh is where Run checks for a newer release, and the Source when seams name none.
-	gh    *GitHub
+	// gh is the release host, where Run checks for a newer release, and the Source when seams
+	// name none.
+	gh    *releasehost.GitHub
 	seams Seams
 }
 
-// New builds the upgrader over GitHub, where Run checks for a newer release, and the seams every
-// Step and Walk reach outside the process through; a nil seam is its default (Seams).
-func New(gh *GitHub, seams Seams) *Upgrader {
+// New builds the upgrader over the release host, where Run checks for a newer release, and the
+// seams every Step and Walk reach outside the process through; a nil seam is its default (Seams).
+func New(gh *releasehost.GitHub, seams Seams) *Upgrader {
 	if seams.Source == nil && gh != nil {
 		seams.Source = gh
 	}
@@ -68,7 +70,7 @@ func (u *Upgrader) run(ctx context.Context, r Request, emit emitter) error {
 		if r.Version != "" || r.Yes {
 			return errors.New(Usage)
 		}
-		latest, err := u.gh.CheckLatest(ctx, buildinfo.Current().Version)
+		latest, err := u.CheckLatest(ctx, buildinfo.Current().Version)
 		if err != nil {
 			return err
 		}
@@ -87,9 +89,10 @@ func (u *Upgrader) run(ctx context.Context, r Request, emit emitter) error {
 	}), emit)
 }
 
-// CheckLatest says whether GitHub has a stable release newer than current, changing nothing.
-func (g *GitHub) CheckLatest(ctx context.Context, current string) (Latest, error) {
-	latest, err := g.LatestRelease(ctx)
+// CheckLatest says whether the release host has a stable release newer than current, changing
+// nothing.
+func (u *Upgrader) CheckLatest(ctx context.Context, current string) (Latest, error) {
+	latest, err := u.gh.LatestRelease(ctx)
 	if err != nil {
 		return Latest{}, err
 	}

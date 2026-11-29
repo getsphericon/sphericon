@@ -51,7 +51,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	_, err := unsubscriberecording.New(env.Bus, env.OutboundModule(), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*confirmations.Module](env), testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
+		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
 		Unsubscribe(t.Context(), s, fixtures.ContactAliceEmail, eligibility.SourceEverything)
 	require.NoError(t, err)
 

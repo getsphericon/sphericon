@@ -1,0 +1,126 @@
+package channelstop_test
+
+import (
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// An opt-out an import brings is recorded `via: imported` at the time it states (ADR 0138): on
+// email its email.unsubscribed names the address's Contact and carries the way and the time, on sms
+// the row does.
+func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	stops := testhelper.Module[*channelstop.Module](env)
+	left := time.Now().UTC().Add(-30 * 24 * time.Hour).Truncate(time.Second)
+
+	optOut, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
+		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+	})
+	require.NoError(t, err)
+	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
+		Destination: fixtures.ContactTexterPhone, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+	})
+	require.NoError(t, err)
+	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+	sms, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(ctx, acme, fixtures.ContactTexterID)
+	require.NoError(t, err)
+
+	assert.Equal(t, eligibility.SourceEverything, optOut.SendingSource)
+	require.Len(t, unsubscribed, 1)
+	assert.Equal(t, events.UnsubscribedByImported, unsubscribed[0].Via)
+	assert.Equal(t, int64(fixtures.ContactAliceID), unsubscribed[0].ContactID)
+	assert.True(t, left.Equal(unsubscribed[0].ObservedAt), "the time the import states")
+	require.NotNil(t, sms.OptOut)
+	assert.Equal(t, unsubscribe.ViaImported, sms.OptOut.Via)
+	assert.True(t, left.Equal(sms.OptOut.OptedOutAt), "the Contact's SMS consent shows the time the import states")
+}
+
+// The Channel states read an imported Confirmation and an imported opt-out at the times the import
+// states (ADR 0138, ADR 0154), not when they were recorded, on email and, by the number's hash, on
+// sms.
+func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	stops := testhelper.Module[*channelstop.Module](env)
+	given := time.Now().UTC().Add(-60 * 24 * time.Hour).Truncate(time.Second)
+	left := given.Add(30 * 24 * time.Hour)
+	evidence := confirmations.Evidence{Wording: "Send me offers", Source: "old platform", Brand: "Acme", OccurredAt: given}
+	for _, consent := range []confirmations.ConfirmInput{
+		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Evidence: evidence},
+		{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: evidence},
+	} {
+		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, consent)
+		require.NoError(t, err)
+	}
+	_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
+		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceBroadcasts, Via: events.UnsubscribedByImported, At: left,
+	})
+	require.NoError(t, err)
+	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
+		Destination: fixtures.ContactTexterConfirmedPhone, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+	})
+	require.NoError(t, err)
+	ids := []int64{fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactTexterConfirmedID}
+	contacts := acme.Contact().Query().Where(contact.IDIn(ids...)).AllX(ctx)
+
+	states, err := eligibility.New().ChannelStates(ctx, acme, contacts)
+
+	require.NoError(t, err)
+	imported := &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceImported, At: given}
+	alice := states[fixtures.ContactAliceID].Email
+	assert.Equal(t, []eligibility.OptOut{{Scope: eligibility.SourceBroadcasts, At: left}}, alice.OptOuts)
+	assert.Equal(t, imported, alice.Confirmation)
+	assert.Equal(t, imported, states[fixtures.ContactTexterID].SMS.Confirmation)
+	stopped := states[fixtures.ContactTexterConfirmedID].SMS.OptOuts
+	assert.Contains(t, stopped, eligibility.OptOut{Scope: eligibility.SourceEverything, At: left})
+}
+
+// An email opt-out older than the address's later return changes nothing (ADR 0154): no opt-out
+// stands to read back, and the Contact's history records it as changing nothing.
+func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	stops := testhelper.Module[*channelstop.Module](env)
+	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
+	stop := func(at time.Time) error {
+		_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
+			Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: at,
+		})
+		return err
+	}
+	require.NoError(t, stop(left))
+	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
+		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
+
+	err := stop(left.Add(time.Hour))
+
+	require.True(t, ent.IsNotFound(err), "no opt-out stands: %v", err)
+	history := env.DB.Event.Query().Where(
+		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
+	).AllX(ctx)
+	require.Len(t, history, 1)
+	assert.Equal(t, map[string]any{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}, history[0].Properties)
+}
