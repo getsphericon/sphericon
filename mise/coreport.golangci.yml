@@ -1,0 +1,14 @@
+# The generated-file filter applies to every linter in a run. Core ports must be checked
+# even in generated wiring, so check:be runs this plugin separately.
+version: '2'
+run:
+  build-tags: [e2e]
+linters:
+  default: none
+  enable: [coreport]
+  settings:
+    custom:
+      coreport:
+        type: module
+  exclusions:
+    generated: disable

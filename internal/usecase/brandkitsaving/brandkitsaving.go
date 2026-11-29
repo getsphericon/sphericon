@@ -39,7 +39,7 @@ func New(bus *events.Bus, templates *emailtemplates.Module) *UseCase {
 // nothing. An invalid value is a validation refusal of its field, and a save on a revision the
 // Brand kit has moved past is brandkits.ErrRevisionChanged.
 func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (brandkits.Kit, error) {
-	kit, err := brandkits.KitOf(in)
+	prepared, err := brandkits.PrepareSave(in)
 	if err != nil {
 		return brandkits.Kit{}, err
 	}
@@ -50,14 +50,14 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (
 	}
 	var starters []emailtemplates.CreatePreparedInput
 	if !current.Saved {
-		if starters, err = u.renderStarters(ctx, kit); err != nil {
+		if starters, err = u.renderStarters(ctx, prepared.Kit()); err != nil {
 			return brandkits.Kit{}, err
 		}
 	}
 	var saved brandkits.SaveResult
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
-		if saved, err = u.kits.SaveIn(ctx, ts, in); err != nil {
+		if saved, err = u.kits.SaveIn(ctx, ts, prepared); err != nil {
 			return err
 		}
 		if !saved.First {

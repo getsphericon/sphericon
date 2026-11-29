@@ -14,7 +14,7 @@
 // Not checked: a sealed interface (one with an unexported method), which is a sum type and not a
 // port; a type or an interface outside the two tiers (the infrastructure, a driver, the wiring, the
 // harness, the kernel, ent); and a conversion in a `_test.go` file, where a test's stub of a port
-// that stays is that seam's second side. Generated files are not read either.
+// that stays is that seam's second side. Generated product code is checked like handwritten wiring.
 package coreport
 
 import (
@@ -58,10 +58,9 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	skipped := analysisx.SkippedFiles(pass)
 	c := checker{pass: pass}
 	for fileCur, file := range analysisx.Files(insp) {
-		if skipped(file.Pos()) {
+		if analysisx.InTestFile(pass, file.Pos()) {
 			continue
 		}
 		for cur := range fileCur.Preorder(

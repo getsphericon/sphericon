@@ -64,15 +64,23 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	return kitOf(row), nil
 }
 
-// KitOf checks every value of a save and returns the Brand kit it saves, as the starter Templates
-// of a first save are made from it before the save's transaction. An invalid value is a validation
-// refusal of its field.
-func KitOf(in Input) (Kit, error) {
+// PreparedSave holds the checked and normalized values for both rendering and persistence.
+type PreparedSave struct {
+	input Input
+}
+
+// PrepareSave checks the kit before a first save renders its starter Templates.
+func PrepareSave(in Input) (PreparedSave, error) {
 	in, err := validate(in)
 	if err != nil {
-		return Kit{}, err
+		return PreparedSave{}, err
 	}
-	return kitOfInput(in), nil
+	return PreparedSave{input: in}, nil
+}
+
+// Kit returns the brand to render into the starter Templates.
+func (p PreparedSave) Kit() Kit {
+	return kitOfInput(p.input)
 }
 
 // SaveResult is what a save stored: the Brand kit, and whether this save created it (its first).
@@ -88,21 +96,17 @@ var _ = db.Declare(
 	db.Fault("brandkit_workspace_id", "save inserts the Brand kit ON CONFLICT (workspace_id) DO NOTHING, then updates the one there"),
 )
 
-// SaveIn stores the Brand kit inside the caller's transaction, on the revision in names (ADR 0119).
+// SaveIn stores the Brand kit inside the caller's transaction, on the prepared revision (ADR 0119).
 // No message already written is read or written: the values were copied into each when it was
-// authored. An invalid value is a validation refusal of its field: the kit's values are inlined
-// into the CSS and HTML of the starter documents, so they are checked strictly.
+// authored.
 //
 // A kit not saved yet reports revision 1 (Defaults), so a save on revision 1 may be its first: it
 // inserts the values ON CONFLICT DO NOTHING at revision 2, the revision one save after the
 // defaults, and reports First. Any other save, and a first save a concurrent one beat to the row,
 // updates the row conditional on its revision: the loser of two first saves made on revision 1
 // finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First.
-func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, in Input) (SaveResult, error) {
-	in, err := validate(in)
-	if err != nil {
-		return SaveResult{}, err
-	}
+func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSave) (SaveResult, error) {
+	in := prepared.input
 	if in.Revision == Defaults().Revision {
 		id, err := ts.BrandKit().Create().
 			SetAccentColor(in.AccentColor).

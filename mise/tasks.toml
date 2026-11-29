@@ -790,6 +790,7 @@ usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
 eval "set -- $usage_packages"
 heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
+heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
 [ "$*" = "./..." ] || exit 0
 (cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
 go mod tidy -diff
