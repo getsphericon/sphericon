@@ -69,7 +69,7 @@ func TestAServiceReadsItsOwnIdentityOnTheInternalListener(t *testing.T) {
 	assert.ElementsMatch(t, []serviceapi.ServiceScope{
 		serviceapi.ServiceScopeUsageRead, serviceapi.ServiceScopeWorkspacesRead, serviceapi.ServiceScopeHoldsWrite,
 	}, got.Scopes)
-	assert.True(t, got.ExpiresAt.IsNull() || got.ExpiresAt.IsNull(), "a credential without an expiry reports none")
+	assert.True(t, got.ExpiresAt.IsNull(), "a credential without an expiry reports none")
 
 	withExpiry := identity(t, h.env.ServiceClient(t, second))
 	expiry, ok := withExpiry.ExpiresAt.Get()

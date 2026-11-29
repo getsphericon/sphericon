@@ -127,7 +127,6 @@ import (
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend nilTimeZone
-// goverter:extend nilCountry
 // goverter:extend nilLocale
 // goverter:extend nilImageURL
 // goverter:extend nilDate
@@ -1267,10 +1266,6 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 }
 
 func minuteOfDay(v int) siteapi.MinuteOfDay { return siteapi.MinuteOfDay(narrow.Int32(v)) }
-
-func nilCountry(v *string) siteapi.NilCountryCode {
-	return convert.Nil[siteapi.NilCountryCode]((*siteapi.CountryCode)(v))
-}
 
 func nilLocale(v *string) siteapi.NilLocaleTag {
 	return convert.Nil[siteapi.NilLocaleTag]((*siteapi.LocaleTag)(v))
