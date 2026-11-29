@@ -283,7 +283,7 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 		require.Lenf(t, got, 1, action)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)
 		assert.Equal(t, "user", got[0].Target.Type)
-		assert.False(t, got[0].Diff.IsSet() && !got[0].Diff.IsNull(), "no diff: nothing secret to show")
+		assert.True(t, got[0].Diff.IsNull() && !got[0].Diff.IsNull(), "no diff: nothing secret to show")
 		raw := fmt.Sprintf("%+v", got[0])
 		assert.NotContains(t, raw, secret)
 		for _, c := range append(codes, regenerated...) {

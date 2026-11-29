@@ -41,7 +41,7 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	id := entityIDString(fixtures.AutomationNotifySlackID)
 	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 	assert.NotContains(t, listedAutomationIDs(t, c, false), id)
 	assert.Contains(t, listedAutomationIDs(t, c, true), id)
 
@@ -50,7 +50,7 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 
 	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Contains(t, listedAutomationIDs(t, c, false), id)
 }
 

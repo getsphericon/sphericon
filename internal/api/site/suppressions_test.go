@@ -64,7 +64,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 		siteapi.SiteSuppressionsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.NotEqual(t, res.ID, renewedRes.ID, "a lifted row is not reused")
-	assert.False(t, renewedRes.LiftedAt.Set && !renewedRes.LiftedAt.Null, "the new row is active")
+	assert.True(t, renewedRes.LiftedAt.Null && !renewedRes.LiftedAt.Null, "the new row is active")
 }
 
 // The list shows active Suppressions by default and the lifted ones with lifted=true.
@@ -85,7 +85,7 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 	liftedList := lifted
 	require.Len(t, liftedList.Items, 1)
 	assert.Equal(t, siteapi.EntityId(int64(fixtures.SuppressionLiftedID)), liftedList.Items[0].ID)
-	assert.True(t, liftedList.Items[0].LiftedAt.Set)
+	assert.False(t, liftedList.Items[0].LiftedAt.Null)
 
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: siteapi.EntityId(int64(fixtures.SuppressionLiftedID))})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already lifted row is not found")

@@ -26,6 +26,8 @@ import { RuleForm } from './RuleForm.tsx'
 const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
 
 const STORED: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
   status: 'inactive',
@@ -41,6 +43,9 @@ const STORED: SiteRuleResource = {
 }
 
 const SIGNED_UP: SiteEventResource = {
+  email: null,
+  properties: null,
+  emailSubject: null,
   id: testId(55),
   subjectId: 's',
   action: 'signed_up',

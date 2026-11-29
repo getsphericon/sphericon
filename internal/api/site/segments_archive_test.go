@@ -44,7 +44,7 @@ func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testin
 
 	archived, err := archiveSegment(c, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 
 	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastProSegmentID)))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastProSegmentID)})
@@ -88,7 +88,7 @@ func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 
 	archived, err := archiveSegment(c, fixtures.SegmentRenewalAudienceID)
 	require.NoError(t, err)
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 
 	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 
 	archived, err := archiveSegment(c, id)
 	require.NoError(t, err)
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 
 	assert.NotContains(t, listSegments(t, c, false), id)
 	shown := listSegments(t, c, true)
@@ -124,7 +124,7 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 
 	restored, err := unarchiveSegment(c, id)
 	require.NoError(t, err)
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Contains(t, listSegments(t, c, false), id)
 }
 

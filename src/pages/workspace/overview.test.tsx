@@ -153,18 +153,35 @@ test('each item says what is wrong and links to where it is fixed', async () => 
       body: {
         items: [
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'sendingDomainVerificationLost',
             severity: 'blocked',
             subject: { id: testId(6), name: 'lost.acme.com' },
             count: 1,
           },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'enrollmentsFailed',
             severity: 'notice',
             subject: { id: testId(100), name: 'Welcome series' },
             count: 2,
           },
-          { kind: 'sendCapSpent', severity: 'degraded', count: 1 },
+          {
+            subject: null,
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
+            kind: 'sendCapSpent',
+            severity: 'degraded',
+            count: 1,
+          },
         ],
       },
     }),
@@ -194,6 +211,10 @@ test('a refused integration links to the form that saves its credentials', async
       body: {
         items: [
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
             ...about(testId(8), 'Twilio (+15017250604)'),
@@ -219,11 +240,19 @@ test('refused integrations in one row each link to their own credentials', async
       body: {
         items: [
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
             ...about(testId(8), 'Twilio'),
           },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
             ...about(testId(9), 'News bot'),
@@ -251,24 +280,56 @@ test('items of one kind are one sentence that names them all, with one link', as
     handleSiteAttentionGet({
       body: {
         items: [
-          { kind: 'webhookDisabled', severity: 'notice', ...about(testId(1), 'https://a.test/x') },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
+            kind: 'webhookDisabled',
+            severity: 'notice',
+            ...about(testId(1), 'https://a.test/x'),
+          },
+          {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'notice',
             ...about(testId(2), 'mail.acme.com'),
           },
-          { kind: 'webhookDisabled', severity: 'notice', ...about(testId(3), 'https://b.test/y') },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
+            kind: 'webhookDisabled',
+            severity: 'notice',
+            ...about(testId(3), 'https://b.test/y'),
+          },
+          {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'notice',
             ...about(testId(4), 'news.acme.com'),
           },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'notice',
             ...about(testId(5), 'shop.acme.com'),
           },
           {
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'notice',
             ...about(testId(6), 'help.acme.com'),
@@ -302,12 +363,20 @@ test('items of a kind that carries its own figures are never grouped', async () 
       body: {
         items: [
           {
+            subject: null,
+            since: null,
+            holdReason: null,
+            estimatedCompletionAt: null,
             kind: 'deliverabilityWarning',
             severity: 'degraded',
             count: 1,
             abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
           },
           {
+            subject: null,
+            since: null,
+            holdReason: null,
+            estimatedCompletionAt: null,
             kind: 'deliverabilityWarning',
             severity: 'degraded',
             count: 1,
@@ -330,18 +399,27 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
       body: {
         items: [
           {
+            since: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
             ...about(testId(12), 'Spring launch'),
             holdReason: 'unverified_domain',
           },
           {
+            since: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
             ...about(testId(13), 'Summer launch'),
             holdReason: 'unverified_domain',
           },
           {
+            since: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
             ...about(testId(14), 'Autumn launch'),
@@ -375,6 +453,9 @@ test('an automation that cannot send says why and links to it', async () => {
       body: {
         items: [
           {
+            since: null,
+            abuse: null,
+            estimatedCompletionAt: null,
             kind: 'automationCannotSend',
             severity: 'blocked',
             subject: { id: testId(31), name: 'Welcome series' },
@@ -407,6 +488,7 @@ test('an unfinished checklist is shown with its steps', async () => {
     }),
     handleSiteSetupChecklistGet({
       body: {
+        completedAt: null,
         steps: {
           integration: 'done',
           sendingDomain: 'pending',
@@ -613,6 +695,7 @@ test('the contact step offers every way to add one and no single page', async ()
   worker.use(
     handleSiteSetupChecklistGet({
       body: {
+        completedAt: null,
         steps: {
           integration: 'done',
           sendingDomain: 'done',
@@ -641,6 +724,7 @@ test('a done contact step offers no action', async () => {
   worker.use(
     handleSiteSetupChecklistGet({
       body: {
+        completedAt: null,
         steps: {
           integration: 'todo',
           sendingDomain: 'todo',
@@ -839,6 +923,7 @@ test('revenue is shown beside an unfinished checklist too', async () => {
   worker.use(
     handleSiteSetupChecklistGet({
       body: {
+        completedAt: null,
         steps: {
           integration: 'done',
           sendingDomain: 'done',

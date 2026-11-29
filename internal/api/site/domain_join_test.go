@@ -251,7 +251,7 @@ func TestTheWorkspacesTwoFactorRequirementAppliesToAJoinerWithTheUsualGrace(t *t
 
 	acme := lo.Filter(joiner.workspaces(t), func(w siteapi.SiteWorkspaceResource, _ int) bool { return w.ID == fixtures.AcmePublicID })
 	require.Len(t, acme, 1)
-	require.True(t, acme[0].SecondFactorGraceEndsAt.Set)
+	require.False(t, acme[0].SecondFactorGraceEndsAt.Null)
 	assert.WithinDuration(t, time.Now().Add(7*24*time.Hour), time.Time(acme[0].SecondFactorGraceEndsAt.Value), time.Minute)
 }
 

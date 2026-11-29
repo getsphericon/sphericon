@@ -31,7 +31,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	}
 	get := func() siteapi.SiteBroadcastResource { return getOf(id) }
 
-	assert.False(t, getOf(fixtures.BroadcastDraftID).Progress.IsSet(), "a draft has no progress")
+	assert.True(t, getOf(fixtures.BroadcastDraftID).Progress.IsNull(), "a draft has no progress")
 
 	eta := time.Now().Add(90 * time.Minute).Truncate(time.Microsecond)
 	require.NoError(t, s.Broadcast().UpdateOneID(id).SetLastScheduledAt(eta).Exec(ctx))
@@ -64,7 +64,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	require.NoError(t, err)
 	listed := list
 	for _, item := range listed.Items {
-		assert.False(t, item.Progress.IsSet(), "the list leaves progress to get and send")
+		assert.True(t, item.Progress.IsNull(), "the list leaves progress to get and send")
 	}
 
 	require.NoError(t, s.Broadcast().UpdateOneID(id).SetHoldReason(holdreason.UnverifiedDomain).Exec(ctx))

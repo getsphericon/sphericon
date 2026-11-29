@@ -19,6 +19,8 @@ import { RuleDetailPage } from './detail.tsx'
 const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
 
 const RULE: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
   status: 'inactive',

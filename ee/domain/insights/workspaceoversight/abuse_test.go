@@ -81,12 +81,12 @@ func TestUnsuspendingFromTheConsoleRecordsTheClearance(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 	before := h.workspaceDetail(t, c, fixtures.HooliPublicID)
-	require.False(t, before.Abuse.ClearedAt.Set)
+	require.True(t, before.Abuse.ClearedAt.Null)
 
 	h.unsuspend(t, c, fixtures.HooliPublicID)
 
 	after := h.workspaceDetail(t, c, fixtures.HooliPublicID)
-	require.True(t, after.Abuse.ClearedAt.Set)
+	require.False(t, after.Abuse.ClearedAt.Null)
 	assert.WithinDuration(t, time.Now(), time.Time(after.Abuse.ClearedAt.Value), time.Minute)
 }
 
@@ -111,10 +111,10 @@ func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 
 	detail := h.workspaceDetail(t, c, fixtures.SoylentPublicID)
 
-	require.True(t, detail.Abuse.Warning.Set, "its rates are over the limits")
+	require.False(t, detail.Abuse.Warning.Null, "its rates are over the limits")
 	assert.Equal(t, "mail.soylent.test", detail.Abuse.Warning.Value.Domain)
 	assert.WithinDuration(t, notified, time.Time(detail.Abuse.WarningNotifiedAt.Value), time.Second)
-	assert.False(t, detail.Abuse.FreezeNotifiedAt.Set)
+	assert.True(t, detail.Abuse.FreezeNotifiedAt.Null)
 	assert.False(t, detail.Abuse.Exempt)
 }
 
@@ -125,7 +125,7 @@ func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 
 	detail := h.workspaceDetail(t, c, fixtures.SoylentPublicID)
 
-	assert.False(t, detail.Abuse.Warning.Set)
+	assert.True(t, detail.Abuse.Warning.Null)
 	assert.True(t, detail.Abuse.Exempt)
 	assert.EqualValues(t, 8, detail.Deliverability.SendVolume)
 }

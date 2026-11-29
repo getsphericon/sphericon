@@ -57,7 +57,7 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 	console := h.acmeHolds(t, c)
 	require.Len(t, console, 2)
 	assert.Equal(t, resolveURL, console[0].ActionUrl.Value)
-	assert.False(t, console[1].ActionUrl.Set)
+	assert.True(t, console[1].ActionUrl.Null)
 
 	list, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
@@ -65,10 +65,10 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 	require.True(t, found)
 	require.Len(t, acme.Holds, 2)
 	assert.Equal(t, resolveURL, acme.Holds[0].ActionUrl.Value)
-	assert.False(t, acme.Holds[1].ActionUrl.Set)
+	assert.True(t, acme.Holds[1].ActionUrl.Null)
 
 	h.setHold(t, "a-with-link", time.Hour)
-	assert.False(t, h.acmeHolds(t, c)[0].ActionUrl.Set, "setting the hold again without a URL removes the stored one")
+	assert.True(t, h.acmeHolds(t, c)[0].ActionUrl.Null, "setting the hold again without a URL removes the stored one")
 }
 
 func TestSettingAHoldWithItsActionURLAgainChangesNothing(t *testing.T) {

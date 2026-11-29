@@ -56,7 +56,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	assert.Equal(t, "John", e.Actor.Name.Value)
 	assert.Equal(t, "invitation", e.Target.Type)
 	assert.Equal(t, testhelper.ID(created.Resource.ID), e.Target.ID.Value)
-	assert.False(t, e.Target.Name.Set, "an Invitation is named by nothing: its only name is the address (ADR 0050)")
+	assert.True(t, e.Target.Name.Null, "an Invitation is named by nothing: its only name is the address (ADR 0050)")
 	diff, err := json.Marshal(e.Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"role":{"to":"admin"}}`, string(diff))
@@ -67,7 +67,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 
 	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionInvitationRevoke)
 	require.Len(t, revoked, 1)
-	assert.False(t, revoked[0].Target.Name.Set)
+	assert.True(t, revoked[0].Target.Name.Null)
 	assert.Equal(t, testhelper.ID(created.Resource.ID), revoked[0].Target.ID.Value)
 }
 
@@ -164,7 +164,7 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 		require.Lenf(t, got, 1, action)
 		assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
 		assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-		assert.False(t, got[0].Actor.ID.IsSet() && got[0].Actor.ID.Value != "", "the StaffMember's identity is never exposed")
+		assert.True(t, got[0].Actor.ID.IsNull() && got[0].Actor.ID.Value != "", "the StaffMember's identity is never exposed")
 		diff, err := json.Marshal(got[0].Diff.Value)
 		require.NoError(t, err)
 		assert.NotContains(t, string(diff), "op-42")
@@ -193,7 +193,7 @@ func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 	require.Len(t, got, 1)
 	assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-	assert.False(t, got[0].Actor.ID.IsSet() && got[0].Actor.ID.Value != "")
+	assert.True(t, got[0].Actor.ID.IsNull() && got[0].Actor.ID.Value != "")
 }
 
 func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {

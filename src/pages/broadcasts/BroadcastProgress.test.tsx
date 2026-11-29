@@ -76,7 +76,14 @@ test('counts minutes when under an hour and says almost done when due', async ()
 
 test('shows no estimate when the server has none (a hold)', async () => {
   const screen = await renderWithProviders(
-    <BroadcastProgress progress={{ processedCount: 5, remainingCount: 5, limitedBy: null }} />,
+    <BroadcastProgress
+      progress={{
+        processedCount: 5,
+        remainingCount: 5,
+        limitedBy: null,
+        estimatedCompletionAt: null,
+      }}
+    />,
   )
 
   await expect.element(screen.getByText('Sent 5 of 10')).toBeInTheDocument()

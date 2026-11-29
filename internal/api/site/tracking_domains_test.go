@@ -37,7 +37,7 @@ func TestSiteTrackingDomainsListsThemCurrentFirstWithTheRecordToPublish(t *testi
 	assert.Equal(t, fixtures.TrackingDomainGlobexHost, list[0].Host)
 	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, list[0].Role)
 	assert.Equal(t, siteapi.TrackingStateDNSVerified, list[0].State)
-	assert.False(t, list[0].ServedAt.IsSet())
+	assert.True(t, list[0].ServedAt.IsNull())
 	assert.Equal(t, siteapi.TrackingDomainRoleReplacement, list[1].Role)
 
 	rec := list[0].Record

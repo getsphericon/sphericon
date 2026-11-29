@@ -18,6 +18,8 @@ import { RuleEditPage } from './resource.tsx'
 
 // The server masks an http Action: no URL, header names only, and whether a secret is stored.
 const STORED: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(7),
   name: 'Call Slack',
   status: 'inactive',

@@ -74,6 +74,9 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
       host: `_sphericon-tracking.${host}`,
       value: 'sphericon-tracking=token',
     },
+    servedAt: null,
+    lastCheckedAt: null,
+    stateChangedAt: null,
     ...TIMESTAMPS,
     ...over,
   }

@@ -665,6 +665,7 @@ const VIPS: SegmentCondition = {
 }
 
 const VIP_SEGMENT: SiteSegmentResource = {
+  archivedAt: null,
   id: testId(9),
   name: 'VIPs',
   condition: VIPS,

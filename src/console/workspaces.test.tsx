@@ -20,6 +20,9 @@ function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceRe
     createdAt: '2026-01-01T00:00:00Z',
     exempt: false,
     warned: false,
+    discardedAt: null,
+    erasedAt: null,
+    suspension: null,
     ...over,
   }
 }

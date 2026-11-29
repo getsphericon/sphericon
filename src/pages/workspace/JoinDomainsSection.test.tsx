@@ -29,6 +29,8 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
     domain: 'acme.com',
     verified: false,
     record: { type: 'TXT', host: '_sphericon-join.acme.com', value: 'sphericon-join=abc' },
+    lastCheckedAt: null,
+    verifiedAt: null,
     ...TIMESTAMPS,
     ...over,
   }

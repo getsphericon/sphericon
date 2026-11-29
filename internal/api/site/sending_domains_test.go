@@ -63,7 +63,7 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 	verRes, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.False(t, verRes.Verified)
-	assert.True(t, verRes.LastCheckedAt.IsSet())
+	assert.False(t, verRes.LastCheckedAt.IsNull())
 
 	// Delete; a fetch by id still opens it, an unknown id is a 404.
 	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
@@ -86,8 +86,8 @@ func TestSiteSendingDomainsShowALostVerification(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, res.Verified, "a lost verification is not verified")
-	assert.False(t, res.VerifiedAt.Null || !res.VerifiedAt.Set, "when it was verified is shown")
-	assert.False(t, res.VerificationLostAt.Null || !res.VerificationLostAt.Set, "when it was lost is shown")
+	assert.False(t, res.VerifiedAt.Null || res.VerifiedAt.Null, "when it was verified is shown")
+	assert.False(t, res.VerificationLostAt.Null || res.VerificationLostAt.Null, "when it was lost is shown")
 }
 
 func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {

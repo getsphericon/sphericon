@@ -66,7 +66,7 @@ func TestJoinDomainsListShowsVerifiedAndPendingWithTheRecordToPublish(t *testing
 	verified, found := lo.Find(got, func(d siteapi.SiteJoinDomainResource) bool { return d.Domain == fixtures.JoinDomainVerifiedDomain })
 	require.True(t, found)
 	assert.True(t, verified.Verified)
-	assert.True(t, verified.VerifiedAt.Set)
+	assert.False(t, verified.VerifiedAt.Null)
 	pending, found := lo.Find(got, func(d siteapi.SiteJoinDomainResource) bool { return d.Domain == fixtures.JoinDomainPendingDomain })
 	require.True(t, found)
 	assert.False(t, pending.Verified)
@@ -147,8 +147,8 @@ func TestJoinDomainsVerifyNeedsTheRecordToBePublished(t *testing.T) {
 	verified, err := verifyJoinDomain(owner, ws, claim.ID)
 	require.NoError(t, err)
 	assert.True(t, verified.Verified)
-	assert.True(t, verified.VerifiedAt.Set)
-	assert.True(t, verified.LastCheckedAt.Set)
+	assert.False(t, verified.VerifiedAt.Null)
+	assert.False(t, verified.LastCheckedAt.Null)
 
 	listed := listJoinDomains(t, owner, ws)
 	found, ok := lo.Find(listed, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == claim.ID })
@@ -201,7 +201,7 @@ func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
 	acmeRows := listJoinDomains(t, john, fixtures.AcmePublicID)
 	former, _ := lo.Find(acmeRows, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == acme.ID })
 	assert.False(t, former.Verified, "the previous holder keeps a pending claim")
-	assert.False(t, former.VerifiedAt.Set && !former.VerifiedAt.Null)
+	assert.True(t, former.VerifiedAt.Null && !former.VerifiedAt.Null)
 
 	handedOver := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, "join_domain.update")
 	require.NotEmpty(t, handedOver)

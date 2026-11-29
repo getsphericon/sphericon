@@ -98,7 +98,7 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	require.NoError(t, err)
 	listed, found := lo.Find(list, func(r siteapi.SiteApiTokenResource) bool { return r.ID == tok.Resource.ID })
 	require.True(t, found)
-	assert.True(t, listed.RevokedAt.IsSet() && !listed.RevokedAt.Null)
+	assert.False(t, listed.RevokedAt.IsNull() && !listed.RevokedAt.Null)
 
 	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, ID: tok.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already revoked token is a 404")

@@ -18,6 +18,8 @@ const WELCOME = {
   subject: 'Hello there',
   body: '',
   revision: 1,
+  doc: null,
+  editorVersion: null,
   ...TIMESTAMPS,
 }
 const RECEIPT = {
@@ -26,6 +28,8 @@ const RECEIPT = {
   subject: 'Your receipt',
   body: '',
   revision: 1,
+  doc: null,
+  editorVersion: null,
   ...TIMESTAMPS,
 }
 

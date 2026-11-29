@@ -53,6 +53,8 @@ const CONDITION: RuleCondition = {
 }
 
 const STORED: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
   status: 'inactive',
@@ -201,6 +203,7 @@ test('editing shows the stored rule and saves a change, a removed action include
 })
 
 const automation = (id: string, name: string): SiteAutomationResource => ({
+  archivedAt: null,
   id,
   name,
   status: 'active',
@@ -270,6 +273,9 @@ test('trying the rule on a recorded event shows whether it would fire and which 
           {
             id: testId(55),
             subjectId: 's',
+            email: null,
+            properties: null,
+            emailSubject: null,
             action: 'signed_up',
             occurredAt: '2026-01-02T00:00:00Z',
             createdAt: '2026-01-02T00:00:00Z',

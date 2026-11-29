@@ -126,7 +126,7 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 	hooli := page.Items[0]
 	assert.EqualValues(t, fixtures.HooliPublicID, hooli.ID)
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
-	require.True(t, hooli.Suspension.Set)
+	require.False(t, hooli.Suspension.Null)
 	s := hooli.Suspension.Value
 	// The fixture time is a wall-clock value; allow for the zone it is read in.
 	assert.WithinDuration(t, time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC), time.Time(s.At), 24*time.Hour)
@@ -143,11 +143,11 @@ func TestTheDetailShowsMetadataAndTheSuspensionState(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmePublicID, acme.ID)
 	assert.Equal(t, fixtures.AcmeName, acme.Name)
-	assert.False(t, acme.Suspension.Set, "an active Workspace has no suspension")
+	assert.True(t, acme.Suspension.Null, "an active Workspace has no suspension")
 
 	hooli, err := h.getWorkspace(t, c, fixtures.HooliPublicID)
 	require.NoError(t, err)
-	require.True(t, hooli.Suspension.Set)
+	require.False(t, hooli.Suspension.Null)
 	assert.Equal(t, staffeeapi.StaffSuspensionActorKindStaff, hooli.Suspension.Value.Actor.Kind)
 	assert.Equal(t, "op-fixture", hooli.Suspension.Value.Actor.ID.Value)
 	assert.Equal(t, "abuse report", hooli.Suspension.Value.Reason.Value)

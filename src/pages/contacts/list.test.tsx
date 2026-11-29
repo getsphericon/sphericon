@@ -7,7 +7,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import { page, TIMESTAMPS, testId, workspace, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -37,6 +37,7 @@ const openFilter = async (screen: Screen, label: string) =>
   screen.getByRole('button', { name: label }).click()
 
 const ALICE = {
+  ...NO_CONTACT_FIELDS,
   id: testId(1),
   email: 'alice@example.com',
   firstName: 'Alice',
@@ -45,7 +46,14 @@ const ALICE = {
   revision: 1,
   ...TIMESTAMPS,
 }
-const BOB = { id: testId(2), email: 'bob@example.com', tags: [], revision: 1, ...TIMESTAMPS }
+const BOB = {
+  ...NO_CONTACT_FIELDS,
+  id: testId(2),
+  email: 'bob@example.com',
+  tags: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
 
 test('lists the workspace contacts with their country flag and tags', async () => {
   worker.use(

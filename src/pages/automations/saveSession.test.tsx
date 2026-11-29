@@ -45,6 +45,7 @@ const LIVE: AutomationVersion = {
 }
 const DRAFT: AutomationVersion = { ...LIVE, number: 2 }
 const STORED: SiteAutomationResource = {
+  archivedAt: null,
   revision: 1,
   id: testId(5),
   name: 'Welcome flow',

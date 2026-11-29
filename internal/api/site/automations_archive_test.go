@@ -61,7 +61,7 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	out, err := archiveAutomation(c, id)
 	require.NoError(t, err)
 	archived := out
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 
 	assert.NotContains(t, listAutomations(t, c, false), id)
 	shown := listAutomations(t, c, true)
@@ -75,7 +75,7 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	back, err := c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	restored := back
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Contains(t, listAutomations(t, c, false), id)
 }
 
@@ -115,7 +115,7 @@ func TestSiteAutomationsArchiveKeepsEveryAutomation(t *testing.T) {
 		out, err := archiveAutomation(c, id)
 		require.NoError(t, err)
 		archived := out
-		assert.True(t, archived.ArchivedAt.IsSet())
+		assert.False(t, archived.ArchivedAt.IsNull())
 
 		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 		require.NoError(t, err)

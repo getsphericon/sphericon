@@ -34,7 +34,7 @@ func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 
 	assert.Equal(t, externalapi.WorkspaceId(fixtures.AcmePublicID), ws.ID)
 	assert.Equal(t, fixtures.AcmeName, ws.Name)
-	want := externalapi.NewOptNilSendCap(externalapi.SendCap{
+	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,
 		// Three sends inside the window: two through the default Integration and one through the
 		// SES one; the older ones are outside it.

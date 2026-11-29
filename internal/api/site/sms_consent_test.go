@@ -38,8 +38,8 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, fixtures.ContactTexterPhone, before.Phone.Value)
-	assert.False(t, before.Confirmation.Set, "no consent yet")
-	assert.False(t, before.OptOut.Set, "no opt-out yet")
+	assert.True(t, before.Confirmation.Null, "no consent yet")
+	assert.True(t, before.OptOut.Null, "no opt-out yet")
 
 	after := confirmed
 	assert.Equal(t, siteapi.ConfirmationProvenanceImported, after.Confirmation.Value.Provenance)
@@ -52,9 +52,9 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	marketingConfirmed := env.QueuedCount(t, systemevent.MarketingConfirmed, nil)
 	assert.Equal(t, 0, marketingConfirmed, "marketing.confirmed is email's")
 
-	require.True(t, stopped.OptOut.Set, "opted out")
+	require.False(t, stopped.OptOut.Null, "opted out")
 	assert.Equal(t, siteapi.OptOutViaManual, stopped.OptOut.Value.Via, "recorded by hand: an off-channel opt-out")
-	assert.False(t, stopped.Confirmation.Set, "the opt-out drops the stale consent")
+	assert.True(t, stopped.Confirmation.Null, "the opt-out drops the stale consent")
 }
 
 func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspace(t *testing.T) {
@@ -69,5 +69,5 @@ func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspac
 
 	testhelper.SiteRefusal(t, noPhone, http.StatusUnprocessableEntity)
 	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
-	assert.False(t, none.Phone.Set, "no phone")
+	assert.True(t, none.Phone.Null, "no phone")
 }

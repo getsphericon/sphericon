@@ -106,7 +106,7 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 		assert.Equal(t, staffapi.EntityId(fixtures.StaffEnrolledID), e.Actor.ID, "the signed-in Staff member is the actor")
 		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Email)
 	}
-	assert.False(t, log.NextCursor.IsSet(), "one page holds them all")
+	assert.True(t, log.NextCursor.IsNull(), "one page holds them all")
 }
 
 func TestSettingTheSameDefaultSendCapAndClearingNoneChangeNothing(t *testing.T) {
@@ -133,11 +133,11 @@ func TestTheInstanceAuditLogIsReadPageByPageNewestFirst(t *testing.T) {
 	c := h.console(t)
 
 	first := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Limit: staffapi.NewOptInt32(2)})
-	require.True(t, first.NextCursor.IsSet())
+	require.False(t, first.NextCursor.IsNull())
 	last := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{
 		Limit: staffapi.NewOptInt32(2), Cursor: staffapi.NewOptString(first.NextCursor.Value),
 	})
-	assert.False(t, last.NextCursor.IsSet(), "the last page has no cursor")
+	assert.True(t, last.NextCursor.IsNull(), "the last page has no cursor")
 
 	recorded := diffs(t, append(first.Items, last.Items...))
 	assert.Equal(t, fixtureLog, recorded)

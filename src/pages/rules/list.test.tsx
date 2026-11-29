@@ -19,6 +19,8 @@ import { RulesListPage } from './list.tsx'
 const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: 'TestWs01' })
 
 const WELCOME: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(1),
   name: 'Tag signups',
   status: 'inactive',

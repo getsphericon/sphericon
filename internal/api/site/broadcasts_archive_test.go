@@ -47,7 +47,7 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	out, err := c.SiteBroadcastsArchive(ctx, archiveParams(id))
 	require.NoError(t, err)
 	archived := out
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 	assert.Equal(t, before.Stats, archived.Stats, "archiving leaves the figures alone")
 
 	kept := broadcastIDs(listBroadcasts(t, c, false))
@@ -65,7 +65,7 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	restored := back
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
 }
 
@@ -101,14 +101,14 @@ func TestSiteADraftBroadcastIsArchivedAndUnarchived(t *testing.T) {
 	out, err := c.SiteBroadcastsArchive(ctx, archiveParams(id))
 	require.NoError(t, err)
 	archived := out
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 	assert.NotContains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
 	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, true)), id)
 
 	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	restored := back
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Equal(t, siteapi.BroadcastStatusDraft, restored.Status)
 	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
 }

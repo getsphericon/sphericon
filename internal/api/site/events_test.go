@@ -62,7 +62,7 @@ func TestSiteEventsListFilterByEmail(t *testing.T) {
 	// excluded. Alice's single seeded event is her page_view.
 	require.NotEmpty(t, ok.Items)
 	for _, it := range ok.Items {
-		require.True(t, it.Email.Set)
+		require.False(t, it.Email.Null)
 		assert.Equal(t, fixtures.ContactAliceEmail, it.Email.Value)
 	}
 	assert.Equal(t, "page_view", ok.Items[0].Action)

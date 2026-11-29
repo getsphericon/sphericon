@@ -6,7 +6,7 @@ import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
 import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
-import { TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
@@ -21,6 +21,7 @@ const adapter = resourceEditorAdapter({
 })
 const PATH = { workspaceId: 'TestWs01', id: testId(7) }
 const RESOURCE: SiteContactResource = {
+  ...NO_CONTACT_FIELDS,
   id: testId(7),
   email: 'ada@example.com',
   firstName: 'Ada',

@@ -447,6 +447,9 @@ test('an SES-compatible service keeps both values: a blank is not saved', async 
       from: 'hi@acme.com',
       endpoint: 'https://postbox.cloud.yandex.net',
       configurationSetMissing: false,
+      fromName: null,
+      accessKeyIdLast4: null,
+      configurationSet: null,
     },
   }
   const bodies: unknown[] = []
@@ -516,6 +519,8 @@ test('an SES account is saved again only with its access key ID typed in full', 
       accessKeyIdLast4: 'WXYZ',
       configurationSet: 'marketing',
       configurationSetMissing: false,
+      fromName: null,
+      endpoint: null,
     },
   }
   worker.use(...list([ses]), update(bodies))
@@ -637,7 +642,7 @@ test('a member without integrations:manage reads the providers but does not chan
 })
 
 test("a provider's history opens the Audit log filtered to it", async () => {
-  worker.use(...list([smtp]), handleSiteAuditList({ body: { items: [] } }))
+  worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
   const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
@@ -649,7 +654,7 @@ test("a provider's history opens the Audit log filtered to it", async () => {
 })
 
 test('a member who reads the Audit log but cannot manage providers gets only the history', async () => {
-  worker.use(...list([smtp]), handleSiteAuditList({ body: { items: [] } }))
+  worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
   const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspaceWith([])} />)
 
   await screen.getByRole('button', { name: 'More actions' }).click()

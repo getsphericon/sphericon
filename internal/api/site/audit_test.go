@@ -57,7 +57,7 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 	diff, err := json.Marshal(e.Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"role":{"from":"member","to":"admin"}}`, string(diff))
-	assert.False(t, page.NextCursor.IsSet() && page.NextCursor.Value != "", "one entry fits one page")
+	assert.True(t, page.NextCursor.IsNull() && page.NextCursor.Value != "", "one entry fits one page")
 }
 
 func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {
@@ -149,7 +149,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 	require.NoError(t, err)
 	p1 := first
 	require.Len(t, p1.Items, 2)
-	require.True(t, p1.NextCursor.IsSet())
+	require.False(t, p1.NextCursor.IsNull())
 
 	second, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{
 		WorkspaceId: fixtures.AcmePublicID, Limit: siteapi.NewOptInt32(2), Cursor: siteapi.NewOptString(p1.NextCursor.Value),

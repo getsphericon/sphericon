@@ -27,6 +27,9 @@ function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
     action: 'membership.update',
     target: { type: 'membership', id: testId(3), name: 'Mary' },
     diff: { role: { from: 'member', to: 'admin' } },
+    requestId: null,
+    ip: null,
+    userAgent: null,
     ...over,
   }
 }
@@ -38,7 +41,7 @@ beforeEach(() => {
     handleSiteAuditFacets({
       body: {
         actors: [
-          { kind: 'api_token', id: testId(77) },
+          { name: null, kind: 'api_token', id: testId(77) },
           { kind: 'user', id: testId(2), name: 'Jane' },
         ],
         actions: ['integration.update', 'membership.update'],
@@ -49,7 +52,7 @@ beforeEach(() => {
 })
 
 test('lists who changed what, with the change', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -67,7 +70,7 @@ test('lists who changed what, with the change', async () => {
 })
 
 test('expands an entry to its before/after diff', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -84,7 +87,11 @@ test('expands an entry to its before/after diff', async () => {
 })
 
 test('shows a sensitive field as changed only', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry({ diff: { secret: 'changed' } })] } }))
+  worker.use(
+    handleSiteAuditList({
+      body: { nextCursor: null, items: [entry({ diff: { secret: 'changed' } })] },
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -102,9 +109,10 @@ test('an actor known by neither name nor id is named by its kind', async () => {
   worker.use(
     handleSiteAuditList({
       body: {
+        nextCursor: null,
         items: [
-          entry({ id: testId(6), actor: { kind: 'api_token' } }),
-          entry({ id: testId(7), actor: { kind: 'user' } }),
+          entry({ id: testId(6), actor: { id: null, name: null, kind: 'api_token' } }),
+          entry({ id: testId(7), actor: { id: null, name: null, kind: 'user' } }),
         ],
       },
     }),
@@ -122,7 +130,7 @@ test('an actor known by neither name nor id is named by its kind', async () => {
 })
 
 test('an applied actor the log no longer holds stays selectable', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -179,7 +187,7 @@ test('sends the applied filter to the list and to the export', async () => {
 })
 
 test('choosing an actor or an action among those of the log applies it at once', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
@@ -204,7 +212,7 @@ test('choosing an actor or an action among those of the log applies it at once',
 })
 
 test('a filter the log no longer holds stays selected', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -225,7 +233,7 @@ test('a filter the log no longer holds stays selected', async () => {
 })
 
 test('the system as the actor filter is named, though it has no id', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -239,7 +247,7 @@ test('the system as the actor filter is named, though it has no id', async () =>
 })
 
 test('a period preset narrows the log to its days', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
@@ -260,7 +268,7 @@ test('a period preset narrows the log to its days', async () => {
 })
 
 test('a chip removes its filter, and reset clears every filter', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
@@ -280,7 +288,9 @@ test('a chip removes its filter, and reset clears every filter', async () => {
 
 test('a value of an entry narrows the log to the entries sharing it', async () => {
   worker.use(
-    handleSiteAuditList({ body: { items: [entry({ requestId: 'req-1', ip: '10.0.0.1' })] } }),
+    handleSiteAuditList({
+      body: { nextCursor: null, items: [entry({ requestId: 'req-1', ip: '10.0.0.1' })] },
+    }),
   )
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
@@ -308,7 +318,7 @@ test('a value of an entry narrows the log to the entries sharing it', async () =
 })
 
 test('says so when the filter matches nothing', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -322,7 +332,7 @@ test('says so when the filter matches nothing', async () => {
 })
 
 test('shows the empty state', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -385,7 +395,7 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
 test('exports the log as CSV through the generated client', async () => {
   let exported = 0
   worker.use(
-    handleSiteAuditList({ body: { items: [entry()] } }),
+    handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditExport(() => {
       exported += 1
       return new HttpResponse('id,action\n2,membership.update\n', {
@@ -404,7 +414,7 @@ test('exports the log as CSV through the generated client', async () => {
 test('shows the retention window and saves a new one', async () => {
   let saved: unknown
   worker.use(
-    handleSiteAuditList({ body: { items: [entry()] } }),
+    handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention({ body: { retentionDays: 90, revision: 1 } }),
     handleSiteAuditSetRetention(async ({ request }) => {
       saved = await request.json()
@@ -434,7 +444,7 @@ test('shows the retention window and saves a new one', async () => {
 test('an empty retention window keeps the log forever', async () => {
   let saved: unknown
   worker.use(
-    handleSiteAuditList({ body: { items: [entry()] } }),
+    handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention({ body: { retentionDays: 90, revision: 1 } }),
     handleSiteAuditSetRetention(async ({ request }) => {
       saved = await request.json()
@@ -458,7 +468,7 @@ test('an empty retention window keeps the log forever', async () => {
 
 test('a failed retention save is reported', async () => {
   worker.use(
-    handleSiteAuditList({ body: { items: [entry()] } }),
+    handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention({ body: { retentionDays: null, revision: 1 } }),
     handleSiteAuditSetRetention(() => problem(422, { detail: 'bad window' })),
   )
@@ -481,7 +491,7 @@ test('a failed retention save is reported', async () => {
 test('the retention control is not offered without its license', async () => {
   let retentionAnswered = 0
   worker.use(
-    handleSiteAuditList({ body: { items: [entry()] } }),
+    handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention(() => {
       retentionAnswered++
       return problem(402, { detail: 'no' })
@@ -504,7 +514,9 @@ test('the retention control is not offered without its license', async () => {
 
 test('a change shows an empty side as empty and a number as written', async () => {
   worker.use(
-    handleSiteAuditList({ body: { items: [entry({ diff: { note: { from: '', to: 42 } } })] } }),
+    handleSiteAuditList({
+      body: { nextCursor: null, items: [entry({ diff: { note: { from: '', to: 42 } } })] },
+    }),
   )
   const { screen } = await renderWithRouter(
     <AuditLogSection
@@ -526,12 +538,13 @@ test('a hold change is attributed to Sphericon staff', async () => {
   worker.use(
     handleSiteAuditList({
       body: {
+        nextCursor: null,
         items: [
           entry({
             id: testId(8),
-            actor: { kind: 'staff', name: 'Sphericon staff' },
+            actor: { id: null, kind: 'staff', name: 'Sphericon staff' },
             action: 'hold.create',
-            target: { type: 'hold', name: 'review' },
+            target: { id: null, type: 'hold', name: 'review' },
             diff: null,
           }),
         ],
@@ -553,17 +566,22 @@ test('an entry without a diff or a name falls back gracefully', async () => {
   worker.use(
     handleSiteAuditList({
       body: {
+        nextCursor: null,
         items: [
           entry({
             id: testId(3),
-            actor: { kind: 'api_token', id: testId(7) },
-            target: { type: 'tag', id: testId(9) },
+            actor: { name: null, kind: 'api_token', id: testId(7) },
+            target: { name: null, type: 'tag', id: testId(9) },
             diff: null,
           }),
-          entry({ id: testId(4), actor: { kind: 'system' }, target: { type: 'webhook_endpoint' } }),
+          entry({
+            id: testId(4),
+            actor: { id: null, name: null, kind: 'system' },
+            target: { id: null, name: null, type: 'webhook_endpoint' },
+          }),
           entry({
             id: testId(5),
-            actor: { kind: 'user', id: testId(2) },
+            actor: { name: null, kind: 'user', id: testId(2) },
             diff: { a: { from: null, to: '' }, b: { from: { x: 1 }, to: 2 } },
           }),
         ],
@@ -586,7 +604,10 @@ test('an entry without a diff or a name falls back gracefully', async () => {
 test('names an API token actor by its name when it has one', async () => {
   worker.use(
     handleSiteAuditList({
-      body: { items: [entry({ actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } })] },
+      body: {
+        nextCursor: null,
+        items: [entry({ actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } })],
+      },
     }),
   )
   const { screen } = await renderWithRouter(
@@ -601,7 +622,7 @@ test('names an API token actor by its name when it has one', async () => {
 })
 
 test('the action filter finds an action by its words or by its code, and filters by the code', async () => {
-  worker.use(handleSiteAuditList({ body: { items: [entry()] } }))
+  worker.use(handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection

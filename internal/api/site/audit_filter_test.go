@@ -112,7 +112,7 @@ func TestAuditFilteredCursorPaginates(t *testing.T) {
 	require.NoError(t, err)
 	p1 := res
 	require.Equal(t, []string{"integration.delete"}, actions(p1.Items))
-	require.True(t, p1.NextCursor.IsSet())
+	require.False(t, p1.NextCursor.IsNull())
 
 	params.Cursor = siteapi.NewOptString(p1.NextCursor.Value)
 	res, err = owner.SiteAuditList(ctx, params)

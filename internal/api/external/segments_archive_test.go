@@ -34,7 +34,7 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 	id := entityIDString(fixtures.SegmentRetiredID)
 	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 	assert.NotContains(t, listedSegmentIDs(t, c, false), id)
 	assert.Contains(t, listedSegmentIDs(t, c, true), id)
 
@@ -43,7 +43,7 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 
 	restored, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, restored.ArchivedAt.IsSet())
+	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Contains(t, listedSegmentIDs(t, c, false), id)
 }
 
@@ -59,7 +59,7 @@ func TestExternalSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *te
 	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(entityIDString(fixtures.BroadcastProSegmentID)))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{ID: entityIDString(fixtures.BroadcastProSegmentID)})
 
-	assert.True(t, archived.ArchivedAt.IsSet())
+	assert.False(t, archived.ArchivedAt.IsNull())
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
 }

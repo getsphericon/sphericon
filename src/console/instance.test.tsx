@@ -32,7 +32,7 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
 
 // The page reads the Instance audit log; a test about it installs its own.
 beforeEach(() => {
-  worker.use(handleStaffInstanceListAuditEntries({ body: { items: [] } }))
+  worker.use(handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }))
 })
 
 test('a Staff member switches the report off', async () => {
@@ -210,6 +210,7 @@ test('the Instance audit log says who changed which setting from what to what', 
     handleStaffInstanceGetState({ body: state({ defaultSendCap: { perDay: 2000 } }) }),
     handleStaffInstanceListAuditEntries({
       body: {
+        nextCursor: null,
         items: [
           {
             id: testId(2),

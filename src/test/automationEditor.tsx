@@ -55,6 +55,7 @@ export function draftAutomation(
   { trigger = eventTrigger('order.paid'), name = 'Welcome flow' } = {},
 ): SiteAutomationResource {
   return {
+    archivedAt: null,
     id: testId(5),
     name,
     status: 'inactive',

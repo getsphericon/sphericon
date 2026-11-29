@@ -30,6 +30,12 @@ function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResourc
     dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
     envelopes: [],
     ...TIMESTAMPS,
+    dmarcCheckedAt: null,
+    dmarcFoundAt: null,
+    lastCheckedAt: null,
+    verifiedAt: null,
+    verificationLostAt: null,
+    discardedAt: null,
     ...over,
   }
 }

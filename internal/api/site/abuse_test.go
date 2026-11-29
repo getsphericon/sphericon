@@ -66,6 +66,6 @@ func TestASuspendedWorkspaceCarriesTheSupportContactForItsBanner(t *testing.T) {
 	require.NoError(t, err)
 	suspended := workspaceOf(t, c, fixtures.AcmePublicID)
 
-	assert.False(t, active.SupportEmail.Set, "a Workspace that can send needs no appeal address")
+	assert.True(t, active.SupportEmail.Null, "a Workspace that can send needs no appeal address")
 	assert.Equal(t, "support@sphericon.test", suspended.SupportEmail.Value)
 }

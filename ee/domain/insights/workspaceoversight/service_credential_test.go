@@ -69,7 +69,7 @@ func TestAServiceReadsItsOwnIdentityOnTheInternalListener(t *testing.T) {
 	assert.ElementsMatch(t, []serviceapi.ServiceScope{
 		serviceapi.ServiceScopeUsageRead, serviceapi.ServiceScopeWorkspacesRead, serviceapi.ServiceScopeHoldsWrite,
 	}, got.Scopes)
-	assert.True(t, got.ExpiresAt.IsNull() || !got.ExpiresAt.IsSet(), "a credential without an expiry reports none")
+	assert.True(t, got.ExpiresAt.IsNull() || got.ExpiresAt.IsNull(), "a credential without an expiry reports none")
 
 	withExpiry := identity(t, h.env.ServiceClient(t, second))
 	expiry, ok := withExpiry.ExpiresAt.Get()
@@ -212,7 +212,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	for _, e := range attributed {
 		assert.Equal(t, siteapi.AuditActorKindStaff, e.Actor.Kind)
 		assert.Equal(t, events.StaffLabel, e.Actor.Name.Value)
-		assert.False(t, e.Actor.ID.IsSet() && e.Actor.ID.Value != "")
+		assert.True(t, e.Actor.ID.IsNull() && e.Actor.ID.Value != "")
 	}
 }
 

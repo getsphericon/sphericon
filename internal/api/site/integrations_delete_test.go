@@ -57,7 +57,7 @@ func TestSiteIntegrationsDelete(t *testing.T) {
 
 	opened, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
 	require.NoError(t, err)
-	assert.True(t, opened.DiscardedAt.IsSet())
+	assert.False(t, opened.DiscardedAt.IsNull())
 
 	require.NoError(t, deleteIntegration(t, c, id), "deleting it again changes nothing")
 	testhelper.SiteRefusal(t, deleteIntegration(t, c, 999999), http.StatusNotFound)
@@ -125,7 +125,7 @@ func TestSiteSentBroadcastStillNamesItsDeletedIntegration(t *testing.T) {
 	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "Old relay (archived)", row.Name)
-	assert.True(t, row.DiscardedAt.IsSet())
+	assert.False(t, row.DiscardedAt.IsNull())
 }
 
 // The delete is recorded in the Audit log with its actor.

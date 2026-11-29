@@ -55,7 +55,7 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	require.NoError(t, err)
 	schedRes := sched
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, schedRes.Status)
-	assert.True(t, schedRes.ScheduledAt.Set)
+	assert.False(t, schedRes.ScheduledAt.Null)
 
 	// Send moves it into the sending state.
 	sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: res.ID})

@@ -100,9 +100,9 @@ func TestTheUserFeedFromAnEmptyCursorListsEveryUser(t *testing.T) {
 	john := userEntry(t, entries, fixtures.OwnerJohnID)
 	assert.Equal(t, fixtures.OwnerJohnEmail, string(john.Email.Value))
 	assert.NotEmpty(t, john.Name.Value)
-	assert.False(t, john.DeletedAt.IsSet())
+	assert.True(t, john.DeletedAt.IsNull())
 	assert.False(t, john.MailingsConsent, "no item stands for the mailings consent")
-	assert.False(t, john.MailingsConsentChangedAt.IsSet())
+	assert.True(t, john.MailingsConsentChangedAt.IsNull())
 }
 
 func TestReplayingAUserFeedCursorReturnsTheSamePage(t *testing.T) {
@@ -178,7 +178,7 @@ func TestAMailingsDecisionIsANewEntryWithTheConsentAndItsTime(t *testing.T) {
 	got, _ = usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.OwnerJohnID}, userIDs(got))
 	assert.False(t, got[0].MailingsConsent, "a withdrawal ends the consent")
-	assert.True(t, got[0].MailingsConsentChangedAt.IsSet())
+	assert.False(t, got[0].MailingsConsentChangedAt.IsNull())
 }
 
 func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
@@ -198,7 +198,7 @@ func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 	got, _ := usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))
 	assert.True(t, got[0].MailingsConsent)
-	assert.True(t, got[0].MailingsConsentChangedAt.IsSet())
+	assert.False(t, got[0].MailingsConsentChangedAt.IsNull())
 }
 
 func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
@@ -233,13 +233,13 @@ func TestMarkingOrUnmarkingTheMailingsItemPutsItsAnswerersBackInTheFeed(t *testi
 	got, saved := usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(got))
 	assert.False(t, got[0].MailingsConsent)
-	assert.True(t, got[0].MailingsConsentChangedAt.IsSet(), "she has answered the item")
+	assert.False(t, got[0].MailingsConsentChangedAt.IsNull(), "she has answered the item")
 
 	_, err = items.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(false)})
 	require.NoError(t, err)
 	got, _ = usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(got))
-	assert.False(t, got[0].MailingsConsentChangedAt.IsSet(), "no item stands for the mailings consent any more")
+	assert.True(t, got[0].MailingsConsentChangedAt.IsNull(), "no item stands for the mailings consent any more")
 }
 
 func TestADeletedUserIsATombstone(t *testing.T) {
@@ -280,7 +280,7 @@ func TestTheFeedPagesFromATombstoneOnToTheUsersChangedAfterIt(t *testing.T) {
 
 	first := userPage(t, c, saved, 1)
 	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(first.Items))
-	assert.True(t, first.Items[0].DeletedAt.IsSet())
+	assert.False(t, first.Items[0].DeletedAt.IsNull())
 	assert.True(t, first.HasMore)
 
 	second := userPage(t, c, first.NextCursor, 1)
@@ -299,7 +299,7 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 
 	got, _ := usersFrom(t, c, saved)
 	assert.Contains(t, userIDs(got), int64(fixtures.StaleUnverifiedUserID))
-	assert.True(t, userEntry(t, got, fixtures.StaleUnverifiedUserID).DeletedAt.IsSet())
+	assert.False(t, userEntry(t, got, fixtures.StaleUnverifiedUserID).DeletedAt.IsNull())
 }
 
 func TestTheUserFeedNeedsTheReadUsersScope(t *testing.T) {
