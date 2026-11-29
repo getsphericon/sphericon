@@ -1059,6 +1059,12 @@ const personalToken: Author = {
   ...WRITES,
 }
 
+const workspaceToken: Author = {
+  kind: 'api_token',
+  token: { id: testId(8), name: 'Shop integration' },
+  ...WRITES,
+}
+
 const agent = (host: string | null): Author => ({
   kind: 'connection',
   user: { id: testId(5), name: 'Lena Park' },
@@ -1071,7 +1077,7 @@ const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
 
 const REVIEW: BroadcastReview = {
   revision: 1,
-  authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken],
+  authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken, workspaceToken],
   segmentAuthor: inApp('Grace Hopper'),
   hosts: [
     { host: 'acme.com', new: false, uses: ['link'] },
@@ -1109,6 +1115,7 @@ test('scheduling shows the review beside the count, a new host marked, and still
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   await expect.element(authors.getByText('API token Nightly sync of Mel Rowe')).toBeVisible()
+  await expect.element(authors.getByText('API token Shop integration')).toBeVisible()
   await expect
     .element(
       dialog.getByRole('list', { name: 'Segment last changed by' }).getByText(/Grace Hopper/),
@@ -1186,4 +1193,27 @@ test('Send now asks for confirmation with the review and sends only once confirm
 
   await expect.poll(() => sent).toEqual([{ revision: 1 }])
   await expect.poll(() => navigate.mock.calls).toContainEqual([REPORT])
+})
+
+// On SMS, Send now's confirmation reads the Sending window at the moment it opened, beside the
+// review.
+test('Send now on an SMS broadcast shows the share its Sending window holds now', async () => {
+  const asked: unknown[] = []
+  serveDraft({ text: 'Hello' }, 'sms')
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsOutsideWindow(async ({ request }) => {
+      asked.push(await request.json())
+      return HttpResponse.json({ held: 4, reachedAt: '2030-05-07T12:00:00Z' })
+    }),
+  )
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect
+    .element(dialog.getByText(/4 of them \(40%\) would wait for their sending window/))
+    .toBeVisible()
+  expect(asked).toEqual([{ channel: 'sms', scheduledAt: expect.any(String) }])
 })

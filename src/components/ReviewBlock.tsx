@@ -48,8 +48,9 @@ export function ReviewBlock({
       )}
       <Section
         title={t(($) => $.review.hosts)}
-        items={hosts.map((host) => (
-          <List.Item key={host.host ?? host.url}>
+        items={hosts.map((host, index) => (
+          // A per-recipient URL may be listed twice: the list is the server's order.
+          <List.Item key={`${host.host ?? host.url}-${index}`}>
             <HostLine host={host} />
           </List.Item>
         ))}
