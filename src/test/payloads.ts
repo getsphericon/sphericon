@@ -1,11 +1,14 @@
 import type {
   AutomationPeriodResults,
+  ContactImportCounts,
+  ContactImportMapping,
   AutomationReport,
   AutomationResults,
   BrandKitResource,
   CustomFieldConditionTests,
   RuleCondition,
   SegmentCondition,
+  SiteContactImport,
   SiteEventActionsResult,
   SiteIntegrationResource,
   SiteWorkspaceResource,
@@ -186,4 +189,50 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   paths: [],
   waitUntilSteps: [],
   results: NO_AUTOMATION_RESULTS,
+}
+
+// A Contact import as the API returns it: uploaded with one `email` column and one row, mapped to
+// the email key, not started. A test gives what its import differs by; `mapping` and `counts` are
+// merged into the defaults field by field.
+export function contactImport({
+  mapping,
+  counts,
+  ...extra
+}: Partial<Omit<SiteContactImport, 'mapping' | 'counts'>> & {
+  mapping?: Partial<ContactImportMapping>
+  counts?: Partial<ContactImportCounts>
+} = {}): SiteContactImport {
+  return {
+    id: testId(7),
+    state: 'uploaded',
+    delimiter: 'comma',
+    header: ['email'],
+    rows: 1,
+    malformedRows: 0,
+    mapping: {
+      columns: [{ kind: 'key', key: 'email' }],
+      decimalSeparator: 'point',
+      defaultCountry: null,
+      tag: null,
+      onlyAddNew: false,
+      asNewSignUps: false,
+      ...mapping,
+    },
+    counts: {
+      processed: 0,
+      created: 0,
+      updated: 0,
+      refused: 0,
+      dropped: 0,
+      optedOut: 0,
+      suppressed: 0,
+      ...counts,
+    },
+    reportRows: 0,
+    createdAt: TIMESTAMPS.createdAt,
+    startedAt: null,
+    endedAt: null,
+    cancelRequestedAt: null,
+    ...extra,
+  }
 }

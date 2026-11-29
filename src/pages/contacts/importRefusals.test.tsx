@@ -7,49 +7,20 @@ import {
   handleSiteCustomFieldsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  ContactImportMappingInput,
-  Permission,
-  SiteContactImport,
-} from '../../generated/site/types.gen.ts'
+import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
-import { page, TIMESTAMPS, testId, workspace } from '../../test/payloads.ts'
+import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
-const UPLOADED: SiteContactImport = {
-  id: testId(7),
-  state: 'uploaded',
-  delimiter: 'comma',
+const UPLOADED = contactImport({
   header: ['email', 'Status'],
   rows: 2,
-  malformedRows: 0,
-  mapping: {
-    columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }],
-    decimalSeparator: 'point',
-    defaultCountry: null,
-    tag: null,
-    onlyAddNew: false,
-    asNewSignUps: false,
-  },
-  counts: {
-    processed: 0,
-    created: 0,
-    updated: 0,
-    refused: 0,
-    dropped: 0,
-    optedOut: 0,
-    suppressed: 0,
-  },
-  reportRows: 0,
-  createdAt: TIMESTAMPS.createdAt,
-  startedAt: null,
-  endedAt: null,
-  cancelRequestedAt: null,
-}
+  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }] },
+})
 
 // The import's page for a Member holding permissions, its Workspace with no Custom field.
 async function renderImport(permissions: Permission[]) {

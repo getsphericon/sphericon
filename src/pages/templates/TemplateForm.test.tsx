@@ -54,7 +54,9 @@ function captureUpdates(saved: object) {
   return bodies
 }
 
-test('saving a message written in the editor sends its document and no body', async () => {
+// A message already written keeps the look it has: its document goes back as it came, not
+// rewritten in the Brand kit's palette as a new message's is, and with no body.
+test('saving a message written in the editor sends its document unchanged and no body', async () => {
   worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
   const bodies = captureUpdates(WITH_DOC)
 
@@ -67,31 +69,22 @@ test('saving a message written in the editor sends its document and no body', as
     .toEqual([{ name: 'Welcome', subject: 'Hi', doc: DOC, revision: 1 }])
 })
 
-test('the variable picker inserts a merge tag into the document', async () => {
-  worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
-  const bodies = captureUpdates(WITH_DOC)
+// The picker offers the Contact's fields and the Telegram start link alike.
+test.each(['first_name', 'telegram_start_url'])(
+  'the variable picker inserts the %s merge tag into the document',
+  async (tag) => {
+    worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
+    const bodies = captureUpdates(WITH_DOC)
 
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Insert variable' }).click()
-  await screen.getByRole('menuitem', { name: 'first_name' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
+    const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+    await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+    await screen.getByRole('button', { name: 'Insert variable' }).click()
+    await screen.getByRole('menuitem', { name: tag }).click()
+    await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
-})
-
-test('the variable picker offers the Telegram start link', async () => {
-  worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
-  const bodies = captureUpdates(WITH_DOC)
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Insert variable' }).click()
-  await screen.getByRole('menuitem', { name: 'telegram_start_url' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ telegram_start_url }}')
-})
+    await expect.poll(() => JSON.stringify(bodies)).toContain(`{{ ${tag} }}`)
+  },
+)
 
 test('a message with no document opens as editable source and saves a body only', async () => {
   worker.use(handleSiteTemplatesGet({ body: AS_HTML }))
@@ -146,17 +139,4 @@ test('a new message is authored in the Brand kit and its palette is written into
 
   await expect.poll(() => JSON.stringify(bodies)).toContain('globalContent')
   expect(JSON.stringify(bodies)).toContain(hex('ff5500'))
-})
-
-test('a message already written is opened with the look it has, not the Brand kit', async () => {
-  worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
-  const bodies = captureUpdates(WITH_DOC)
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', subject: 'Hi', doc: DOC, revision: 1 }])
 })
