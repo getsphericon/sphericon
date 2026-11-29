@@ -64,7 +64,7 @@ func refusalBody(r *validation.RefusalError, detail string) (int, *siteapi.Probl
 	status := kindStatus(r.Kind())
 	p := fieldBody(status, r.Field(), detail)
 	if code := r.Code(); code != "" {
-		p.Code = siteapi.NewOptProblemCode(siteapi.ProblemCode(code))
+		p.Code = siteapi.NewOptProblemCode(mapper.Code(code))
 	}
 	return status, p
 }
