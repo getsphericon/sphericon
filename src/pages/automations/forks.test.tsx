@@ -76,10 +76,10 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
 async function setPlan(screen: EditorScreen, nth: number, value: string) {
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).nth(nth).click()
-  await panel.getByTestId('fields').nth(nth).click()
+  await panel.getByRole('combobox', { name: 'Field' }).nth(nth).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await panel.getByLabelText('Event property name').nth(nth).fill('plan')
-  await panel.getByTestId('value-editor').nth(nth).fill(value)
+  await panel.getByRole('textbox', { name: 'Value' }).nth(nth).fill(value)
 }
 
 test('a Branch added on the canvas, its paths added and reordered, saves the tree in that order', async () => {
@@ -216,10 +216,10 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByTestId('fields').last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await panel.getByLabelText('Event property name').fill('plan')
-  await panel.getByTestId('value-editor').last().fill('pro')
+  await panel.getByRole('textbox', { name: 'Value' }).last().fill('pro')
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -305,7 +305,7 @@ test('an open test added to a Condition adds the unknown path', async () => {
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByTestId('fields').last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Opened an email' }).click()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
   await save(screen)
@@ -348,7 +348,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByTestId('fields').last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await expect
     .element(screen.getByRole('option', { name: /^Message of .*SMS/ }))
     .not.toBeInTheDocument()

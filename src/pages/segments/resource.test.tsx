@@ -181,12 +181,12 @@ test('a successful save reloads the Condition editor from the saved definition',
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByTestId('value-editor')).toHaveValue('@x')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@x')
   await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
-  await expect.element(screen.getByTestId('value-editor')).not.toBeInTheDocument()
+  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
 })
 
 test('an unfinished Condition is refused, then saves its completed structured edit', async () => {
@@ -391,8 +391,8 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByTestId('value-editor').first()).toHaveValue('vip')
-  await screen.getByTestId('value-editor').first().fill('churned')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('vip')
+  await screen.getByRole('textbox', { name: 'Value' }).first().fill('churned')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
