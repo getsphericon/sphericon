@@ -90,10 +90,10 @@ var (
 	ErrNothingToRevert = validation.Refuse("automations: nothing to revert", i18n.ErrorsAutomationNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Automation has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
-	ErrRevisionChanged = validation.RevisionChanged("automations: automation changed since it was read", i18n.ErrorsAutomationRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("automations: automation changed since it was read", i18n.ErrorsAutomationRevisionChanged).Coded(validation.CodeRevisionChanged)
 	// ErrUnknownSender: an event filter of an Automation names a Broadcast or an Automation the Workspace
 	// does not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.UnknownReference("automations: unknown sender", i18n.ErrorsAutomationSenderUnknown)
+	ErrUnknownSender = validation.InvalidReference("automations: unknown sender", i18n.ErrorsAutomationSenderUnknown)
 
 	// ErrNoVersion: the Automation has no live version: it was never published, so nobody can
 	// be enrolled in it.

@@ -67,7 +67,7 @@ A caller had to learn each package's shape anew, and a reviewer could check none
 - **Errors come from the shared taxonomy.** A refusal is a `validation` error that `api/problem`
   maps (ADR 0103). A protocol's driver that answers in its own words maps the same refusals: the
   OAuth token endpoint answers `connectionissuance.ErrInvalidGrant` (a
-  `validation.UnknownReference`) as `invalid_grant` and `ErrScopeExceedsGrant` (a refused rule) as
+  `validation.InvalidReference`) as `invalid_grant` and `ErrScopeExceedsGrant` (a refused rule) as
   `invalid_scope`. Any other error is a failure the surface answers as 500.
 - **A batch returns `batch.Result`** (`internal/kernel/batch`), one `batch.Item` per item in the order
   given: the item's value or its error. A batch never returns `[]error` or a type of its own.

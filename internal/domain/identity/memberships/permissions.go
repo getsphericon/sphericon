@@ -29,7 +29,9 @@ var (
 
 // row is the grant of p to roles, refused with the message key.
 func row(p Permission, key i18n.ID, roles []membership.Role) grant {
-	return grant{permission: p, roles: roles, refusal: validation.Forbidden("memberships: the role lacks the permission "+string(p), key)}
+	refusal := validation.Denied("memberships: the role lacks the permission "+string(p), key).
+		Coded(validation.CodePermissionRequired)
+	return grant{permission: p, roles: roles, refusal: refusal}
 }
 
 // grants is the one table from Role to Permissions (the Gate of ADR 0061): a Role is the set of
@@ -71,8 +73,8 @@ func Allows(role membership.Role, p Permission) bool {
 }
 
 // Require is nil when role holds the Permission p, and otherwise p's refusal: a sentinel of kind
-// validation.KindForbidden, which every surface answers 403 with code permission_required. A
-// caller returns it as it is.
+// validation.KindDenied with validation.CodePermissionRequired, which every surface answers 403
+// with code permission_required. A caller returns it as it is.
 func Require(role membership.Role, p Permission) error {
 	g, ok := grantOf(p)
 	if !ok {
@@ -126,7 +128,8 @@ func MayGrant(role membership.Role, scopes []string) error {
 }
 
 // errPermissionUnknown refuses a Permission outside the table, which no Role holds.
-var errPermissionUnknown = validation.Forbidden("memberships: the permission is unknown", i18n.ErrorsPermissionUnknown)
+var errPermissionUnknown = validation.Denied("memberships: the permission is unknown", i18n.ErrorsPermissionUnknown).
+	Coded(validation.CodePermissionRequired)
 
 // grantOf is the row of the Permission p, false when the table has none.
 func grantOf(p Permission) (grant, bool) {

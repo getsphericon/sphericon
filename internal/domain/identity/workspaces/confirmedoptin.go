@@ -93,8 +93,8 @@ func RequireConfirmationEmail(ws *ent.Workspace) error {
 var (
 	// ErrConfirmationEmailRequired refuses confirmed opt-in, or a Confirmation request, while the
 	// Workspace has no confirmation email set up (ADR 0013).
-	ErrConfirmationEmailRequired = validation.ConfirmationEmailRequired(
-		"workspaces: no confirmation email set up", i18n.ErrorsConfirmationEmailRequired)
+	ErrConfirmationEmailRequired = validation.Conflict(
+		"workspaces: no confirmation email set up", i18n.ErrorsConfirmationEmailRequired).Coded(validation.CodeConfirmationEmailRequired)
 	// ErrConfirmationFromNotVerified refuses a confirmation email From whose domain is not a
 	// verified Sending domain of the Workspace; the refusal names the domain.
 	ErrConfirmationFromNotVerified = validation.RefuseField(fieldname.FromEmail,

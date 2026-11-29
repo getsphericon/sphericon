@@ -32,7 +32,7 @@ import (
 
 // ErrBadCursor means a cursor token is not one this package issued: a malformed or foreign
 // value is refused (an unknown reference) instead of silently restarting a consumer from zero.
-var ErrBadCursor = validation.UnknownReference("exportstream: invalid cursor", i18n.ErrorsExportCursorInvalid)
+var ErrBadCursor = validation.InvalidReference("exportstream: invalid cursor", i18n.ErrorsExportCursorInvalid)
 
 // ErrNotOffered means the Instance does not offer the Export streams: without the `export`
 // license the feature is absent, like /staff, and a stream is not found (ADR 0045).

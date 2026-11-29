@@ -79,6 +79,28 @@ var SystemEventActions = Table{
 	}.Decls,
 }
 
+// ProblemCodes is the codes a refusal may carry in the kernel package validation, from the
+// contract's ProblemCode enum: a module marks a refusal with one (RefusalError.Coded) so the client
+// tells it from the other answers of its status, and the problem package copies it to the answer.
+// The whole enum is the vocabulary, migrations_pending included, which the development server's
+// schema guard answers with and no refusal carries.
+var ProblemCodes = Table{
+	Spec:    siteSpec,
+	Out:     "internal/kernel/validation/codes_gen.go",
+	Package: "validation",
+	Decls: Enum{
+		Schema: "ProblemCode",
+		Doc: []string{
+			"Code is why a refusal was made beyond its kind, which a client branches on: a value of the",
+			"contract's ProblemCode enum, the answer's `code`.",
+		},
+		Type:    "Code",
+		Prefix:  "Code",
+		List:    "Codes",
+		ListDoc: []string{"Codes is every Code, in the contract's order."},
+	}.Decls,
+}
+
 // Weekdays is the days of the week a local time of day counts on, from the contract's Weekday
 // enum, so the local calendar reads them from the contract (ADR 0126).
 var Weekdays = Table{

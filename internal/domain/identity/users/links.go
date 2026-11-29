@@ -27,29 +27,29 @@ const (
 // with.
 const VerificationLinkTTL = 24 * time.Hour
 
-// The refusals of a mailed link that does not stand (KindLinkInvalid). A link whose binding
+// The refusals of a mailed link that does not stand (KindInvalidReference). A link whose binding
 // lookup fails on storage is not one of them: that is the storage's error.
 var (
 	// ErrResetLinkInvalid is a password reset link that is forged, expired or spent.
-	ErrResetLinkInvalid = validation.LinkInvalid("users: reset link invalid or expired", i18n.ErrorsResetLinkInvalid)
+	ErrResetLinkInvalid = validation.InvalidReference("users: reset link invalid or expired", i18n.ErrorsResetLinkInvalid)
 	// ErrVerifyLinkInvalid is an email verification link that is forged, expired, or whose
 	// password changed since.
-	ErrVerifyLinkInvalid = validation.LinkInvalid("users: verification link invalid or expired", i18n.ErrorsVerifyLinkInvalid)
+	ErrVerifyLinkInvalid = validation.InvalidReference("users: verification link invalid or expired", i18n.ErrorsVerifyLinkInvalid)
 	// ErrVerifyLinkUsed is an email verification link of a User that is gone or already
 	// Verified.
-	ErrVerifyLinkUsed = validation.LinkInvalid("users: verification link already used", i18n.ErrorsVerifyLinkBad)
+	ErrVerifyLinkUsed = validation.InvalidReference("users: verification link already used", i18n.ErrorsVerifyLinkBad)
 	// ErrVerifyLinkStale is an email verification link sent to an address the User no longer
 	// has: an old link never verifies a changed address.
-	ErrVerifyLinkStale = validation.LinkInvalid("users: verification link of an earlier address", i18n.ErrorsVerifyLinkStale)
+	ErrVerifyLinkStale = validation.InvalidReference("users: verification link of an earlier address", i18n.ErrorsVerifyLinkStale)
 	// ErrConfirmLinkInvalid is an email change link that is forged, expired or spent, or whose
 	// new address was Taken meanwhile: to the confirmer a Taken address reads as an invalid link
 	// (ADR 0031). It is also a User deletion link that is expired, used or another User's.
-	ErrConfirmLinkInvalid = validation.LinkInvalid("users: confirmation link invalid or expired", i18n.ErrorsConfirmLinkInvalid)
+	ErrConfirmLinkInvalid = validation.InvalidReference("users: confirmation link invalid or expired", i18n.ErrorsConfirmLinkInvalid)
 	// ErrConfirmLinkBad is an email change link that names no new address.
-	ErrConfirmLinkBad = validation.LinkInvalid("users: confirmation link names no address", i18n.ErrorsConfirmLinkBad)
+	ErrConfirmLinkBad = validation.InvalidReference("users: confirmation link names no address", i18n.ErrorsConfirmLinkBad)
 	// ErrNotMeLinkInvalid is a "this was not me" link that is forged or expired, or whose
 	// Linked identity is already gone.
-	ErrNotMeLinkInvalid = validation.LinkInvalid("users: not-me link invalid or used", i18n.ErrorsNotMeLinkInvalid)
+	ErrNotMeLinkInvalid = validation.InvalidReference("users: not-me link invalid or used", i18n.ErrorsNotMeLinkInvalid)
 )
 
 // ErrVerifyPasswordNeeded is a verification link opened outside the Sign-up browser without a

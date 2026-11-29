@@ -36,7 +36,7 @@ const (
 // ErrLinkInvalid means a link that does not stand: unknown, followed already, lapsed, issued to
 // another session or for another download. The answer is the same for each, so a link tells
 // nothing about why.
-var ErrLinkInvalid = validation.LinkInvalid("downloadlinks: download link invalid, used or expired", i18n.ErrorsDownloadLinkInvalid)
+var ErrLinkInvalid = validation.InvalidReference("downloadlinks: download link invalid, used or expired", i18n.ErrorsDownloadLinkInvalid)
 
 // The unique constraint of the links (ADR 0106): no client can break it.
 var _ = db.Declare(

@@ -58,7 +58,7 @@ var (
 	// ErrInvalidGrant is a code or a refresh token that names no grant the token request may use:
 	// unknown, expired, already used, or issued to another client or redirect URI (RFC 6749 section
 	// 5.2, invalid_grant). A refresh token's refusal (internal/domain/identity/apitokens) is one too.
-	ErrInvalidGrant = validation.UnknownReference("oauthclients: invalid grant", i18n.ErrorsOauthGrantInvalid)
+	ErrInvalidGrant = validation.InvalidReference("oauthclients: invalid grant", i18n.ErrorsOauthGrantInvalid)
 )
 
 var errUnknownCode = InvalidGrant("unknown or expired code")

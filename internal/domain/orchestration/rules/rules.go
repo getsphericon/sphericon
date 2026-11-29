@@ -76,10 +76,10 @@ var (
 	ErrNothingToRevert = validation.Refuse("rules: nothing to revert", i18n.ErrorsRuleNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Rule has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
-	ErrRevisionChanged = validation.RevisionChanged("rules: rule changed since it was read", i18n.ErrorsRuleRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("rules: rule changed since it was read", i18n.ErrorsRuleRevisionChanged).Coded(validation.CodeRevisionChanged)
 	// ErrUnknownSender: an event filter of a Rule names a Broadcast or an Automation the Workspace
 	// does not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.UnknownReference("rules: unknown sender", i18n.ErrorsRuleSenderUnknown)
+	ErrUnknownSender = validation.InvalidReference("rules: unknown sender", i18n.ErrorsRuleSenderUnknown)
 )
 
 // Outcome is how one Action ended.

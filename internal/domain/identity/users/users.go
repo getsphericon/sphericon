@@ -115,7 +115,7 @@ func canonicalRegionalFormat(typed string) (string, error) {
 // ErrEmailNotVerified refuses a User whose email is not proven yet (ADR 0030): creating a
 // Workspace, so sign-up verification is not bypassed by creating Workspaces first, and the
 // verification gate of the password login.
-var ErrEmailNotVerified = validation.Unverified("users: the email is not verified", i18n.ErrorsEmailVerificationRequired)
+var ErrEmailNotVerified = validation.Denied("users: the email is not verified", i18n.ErrorsEmailVerificationRequired).Coded(validation.CodeEmailVerificationRequired)
 
 // RequireVerified is the refusal of a User who may not sign in yet because the address is not
 // proven (ADR 0030): ErrEmailNotVerified, and nil for a Verified User. It is the login's gate.

@@ -26,7 +26,7 @@ type StartingSendCap interface {
 
 // ErrCreatorUnverified refuses a Workspace whose creator's email is not proven yet (ADR 0030), so
 // sign-up verification is not bypassed by creating Workspaces first.
-var ErrCreatorUnverified = validation.Unverified("memberships: the creator's email is not verified", i18n.ErrorsEmailVerificationRequired)
+var ErrCreatorUnverified = validation.Denied("memberships: the creator's email is not verified", i18n.ErrorsEmailVerificationRequired).Coded(validation.CodeEmailVerificationRequired)
 
 // CreateWorkspaceIn creates a Workspace named name in tx, the transaction of the bus it is bound to,
 // with a fresh Workspace id and the Send cap the module's StartingSendCap says it starts with, its

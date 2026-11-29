@@ -31,6 +31,14 @@ truth: any operation could answer a 401, a 429 or a 500 it did not list.
   (goverter, `internal/problem/mapping`). The server's error handler, which ogen still calls for a
   request it cannot decode, answers through the same `problem.Of`. An answer no refusal kind gives
   (the 402 of a missing Enterprise license) is a `problem.Error` the handler returns.
+- **A refusal's kind is its status, and its code is carried apart.** A module's sentinel
+  (`validation.RefusalError`) has one kind per status (refused 422, not found 404, conflict 409,
+  denied 403, unauthorized 401, an invalid reference 400, incomplete 428, unlicensed 402) and may be
+  marked with a code (`Coded`), what a client tells apart within a status (`revision_changed` among
+  the 409s). The codes are the contract's `ProblemCode` enum, which `tools/scopegen` generates into
+  the kernel (`validation.Code`), so a module names no surface's type and a code the contract lacks
+  does not compile. `internal/api/problem` derives the status from the kind and copies the code, in
+  one place.
 - **The rate limit headers are not in the contract.** A 429 still carries `Retry-After` and the
   `X-RateLimit-*` headers, and its body `retryAfter`; the `default` response cannot declare headers
   every other answer lacks.

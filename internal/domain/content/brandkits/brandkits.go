@@ -25,7 +25,7 @@ var ErrNotSaved = validation.Refuse("brandkit: the Brand kit is not saved yet", 
 
 // ErrRevisionChanged means the save was made on a revision the Brand kit has moved past (ADR 0119):
 // someone saved it since the client read it, a first save included. Nothing is written.
-var ErrRevisionChanged = validation.RevisionChanged("brandkit: the Brand kit changed since it was read", i18n.ErrorsBrandkitRevisionChanged)
+var ErrRevisionChanged = validation.Conflict("brandkit: the Brand kit changed since it was read", i18n.ErrorsBrandkitRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 // Module reads and saves the Brand kit and makes the starter Templates from it. It holds no
 // Workspace: every call receives the Workspace-scoped client (ADR 0017).

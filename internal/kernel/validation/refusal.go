@@ -6,8 +6,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
-// Kind is what a refusal says about the request, in the domain's words. The server's error handler
-// gives each kind its answer on every surface (review rule 15); the core knows nothing of HTTP.
+// Kind is the class of answer a refusal is, in the domain's words: one per status, which the
+// server's error handler gives it on every surface (review rule 15); the core knows nothing of HTTP.
+// What the client tells apart within a class is the refusal's Code, not a kind of its own.
 type Kind int
 
 const (
@@ -15,65 +16,46 @@ const (
 	KindRefused Kind = iota
 	// KindNotFound is a subject that does not exist in this Workspace.
 	KindNotFound
-	// KindConflict is a subject whose state does not allow the request now.
+	// KindConflict is a subject whose state does not allow the request now: in use, in the wrong
+	// state, its key taken, a revision someone wrote since the client read it (CodeRevisionChanged),
+	// or a Workspace setting the request needs left unset (CodePostalAddressRequired,
+	// CodeConfirmationEmailRequired).
 	KindConflict
-	// KindForbidden is a caller whose Role in the Workspace lacks the Permission the request
-	// needs (ADR 0061).
-	KindForbidden
+	// KindDenied is a caller with a valid credential that does not get the step: a Role without the
+	// Permission it needs (CodePermissionRequired, ADR 0061), a proof not given (the current password,
+	// a fresh identity proof, a Passkey of their own), an address not proven yet
+	// (CodeEmailVerificationRequired, ADR 0030), a required acceptance pending
+	// (CodeAcceptancePending, ADR 0062), a User the Two-factor requirement withholds
+	// (CodeSecondFactorRequired, ADR 0020), or not the one the subject is for.
+	KindDenied
 	// KindUnauthorized is a sign-in that does not hold: a wrong address or password, a
 	// sign-in step that expired, a wrong code or a Passkey that does not verify at sign-in.
 	KindUnauthorized
-	// KindDenied is a caller who did not prove what the step asks for (the current password, a
-	// fresh identity proof, a Passkey of their own) or who is not the one the subject is for.
-	// It says nothing of a Role: a Role without a Permission is KindForbidden.
-	KindDenied
-	// KindUnverified is a User whose address is not proven yet (ADR 0030): the step waits for
-	// the link sent to it.
-	KindUnverified
-	// KindLinkInvalid is a mailed link that is forged, expired, spent, or no longer fits its
-	// subject.
-	KindLinkInvalid
+	// KindInvalidReference is a reference the request carries that does not stand: a mailed link
+	// that is forged, expired, spent or no longer fits its subject, a pending sign-up that is gone,
+	// a cursor the feed never handed out.
+	KindInvalidReference
 	// KindIncomplete is a request that lacks an input this case alone needs, which the client
 	// asks for only once it is refused (a password for a link opened in another browser).
 	KindIncomplete
-	// KindUnknownReference is a reference the request carries that names nothing the module can
-	// read: a pending sign-up that is gone, a cursor the feed never handed out. A mailed link
-	// that does not stand is KindLinkInvalid.
-	KindUnknownReference
-	// KindAcceptancePending is a User with a required acceptance pending (ADR 0062): nothing but
-	// the acceptance itself is served on their own credential until it is given.
-	KindAcceptancePending
-	// KindSecondFactorRequired is a User the Workspace's Two-factor requirement withholds (ADR
-	// 0020): the grace ended without a Second factor.
-	KindSecondFactorRequired
 	// KindUnlicensed is a capability of the Enterprise Edition that the Instance's License does not
 	// include (ADR 0014): the Audit log without the `audit` feature.
 	KindUnlicensed
-	// KindRevisionChanged is an edit made on a revision of the subject that is no longer the
-	// stored one (ADR 0119): someone wrote it since the client read it, and the client reads it
-	// again.
-	KindRevisionChanged
-	// KindPostalAddressRequired is marketing email armed while its Workspace has no postal address,
-	// which its footer carries (ADR 0156): a person sets one in the Workspace settings first.
-	KindPostalAddressRequired
-	// KindConfirmationEmailRequired is confirmed opt-in or a Confirmation request while the Workspace
-	// has no confirmation email set up (ADR 0013): a person sets it up in the Workspace settings
-	// first.
-	KindConfirmationEmailRequired
 )
 
 // RefusalError is a sentinel domain error that carries its kind and the text to show a user.
 // Error() is for logs and carries the package prefix ("templates: …"), so it is never shown;
 // Message is the i18n text, looked up when it is asked for because the locale is only set once
 // the process boots. Callers still match with errors.Is. A handler returns it as it is: the
-// server's error handler answers it by its kind.
+// server's error handler answers it by its kind, with its code.
 type RefusalError struct {
 	kind  Kind
+	code  Code
 	field string
 	text  string
 	key   i18n.ID
 	// args fill the message's placeholders; parent is the refusal this one was derived from by
-	// Args or On, which errors.Is still matches.
+	// Args, On or Coded, which errors.Is still matches.
 	args   map[string]any
 	parent *RefusalError
 }
@@ -94,7 +76,16 @@ func (r *RefusalError) On(field string) *RefusalError {
 	return &derived
 }
 
-// Is reports whether target is a refusal r was derived from by Args or On.
+// Coded is the refusal marked with code, by which the client tells it from the other refusals of
+// its kind (a changed revision among the conflicts): errors.Is still matches r. A sentinel takes
+// its code where it is declared.
+func (r *RefusalError) Coded(code Code) *RefusalError {
+	derived := *r
+	derived.code, derived.parent = code, r
+	return &derived
+}
+
+// Is reports whether target is a refusal r was derived from by Args, On or Coded.
 func (r *RefusalError) Is(target error) bool {
 	for p := r.parent; p != nil; p = p.parent {
 		if p == target {
@@ -133,28 +124,9 @@ func Conflict(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindConflict, text: text, key: key}
 }
 
-// RevisionChanged is a refusal of kind KindRevisionChanged: the edit names a revision the subject
-// has moved past (ADR 0119).
-func RevisionChanged(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindRevisionChanged, text: text, key: key}
-}
-
-// PostalAddressRequired makes the sentinel for marketing email armed while its Workspace has no
-// postal address (KindPostalAddressRequired).
-func PostalAddressRequired(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindPostalAddressRequired, text: text, key: key}
-}
-
-// ConfirmationEmailRequired makes the sentinel for confirmed opt-in or a Confirmation request while
-// the Workspace has no confirmation email set up (KindConfirmationEmailRequired).
-func ConfirmationEmailRequired(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindConfirmationEmailRequired, text: text, key: key}
-}
-
-// Forbidden makes the sentinel for a caller whose Role lacks the Permission the request needs
-// (KindForbidden).
-func Forbidden(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindForbidden, text: text, key: key}
+// Denied makes the sentinel for a caller whose valid credential does not get the step (KindDenied).
+func Denied(text string, key i18n.ID) *RefusalError {
+	return &RefusalError{kind: KindDenied, text: text, key: key}
 }
 
 // Unauthorized makes the sentinel for a sign-in that does not hold (KindUnauthorized).
@@ -162,44 +134,16 @@ func Unauthorized(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindUnauthorized, text: text, key: key}
 }
 
-// Denied makes the sentinel for a caller who did not prove what the step asks for, or who is
-// not the one the subject is for (KindDenied).
-func Denied(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindDenied, text: text, key: key}
-}
-
-// Unverified makes the sentinel for a User whose address is not proven yet (KindUnverified).
-func Unverified(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindUnverified, text: text, key: key}
-}
-
-// LinkInvalid makes the sentinel for a mailed link that does not stand (KindLinkInvalid).
-func LinkInvalid(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindLinkInvalid, text: text, key: key}
+// InvalidReference makes the sentinel for a reference the request carries that does not stand
+// (KindInvalidReference).
+func InvalidReference(text string, key i18n.ID) *RefusalError {
+	return &RefusalError{kind: KindInvalidReference, text: text, key: key}
 }
 
 // Incomplete makes the sentinel for a request that lacks an input this case alone needs
 // (KindIncomplete).
 func Incomplete(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindIncomplete, text: text, key: key}
-}
-
-// UnknownReference makes the sentinel for a reference the request carries that names nothing the
-// module can read (KindUnknownReference).
-func UnknownReference(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindUnknownReference, text: text, key: key}
-}
-
-// AcceptancePending makes the sentinel for a User with a required acceptance pending
-// (KindAcceptancePending).
-func AcceptancePending(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindAcceptancePending, text: text, key: key}
-}
-
-// SecondFactorRequired makes the sentinel for a User the Two-factor requirement withholds
-// (KindSecondFactorRequired).
-func SecondFactorRequired(text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindSecondFactorRequired, text: text, key: key}
 }
 
 // Unlicensed makes the sentinel for a capability the Instance's License does not include
@@ -210,8 +154,11 @@ func Unlicensed(text string, key i18n.ID) *RefusalError {
 
 func (r *RefusalError) Error() string { return r.text }
 
-// Kind is what the refusal says about the request.
+// Kind is the class of answer the refusal is.
 func (r *RefusalError) Kind() Kind { return r.kind }
+
+// Code is why the refusal was made beyond its kind, "" when its kind says it all.
+func (r *RefusalError) Code() Code { return r.code }
 
 // Field is the json name of the request field the refusal is about, "" when it is about no one
 // field. A refusal of any kind may name one.

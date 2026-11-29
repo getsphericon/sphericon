@@ -2,7 +2,7 @@
 // the TypeSpec contract declares on each operation of an OpenAPI document, and the Go types of
 // the contract's access vocabularies (Permission, API token scope, the scopes a User may give, the
 // Service credential scope) in the packages that read them, with the other contract vocabulary the
-// core shares (the System event actions). A Table is one generated Go file; Tables lists every file `tools/scopegen` writes. Every
+// core shares (the System event actions, the problem codes a refusal carries). A Table is one generated Go file; Tables lists every file `tools/scopegen` writes. Every
 // operation of a table's document must carry the declaration the table reads, and a missing one,
 // or one its row would not enforce, fails generation, so an operation is never open by omission: a
 // surface refuses an operation its table has no entry for. `tsp compile` refuses the same
@@ -127,7 +127,7 @@ const (
 // Tables are the files `tools/scopegen` writes.
 var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, ConditionCombinators, ConditionAttributes, ConditionOperators,
+	Permissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, ProblemCodes, ConditionCombinators, ConditionAttributes, ConditionOperators,
 	Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits,
 	StaffRateLimits, SiteLinks,

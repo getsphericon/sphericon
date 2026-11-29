@@ -60,7 +60,7 @@ var ErrNotFound = validation.NotFound("integrations: integration not found", i18
 // ErrRevisionChanged means the edit was made on a revision the Integration has moved past (ADR
 // 0119): someone saved it since the client read it. A provider's reading of it lives beside it
 // (ADR 0168) and does not move it. Nothing is written.
-var ErrRevisionChanged = validation.RevisionChanged("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged)
+var ErrRevisionChanged = validation.Conflict("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 // ErrOneInbox means the Workspace already keeps a Test inbox: it has at most one (ADR 0058).
 var ErrOneInbox = validation.Conflict("a workspace has at most one Test inbox", i18n.ErrorsIntegrationOneInbox)

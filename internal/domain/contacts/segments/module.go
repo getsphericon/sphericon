@@ -32,12 +32,12 @@ var (
 	ErrArchived = validation.Conflict("segments: segment is archived", i18n.ErrorsSegmentArchived)
 	// ErrRevisionChanged: the update was made on a revision the Segment has moved past (ADR 0119):
 	// someone wrote it since the client read it. Nothing is written.
-	ErrRevisionChanged = validation.RevisionChanged("segments: segment changed since it was read", i18n.ErrorsSegmentRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("segments: segment changed since it was read", i18n.ErrorsSegmentRevisionChanged).Coded(validation.CodeRevisionChanged)
 	// ErrUnknownSender: an event test's filter names a Broadcast or an Automation the Workspace does
 	// not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.UnknownReference("segments: unknown sender", i18n.ErrorsSegmentSenderUnknown)
+	ErrUnknownSender = validation.InvalidReference("segments: unknown sender", i18n.ErrorsSegmentSenderUnknown)
 	// ErrBadCursor: a cursor of a Segment's Contacts that no page handed out.
-	ErrBadCursor = validation.UnknownReference("segments: invalid cursor", i18n.ErrorsSegmentCursorInvalid)
+	ErrBadCursor = validation.InvalidReference("segments: invalid cursor", i18n.ErrorsSegmentCursorInvalid)
 )
 
 // RefuseUnknownSender is the refusal of a Condition whose event test's filter names the sender n,
