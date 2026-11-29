@@ -17,10 +17,9 @@ import { CreateWorkspacePage } from './create.tsx'
 
 const MOUNT = routeMount(newWorkspaceRoute)
 
-const existing: SiteWorkspaceResource = {
-  ...workspacePayload(),
+const existing: SiteWorkspaceResource = workspacePayload({
   postalAddress: '',
-}
+})
 
 test('a User with no workspace creates one by name and lands in it', async () => {
   const bodies: unknown[] = []

@@ -24,12 +24,11 @@ beforeEach(() => {
   worker.use(
     handleSiteWorkspacesList({
       body: [
-        {
-          ...workspacePayload(),
+        workspacePayload({
           postalAddress: '',
           permissions: ['suppressions:manage'],
           role: 'member',
-        },
+        }),
       ],
     }),
   )

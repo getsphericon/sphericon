@@ -15,11 +15,10 @@ import { AuditLogPage } from './audit-log.tsx'
 
 const AUDIT_LOG_ROUTE = routeMount(auditLogRoute, { workspaceId: 'TestWs01' })
 
-const workspace = {
-  ...workspacePayload(),
+const workspace = workspacePayload({
   postalAddress: '',
   mcpUrl: 'https://mcp.sphericon.test/',
-}
+})
 
 function serveTheLog() {
   worker.use(

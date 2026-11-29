@@ -20,13 +20,13 @@ const request = {
   scope: 'contacts:read',
 }
 
-const workspace = (id: string, name: string) => ({
-  ...workspacePayload(),
-  id,
-  name,
-  collectKey: 'omck',
-  postalAddress: '',
-})
+const workspace = (id: string, name: string) =>
+  workspacePayload({
+    id,
+    name,
+    collectKey: 'omck',
+    postalAddress: '',
+  })
 
 function serve(
   workspaces: ReturnType<typeof workspace>[],

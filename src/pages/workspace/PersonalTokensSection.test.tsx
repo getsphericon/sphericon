@@ -16,11 +16,10 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { PersonalTokensSection } from './PersonalTokensSection.tsx'
 
-const workspace: SiteWorkspaceResource = {
-  ...workspacePayload(),
+const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: '',
   role: 'member',
-}
+})
 
 const token: SitePersonalTokenResource = {
   id: testId(9),

@@ -72,12 +72,11 @@ test('shows the empty state when there are no custom fields', async () => {
 const workspace = (permissions: SiteWorkspaceResource['permissions']) =>
   handleSiteWorkspacesList({
     body: [
-      {
-        ...workspacePayload(),
+      workspacePayload({
         postalAddress: '',
         permissions,
         role: 'admin',
-      },
+      }),
     ],
   })
 

@@ -23,14 +23,13 @@ import { worker } from './test/worker.ts'
 const newRouter = () =>
   createAppRouter(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
 
-const workspace = (workspaceId: string) => ({
-  ...workspacePayload(),
-  id: workspaceId,
-  name: workspaceId,
-  workspaceId,
-  collectKey: 'omck',
-  postalAddress: '',
-})
+const workspace = (workspaceId: string) =>
+  workspacePayload({
+    id: workspaceId,
+    name: workspaceId,
+    collectKey: 'omck',
+    postalAddress: '',
+  })
 
 // The guards read the signed-in user and then the workspaces list. The setup signs a user in by
 // default, so a signed-out visitor is a 401 on both: with only the list refused, the login page would

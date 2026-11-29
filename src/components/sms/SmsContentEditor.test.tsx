@@ -15,13 +15,12 @@ beforeEach(() => {
   worker.use(
     handleSiteWorkspacesList({
       body: [
-        {
-          ...workspacePayload(),
+        workspacePayload({
           id: 'AcmeWs01',
           postalAddress: '',
           mcpUrl: 'https://mcp.sphericon.test/',
           shortLinkLength: 30,
-        },
+        }),
       ],
     }),
   )

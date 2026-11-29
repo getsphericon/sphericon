@@ -20,13 +20,13 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
 
-const workspace = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  collectKey: 'ck',
-  postalAddress: '',
-  permissions,
-  role: 'admin',
-})
+const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    collectKey: 'ck',
+    postalAddress: '',
+    permissions,
+    role: 'admin',
+  })
 
 const off: SiteControlGroupResource = { enabled: false, share: 5, startedAt: null, revision: 4 }
 

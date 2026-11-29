@@ -31,12 +31,12 @@ const smtp = emailIntegration(testId(1), 'Primary SMTP', {
 })
 
 // The Workspace as the signed-in User sees it: writing Integrations needs integrations:manage.
-const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource => ({
-  ...workspacePayload(),
-  postalAddress: '',
-  permissions,
-  role: 'member',
-})
+const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
+  workspacePayload({
+    postalAddress: '',
+    permissions,
+    role: 'member',
+  })
 const manager = workspaceWith(['integrations:manage'])
 
 // The list, and each Integration on its own: what an Integration's edit window opens with.
