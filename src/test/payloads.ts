@@ -1,4 +1,6 @@
 import type {
+  Author,
+  AutomationDraftReview,
   AutomationPeriodResults,
   ContactImportCounts,
   ContactImportMapping,
@@ -269,3 +271,21 @@ export function contactImport({
     ...extra,
   }
 }
+
+// The review of a draft no one wrote and that reaches no host (ADR 0132): what an Automation's or
+// a Rule's Publish confirmation reads when a test is not about the review.
+export const NO_DRAFT_REVIEW: AutomationDraftReview = { revision: 1, authors: [], hosts: [] }
+
+const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
+
+// A User who wrote in the app, as a review names them.
+export const inAppAuthor = (name: string): Author => ({ kind: 'user', user: { name }, ...WRITES })
+
+// A Connection acting for Lena Park, its client declaring itself Example Agent at `host`.
+export const connectionAuthor = (host: string | null): Author => ({
+  kind: 'connection',
+  user: { id: testId(5), name: 'Lena Park' },
+  token: { id: testId(6), name: 'Example Agent' },
+  client: { name: 'Example Agent', host },
+  ...WRITES,
+})

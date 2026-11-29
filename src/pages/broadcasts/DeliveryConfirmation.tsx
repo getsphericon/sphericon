@@ -60,10 +60,7 @@ export function DeliveryConfirmation({
           <Recipients broadcast={broadcast} scheduledAt={scheduledAt} />
         )}
       </QueryBoundary>
-      <QueryBoundary
-        fallback={<Skeleton height={80} />}
-        errorTitle={t(($) => $.broadcasts.reviewError)}
-      >
+      <QueryBoundary fallback={<Skeleton height={80} />} errorTitle={t(($) => $.review.readError)}>
         <Review broadcastId={broadcast.id} />
       </QueryBoundary>
       <LintWarnings warnings={broadcast.warnings} />

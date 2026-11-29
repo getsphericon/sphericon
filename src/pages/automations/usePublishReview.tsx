@@ -6,20 +6,22 @@ import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
 import type { Flow } from './definition.ts'
 import { PublishReview } from './PublishReview.tsx'
 
-// usePublishReview is the last look before Publish arms the saved version: the lint's warnings of
-// its email steps (ADR 0188), each step's under its name, over the flow of that version. They hold
-// nothing back: `review` runs the Publish it is given at once while there is no warning, and once
-// the person confirms otherwise. `modal` is placed once in the page, outside the row of buttons.
-export function usePublishReview(flow: Flow, warnings: AutomationStepWarnings[] | undefined) {
+// What a Publish asks to confirm: the Automation, the lint's warnings of the email steps of the
+// version it arms with the flow that names them (where the page has them: a list row does not),
+// and the publish to run once confirmed.
+interface PublishRequest {
+  automationId: string
+  checks?: { flow: Flow; warnings: AutomationStepWarnings[] }
+  publish: () => void
+}
+
+// usePublishReview is the last look before Publish arms an Automation's saved version: every
+// Publish asks first, with the review of its draft (ADR 0132) and the lint's warnings of its email
+// steps (ADR 0188). Neither holds anything back: Publish runs once the person confirms, and
+// Cancel runs nothing. `modal` is placed once in the page, outside the row of buttons and menus.
+export function usePublishReview() {
   const { t } = useTranslation()
-  const [pending, setPending] = useState<(() => void) | null>(null)
-  const review = (publish: () => void) => {
-    if (warnings === undefined || warnings.length === 0) {
-      publish()
-      return
-    }
-    setPending(() => publish)
-  }
+  const [pending, setPending] = useState<PublishRequest | null>(null)
   const modal = (
     <Modal
       opened={pending !== null}
@@ -28,16 +30,16 @@ export function usePublishReview(flow: Flow, warnings: AutomationStepWarnings[] 
     >
       {pending !== null && (
         <PublishReview
-          flow={flow}
-          warnings={warnings ?? []}
+          automationId={pending.automationId}
+          {...(pending.checks && { checks: pending.checks })}
           onCancel={() => setPending(null)}
           onConfirm={() => {
             setPending(null)
-            pending()
+            pending.publish()
           }}
         />
       )}
     </Modal>
   )
-  return { review, modal }
+  return { review: setPending, modal }
 }

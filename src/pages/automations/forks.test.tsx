@@ -18,6 +18,7 @@ import { draftAutomation, nodeButton, renderEditor, save } from '../../test/auto
 import type { EditorScreen } from '../../test/automationEditor.tsx'
 import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits forks (ADR 0124): Branches and their paths, Splits and their weights, End.
@@ -433,6 +434,7 @@ test("Publish's refusal of a Branch's unknown path shows in the editor", async (
   worker.use(handleSiteAutomationsPublish(() => problem(422, { detail: refusal })))
 
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.element(screen.getByText(refusal)).toBeVisible()
 })

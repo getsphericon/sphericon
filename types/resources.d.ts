@@ -480,6 +480,7 @@ export default interface Resources {
       "pendingDetails": "It runs its last published version: the changes made since then are not published yet.",
       "publish": "Publish",
       "publishReview": {
+        "consequence": "It goes live as soon as you confirm: new enrollments start on this version.",
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
         "title": "Publish this automation?"
       },
@@ -739,7 +740,6 @@ export default interface Resources {
       },
       "recipientsLabel": "Recipients",
       "report": "Report",
-      "reviewError": "Could not read the review",
       "schedule": "Schedule",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
@@ -2118,6 +2118,7 @@ export default interface Resources {
       "noHost": "no host",
       "perRecipient": "Decided per recipient",
       "personalToken": "API token {{token}} of {{user}}",
+      "readError": "Could not read the review",
       "segmentAuthor": "Segment last changed by",
       "user": "{{name}} in the app",
       "uses": {
@@ -2184,6 +2185,10 @@ export default interface Resources {
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
       "publish": "Publish",
+      "publishReview": {
+        "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on.",
+        "title": "Publish this rule?"
+      },
       "statusActive": "Active",
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",

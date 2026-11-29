@@ -26,6 +26,7 @@ import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { ruleDraftActions } from './draftActions.ts'
+import { usePublishReview } from './usePublishReview.tsx'
 
 const resultColor = {
   [RuleActionStatus.SUCCEEDED]: 'teal',
@@ -97,9 +98,12 @@ function RuleDetail() {
   })
 
   const path = { workspaceId, id: ruleId }
+  // Publish asks first, with the review of the draft (ADR 0132).
+  const publishReview = usePublishReview()
 
   return (
     <Stack>
+      {publishReview.modal}
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Group>
           <Title order={4}>{rule.name}</Title>
@@ -119,7 +123,12 @@ function RuleDetail() {
           {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
           {rule.discardedAt ? null : (
             <>
-              <DraftControls workspaceId={workspaceId} resource={rule} {...ruleDraftActions(t)} />
+              <DraftControls
+                workspaceId={workspaceId}
+                resource={rule}
+                {...ruleDraftActions(t)}
+                beforePublish={(publish) => publishReview.review({ ruleId, publish })}
+              />
               {rule.status === 'active' ? (
                 <Button
                   variant="default"

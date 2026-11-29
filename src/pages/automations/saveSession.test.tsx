@@ -6,6 +6,7 @@ import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
+  handleSiteAutomationsReview,
   handleSiteAutomationsRevert,
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
@@ -18,12 +19,14 @@ import { AUTOMATION_EDIT, eventTrigger, openNode } from '../../test/automationEd
 import {
   eventActions,
   NO_AUTOMATION_REPORT,
+  NO_DRAFT_REVIEW,
   page as pageOf,
   stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
@@ -207,6 +210,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
   noEnrollmentsOrIntegrations()
   worker.use(
     handleSiteAutomationsGet({ body: { ...STORED, draft } }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(async () => {
       received.resolve(undefined)
       await release.promise
@@ -216,6 +220,7 @@ test('Publish serializes operations and preserves the current canvas', async () 
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await openNode(screen, 'Trigger')
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, 'Publish this automation?')
   await received.promise
   try {
     await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()

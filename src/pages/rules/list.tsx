@@ -21,6 +21,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { usePublishReview } from './usePublishReview.tsx'
 
 export function RulesListPage() {
   const { t } = useTranslation()
@@ -32,6 +33,8 @@ export function RulesListPage() {
     successMessage: t(($) => $.notifications.rulePublished),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
   })
+  // Publish from a row asks first, with the review of the draft (ADR 0132).
+  const publishReview = usePublishReview()
   const deactivate = useResourceMutation({
     mutation: siteRulesDeactivateMutation(),
     successMessage: t(($) => $.notifications.ruleDeactivated),
@@ -49,6 +52,7 @@ export function RulesListPage() {
 
   return (
     <Stack flex={1}>
+      {publishReview.modal}
       <Group justify="space-between" align="center">
         <Title order={2}>{t(($) => $.nav.rules)}</Title>
         <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
@@ -120,9 +124,13 @@ export function RulesListPage() {
                   ) : (
                     <Menu.Item
                       onClick={() =>
-                        publish.mutate({
-                          path: { workspaceId, id: record.id },
-                          body: { revision: record.revision },
+                        publishReview.review({
+                          ruleId: record.id,
+                          publish: () =>
+                            publish.mutate({
+                              path: { workspaceId, id: record.id },
+                              body: { revision: record.revision },
+                            }),
                         })
                       }
                     >
