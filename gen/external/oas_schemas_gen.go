@@ -2214,7 +2214,7 @@ func (s *AuthorUser) SetName(val string) {
 }
 
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
-// last published. It warns and never blocks.
+// last published, and the hosts it reaches. It warns and never blocks.
 // Ref: #/components/schemas/AutomationDraftReview
 type AutomationDraftReview struct {
 	// The automation's revision the review was computed on (ADR 0119): Publish names the revision it
@@ -2223,6 +2223,11 @@ type AutomationDraftReview struct {
 	// Every author of a change to the automation's draft since it was last published, earliest first; none
 	// when it has no draft.
 	Authors []Author `json:"authors"`
+	// Every host the links and images of the draft's messages reach (the live version's when it has no
+	// draft), and the host of every HTTP step URL the draft adds against the live version, each once and
+	// by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never
+	// its URL.
+	Hosts []ReviewHost `json:"hosts"`
 }
 
 // GetRevision returns the value of Revision.
@@ -2235,6 +2240,11 @@ func (s *AutomationDraftReview) GetAuthors() []Author {
 	return s.Authors
 }
 
+// GetHosts returns the value of Hosts.
+func (s *AutomationDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
 // SetRevision sets the value of Revision.
 func (s *AutomationDraftReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -2243,6 +2253,11 @@ func (s *AutomationDraftReview) SetRevision(val Revision) {
 // SetAuthors sets the value of Authors.
 func (s *AutomationDraftReview) SetAuthors(val []Author) {
 	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // Closed error kind of an HTTP step's body.
@@ -17596,13 +17611,14 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a message uses a host for.
+// What uses a host: a message's link or image, or an HTTP call.
 // Ref: #/components/schemas/HostUse
 type HostUse string
 
 const (
 	HostUseLink  HostUse = "link"
 	HostUseImage HostUse = "image"
+	HostUseHTTP  HostUse = "http"
 )
 
 // AllValues returns all HostUse values.
@@ -17610,6 +17626,7 @@ func (HostUse) AllValues() []HostUse {
 	return []HostUse{
 		HostUseLink,
 		HostUseImage,
+		HostUseHTTP,
 	}
 }
 
@@ -17619,6 +17636,8 @@ func (s HostUse) MarshalText() ([]byte, error) {
 	case HostUseLink:
 		return []byte(s), nil
 	case HostUseImage:
+		return []byte(s), nil
+	case HostUseHTTP:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17633,6 +17652,9 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 		return nil
 	case HostUseImage:
 		*s = HostUseImage
+		return nil
+	case HostUseHTTP:
+		*s = HostUseHTTP
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -27018,7 +27040,8 @@ func (s *RemoveTagStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// A host the message reaches, or a link whose host is decided per recipient (ADR 0132).
+// A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient
+// (ADR 0132).
 // Ref: #/components/schemas/ReviewHost
 type ReviewHost struct {
 	// The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per
@@ -27027,7 +27050,7 @@ type ReviewHost struct {
 	// Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its
 	// Sending or Tracking domains; false for a link whose host is decided per recipient.
 	New bool `json:"new"`
-	// What the message uses the host for: a link, an image or both.
+	// What uses the host: a link, an image, an HTTP call, or several of them.
 	Uses []HostUse `json:"uses"`
 	// The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a
 	// host.
@@ -28294,7 +28317,7 @@ func NewRulePropertyLeafRuleConditionNodeSum(v RulePropertyLeaf) RuleConditionNo
 }
 
 // What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last
-// published. It warns and never blocks.
+// published, and the hosts its HTTP Actions call. It warns and never blocks.
 // Ref: #/components/schemas/RuleDraftReview
 type RuleDraftReview struct {
 	// The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves.
@@ -28302,6 +28325,9 @@ type RuleDraftReview struct {
 	// Every author of a change to the rule's draft since it was last published, earliest first; none when
 	// it has no draft.
 	Authors []Author `json:"authors"`
+	// The host of every HTTP Action URL the draft adds against the live version, each once and by name;
+	// none when it has no draft. Only the host is shown, never the URL.
+	Hosts []ReviewHost `json:"hosts"`
 }
 
 // GetRevision returns the value of Revision.
@@ -28314,6 +28340,11 @@ func (s *RuleDraftReview) GetAuthors() []Author {
 	return s.Authors
 }
 
+// GetHosts returns the value of Hosts.
+func (s *RuleDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
 // SetRevision sets the value of Revision.
 func (s *RuleDraftReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -28322,6 +28353,11 @@ func (s *RuleDraftReview) SetRevision(val Revision) {
 // SetAuthors sets the value of Authors.
 func (s *RuleDraftReview) SetAuthors(val []Author) {
 	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // One Action a Rule would run, described without running it.

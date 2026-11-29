@@ -82,20 +82,26 @@ model BroadcastReview {
   hosts: ReviewHost[];
 }
 
-/** What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks. */
+/** What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks. */
 model AutomationDraftReview {
   /** The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves */
   revision: Revision;
 
   /** Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft */
   authors: Author[];
+
+  /** Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL */
+  hosts: ReviewHost[];
 }
 
-/** What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks. */
+/** What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks. */
 model RuleDraftReview {
   /** The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves */
   revision: Revision;
 
   /** Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft */
   authors: Author[];
+
+  /** The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL */
+  hosts: ReviewHost[];
 }

@@ -4304,7 +4304,7 @@
     "/workspaces/{workspaceId}/automations/{id}/review": {
       "get": {
         "operationId": "SiteAutomations_review",
-        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, and the revision that was read on. It warns and never blocks:\nPublish does not need it read.",
+        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, every host its messages reach and the host of every HTTP step URL\nthe draft adds, and the revision that was read on. It warns and never blocks: Publish does not\nneed it read.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -9158,7 +9158,7 @@
     "/workspaces/{workspaceId}/rules/{id}/review": {
       "get": {
         "operationId": "SiteRules_review",
-        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, and the revision that was read on. It warns and never blocks: Publish does\nnot need it read.",
+        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, the host of every HTTP Action URL the draft adds, and the revision that was\nread on. It warns and never blocks: Publish does not need it read.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
@@ -12771,7 +12771,7 @@
       },
       "AutomationDraftReview": {
         "type": "object",
-        "required": ["revision", "authors"],
+        "required": ["revision", "authors", "hosts"],
         "properties": {
           "revision": {
             "allOf": [
@@ -12787,9 +12787,16 @@
               "$ref": "#/components/schemas/Author"
             },
             "description": "Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL"
           }
         },
-        "description": "What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks."
+        "description": "What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks."
       },
       "AutomationHttpErrorKind": {
         "type": "string",
@@ -18773,8 +18780,8 @@
       },
       "HostUse": {
         "type": "string",
-        "enum": ["link", "image"],
-        "description": "What a message uses a host for"
+        "enum": ["link", "image", "http"],
+        "description": "What uses a host: a message's link or image, or an HTTP call"
       },
       "HttpBodyDropped": {
         "type": "string",
@@ -19989,7 +19996,7 @@
             "items": {
               "$ref": "#/components/schemas/HostUse"
             },
-            "description": "What the message uses the host for: a link, an image or both"
+            "description": "What uses the host: a link, an image, an HTTP call, or several of them"
           },
           "url": {
             "type": "string",
@@ -19997,7 +20004,7 @@
             "x-untrusted": true
           }
         },
-        "description": "A host the message reaches, or a link whose host is decided per recipient (ADR 0132)"
+        "description": "A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)"
       },
       "Revision": {
         "type": "integer",
@@ -20350,7 +20357,7 @@
       },
       "RuleDraftReview": {
         "type": "object",
-        "required": ["revision", "authors"],
+        "required": ["revision", "authors", "hosts"],
         "properties": {
           "revision": {
             "allOf": [
@@ -20366,9 +20373,16 @@
               "$ref": "#/components/schemas/Author"
             },
             "description": "Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL"
           }
         },
-        "description": "What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks."
+        "description": "What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks."
       },
       "RuleDryRunAction": {
         "type": "object",

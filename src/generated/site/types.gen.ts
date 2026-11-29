@@ -519,7 +519,7 @@ export type AuthorUser = {
 };
 
 /**
- * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
  */
 export type AutomationDraftReview = {
   /**
@@ -530,6 +530,10 @@ export type AutomationDraftReview = {
    * Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft
    */
   authors: Array<Author>;
+  /**
+   * Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL
+   */
+  hosts: Array<ReviewHost>;
 };
 
 /**
@@ -4739,12 +4743,16 @@ export const HoldReason = {
 export type HoldReason = typeof HoldReason[keyof typeof HoldReason];
 
 /**
- * What a message uses a host for
+ * What uses a host: a message's link or image, or an HTTP call
  */
-export const HostUse = { LINK: 'link', IMAGE: 'image' } as const;
+export const HostUse = {
+  LINK: 'link',
+  IMAGE: 'image',
+  HTTP: 'http'
+} as const;
 
 /**
- * What a message uses a host for
+ * What uses a host: a message's link or image, or an HTTP call
  */
 export type HostUse = typeof HostUse[keyof typeof HostUse];
 
@@ -5753,7 +5761,7 @@ export type RemoveTagStepInput = {
 export type RetentionDays = number;
 
 /**
- * A host the message reaches, or a link whose host is decided per recipient (ADR 0132)
+ * A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)
  */
 export type ReviewHost = {
   /**
@@ -5765,7 +5773,7 @@ export type ReviewHost = {
    */
   new: boolean;
   /**
-   * What the message uses the host for: a link, an image or both
+   * What uses the host: a link, an image, an HTTP call, or several of them
    */
   uses: Array<HostUse>;
   /**
@@ -6025,7 +6033,7 @@ export type RuleConditionNodeInput = ({
 } & RulePropertyLeafInput);
 
 /**
- * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
  */
 export type RuleDraftReview = {
   /**
@@ -6036,6 +6044,10 @@ export type RuleDraftReview = {
    * Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft
    */
   authors: Array<Author>;
+  /**
+   * The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL
+   */
+  hosts: Array<ReviewHost>;
 };
 
 /**
