@@ -88,7 +88,8 @@ pull request's CI.
   (`mise run test -- ./internal/foo/...`, or `-run <name>` for one test); on the frontend the
   affected test files (`mise run test:frontend:logic`, or vitest on a path). No `./...`, no
   `test:frontend`, `test:cover`, `test:race` or `test:e2e` unless the change is to the harness itself
-  or to something every package uses. A compile error shows in seconds with `go vet <the packages changed>`;
+  or to something every package uses. A compile error shows with `mise run check:vet`: go vet of
+  the packages changed against `origin/main` and of those that import them;
   `mise run test` waits for the heavy queue and the test database.
 - Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
