@@ -99,8 +99,12 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	// Guard: the email audience filters EmailNotNil, but a contact could lose its email between plan
 	// and send. Terminal: the row can never send. A Channel of Bindings has no such guard: a Contact
 	// that lost its last Binding is Skipped no_destination by Outbound send.
-	if b.Channel == channels.Email && c.Email == nil {
-		return d.fail(ctx, s, rec, errNoEmail)
+	switch b.Channel {
+	case channels.Email:
+		if c.Email == nil {
+			return d.fail(ctx, s, rec, errNoEmail)
+		}
+	case channels.SMS, channels.Telegram: // Delivery does not need a Contact email.
 	}
 
 	req, err := outboundmessages.BroadcastRecipient(b, rec, c)

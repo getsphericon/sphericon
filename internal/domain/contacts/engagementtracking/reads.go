@@ -82,9 +82,11 @@ func ownChats(outer *sql.Selector) *sql.Selector {
 func recordedOf(workspace, destination string, channel channels.Channel, state State) *sql.Selector {
 	consents := sql.Table(engagementtrackingconsent.Table)
 	sameDestination := sql.ColumnsEQ(consents.C(engagementtrackingconsent.FieldDestination), destination)
-	if channel == channels.SMS {
+	switch channel {
+	case channels.SMS:
 		sameDestination = phone.KeyedBy(func() string { return consents.C(engagementtrackingconsent.FieldDestination) },
 			func(b *sql.Builder) { b.WriteString(destination) })
+	case channels.Email, channels.Telegram: // Match the destination column directly.
 	}
 	return sql.Select(consents.C(engagementtrackingconsent.FieldID)).From(consents).Where(sql.And(
 		// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).

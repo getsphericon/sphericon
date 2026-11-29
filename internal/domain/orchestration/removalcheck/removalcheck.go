@@ -137,20 +137,21 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 	senders := map[int64]messaging.EmailSender{}
 	var onDomain []liveuse.Send
 	for _, send := range sends {
-		if send.Channel != channels.Email {
-			continue
-		}
-		var sender messaging.EmailSender
-		if send.Integration != nil {
-			if sender = senders[send.Integration.ID]; sender == nil {
-				if sender, err = m.senders.EmailSender(ctx, l.Scope(), send.Integration); err != nil {
-					return err
+		switch send.Channel {
+		case channels.Email:
+			var sender messaging.EmailSender
+			if send.Integration != nil {
+				if sender = senders[send.Integration.ID]; sender == nil {
+					if sender, err = m.senders.EmailSender(ctx, l.Scope(), send.Integration); err != nil {
+						return err
+					}
+					senders[send.Integration.ID] = sender
 				}
-				senders[send.Integration.ID] = sender
 			}
-		}
-		if from, _ := messaging.EffectiveFrom(sender, send.From, ""); messaging.DomainOf(from) == domain {
-			onDomain = append(onDomain, send)
+			if from, _ := messaging.EffectiveFrom(sender, send.From, ""); messaging.DomainOf(from) == domain {
+				onDomain = append(onDomain, send)
+			}
+		case channels.SMS, channels.Telegram: // These sends do not use a sending domain.
 		}
 	}
 	return refusal(liveuse.SubjectSendingDomain, liveuse.SendUsers(onDomain))

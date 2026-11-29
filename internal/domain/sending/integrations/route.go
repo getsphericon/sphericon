@@ -115,7 +115,9 @@ func (t *Throughs) Of(ctx context.Context, ch channels.Channel, id *int64) (*ent
 // AudienceIntegrationID selects the Telegram bot whose Bindings a Broadcast reaches. Other
 // Channels address Contacts directly. Without an enabled bot no Binding can match.
 func (r *Routes) AudienceIntegrationID(ctx context.Context, s *ent.Scoped, ch channels.Channel, id *int64) (int64, error) {
-	if ch != channels.Telegram {
+	switch ch {
+	case channels.Telegram: // The audience uses the selected bot.
+	case channels.Email, channels.SMS:
 		return 0, nil
 	}
 	row, err := r.ForSend(ctx, s, ch, id)

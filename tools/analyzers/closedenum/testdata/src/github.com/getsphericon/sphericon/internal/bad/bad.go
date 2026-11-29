@@ -60,3 +60,26 @@ var derivedTable = table{medium.SMS: 1} // want `rule 19: the map keyed by chann
 type order[T ~string] map[T]int
 
 var genericTable = order[channels.Channel]{channels.Email: 0, channels.SMS: 1} // want `rule 19: the map keyed by channels.Channel does not list channels.Telegram`
+
+func oneChannel(c channels.Channel) string {
+	if c == channels.SMS { // want `rule 19: the if on channels.Channel`
+		return "sms"
+	} else if channels.Telegram != c { // want `rule 19: the if on channels.Channel`
+		return "other"
+	}
+	return "telegram"
+}
+
+func compound(c channels.Channel, enabled bool) bool {
+	if enabled && c == channels.Email { // want `rule 19: the if on channels.Channel`
+		return true
+	}
+	return false
+}
+
+func comparedPredicate(c channels.Channel, enabled bool) bool {
+	if (c == channels.SMS) == enabled { // want `rule 19: the if on channels.Channel`
+		return true
+	}
+	return false
+}

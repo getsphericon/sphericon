@@ -185,14 +185,15 @@ func (v *Views) saved(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Vie
 // rendered HTML.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, error) {
 	b := view.Broadcast
-	if b.Channel != channels.Email {
-		return view, nil
+	switch b.Channel {
+	case channels.Email:
+		content := outboundmessages.EmailContent{Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail)}
+		report, err := v.m.out.LintEmail(ctx, s, content, b.IntegrationID)
+		if err != nil {
+			return View{}, err
+		}
+		view.Warnings = report.Warnings
+	case channels.SMS, channels.Telegram: // Only email content has lint warnings.
 	}
-	content := outboundmessages.EmailContent{Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail)}
-	report, err := v.m.out.LintEmail(ctx, s, content, b.IntegrationID)
-	if err != nil {
-		return View{}, err
-	}
-	view.Warnings = report.Warnings
 	return view, nil
 }

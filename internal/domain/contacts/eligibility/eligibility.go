@@ -438,10 +438,12 @@ func match(r ref, st store, channel channels.Channel, extra ...string) *sql.Sele
 		sql.P(func(b *sql.Builder) { b.WriteString(sub.C(st.destination)).WriteString(" = "); r.destination(b) }),
 		sql.EQ(sub.C(st.channel), string(channel)),
 	}
-	if channel == channels.SMS {
+	switch channel {
+	case channels.SMS:
 		// On sms a row is keyed by the number or, once its Contact was erased, by the number's hash,
 		// so an erased person's refusal holds when the number comes back.
 		conds[1] = phone.KeyedBy(func() string { return sub.C(st.destination) }, r.destination)
+	case channels.Email, channels.Telegram: // Match the stored destination directly.
 	}
 	for _, col := range st.liveWhenNull {
 		conds = append(conds, sql.IsNull(sub.C(col)))

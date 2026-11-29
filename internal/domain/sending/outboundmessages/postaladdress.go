@@ -21,15 +21,16 @@ var ErrPostalAddressRequired = validation.Conflict("outbound: the workspace has 
 // address (ErrPostalAddressRequired). Only email carries the address: the other Channels are never
 // refused.
 func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch channels.Channel) error {
-	if ch != channels.Email {
-		return nil
-	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return err
-	}
-	if !workspaces.HasPostalAddress(ws) {
-		return ErrPostalAddressRequired
+	switch ch {
+	case channels.Email:
+		ws, err := s.Workspace(ctx)
+		if err != nil {
+			return err
+		}
+		if !workspaces.HasPostalAddress(ws) {
+			return ErrPostalAddressRequired
+		}
+	case channels.SMS, channels.Telegram: // These messages have no postal address footer.
 	}
 	return nil
 }

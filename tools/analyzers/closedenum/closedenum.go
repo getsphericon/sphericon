@@ -19,6 +19,7 @@ package closedenum
 import (
 	"fmt"
 	"go/ast"
+	"go/token"
 	"go/types"
 	"strings"
 
@@ -46,7 +47,7 @@ var enums = []struct{ path, name string }{
 // map literal keyed by one that leaves a member out.
 var Analyzer = &analysis.Analyzer{
 	Name:      "closedenum",
-	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, providers.Provider, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member",
+	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, providers.Provider, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
 	Requires:  []*analysis.Analyzer{inspect.Analyzer},
 	Run:       run,
 	FactTypes: []analysis.Fact{new(Derived)},
@@ -85,11 +86,14 @@ func run(pass *analysis.Pass) (any, error) {
 	}
 	exportDerived(pass, insp)
 	skipped := analysisx.SkippedFiles(pass)
-	for n := range insp.PreorderSeq((*ast.SwitchStmt)(nil), (*ast.CompositeLit)(nil)) {
+	for cur := range insp.Root().Preorder((*ast.SwitchStmt)(nil), (*ast.CompositeLit)(nil), (*ast.IfStmt)(nil)) {
+		n := cur.Node()
 		if skipped(n.Pos()) {
 			continue
 		}
 		switch n := n.(type) {
+		case *ast.IfStmt:
+			checkIf(pass, cur, n)
 		case *ast.SwitchStmt:
 			checkSwitch(pass, n)
 		case *ast.CompositeLit:
@@ -127,6 +131,56 @@ func exportDerived(pass *analysis.Pass, insp *inspector.Inspector) {
 		}
 		pending = rest
 	}
+}
+
+// checkIf leaves comparisons within a switch case to the enclosing decision.
+func checkIf(pass *analysis.Pass, cur inspector.Cursor, stmt *ast.IfStmt) {
+	if !comparesChannel(pass, stmt.Cond) {
+		return
+	}
+	for range cur.Enclosing((*ast.CaseClause)(nil)) {
+		return
+	}
+	rule.Report(pass, stmt.Pos(), 19, "the if on channels.Channel decides by one member",
+		"use a switch naming every Channel")
+}
+
+// comparesChannel follows boolean conditions, without entering calls or function literals.
+func comparesChannel(pass *analysis.Pass, expr ast.Expr) bool {
+	switch x := ast.Unparen(expr).(type) {
+	case *ast.UnaryExpr:
+		return x.Op == token.NOT && comparesChannel(pass, x.X)
+	case *ast.BinaryExpr:
+		switch x.Op {
+		case token.EQL, token.NEQ:
+			if channelMember(pass, x.X, x.Y) || channelMember(pass, x.Y, x.X) {
+				return true
+			}
+			fallthrough
+		case token.LAND, token.LOR:
+			return comparesChannel(pass, x.X) || comparesChannel(pass, x.Y)
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+func channelMember(pass *analysis.Pass, value, member ast.Expr) bool {
+	c := pass.TypesInfo.Types[member].Value
+	if c == nil {
+		return false
+	}
+	e, ok := enumOf(pass, pass.TypesInfo.TypeOf(value))
+	if !ok || e.Name != "channels.Channel" {
+		return false
+	}
+	for _, m := range e.Members {
+		if m.Value == c.ExactString() {
+			return true
+		}
+	}
+	return false
 }
 
 // checkSwitch reports a switch over a closed enum that has a default clause or leaves a member out.
