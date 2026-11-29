@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,7 +21,7 @@ func requests(env *testhelper.TestEnv) *users.Requests {
 	attempts := throttle.NewAttempts(env.DB, time.Now,
 		throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(1)),
 		throttle.WithRule(throttle.KindEmailChange, throttle.ResetRule(1)))
-	return users.NewRequests(users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.Module[*consentrecords.Module](env), proveByHash{}, testhelper.UsersModules(env), time.Now), attempts)
+	return users.NewRequests(testhelper.Module[*users.Module](env), attempts)
 }
 
 // published are the account's events the test's requests published, oldest first.
@@ -97,7 +97,7 @@ func TestAnEmailChangeIsAskedOnlyWithTheCurrentPassword(t *testing.T) {
 	wrong := r.EmailChange(t.Context(), john, users.EmailChangeInput{NewEmail: "john.new@example.com", CurrentPassword: "wrong"})
 	same := r.EmailChange(t.Context(), john, users.EmailChangeInput{NewEmail: fixtures.OwnerJohnEmail, CurrentPassword: "wrong"})
 
-	require.ErrorIs(t, wrong, errWrongPassword)
+	require.ErrorIs(t, wrong, login.ErrPasswordIncorrect)
 	require.ErrorIs(t, same, users.ErrNewEmailSame, "the address is checked before the password")
 	assert.Empty(t, published(t, env))
 }

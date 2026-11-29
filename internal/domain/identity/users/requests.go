@@ -94,7 +94,7 @@ type EmailChangeInput struct {
 
 // EmailChange asks for the change of u's login address to in.NewEmail, once u proves their
 // current password. The address is checked first (NewEmailFor), so a refused one costs no proof;
-// the password is proven the way a login does (Prover), its refusal coming back as it is.
+// the password is proven the way a login does (provePassword), its refusal coming back as it is.
 // Whether the new address is Taken is never told to the requester (ADR 0031): every request
 // takes a slot of the address's budget and publishes exactly one event for it, the request of the
 // confirm link when it is free, the claim of the address, whose owner is told without a token,

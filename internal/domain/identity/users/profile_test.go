@@ -1,7 +1,6 @@
 package users_test
 
 import (
-	"context"
 	"errors"
 	"maps"
 	"slices"
@@ -12,40 +11,19 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-var (
-	errWrongPassword = errors.New("the password is not the user's")
-	errThrottled     = errors.New("the address's delay is running")
-)
-
-// proveByHash is the proof of the current password against the stored hash, as the login
-// module's Prove checks it once its throttle lets it.
-type proveByHash struct{}
-
-func (proveByHash) ProvePassword(_ context.Context, in login.ProvePasswordInput) error {
-	if credentials.VerifyPassword(in.PasswordHash, in.Password) {
-		return nil
-	}
-	return errWrongPassword
-}
-
-// proveThrottled is the proof while the throttle's delay runs: refused whatever the password.
-type proveThrottled struct{}
-
-func (proveThrottled) ProvePassword(context.Context, login.ProvePasswordInput) error {
-	return errThrottled
-}
 
 type profileRig struct {
 	env  *testhelper.TestEnv
@@ -53,14 +31,41 @@ type profileRig struct {
 	john *ent.User
 }
 
-// newProfileRig is the Users over the test's database, whose current password is proven by prove.
-func newProfileRig(t *testing.T, prove users.Prover) profileRig {
+// newProfileRig is the env's Users, whose current password is proven through the login module, as
+// a login proves it.
+func newProfileRig(t *testing.T) profileRig {
 	t.Helper()
-	env := testhelper.Setup(t)
-	acc := users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.Module[*consentrecords.Module](env), prove, testhelper.UsersModules(env), time.Now)
+	return profileRigOver(t, testhelper.Setup(t))
+}
+
+// newThrottledProfileRig is the env's Users while the Login throttle's delay runs for John and
+// for Pia: a proof of a password is refused whatever the password. Five failures over a budget of
+// one make the delay 16 seconds, which outlasts the test.
+func newThrottledProfileRig(t *testing.T) profileRig {
+	t.Helper()
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 1}))
+	attempts := testhelper.Module[*throttle.Attempts](env)
+	for _, address := range []string{fixtures.OwnerJohnEmail, fixtures.ProviderOnlyPiaEmail} {
+		for range 5 {
+			require.NoError(t, attempts.RecordFailure(t.Context(), throttle.KindLogin, address))
+		}
+	}
+	return profileRigOver(t, env)
+}
+
+func profileRigOver(t *testing.T, env *testhelper.TestEnv) profileRig {
+	t.Helper()
+	acc := testhelper.Module[*users.Module](env)
 	john, err := acc.User(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	return profileRig{env: env, acc: acc, john: john}
+}
+
+// throttled asserts that err is the refusal of a proof while the Login throttle's delay runs.
+func throttled(t *testing.T, err error) {
+	t.Helper()
+	_, ok := errors.AsType[*ratelimit.WaitError](err)
+	assert.True(t, ok, "got %v", err)
 }
 
 func (r profileRig) stored(t *testing.T) *ent.User {
@@ -79,7 +84,7 @@ func refusedFields(t *testing.T, err error) map[string][]string {
 }
 
 func TestAProfileNameIsStoredTrimmed(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("  Johnny  ")})
 
@@ -89,7 +94,7 @@ func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 }
 
 func TestABlankProfileNameIsRefused(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("   ")})
 
@@ -100,7 +105,7 @@ func TestABlankProfileNameIsRefused(t *testing.T) {
 // The password rule is checked before the current password is proven: a refused one costs no
 // proof, so it neither hashes nor counts against the Login budget.
 func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
-	r := newProfileRig(t, proveThrottled{})
+	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: "short", CurrentPassword: fixtures.OwnerJohnPassword})
@@ -111,7 +116,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 }
 
 func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: "newsecret123"})
 
@@ -120,12 +125,12 @@ func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 }
 
 func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{Name: new("Mallory"), NewPassword: "newsecret123", CurrentPassword: "wrong"})
 
-	require.ErrorIs(t, err, errWrongPassword)
+	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	stored := r.stored(t)
 	assert.Equal(t, r.john.PasswordHash, stored.PasswordHash)
 	assert.Equal(t, r.john.Name, stored.Name, "nothing is written unless every rule holds")
@@ -134,18 +139,18 @@ func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
 // While the Login throttle's delay runs the proof's own refusal comes back, even for the
 // right password, and nothing changes.
 func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
-	r := newProfileRig(t, proveThrottled{})
+	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: "newsecret123", CurrentPassword: fixtures.OwnerJohnPassword})
 
-	require.ErrorIs(t, err, errThrottled)
+	throttled(t, err)
 	assert.Equal(t, r.john.PasswordHash, r.stored(t).PasswordHash)
 }
 
 // ADR 0020: a new password ends every session, so the acting one must be issued again.
 func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: "newsecret123", CurrentPassword: fixtures.OwnerJohnPassword})
@@ -159,7 +164,7 @@ func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
 }
 
 func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
-	r := newProfileRig(t, proveThrottled{})
+	r := newThrottledProfileRig(t)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{CurrentPassword: "ignored"})
 
@@ -171,7 +176,7 @@ func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 // A profile change answers with the required acceptances pending for the User (ADR 0062), which
 // their profile shows.
 func TestAProfileChangeAnswersWithTheAcceptancesPending(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 	r.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("Johnny")})
@@ -182,19 +187,19 @@ func TestAProfileChangeAnswersWithTheAcceptancesPending(t *testing.T) {
 }
 
 func TestAUserWithAPasswordProvesTheirIdentityWithIt(t *testing.T) {
-	r := newProfileRig(t, proveByHash{})
+	r := newProfileRig(t)
 
 	right := r.acc.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	wrong := r.acc.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: "wrong", ProviderLoginAt: time.Now()})
 
 	require.NoError(t, right)
-	require.ErrorIs(t, wrong, errWrongPassword, "a fresh session proof never stands in for a password the User has")
+	require.ErrorIs(t, wrong, login.ErrPasswordIncorrect, "a fresh session proof never stands in for a password the User has")
 }
 
 // ADR 0048: a User with no password proves their identity with a fresh session proof, which
 // nothing proves by a password, so the Login budget is not consulted.
 func TestAUserWithNoPasswordProvesTheirIdentityWithAFreshSessionProof(t *testing.T) {
-	r := newProfileRig(t, proveThrottled{})
+	r := newThrottledProfileRig(t)
 	pia, err := r.acc.User(t.Context(), fixtures.ProviderOnlyPiaID)
 	require.NoError(t, err)
 
