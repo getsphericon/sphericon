@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -65,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -232,12 +234,6 @@ type Senders interface {
 	EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
 }
 
-// Users finds the User who asks for a Test send, whose own address is the only one a Test send
-// from the System sender may go to (ADR 0041). *users.Module satisfies it.
-type Users interface {
-	User(ctx context.Context, id int64) (*ent.User, error)
-}
-
 // TestSendBudget meters Test sends from the System sender, per User and per Workspace
 // (ADR 0041, ADR 0025). TakeTestSend reserves one slot of each and returns the zero Refusal
 // when it was granted; otherwise the Refusal says how long until a slot frees and which cap
@@ -260,14 +256,13 @@ type Module struct {
 	senders  Senders
 	// bots builds the Telegram bots; nil while the Instance has none.
 	bots TelegramBots
-	// sms builds the SMS senders and hooks names where an SMS Integration's delivery reports are
-	// posted; nil while the Instance has none.
+	// sms builds the SMS senders; nil while the Instance has none.
 	sms     SMSSenders
-	hooks   HookURLs
 	tracker *messagetoken.Tracker
-	// trackingHosts names the Workspace's serving Tracking domain; nil while the Instance offers
-	// none.
-	trackingHosts TrackingHosts
+	// integrations names where an SMS Integration's delivery reports are posted (its Ingest hook).
+	integrations *integrations.Module
+	// trackingDomains names the Workspace's serving Tracking domain, "" while it has none.
+	trackingDomains *trackingdomains.Module
 	// sendCaps is whether the Instance has Send caps at all (ADR 0067); without them a
 	// Workspace's stored Send cap is ignored.
 	sendCaps providerlimit.SendCaps
@@ -284,10 +279,10 @@ type Module struct {
 	system messaging.EmailSender
 	// testBudget caps Test sends from the System sender; nil means uncapped.
 	testBudget TestSendBudget
-	// users finds the User a Test send is asked by; nil on a module that sends no Test send for one.
-	users Users
-	// startLinks issues the Start tokens of {{ telegram_start_url }}; nil renders the tag empty.
-	startLinks StartLinks
+	// users finds the User a Test send is asked by.
+	users *users.Module
+	// bindings issues the Start tokens of {{ telegram_start_url }}.
+	bindings *bindings.Module
 	// now is the clock the Provider limit and the claim lease are read at.
 	now func() time.Time
 	// eligibility decides whether a target may be sent to (stateless, built by New); contacts
@@ -302,12 +297,6 @@ type Module struct {
 	windows *sendingwindow.Module
 	// templates latches the Template a Transactional message references (ADR 0132, built by New).
 	templates *emailtemplates.TransactionalUses
-}
-
-// TrackingHosts names the host a Workspace's links are built on: its current Tracking domain
-// while it serves, "" otherwise (ADR 0071).
-type TrackingHosts interface {
-	ServingHost(ctx context.Context, s *ent.Scoped) (string, error)
 }
 
 // Modules are the modules every send reads or writes through, each the one the wiring built for
@@ -327,6 +316,17 @@ type Modules struct {
 	// Caps takes the Destination locks a claim is written under and counts a marketing message at
 	// each Destination it is claimed for (ADR 0178).
 	Caps *frequencycap.Module
+	// Users finds the User a Test send is asked by, the scope's actor (ADR 0041).
+	Users *users.Module
+	// Integrations names an SMS Integration's Ingest hook, where its provider posts the delivery
+	// reports of the messages sent through it.
+	Integrations *integrations.Module
+	// Bindings issues the Start tokens of {{ telegram_start_url }}.
+	Bindings *bindings.Module
+	// TrackingDomains names a Workspace's serving Tracking domain: every tracked message of a
+	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
+	// Instance offers no Tracking domains (ADR 0038, ADR 0071).
+	TrackingDomains *trackingdomains.Module
 }
 
 // Deps are the collaborators of the module's optional parts, each passed by the wiring; a nil one
@@ -335,25 +335,14 @@ type Deps struct {
 	// Bots builds the bots Telegram messages are sent through. Nil, the Telegram Channel has no
 	// Integration that can send.
 	Bots TelegramBots
-	// SMS builds the senders SMS messages go through and Hooks names where their delivery reports
-	// are posted. Without both, the SMS Channel has no Integration that can send.
-	SMS   SMSSenders
-	Hooks HookURLs
-	// TrackingHosts names a Workspace's serving Tracking domain: every tracked message of a
-	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
-	// Instance offers no Tracking domains. Nil, every link uses the Instance's host (ADR 0038,
-	// ADR 0071).
-	TrackingHosts TrackingHosts
+	// SMS builds the senders SMS messages go through. Nil, the SMS Channel has no Integration that
+	// can send.
+	SMS SMSSenders
 	// System is the Instance's System sender, which a Test send falls back to while the Workspace
 	// has no verified Sending domain (ADR 0041); nil on an Instance with no outbound mail.
 	System messaging.EmailSender
 	// TestBudget caps the Test sends made from the System sender; nil leaves them uncapped.
 	TestBudget TestSendBudget
-	// Users finds the User a Test send is asked by, the scope's actor (ADR 0041); nil on a module
-	// that sends no Test send for one.
-	Users Users
-	// StartLinks issues the Start tokens of {{ telegram_start_url }}; nil renders the tag empty.
-	StartLinks StartLinks
 }
 
 // Config is what the module needs besides its collaborators.
@@ -385,8 +374,8 @@ func (m *Module) AsSystem(s *ent.Scoped) *ent.Scoped {
 func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoken.Tracker, mods Modules, deps Deps, cfg Config, now func() time.Time) *Module {
 	m := &Module{
 		bus: bus, holds: hs, senders: senders, tracker: tracker,
-		bots: deps.Bots, sms: deps.SMS, hooks: deps.Hooks, trackingHosts: deps.TrackingHosts,
-		system: deps.System, testBudget: deps.TestBudget, users: deps.Users, startLinks: deps.StartLinks,
+		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
+		users: mods.Users, integrations: mods.Integrations, bindings: mods.Bindings, trackingDomains: mods.TrackingDomains,
 		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,

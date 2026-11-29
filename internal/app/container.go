@@ -927,12 +927,7 @@ var sendingPackage = do.Package(
 		deps := outboundmessages.Deps{
 			Bots:       do.MustInvoke[*messaging.Resolver](i),
 			SMS:        do.MustInvoke[*messaging.Resolver](i),
-			Hooks:      do.MustInvoke[*integrations.Module](i),
 			TestBudget: do.MustInvoke[*throttle.Attempts](i),
-			Users:      do.MustInvoke[*users.Module](i),
-			StartLinks: do.MustInvoke[*bindings.Module](i),
-			// An Instance that offers no Tracking domains serves none (ServingHost is "").
-			TrackingHosts: do.MustInvoke[*trackingdomains.Module](i),
 			// Nil on an Instance with no outbound mail.
 			System: do.MustInvoke[SystemSender](i).EmailSender,
 		}
@@ -943,6 +938,11 @@ var sendingPackage = do.Package(
 			Standing: do.MustInvoke[*integrations.Standing](i),
 			Consents: do.MustInvoke[*engagementtracking.Module](i),
 			Caps:     do.MustInvoke[*frequencycap.Module](i),
+			Users:    do.MustInvoke[*users.Module](i),
+			// An Instance that offers no Tracking domains serves none (ServingHost is "").
+			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
+			Integrations:    do.MustInvoke[*integrations.Module](i),
+			Bindings:        do.MustInvoke[*bindings.Module](i),
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
