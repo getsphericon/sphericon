@@ -472,8 +472,8 @@ description = "One-shot frontend run, logic and UI tests, with v8 coverage and t
 run = "heavy -- pnpm exec vitest run --coverage"
 
 ["test:frontend:logic"]
-description = "The frontend's logic tests (*.test.ts) alone, a quick local run: no UI test (*.test.tsx), no coverage floor"
-run = "heavy -- pnpm exec vitest run --exclude '**/*.test.tsx'"
+description = "The frontend's logic tests that run in Node (the logic project of vite.config.ts), a quick local run: no browser, no coverage floor; the logic tests that need a page run with the UI ones"
+run = "pnpm exec vitest run --project logic"
 
 # The CI workflow splits the frontend suite over runners: each shard writes a blob report that carries its coverage
 # (.vitest/blob), and test:frontend:merge joins them and checks the thresholds. A shard sees a third of
