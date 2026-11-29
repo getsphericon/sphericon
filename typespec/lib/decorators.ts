@@ -60,18 +60,18 @@ export const $lib = createTypeSpecLibrary({
     },
     'mcp-empty': {
       severity: 'error',
-      messages: { default: '@mcp declares nothing: give it `hidden`, `name` or `send`' },
+      messages: { default: '@mcp declares nothing: give it `hidden` or `name`' },
     },
     'mcp-false': {
       severity: 'error',
       messages: {
-        default: paramMessage`@mcp declares \`${'key'}: false\`: leave the key out instead`,
+        default: '@mcp declares `hidden: false`: leave the key out instead',
       },
     },
     'mcp-hidden-tool': {
       severity: 'error',
       messages: {
-        default: paramMessage`@mcp hides the operation and gives it \`${'key'}\`: a hidden operation is no tool`,
+        default: '@mcp hides the operation and gives it `name`: a hidden operation is no tool',
       },
     },
     'mcp-name': {
@@ -91,10 +91,6 @@ export const $lib = createTypeSpecLibrary({
       messages: {
         default: 'An operation must declare the send effect exactly when it requires a SendScope',
       },
-    },
-    'effect-mcp-send': {
-      severity: 'error',
-      messages: { default: 'The send effect must agree with the send key of @mcp' },
     },
     'effect-get': {
       severity: 'error',
@@ -268,7 +264,6 @@ function declare(context: DecoratorContext, target: Type, { decorator, value }: 
 interface McpTool {
   hidden?: boolean | undefined
   name?: string | undefined
-  send?: boolean | undefined
 }
 
 /** `@mcp`: how an /api operation is projected as an MCP tool (ADR 0016). */
@@ -276,34 +271,25 @@ function $mcp(context: DecoratorContext, target: Operation, tool: McpTool) {
   const { program } = context
   const at = context.getArgumentTarget(0) ?? target
   // The extension leaves an absent key out.
-  const value: { hidden?: boolean; name?: string; send?: boolean } = {}
+  const value: { hidden?: boolean; name?: string } = {}
   if (tool.hidden !== undefined) {
     value.hidden = tool.hidden
   }
   if (tool.name !== undefined) {
     value.name = tool.name
   }
-  if (tool.send !== undefined) {
-    value.send = tool.send
-  }
 
   if (Object.keys(value).length === 0) {
     report(program, { code: 'mcp-empty', target: at })
     return
   }
-  for (const key of ['hidden', 'send'] as const) {
-    if (value[key] === false) {
-      report(program, { code: 'mcp-false', format: { key }, target: at })
-      return
-    }
+  if (value.hidden === false) {
+    report(program, { code: 'mcp-false', target: at })
+    return
   }
-  if (value.hidden) {
-    for (const key of ['name', 'send'] as const) {
-      if (value[key] !== undefined) {
-        report(program, { code: 'mcp-hidden-tool', format: { key }, target: at })
-        return
-      }
-    }
+  if (value.hidden && value.name !== undefined) {
+    report(program, { code: 'mcp-hidden-tool', target: at })
+    return
   }
   if (value.name !== undefined && !snakeCase.test(value.name)) {
     report(program, { code: 'mcp-name', format: { name: value.name }, target: at })
@@ -627,7 +613,6 @@ function checkDescriptions(program: Program) {
 type Finding =
   | {
       code:
-        | 'effect-mcp-send'
         | 'effect-send-scope'
         | 'effect-get'
         | 'effect-missing'
@@ -661,12 +646,6 @@ function checksOf(program: Program): Record<Rule, Check> {
       const requiresSend = Array.isArray(scopes) && scopes.some((scope) => sendScopes.has(scope))
       if ((effect === 'send') !== requiresSend) {
         return [{ code: 'effect-send-scope' }]
-      }
-      const tool: unknown = declared.get(extensions.mcp)
-      const markedSend =
-        typeof tool === 'object' && tool !== null && 'send' in tool && tool.send === true
-      if ((effect === 'send') !== markedSend) {
-        return [{ code: 'effect-mcp-send' }]
       }
       return []
     },

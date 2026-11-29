@@ -9,15 +9,13 @@ namespace Sphericon;
 
 /**
  * How an /api operation is projected as an MCP tool (ADR 0016), as `x-mcp`. Every operation is a
- * tool named by its operation id in snake_case unless it is `hidden`; `name` overrides the name;
- * `send` makes it a send-class tool, listed and callable only with the `mcp:send` scope (ADR 0065).
+ * tool named by its operation id in snake_case unless it is `hidden`; `name` overrides the name.
  */
 extern dec mcp(
   target: Reflection.Operation,
   tool: valueof {
     hidden?: boolean,
     name?: string,
-    send?: boolean,
   }
 );
 

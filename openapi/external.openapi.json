@@ -934,10 +934,7 @@
           }
         },
         "x-effect": "send",
-        "x-required-scopes": ["automations:publish"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-required-scopes": ["automations:publish"]
       }
     },
     "/automations/{id}/report": {
@@ -1520,10 +1517,7 @@
           }
         },
         "x-effect": "send",
-        "x-required-scopes": ["broadcasts:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-required-scopes": ["broadcasts:send"]
       }
     },
     "/broadcasts/{id}/segment": {
@@ -1680,10 +1674,7 @@
         },
         "tags": ["Broadcasts"],
         "x-effect": "send",
-        "x-required-scopes": ["broadcasts:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-required-scopes": ["broadcasts:send"]
       }
     },
     "/captured-messages": {
@@ -2205,8 +2196,7 @@
         "x-effect": "send",
         "x-required-scopes": ["confirmations:send"],
         "x-mcp": {
-          "name": "contacts_confirmation_request",
-          "send": true
+          "name": "contacts_confirmation_request"
         }
       }
     },
@@ -2780,10 +2770,7 @@
           }
         },
         "x-effect": "send",
-        "x-required-scopes": ["emails:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-required-scopes": ["emails:send"]
       }
     },
     "/emails/lint": {
@@ -3979,10 +3966,7 @@
           }
         },
         "x-effect": "send",
-        "x-required-scopes": ["automations:publish"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-required-scopes": ["automations:publish"]
       }
     },
     "/rules/{id}/revert": {

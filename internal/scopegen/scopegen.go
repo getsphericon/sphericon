@@ -128,7 +128,7 @@ const (
 var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
 	Permissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, ProblemCodes, ConditionCombinators, ConditionAttributes, ConditionOperators,
-	Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
+	OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits,
 	StaffRateLimits, SiteLinks,
 }

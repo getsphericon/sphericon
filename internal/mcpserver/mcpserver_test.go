@@ -60,29 +60,38 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 // Token management is hidden. The send-class tools (ADR 0016, "Send is a second
 // lock") are listed only for a token that also carries mcp:send.
 var (
-	authoringTools = []string{
-		"segments_list", "segments_create", "segments_get", "segments_update", "segments_archive", "segments_unarchive", "segments_preview",
-		"contacts_upsert_batch", "events_record_batch",
-		"contacts_list", "contacts_create", "contacts_get", "contacts_update", "contacts_delete", "contacts_erase_by", "contacts_export",
-		"broadcasts_list", "broadcasts_create", "broadcasts_get", "broadcasts_update",
-		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_review", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
-		"events_record", "events_actions_list", "whoami", "workspace_get", "workspace_control_group_report",
-		"custom_fields_list", "custom_fields_update", "sending_domains_list", "sending_domains_create", "sending_domains_get", "sending_domains_update", "sending_domains_delete", "sending_domains_verify", "sending_domains_rates",
-		"tracking_domains_list", "tracking_domains_set", "tracking_domains_verify",
-		"integrations_list", "integrations_create", "integrations_get", "integrations_update", "integrations_delete", "presets_list",
-		"captured_messages_list", "captured_messages_get", "captured_messages_delete",
-		"suppressions_create", "unsubscribes_create", "confirmations_create", "sms_consents_get",
-		"engagement_tracking_create", "engagement_tracking_get_for_contact",
-		"email_lint", "email_schema", "brand_get", "templates_list", "templates_create", "templates_get", "templates_update", "templates_delete",
-		"webhooks_list", "webhooks_create", "webhooks_get", "webhooks_update", "webhooks_delete",
-		"webhooks_regenerate_secret", "webhooks_test",
-		"tags_list", "tags_list_for_contact", "tags_apply", "tags_remove", "tags_delete", "telegram_start_links_issue",
-		"automations_list", "automations_create", "automations_get", "automations_update",
-		"automations_review", "rules_review",
-		"rules_list", "rules_create", "rules_get", "rules_update", "rules_dry_run", "rules_deactivate", "rules_revert", "rules_delete", "rule_firings_list",
-		"automations_deactivate", "automations_revert", "automations_archive", "automations_unarchive", "automations_dry_run_http_step", "automations_report", "automations_skipped_entries_list", "enrollments_list", "enrollments_get",
+	readTools = []string{
+		"automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
+		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
+		"captured_messages_get", "captured_messages_list", "contacts_get", "contacts_list", "custom_fields_list",
+		"email_schema", "engagement_tracking_get_for_contact", "enrollments_get", "enrollments_list", "events_actions_list",
+		"integrations_get", "integrations_list", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
+		"sms_consents_get", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_list",
+		"webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get",
+		"automations_dry_run_http_step", "contacts_export", "email_lint", "rules_dry_run", "segments_preview",
 	}
-	sendTools = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
+	createTools = []string{
+		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
+		"events_record", "events_record_batch", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
+	}
+	changeViaPost = []string{
+		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "contacts_upsert_batch", "engagement_tracking_create",
+		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
+		"tracking_domains_set", "tracking_domains_verify", "webhooks_regenerate_secret",
+	}
+	changeViaPut = []string{
+		"automations_update", "broadcasts_set_segment", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
+		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
+	}
+	removeTools = []string{
+		"captured_messages_delete", "contacts_delete", "contacts_erase_by", "integrations_delete", "rules_delete",
+		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
+	}
+	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPut, removeTools)
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -250,31 +259,26 @@ func TestMCPCapturedMessagesHideDeleteAll(t *testing.T) {
 
 func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend))
 	got := listedTools(t, s)
-	assert.ElementsMatch(t, authoringTools, toolNames(got))
+	assert.ElementsMatch(t, slices.Concat(authoringTools, sendTools), toolNames(got))
 
-	// Hints derive from the HTTP method.
-	ro := got["contacts_list"].Annotations
-	require.NotNil(t, ro)
-	assert.True(t, ro.ReadOnlyHint)
-
-	del := got["contacts_delete"].Annotations
-	require.NotNil(t, del)
-	assert.False(t, del.ReadOnlyHint)
-	require.NotNil(t, del.DestructiveHint)
-	assert.True(t, *del.DestructiveHint)
-	assert.True(t, del.IdempotentHint)
-
-	post := got["contacts_create"].Annotations
-	require.NotNil(t, post)
-	require.NotNil(t, post.DestructiveHint)
-	assert.False(t, *post.DestructiveHint)
-	assert.False(t, post.IdempotentHint)
-
-	put := got["contacts_update"].Annotations
-	require.NotNil(t, put)
-	assert.True(t, put.IdempotentHint)
+	for _, group := range []struct {
+		names []string
+		want  mcp.ToolAnnotations
+	}{
+		{readTools, mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: new(false)}},
+		{createTools, mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}},
+		{changeViaPost, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
+		{changeViaPut, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
+		{removeTools, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
+		{sendTools, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(true)}},
+	} {
+		for _, name := range group.names {
+			require.Contains(t, got, name)
+			assert.Equal(t, &group.want, got[name].Annotations, name)
+		}
+	}
 
 	assert.NotEmpty(t, got["contacts_list"].Description)
 }

@@ -7,6 +7,7 @@ namespace Fixture;
 
 op tool(): void;
 op misspelled(): void;
+op sendKey(): void;
 op mistyped(): void;
 op empty(): void;
 op falseFlag(): void;
@@ -14,10 +15,13 @@ op hiddenNamed(): void;
 op badName(): void;
 op twice(): void;
 
-@@mcp(tool, #{ name: "contacts_list", send: true });
+@@mcp(tool, #{ name: "contacts_list" });
 
 // expect-next-line: invalid-argument
 @@mcp(misspelled, #{ hide: true });
+
+// expect-next-line: invalid-argument
+@@mcp(sendKey, #{ send: true });
 
 // expect-next-line: invalid-argument
 @@mcp(mistyped, #{ hidden: "true" });
@@ -26,7 +30,7 @@ op twice(): void;
 @@mcp(empty, #{});
 
 // expect-next-line: sphericon/mcp-false
-@@mcp(falseFlag, #{ send: false });
+@@mcp(falseFlag, #{ hidden: false });
 
 // expect-next-line: sphericon/mcp-hidden-tool
 @@mcp(hiddenNamed, #{ hidden: true, name: "x" });
@@ -37,4 +41,4 @@ op twice(): void;
 @@mcp(twice, #{ hidden: true });
 
 // expect-next-line: sphericon/declared-twice
-@@mcp(twice, #{ send: true });
+@@mcp(twice, #{ name: "again" });

@@ -22,7 +22,6 @@ op explicitRead(): void;
 @route("/publish")
 @post
 @effect(Effect.send)
-@mcp(#{ send: true })
 @requiresScopes(#[ApiTokenScope.broadcastsWrite, ApiTokenScope.broadcastsSend])
 op publish(): void;
 
@@ -48,23 +47,8 @@ op schedule(): void;
 @route("/edit")
 @post
 @effect(Effect.send)
-@mcp(#{ send: true })
 @requiresScopes(#[ApiTokenScope.broadcastsWrite])
 op edit(): void;
-
-// expect-next-line: sphericon/effect-mcp-send
-@route("/send")
-@post
-@effect(Effect.send)
-@requiresScopes(#[ApiTokenScope.broadcastsSend])
-op send(): void;
-
-// expect-next-line: sphericon/effect-mcp-send
-@route("/marked")
-@post
-@effect(Effect.create)
-@mcp(#{ send: true })
-op marked(): void;
 
 interface Missing<T> {
   // expect-next-line: sphericon/effect-missing

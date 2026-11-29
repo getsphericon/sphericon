@@ -27,6 +27,7 @@ openapi/external (`x-required-permissions` from `@requiresPermissions`, optional
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld`, `x-allowed-while-acceptance-pending` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)
+openapi/external (`Effect` enum) ──tools/scopegen──▶ internal/mcpserver/effect_gen.go (the effect of each MCP tool)
 openapi/external (`ApiTokenScope` enum) ──tools/scopegen──▶ internal/domain/identity/apitokens/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary)
 openapi/service (`ServiceScope` enum) ──tools/scopegen──▶ ee/domain/identity/servicecredentials/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary, so the Service credentials module never imports gen/service)
 openapi/site (`GrantableScope`, `SendScope`, `SetupScope`, `PersonalScope` enums) ──tools/scopegen──▶ internal/kernel/tokenscope/user_scopes_gen.go (each type, its constants and its list, so a core package never imports gen/site for them)
@@ -171,7 +172,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                                | `x-rate-limit`           | `lib/main.tsp`                   |
   | `@untrusted`                                                                                           | `x-untrusted`            | `lib/main.tsp`                   |
   | `@effect(Effect.…)`                                                                                    | `x-effect`               | `lib/effect.tsp`                 |
-  | `@mcp(#{ hidden?, name?, send? })`                                                                     | `x-mcp`                  | `lib/main.tsp`                   |
+  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                  | `lib/main.tsp`                   |
   | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                | `lib/main.tsp`                   |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them

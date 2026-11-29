@@ -79,7 +79,6 @@ await test('@mcp refuses a malformed projection and writes a well-formed one', a
   const program = await assertDiagnostics('mcp.tsp')
   assert.deepEqual(extension(program, 'Fixture.tool', 'x-mcp'), {
     name: 'contacts_list',
-    send: true,
   })
   assert.deepEqual(extension(program, 'Fixture.twice', 'x-mcp'), { hidden: true })
 })
