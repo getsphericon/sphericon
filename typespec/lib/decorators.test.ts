@@ -77,11 +77,10 @@ function extension(program: Program, reference: string, key: `x-${string}`): unk
 
 await test('@mcp refuses a malformed projection and writes a well-formed one', async () => {
   const program = await assertDiagnostics('mcp.tsp')
-  assert.deepEqual(extension(program, 'Fixture.tool', 'x-mcp'), {
-    name: 'contacts_list',
-    send: true,
-  })
-  assert.deepEqual(extension(program, 'Fixture.twice', 'x-mcp'), { hidden: true })
+  const tool = extension(program, 'Fixture.tool', 'x-mcp')
+  assert.deepEqual(tool, { name: 'contacts_list' })
+  const twice = extension(program, 'Fixture.twice', 'x-mcp')
+  assert.deepEqual(twice, { hidden: true })
 })
 
 await test('a decorator typed by a contract enum takes only its members, once', async () => {
@@ -157,4 +156,12 @@ await test('every model of a request body is closed at every depth, an @openMap 
   }
   assert.deepEqual(additionalProperties('Properties'), {})
   assert.equal(additionalProperties('Output'), undefined, 'a response model is closed')
+})
+
+await test('an operation declares its effect consistently with its method and scopes', async () => {
+  const program = await assertDiagnostics('effects.tsp')
+  const preview = extension(program, 'Fixture.preview', 'x-effect')
+  assert.equal(preview, 'read')
+  const publish = extension(program, 'Fixture.publish', 'x-effect')
+  assert.equal(publish, 'send')
 })

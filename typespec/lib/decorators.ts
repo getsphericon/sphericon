@@ -60,18 +60,18 @@ export const $lib = createTypeSpecLibrary({
     },
     'mcp-empty': {
       severity: 'error',
-      messages: { default: '@mcp declares nothing: give it `hidden`, `name` or `send`' },
+      messages: { default: '@mcp declares nothing: give it `hidden` or `name`' },
     },
     'mcp-false': {
       severity: 'error',
       messages: {
-        default: paramMessage`@mcp declares \`${'key'}: false\`: leave the key out instead`,
+        default: '@mcp declares `hidden: false`: leave the key out instead',
       },
     },
     'mcp-hidden-tool': {
       severity: 'error',
       messages: {
-        default: paramMessage`@mcp hides the operation and gives it \`${'key'}\`: a hidden operation is no tool`,
+        default: '@mcp hides the operation and gives it `name`: a hidden operation is no tool',
       },
     },
     'mcp-name': {
@@ -85,6 +85,20 @@ export const $lib = createTypeSpecLibrary({
       messages: {
         default: '@grantedWith is only for a member of a @grantable enum',
       },
+    },
+    'effect-send-scope': {
+      severity: 'error',
+      messages: {
+        default: 'An operation must declare the send effect exactly when it requires a SendScope',
+      },
+    },
+    'effect-get': {
+      severity: 'error',
+      messages: { default: 'A GET operation may only declare @effect(Effect.read)' },
+    },
+    'effect-missing': {
+      severity: 'error',
+      messages: { default: 'A non-GET operation must declare its @effect' },
     },
     'scopes-missing': {
       severity: 'error',
@@ -159,6 +173,7 @@ export const $lib = createTypeSpecLibrary({
 
 /** The extensions the decorators write, by decorator. */
 const extensions = {
+  effect: 'x-effect',
   mcp: 'x-mcp',
   requiresPermissions: 'x-required-permissions',
   requiresScopes: 'x-required-scopes',
@@ -249,7 +264,6 @@ function declare(context: DecoratorContext, target: Type, { decorator, value }: 
 interface McpTool {
   hidden?: boolean | undefined
   name?: string | undefined
-  send?: boolean | undefined
 }
 
 /** `@mcp`: how an /api operation is projected as an MCP tool (ADR 0016). */
@@ -257,34 +271,25 @@ function $mcp(context: DecoratorContext, target: Operation, tool: McpTool) {
   const { program } = context
   const at = context.getArgumentTarget(0) ?? target
   // The extension leaves an absent key out.
-  const value: { hidden?: boolean; name?: string; send?: boolean } = {}
+  const value: { hidden?: boolean; name?: string } = {}
   if (tool.hidden !== undefined) {
     value.hidden = tool.hidden
   }
   if (tool.name !== undefined) {
     value.name = tool.name
   }
-  if (tool.send !== undefined) {
-    value.send = tool.send
-  }
 
   if (Object.keys(value).length === 0) {
     report(program, { code: 'mcp-empty', target: at })
     return
   }
-  for (const key of ['hidden', 'send'] as const) {
-    if (value[key] === false) {
-      report(program, { code: 'mcp-false', format: { key }, target: at })
-      return
-    }
+  if (value.hidden === false) {
+    report(program, { code: 'mcp-false', target: at })
+    return
   }
-  if (value.hidden) {
-    for (const key of ['name', 'send'] as const) {
-      if (value[key] !== undefined) {
-        report(program, { code: 'mcp-hidden-tool', format: { key }, target: at })
-        return
-      }
-    }
+  if (value.hidden && value.name !== undefined) {
+    report(program, { code: 'mcp-hidden-tool', target: at })
+    return
   }
   if (value.name !== undefined && !snakeCase.test(value.name)) {
     report(program, { code: 'mcp-name', format: { name: value.name }, target: at })
@@ -378,7 +383,7 @@ function isSpreadCopy(member: EnumMember) {
 }
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
-type Rule = 'scopes' | 'workspacePermissions' | 'problem'
+type Rule = 'effect' | 'scopes' | 'workspacePermissions' | 'problem'
 
 /** The rules of each surface, by surface namespace. */
 const rulesKey = Symbol('sphericon.everyOperationDeclares')
@@ -425,6 +430,8 @@ function writeClosed(program: Program, model: Model) {
 
 export const $decorators = {
   Sphericon: {
+    effect: (context: DecoratorContext, target: Operation, value: Value) =>
+      declare(context, target, { decorator: 'effect', value: toJson(context.program, value) }),
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
@@ -604,7 +611,15 @@ function checkDescriptions(program: Program) {
 
 /** A diagnostic of a rule of `@everyOperationDeclares`, reported at the operation. */
 type Finding =
-  | { code: 'scopes-missing' | 'permissions-missing' | 'problem-missing' }
+  | {
+      code:
+        | 'effect-send-scope'
+        | 'effect-get'
+        | 'effect-missing'
+        | 'scopes-missing'
+        | 'permissions-missing'
+        | 'problem-missing'
+    }
   | { code: 'outside-workspace'; format: { decorator: string } }
 
 /** The check of a rule: what the operation fails it with. */
@@ -613,7 +628,27 @@ type Check = (httpOperation: HttpOperation) => Finding[]
 /** The check of each rule. */
 function checksOf(program: Program): Record<Rule, Check> {
   const [problem] = program.resolveTypeReference('Sphericon.Problem')
+  const [sendScope] = program.resolveTypeReference('Sphericon.SendScope')
+  const sendScopes = new Set(
+    sendScope?.kind === 'Enum' ? [...sendScope.members.values()].map((m) => m.value ?? m.name) : [],
+  )
   return {
+    effect: ({ verb, operation }) => {
+      const declared = getExtensions(program, operation)
+      const effect = declared.get(extensions.effect)
+      if (verb !== 'get' && effect === undefined) {
+        return [{ code: 'effect-missing' }]
+      }
+      if (verb === 'get' && effect !== undefined && effect !== 'read') {
+        return [{ code: 'effect-get' }]
+      }
+      const scopes = declared.get(extensions.requiresScopes)
+      const requiresSend = Array.isArray(scopes) && scopes.some((scope) => sendScopes.has(scope))
+      if ((effect === 'send') !== requiresSend) {
+        return [{ code: 'effect-send-scope' }]
+      }
+      return []
+    },
     // Every operation declares its scopes, `#[]` for none.
     scopes: ({ operation }) =>
       getExtensions(program, operation).has(extensions.requiresScopes)

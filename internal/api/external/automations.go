@@ -96,7 +96,7 @@ func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.
 }
 
 // AutomationsPublish needs automations:publish, which authoring scopes never imply (ADR 0016,
-// ADR 0065). Over MCP, it additionally needs mcp:send (the x-mcp send flag).
+// ADR 0065). Over MCP, it additionally needs mcp:send (the send effect).
 func (h *Handlers) AutomationsPublish(ctx context.Context, req *externalapi.RevisionInput, params externalapi.AutomationsPublishParams) (*externalapi.AutomationResource, error) {
 	id := int64(params.ID)
 	a, err := h.automations.Publish(ctx, auth.TokenScoped(ctx), id, int64(req.Revision))

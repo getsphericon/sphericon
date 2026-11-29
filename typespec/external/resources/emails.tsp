@@ -88,6 +88,7 @@ namespace EmailLint {
    */
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
+  @effect(Effect.read)
   op lint(@body body: LintEmailInput): LintEmailResult | Problem;
 }
 
@@ -166,6 +167,7 @@ namespace Emails {
    */
   @post
   @requiresScopes(#[ApiTokenScope.emailsSend])
+  @effect(Effect.send)
   op send(
     @body body: SendTransactionalEmailInput,
 

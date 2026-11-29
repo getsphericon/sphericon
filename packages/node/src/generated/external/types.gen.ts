@@ -3597,6 +3597,22 @@ export type EditorDocument = {
   [key: string]: unknown;
 };
 
+/**
+ * What an operation does (ADR 0182).
+ */
+export const Effect = {
+  READ: 'read',
+  CREATE: 'create',
+  CHANGE: 'change',
+  REMOVE: 'remove',
+  SEND: 'send'
+} as const;
+
+/**
+ * What an operation does (ADR 0182).
+ */
+export type Effect = typeof Effect[keyof typeof Effect];
+
 export type EmailAddress = string;
 
 /**

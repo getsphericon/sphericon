@@ -69,6 +69,7 @@ namespace CustomFields {
   @route("/{id}")
   @put
   @requiresScopes(#[ApiTokenScope.customFieldsWrite])
+  @effect(Effect.change)
   op update(@path id: EntityId, @body body: UpdateCustomFieldInput):
     | CustomFieldResource
     | Problem;

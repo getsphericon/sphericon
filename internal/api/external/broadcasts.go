@@ -98,7 +98,7 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 
 // BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
 // second lock"): they need broadcasts:send, which authoring scopes never imply. Over
-// MCP they additionally need mcp:send (the x-mcp send flag).
+// MCP they additionally need mcp:send (the send effect).
 func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastResource, error) {
 	id := int64(params.ID)
 	scheduled, err := h.broadcasts.Schedule(ctx, auth.TokenScoped(ctx), id, inputs.BroadcastSchedule(req))

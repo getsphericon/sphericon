@@ -95,6 +95,7 @@ namespace Events {
   /** Record events in batch */
   @post
   @requiresScopes(#[ApiTokenScope.eventsWrite])
+  @effect(Effect.create)
   op create(@body body: RecordEventsInput): NoContentResponse | Problem;
 }
 
@@ -114,6 +115,7 @@ namespace EventsBatch {
   /** Record up to 1000 events; a failing item does not affect the others */
   @post
   @requiresScopes(#[ApiTokenScope.eventsWrite])
+  @effect(Effect.create)
   op submit(@body body: RecordEventsBatchInput):
     | RecordEventsBatchResult
     | Problem;

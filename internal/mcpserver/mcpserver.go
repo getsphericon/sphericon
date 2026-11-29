@@ -59,7 +59,7 @@ func New(spec []byte, api http.Handler, auth Authenticator, opts ...Option) (htt
 	sendTools := map[string]bool{}
 	for _, op := range ops {
 		srv.AddTool(op.tool, op.handler(api))
-		if op.send {
+		if op.effect == effectSend {
 			sendTools[op.tool.Name] = true
 		}
 	}

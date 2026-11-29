@@ -165,6 +165,7 @@ interface Broadcasts
   @put
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
   setSegment(
     ...ResourceParameters<BroadcastResource>,
     @body body: SetBroadcastSegmentInput,
@@ -174,6 +175,7 @@ interface Broadcasts
   @action("test-send")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
   testSend(
     ...ResourceParameters<BroadcastResource>,
     @body body: TestSendBroadcastInput,
@@ -183,6 +185,7 @@ interface Broadcasts
   @action("schedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
+  @effect(Effect.send)
   schedule(
     ...ResourceParameters<BroadcastResource>,
     @body body: ScheduleBroadcastInput,
@@ -192,6 +195,7 @@ interface Broadcasts
   @action("unschedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
+  @effect(Effect.send)
   unschedule(...ResourceParameters<BroadcastResource>):
     | BroadcastResource
     | Problem;
@@ -200,6 +204,7 @@ interface Broadcasts
   @action("cancel")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
   cancel(...ResourceParameters<BroadcastResource>): BroadcastResource | Problem;
 
   /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. Not send-class: over MCP no mcp:send. */

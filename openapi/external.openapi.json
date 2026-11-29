@@ -233,6 +233,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["tokens:write"],
         "x-mcp": {
           "hidden": true
@@ -317,6 +318,7 @@
           }
         },
         "security": [{}],
+        "x-effect": "create",
         "x-required-scopes": [],
         "x-mcp": {
           "hidden": true
@@ -352,6 +354,7 @@
           }
         },
         "tags": ["Auth"],
+        "x-effect": "remove",
         "x-required-scopes": ["tokens:write"],
         "x-mcp": {
           "hidden": true
@@ -466,6 +469,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -507,6 +511,7 @@
             }
           }
         },
+        "x-effect": "read",
         "x-required-scopes": ["automations:write", "contacts:read"]
       }
     },
@@ -810,6 +815,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -845,6 +851,7 @@
           }
         },
         "tags": ["Automations"],
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -880,6 +887,7 @@
           }
         },
         "tags": ["Automations"],
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -925,10 +933,8 @@
             }
           }
         },
-        "x-required-scopes": ["automations:publish"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-effect": "send",
+        "x-required-scopes": ["automations:publish"]
       }
     },
     "/automations/{id}/report": {
@@ -1023,6 +1029,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -1093,6 +1100,7 @@
           }
         },
         "tags": ["Automations"],
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -1241,6 +1249,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1319,6 +1328,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1354,6 +1364,7 @@
           }
         },
         "tags": ["Broadcasts"],
+        "x-effect": "change",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1389,6 +1400,7 @@
           }
         },
         "tags": ["Broadcasts"],
+        "x-effect": "change",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1504,10 +1516,8 @@
             }
           }
         },
-        "x-required-scopes": ["broadcasts:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-effect": "send",
+        "x-required-scopes": ["broadcasts:send"]
       }
     },
     "/broadcasts/{id}/segment": {
@@ -1552,6 +1562,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1590,6 +1601,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1625,6 +1637,7 @@
           }
         },
         "tags": ["Broadcasts"],
+        "x-effect": "change",
         "x-required-scopes": ["broadcasts:write"]
       }
     },
@@ -1660,10 +1673,8 @@
           }
         },
         "tags": ["Broadcasts"],
-        "x-required-scopes": ["broadcasts:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-effect": "send",
+        "x-required-scopes": ["broadcasts:send"]
       }
     },
     "/captured-messages": {
@@ -1756,6 +1767,7 @@
           }
         },
         "tags": ["Captured Messages"],
+        "x-effect": "remove",
         "x-required-scopes": ["captured_messages:write"],
         "x-mcp": {
           "hidden": true
@@ -1820,6 +1832,7 @@
           }
         },
         "tags": ["Captured Messages"],
+        "x-effect": "remove",
         "x-required-scopes": ["captured_messages:write"]
       }
     },
@@ -1861,6 +1874,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -1969,6 +1983,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -2010,6 +2025,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["contacts:write"],
         "x-mcp": {
           "name": "contacts_upsert_batch"
@@ -2058,6 +2074,7 @@
           }
         },
         "tags": ["Contacts"],
+        "x-effect": "remove",
         "x-required-scopes": ["contacts:erase"]
       }
     },
@@ -2124,6 +2141,7 @@
           }
         },
         "tags": ["Contacts"],
+        "x-effect": "read",
         "x-required-permissions": ["contacts:erase"],
         "x-required-scopes": ["contacts:export"]
       }
@@ -2175,10 +2193,10 @@
           }
         },
         "tags": ["Consent"],
+        "x-effect": "send",
         "x-required-scopes": ["confirmations:send"],
         "x-mcp": {
-          "name": "contacts_confirmation_request",
-          "send": true
+          "name": "contacts_confirmation_request"
         }
       }
     },
@@ -2384,6 +2402,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -2425,6 +2444,7 @@
           }
         },
         "tags": ["Tags"],
+        "x-effect": "remove",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -2475,6 +2495,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -2553,6 +2574,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["contacts:write"]
       },
       "delete": {
@@ -2579,6 +2601,7 @@
           }
         },
         "tags": ["Contacts"],
+        "x-effect": "remove",
         "x-required-scopes": ["contacts:erase"]
       }
     },
@@ -2694,6 +2717,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["custom_fields:write"]
       }
     },
@@ -2745,10 +2769,8 @@
             }
           }
         },
-        "x-required-scopes": ["emails:send"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-effect": "send",
+        "x-required-scopes": ["emails:send"]
       }
     },
     "/emails/lint": {
@@ -2789,6 +2811,7 @@
             }
           }
         },
+        "x-effect": "read",
         "x-required-scopes": ["templates:read"],
         "x-mcp": {
           "name": "email_lint"
@@ -2867,6 +2890,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -2901,6 +2925,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["events:write"],
         "x-mcp": {
           "name": "events_record"
@@ -3017,6 +3042,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["events:write"],
         "x-mcp": {
           "name": "events_record_batch"
@@ -3386,6 +3412,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["integrations:write"]
       }
     },
@@ -3464,6 +3491,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["integrations:write"]
       },
       "delete": {
@@ -3490,6 +3518,7 @@
           }
         },
         "tags": ["Integrations"],
+        "x-effect": "remove",
         "x-required-scopes": ["integrations:write"]
       }
     },
@@ -3525,6 +3554,7 @@
           }
         },
         "tags": ["Integrations"],
+        "x-effect": "change",
         "x-required-scopes": ["integrations:write"],
         "x-mcp": {
           "hidden": true
@@ -3701,6 +3731,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -3779,6 +3810,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       },
       "delete": {
@@ -3805,6 +3837,7 @@
           }
         },
         "tags": ["Rules"],
+        "x-effect": "remove",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -3840,6 +3873,7 @@
           }
         },
         "tags": ["Rules"],
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -3885,6 +3919,7 @@
             }
           }
         },
+        "x-effect": "read",
         "x-required-scopes": ["automations:read"]
       }
     },
@@ -3930,10 +3965,8 @@
             }
           }
         },
-        "x-required-scopes": ["automations:publish"],
-        "x-mcp": {
-          "send": true
-        }
+        "x-effect": "send",
+        "x-required-scopes": ["automations:publish"]
       }
     },
     "/rules/{id}/revert": {
@@ -3978,6 +4011,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["automations:write"]
       }
     },
@@ -4201,6 +4235,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["segments:write"]
       }
     },
@@ -4242,6 +4277,7 @@
             }
           }
         },
+        "x-effect": "read",
         "x-required-scopes": ["segments:read"]
       }
     },
@@ -4320,6 +4356,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["segments:write"]
       }
     },
@@ -4355,6 +4392,7 @@
           }
         },
         "tags": ["Segments"],
+        "x-effect": "change",
         "x-required-scopes": ["segments:write"]
       }
     },
@@ -4390,6 +4428,7 @@
           }
         },
         "tags": ["Segments"],
+        "x-effect": "change",
         "x-required-scopes": ["segments:write"]
       }
     },
@@ -4501,6 +4540,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["sending_domains:write"]
       }
     },
@@ -4659,6 +4699,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["sending_domains:write"]
       },
       "delete": {
@@ -4685,6 +4726,7 @@
           }
         },
         "tags": ["Sending domains"],
+        "x-effect": "remove",
         "x-required-scopes": ["sending_domains:write"]
       }
     },
@@ -4720,6 +4762,7 @@
           }
         },
         "tags": ["Sending domains"],
+        "x-effect": "change",
         "x-required-scopes": ["sending_domains:write"]
       }
     },
@@ -4761,6 +4804,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["suppressions:write"]
       }
     },
@@ -4863,6 +4907,7 @@
           }
         },
         "tags": ["Tags"],
+        "x-effect": "remove",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -4971,6 +5016,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["templates:write"]
       }
     },
@@ -5049,6 +5095,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["templates:write"]
       },
       "delete": {
@@ -5075,6 +5122,7 @@
           }
         },
         "tags": ["Templates"],
+        "x-effect": "remove",
         "x-required-scopes": ["templates:write"]
       }
     },
@@ -5148,6 +5196,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["tracking_domains:write"]
       }
     },
@@ -5181,6 +5230,7 @@
           }
         },
         "tags": ["Tracking domains"],
+        "x-effect": "remove",
         "x-required-scopes": ["tracking_domains:write"],
         "x-mcp": {
           "hidden": true
@@ -5224,6 +5274,7 @@
           }
         },
         "tags": ["Tracking domains"],
+        "x-effect": "change",
         "x-required-scopes": ["tracking_domains:write"]
       }
     },
@@ -5265,6 +5316,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["contacts:write"]
       }
     },
@@ -5373,6 +5425,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["webhooks:write"]
       }
     },
@@ -5451,6 +5504,7 @@
             }
           }
         },
+        "x-effect": "change",
         "x-required-scopes": ["webhooks:write"]
       },
       "delete": {
@@ -5477,6 +5531,7 @@
           }
         },
         "tags": ["Webhooks"],
+        "x-effect": "remove",
         "x-required-scopes": ["webhooks:write"]
       }
     },
@@ -5512,6 +5567,7 @@
           }
         },
         "tags": ["Webhooks"],
+        "x-effect": "change",
         "x-required-scopes": ["webhooks:regenerate"]
       }
     },
@@ -5557,6 +5613,7 @@
             }
           }
         },
+        "x-effect": "create",
         "x-required-scopes": ["webhooks:test"]
       }
     },
@@ -11429,6 +11486,11 @@
         "type": "object",
         "additionalProperties": {},
         "description": "The email editor's JSON document, an opaque object the server checks against the schema\n`email_schema` returns. One named model, as JsonObject."
+      },
+      "Effect": {
+        "type": "string",
+        "enum": ["read", "create", "change", "remove", "send"],
+        "description": "What an operation does (ADR 0182)."
       },
       "EmailAddress": {
         "type": "string",

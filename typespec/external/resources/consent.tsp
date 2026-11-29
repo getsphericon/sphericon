@@ -132,6 +132,7 @@ namespace Suppressions {
   // Connection's User holds it on every request, as on /site (ADR 0061).
   @post
   @requiresScopes(#[ApiTokenScope.suppressionsWrite])
+  @effect(Effect.create)
   op create(@body body: CreateSuppressionInput):
     | {
         @statusCode statusCode: 201;
@@ -150,6 +151,7 @@ namespace Unsubscribes {
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
   op create(@body body: CreateUnsubscribeInput):
     | {
         @statusCode statusCode: 201;
@@ -173,6 +175,7 @@ namespace Confirmations {
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
   op create(@body body: CreateConfirmationInput):
     | {
         @statusCode statusCode: 201;
@@ -198,6 +201,7 @@ namespace ConfirmationRequests {
    */
   @post
   @requiresScopes(#[ApiTokenScope.confirmationsSend])
+  @effect(Effect.send)
   op create(@path contactId: EntityId):
     | {
         @statusCode statusCode: 202;
@@ -253,6 +257,7 @@ namespace EngagementTracking {
   @route("/engagement-tracking-consents")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.change)
   op create(@body body: RecordEngagementTrackingInput):
     | EngagementTrackingObservationResult
     | Problem;

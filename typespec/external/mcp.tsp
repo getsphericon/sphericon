@@ -34,6 +34,7 @@ namespace Sphericon;
 @@mcp(Export.erasures, #{ hidden: true });
 
 // Names in sphericon vocabulary where the default would read poorly.
+@@mcp(ConfirmationRequests.create, #{ name: "contacts_confirmation_request" });
 @@mcp(Auth.meGet, #{ name: "whoami" });
 @@mcp(Events.create, #{ name: "events_record" });
 @@mcp(EventActions.list, #{ name: "events_actions_list" });
@@ -51,18 +52,3 @@ namespace Sphericon;
 @@mcp(Integrations.list, #{ name: "integrations_list" });
 @@mcp(Presets.list, #{ name: "presets_list" });
 @@mcp(SendingDomainRates.list, #{ name: "sending_domains_rates" });
-
-// Send is a second lock (ADR 0016): send-class tools are listed over MCP, and
-// callable, only for tokens that also carry the `mcp:send` scope (ADR 0065). Deactivating
-// an Automation or a Rule only stops new Enrollments or Firings, and cancelling a sending Broadcast
-// only stops its unsent Recipients (ADR 0150), so they stay authoring tools: a Connection that
-// cannot send can still stop a send.
-@@mcp(Automations.publish, #{ send: true });
-@@mcp(Rules.publish, #{ send: true });
-@@mcp(Emails.send, #{ send: true });
-@@mcp(
-  ConfirmationRequests.create,
-  #{ send: true, name: "contacts_confirmation_request" }
-);
-@@mcp(Broadcasts.schedule, #{ send: true });
-@@mcp(Broadcasts.unschedule, #{ send: true });

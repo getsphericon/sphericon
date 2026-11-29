@@ -45,15 +45,15 @@ const specDoc = `{
       {"name":"limit","in":"query","schema":{"type":"number"}},
       {"$ref":"#/components/parameters/Trace"}],
      "responses":{"200":{"description":"ok","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Bag"}}}}}},
-   "patch":{"operationId":"Things_patch","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
+   "patch":{"operationId":"Things_patch","x-effect":"change","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
      "requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Thing"}}}},
      "responses":{"200":{"description":"ok"}}},
-   "put":{"operationId":"Things_put","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
+   "put":{"operationId":"Things_put","x-effect":"change","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
      "responses":{"204":{"description":"ok"}}},
-   "delete":{"operationId":"Things_delete","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
+   "delete":{"operationId":"Things_delete","x-effect":"remove","parameters":[{"name":"id","in":"path","schema":{"type":"string"}}],
      "responses":{"204":{"description":"ok"}}}
   },
-  "/bulk":{"post":{"operationId":"Bulk_create","summary":"Bulk",
+  "/bulk":{"post":{"operationId":"Bulk_create","x-effect":"create","summary":"Bulk",
      "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"array","items":{"type":"string"}}}}},
      "responses":{"200":{"description":"ok","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Thing"}}}}}}},
   "/hidden":{"get":{"operationId":"Hidden_get","x-mcp":{"hidden":true},"responses":{"200":{"description":"ok"}}}},
@@ -165,7 +165,7 @@ func TestSpecProjectionListsToolsWithAnnotationsAndSchemas(t *testing.T) {
 	assert.True(t, *byName["things_delete"].Annotations.DestructiveHint)
 	assert.False(t, byName["things_patch"].Annotations.IdempotentHint, "a patch is destructive but not idempotent")
 	assert.True(t, *byName["things_patch"].Annotations.DestructiveHint)
-	assert.False(t, *byName["bulk_create"].Annotations.DestructiveHint, "a post only adds")
+	assert.False(t, *byName["bulk_create"].Annotations.DestructiveHint, "a create only adds")
 	assert.Equal(t, "Bulk", byName["bulk_create"].Description)
 
 	raw, err := json.Marshal(byName["bulk_create"].InputSchema)
@@ -252,12 +252,15 @@ func TestNewRefusesInvalidSpecs(t *testing.T) {
 		return []byte(`{"components":{"parameters":{}},"paths":` + paths + `}`)
 	}
 	for name, spec := range map[string][]byte{
+		"missing write effect":     op(`{"/a":{"post":{"operationId":"A_b"}}}`),
+		"unknown effect":           op(`{"/a":{"post":{"operationId":"A_b","x-effect":"deliver"}}}`),
+		"invalid read effect":      op(`{"/a":{"get":{"operationId":"A_b","x-effect":false}}}`),
 		"not json":                 []byte(`{`),
 		"no operation id or name":  op(`{"/a":{"get":{"responses":{}}}}`),
 		"duplicate tool names":     op(`{"/a":{"get":{"operationId":"X_y"}},"/b":{"get":{"operationId":"X_y"}}}`),
 		"unresolved parameter ref": op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"$ref":"#/components/parameters/Nope"}]}}}`),
-		"non-json body":            op(`{"/a":{"post":{"operationId":"A_b","requestBody":{"content":{"text/plain":{"schema":{"type":"string"}}}}}}}`),
-		"parameter and body clash": op(`{"/a":{"post":{"operationId":"A_b","parameters":[{"name":"name","in":"query","schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`),
+		"non-json body":            op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","requestBody":{"content":{"text/plain":{"schema":{"type":"string"}}}}}}}`),
+		"parameter and body clash": op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","parameters":[{"name":"name","in":"query","schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`),
 		"duplicate parameter":      op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"name":"p","in":"query"},{"name":"p","in":"query"}]}}}`),
 	} {
 		_, err := mcpserver.New(spec, api, fakeAuth{})

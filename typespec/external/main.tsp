@@ -14,6 +14,8 @@ import "../common/versions.tsp";
 // ApiTokenScope, and a scope enum first checked through them loses its doc and extensions.
 import "../common/scopes.tsp";
 import "../common/crud.tsp";
+import "../lib/effect.tsp";
+import "./crud.tsp";
 import "../common/contact-export.tsp";
 import "../common/lint.tsp";
 import "../common/broadcasts.tsp";
@@ -87,6 +89,6 @@ using TypeSpec.Versioning;
 @server("http://localhost:3000/api", "Local development API")
 @useAuth(BearerAuth)
 @versioned(Versions)
-@everyOperationDeclares("scopes", "problem")
+@everyOperationDeclares("scopes", "problem", "effect")
 @closedRequestBodies
 namespace Sphericon;

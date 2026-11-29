@@ -94,6 +94,7 @@ interface Contacts
   @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @requiresPermissions(#[Permission.contactsErase])
+  @effect(Effect.read)
   export(
     ...ResourceCollectionParameters<ContactResource>,
 
@@ -114,6 +115,7 @@ interface Contacts
   @delete
   @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsErase])
+  @effect(Effect.remove)
   eraseBy(
     ...ResourceCollectionParameters<ContactResource>,
 
@@ -276,6 +278,7 @@ namespace ContactsBatch {
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.change)
   op upsert(@body body: UpsertContactsInput): UpsertContactsResult | Problem;
 }
 

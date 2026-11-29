@@ -37,7 +37,7 @@ type operation struct {
 	bodyWhole  bool                // the body is not an object: it is passed as the `body` argument
 	response   *openapi3.SchemaRef // success schema, to mark untrusted fields in results
 	hasBody    bool
-	send       bool // send-class (x-mcp send): listed and callable only with the mcp:send scope
+	effect     effect
 }
 
 // projections holds the projection of each document New was given, by its bytes: the operations
@@ -108,7 +108,6 @@ func project(spec []byte) ([]*operation, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s %s: %w", lower, path, err)
 			}
-			op.send, _ = ext["send"].(bool)
 			ops = append(ops, op)
 		}
 	}
@@ -176,6 +175,17 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		}
 	}
 
+	declared, explicit := raw.Extensions["x-effect"]
+	value, _ := declared.(string)
+	op.effect = effect(value)
+	if method == http.MethodGet && !explicit {
+		op.effect = effectRead
+	}
+	annotations, err := annotationsFor(op.effect, method)
+	if err != nil {
+		return nil, err
+	}
+
 	desc := raw.Description
 	if desc == "" {
 		desc = raw.Summary
@@ -184,7 +194,7 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		Name:        name,
 		Description: desc,
 		InputSchema: args.inputSchema(schemas),
-		Annotations: annotationsFor(method),
+		Annotations: annotations,
 	}
 	return op, nil
 }
@@ -244,24 +254,24 @@ func addBody(op *operation, args *arguments, body *openapi3.RequestBody) error {
 	return nil
 }
 
-// annotationsFor derives the MCP behavior hints from the HTTP method: GET reads;
-// PUT replaces and DELETE removes (both destructive and idempotent); POST only
-// adds (neither). Every tool talks to this system only, so it is not open-world.
-func annotationsFor(method string) *mcp.ToolAnnotations {
-	closed := false
-	a := &mcp.ToolAnnotations{OpenWorldHint: &closed}
-	switch method {
-	case http.MethodGet:
-		a.ReadOnlyHint = true
-	case http.MethodPut, http.MethodDelete, http.MethodPatch:
-		destructive := true
-		a.DestructiveHint = &destructive
-		a.IdempotentHint = method != http.MethodPatch
-	default:
-		destructive := false
-		a.DestructiveHint = &destructive
+// annotationsFor projects the operation's effect and the method's idempotency (ADR 0182).
+func annotationsFor(e effect, method string) (*mcp.ToolAnnotations, error) {
+	a := &mcp.ToolAnnotations{
+		OpenWorldHint:  new(e == effectSend),
+		IdempotentHint: method == http.MethodPut || method == http.MethodDelete,
 	}
-	return a
+	switch e {
+	case effectRead:
+		a.ReadOnlyHint = true
+		return a, nil
+	case effectCreate:
+		a.DestructiveHint = new(false)
+		return a, nil
+	case effectChange, effectRemove, effectSend:
+		a.DestructiveHint = new(true)
+		return a, nil
+	}
+	return nil, fmt.Errorf("unknown or missing x-effect %q", e)
 }
 
 // defaultToolName turns `Contacts_list` into `contacts_list` and

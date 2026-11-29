@@ -90,6 +90,7 @@ interface Integrations
   @action("regenerate-key")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
   regenerateKey(...ResourceParameters<IntegrationResource>):
     | IntegrationResource
     | Problem;

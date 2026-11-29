@@ -60,6 +60,18 @@ func (e Enum) Decls(doc Document) (string, error) {
 	return b.String(), nil
 }
 
+// OperationEffects is the vocabulary used for MCP tool hints and the send lock (ADR 0182).
+var OperationEffects = Table{
+	Spec:    externalSpec,
+	Out:     "internal/mcpserver/effect_gen.go",
+	Package: "mcpserver",
+	Decls: Enum{
+		Schema: "Effect",
+		Type:   "effect",
+		Prefix: "effect",
+	}.Decls,
+}
+
 // SystemEventActions is the actions of the System events in the kernel package systemevent, from
 // the contract's SystemEventAction enum: the bus types of the events recorded as System events and
 // the actions their Event rows carry. They are untyped, as an Event's action is a string that may

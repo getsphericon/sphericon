@@ -9,15 +9,13 @@ namespace Sphericon;
 
 /**
  * How an /api operation is projected as an MCP tool (ADR 0016), as `x-mcp`. Every operation is a
- * tool named by its operation id in snake_case unless it is `hidden`; `name` overrides the name;
- * `send` makes it a send-class tool, listed and callable only with the `mcp:send` scope (ADR 0065).
+ * tool named by its operation id in snake_case unless it is `hidden`; `name` overrides the name.
  */
 extern dec mcp(
   target: Reflection.Operation,
   tool: valueof {
     hidden?: boolean,
     name?: string,
-    send?: boolean,
   }
 );
 
@@ -45,11 +43,12 @@ extern dec rateLimited(
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
  * declares its Permissions, `#[]` for any member, and no other operation declares Permissions or
  * `@allowedWhileWithheld`. `problem`: it returns its success type `| Problem`, the one `default`
- * response every refusal and failure is answered with (ADR 0103).
+ * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
+ * its Operation effect, consistent with its method and send-class scopes (ADR 0182).
  */
 extern dec everyOperationDeclares(
   target: Reflection.Namespace,
-  ...rules: valueof ("scopes" | "workspacePermissions" | "problem")[]
+  ...rules: valueof ("scopes" | "workspacePermissions" | "problem" | "effect")[]
 );
 
 /**

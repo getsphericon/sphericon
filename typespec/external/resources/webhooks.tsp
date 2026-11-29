@@ -58,6 +58,7 @@ interface Webhooks
   @action("regenerate-secret")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.webhooksRegenerate])
+  @effect(Effect.change)
   regenerateSecret(...ResourceParameters<WebhookResource>):
     | WebhookResource
     | Problem;
@@ -66,6 +67,7 @@ interface Webhooks
   @action("test")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.webhooksTest])
+  @effect(Effect.create)
   test(...ResourceParameters<WebhookResource>, @body body: TestWebhookInput):
     | WebhookTestResult
     | Problem;
