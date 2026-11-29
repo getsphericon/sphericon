@@ -1,6 +1,6 @@
 {{/*
 The manifest of roles: what every type of the package is and the entity it belongs to, and the role of
-the methods the analyzers of tools/analyzers ask about (entrywrite, statemoment, entityupdate), which
+the methods the analyzers of tools/analyzers ask about (entityaccess, statemoment, entityupdate), which
 read these constants through go/types instead of guessing from a name. This file declares the types ent
 generates and the roles of their methods that start a read or a write; every template of ent/template
 declares the types and the methods it emits beside them, and the state fields an update writes are in

@@ -9,7 +9,7 @@ status: accepted
 
 ## Context
 
-Only the owner writes a table (ADR 0102, `entrywrite`). Yet several exported writes trust their
+Only the owner writes a table (ADR 0102, `entityaccess`). Yet several exported writes trust their
 callers to have checked what they are given, so a rule of the rows holds only on the paths whose
 caller remembered it:
 
@@ -107,7 +107,7 @@ caller remembered it:
   - An analyzer refuses a reference to another package's refusal sentinel outside `errors.Is`, so a
     module cannot refuse on another's behalf with the owner's own words.
   - A test refuses a generated bound that no non-test code of its field's owner uses. The owner comes
-    from the ownership map of `entrywrite`. A bound with no column, such as the number of an http
+    from the ownership map of `entityaccess`. A bound with no column, such as the number of an http
     Action's headers, names its owner explicitly.
 
 ## Considered Options

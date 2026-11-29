@@ -12,7 +12,7 @@
 // (`ent.SetsState_<Type>_<Method>` and `ent.ClearsState_<Type>_<Method>`, read through entx), so a new
 // state column or builder method is covered by the generator, not by a list kept here. The generator
 // declares them for the update and upsert builders only, not creation: a row created in its first
-// state makes no move. Test code is not read, as by entrywrite: test files, the test harness
+// state makes no move. Test code is not read, as by entityaccess: test files, the test harness
 // (internal/testhelper, which builds a fixture's state directly) and the end-to-end suite (e2e/). The
 // generated ent package is not read either: its Archive, Unarchive and Discard and a Versioned
 // definition's CompareAndSwap are compare-and-swaps written by the templates.

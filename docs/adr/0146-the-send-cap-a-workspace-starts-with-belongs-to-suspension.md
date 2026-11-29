@@ -65,7 +65,7 @@ together.
   Instance audit log, which `instanceauditentries` keeps in the instance context, above identity;
   `suspension` cannot write it.
 - **Keep the default a column of the Instance state row, written by `suspension`.** The row is
-  `instancestates`', and a table has one owner (ADR 0102, `entrywrite`).
+  `instancestates`', and a table has one owner (ADR 0102, `entityaccess`).
 
 ## Consequences
 

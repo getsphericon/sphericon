@@ -102,7 +102,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   where the contract declares it and its owner, the ent entity whose table holds the field or the package
   that owns it when no column does. The owner checks every write through the kernel's
   `validation.Length`, `Range`, `Min`, `Items`, `MinItems` and `Pattern`; there is no Go copy of a bound, so
-  `check:copies` reads no Go constant. `TestEveryBoundIsCheckedByItsOwner` (`tools/analyzers/entrywrite`)
+  `check:copies` reads no Go constant. `TestEveryBoundIsCheckedByItsOwner` (`tools/analyzers/entityaccess`)
   refuses a listed bound that no non-test code of its owner uses. Every bound of every OpenAPI document on
   what a client sends (a request body, a parameter, the schemas they reach) is accounted for: a line of
   `boundgen.Bounds` (lines that share a name are one bound declared in several places, such as a field
@@ -133,8 +133,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a test: a
   helper that creates a row for every test that calls it is setup the fixtures should hold, so it names
   its reason too.
-- **Rule 5, `entrywrite`.** Only the owner writes a table (ADR 0102): `owners` in
-  `tools/analyzers/entrywrite` names, for every ent entity, the package that owns its table, and a write
+- **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
+  `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a
   new entity names its owner in the change that adds it; a test of the analyzer fails when the map and
   `ent/schema` differ or an owner's directory is gone, so a moved package updates the map). A write is a
@@ -159,6 +159,13 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `ent` (what each type is and the entity it belongs to, the role of each method, the state field an
   update writes; `docs/agents/codegen.md` says what it holds and how it is kept complete). A new
   generated method gets its role in the change that adds it, or `ent/schema/roles_test.go` fails.
+  The same ownership map checks reads (ADR 0194). A domain package reads entities of its context
+  and lower contexts, including infrastructure tables. Infrastructure reads its own tables. The
+  Workspace row is readable at every tier. The core reaches Edition data through an Edition port.
+  Workspace erase may name Workspace-owned entities of either edition when removing their rows.
+  A read includes use of an entity client, query, select or group-by builder, traversal, eager
+  load, predicate, ordering, field or table constant, or entity-package enum type. A signature may
+  accept or return a row. The order check skips generated files and test code.
 - **Rule 18, `entityupdate`.** A loaded entity carries the raw client, so its `Update()` writes past the
   Workspace scope (ADR 0017): a method that starts a write on a type the manifest calls an entity is a
   finding in every package of the module, test code and `ent/schema` included, but the generated

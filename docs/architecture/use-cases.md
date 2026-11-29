@@ -95,7 +95,7 @@ of its owner named `<module>unchecked`
 [Shapes under the call contract](modules.md#shapes-under-the-call-contract)), which may import its owner and which the owner
 does not import; the owner exports for it only what writes nothing (a state table such as
 `workspaces.DeletionCycle`, a compare-and-swap condition, an Audit
-entry, a read under a lock), and the write itself is the subpackage's, which `entrywrite` takes as
+entry, a read under a lock), and the write itself is the subpackage's, which `entityaccess` takes as
 its owner's. easement holds the subpackages of each context in a component of its own,
 `domain-<context>-unchecked` (`internal/domain/<context>/**/*unchecked`, and `infra-unchecked` for
 the bus's), each with `allow_importers: [usecase]`, so only a use case imports one: no
