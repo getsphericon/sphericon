@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -38,7 +39,7 @@ type EmailContent struct {
 func (EmailContent) Channel() channels.Channel { return channels.Email }
 
 // EmailFrom is the From address an email goes out with through the Integration integrationID names,
-// else the email Channel's default, enabled or not (messaging.Through): own when the message names
+// else the email Channel's default, enabled or not (integrations.Routes.Through): own when the message names
 // one, else the Integration's configured From (messaging.EffectiveFrom). It is "" when there is none
 // to read: no such Integration, one whose sender cannot be built from its configuration
 // (messaging.ErrUnusableConfig: it sends nothing, and the send says so), or one whose messages never
@@ -49,7 +50,7 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 	if own != "" {
 		return own, nil
 	}
-	integ, err := messaging.Through(ctx, s, channels.Email, integrationID)
+	integ, err := integrations.NewRoutes().Through(ctx, s, channels.Email, integrationID)
 	if errors.Is(err, messaging.ErrNoProvider) {
 		return "", nil
 	}

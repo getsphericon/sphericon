@@ -52,7 +52,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	contactID := int64(created.ID)
 	audience := func() []int64 {
 		s := env.DB.Scoped(fixtures.AcmeID)
-		p, err := eligibility.New().BroadcastAudience(ctx, s, channels.Email, nil)
+		p, err := eligibility.BroadcastAudience(channels.Email, 0)
 		require.NoError(t, err)
 		return s.Contact().Query().Where(p).IDsX(ctx)
 	}

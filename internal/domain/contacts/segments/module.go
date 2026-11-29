@@ -59,8 +59,7 @@ type Module struct {
 	// now is the Instance clock an archive is dated by.
 	now func() time.Time
 	// conditions compiles a rule over the same clock, which a relative date counts back from.
-	conditions  *condition.Module
-	eligibility *eligibility.Module
+	conditions *condition.Module
 	// keptDays is how many days of analytical Events the Instance keeps (ADR 0019), 0 for every
 	// one: an event test that reaches past them counts only the Events kept, which a count says.
 	keptDays int
@@ -71,7 +70,7 @@ type Module struct {
 // transaction under the Workspace's lock (ADR 0099). now is the Instance clock; eventsKept the
 // Instance's Event retention (config.EventsRetention), 0 when Events are kept forever.
 func New(bus *events.Bus, now func() time.Time, eventsKept time.Duration) *Module {
-	return &Module{bus: bus, now: now, conditions: condition.New(now), eligibility: eligibility.New(), keptDays: int(eventsKept / (24 * time.Hour))}
+	return &Module{bus: bus, now: now, conditions: condition.New(now), keptDays: int(eventsKept / (24 * time.Hour))}
 }
 
 // EventsKeptDays is how many days of analytical Events the Instance keeps (ADR 0019), 0 when it
@@ -123,18 +122,17 @@ func RefuseArchived(s *ent.Segment) error {
 }
 
 // PreviewInput is an unsaved Condition to preview, nil for every Contact, and the Channel of a
-// Broadcast the audience is asked for, with the Integration it routes through (nil: the Channel's
-// default). Without a Channel the preview counts the match alone.
+// Broadcast with its already resolved Integration id (0 for none). Without a Channel only the match is counted.
 type PreviewInput struct {
 	Condition     *conditiontree.Segment
 	Channel       *channels.Channel
-	IntegrationID *int64
+	IntegrationID int64
 }
 
 // Counts is what a Segment's Condition counts, previewed or stored: the Contacts it matches, the
 // ones it leaves out because their engagement is unknown (ADR 0123), and, when a Channel was asked
 // for, how many of the matching ones a Broadcast there would take now
-// (eligibility.Module.BroadcastAudience).
+// (eligibility.BroadcastAudience).
 type Counts struct {
 	Count int
 	// UnknownEngagement is the Contacts left out because a count of their opens or clicks is
@@ -180,7 +178,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	if in.Channel == nil {
 		return res, nil
 	}
-	reached, err := s.eligibility.BroadcastAudience(ctx, ws, *in.Channel, in.IntegrationID)
+	reached, err := eligibility.BroadcastAudience(*in.Channel, in.IntegrationID)
 	if err != nil {
 		return Counts{}, err
 	}

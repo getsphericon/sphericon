@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -76,7 +77,7 @@ func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if err != nil {
 		return Route{}, err
 	}
-	integ, err := messaging.Integration(ctx, s, ch, integrationID)
+	integ, err := integrations.NewRoutes().ForSend(ctx, s, ch, integrationID)
 	if err != nil && !errors.Is(err, messaging.ErrNoProvider) {
 		return Route{}, fmt.Errorf("outbound: load integration: %w", err)
 	}

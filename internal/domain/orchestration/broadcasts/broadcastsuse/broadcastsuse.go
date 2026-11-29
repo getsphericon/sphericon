@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
 // Module is the Broadcasts' reader of their Definition use and Live use (docs/architecture/modules.md,
@@ -74,7 +74,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 	if err != nil {
 		return nil, err
 	}
-	through := messaging.NewThroughs(l.Scope())
+	through := integrations.NewThroughs(l.Scope())
 	sends := make([]liveuse.Send, 0, len(live))
 	for _, b := range live {
 		integ, err := through.Of(ctx, b.Channel, b.IntegrationID)

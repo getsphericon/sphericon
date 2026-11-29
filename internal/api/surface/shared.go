@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -54,13 +55,14 @@ type Shared struct {
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
 	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues      *orders.Revenues
-	Contacts      *contacts.Module
-	Erasure       *contacterasure.UseCase
-	Segments      *segments.Module
-	SegmentSaving *segmentsaving.UseCase
-	Tags          *tags.Module
-	TagDeletion   *tagdeletion.UseCase
+	Revenues       *orders.Revenues
+	Contacts       *contacts.Module
+	Erasure        *contacterasure.UseCase
+	Segments       *segments.Module
+	SegmentSaving  *segmentsaving.UseCase
+	SegmentPreview *segmentpreview.UseCase
+	Tags           *tags.Module
+	TagDeletion    *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).

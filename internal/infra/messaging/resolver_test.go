@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
@@ -23,7 +24,7 @@ func newTestCipher(t *testing.T) *secrets.Cipher {
 	return c
 }
 
-// Resolver loads the workspace's default email integration, decrypts it and
+// Resolver decrypts the workspace's selected email integration and
 // builds a live EmailSender via the catalog. Workspace 1 ("acme") is seeded with
 // a default SMTP integration.
 func TestResolverEmailSender(t *testing.T) {
@@ -33,7 +34,7 @@ func TestResolverEmailSender(t *testing.T) {
 	resolver := messaging.NewResolver(env.Cipher, registry.Default())
 
 	s := env.DB.Scoped(fixtures.AcmeID)
-	integ, err := messaging.Integration(ctx, s, channels.Email, nil)
+	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
 	require.NoError(t, err)
 
 	sender, err := resolver.EmailSender(ctx, s, integ)
@@ -41,29 +42,13 @@ func TestResolverEmailSender(t *testing.T) {
 	assert.NotNil(t, sender)
 }
 
-// A workspace without any integration has no default to resolve.
+// Without a selected Integration the Resolver has no sender to build.
 func TestResolverNoDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	// The Globex fixture tenant has no integration.
 	resolver := messaging.NewResolver(newTestCipher(t), registry.Default())
 
-	_, err := messaging.Integration(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, nil)
+	_, err := resolver.EmailSender(t.Context(), env.DB.Scoped(fixtures.GlobexID), nil)
 	require.ErrorIs(t, err, messaging.ErrNoProvider)
-
-	_, err = resolver.EmailSender(ctx, env.DB.Scoped(fixtures.GlobexID), nil)
-	require.ErrorIs(t, err, messaging.ErrNoProvider)
-
-	// A named Integration of another Workspace, or one that is disabled, is no provider either.
-	other := env.DB.Scoped(fixtures.GlobexID)
-	acme := int64(fixtures.IntegrationAcmeMailgunID)
-	_, err = messaging.Integration(ctx, other, channels.Email, &acme)
-	require.ErrorIs(t, err, messaging.ErrNoProvider, "another Workspace's Integration")
-
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(ctx)
-	_, err = messaging.Integration(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, &acme)
-	require.ErrorIs(t, err, messaging.ErrNoProvider, "a disabled Integration")
 }
 
 // A stored configuration that builds no sender is ErrUnusableConfig, whichever step refuses it: one
@@ -73,7 +58,7 @@ func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	integ, err := messaging.Integration(ctx, s, channels.Email, nil)
+	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
 	require.NoError(t, err)
 	unreadable, err := env.Cipher.Encrypt([]byte("not a configuration"))
 	require.NoError(t, err)
