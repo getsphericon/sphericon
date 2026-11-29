@@ -144,3 +144,64 @@ func FuzzOf(f *testing.F) {
 		assert.Empty(t, malformed, "every host has a use, and either a normalized host or its URL as written")
 	})
 }
+
+// hostsOfSMS lists the hosts of an SMS whose text is text.
+func hostsOfSMS(text string) []contenthosts.Host {
+	return contenthosts.List(contenthosts.Of(contenthosts.Message{Channel: channels.SMS, Text: text}))
+}
+
+// An SMS reaches the hosts of the links the SMS renderer finds in its text: a link whose host a
+// merge tag writes is decided per recipient, a merge tag after the host leaves it as written, and
+// a link with no http(s) scheme is no link of an SMS.
+func TestAnSMSListsTheHostsOfItsLinks(t *testing.T) {
+	got := hostsOfSMS(`Sale! https://Shop.ACME.com/sale?id={{ contact.id }}. Yours: https://{{ contact.shop }}/x ` +
+		`or (https://news.acme.com/a) www.plain.acme.com mailto:hi@acme.com https://shop.acme.com:443/b`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("news.acme.com", contenthosts.Link),
+		host("shop.acme.com", contenthosts.Link),
+		perRecipient("https://{{ contact.shop }}/x", contenthosts.Link),
+	}, got)
+}
+
+// A Telegram message reaches the hosts of its text's links, of the URLs its text holds bare (a
+// Telegram client makes them links) and of its buttons, as links, and the host of its image, as an
+// image. A link with no http(s) scheme (mailto:, tel:, tg:) reaches no host, and neither does a URL
+// inside a link's own text or inside code.
+func TestATelegramMessageListsItsTextLinksButtonsAndImage(t *testing.T) {
+	got := contenthosts.List(contenthosts.Of(contenthosts.Message{
+		Channel: channels.Telegram,
+		Text: `<b>New course</b> <a href="https://Learn.ACME.com/sql">here</a>, ` +
+			`<a href="https://{{ contact.shop }}/x">yours</a>, see https://blog.acme.com/post. ` +
+			`<a href="https://read.acme.com">https://shadow.acme.com</a> <code>https://code.acme.com</code> ` +
+			`<a href="tg://resolve?domain=acme">bot</a> <a href="mailto:hi@acme.com">mail</a>`,
+		ImageURL: "https://cdn.acme.com/cover.png",
+		Buttons:  []string{"https://shop.acme.com/buy", "https://cdn.acme.com/catalog"},
+	}))
+
+	assert.Equal(t, []contenthosts.Host{
+		host("blog.acme.com", contenthosts.Link),
+		host("cdn.acme.com", contenthosts.Link, contenthosts.Image),
+		host("learn.acme.com", contenthosts.Link),
+		host("read.acme.com", contenthosts.Link),
+		host("shop.acme.com", contenthosts.Link),
+		perRecipient("https://{{ contact.shop }}/x", contenthosts.Link),
+	}, got)
+}
+
+func FuzzOfText(f *testing.F) {
+	for _, text := range []string{
+		`Sale https://Shop.acme.com/x?id={{ contact.id }}, and https://{{ host }}/y.`,
+		`<a href="https://a.test">https://b.test</a> https://c.test <code>https://d.test</code> <a href="tg://x">t</a>`,
+		`(https://e.test/a(b)) https://{% if a %}f.test{% endif %}/ <a href="//g.test">g</a>`,
+	} {
+		f.Add(text)
+	}
+	f.Fuzz(func(t *testing.T, text string) {
+		hosts := contenthosts.List(append(
+			contenthosts.Of(contenthosts.Message{Channel: channels.SMS, Text: text}),
+			contenthosts.Of(contenthosts.Message{Channel: channels.Telegram, Text: text, ImageURL: text, Buttons: []string{text}})...))
+		malformed := lo.Reject(hosts, func(h contenthosts.Host, _ int) bool { return wellFormed(h) })
+		assert.Empty(t, malformed, "every host has a use, and either a normalized host or its URL as written")
+	})
+}
