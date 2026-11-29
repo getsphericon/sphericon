@@ -1,0 +1,21 @@
+id: no-source-path-from-caller
+language: Go
+severity: error
+message: "A file is located from runtime.Caller's source path; fix: from a test, resolve it against the working directory (go test runs in the package's directory), or find go.mod above it"
+note: >-
+  The build runs with -trimpath (GOFLAGS in .mise.toml), so every checkout shares the Go build
+  cache. The file runtime.Caller reports is then the import path
+  (github.com/getsphericon/sphericon/...), not a path on disk. The program counter and the
+  function name it returns are unaffected.
+rule:
+  any:
+    - pattern: '$PC, $FILE, $LINE, $OK := runtime.Caller($$$)'
+    - pattern: '$PC, $FILE, $LINE, $OK = runtime.Caller($$$)'
+constraints:
+  FILE:
+    regex: '^[^_]'
+files:
+  - '**/*.go'
+ignores:
+  - ent/**
+  - gen/**

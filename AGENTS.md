@@ -88,7 +88,7 @@ pull request's CI.
   (`mise run test -- ./internal/foo/...`, or `-run <name>` for one test); on the frontend the
   affected test files (`mise run test:frontend:logic`, or vitest on a path). No `./...`, no
   `test:frontend`, `test:cover`, `test:race` or `test:e2e` unless the change is to the harness itself
-  or to something every package uses. A compile error shows in seconds with `go vet <packages>`;
+  or to something every package uses. A compile error shows in seconds with `go vet <the packages changed>`;
   `mise run test` waits for the heavy queue and the test database.
 - Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
@@ -192,10 +192,11 @@ The rest of this file is for maintainers and the agents they run: how work lands
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish
   ("заливай", "завершай", "land it"): push to `main` as above if they asked for that, otherwise run
-  `mise run land`, wait for CI (`gh pr checks --watch`) and
-  merge with `gh pr merge --squash`. The ruleset merges only a pull request that holds the latest
-  `main`: when GitHub refuses it as behind, run `gh pr update-branch --rebase`, which also catches a
-  number another branch took meanwhile (an ADR's), wait for CI again, then merge. The repository squashes with the pull request title, which is a
+  `mise run land`, then `mise run pr:wait -- --merge` in the background and wait for it to exit. It
+  waits for CI, prints only the red checks with their failed logs, and squashes once every check
+  passed. The ruleset merges only a pull request that holds the latest `main`, so when GitHub reports
+  it behind, pr:wait runs `gh pr update-branch --rebase`, which also catches a number another branch
+  took meanwhile (an ADR's), and waits for CI again. The repository squashes with the pull request title, which is a
   Conventional Commit, and release-please reads it. A pull request of the maintainer that touches a
   `CODEOWNERS` path merges with plain `gh pr merge --squash`, no bypass (#664 did). If GitHub refuses
   for want of the owner's review, ask the user before `--admin`. A red or missing check is fixed, never

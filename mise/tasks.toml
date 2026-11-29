@@ -202,8 +202,16 @@ arg "[issue]" var=#true help="the issues the work closes"
 '''
 run = "node mise/scripts/land.ts"
 
+["pr:wait"]
+description = "Wait for a pull request's CI (this branch's by default) and print only the red checks with their failed logs' tails; --merge squashes it once green, rebasing it first when it is behind main. Exits 1 on a red check: run it in the background and wait for it to exit"
+usage = '''
+flag "--merge" help="squash-merge the pull request once every check passed"
+arg "[pr]" help="the pull request number (the current branch's by default)"
+'''
+run = "node mise/scripts/pr-wait.ts"
+
 # worktrees:prune, worktrees:rm and worktrees:gc drop databases on the one shared Postgres, prune the
-# daemon state and may empty the Go build cache, so they take turns under one lock, whichever checkout
+# daemon state and may trim the Go build cache, so they take turns under one lock, whichever checkout
 # runs them (the daily sweep db:up starts in the background included; prune holds it for the gc it runs).
 ["worktrees:prune"]
 description = "Remove clean worktrees whose branch is already on main (merged, squashed ones too), then run worktrees:gc; dry run unless --apply"
@@ -287,7 +295,7 @@ mise daemons prune --yes
 '''
 
 ["worktrees:gc"]
-description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune), and empty the Go build cache once it outgrows SPHERICON_GO_CACHE_LIMIT_GB (default 40); idempotent, dry run unless --apply"
+description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune), and trim the Go build cache to the entries used within a day once it outgrows SPHERICON_GO_CACHE_LIMIT_GB (default 40); idempotent, dry run unless --apply"
 lock = "sphericon-worktrees"
 usage = 'flag "--apply" help="actually drop and prune, instead of listing"'
 quiet = true
@@ -362,20 +370,21 @@ fi
 #    data). Live checkouts, the primary and its Postgres included, are never touched.
 if [ -z "$apply" ]; then mise daemons prune --dry-run; else mise daemons prune --yes; fi
 
-# 4. The Go build cache. Every worktree sits in a directory of its own and the paths are part of
-#    the cache keys, so each one compiles everything again and the cache grows by gigabytes a
-#    worktree; Go itself trims only what went unused for five days. Past the limit it is emptied:
-#    the next build of each checkout fills it again, and one running right then may fail once.
+# 4. The Go build cache. GOFLAGS=-trimpath (.mise.toml) keeps the worktrees' paths out of its keys,
+#    so checkouts of the same code share entries; Go itself trims only what went unused for five
+#    days. Past the limit, the entries unused for a day go: Go touches an entry it uses (at most
+#    once an hour), so a build running meanwhile keeps what it reads, where `go clean -cache` would
+#    pull it from under the build.
 cache=$(go env GOCACHE)
 limit_gb=${SPHERICON_GO_CACHE_LIMIT_GB:-40}
 used_gb=$(( $(du -sk "$cache" 2>/dev/null | cut -f1) / 1024 / 1024 ))
 if [ "$used_gb" -le "$limit_gb" ]; then
   echo "keep    Go build cache ($used_gb GB, limit $limit_gb GB)"
 elif [ -z "$apply" ]; then
-  echo "would empty the Go build cache ($used_gb GB, limit $limit_gb GB)"
+  echo "would trim the Go build cache to the entries used within a day ($used_gb GB, limit $limit_gb GB)"
 else
-  go clean -cache || echo "go: the build cache was not emptied completely (a build was writing to it)" >&2
-  echo "emptied the Go build cache ($used_gb GB, limit $limit_gb GB)"
+  find "$cache" -mindepth 2 -type f -mmin +1440 -delete
+  echo "trimmed the Go build cache to the entries used within a day ($used_gb GB before, now $(( $(du -sk "$cache" | cut -f1) / 1024 / 1024 )) GB)"
 fi
 '''
 
@@ -556,19 +565,36 @@ run = "go run ./tools/pagegen"
 run = "pnpm run i18n:types"
 
 ["generate:backend"]
-description = "OpenAPI/ent -> Go (ent, ogen, goverter)"
+description = "OpenAPI/ent -> Go: generate:ent, generate:ogen, then generate:goverter"
+run = [{ task = "generate:ent" }, { task = "generate:ogen" }, { task = "generate:goverter" }]
+
 # entc and goverter run with Go 1.27's json v2 experiment off: with it on, json.RawMessage is an
 # alias of jsontext.Value and both write `jsontext.Value` where the committed code (and CI's
-# generate:check) has `json.RawMessage`. A goverter run of its own sets it as well:
-# `GOEXPERIMENT=nojsonv2 go run ./tools/goverter gen <package>`. ogen (since v1.25) needs it off no
-# longer, but runs with it all the same.
+# generate:check) has `json.RawMessage`. ogen (since v1.25) needs it off no longer, but runs with
+# it all the same.
+["generate:ent"]
+description = "ent/schema + ent/template -> Go (ent/, through entc and internal/entgen); the one to run after an ent/schema edit, before db:generate"
+env = { GOEXPERIMENT = "nojsonv2" }
+dir = "{{config_root}}/ent"
+run = "heavy -- go run -mod=mod entc.go"
+
+["generate:ogen"]
+description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
-  "cd ent && heavy -- go run -mod=mod entc.go",
   "for api in site external collect staff staffee service; do heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean openapi/$api.openapi.json || exit 1; done",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
-  "heavy -- go run ./tools/goverter gen ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping",
 ]
+
+["generate:goverter"]
+description = "Converter interfaces -> Go (goverter, the resource DTOs and problem mapping); pass packages after `--` to regenerate only them"
+env = { GOEXPERIMENT = "nojsonv2" }
+usage = 'arg "[packages]" var=#true help="the packages whose converters to generate (every Converter package by default)"'
+run = '''
+eval "set -- ${usage_packages:-}"
+[ $# -gt 0 ] || set -- ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping
+heavy -- go run ./tools/goverter gen "$@"
+'''
 
 ["generate:mocks"]
 description = "Go interfaces -> test mocks (moq, *_gen_test.go next to the tests that use them)"
@@ -688,13 +714,17 @@ fi
 description = "Each named issue, or every open ready-for-agent issue, is ready for an agent: an ADR it names (by number, or by a term of an ADR no ticket builds, its `terms:`) whose `build:` says it is not built is waited for (a native edge to a ticket that builds it, or to a slice of one) or waived (`Without ADR <NNNN>: <why>`), each open issue its `Blocked by` line names has a native edge, and a spec has slices. Reads the tracker with gh; .github/workflows/tickets.yml runs it with --apply"
 run = "go run ./tools/ticketcheck issues"
 
+["tickets:frontier"]
+description = "What can be taken next: every spec (with its tickets startable now) and every standalone ready-for-agent ticket, those that wait for nothing outside them first, then by how many open tickets they unlock; one GraphQL query through gh"
+run = "go run ./tools/ticketcheck frontier"
+
 ["tickets:graph"]
 description = "Every open issue with its native blockers, how many tickets it waits for (blockers' blockers included), the edges to a whole spec rather than its slice and the edges another edge already implies, longest wait first; one GraphQL query through gh"
 run = "go run ./tools/ticketcheck graph"
 
 ["check:arch"]
 description = "Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core imports neither a surface nor ee, no domain module imports a use case and no use case another, only a use case imports an unchecked operation (the `<module>unchecked` subpackages), only the packages of the raw-client list (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only the wiring imports samber/do, a route file never imports a page, shared UI never imports a page, the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every package a file imports is declared in its package.json, and no allowance goes unused (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement; `easement propose <from> <to>` judges an import before it is written, `easement check --format json` for a machine-readable report)"
-run = "easement check --suggest"
+run = "heavy -- easement check --suggest"
 
 ["check:upgrade"]
 description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` line in its `BREAKING CHANGE:` footer (tools/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"

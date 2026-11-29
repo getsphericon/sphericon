@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"hash/fnv"
 	"net/url"
+	"os"
 	"path/filepath"
-	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -267,10 +267,22 @@ var sharedDatabaseURL = sync.OnceValues(func() (string, error) {
 	return cfg.DatabaseURL, nil
 })
 
-func projectRoot() string {
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		panic("testhelper: cannot locate its own source to find the project root")
+// projectRoot is the nearest directory above the test's working directory (its package's) that
+// holds go.mod. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
+// so runtime.Caller reports the import path, not a file on disk.
+var projectRoot = sync.OnceValue(func() string {
+	dir, err := os.Getwd()
+	if err != nil {
+		panic(fmt.Sprintf("testhelper: working directory: %v", err))
 	}
-	return filepath.Join(filepath.Dir(file), "..", "..")
-}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			panic("testhelper: no go.mod above the working directory")
+		}
+		dir = parent
+	}
+})

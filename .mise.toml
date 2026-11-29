@@ -150,6 +150,11 @@ PORT = "{{ env.BACKEND_PORT }}"
 # daemons), so ports with no daemon of their own (this one, SMTP) are derived from it.
 SPHERICON_METRICS_ADDR = "127.0.0.1:{{ env.BACKEND_PORT | int - 3300 + 9090 }}"
 CGO_ENABLED = "0"
+# Without -trimpath a package's directory is part of its build cache key, so every worktree compiled
+# the whole module again into the one shared cache (~2 GB and minutes a worktree). With it a second
+# checkout of the same code builds from the cache. A source path then reads as the import path
+# (github.com/getsphericon/sphericon/...), so code never locates files through runtime.Caller.
+GOFLAGS = "-trimpath"
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the
 # pre-commit hook, check:security) reads it from here.
 BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"

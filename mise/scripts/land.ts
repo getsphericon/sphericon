@@ -127,7 +127,7 @@ if (existing === '') {
 }
 
 process.stdout.write(
-  `Pushed ${branch}. Merge the pull request once CI is green (squash, the title is the commit). ` +
+  `Pushed ${branch}. \`mise run pr:wait -- --merge\` waits for CI and squashes it once green. ` +
     `Afterwards, from the primary checkout (it drops the databases too):\n` +
     `  mise run worktrees:rm ${output('git', ['rev-parse', '--show-toplevel'])}\n` +
     '  git fetch origin && git rebase origin/main\n',

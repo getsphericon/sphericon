@@ -1,0 +1,14 @@
+id: no-source-path-from-caller
+snapshots:
+  "func root() (file string) {\n\tvar ok bool\n\t_, file, _, ok = runtime.Caller(0)\n\t_ = ok\n\treturn file\n}\n":
+    labels:
+      - source: _, file, _, ok = runtime.Caller(0)
+        style: primary
+        start: 42
+        end: 76
+  "func root() string {\n\t_, file, _, _ := runtime.Caller(0)\n\treturn filepath.Dir(file)\n}\n":
+    labels:
+      - source: _, file, _, _ := runtime.Caller(0)
+        style: primary
+        start: 22
+        end: 56
