@@ -148,6 +148,7 @@ const integrationsOptions = (workspaceId: string) =>
 function IntegrationsList({
   workspaceId,
   canManage,
+  channelFilter,
   onMakeDefault,
   onEditLimits,
   onCredentials,
@@ -155,6 +156,7 @@ function IntegrationsList({
   onDelete,
 }: {
   workspaceId: string
+  channelFilter?: IntegrationChannel | undefined
   canManage: boolean
   onMakeDefault: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
@@ -163,7 +165,8 @@ function IntegrationsList({
   onDelete: (record: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
-  const records = useSuspenseQuery(integrationsOptions(workspaceId)).data
+  const { data } = useSuspenseQuery(integrationsOptions(workspaceId))
+  const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
   const warnings = useProviderLimitWarnings()
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -173,10 +176,12 @@ function IntegrationsList({
   }
   // One list per Channel that has a provider, each with its own default; none yet is one empty list.
   const present = CHANNELS.filter((channel) => records.some((r) => r.channel === channel))
-  const groups = (present.length === 0 ? (['email'] as const) : present).map((channel) => ({
-    channel,
-    rows: records.filter((r) => r.channel === channel),
-  }))
+  const groups = (present.length === 0 ? ([channelFilter ?? 'email'] as const) : present).map(
+    (channel) => ({
+      channel,
+      rows: records.filter((r) => r.channel === channel),
+    }),
+  )
   // One alert per kind of warning, naming every provider it applies to, so a Workspace with
   // several providers gets at most one block per kind.
   const alerts = warnings.flatMap((copy) => {
@@ -235,7 +240,7 @@ function IntegrationsList({
 
       {groups.map(({ channel, rows }) => (
         <Stack key={channel} gap="xs" mb="md">
-          {groups.length > 1 || channel !== 'email' ? (
+          {!channelFilter && (groups.length > 1 || channel !== 'email') ? (
             <Title order={5}>{channelLabels[channel]}</Title>
           ) : null}
           <DataTable
@@ -332,8 +337,27 @@ function linkedIntegration(
   return records?.find((r) => r.id === id && hasCredentials(r)) ?? null
 }
 
+function ProviderInstructions({ channel }: { channel: IntegrationChannel | undefined }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {!channel && (
+        <Text c="dimmed" size="sm" mb="xs">
+          {t(($) => $.settings.integrations.description)}
+        </Text>
+      )}
+      {(!channel || channel === 'sms') && (
+        <Text c="dimmed" size="sm" mb="md">
+          {t(($) => $.settings.integrations.carrierRegistration)}
+        </Text>
+      )}
+    </>
+  )
+}
+
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
+  channelFilter?: IntegrationChannel | undefined
   // The id of an Integration whose credentials open on arrival (a link that names it), and what
   // closing them does to that link.
   linkedId?: string | undefined
@@ -342,6 +366,7 @@ interface IntegrationsSectionProps {
 
 export function IntegrationsSection({
   workspace,
+  channelFilter,
   linkedId,
   onLinkedClosed,
 }: IntegrationsSectionProps) {
@@ -471,12 +496,7 @@ export function IntegrationsSection({
           </Button>
         ) : null}
       </Group>
-      <Text c="dimmed" size="sm" mb="xs">
-        {t(($) => $.settings.integrations.description)}
-      </Text>
-      <Text c="dimmed" size="sm" mb="md">
-        {t(($) => $.settings.integrations.carrierRegistration)}
-      </Text>
+      <ProviderInstructions channel={channelFilter} />
 
       <QueryBoundary
         fallback={<TableSkeleton />}
@@ -484,6 +504,7 @@ export function IntegrationsSection({
       >
         <IntegrationsList
           workspaceId={workspaceId}
+          channelFilter={channelFilter}
           canManage={canManageIntegrations}
           onMakeDefault={(record) =>
             defaultMutation.mutate({
@@ -622,31 +643,33 @@ export function IntegrationsSection({
           ) : null}
           {tile === null ? (
             <Stack>
-              {TILES.map((kind) => (
-                <UnstyledButton
-                  key={kind}
-                  aria-label={providerLabels[kind].title}
-                  onClick={() => {
-                    form.setFieldValue('provider', providerOf(kind))
-                    form.setFieldValue('endpoint', '')
-                    setTile(kind)
-                  }}
-                >
-                  <Paper withBorder p="md">
-                    <Group wrap="nowrap">
-                      <ThemeIcon variant="light" size="xl" radius="md">
-                        {providerLabels[kind].icon}
-                      </ThemeIcon>
-                      <Stack gap={2}>
-                        <Text fw={600}>{providerLabels[kind].title}</Text>
-                        <Text size="sm" c="dimmed">
-                          {providerLabels[kind].hint}
-                        </Text>
-                      </Stack>
-                    </Group>
-                  </Paper>
-                </UnstyledButton>
-              ))}
+              {TILES.filter((kind) => !channelFilter || channelOf(kind) === channelFilter).map(
+                (kind) => (
+                  <UnstyledButton
+                    key={kind}
+                    aria-label={providerLabels[kind].title}
+                    onClick={() => {
+                      form.setFieldValue('provider', providerOf(kind))
+                      form.setFieldValue('endpoint', '')
+                      setTile(kind)
+                    }}
+                  >
+                    <Paper withBorder p="md">
+                      <Group wrap="nowrap">
+                        <ThemeIcon variant="light" size="xl" radius="md">
+                          {providerLabels[kind].icon}
+                        </ThemeIcon>
+                        <Stack gap={2}>
+                          <Text fw={600}>{providerLabels[kind].title}</Text>
+                          <Text size="sm" c="dimmed">
+                            {providerLabels[kind].hint}
+                          </Text>
+                        </Stack>
+                      </Group>
+                    </Paper>
+                  </UnstyledButton>
+                ),
+              )}
             </Stack>
           ) : null}
         </Modal>

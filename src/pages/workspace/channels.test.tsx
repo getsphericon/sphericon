@@ -1,0 +1,48 @@
+import { expect, test } from 'vitest'
+
+import {
+  handleSiteIntegrationsList,
+  handleSiteWorkspacesList,
+} from '../../generated/site/msw.gen.ts'
+import { Route } from '../../routes/workspaces/$workspaceId/channels.tsx'
+import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { worker } from '../../test/worker.ts'
+import { ChannelsPage } from './channels.tsx'
+
+const mount = routeMount(Route, { workspaceId: 'TestWs01' })
+
+test('shows every channel before setup and distinguishes disabled providers', async () => {
+  worker.use(
+    handleSiteIntegrationsList({ body: [emailIntegration(testId(1), 'SMTP', { enabled: false })] }),
+  )
+  const { screen } = await renderWithRouter(<ChannelsPage />, mount)
+
+  const channels = [
+    ['email', 'Email'],
+    ['telegram', 'Telegram'],
+    ['sms', 'SMS'],
+  ] as const
+  await Promise.all(
+    channels.map(async ([channel, label]) => {
+      await expect
+        .element(screen.getByRole('link', { name: label, exact: true }))
+        .toHaveAttribute('href', withSearch(mount, { channel }).initialPath)
+    }),
+  )
+  await expect.element(screen.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect.poll(() => screen.getByText('Not connected', { exact: true }).all().length).toBe(2)
+})
+
+test('SMS setup offers the SMS provider', async () => {
+  worker.use(
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+  )
+  const { screen } = await renderWithRouter(<ChannelsPage />, withSearch(mount, { channel: 'sms' }))
+  await screen.getByRole('button', { name: 'Connect provider' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByRole('button', { name: /Twilio/ })).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'SMTP' })).not.toBeInTheDocument()
+})

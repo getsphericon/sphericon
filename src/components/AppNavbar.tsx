@@ -5,6 +5,7 @@ import {
   IconBolt,
   IconBrowser,
   IconChartBar,
+  IconMessages,
   IconForms,
   IconLayoutBottombar,
   IconLayoutDashboard,
@@ -40,6 +41,7 @@ import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/aut
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/channels.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
@@ -99,10 +101,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     },
   ]
 
-  // Email-only sections live under one group: the other channels (SMS, loyalty, forms, bots) get
-  // groups of their own beside it. Automations and Rules stay out of it: they span channels.
   const emails = [
-    { route: broadcastsRoute, label: t(($) => $.nav.broadcasts), icon: <IconMailbox size={18} /> },
     { route: templatesRoute, label: t(($) => $.nav.templates), icon: <IconTemplate size={18} /> },
     {
       route: transactionalEmailsRoute,
@@ -162,6 +161,16 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
       >
         {people.map((item) => link(item))}
       </NavLink>
+      {link({
+        route: broadcastsRoute,
+        label: t(($) => $.nav.broadcasts),
+        icon: <IconMailbox size={18} />,
+      })}
+      {link({
+        route: channelsRoute,
+        label: t(($) => $.nav.channels),
+        icon: <IconMessages size={18} />,
+      })}
       <NavLink
         label={t(($) => $.nav.emails)}
         leftSection={<IconMail size={18} />}

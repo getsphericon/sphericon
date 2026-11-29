@@ -254,6 +254,11 @@ func WorkspacesWorkspaceIdCapturedMessagesMessageId(workspaceId, messageId strin
 	return applink.NewEndpoint("/workspaces/{workspaceId}/captured-messages/{messageId}").Link(workspaceId, messageId)
 }
 
+// WorkspacesWorkspaceIdChannels is the link of the app's page /workspaces/$workspaceId/channels.
+func WorkspacesWorkspaceIdChannels(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/channels").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdContacts is the link of the app's page /workspaces/$workspaceId/contacts.
 func WorkspacesWorkspaceIdContacts(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts").Link(workspaceId)

@@ -72,9 +72,13 @@ test('the people group is open on one of its pages', async () => {
 test('the email sections sit under one group, closed until one of them is viewed', async () => {
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
 
+  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Channels', exact: true }))
+    .toHaveAttribute('href', '/workspaces/AcmeWs01/channels')
   await expect.element(screen.getByText('Emails', { exact: true })).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Broadcasts', exact: true }))
+    .element(screen.getByRole('link', { name: 'Templates', exact: true }))
     .not.toBeInTheDocument()
 })
 
@@ -84,7 +88,7 @@ test('the email group is open on one of its pages', async () => {
     routeMount(transactionalEmailsRoute, { workspaceId: 'AcmeWs01' }),
   )
 
-  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Templates', exact: true })).toBeVisible()
 })
 
 test('the workflow group is open on one of its pages', async () => {
