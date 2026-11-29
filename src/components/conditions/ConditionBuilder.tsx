@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QueryBuilder } from 'react-querybuilder'
-import type { Field, Operator } from 'react-querybuilder'
+import type { Field, Operator, Translations } from 'react-querybuilder'
 
 import {
   siteAutomationsListOptions,
@@ -138,6 +138,28 @@ function propertyField(t: TFunction): Field {
 // Segment's tests the Contact, a Rule's also a property of the Event that fired it, a Branch path's
 // and a Wait for event's a property of the Event its Enrollment began with, and an Event filter only
 // the properties of the Event it is about.
+// The builder's own controls in the UI's language: a selector's title is its name to assistive
+// technology, and the adders and removers are buttons.
+function builderTranslations(t: TFunction): Partial<Translations> {
+  return {
+    fields: { title: t(($) => $.conditions.builder.field) },
+    operators: { title: t(($) => $.conditions.builder.operator) },
+    value: { title: t(($) => $.conditions.builder.value) },
+    values: { title: t(($) => $.conditions.builder.values) },
+    combinators: { title: t(($) => $.conditions.builder.combinator) },
+    addRule: {
+      label: t(($) => $.conditions.builder.addRule),
+      title: t(($) => $.conditions.builder.addRuleTitle),
+    },
+    addGroup: {
+      label: t(($) => $.conditions.builder.addGroup),
+      title: t(($) => $.conditions.builder.addGroupTitle),
+    },
+    removeRule: { label: '⨯', title: t(($) => $.conditions.builder.removeRule) },
+    removeGroup: { label: '⨯', title: t(($) => $.conditions.builder.removeGroup) },
+  }
+}
+
 const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Field[]> = {
   segment: (_t, contact) => contact,
   rule: (t, contact) => [...contact, propertyField(t)],
@@ -268,6 +290,7 @@ export function ConditionBuilder({
     ...siteCustomFieldsListOptions({ path: { workspaceId } }),
     enabled: testsContact(place),
   })
+  const translations = useMemo(() => builderTranslations(t), [t])
   const fields = useMemo<Field[]>(() => {
     const customFields = (customFieldsQuery.data?.items ?? []).map<Field>((f) => ({
       name: customFieldId(f.key),
@@ -330,6 +353,7 @@ export function ConditionBuilder({
           defaultQuery={initialQuery}
           enableMountQueryChange={false}
           controlElements={{ valueEditor: ConditionValueEditor }}
+          translations={translations}
           context={context}
           onQueryChange={(q) => {
             const next = toDraft(q, timeZone)
