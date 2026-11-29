@@ -167,6 +167,8 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 
   await expect.poll(() => published).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+  // The second confirmation read the review again, not the one the first showed.
+  expect(reviewed).toEqual([testId(2), testId(2)])
 })
 
 test('a Publish refused for the missing postal address links to the setting', async () => {
