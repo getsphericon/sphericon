@@ -110,10 +110,9 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 			Destination: target.Destination, Source: target.Source, Via: st.via, At: st.at,
 		})
 	} else {
-		automationID, _ := eligibility.ParseAutomationSource(target.Source)
 		stopped, err = u.stops.StopEmail(ctx, sc, channelstop.EmailStop{
 			Destination: target.Destination, Source: target.Source, Via: st.via, At: st.at, ContactID: target.ContactID,
-			BroadcastID: target.BroadcastID, AutomationID: automationID, OutboundMessageID: target.OutboundMessageID,
+			BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
 		})
 	}
 	if err != nil || !stopped.Recorded() {

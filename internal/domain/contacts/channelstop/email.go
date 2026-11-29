@@ -18,17 +18,17 @@ import (
 )
 
 // EmailStop is an opt-out of an email address from a sending source, with the ids of the link it
-// was made by for email.unsubscribed to carry: the Contact, the Broadcast, the Automation and the
-// Outbound message the link names. An opt-out made by hand or brought by an import names the
-// Contact whose address it is, if any, and nothing else.
+// was made by for email.unsubscribed to carry: the Contact, the Broadcast and the Outbound message
+// the link names. An opt-out made by hand or brought by an import names the Contact whose address
+// it is, if any, and nothing else. The Automation email.unsubscribed names is the source's.
 type EmailStop struct {
 	// Destination is the address in its Email case (emailcase.Of).
 	Destination, Source string
 	// Via is how the person opted out: one of events.UnsubscribedBy*.
 	Via string
 	// At is when the person opted out (ADR 0154).
-	At                                                      time.Time
-	ContactID, BroadcastID, AutomationID, OutboundMessageID int64
+	At                                        time.Time
+	ContactID, BroadcastID, OutboundMessageID int64
 }
 
 // EmailStopped is what StopEmail recorded: whether it wrote a new opt-out, and the
@@ -84,16 +84,17 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 }
 
 // PublishEmailStop records email.unsubscribed for an opt-out StopEmail wrote, with how and when it
-// was made and the ids it names; one that wrote nothing records nothing. Run it inside the bus
-// transaction of the stop.
+// was made, the ids it names and the Automation of an Automation's source; one that wrote nothing
+// records nothing. Run it inside the bus transaction of the stop.
 func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailStopped) error {
 	if !d.recorded {
 		return nil
 	}
 	st := d.stop
+	automationID, _ := eligibility.ParseAutomationSource(st.Source)
 	return m.bus.PublishIn(ctx, s, &events.EmailEngagement{
 		Action: systemevent.EmailUnsubscribed, WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
-		Email: st.Destination, BroadcastID: st.BroadcastID, AutomationID: st.AutomationID,
+		Email: st.Destination, BroadcastID: st.BroadcastID, AutomationID: automationID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,
 	})
 }
