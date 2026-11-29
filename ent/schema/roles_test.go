@@ -406,7 +406,7 @@ func standInProblems(t *testing.T, dirs []string) [][]string {
 // same rules.
 func TestTheAnalyzersStandInsCarryTheirManifest(t *testing.T) {
 	dirs := []string{
-		"../../tools/analyzers/entrywrite/testdata/src/github.com/getsphericon/sphericon/ent",
+		"../../tools/analyzers/entityaccess/testdata/src/github.com/getsphericon/sphericon/ent",
 		"../../tools/analyzers/statemoment/testdata/src/github.com/getsphericon/sphericon/ent",
 		"../../tools/analyzers/entityupdate/testdata/src/github.com/getsphericon/sphericon/ent",
 	}
