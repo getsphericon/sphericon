@@ -13,10 +13,35 @@ import (
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
+	var siteapiProblemCode site.ProblemCode
+	switch source {
+	case validation.CodeAcceptancePending:
+		siteapiProblemCode = site.ProblemCodeAcceptancePending
+	case validation.CodeConfirmationEmailRequired:
+		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
+	case validation.CodeEmailVerificationRequired:
+		siteapiProblemCode = site.ProblemCodeEmailVerificationRequired
+	case validation.CodeMigrationsPending:
+		siteapiProblemCode = site.ProblemCodeMigrationsPending
+	case validation.CodePermissionRequired:
+		siteapiProblemCode = site.ProblemCodePermissionRequired
+	case validation.CodePostalAddressRequired:
+		siteapiProblemCode = site.ProblemCodePostalAddressRequired
+	case validation.CodeRevisionChanged:
+		siteapiProblemCode = site.ProblemCodeRevisionChanged
+	case validation.CodeSecondFactorRequired:
+		siteapiProblemCode = site.ProblemCodeSecondFactorRequired
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProblemCode
+}
 func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDetails {
 	var collectapiProblemDetails collect.ProblemDetails
 	if source != nil {

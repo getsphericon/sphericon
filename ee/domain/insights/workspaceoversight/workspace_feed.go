@@ -19,7 +19,7 @@ import (
 )
 
 // ErrInvalidFeedCursor refuses a cursor the feed never handed out.
-var ErrInvalidFeedCursor = validation.UnknownReference("staff: the cursor is not one the feed returned", i18n.ErrorsFeedCursorInvalid)
+var ErrInvalidFeedCursor = validation.InvalidReference("staff: the cursor is not one the feed returned", i18n.ErrorsFeedCursorInvalid)
 
 // FeedEntry is a Workspace as the feed reports it: its identity and all of its owners.
 type FeedEntry struct {

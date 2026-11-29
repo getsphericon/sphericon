@@ -75,7 +75,7 @@ func refusedFields(t *testing.T, err error) map[string][]string {
 	t.Helper()
 	fields, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "got %v", err)
-	return fields.Fields
+	return fields.Messages()
 }
 
 func TestAProfileNameIsStoredTrimmed(t *testing.T) {

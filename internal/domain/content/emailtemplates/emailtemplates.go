@@ -25,7 +25,7 @@ var (
 	ErrNotFound = validation.NotFound("templates: template not found", i18n.ErrorsTemplateNotFound)
 	// ErrRevisionChanged is an update made on a revision the Template has moved past (ADR 0119):
 	// someone wrote it since the client read it. Nothing is written.
-	ErrRevisionChanged = validation.RevisionChanged("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 	// ErrBodyAndDoc: a write carries both a body and a document. A client writes one of them: the
 	// document (the server builds the body from it) or the body (which clears the document).

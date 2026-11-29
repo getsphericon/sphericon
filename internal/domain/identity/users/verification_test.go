@@ -97,7 +97,7 @@ func TestAnInvitationLinkIsAcceptedByItsToken(t *testing.T) {
 	require.ErrorIs(t, unknown, invitations.ErrInvitationLinkNotFound)
 	fields, ok := errors.AsType[*validation.FieldsError](short)
 	require.True(t, ok, "got %v", short)
-	assert.Contains(t, fields.Fields, "password")
+	assert.Contains(t, fields.Messages(), "password")
 	require.NoError(t, accepted)
 	joined, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
 	require.NoError(t, err)

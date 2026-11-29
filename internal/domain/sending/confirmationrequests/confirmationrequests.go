@@ -193,7 +193,7 @@ type Page struct {
 
 // ErrLinkGone refuses the page of a link whose Workspace is gone: the link leads nowhere, as an
 // invalid one does.
-var ErrLinkGone = validation.LinkInvalid("confirmation request: the link's workspace is gone", i18n.ErrorsTrackingLinkInvalid)
+var ErrLinkGone = validation.InvalidReference("confirmation request: the link's workspace is gone", i18n.ErrorsTrackingLinkInvalid)
 
 // ReadPage reads what the confirmation page of a link of the Workspace of s shows; expired is the
 // link's own. A Workspace erased since leaves nothing to show.

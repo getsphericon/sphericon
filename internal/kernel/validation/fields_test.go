@@ -1,0 +1,121 @@
+package validation_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+var errTooLong = validation.Refuse("test: too long", i18n.ErrorsNameRequired)
+
+func TestFieldsGathersTheRefusalOfEachFieldInTheOrderReported(t *testing.T) {
+	_, nameErr := validation.Name("")
+	_, emailErr := validation.Email(fieldname.Email, "not an address")
+
+	form := fieldsOf(t, validation.Fields(emailErr, nil, nameErr))
+
+	assert.Equal(t, []string{"email", "name"}, namesOf(form))
+}
+
+func TestFieldsIsNilWhenNothingIsRefused(t *testing.T) {
+	assert.NoError(t, validation.Fields(nil, nil))
+}
+
+func TestFieldsPassesOnAnErrorThatIsNoRefusal(t *testing.T) {
+	broken := errors.New("db down")
+	_, nameErr := validation.Name("")
+
+	assert.Equal(t, broken, validation.Fields(nameErr, broken))
+}
+
+func TestTheDetailOfOneFailureIsTheFailure(t *testing.T) {
+	form := fieldsOf(t, validation.Fields(errTooLong.On(fieldname.Phone)))
+
+	assert.Equal(t, "name is required", form.Detail())
+}
+
+// A form that words none of its fields names each refused one by its json name, in the order the
+// module reported them.
+func TestTheDetailOfAnUnlabelledFormNamesEachFieldByItsName(t *testing.T) {
+	form := fieldsOf(t, validation.Fields(
+		errTooLong.On(fieldname.Phone), errTooLong.On(fieldname.SubjectID), errTooLong.On(fieldname.Locale),
+	))
+
+	assert.Equal(t, "check the phone, subjectId and locale", form.Detail())
+}
+
+func TestTheDetailOfALabelledFormNamesEachFieldByItsLabel(t *testing.T) {
+	labels := validation.Labels{fieldname.Password: i18n.FieldsPassword, fieldname.Name: i18n.FieldsName}
+
+	form := fieldsOf(t, labels.Fields(errTooLong.On(fieldname.Password), errTooLong.On(fieldname.Name)))
+
+	assert.Equal(t, "check the password and name", form.Detail())
+}
+
+func TestTheDetailNamesAFieldItsFormDoesNotLabelByItsName(t *testing.T) {
+	labels := validation.Labels{fieldname.Name: i18n.FieldsName}
+
+	form := fieldsOf(t, labels.Fields(errTooLong.On(fieldname.Name), errTooLong.On(fieldname.Phone)))
+
+	assert.Equal(t, "check the name and phone", form.Detail())
+}
+
+// The refusals of a field's entries are worded by the field's label, once.
+func TestTheDetailNamesTheParentOfNestedFieldsOnce(t *testing.T) {
+	labels := validation.Labels{fieldname.SignupItems: i18n.FieldsSignupItems}
+	terms := validation.Nested(fieldname.SignupItems, "terms")
+	privacy := validation.Nested(fieldname.SignupItems, "privacy")
+
+	form := fieldsOf(t, labels.Fields(errTooLong.On(terms), errTooLong.On(privacy)))
+
+	assert.Equal(t, []string{terms, privacy}, namesOf(form))
+	assert.Equal(t, "check the sign-up items", form.Detail())
+}
+
+func TestTheDetailNamesNestedFieldsWithoutALabelByTheirNames(t *testing.T) {
+	host, port := validation.Nested("params", "host"), validation.Nested("params", "port")
+
+	form := fieldsOf(t, validation.Fields(errTooLong.On(host), errTooLong.On(port)))
+
+	assert.Equal(t, "check the params.host and params.port", form.Detail())
+}
+
+// A form gathered into another keeps its fields' labels and their place.
+func TestAGatheredFormKeepsItsLabelsAndOrder(t *testing.T) {
+	inner := validation.Labels{fieldname.Name: i18n.FieldsName}.Fields(errTooLong.On(fieldname.Name))
+	items := validation.Labels{fieldname.SignupItems: i18n.FieldsSignupItems}.
+		Fields(errTooLong.On(validation.Nested(fieldname.SignupItems, "terms")))
+
+	form := fieldsOf(t, validation.Fields(inner, items))
+
+	assert.Equal(t, []string{"name", "signupItems.terms"}, namesOf(form))
+	assert.Equal(t, "check the name and sign-up items", form.Detail())
+}
+
+func TestTwoFailuresOfOneFieldAreListedUnderIt(t *testing.T) {
+	form := fieldsOf(t, validation.Fields(errTooLong.On(fieldname.Phone), errTooLong.On(fieldname.Phone)))
+
+	assert.Equal(t, map[string][]string{"phone": {"name is required", "name is required"}}, form.Messages())
+	assert.Equal(t, "check the phone", form.Detail())
+}
+
+func fieldsOf(t *testing.T, err error) *validation.FieldsError {
+	t.Helper()
+	form, ok := errors.AsType[*validation.FieldsError](err)
+	require.True(t, ok, "a form refusal: %v", err)
+	return form
+}
+
+func namesOf(form *validation.FieldsError) []string {
+	names := make([]string, len(form.Fields))
+	for i, f := range form.Fields {
+		names[i] = f.Name
+	}
+	return names
+}

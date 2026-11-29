@@ -118,7 +118,7 @@ var (
 	ErrCustomFieldNotFound = validation.NotFound("contacts: custom field not found", i18n.ErrorsCustomFieldNotFound)
 	// ErrCustomFieldRevisionChanged: the edit was made on a revision the Custom field has moved past
 	// (ADR 0119): someone wrote it since the client read it. Nothing is written.
-	ErrCustomFieldRevisionChanged = validation.RevisionChanged("contacts: custom field changed since it was read", i18n.ErrorsCustomFieldRevisionChanged)
+	ErrCustomFieldRevisionChanged = validation.Conflict("contacts: custom field changed since it was read", i18n.ErrorsCustomFieldRevisionChanged).Coded(validation.CodeRevisionChanged)
 )
 
 // CustomFieldUpdateInput is an edit of a Custom field: its display name and its type. The key never

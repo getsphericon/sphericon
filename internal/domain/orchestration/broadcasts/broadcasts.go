@@ -348,7 +348,7 @@ var (
 	ErrNotDraft = validation.Conflict("broadcasts: broadcast is not a draft", i18n.ErrorsBroadcastNotDraft)
 	// ErrRevisionChanged: the edit, Send or Schedule was made on a revision the Broadcast has moved
 	// past (ADR 0119): someone wrote it since the client read it. Nothing is written or sent.
-	ErrRevisionChanged = validation.RevisionChanged("broadcasts: broadcast changed since it was read", i18n.ErrorsBroadcastRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("broadcasts: broadcast changed since it was read", i18n.ErrorsBroadcastRevisionChanged).Coded(validation.CodeRevisionChanged)
 	// ErrSegmentNotFound: the Segment does not exist in this Workspace.
 	ErrSegmentNotFound = validation.Refuse("broadcasts: segment not found", i18n.ErrorsBroadcastSegmentNotFound)
 	// ErrAudienceUncountable: Schedule cannot count the Recipients of the Broadcast (ADR 0149), since

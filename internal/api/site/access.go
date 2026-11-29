@@ -34,7 +34,7 @@ type access struct {
 }
 
 // errUndeclared refuses an operation the generated table has no entry for: refused to everyone.
-var errUndeclared = validation.Forbidden("site: the operation declares no access", i18n.ErrorsPermissionUnknown)
+var errUndeclared = validation.Denied("site: the operation declares no access", i18n.ErrorsPermissionUnknown).Coded(validation.CodePermissionRequired)
 
 // Access is the ogen middleware of /site (ADR 0061), and the site's construction point of the
 // scoped client (ADR 0017). It admits the signed-in User to the operation (admission.Module.Admit:

@@ -31,7 +31,7 @@ func refused(t *testing.T, err error) []string {
 	t.Helper()
 	fields, ok := errors.AsType[*validation.FieldsError](err)
 	require.Truef(t, ok, "refused, got %v", err)
-	return slices.Sorted(maps.Keys(fields.Fields))
+	return slices.Sorted(maps.Keys(fields.Messages()))
 }
 
 func TestEveryAnsweredItemIsRecordedAndEveryNoticeShown(t *testing.T) {

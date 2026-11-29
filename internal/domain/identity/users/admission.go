@@ -12,7 +12,7 @@ const Issuer = "sphericon"
 
 // ErrAcceptancePending refuses a request on the own credential of a User with a required
 // acceptance pending (ADR 0062). Every surface answers it 403 acceptance_pending.
-var ErrAcceptancePending = validation.AcceptancePending("users: a required acceptance is pending", i18n.ErrorsAcceptancePending)
+var ErrAcceptancePending = validation.Denied("users: a required acceptance is pending", i18n.ErrorsAcceptancePending).Coded(validation.CodeAcceptancePending)
 
 // CheckAcceptance is the User's part of the admission of a request on their own credential: nil
 // unless the User has a required acceptance pending (ErrAcceptancePending). The admission as a

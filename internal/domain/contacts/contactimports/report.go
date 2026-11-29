@@ -75,7 +75,7 @@ type reportPayload struct {
 }
 
 // ErrReportLinkInvalid means a report's link that names another import than the route.
-var ErrReportLinkInvalid = validation.LinkInvalid("contactimports: the link names another import's report", i18n.ErrorsDownloadLinkInvalid)
+var ErrReportLinkInvalid = validation.InvalidReference("contactimports: the link names another import's report", i18n.ErrorsDownloadLinkInvalid)
 
 // ended reports whether an import's run is over.
 func ended(state contactimport.State) bool {

@@ -49,7 +49,7 @@ var (
 	// ErrRevisionChanged: the update was made on a revision the endpoint has moved past (ADR 0119):
 	// someone wrote it since the client read it, or the delivery worker turned it off. Nothing is
 	// written.
-	ErrRevisionChanged = validation.RevisionChanged("webhooks: webhook changed since it was read", i18n.ErrorsWebhookRevisionChanged)
+	ErrRevisionChanged = validation.Conflict("webhooks: webhook changed since it was read", i18n.ErrorsWebhookRevisionChanged).Coded(validation.CodeRevisionChanged)
 )
 
 // Licensing reports whether the Enterprise license is active. A nil Licensing

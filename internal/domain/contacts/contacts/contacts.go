@@ -60,7 +60,7 @@ var ErrNotFound = validation.NotFound("contacts: contact not found", i18n.Errors
 // ErrRevisionChanged means the update was made on a revision the Contact has moved past (ADR
 // 0119): someone, or something (an Identify, an import, a Tag a Rule or an Automation applied),
 // wrote it since the client read it. Nothing is written.
-var ErrRevisionChanged = validation.RevisionChanged("contacts: contact changed since it was read", i18n.ErrorsContactRevisionChanged)
+var ErrRevisionChanged = validation.Conflict("contacts: contact changed since it was read", i18n.ErrorsContactRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 // ErrIdentityRequired means an upsert was given none of the alias keys, so there is
 // nothing to resolve or anchor a Contact by.

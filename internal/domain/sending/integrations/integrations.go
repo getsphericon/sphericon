@@ -60,7 +60,7 @@ var ErrNotFound = validation.NotFound("integrations: integration not found", i18
 // ErrRevisionChanged means the edit was made on a revision the Integration has moved past (ADR
 // 0119): someone saved it since the client read it. A provider's reading of it lives beside it
 // (ADR 0168) and does not move it. Nothing is written.
-var ErrRevisionChanged = validation.RevisionChanged("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged)
+var ErrRevisionChanged = validation.Conflict("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 // ErrOneInbox means the Workspace already keeps a Test inbox: it has at most one (ADR 0058).
 var ErrOneInbox = validation.Conflict("a workspace has at most one Test inbox", i18n.ErrorsIntegrationOneInbox)
@@ -606,12 +606,18 @@ func requireProviderLimit(endpoint string, perSecond, perDay *int) error {
 	if perDay == nil {
 		missing = append(missing, ErrProviderLimitRequired.On(fieldname.MaxPerDay))
 	}
-	return validation.Fields(missing...)
+	return limitLabels.Fields(missing...)
 }
 
 // ErrProviderLimitRequired is a Provider limit an SES Integration with a custom endpoint leaves out.
 var ErrProviderLimitRequired = validation.Refuse("integrations: the provider limit is required",
 	i18n.ErrorsIntegrationProviderLimitRequired)
+
+// limitLabels words the Provider limit fields for a person: a refusal of both names them so.
+var limitLabels = validation.Labels{
+	fieldname.MaxPerSecond: i18n.FieldsMaxPerSecond,
+	fieldname.MaxPerDay:    i18n.FieldsMaxPerDay,
+}
 
 // checkProviderLimit refuses a Provider limit outside the contract's bounds; nil leaves it unset.
 func checkProviderLimit(perSecond, perDay *int) error {
@@ -624,7 +630,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 		refusals = append(refusals, validation.Range(fieldname.MaxPerDay, *perDay,
 			bounds.MaxPerDayMin, bounds.MaxPerDayMax))
 	}
-	return validation.Fields(refusals...)
+	return limitLabels.Fields(refusals...)
 }
 
 // refuse is the refusal of the request field named field, worded by key with args.

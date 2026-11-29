@@ -21,7 +21,7 @@ import (
 )
 
 // ErrBadCursor is returned for a cursor that is not a positive entry id.
-var ErrBadCursor = validation.UnknownReference("auditapi: invalid cursor", i18n.ErrorsAuditCursorInvalid)
+var ErrBadCursor = validation.InvalidReference("auditapi: invalid cursor", i18n.ErrorsAuditCursorInvalid)
 
 // Cursor parses the optional cursor (empty starts from the newest entry).
 func Cursor(cursor string) (int64, error) {

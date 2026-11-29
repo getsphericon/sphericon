@@ -44,7 +44,7 @@ var (
 )
 
 // credentialsRequired refuses the acceptance on both fields.
-func credentialsRequired() error { return validation.Fields(ErrNameRequired, ErrPasswordRequired) }
+func credentialsRequired() error { return formLabels.Fields(ErrNameRequired, ErrPasswordRequired) }
 
 // InvitationAcceptance is what the person who follows an Invitation link gives.
 type InvitationAcceptance struct {

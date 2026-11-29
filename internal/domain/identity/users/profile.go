@@ -114,7 +114,7 @@ var ErrNewEmailSame = validation.RefuseField(fieldname.NewEmail, "users: the new
 func NewEmailFor(u *ent.User, typed string) (string, error) {
 	email, err := validation.AccountEmail(fieldname.NewEmail, typed)
 	if err != nil {
-		return "", validation.Fields(err)
+		return "", formLabels.Fields(err)
 	}
 	if email == u.Email {
 		return "", ErrNewEmailSame
@@ -162,7 +162,7 @@ func (a *Module) changeProfile(ctx context.Context, u *ent.User, c ProfileChange
 	if c.Name != nil {
 		name, err := validation.UserName(*c.Name)
 		if err != nil {
-			return ProfileChanged{}, validation.Fields(err)
+			return ProfileChanged{}, formLabels.Fields(err)
 		}
 		w.Name = &name
 	}
@@ -179,11 +179,11 @@ func (a *Module) changeProfile(ctx context.Context, u *ent.User, c ProfileChange
 		w.RegionalFormat = &tag
 	}
 	if c.NewPassword != "" {
-		if err := validation.Fields(validation.Password(fieldname.NewPassword, c.NewPassword)); err != nil {
+		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, c.NewPassword)); err != nil {
 			return ProfileChanged{}, err
 		}
 		if c.CurrentPassword == "" {
-			return ProfileChanged{}, validation.Fields(ErrCurrentPasswordRequired)
+			return ProfileChanged{}, formLabels.Fields(ErrCurrentPasswordRequired)
 		}
 		if err := a.provePassword(ctx, u, c.CurrentPassword); err != nil {
 			return ProfileChanged{}, err

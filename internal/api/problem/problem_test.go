@@ -18,7 +18,7 @@ import (
 
 var errMissing = validation.NotFound("thing not found", i18n.ErrorsContactNotFound)
 
-var errForbidden = validation.Forbidden("not allowed", i18n.ErrorsContactNotFound)
+var errForbidden = validation.Denied("not allowed", i18n.ErrorsContactNotFound).Coded(validation.CodePermissionRequired)
 
 var errUnlicensed = validation.Unlicensed("not licensed", i18n.ErrorsContactNotFound)
 
@@ -67,12 +67,15 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 		err  error
 		want answer
 	}{
-		"a refusal without a code": {errMissing, answer{http.StatusNotFound, "", "contact not found"}},
-		"a refusal with a code":    {errForbidden, answer{http.StatusForbidden, "permission_required", "contact not found"}},
-		"an unlicensed refusal":    {errUnlicensed, answer{http.StatusPaymentRequired, "", "contact not found"}},
-		"a refusal with a wait":    {errWait, answer{http.StatusTooManyRequests, "", "rate limit exceeded, retry later"}},
-		"an answer of a handler":   {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "", "expired"}},
-		"a fault":                  {errors.New("boom"), answer{http.StatusInternalServerError, "", ""}},
+		"a refusal without a code":      {errMissing, answer{http.StatusNotFound, "", "contact not found"}},
+		"a refusal with a code":         {errForbidden, answer{http.StatusForbidden, "permission_required", "contact not found"}},
+		"a coded refusal on a field":    {errForbidden.On("name"), answer{http.StatusForbidden, "permission_required", "contact not found"}},
+		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, "permission_required", "contact not found"}},
+		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, "permission_required", "contact not found: why"}},
+		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, "", "contact not found"}},
+		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, "", "rate limit exceeded, retry later"}},
+		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "", "expired"}},
+		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "", ""}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			for surface, of := range surfaces {
@@ -86,4 +89,15 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 func TestARefusalCodeIsTheSurfacesOwnMember(t *testing.T) {
 	got := problem.External(t.Context(), errForbidden)
 	assert.Equal(t, externalapi.NewOptProblemCode(externalapi.ProblemCodePermissionRequired), got.Response.Code)
+}
+
+// Every code a refusal may carry is a member of every surface's own enum, which the problem answers
+// it with as it is.
+func TestEveryRefusalCodeReachesEverySurface(t *testing.T) {
+	for _, code := range validation.Codes {
+		refused := validation.Conflict("coded", i18n.ErrorsContactNotFound).Coded(code)
+		for surface, of := range surfaces {
+			assert.Equal(t, answer{http.StatusConflict, string(code), "contact not found"}, of(t.Context(), refused), surface)
+		}
+	}
 }

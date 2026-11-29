@@ -228,18 +228,17 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `internal/api/external`, `internal/api/staff` or `ee/api/**` names no `validation.RefusalError`,
   `validation.FieldsError` or `validation.Message` and nothing of `liveuse`, and never spells `"workspace not found"`: it returns
   the module's error, and `internal/api/problem` (the surface's `NewError`) answers a module's sentinel refusal
-  by its kind (`validation.NotFound` 404, `validation.Refuse` 422, `validation.Conflict` 409,
-  `validation.Forbidden` 403 `permission_required`, `validation.Unauthorized` 401,
-  `validation.Denied` 403, `validation.Unverified` 403 `email_verification_required`,
-  `validation.PostalAddressRequired` 409 `postal_address_required`,
-  `validation.ConfirmationEmailRequired` 409 `confirmation_email_required`,
-  `validation.LinkInvalid` 400 (a mailed link that does not stand), `validation.Incomplete` 428,
-  `validation.UnknownReference` 400 (a reference that names nothing, such as a pending sign-up that
-  is gone or a cursor never handed out), `validation.Unlicensed` 402 (a capability the License does
-  not include), the message as `detail` and, for a sentinel that names a
+  by its kind, which is the status alone (`validation.NotFound` 404, `validation.Refuse` 422,
+  `validation.Conflict` 409, `validation.Denied` 403, `validation.Unauthorized` 401,
+  `validation.InvalidReference` 400 (a mailed link that does not stand, a pending sign-up that is
+  gone, a cursor never handed out), `validation.Incomplete` 428, `validation.Unlicensed` 402 (a
+  capability the License does not include)), with the code the sentinel is marked with
+  (`.Coded(validation.CodeRevisionChanged)`; `validation.Code` is generated from the contract's
+  `ProblemCode` enum) as `code`, the message as `detail` and, for a sentinel that names a
   field (`validation.RefuseField`, `validation.ConflictField`, or a sentinel made `On` a field),
   under its field), a `*validation.FieldsError` (a form a module refused) with 422, every field and its `Detail` as
-  `detail`, an `*liveuse.Error` with 409 and `usedBy`, an `*users.DeletionRefusedError` with 422
+  `detail` (the one failure, or the refused fields in the order the module reported them, each by
+  the label the module's `validation.Labels` gives it or else by its json name), an `*liveuse.Error` with 409 and `usedBy`, an `*users.DeletionRefusedError` with 422
   and the Workspaces the User solely owns, content `emailrender` cannot render with 422, and
   `workspaces.ErrNotFound` (an unknown Workspace or one the caller is not a member of) with
   a 404. A sentinel one context answers differently from another is two sentinels of the module,

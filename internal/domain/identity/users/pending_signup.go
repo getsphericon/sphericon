@@ -25,7 +25,7 @@ const PendingSignupTTL = 10 * time.Minute
 
 // ErrPendingSignupGone is a pending sign-up that can no longer be completed: expired, completed,
 // declined, or overtaken (its address or provider account taken, its Invitation no longer pending).
-var ErrPendingSignupGone = validation.UnknownReference("users: the pending sign-up is gone", i18n.ErrorsSigninPendingGone)
+var ErrPendingSignupGone = validation.InvalidReference("users: the pending sign-up is gone", i18n.ErrorsSigninPendingGone)
 
 // HoldPending keeps what the provider proved as a pending sign-up instead of creating the User
 // (ADR 0062), open until PendingSignupTTL after now by the module's clock. A pending sign-up of the same provider account

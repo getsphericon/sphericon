@@ -217,7 +217,8 @@ func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "a form refusal: %v", err)
-	assert.ElementsMatch(t, []string{"subjectId", "phone", "timeZone", "locale"}, slices.Collect(maps.Keys(form.Fields)))
+	assert.ElementsMatch(t, []string{"subjectId", "phone", "timeZone", "locale"}, slices.Collect(maps.Keys(form.Messages())))
+	assert.Equal(t, "check the phone, subjectId, timeZone and locale", form.Detail(), "a form without labels names its fields")
 	seen, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-overlong")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, seen, "the device is not recorded")
@@ -241,5 +242,5 @@ func TestAProvenIdentifyRefusesATokenWhoseKeyIsLongerThanTheContract(t *testing.
 
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "a form refusal: %v", err)
-	assert.Contains(t, form.Fields, "subjectId")
+	assert.Contains(t, form.Messages(), "subjectId")
 }

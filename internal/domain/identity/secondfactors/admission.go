@@ -16,7 +16,7 @@ const GracePeriod = 7 * 24 * time.Hour
 
 // ErrSecondFactorRequired refuses a request in a Workspace whose Two-factor requirement
 // withholds it from the User (ADR 0020). Every surface answers it 403 second_factor_required.
-var ErrSecondFactorRequired = validation.SecondFactorRequired("secondfactor: the second factor is required", i18n.ErrorsSecondFactorRequired)
+var ErrSecondFactorRequired = validation.Denied("secondfactor: the second factor is required", i18n.ErrorsSecondFactorRequired).Coded(validation.CodeSecondFactorRequired)
 
 // CheckRequirement is nil unless the Two-factor requirement of the Workspace of ms withholds its
 // member at the time at, when the request is made (ErrSecondFactorRequired). The Membership's

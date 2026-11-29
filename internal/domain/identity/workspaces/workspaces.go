@@ -332,7 +332,7 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 // 0119): someone changed its settings since the client read them. Its standing (the service feed's
 // position, the notices of the abuse detector, the Setup checklist's completion) lives beside it
 // (ADR 0168) and does not move it. Nothing is written.
-var ErrRevisionChanged = validation.RevisionChanged("workspaces: workspace changed since it was read", i18n.ErrorsWorkspaceRevisionChanged)
+var ErrRevisionChanged = validation.Conflict("workspaces: workspace changed since it was read", i18n.ErrorsWorkspaceRevisionChanged).Coded(validation.CodeRevisionChanged)
 
 // edit is the edit of the Workspace of s made on revision (ADR 0119), through the scope's tenant
 // edit: it writes nothing when nothing changes, and is refused with ErrRevisionChanged when the

@@ -616,7 +616,7 @@ description = "config (config.Environment's env tags and doc comments, through e
 run = "go generate ./config"
 
 ["generate:scopes"]
-description = "openapi/{service,external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, ServiceScope, user scope and SystemEventAction enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
+description = "openapi/{service,external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, ServiceScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
 run = "go run ./tools/scopegen"
 
 ["generate:bounds"]

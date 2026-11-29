@@ -52,28 +52,6 @@ func TestNameOptRefusesOnlyASetName(t *testing.T) {
 	require.ErrorIs(t, err, validation.ErrNameBlank)
 }
 
-func TestFieldsGathersTheRefusalOfEachField(t *testing.T) {
-	_, nameErr := validation.Name("")
-	_, emailErr := validation.Email(fieldname.Email, "not an address")
-
-	err := validation.Fields(nameErr, nil, emailErr)
-
-	form, ok := errors.AsType[*validation.FieldsError](err)
-	require.True(t, ok)
-	assert.Equal(t, []string{"name", "email"}, keys(form.Fields))
-}
-
-func TestFieldsIsNilWhenNothingIsRefused(t *testing.T) {
-	assert.NoError(t, validation.Fields(nil, nil))
-}
-
-func TestFieldsPassesOnAnErrorThatIsNoRefusal(t *testing.T) {
-	broken := errors.New("db down")
-	_, nameErr := validation.Name("")
-
-	assert.Equal(t, broken, validation.Fields(nameErr, broken))
-}
-
 func TestEmailKeepsTheEmailCaseAndRefusesWhatIsNoAddress(t *testing.T) {
 	email, err := validation.Email(fieldname.Email, "  Grace@Example.COM ")
 	require.NoError(t, err)
@@ -108,14 +86,4 @@ func TestArgsFillsTheMessageAndKeepsTheSentinel(t *testing.T) {
 
 	require.ErrorIs(t, err, validation.ErrNameTooLong)
 	assert.Equal(t, "the name must be at most 7 characters", validation.Message(err))
-}
-
-func keys(fields map[string][]string) []string {
-	var out []string
-	for _, f := range []string{"name", "email"} {
-		if _, ok := fields[f]; ok {
-			out = append(out, f)
-		}
-	}
-	return out
 }

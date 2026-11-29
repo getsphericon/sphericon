@@ -11,6 +11,7 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Converter maps what a refusal names to the problem model's members, and the site's problem,
@@ -30,6 +31,8 @@ type Converter interface {
 	SoleOwnedWorkspaces(source []*ent.Workspace) []siteapi.SoleOwnedWorkspace
 	// goverter:enum:transform value
 	UsedByKind(source liveuse.Kind) siteapi.UsedByKind
+	// goverter:enum:transform value
+	Code(source validation.Code) siteapi.ProblemCode
 
 	External(source *siteapi.ProblemDetails) externalapi.ProblemDetails
 	Collect(source *siteapi.ProblemDetails) collectapi.ProblemDetails

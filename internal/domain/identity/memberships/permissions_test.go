@@ -108,7 +108,7 @@ func TestRequireRefusesEveryCellAllowsDenies(t *testing.T) {
 		err := memberships.Require(c.role, c.permission)
 		refusal, refused := errors.AsType[*validation.RefusalError](err)
 		assert.Equal(t, c.allowed, err == nil, "%s for %s", c.permission, c.role)
-		assert.Equal(t, !c.allowed, refused && refusal.Kind() == validation.KindForbidden, "%s for %s", c.permission, c.role)
+		assert.Equal(t, !c.allowed, refused && refusal.Code() == validation.CodePermissionRequired, "%s for %s", c.permission, c.role)
 	}
 }
 

@@ -15,7 +15,7 @@ import (
 // which the footer of every marketing email carries (ADR 0156). It is checked where the send is
 // armed, never at send time, so nothing stops halfway through a send; a Transactional send and a
 // Test send need no address.
-var ErrPostalAddressRequired = validation.PostalAddressRequired("outbound: the workspace has no postal address", i18n.ErrorsPostalAddressRequired)
+var ErrPostalAddressRequired = validation.Conflict("outbound: the workspace has no postal address", i18n.ErrorsPostalAddressRequired).Coded(validation.CodePostalAddressRequired)
 
 // RequirePostalAddress refuses to arm marketing email on ch while the Workspace of s has no postal
 // address (ErrPostalAddressRequired). Only email carries the address: the other Channels are never

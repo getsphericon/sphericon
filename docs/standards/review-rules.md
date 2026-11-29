@@ -159,8 +159,7 @@ or `AGENTS.md`.
 
 15. **A refusal answers the same on every surface, and is mapped once.** 400: the request could not
     be decoded, or it names a reference that is unknown or expired (a mailed link that does not
-    stand: `validation.LinkInvalid`; a pending sign-up, a feed cursor:
-    `validation.UnknownReference`). 422 and 409 are told apart by cause (ADR 0109). 422: it was
+    stand, a pending sign-up, a feed cursor: `validation.InvalidReference`). 422 and 409 are told apart by cause (ADR 0109). 422: it was
     decoded and a module's rule refused the input itself, whatever the subject's state. 409: the
     subject's current state refuses the request: it is in use, in the wrong state (a Broadcast past
     draft, the last Owner of a Workspace), its key is taken, or it lost a race. A taken key is the
@@ -168,7 +167,9 @@ or `AGENTS.md`.
     500, with no fallback in `problem`. 401: no credential, or an invalid one (a sign-in that does not hold). 403: a
     valid credential without the scope or Permission, a step the caller did not prove, an address
     not proven yet, or a required acceptance pending (`acceptance_pending`). 428: an input only this
-    case needs is missing. 402: a capability the Instance's License does not include. 404: not found, or a Workspace the caller is not a member of. A handler
+    case needs is missing. 402: a capability the Instance's License does not include. 404: not found, or a Workspace the caller is not a member of. A
+    refusal's kind is its status and nothing else; what a client tells apart within a status is the
+    code the refusal is marked with (`Coded`, from the contract's `ProblemCode`). A handler
     returns the module's error; the server's error handler turns it into the problem, so no handler
     writes the same mapping again.
     Every access decision is a Permission (ADR 0061): no code, server or client, decides access by

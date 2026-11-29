@@ -2,61 +2,84 @@ package validation
 
 import (
 	"errors"
-	"maps"
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
-// FieldsError is a form a domain module refused: the failures by the json name of the field,
-// each worded for a person in the instance locale; Fields makes it. A handler returns it as it is:
-// the server's error handler answers it with a 422 that carries every field (review rule 15).
+// FieldsError is a form a domain module refused: every refused field in the order the module
+// reported them, each with the failures worded for a person in the instance locale; Fields makes
+// it. A handler returns it as it is: the server's error handler answers it with a 422 that carries
+// every field (review rule 15).
 type FieldsError struct {
-	Fields map[string][]string
+	Fields []FieldRefusal
+}
+
+// FieldRefusal is one refused field of a form: its json name, the label the form words it with for
+// a person (zero when the form gives none) and its failures.
+type FieldRefusal struct {
+	Name     string
+	Label    i18n.ID
+	Messages []string
 }
 
 func (e *FieldsError) Error() string {
-	return "validation: refused fields " + strings.Join(slices.Sorted(maps.Keys(e.Fields)), ", ")
+	names := make([]string, len(e.Fields))
+	for i, f := range e.Fields {
+		names[i] = f.Name
+	}
+	return "validation: refused fields " + strings.Join(names, ", ")
+}
+
+// Messages is the failures by the json name of the field, as the answer lists them.
+func (e *FieldsError) Messages() map[string][]string {
+	byName := make(map[string][]string, len(e.Fields))
+	for _, f := range e.Fields {
+		byName[f.Name] = f.Messages
+	}
+	return byName
 }
 
 // Detail is what a person is shown of the refusal: the one failure when there is one, and
-// otherwise the failed fields, each once, named in the order the forms show them.
+// otherwise the failed fields, each once, in the order the module reported them, each by its label
+// or, for a field its form gives no label, by its json name.
 func (e *FieldsError) Detail() string {
-	if len(e.Fields) == 1 {
-		for _, messages := range e.Fields {
-			if len(messages) == 1 {
-				return messages[0]
-			}
+	if len(e.Fields) == 1 && len(e.Fields[0].Messages) == 1 {
+		return e.Fields[0].Messages[0]
+	}
+	var words []string
+	for _, f := range e.Fields {
+		word := f.Name
+		if f.Label.Key() != "" {
+			word = i18n.T(f.Label, nil)
+		}
+		if !slices.Contains(words, word) {
+			words = append(words, word)
 		}
 	}
-	failed := make(map[string]bool, len(e.Fields))
-	for name := range e.Fields {
-		failed[parentOf(name)] = true
-	}
-	var names []string
-	for _, field := range fieldOrder {
-		if failed[field] {
-			names = append(names, i18n.T(fieldLabels[field], nil))
-		}
-	}
-	return i18n.T(i18n.ErrorsCheckFields, map[string]any{"Fields": joinWords(names)})
+	return i18n.T(i18n.ErrorsCheckFields, map[string]any{"Fields": joinWords(words)})
 }
 
-// Fields gathers the refusals of a form's fields into one *FieldsError naming every refused field,
-// or nil when none is refused. An argument is nil (the field passed), a refusal of one field
-// (KindRefused, with a Field) or a *FieldsError; any other error is returned as it is, so a check
-// that could not run is never mistaken for a refused form.
-func Fields(refusals ...error) error {
-	fields := map[string][]string{}
+// Labels words the fields of one form for a person, by their json names: the module that owns the
+// form declares them, and a refusal naming several of its fields names them by these (Detail). A
+// refusal of a Nested name is worded by its parent's label, so the parent is named once.
+type Labels map[string]i18n.ID
+
+// Fields gathers the refusals of a form's fields into one *FieldsError naming every refused field
+// in the order given, or nil when none is refused. An argument is nil (the field passed), a refusal
+// of one field (KindRefused, with a Field) or a *FieldsError, whose fields keep their own labels;
+// any other error is returned as it is, so a check that could not run is never mistaken for a
+// refused form. A field l gives no label is named by its json name.
+func (l Labels) Fields(refusals ...error) error {
+	var form FieldsError
 	for _, err := range refusals {
 		if err == nil {
 			continue
 		}
-		if form, ok := errors.AsType[*FieldsError](err); ok {
-			for name, messages := range form.Fields {
-				fields[name] = append(fields[name], messages...)
+		if inner, ok := errors.AsType[*FieldsError](err); ok {
+			for _, f := range inner.Fields {
+				form.add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Messages...)
 			}
 			continue
 		}
@@ -64,32 +87,43 @@ func Fields(refusals ...error) error {
 		if !ok || refused.Kind() != KindRefused || refused.Field() == "" {
 			return err
 		}
-		fields[refused.Field()] = append(fields[refused.Field()], Message(err))
+		form.add(refused.Field(), l.of(refused.Field()), Message(err))
 	}
-	if len(fields) == 0 {
+	if len(form.Fields) == 0 {
 		return nil
 	}
-	return &FieldsError{Fields: fields}
+	return &form
 }
 
-// fieldOrder is the order the fields a person is shown by label appear in on the forms, which a
-// detail naming them follows: the Sign-up items' answers (fieldname.SignupItems, a refusal of one
-// item reported under Nested(fieldname.SignupItems, key)) come last.
-var fieldOrder = []string{
-	fieldname.Name, fieldname.Email, fieldname.NewEmail, fieldname.Password, fieldname.NewPassword, fieldname.SignupItems,
-	fieldname.MaxPerSecond, fieldname.MaxPerDay,
+// Fields is Labels.Fields for a form that words none of its fields: a refusal naming several of
+// them names them by their json names.
+func Fields(refusals ...error) error { return Labels(nil).Fields(refusals...) }
+
+// add records messages against the field named name, after its earlier ones when it was refused
+// already.
+func (e *FieldsError) add(name string, label i18n.ID, messages ...string) {
+	if i := slices.IndexFunc(e.Fields, func(f FieldRefusal) bool { return f.Name == name }); i >= 0 {
+		e.Fields[i].Messages = append(e.Fields[i].Messages, messages...)
+		return
+	}
+	e.Fields = append(e.Fields, FieldRefusal{Name: name, Label: label, Messages: slices.Clone(messages)})
 }
 
-// fieldLabels words a field for a person, by its json name.
-var fieldLabels = map[string]i18n.ID{
-	fieldname.Name:         i18n.FieldsName,
-	fieldname.Email:        i18n.FieldsEmail,
-	fieldname.NewEmail:     i18n.FieldsNewEmail,
-	fieldname.Password:     i18n.FieldsPassword,
-	fieldname.NewPassword:  i18n.FieldsNewPassword,
-	fieldname.SignupItems:  i18n.FieldsSignupItems,
-	fieldname.MaxPerSecond: i18n.FieldsMaxPerSecond,
-	fieldname.MaxPerDay:    i18n.FieldsMaxPerDay,
+// of is the label of the field named name: its own, or its parent's for a Nested name; zero when l
+// words neither.
+func (l Labels) of(name string) i18n.ID {
+	if label, ok := l[name]; ok {
+		return label
+	}
+	return l[parentOf(name)]
+}
+
+// cmpLabel is own unless it is zero, and otherwise fallback.
+func cmpLabel(own, fallback i18n.ID) i18n.ID {
+	if own.Key() != "" {
+		return own
+	}
+	return fallback
 }
 
 // Nested is the name a refusal of the entry key of the request field parent is reported under
