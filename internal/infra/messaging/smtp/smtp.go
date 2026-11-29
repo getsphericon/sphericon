@@ -44,8 +44,8 @@ func NewDescriptor(allowPrivate bool) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: providers.SMTP,
 		Validate: func(raw []byte) error { return validate(raw, allowPrivate) },
-		Build: func(raw []byte, deps messaging.Deps) (any, error) {
-			return build(raw, deps.DKIMKeys, allowPrivate)
+		Build: func(raw []byte, _ messaging.Deps) (any, error) {
+			return build(raw, allowPrivate)
 		},
 	}
 }
@@ -70,12 +70,12 @@ func validate(raw []byte, allowPrivate bool) error {
 	return nil
 }
 
-func build(raw []byte, keys messaging.DKIMKeys, allowPrivate bool) (any, error) {
+func build(raw []byte, allowPrivate bool) (any, error) {
 	cfg, err := parse(raw)
 	if err != nil {
 		return nil, err
 	}
-	return &sender{cfg: cfg, keys: keys, allowPrivate: allowPrivate}, nil
+	return &sender{cfg: cfg, allowPrivate: allowPrivate}, nil
 }
 
 func parse(raw []byte) (Config, error) {
@@ -88,7 +88,6 @@ func parse(raw []byte) (Config, error) {
 
 type sender struct {
 	cfg          Config
-	keys         messaging.DKIMKeys
 	allowPrivate bool
 }
 
@@ -100,7 +99,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
 	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.cfg.ReplyTo)
 
-	wire, err := messaging.BuildSignedMessage(ctx, msg, s.keys)
+	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {
 		return messaging.Receipt{}, err
 	}

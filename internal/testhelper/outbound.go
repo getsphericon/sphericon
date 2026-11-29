@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -33,14 +34,16 @@ func (env *TestEnv) OutboundModule() *outboundmessages.Module {
 // passes it, so the chats publish in its send's transaction.
 func (env *TestEnv) OutboundModules(bus *events.Bus, now func() time.Time) outboundmessages.Modules {
 	return outboundmessages.Modules{
-		Contacts:        Module[*contacts.Module](env),
-		Chats:           bindings.NewChats(bus, now),
-		Limits:          providerlimit.New(now),
-		Standing:        integrations.NewStanding(now),
-		Consents:        Module[*engagementtracking.Module](env),
-		Caps:            frequencycap.New(bus, now),
-		Users:           Module[*users.Module](env),
-		Integrations:    Module[*integrations.Module](env),
+		Contacts:     Module[*contacts.Module](env),
+		Chats:        bindings.NewChats(bus, now),
+		Limits:       providerlimit.New(now),
+		Standing:     integrations.NewStanding(now),
+		Consents:     Module[*engagementtracking.Module](env),
+		Caps:         frequencycap.New(bus, now),
+		Users:        Module[*users.Module](env),
+		Integrations: Module[*integrations.Module](env),
+
+		SendingDomains:  Module[*sendingdomains.Module](env),
 		TrackingDomains: Module[*trackingdomains.Module](env),
 	}
 }

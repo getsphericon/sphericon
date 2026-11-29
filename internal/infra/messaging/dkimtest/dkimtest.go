@@ -1,12 +1,11 @@
 // Package dkimtest gives a provider test a Sending domain's DKIM key without a database: a
-// messaging.DKIMKeys for one domain, with an ed25519 key made when the test runs, and the check
+// messaging.DKIMKey for one domain, with an ed25519 key made when the test runs, and the check
 // that a message the provider sent carries a signature that verifies against that key's public
 // record.
 package dkimtest
 
 import (
 	"bytes"
-	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/base64"
@@ -37,14 +36,9 @@ func New(t *testing.T, domain string) *Keys {
 	return &Keys{domain: domain, public: public, key: key}
 }
 
-// Key returns the key when fromEmail is an address of the domain, and nil otherwise, as an
-// unverified domain does (messaging.DKIMKeys).
-func (k *Keys) Key(_ context.Context, fromEmail string) (*messaging.DKIMKey, error) {
-	domain := messaging.DomainOf(fromEmail)
-	if domain != k.domain {
-		return nil, nil
-	}
-	return &messaging.DKIMKey{Domain: k.domain, Selector: selector, Signer: k.key}, nil
+// Key is the private key the message carries.
+func (k *Keys) Key() *messaging.DKIMKey {
+	return &messaging.DKIMKey{Domain: k.domain, Selector: selector, Signer: k.key}
 }
 
 // Verify checks that raw carries exactly one DKIM signature, made by this domain, that

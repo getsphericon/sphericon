@@ -61,7 +61,7 @@ func (r *Resolver) Sender(_ context.Context, s *ent.Scoped, row *ent.Integration
 	if err != nil {
 		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	deps := Deps{DKIMKeys: NewDKIMKeys(s, r.cipher)}
+	var deps Deps
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
 	}

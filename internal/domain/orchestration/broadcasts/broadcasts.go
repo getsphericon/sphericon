@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -427,7 +428,7 @@ type UpdateInput struct {
 // only when a write sets or changes the From, so a Broadcast held for a domain that lost
 // verification stays editable. The Integration plays no part: the identity is independent of it.
 func checkFrom(ctx context.Context, s *ent.Scoped, from string) error {
-	ok, err := messaging.HasVerifiedSendingDomain(ctx, s, from)
+	ok, err := sendingdomains.NewVerification().HasFrom(ctx, s, from)
 	if err != nil {
 		return err
 	}

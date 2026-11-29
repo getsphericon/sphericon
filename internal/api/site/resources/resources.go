@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
@@ -89,8 +90,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
@@ -1879,7 +1878,7 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.TelegramConfigKin
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
-func sendingDomainVerified(d ent.SendingDomain) bool { return dkimstate.Is(&d) }
+func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsVerified(&d) }
 
 // webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
 func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }

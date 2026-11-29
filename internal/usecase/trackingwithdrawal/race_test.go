@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 )
 
@@ -52,7 +53,7 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 		Properties: map[string]any{"order_id": "RACE-1", "total": 20.0, "currency": "USD"},
 		ContactID:  clicker, OccurredAt: time.Now(), EventID: "completed-race-1",
 	}
-	ordersModule := testhelper.Module[*orders.Module](env)
+	ordersModule := testhelper.Module[*orderrecording.UseCase](env)
 	require.NoError(t, ordersModule.Prepare(ctx, s, placed))
 	return map[string]testhelper.Writer{
 		"open": {Name: "open", Run: func() error {

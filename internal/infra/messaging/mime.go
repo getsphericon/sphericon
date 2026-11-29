@@ -2,7 +2,6 @@ package messaging
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"slices"
 
@@ -91,10 +90,8 @@ type Wire struct {
 // intermediate MTA refolding a header. A marketing message (ListUnsubscribeURL set)
 // also signs its one-click headers.
 //
-// The gate (slice 3): when keys is non-nil (a workspace send) and From's domain is
-// not a verified sending domain, the send is rejected with ErrUnverifiedSendingDomain.
-// Nil keys (platform/system mail) are exempt, and the message goes out unsigned.
-func BuildSignedMessage(ctx context.Context, msg EmailMessage, keys DKIMKeys) (Wire, error) {
+// Only Instance mail is explicitly unsigned. Workspace mail must carry the key of its From.
+func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 	m, err := BuildMIME(msg)
 	if err != nil {
 		return Wire{}, err
@@ -113,15 +110,12 @@ func BuildSignedMessage(ctx context.Context, msg EmailMessage, keys DKIMKeys) (W
 	if _, err := m.WriteTo(&unsigned); err != nil {
 		return Wire{}, fmt.Errorf("messaging: serialize message: %w", err)
 	}
-	if keys == nil {
+	if msg.Unsigned {
 		wire.Bytes = unsigned.Bytes()
 		return wire, nil
 	}
-	key, err := keys.Key(ctx, msg.From)
-	if err != nil {
-		return Wire{}, err
-	}
-	if key == nil {
+	key := msg.DKIMKey
+	if key == nil || key.Domain != DomainOf(msg.From) {
 		return Wire{}, fmt.Errorf("%w: %s", ErrUnverifiedSendingDomain, msg.From)
 	}
 

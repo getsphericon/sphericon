@@ -27,8 +27,6 @@ type Module struct {
 // Completed it reads as the Workspace's Reporting currency.
 func New(ws *workspaces.Module) *Module { return &Module{workspaces: ws} }
 
-var _ events.OrderRecorder = (*Module)(nil)
-
 // The unique constraints of the Order's tables (ADR 0106). An Order and a held Event are inserted
 // ON CONFLICT DO NOTHING; a Movement is written by apply, which looks for the Movement of its Event
 // and of its refund under the Order's row lock (ForUpdate), so two deliveries of one Event read
@@ -39,9 +37,6 @@ var _ = db.Declare(
 	db.Fault("ordermovement_workspace_id_event_id", "apply writes the Movement of an Event once, read under the Order's row lock"),
 	db.Fault("ordermovement_workspace_id_order_id_refund_id", "apply writes the Movement of a refund once, read under the Order's row lock"),
 )
-
-// IsOrderAction reports whether action names one of the four order Events.
-func (m *Module) IsOrderAction(action string) bool { return IsOrderAction(action) }
 
 // Prepare runs before the transaction of Record, on its own: the first Order Completed a
 // Workspace reads makes its currency the Reporting currency while none is set. A repeat finds one
@@ -70,10 +65,10 @@ func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEven
 // Record applies one order Event to the Workspace behind s, which runs inside a transaction
 // that serialises the order Events of the Workspace (the events package takes the lock). An
 // Order Completed creates the Order and its first Movement (a repeat of the same order_id changes
-// nothing), credits it (see credit) and then applies the Events that were held for it. An
+// nothing), applies its credit and then applies the Events that were held for it. An
 // Updated, Refunded or Cancelled adds its Movement to an Order that exists and is held until its
 // Completed otherwise; one that names no currency is in the Order's own.
-func (m *Module) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
+func (m *Module) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent, credit *Credit) error {
 	if in.Action != ActionCompleted {
 		return m.adjust(ctx, s, in)
 	}
@@ -81,14 +76,10 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent
 	if err != nil {
 		return err
 	}
-	w, err := s.Workspace(ctx)
-	if err != nil {
-		return fmt.Errorf("read the Workspace: %w", err)
-	}
-	return m.complete(ctx, s, in, parsed, w.AttributionWindowDays)
+	return m.complete(ctx, s, in, parsed, credit)
 }
 
-func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEvent, parsed Parsed, windowDays int) error {
+func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEvent, parsed Parsed, credit *Credit) error {
 	create := s.Order().Create().SetOrderID(parsed.OrderID).SetCurrency(parsed.Currency)
 	if in.ContactID != 0 {
 		// Delivery is asynchronous, so the Contact may be gone by now: the Order is kept
@@ -99,9 +90,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 		}
 		if linked {
 			create.SetContactID(in.ContactID)
-			if err := credit(ctx, s, create, in.ContactID, in.OccurredAt, windowDays); err != nil {
-				return fmt.Errorf("find the credit of order %q: %w", parsed.OrderID, err)
-			}
+			credit.apply(create)
 		}
 	}
 	id, err := create.OnConflictColumns(order.FieldWorkspaceID, order.FieldOrderID).DoNothing().ID(ctx)

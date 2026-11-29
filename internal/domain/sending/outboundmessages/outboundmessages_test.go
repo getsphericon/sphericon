@@ -148,6 +148,8 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 
 	msgs := env.CustomerMail.Messages()
 	require.Len(t, msgs, 1)
+	require.NotNil(t, msgs[0].DKIMKey)
+	assert.Equal(t, fixtures.SendingDomainCodebasicsDomain, msgs[0].DKIMKey.Domain)
 	assert.Equal(t, "someone@example.com", msgs[0].To, "destination is normalized")
 	assert.Equal(t, "Receipt 42", msgs[0].Subject)
 	assert.Equal(t, "hello@codebasics.dev", msgs[0].From, "effective From is the integration's")

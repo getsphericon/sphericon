@@ -42,6 +42,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -263,6 +264,7 @@ type Module struct {
 	integrations *integrations.Module
 	// trackingDomains names the Workspace's serving Tracking domain, "" while it has none.
 	trackingDomains *trackingdomains.Module
+	sendingDomains  *sendingdomains.Module
 	// sendCaps is whether the Instance has Send caps at all (ADR 0067); without them a
 	// Workspace's stored Send cap is ignored.
 	sendCaps providerlimit.SendCaps
@@ -323,6 +325,7 @@ type Modules struct {
 	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
 	// Instance offers no Tracking domains (ADR 0038, ADR 0071).
 	TrackingDomains *trackingdomains.Module
+	SendingDomains  *sendingdomains.Module
 }
 
 // Deps are the collaborators of the module's optional parts, each passed by the wiring; a nil one
@@ -371,7 +374,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 	m := &Module{
 		bus: bus, holds: hs, senders: senders, tracker: tracker,
 		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
-		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains,
+		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
 		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/dnstest"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,72 +33,22 @@ func dkimLookup(t *testing.T, pubTXT string) func(string) ([]string, error) {
 	}
 }
 
-func TestDKIMKeysVerifiedDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
-
-	dk, err := keys.Key(ctx, "hello@mail.acme.com")
-	require.NoError(t, err)
-	assert.NotNil(t, dk, "a verified sending domain must yield a key")
-}
-
-func TestDKIMKeysUnverifiedDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
-
-	dk, err := keys.Key(ctx, "hello@news.acme.com")
-	require.NoError(t, err)
-	assert.Nil(t, dk, "an unverified sending domain must not be signed (slice 2)")
-}
-
-func TestDKIMKeysLostVerification(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
-
-	dk, err := keys.Key(ctx, "hello@"+fixtures.SendingDomainLostDomain)
-	require.NoError(t, err)
-	assert.Nil(t, dk, "a domain whose verification was lost must not be signed")
-	has, err := messaging.HasVerifiedSendingDomain(ctx, env.DB.Scoped(fixtures.AcmeID), "hello@"+fixtures.SendingDomainLostDomain)
-	require.NoError(t, err)
-	assert.False(t, has)
-}
-
-func TestDKIMKeysUnknownDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
-
-	dk, err := keys.Key(ctx, "hello@nope.example")
-	require.NoError(t, err)
-	assert.Nil(t, dk, "a domain with no sending domain must not be signed")
-}
-
-// A verified domain in another workspace must not sign this workspace's mail.
-func TestDKIMKeysWorkspaceScoped(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.GlobexID), env.Cipher)
-
-	dk, err := keys.Key(ctx, "hello@mail.acme.com")
-	require.NoError(t, err)
-	assert.Nil(t, dk, "mail.acme.com belongs to workspace 1, not 2")
-}
-
 func TestBuildSignedMessageSignsVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
 
-	wire, err := messaging.BuildSignedMessage(ctx, messaging.EmailMessage{
+	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
+	require.NoError(t, err)
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		DKIMKey: key,
 		From:    "hello@mail.acme.com",
 		To:      "rcpt@example.com",
 		Subject: "signed",
 		HTML:    "<p>hi</p>",
 		Text:    "hi",
-	}, keys)
+	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
 
@@ -116,25 +67,30 @@ func TestBuildSignedMessageSignsVerified(t *testing.T) {
 func TestBuildSignedMessageRejectsUnverified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
 
-	_, err := messaging.BuildSignedMessage(ctx, messaging.EmailMessage{
+	key, err := domains.DKIMKey(ctx, scope, "hello@news.acme.com")
+	require.NoError(t, err)
+	_, err = messaging.BuildSignedMessage(messaging.EmailMessage{
+		DKIMKey: key,
 		From:    "hello@news.acme.com",
 		To:      "rcpt@example.com",
 		Subject: "unsigned",
 		Text:    "hi",
-	}, keys)
+	})
 	assert.ErrorIs(t, err, messaging.ErrUnverifiedSendingDomain)
 }
 
 // System mail has no DKIM keys and goes out unsigned.
 func TestBuildSignedMessageWithoutKeysIsUnsigned(t *testing.T) {
-	wire, err := messaging.BuildSignedMessage(t.Context(), messaging.EmailMessage{
-		From:    "hello@mail.acme.com",
-		To:      "rcpt@example.com",
-		Subject: "unsigned",
-		Text:    "hi",
-	}, nil)
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		Unsigned: true,
+		From:     "hello@mail.acme.com",
+		To:       "rcpt@example.com",
+		Subject:  "unsigned",
+		Text:     "hi",
+	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
 	messageIDHeader := "Message-ID: " + wire.MessageID
@@ -196,12 +152,16 @@ func verifyDKIM(t *testing.T, raw, pubTXT string) {
 func TestDKIMSignsListUnsubscribeHeadersAndSurvivesRefolding(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
 
 	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
-	wire, err := messaging.BuildSignedMessage(ctx, messaging.EmailMessage{
+	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
+	require.NoError(t, err)
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		DKIMKey:            key,
 		From:               "hello@mail.acme.com",
 		FromName:           "Acme News",
 		To:                 "rcpt@example.com",
@@ -209,7 +169,7 @@ func TestDKIMSignsListUnsubscribeHeadersAndSurvivesRefolding(t *testing.T) {
 		HTML:               "<p>hi</p>",
 		Text:               "hi",
 		ListUnsubscribeURL: "https://mail.acme.com/e/u/tok",
-	}, keys)
+	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
 
@@ -232,14 +192,18 @@ func TestDKIMSignsListUnsubscribeHeadersAndSurvivesRefolding(t *testing.T) {
 func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
 
 	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
-	wire, err := messaging.BuildSignedMessage(ctx, messaging.EmailMessage{
-		From: "hello@mail.acme.com", To: "rcpt@example.com", Subject: "txn", Text: "hi",
-	}, keys)
+	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
+	require.NoError(t, err)
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		DKIMKey: key,
+		From:    "hello@mail.acme.com", To: "rcpt@example.com", Subject: "txn", Text: "hi",
+	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
 	require.NotContains(t, raw, "List-Unsubscribe:")
@@ -257,18 +221,22 @@ func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 func TestDKIMSignatureCryptoVerifies(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keys := messaging.NewDKIMKeys(env.DB.Scoped(fixtures.AcmeID), env.Cipher)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
 
 	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
-	wire, err := messaging.BuildSignedMessage(ctx, messaging.EmailMessage{
+	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
+	require.NoError(t, err)
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		DKIMKey: key,
 		From:    "hello@mail.acme.com",
 		To:      "rcpt@example.com",
 		Subject: "multipart signed",
 		HTML:    "<p>hello <strong>world</strong></p>",
 		Text:    "hello world",
-	}, keys)
+	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
 	verifyDKIM(t, raw, dom.DkimPublicKey)

@@ -51,8 +51,7 @@ func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
 	assert.False(t, messaging.DeliversOutside(kept))
 }
 
-// A builder receives the dependencies the catalog is given, the signer and the capturer
-// bound to the Workspace's scope.
+// A builder receives the capturer bound to the Workspace's scope.
 func TestBuilderReceivesItsDependencies(t *testing.T) {
 	capturer := &recordingCapturer{}
 	var got messaging.Deps

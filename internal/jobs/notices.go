@@ -116,6 +116,6 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 	if w.sender == nil {
 		return errors.New("send notice: no system email sender configured")
 	}
-	_, err := w.sender.Send(ctx, messaging.EmailMessage{To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
+	_, err := w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
 	return err
 }
