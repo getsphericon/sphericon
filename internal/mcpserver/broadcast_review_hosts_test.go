@@ -22,7 +22,7 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)),
 		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{
-			Body: siteapi.NewOptString(`<p><a href="https://news.shop.test/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`),
+			Body: siteapi.NewOptString(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`),
 		}),
 	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
@@ -32,6 +32,6 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 
 	require.False(t, res.IsError, text(t, res))
 	review := decode(t, text(t, res))
-	assert.Equal(t, map[string]any{"host": wrapped("news.shop.test"), "new": true, "uses": []any{"link"}}, item(t, review, "hosts", 0))
+	assert.Equal(t, map[string]any{"host": wrapped("news.shopfront.io"), "new": true, "uses": []any{"link"}}, item(t, review, "hosts", 0))
 	assert.Equal(t, map[string]any{"url": wrapped("https://{{ shop_host }}/offer"), "new": false, "uses": []any{"link"}}, item(t, review, "hosts", 1))
 }
