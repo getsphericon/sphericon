@@ -59,8 +59,8 @@ func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t 
 	assert.Contains(t, listedTools(t, s), "templates_update")
 }
 
-// A hand-made API token, a Personal token and a Connection with mcp:send edit a Template a
-// Transactional send referenced: the lock is a Connection's without mcp:send alone.
+// A hand-made API token, a Personal token and a Connection with mcp:send edit both a Template a
+// Transactional send referenced and one none did: the lock is a Connection's without mcp:send alone.
 func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *testing.T) {
 	for name, bearer := range map[string]func(*testing.T, *testhelper.TestEnv) string{
 		"the Workspace's API token": func(t *testing.T, env *testhelper.TestEnv) string {
@@ -81,9 +81,11 @@ func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *te
 			sendTransactional(t, env, fixtures.TemplateWithLinkID)
 			s := env.MCPClient(t, bearer(t, env))
 
-			res := renameSubject(t, s, fixtures.TemplateWithLinkID)
+			latched := renameSubject(t, s, fixtures.TemplateWithLinkID)
+			unlatched := renameSubject(t, s, fixtures.TemplateAuthoredID)
 
-			assert.False(t, res.IsError, text(t, res))
+			assert.False(t, latched.IsError, text(t, latched))
+			assert.False(t, unlatched.IsError, text(t, unlatched))
 		})
 	}
 }
