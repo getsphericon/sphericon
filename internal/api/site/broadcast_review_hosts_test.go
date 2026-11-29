@@ -243,7 +243,7 @@ func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	id := int64(fixtures.BroadcastTelegramDraftID)
 	writeContent(t, env, id, testhelper.SiteTelegramContentEdit(siteapi.TelegramBroadcastContentInput{
 		Text:     siteapi.NewOptString(`The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`),
-		ImageURL: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
+		ImageUrl: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
 		Buttons:  []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}},
 	}))
 
