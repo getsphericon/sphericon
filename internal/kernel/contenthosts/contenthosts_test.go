@@ -1,0 +1,146 @@
+package contenthosts_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
+
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+)
+
+// hostsOfEmail lists the hosts of an email whose body is html.
+func hostsOfEmail(html string) []contenthosts.Host {
+	refs := contenthosts.Of(contenthosts.Message{Channel: channels.Email, HTML: html})
+	return contenthosts.List(refs)
+}
+
+// host is a host used as uses.
+func host(name string, uses ...contenthosts.Use) contenthosts.Host {
+	return contenthosts.Host{Host: name, Uses: uses}
+}
+
+// perRecipient is a URL as written whose host a merge tag decides, used as uses.
+func perRecipient(url string, uses ...contenthosts.Use) contenthosts.Host {
+	return contenthosts.Host{PerRecipient: true, URL: url, Uses: uses}
+}
+
+// A host is compared exactly (ADR 0132): a subdomain is another host, while the case, a port and a
+// Unicode spelling of one host make no other.
+func TestAHostIsComparedExactly(t *testing.T) {
+	got := hostsOfEmail(`
+		<a href="https://example.com/a">One</a>
+		<a href="https://evil.example.com/b">Two</a>
+		<a href="https://Example.COM:443/c">Three</a>
+		<a href="https://bücher.example/x">Four</a>
+		<a href="https://xn--bcher-kva.example/y">Five</a>
+		<a href="//EXAMPLE.com./z">Six</a>`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("evil.example.com", contenthosts.Link),
+		host("example.com", contenthosts.Link),
+		host("xn--bcher-kva.example", contenthosts.Link),
+	}, got)
+}
+
+// A host used by a link and by an image is listed once, as both; an image's srcset candidates are
+// images too.
+func TestAHostOfALinkAndAnImageIsListedOnceAsBoth(t *testing.T) {
+	got := hostsOfEmail(`
+		<a href="https://shop.acme.com/sale"><img src="https://cdn.acme.com/a.png" alt=""></a>
+		<img src="https://shop.acme.com/banner.png" alt="">
+		<picture><source srcset="https://img.acme.com/a.webp 1x, https://img2.acme.com/b,c.webp 2x"><img src="data:image/gif;base64,R0lGOD" alt=""></picture>
+		<img srcset="https://dpr.acme.com/a.png 480w,https://dpr.acme.com/b.png 800w" alt="">`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("cdn.acme.com", contenthosts.Image),
+		host("dpr.acme.com", contenthosts.Image),
+		host("img.acme.com", contenthosts.Image),
+		host("img2.acme.com", contenthosts.Image),
+		host("shop.acme.com", contenthosts.Link, contenthosts.Image),
+	}, got)
+}
+
+// A link whose host comes from a merge tag is decided per recipient and kept with its URL as
+// written; a merge tag after the host leaves the host as written. mailto:, tel:, an anchor and a
+// relative link reach no host.
+func TestAMergeTagHostIsDecidedPerRecipient(t *testing.T) {
+	got := hostsOfEmail(`
+		<a href="{{ contact.website }}">Site</a>
+		<a href="https://{{ contact.shop }}/orders">Orders</a>
+		<a href="https://{{ sub }}.acme.com">Sub</a>
+		<a href="https://shop.acme.com/?id={{ contact.id }}">Mine</a>
+		<img src="{{ contact.avatar }}" alt="">
+		<img srcset="{{ banner | default: 'x' }} 2x" alt="">
+		<a href="{{ contact.website }}">Site again</a>
+		<a href="mailto:hello@acme.com">Mail</a>
+		<a href="MAILTO:{{ contact.email }}">Mail them</a>
+		<a href="tel:+15551234567">Call</a>
+		<a href="#top">Top</a>
+		<a href="/relative">Relative</a>`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("shop.acme.com", contenthosts.Link),
+		perRecipient("https://{{ contact.shop }}/orders", contenthosts.Link),
+		perRecipient("https://{{ sub }}.acme.com", contenthosts.Link),
+		perRecipient("{{ banner | default: 'x' }}", contenthosts.Image),
+		perRecipient("{{ contact.avatar }}", contenthosts.Image),
+		perRecipient("{{ contact.website }}", contenthosts.Link),
+	}, got)
+}
+
+// A link inside a Liquid branch is still a place the message may send its recipient to: the hosts
+// are read from the message as written, not from a render without recipient data.
+func TestALinkInsideABranchIsListed(t *testing.T) {
+	got := hostsOfEmail(`{% if contact.vip %}<a href="https://vip.acme.com">VIP</a>{% endif %}<noscript><a href="https://noscript.acme.com">x</a></noscript>`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("noscript.acme.com", contenthosts.Link),
+		host("vip.acme.com", contenthosts.Link),
+	}, got)
+}
+
+// Normalize gives one host for every spelling of it, and its own output is its normal form.
+func TestNormalizeIsItsOwnNormalForm(t *testing.T) {
+	label := rapid.StringMatching(`[A-Za-z0-9äöüßé_-]{1,12}`)
+	rapid.Check(t, func(t *rapid.T) {
+		labels := rapid.SliceOfN(label, 1, 4).Draw(t, "labels")
+		name := strings.Join(labels, ".")
+		port := rapid.SampledFrom([]string{"", ":443", ":8080"}).Draw(t, "port")
+		dot := rapid.SampledFrom([]string{"", "."}).Draw(t, "dot")
+		got := contenthosts.Normalize(name + dot + port)
+		upper := contenthosts.Normalize(strings.ToUpper(name) + port)
+		assert.Equal(t, got, contenthosts.Normalize(got), "normalizing %q again", got)
+		assert.Equal(t, got, contenthosts.Normalize(name), "a port or a final dot is the same host")
+		assert.NotEmpty(t, got)
+		assert.Equal(t, strings.ToLower(got), got)
+		assert.Equal(t, contenthosts.Normalize(strings.ToLower(name)), upper)
+	})
+}
+
+// wellFormed reports whether a listed host has a use and is either a normalized host or a URL as
+// written whose host a merge tag decides.
+func wellFormed(h contenthosts.Host) bool {
+	named := !h.PerRecipient && h.Host != "" && h.URL == "" && h.Host == contenthosts.Normalize(h.Host)
+	written := h.PerRecipient && h.Host == "" && h.URL != ""
+	return len(h.Uses) > 0 && (named || written)
+}
+
+func FuzzOf(f *testing.F) {
+	for _, html := range []string{
+		`<a href="https://Example.com:443/x">x</a><img src="//cdn.example.org/a.png" srcset="a.png 1x, https://b.example/b.png 2x">`,
+		`<a href="https://{{ host }}/x">x</a><a href="mailto:{{ e }}">m</a><a href="{% if a %}https://a.test{% endif %}">a</a>`,
+		`<img srcset="  ,, https://a.example/a(b).png 1x (x, y), {{ u }} 2x">`,
+		`<a href="https://user:pass@[::1]:8080/x">v6</a><a href="https://bücher.example">u</a>`,
+	} {
+		f.Add(html)
+	}
+	f.Fuzz(func(t *testing.T, html string) {
+		hosts := hostsOfEmail(html)
+		malformed := lo.Reject(hosts, func(h contenthosts.Host, _ int) bool { return wellFormed(h) })
+		assert.Empty(t, malformed, "every host has a use, and either a normalized host or its URL as written")
+	})
+}
