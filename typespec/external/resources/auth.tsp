@@ -35,6 +35,7 @@ namespace Auth {
   @post
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
+  @effect(Effect.create)
   op tokensCreate(@body body: CreateApiTokenInput):
     | {
         @statusCode statusCode: 201;
@@ -50,6 +51,7 @@ namespace Auth {
   @delete
   @route("/tokens/{id}")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
+  @effect(Effect.remove)
   op tokensDelete(@path id: EntityId): NoContentResponse | Problem;
 
   @get
@@ -61,6 +63,7 @@ namespace Auth {
   @route("/tokens/bootstrap")
   @useAuth([])
   @requiresScopes(#[])
+  @effect(Effect.create)
   op tokensBootstrap(
     @header("X-Bootstrap-Token") bootstrapToken: string,
     @body body: CreateApiTokenInput,

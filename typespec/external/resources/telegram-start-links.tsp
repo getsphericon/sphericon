@@ -10,6 +10,7 @@ namespace TelegramStartLinks {
   @route("/contacts/{contactId}/telegram-start-links")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
   op issue(@path contactId: EntityId, @body body: IssueTelegramStartLinkInput):
     | TelegramStartLinkResource
     | Problem;

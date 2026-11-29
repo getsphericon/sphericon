@@ -64,6 +64,7 @@ interface Automations
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
+  @effect(Effect.send)
   publish(
     ...ResourceParameters<AutomationResource>,
     @body body: RevisionInput,
@@ -73,6 +74,7 @@ interface Automations
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
+  @effect(Effect.change)
   revert(...ResourceParameters<AutomationResource>, @body body: RevisionInput):
     | AutomationResource
     | Problem;
@@ -105,6 +107,7 @@ interface Automations
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
+  @effect(Effect.change)
   deactivate(...ResourceParameters<AutomationResource>):
     | AutomationResource
     | Problem;
@@ -113,6 +116,7 @@ interface Automations
   @collectionAction(AutomationResource, "dry-run-http-step")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite, ApiTokenScope.contactsRead])
+  @effect(Effect.read)
   dryRunHttpStep(
     ...ResourceCollectionParameters<AutomationResource>,
     @body body: DryRunHttpStepInput,

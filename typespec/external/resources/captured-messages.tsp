@@ -109,6 +109,7 @@ interface CapturedMessages {
   @delete
   @autoRoute
   @requiresScopes(#[ApiTokenScope.capturedMessagesWrite])
+  @effect(Effect.remove)
   delete(...ResourceParameters<CapturedMessageResource>):
     | NoContentResponse
     | Problem;
@@ -118,6 +119,7 @@ interface CapturedMessages {
   @delete
   @autoRoute
   @requiresScopes(#[ApiTokenScope.capturedMessagesWrite])
+  @effect(Effect.remove)
   deleteAll(...ResourceCollectionParameters<CapturedMessageResource>):
     | NoContentResponse
     | Problem;

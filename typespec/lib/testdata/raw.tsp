@@ -41,3 +41,7 @@ interface TagReads extends Reads<string> {}
 model Report {
   version: int32;
 }
+
+// expect-next-line: sphericon/raw-extension
+@extension("x-effect", "read")
+op preview(): void;

@@ -158,3 +158,9 @@ await test('every model of a request body is closed at every depth, an @openMap 
   assert.deepEqual(additionalProperties('Properties'), {})
   assert.equal(additionalProperties('Output'), undefined, 'a response model is closed')
 })
+
+await test('an operation declares its effect consistently with its method and scopes', async () => {
+  const program = await assertDiagnostics('effects.tsp')
+  assert.equal(extension(program, 'Fixture.preview', 'x-effect'), 'read')
+  assert.equal(extension(program, 'Fixture.publish', 'x-effect'), 'send')
+})

@@ -161,17 +161,18 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
 
-  | Decorator                                                                                  | Extension                | Declared in                      |
-  | ------------------------------------------------------------------------------------------ | ------------------------ | -------------------------------- |
-  | `@requiresPermissions(#[Permission.…])`                                                    | `x-required-permissions` | `common/permissions.tsp`         |
-  | `@requiresScopes(#[ApiTokenScope.…])`                                                      | `x-required-scopes`      | `common/scopes.tsp`              |
-  | `@requiresServiceScopes(#[ServiceScope.…])`                                                | `x-required-scopes`      | `service/resources/identity.tsp` |
-  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                          | `x-grant-permissions`    | `common/scopes.tsp`              |
-  | `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`                                  | `x-allowed-while-…`      | `lib/main.tsp`                   |
-  | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                    | `x-rate-limit`           | `lib/main.tsp`                   |
-  | `@untrusted`                                                                               | `x-untrusted`            | `lib/main.tsp`                   |
-  | `@mcp(#{ hidden?, name?, send? })`                                                         | `x-mcp`                  | `lib/main.tsp`                   |
-  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem", …)` on a surface | (a check)                | `lib/main.tsp`                   |
+  | Decorator                                                                                              | Extension                | Declared in                      |
+  | ------------------------------------------------------------------------------------------------------ | ------------------------ | -------------------------------- |
+  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions` | `common/permissions.tsp`         |
+  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`      | `common/scopes.tsp`              |
+  | `@requiresServiceScopes(#[ServiceScope.…])`                                                            | `x-required-scopes`      | `service/resources/identity.tsp` |
+  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`    | `common/scopes.tsp`              |
+  | `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`                                              | `x-allowed-while-…`      | `lib/main.tsp`                   |
+  | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                                | `x-rate-limit`           | `lib/main.tsp`                   |
+  | `@untrusted`                                                                                           | `x-untrusted`            | `lib/main.tsp`                   |
+  | `@effect(Effect.…)`                                                                                    | `x-effect`               | `lib/effect.tsp`                 |
+  | `@mcp(#{ hidden?, name?, send? })`                                                                     | `x-mcp`                  | `lib/main.tsp`                   |
+  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                | `lib/main.tsp`                   |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`

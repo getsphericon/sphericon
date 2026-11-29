@@ -90,6 +90,7 @@ interface Segments
   @collectionAction(SegmentResource, "preview")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.segmentsRead])
+  @effect(Effect.read)
   preview(
     ...ResourceCollectionParameters<SegmentResource>,
     @body body: PreviewSegmentInput,

@@ -31,6 +31,7 @@ interface SendingDomains {
   @post
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
+  @effect(Effect.create)
   create(
     ...ResourceCollectionParameters<SendingDomainResource>,
     @body body: CreateSendingDomainInput,
@@ -55,6 +56,7 @@ interface SendingDomains {
   @put
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
+  @effect(Effect.change)
   update(
     ...ResourceParameters<SendingDomainResource>,
     @body body: UpdateSendingDomainInput,
@@ -65,6 +67,7 @@ interface SendingDomains {
   @delete
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
+  @effect(Effect.remove)
   delete(...ResourceParameters<SendingDomainResource>):
     | NoContentResponse
     | Problem;
@@ -73,6 +76,7 @@ interface SendingDomains {
   @action("verify")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
+  @effect(Effect.change)
   verify(...ResourceParameters<SendingDomainResource>):
     | SendingDomainResource
     | Problem;

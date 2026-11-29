@@ -45,11 +45,12 @@ extern dec rateLimited(
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
  * declares its Permissions, `#[]` for any member, and no other operation declares Permissions or
  * `@allowedWhileWithheld`. `problem`: it returns its success type `| Problem`, the one `default`
- * response every refusal and failure is answered with (ADR 0103).
+ * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
+ * its Operation effect, consistent with its method and send-class scopes (ADR 0182).
  */
 extern dec everyOperationDeclares(
   target: Reflection.Namespace,
-  ...rules: valueof ("scopes" | "workspacePermissions" | "problem")[]
+  ...rules: valueof ("scopes" | "workspacePermissions" | "problem" | "effect")[]
 );
 
 /**

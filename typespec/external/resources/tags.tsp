@@ -37,6 +37,7 @@ namespace Tags {
   @route("/contacts/{contactId}/tags")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
   op apply(@path contactId: EntityId, @body body: ApplyTagInput):
     | TagResource
     | Problem;
@@ -45,12 +46,14 @@ namespace Tags {
   @route("/tags/{id}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.remove)
   op delete(@path id: EntityId): NoContentResponse | Problem;
 
   /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
   @route("/contacts/{contactId}/tags/{name}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.remove)
   op remove(@path contactId: EntityId, @path name: string):
     | NoContentResponse
     | Problem;

@@ -86,6 +86,24 @@ export const $lib = createTypeSpecLibrary({
         default: '@grantedWith is only for a member of a @grantable enum',
       },
     },
+    'effect-send-scope': {
+      severity: 'error',
+      messages: {
+        default: 'An operation must declare the send effect exactly when it requires a SendScope',
+      },
+    },
+    'effect-mcp-send': {
+      severity: 'error',
+      messages: { default: 'The send effect must agree with the send key of @mcp' },
+    },
+    'effect-get': {
+      severity: 'error',
+      messages: { default: 'A GET operation may only declare @effect(Effect.read)' },
+    },
+    'effect-missing': {
+      severity: 'error',
+      messages: { default: 'A non-GET operation must declare its @effect' },
+    },
     'scopes-missing': {
       severity: 'error',
       messages: {
@@ -159,6 +177,7 @@ export const $lib = createTypeSpecLibrary({
 
 /** The extensions the decorators write, by decorator. */
 const extensions = {
+  effect: 'x-effect',
   mcp: 'x-mcp',
   requiresPermissions: 'x-required-permissions',
   requiresScopes: 'x-required-scopes',
@@ -378,7 +397,7 @@ function isSpreadCopy(member: EnumMember) {
 }
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
-type Rule = 'scopes' | 'workspacePermissions' | 'problem'
+type Rule = 'effect' | 'scopes' | 'workspacePermissions' | 'problem'
 
 /** The rules of each surface, by surface namespace. */
 const rulesKey = Symbol('sphericon.everyOperationDeclares')
@@ -425,6 +444,8 @@ function writeClosed(program: Program, model: Model) {
 
 export const $decorators = {
   Sphericon: {
+    effect: (context: DecoratorContext, target: Operation, value: Value) =>
+      declare(context, target, { decorator: 'effect', value: toJson(context.program, value) }),
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
@@ -604,7 +625,16 @@ function checkDescriptions(program: Program) {
 
 /** A diagnostic of a rule of `@everyOperationDeclares`, reported at the operation. */
 type Finding =
-  | { code: 'scopes-missing' | 'permissions-missing' | 'problem-missing' }
+  | {
+      code:
+        | 'effect-mcp-send'
+        | 'effect-send-scope'
+        | 'effect-get'
+        | 'effect-missing'
+        | 'scopes-missing'
+        | 'permissions-missing'
+        | 'problem-missing'
+    }
   | { code: 'outside-workspace'; format: { decorator: string } }
 
 /** The check of a rule: what the operation fails it with. */
@@ -613,7 +643,33 @@ type Check = (httpOperation: HttpOperation) => Finding[]
 /** The check of each rule. */
 function checksOf(program: Program): Record<Rule, Check> {
   const [problem] = program.resolveTypeReference('Sphericon.Problem')
+  const [sendScope] = program.resolveTypeReference('Sphericon.SendScope')
+  const sendScopes = new Set(
+    sendScope?.kind === 'Enum' ? [...sendScope.members.values()].map((m) => m.value ?? m.name) : [],
+  )
   return {
+    effect: ({ verb, operation }) => {
+      const declared = getExtensions(program, operation)
+      const effect = declared.get(extensions.effect)
+      if (verb !== 'get' && effect === undefined) {
+        return [{ code: 'effect-missing' }]
+      }
+      if (verb === 'get' && effect !== undefined && effect !== 'read') {
+        return [{ code: 'effect-get' }]
+      }
+      const scopes = declared.get(extensions.requiresScopes)
+      const requiresSend = Array.isArray(scopes) && scopes.some((scope) => sendScopes.has(scope))
+      if ((effect === 'send') !== requiresSend) {
+        return [{ code: 'effect-send-scope' }]
+      }
+      const tool: unknown = declared.get(extensions.mcp)
+      const markedSend =
+        typeof tool === 'object' && tool !== null && 'send' in tool && tool.send === true
+      if ((effect === 'send') !== markedSend) {
+        return [{ code: 'effect-mcp-send' }]
+      }
+      return []
+    },
     // Every operation declares its scopes, `#[]` for none.
     scopes: ({ operation }) =>
       getExtensions(program, operation).has(extensions.requiresScopes)

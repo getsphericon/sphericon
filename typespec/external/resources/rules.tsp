@@ -58,6 +58,7 @@ interface Rules
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
+  @effect(Effect.send)
   publish(...ResourceParameters<RuleResource>, @body body: RevisionInput):
     | RuleResource
     | Problem;
@@ -66,6 +67,7 @@ interface Rules
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
+  @effect(Effect.change)
   revert(...ResourceParameters<RuleResource>, @body body: RevisionInput):
     | RuleResource
     | Problem;
@@ -81,6 +83,7 @@ interface Rules
   @action("dry-run")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsRead])
+  @effect(Effect.read)
   dryRun(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
     | RuleDryRunResource
     | Problem;
@@ -89,6 +92,7 @@ interface Rules
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
+  @effect(Effect.change)
   deactivate(...ResourceParameters<RuleResource>): RuleResource | Problem;
 }
 
