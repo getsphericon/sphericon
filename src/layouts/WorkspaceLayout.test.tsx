@@ -74,22 +74,20 @@ test('the settings pages replace the workspace sidebar with the settings one', a
     .not.toBeInTheDocument()
 })
 
-test('a suspended workspace shows the banner with the reason', async () => {
-  worker.use(list([workspace({ suspendedAt: '2026-02-01T00:00:00Z', suspensionReason: 'spam' })]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await expect.element(screen.getByText('Sending is suspended')).toBeInTheDocument()
-  await expect.element(screen.getByText(/Reason: spam/)).toBeInTheDocument()
-})
-
-test('a suspended workspace tells the owner where to appeal', async () => {
+test('a suspended workspace shows the banner with the reason and where to appeal', async () => {
   worker.use(
     list([
-      workspace({ suspendedAt: '2026-02-01T00:00:00Z', supportEmail: 'support@sphericon.test' }),
+      workspace({
+        suspendedAt: '2026-02-01T00:00:00Z',
+        suspensionReason: 'spam',
+        supportEmail: 'support@sphericon.test',
+      }),
     ]),
   )
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
+  await expect.element(screen.getByText('Sending is suspended')).toBeInTheDocument()
+  await expect.element(screen.getByText(/Reason: spam/)).toBeInTheDocument()
   await expect
     .element(screen.getByText(/To appeal, email support@sphericon.test/))
     .toBeInTheDocument()
@@ -117,22 +115,15 @@ const HOLD = {
 const ACTION_URL = 'https://account.sphericon.test/acme/resolve'
 const HOLD_WITH_ACTION = { ...HOLD, key: 'k-action', actionUrl: ACTION_URL }
 
-test('a held workspace shows the hold banner with the setter message as given, to a member', async () => {
-  worker.use(list([workspace({ role: 'member', holds: [HOLD] })]))
+test('a held workspace shows a member the hold banner with every setter message as given', async () => {
+  const other = { ...HOLD, key: 'k2', message: 'Second message.' }
+  worker.use(list([workspace({ role: 'member', holds: [HOLD, other] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
   await expect.element(screen.getByText('Please wait a day.')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sending is suspended')).not.toBeInTheDocument()
-})
-
-test('every active hold message is shown', async () => {
-  const other = { ...HOLD, key: 'k2', message: 'Second message.' }
-  worker.use(list([workspace({ holds: [HOLD, other] })]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await expect.element(screen.getByText('Please wait a day.')).toBeInTheDocument()
   await expect.element(screen.getByText('Second message.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Sending is suspended')).not.toBeInTheDocument()
 })
 
 test('a workspace held and suspended shows both banners', async () => {
@@ -143,20 +134,18 @@ test('a workspace held and suspended shows both banners', async () => {
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
 })
 
-test.each(['owner', 'admin'] as const)(
-  'a hold with an action URL links the %s to it',
-  async (role) => {
-    worker.use(
-      list([workspace({ role, permissions: ['holds:resolve'], holds: [HOLD_WITH_ACTION] })]),
-    )
-    const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+// Who may resolve a hold is the holds:resolve Permission, whatever the role carrying it.
+test('a hold with an action URL links a holder of holds:resolve to it', async () => {
+  worker.use(
+    list([workspace({ role: 'admin', permissions: ['holds:resolve'], holds: [HOLD_WITH_ACTION] })]),
+  )
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-    await expect
-      .element(screen.getByRole('link', { name: 'Resolve' }))
-      .toHaveAttribute('href', ACTION_URL)
-    await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
-  },
-)
+  await expect
+    .element(screen.getByRole('link', { name: 'Resolve' }))
+    .toHaveAttribute('href', ACTION_URL)
+  await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
+})
 
 test('a hold with an action URL tells a plain member to contact an Owner or Admin, without a link', async () => {
   worker.use(list([workspace({ role: 'member', holds: [HOLD_WITH_ACTION] })]))
@@ -166,17 +155,14 @@ test('a hold with an action URL tells a plain member to contact an Owner or Admi
   await expect.element(screen.getByRole('link', { name: 'Resolve' })).not.toBeInTheDocument()
 })
 
-test.each(['owner', 'member'] as const)(
-  'a hold without an action URL shows no link and no contact line to a %s',
-  async (role) => {
-    worker.use(list([workspace({ role, holds: [HOLD] })]))
-    const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+test('a hold without an action URL shows no link and no contact line, even to a resolver', async () => {
+  worker.use(list([workspace({ permissions: ['holds:resolve'], holds: [HOLD] })]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-    await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
-    await expect.element(screen.getByRole('link', { name: 'Resolve' })).not.toBeInTheDocument()
-    await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
-  },
-)
+  await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Resolve' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
+})
 
 test('the switcher navigates to the chosen workspace overview', async () => {
   worker.use(list([workspace({}), workspace({ name: 'Beta', id: 'BetaWs02' })]))
