@@ -160,10 +160,18 @@ test('a successful save reloads the Condition editor from the saved definition',
   serveCatalogue()
   worker.use(
     handleSiteSegmentsGet({
-      body: { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS },
+      body: {
+        archivedAt: null,
+        id: testId(7),
+        name: 'Mail users',
+        condition: RULE,
+        revision: 1,
+        ...TIMESTAMPS,
+      },
     }),
     handleSiteSegmentsUpdate({
       body: {
+        archivedAt: null,
         id: testId(7),
         name: 'Everyone',
         condition: EMPTY_CONDITION,
@@ -195,7 +203,14 @@ test('an unfinished Condition is refused, then saves its completed structured ed
       body: eventActions(['purchased']),
     }),
     handleSiteSegmentsGet({
-      body: { id: testId(7), name: 'Buyers', condition, revision: 1, ...TIMESTAMPS },
+      body: {
+        archivedAt: null,
+        id: testId(7),
+        name: 'Buyers',
+        condition,
+        revision: 1,
+        ...TIMESTAMPS,
+      },
     }),
     handleSiteSegmentsUpdate(async ({ request }) => {
       const body: unknown = await request.json()
@@ -265,7 +280,14 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {
   const gate = requestGate()
-  const segment = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
+  const segment = {
+    id: testId(7),
+    name: 'Mail users',
+    condition: RULE,
+    revision: 1,
+    archivedAt: null,
+    ...TIMESTAMPS,
+  }
   serveCatalogue()
   worker.use(
     handleSiteSegmentsGet({ body: segment }),
@@ -369,7 +391,14 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
       ]),
     }),
     handleSiteSegmentsGet({
-      body: { id: testId(7), name: 'Buyers', condition: EVERY_LEAF, revision: 1, ...TIMESTAMPS },
+      body: {
+        archivedAt: null,
+        id: testId(7),
+        name: 'Buyers',
+        condition: EVERY_LEAF,
+        revision: 1,
+        ...TIMESTAMPS,
+      },
     }),
     handleSiteSegmentsUpdate(async ({ request }) => {
       bodies.push(await request.json())

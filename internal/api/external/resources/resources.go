@@ -322,24 +322,22 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend minuteOfDay
-// goverter:extend optNilString
-// goverter:extend optNilStrings
-// goverter:extend optNilStepID
-// goverter:extend optNilSendCap
-// goverter:extend optNilOptOutVia
-// goverter:extend optNilSmsConfirmation
-// goverter:extend optNilSmsOptOut
-// goverter:extend optNilEngagementTrackingProvenance
-// goverter:extend optNilHoldReason
-// goverter:extend optNilEmailAddress
-// goverter:extend optNilTimeZone
-// goverter:extend optNilCountry
-// goverter:extend optNilLocale
-// goverter:extend optNilImageURL
-// goverter:extend optNilDate
-// goverter:extend optNilTimestamp
+// goverter:extend nilString
+// goverter:extend nilStepID
+// goverter:extend nilSendCap
+// goverter:extend nilOptOutVia
+// goverter:extend nilSmsConfirmation
+// goverter:extend nilSmsOptOut
+// goverter:extend nilEngagementTrackingProvenance
+// goverter:extend nilHoldReason
+// goverter:extend nilEmailAddress
+// goverter:extend nilTimeZone
+// goverter:extend nilCountry
+// goverter:extend nilLocale
+// goverter:extend nilImageURL
+// goverter:extend nilDate
 // goverter:extend nilTimestamp
-// goverter:extend optNilEntityID
+// goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend jsonObject
@@ -349,7 +347,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend ruleResults
 // goverter:extend editorDocument
 // goverter:extend nilInt32
-// goverter:extend nilString
 // goverter:extend count
 // goverter:extend maxPerDay
 // goverter:extend workspaceTimezone
@@ -361,7 +358,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optString
 // goverter:extend optEditorDocument
 // goverter:extend optTrackingReason
-// goverter:extend optSkippedReason
+// goverter:extend nilSkippedReason
 // goverter:extend optDeferralCause
 // goverter:extend auditDiff
 // goverter:extend optWebhookDisabledReason
@@ -616,7 +613,7 @@ type Converter interface {
 	// goverter:map Sent24h SentLast24h
 	SendCapToResource(source providerlimit.SendCapStatus) externalapi.SendCap
 	// The Send cap that applies (outboundmessages.Module.SendCapStatus), null when none does.
-	SendCapStatusToResource(source *providerlimit.SendCapStatus) externalapi.OptNilSendCap
+	SendCapStatusToResource(source *providerlimit.SendCapStatus) externalapi.NilSendCap
 
 	// The numeric key stays internal: the contract's id is the Workspace id.
 	// goverter:map PublicID ID
@@ -1015,12 +1012,12 @@ func windowDaysOf(windowDays int32) int32 { return windowDays }
 
 // eventProperties is an Event's properties as a client sees them, a System event's keys by their
 // public form (systemevent.PublicProperties).
-func eventProperties(e *ent.Event) externalapi.OptNilJsonObject {
+func eventProperties(e *ent.Event) externalapi.NilJsonObject {
 	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
 }
 
-func jsonObject(m map[string]any) externalapi.OptNilJsonObject {
-	return convert.OptObject[externalapi.OptNilJsonObject](convert.RawObject[externalapi.JsonObject](m))
+func jsonObject(m map[string]any) externalapi.NilJsonObject {
+	return convert.NilObject[externalapi.NilJsonObject](convert.RawObject[externalapi.JsonObject](m))
 }
 
 // broadcastContent is a Broadcast's content in the arm of its Channel: a oneOf is beyond
@@ -1054,28 +1051,16 @@ func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChan
 
 // editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
 // the contract; a message written as HTML has none.
-func editorDocument(doc json.RawMessage) externalapi.OptNilEditorDocument {
-	return convert.OptObject[externalapi.OptNilEditorDocument](convert.DocObject[externalapi.EditorDocument](doc))
+func editorDocument(doc json.RawMessage) externalapi.NilEditorDocument {
+	return convert.NilObject[externalapi.NilEditorDocument](convert.DocObject[externalapi.EditorDocument](doc))
 }
 
 func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)
 }
 
-func optNilString(v *string) externalapi.OptNilString {
-	return convert.Opt[externalapi.OptNilString](v)
-}
-
-// optNilStrings is a list stored as NULL when it has nothing to say (nil), absent then.
-func optNilStrings(v []string) externalapi.OptNilStringArray {
-	if v == nil {
-		return externalapi.OptNilStringArray{}
-	}
-	return externalapi.NewOptNilStringArray(v)
-}
-
-func optNilEmailAddress(v *string) externalapi.OptNilEmailAddress {
-	return convert.Opt[externalapi.OptNilEmailAddress]((*externalapi.EmailAddress)(v))
+func nilEmailAddress(v *string) externalapi.NilEmailAddress {
+	return convert.Nil[externalapi.NilEmailAddress]((*externalapi.EmailAddress)(v))
 }
 
 // optStepID is a Step id absent when there is none.
@@ -1083,9 +1068,9 @@ func optStepID(v *automationstep.ID) externalapi.OptStepId {
 	return convert.Opt[externalapi.OptStepId]((*externalapi.StepId)(v))
 }
 
-// optNilStepID is the Step id an Automation message names, null for another kind of message.
-func optNilStepID(v *automationstep.ID) externalapi.OptNilString {
-	return convert.Opt[externalapi.OptNilString]((*string)(v))
+// nilStepID is the Step id an Automation message names, null for another kind of message.
+func nilStepID(v *automationstep.ID) externalapi.NilString {
+	return convert.Nil[externalapi.NilString]((*string)(v))
 }
 
 // optEntityID is an id absent when there is none.
@@ -1093,35 +1078,27 @@ func optEntityID(v *int64) externalapi.OptEntityId {
 	return convert.Opt[externalapi.OptEntityId]((*externalapi.EntityId)(v))
 }
 
-func optNilEntityID(v *int64) externalapi.OptNilEntityId {
-	return convert.Opt[externalapi.OptNilEntityId]((*externalapi.EntityId)(v))
+func nilTimeZone(v *string) externalapi.NilTimeZoneName {
+	return convert.Nil[externalapi.NilTimeZoneName]((*externalapi.TimeZoneName)(v))
 }
 
-func optNilTimeZone(v *string) externalapi.OptNilTimeZoneName {
-	return convert.Opt[externalapi.OptNilTimeZoneName]((*externalapi.TimeZoneName)(v))
+func nilCountry(v *string) externalapi.NilCountryCode {
+	return convert.Nil[externalapi.NilCountryCode]((*externalapi.CountryCode)(v))
 }
 
-func optNilCountry(v *string) externalapi.OptNilCountryCode {
-	return convert.Opt[externalapi.OptNilCountryCode]((*externalapi.CountryCode)(v))
+func nilLocale(v *string) externalapi.NilLocaleTag {
+	return convert.Nil[externalapi.NilLocaleTag]((*externalapi.LocaleTag)(v))
 }
 
-func optNilLocale(v *string) externalapi.OptNilLocaleTag {
-	return convert.Opt[externalapi.OptNilLocaleTag]((*externalapi.LocaleTag)(v))
+func nilImageURL(v *string) externalapi.NilImageUrl {
+	return convert.Nil[externalapi.NilImageUrl]((*externalapi.ImageUrl)(v))
 }
 
-func optNilImageURL(v *string) externalapi.OptNilImageUrl {
-	return convert.Opt[externalapi.OptNilImageUrl]((*externalapi.ImageUrl)(v))
-}
-
-func optNilDate(v *time.Time) externalapi.OptNilDate { return convert.Opt[externalapi.OptNilDate](v) }
+func nilDate(v *time.Time) externalapi.NilDate { return convert.Nil[externalapi.NilDate](v) }
 
 // nilTimestamp is a required time that may be null (the end of the period that runs now).
 func nilTimestamp(v *time.Time) externalapi.NilTimestamp {
 	return convert.Nil[externalapi.NilTimestamp]((*externalapi.Timestamp)(v))
-}
-
-func optNilTimestamp(v *time.Time) externalapi.OptNilTimestamp {
-	return convert.Opt[externalapi.OptNilTimestamp]((*externalapi.Timestamp)(v))
 }
 
 // segmentCondition maps a Segment's Condition into the typed DTO. A stored Condition is checked when it
@@ -1240,9 +1217,9 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTra
 	return convert.OptVia[externalapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
-// optSkippedReason is absent on every message but a skipped one.
-func optSkippedReason(c Converter, v *skipreason.Reason) externalapi.OptNilSkippedReason {
-	return convert.OptVia[externalapi.OptNilSkippedReason](v, c.SkippedReasonToResource)
+// nilSkippedReason is absent on every message but a skipped one.
+func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
+	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -1326,15 +1303,15 @@ func cnameRecordType(trackingdomains.Record) externalapi.CnameRecordType {
 }
 
 // brandKitUpdatedAt is set only once the Brand kit has been saved.
-func brandKitUpdatedAt(k brandkits.Kit) externalapi.OptNilTimestamp {
+func brandKitUpdatedAt(k brandkits.Kit) externalapi.NilTimestamp {
 	if !k.Saved {
-		return externalapi.OptNilTimestamp{}
+		return externalapi.NilTimestamp{Null: true}
 	}
-	return externalapi.NewOptNilTimestamp(externalapi.Timestamp(k.UpdatedAt))
+	return externalapi.NewNilTimestamp(externalapi.Timestamp(k.UpdatedAt))
 }
 
-func auditDiff(d map[string]jx.Raw) externalapi.OptNilJsonObject {
-	return convert.OptObject[externalapi.OptNilJsonObject](externalapi.JsonObject(d))
+func auditDiff(d map[string]jx.Raw) externalapi.NilJsonObject {
+	return convert.NilObject[externalapi.NilJsonObject](externalapi.JsonObject(d))
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
@@ -1358,13 +1335,13 @@ func optWebhookDisabledReason(c Converter, v *webhookendpoint.DisabledReason) ex
 }
 
 // omitEmpty is unset for an empty value, so redacted optional fields are omitted.
-func omitEmpty(s string) externalapi.OptNilString {
-	return convert.OptNonZero[externalapi.OptNilString](s)
+func omitEmpty(s string) externalapi.NilString {
+	return convert.NilNonZero[externalapi.NilString](s)
 }
 
 // omitEmptyConfigurationSet is an SES Integration's configuration set, absent when it names none.
-func omitEmptyConfigurationSet(s string) externalapi.OptNilSesConfigurationSetName {
-	return convert.OptNonZero[externalapi.OptNilSesConfigurationSetName](externalapi.SesConfigurationSetName(s))
+func omitEmptyConfigurationSet(s string) externalapi.NilSesConfigurationSetName {
+	return convert.NilNonZero[externalapi.NilSesConfigurationSetName](externalapi.SesConfigurationSetName(s))
 }
 
 func smtpConfigKind(integrations.RedactedSMTP) externalapi.SmtpConfigKind {
@@ -1456,32 +1433,32 @@ func ruleResults(c Converter, stored string) []externalapi.RuleActionResult {
 	})
 }
 
-// optNilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
-func optNilSmsConfirmation(c Converter, v *ent.Confirmation) externalapi.OptNilSmsConfirmation {
+// nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
+func nilSmsConfirmation(c Converter, v *ent.Confirmation) externalapi.NilSmsConfirmation {
 	if v == nil {
-		return externalapi.OptNilSmsConfirmation{}
+		return externalapi.NilSmsConfirmation{Null: true}
 	}
-	return externalapi.NewOptNilSmsConfirmation(c.SmsConfirmationToResource(v))
+	return externalapi.NewNilSmsConfirmation(c.SmsConfirmationToResource(v))
 }
 
-// optNilSmsOptOut is absent exactly when the phone has no SMS opt-out.
-func optNilSmsOptOut(c Converter, v *confirmations.SMSOptOut) externalapi.OptNilSmsOptOut {
+// nilSmsOptOut is absent exactly when the phone has no SMS opt-out.
+func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) externalapi.NilSmsOptOut {
 	if v == nil {
-		return externalapi.OptNilSmsOptOut{}
+		return externalapi.NilSmsOptOut{Null: true}
 	}
-	return externalapi.NewOptNilSmsOptOut(c.SmsOptOutToResource(v))
+	return externalapi.NewNilSmsOptOut(c.SmsOptOutToResource(v))
 }
 
-func optNilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.OptNilOptOutVia {
-	return convert.OptVia[externalapi.OptNilOptOutVia](v, c.OptOutViaToResource)
+func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
+	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
 
-func optNilEngagementTrackingProvenance(c Converter, v *engagementtracking.Provenance) externalapi.OptNilEngagementTrackingProvenance {
-	return convert.OptVia[externalapi.OptNilEngagementTrackingProvenance](v, c.EngagementTrackingProvenanceToResource)
+func nilEngagementTrackingProvenance(c Converter, v *engagementtracking.Provenance) externalapi.NilEngagementTrackingProvenance {
+	return convert.NilVia[externalapi.NilEngagementTrackingProvenance](v, c.EngagementTrackingProvenanceToResource)
 }
 
-func optNilHoldReason(c Converter, v *holdreason.Reason) externalapi.OptNilHoldReason {
-	return convert.OptVia[externalapi.OptNilHoldReason](v, c.HoldReasonToResource)
+func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason {
+	return convert.NilVia[externalapi.NilHoldReason](v, c.HoldReasonToResource)
 }
 
 // schemaExample is the agent schema's example document as the contract's opaque object.
@@ -1495,9 +1472,9 @@ func customFieldConditionTests(c Converter, t customfield.Type) externalapi.Cust
 	return c.ConditionTestsToResource(condition.CustomFieldTests(t))
 }
 
-// optNilSendCap is null exactly when no Send cap applies.
-func optNilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.OptNilSendCap {
-	return convert.NilVia[externalapi.OptNilSendCap](v, c.SendCapToResource)
+// nilSendCap is null exactly when no Send cap applies.
+func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSendCap {
+	return convert.NilVia[externalapi.NilSendCap](v, c.SendCapToResource)
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.

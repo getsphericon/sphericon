@@ -43,7 +43,7 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Status)
 	assert.Equal(t, "Big news", testhelper.ExternalEmailOf(b).Subject)
-	assert.False(t, b.SegmentId.IsSet(), "no Segment yet")
+	assert.True(t, b.SegmentId.IsNull(), "no Segment yet")
 
 	_, err = c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: b.ID})
 	require.NoError(t, err)
@@ -78,7 +78,7 @@ func TestExternalBroadcastsUpdateClearsANullAndKeepsAnAbsentField(t *testing.T) 
 	got, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))), Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{FromName: none})}, params)
 	require.NoError(t, err)
 	assert.Empty(t, testhelper.ExternalEmailOf(got).FromName.Or(""), "a null clears the From name")
-	assert.Equal(t, externalapi.NewOptNilEntityId(proSegment), got.SegmentId, "an absent Segment is kept")
+	assert.Equal(t, externalapi.NewNilEntityId(proSegment), got.SegmentId, "an absent Segment is kept")
 }
 
 func TestExternalBroadcastsListPaginates(t *testing.T) {
@@ -112,7 +112,7 @@ func TestExternalBroadcastSegmentIsASegmentOrEveryone(t *testing.T) {
 	cleared, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: externalapi.NilEntityId{Null: true}},
 		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.False(t, cleared.SegmentId.IsSet())
+	assert.True(t, cleared.SegmentId.IsNull())
 
 	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: externalapi.NewNilEntityId(999999)},
 		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})

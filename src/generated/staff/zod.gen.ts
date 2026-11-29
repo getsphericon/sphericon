@@ -298,7 +298,7 @@ export const zStaffInstanceAuditEntryResource = z.object({
  */
 export const zStaffInstanceAuditEntryList = z.object({
   items: z.array(zStaffInstanceAuditEntryResource),
-  nextCursor: z.string().nullable().exactOptional()
+  nextCursor: z.string().nullable()
 });
 
 /**

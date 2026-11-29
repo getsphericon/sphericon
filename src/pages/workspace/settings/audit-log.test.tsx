@@ -24,8 +24,12 @@ function serveTheLog() {
   worker.use(
     handleSiteAuditList({
       body: {
+        nextCursor: null,
         items: [
           {
+            requestId: null,
+            ip: null,
+            userAgent: null,
             id: testId(2),
             occurredAt: '2026-01-02T03:04:05Z',
             actor: { kind: 'user', id: testId(1), name: 'John' },

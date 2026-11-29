@@ -7,9 +7,9 @@ model ApiTokenInfo {
   id: EntityId;
   name: string;
   scopes: ApiTokenScope[];
-  expiresAt?: Timestamp | null;
-  revokedAt?: Timestamp | null;
-  lastUsedAt?: Timestamp | null;
+  expiresAt: Timestamp | null;
+  revokedAt: Timestamp | null;
+  lastUsedAt: Timestamp | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

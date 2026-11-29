@@ -29,7 +29,7 @@ func TestSiteSegmentContactsListReturnsOnlyMatchingContacts(t *testing.T) {
 	})
 	assert.Contains(t, emails, fixtures.ContactLiamEmail)
 	assert.NotContains(t, emails, fixtures.ContactNoahEmail, "a contact on another plan is outside the segment")
-	assert.False(t, res.NextCursor.Set, "one page holds them all")
+	assert.True(t, res.NextCursor.Null, "one page holds them all")
 }
 
 // The list is read by a cursor: a page of one hands out the cursor of the next, which reads on

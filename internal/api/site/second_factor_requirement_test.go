@@ -126,8 +126,8 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
 	cleared, err := tryLiftRequirement(t, sam, fixtures.UmbrellaPublicID)
 	require.NoError(t, err, "an admin may clear it")
-	assert.False(t, cleared.SecondFactorRequiredAt.Set)
-	assert.False(t, cleared.SecondFactorRequirementGraceEndsAt.Set)
+	assert.True(t, cleared.SecondFactorRequiredAt.Null)
+	assert.True(t, cleared.SecondFactorRequirementGraceEndsAt.Null)
 	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), 2)
 }
 
@@ -141,15 +141,15 @@ func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *test
 	assert.True(t, time.Time(nina.SecondFactorGraceEndsAt.Value).Equal(ninaGraceEnds), "new Membership")
 
 	sam := workspaceOf(t, env.SiteActor(t, fixtures.SecondFactorSamEmail), fixtures.UmbrellaPublicID)
-	assert.True(t, sam.SecondFactorRequiredAt.Set)
-	assert.False(t, sam.SecondFactorGraceEndsAt.Set, "a User with a Second factor has no deadline")
+	assert.False(t, sam.SecondFactorRequiredAt.Null)
+	assert.True(t, sam.SecondFactorGraceEndsAt.Null, "a User with a Second factor has no deadline")
 
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, rita.Role, "the list carries the User's role")
 	assert.Equal(t, siteapi.SiteMembershipRoleMember, nina.Role)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, sam.Role)
 
 	initech := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.InitechPublicID)
-	assert.False(t, initech.SecondFactorGraceEndsAt.Set, "a Workspace without the requirement")
+	assert.True(t, initech.SecondFactorGraceEndsAt.Null, "a Workspace without the requirement")
 
 	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+fixtures.UmbrellaPublicID+"/tags")
 	assert.Equal(t, http.StatusOK, code, "in grace the Workspace is reachable")
@@ -209,7 +209,7 @@ func TestAWithheldOwnerCanStillTurnTheRequirementOff(t *testing.T) {
 	require.Equal(t, http.StatusForbidden, code, "Rita is withheld")
 
 	res := liftRequirement(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.UmbrellaPublicID)
-	assert.False(t, res.SecondFactorRequiredAt.Set)
+	assert.True(t, res.SecondFactorRequiredAt.Null)
 
 	code, _ = siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+fixtures.UmbrellaPublicID+"/tags")
 	assert.Equal(t, http.StatusOK, code, "without the requirement Umbrella is reachable again")

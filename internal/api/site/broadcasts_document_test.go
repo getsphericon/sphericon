@@ -28,7 +28,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	assert.Contains(t, testhelper.SiteEmailOf(res).Body, "Hello {{ first_name }}")
-	assert.True(t, testhelper.SiteEmailOf(res).Doc.Set && !testhelper.SiteEmailOf(res).Doc.Null, "the response carries the document")
+	assert.False(t, testhelper.SiteEmailOf(res).Doc.Null, "the response carries the document")
 	assert.Equal(t, emaildoc.EditorVersion(), testhelper.SiteEmailOf(res).EditorVersion.Value)
 
 	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
@@ -56,7 +56,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	clr := cleared
-	assert.False(t, testhelper.SiteEmailOf(clr).Doc.Set && !testhelper.SiteEmailOf(clr).Doc.Null, "the response carries no document")
+	assert.True(t, testhelper.SiteEmailOf(clr).Doc.Null, "the response carries no document")
 	row = env.DB.Broadcast.GetX(ctx, int64(res.ID))
 	assert.Empty(t, row.Doc)
 	assert.Nil(t, row.EditorVersion)
@@ -120,7 +120,7 @@ func TestSiteBroadcastsWithoutADocumentStayHTMLOnly(t *testing.T) {
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	res := got
-	assert.False(t, testhelper.SiteEmailOf(res).Doc.Set && !testhelper.SiteEmailOf(res).Doc.Null)
+	assert.True(t, testhelper.SiteEmailOf(res).Doc.Null)
 	assert.Empty(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Doc)
 }
 

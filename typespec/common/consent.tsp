@@ -42,14 +42,14 @@ model SmsConfirmation {
   /** How the consent was obtained */
   provenance: ConfirmationProvenance;
 
-  /** The consent wording the person was shown; absent when the confirmation carries no evidence */
-  wording?: string | null;
+  /** The consent wording the person was shown; null when the confirmation carries no evidence */
+  wording: string | null;
 
-  /** Where the consent was collected; absent when the confirmation carries no evidence */
-  source?: string | null;
+  /** Where the consent was collected; null when the confirmation carries no evidence */
+  source: string | null;
 
-  /** The brand the person agreed to hear from; absent when the confirmation carries no evidence */
-  brand?: string | null;
+  /** The brand the person agreed to hear from; null when the confirmation carries no evidence */
+  brand: string | null;
 
   /** When the consent was recorded */
   confirmedAt: Timestamp;
@@ -66,14 +66,14 @@ model SmsOptOut {
 
 /** Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number */
 model SmsConsent {
-  /** The contact's phone in E.164; absent when it has none, and then nothing else is */
-  phone?: string | null;
+  /** The contact's phone in E.164; null when it has none, and then nothing else is */
+  phone: string | null;
 
-  /** The phone's SMS Confirmation; absent when the number never consented, and a text does not go to it */
-  confirmation?: SmsConfirmation | null;
+  /** The phone's SMS Confirmation; null when the number never consented, and a text does not go to it */
+  confirmation: SmsConfirmation | null;
 
-  /** The phone's opt-out of every SMS of the Workspace; absent while it has none */
-  optOut?: SmsOptOut | null;
+  /** The phone's opt-out of every SMS of the Workspace; null while it has none */
+  optOut: SmsOptOut | null;
 }
 
 /** What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`) */

@@ -27,7 +27,7 @@ model SiteAutomationResource {
   draft: AutomationVersion | null;
 
   /** When the automation was archived; null while it is kept */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
 
   /** Orders credited to the automation and their net revenue (ADR 0064); set on the list and on
    * the single read, absent on the responses of a change */

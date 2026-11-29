@@ -20,6 +20,7 @@ const eventsPage = () =>
     body: {
       items: [
         {
+          emailSubject: null,
           id: testId(2),
           subjectId: 'user:bob@example.com',
           email: 'bob@example.com',
@@ -66,6 +67,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
       body: {
         items: [
           {
+            emailSubject: null,
             id: testId(3),
             subjectId: 'user:cy@example.com',
             email: 'cy@example.com',

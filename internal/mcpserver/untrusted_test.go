@@ -36,7 +36,8 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["firstName"])
 	assert.Equal(t, map[string]any{"untrusted_data": map[string]any{"bio": injection}}, contact["customFields"])
 	assert.Equal(t, fixtures.ContactHostileMalloryEmail, contact["email"], "workspace-trusted fields are not wrapped")
-	assert.NotContains(t, contact, "lastName", "absent fields stay absent")
+	require.Contains(t, contact, "lastName", "a field with no value is present")
+	assert.Nil(t, contact["lastName"], "a field with no value stays null, never wrapped")
 
 	// Wrapped inside pages too: every occurrence of the text sits in a wrapper.
 	res = call(t, s, "contacts_list", map[string]any{"pageSize": 3})

@@ -23,7 +23,8 @@ const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 const event = (id: string, action: string, properties: Record<string, unknown>) => ({
   id,
   subjectId: `s:${id}`,
-  email: null,
+  email: null as string | null,
+  emailSubject: null as string | null,
   action,
   properties,
   occurredAt: '2026-01-02T00:00:00Z',

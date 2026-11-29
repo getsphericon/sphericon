@@ -28,7 +28,7 @@ model SitePersonalTokenResource {
   scopes: PersonalScope[];
 
   /** Expiry, if set */
-  expiresAt?: Timestamp | null;
+  expiresAt: Timestamp | null;
 
   /** The User the Personal token belongs to */
   userId: EntityId;

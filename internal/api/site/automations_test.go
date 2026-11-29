@@ -73,5 +73,5 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	kept, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	keptRes := kept
-	assert.True(t, keptRes.ArchivedAt.IsSet())
+	assert.False(t, keptRes.ArchivedAt.IsNull())
 }

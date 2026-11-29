@@ -16,7 +16,7 @@ model SiteBindingResource {
   integrationName: string;
 
   /** The bot's `@username`, without the @-sign */
-  botUsername?: string | null;
+  botUsername: string | null;
 
   /** When the chat was bound to its current owner */
   boundAt: Timestamp;

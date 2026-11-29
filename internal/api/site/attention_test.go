@@ -56,9 +56,9 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAttentionSeverityBlocked, lost.Severity)
 	assert.Equal(t, siteapi.SiteAttentionSubject{ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain}, lost.Subject.Value)
 	assert.EqualValues(t, 1, lost.Count)
-	assert.True(t, lost.Since.Set, "the moment the record was found gone")
-	assert.False(t, lost.HoldReason.Set)
-	assert.False(t, lost.EstimatedCompletionAt.Set)
+	assert.False(t, lost.Since.Null, "the moment the record was found gone")
+	assert.True(t, lost.HoldReason.Null)
+	assert.True(t, lost.EstimatedCompletionAt.Null)
 }
 
 // A User who is no member of the Workspace finds no report there.
@@ -81,8 +81,8 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.SiteAttentionKindSendCapSpent })
 	require.True(t, ok)
 	assert.Equal(t, siteapi.SiteAttentionSeverityDegraded, capped.Severity)
-	assert.False(t, capped.Subject.Set)
-	assert.False(t, capped.Since.Set)
+	assert.True(t, capped.Subject.Null)
+	assert.True(t, capped.Since.Null)
 }
 
 // Fixtures: Meridian's scheduled Broadcast from news.meridian.test is held for that unverified domain.

@@ -35,7 +35,7 @@ func (c *StaffConverterImpl) AbuseToResource(source *ent.Workspace) staffee.Staf
 	var staffeeapiStaffAbuse staffee.StaffAbuse
 	if source != nil {
 		staffeeapiStaffAbuse.Exempt = (*source).AbuseExempt
-		staffeeapiStaffAbuse.ClearedAt = optNilTimestamp((*source).ClearedAt)
+		staffeeapiStaffAbuse.ClearedAt = nilTimestamp((*source).ClearedAt)
 		staffeeapiStaffAbuse.WarningNotifiedAt = abuseWarningNotifiedAt(source)
 		staffeeapiStaffAbuse.FreezeNotifiedAt = abuseFreezeNotifiedAt(source)
 		// staffeeapiStaffAbuse.Warning: ignore
@@ -264,7 +264,7 @@ func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSu
 		staffeeapiStaffSignupSurveyResponseResource.CompanySizeOtherText = nilableString((*source).CompanySizeOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.MainGoal = c.SignupGoalToResource((*source).MainGoal)
 		staffeeapiStaffSignupSurveyResponseResource.MainGoalOtherText = nilableString((*source).MainGoalOtherText)
-		staffeeapiStaffSignupSurveyResponseResource.HeardFrom = optNilSource(c, (*source).HeardFrom)
+		staffeeapiStaffSignupSurveyResponseResource.HeardFrom = nilSource(c, (*source).HeardFrom)
 		staffeeapiStaffSignupSurveyResponseResource.HeardFromOtherText = nilableString((*source).HeardFromOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.AnsweredAt = staffTimestamp((*source).CreatedAt)
 	}
@@ -290,8 +290,8 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) st
 		staffeeapiStaffWorkspaceDetailResource.ID = staffee.WorkspaceId((*source).PublicID)
 		staffeeapiStaffWorkspaceDetailResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceDetailResource.CreatedAt = staffTimestamp((*source).CreatedAt)
-		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
-		staffeeapiStaffWorkspaceDetailResource.ErasedAt = optNilTimestamp((*source).ErasedAt)
+		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		staffeeapiStaffWorkspaceDetailResource.ErasedAt = nilTimestamp((*source).ErasedAt)
 		staffeeapiStaffWorkspaceDetailResource.Suspension = workspaceSuspension(c, source)
 		staffeeapiStaffWorkspaceDetailResource.Exempt = (*source).AbuseExempt
 		staffeeapiStaffWorkspaceDetailResource.Warned = abuseWarned(source)
@@ -308,8 +308,8 @@ func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.
 		staffeeapiStaffWorkspaceResource.ID = staffee.WorkspaceId((*source).PublicID)
 		staffeeapiStaffWorkspaceResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceResource.CreatedAt = staffTimestamp((*source).CreatedAt)
-		staffeeapiStaffWorkspaceResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
-		staffeeapiStaffWorkspaceResource.ErasedAt = optNilTimestamp((*source).ErasedAt)
+		staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		staffeeapiStaffWorkspaceResource.ErasedAt = nilTimestamp((*source).ErasedAt)
 		staffeeapiStaffWorkspaceResource.Suspension = workspaceSuspension(c, source)
 		staffeeapiStaffWorkspaceResource.Exempt = (*source).AbuseExempt
 		staffeeapiStaffWorkspaceResource.Warned = abuseWarned(source)

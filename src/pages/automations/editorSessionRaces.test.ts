@@ -37,6 +37,7 @@ const DRAFT = {
   steps: { id: stepId(1), steps: [] },
 }
 const RESOURCE: SiteAutomationResource = {
+  archivedAt: null,
   revision: 1,
   id: testId(5),
   name: 'Welcome flow',

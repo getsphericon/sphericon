@@ -42,7 +42,7 @@ func TestExternalIntegrationsDelete(t *testing.T) {
 
 	deleted, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, deleted.DiscardedAt.IsSet())
+	assert.False(t, deleted.DiscardedAt.IsNull())
 	assert.False(t, deleted.IsDefault)
 
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: entityIDString(fixtures.IntegrationGlobexID)})

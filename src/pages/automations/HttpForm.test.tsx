@@ -6,7 +6,7 @@ import {
   handleSiteContactsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { stepId, testId, TIMESTAMPS, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -50,6 +50,7 @@ const contacts = handleSiteContactsList({
   body: {
     items: [
       {
+        ...NO_CONTACT_FIELDS,
         id: testId(11),
         email: 'alice@example.com',
         tags: [],
@@ -131,14 +132,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
   worker.use(
     handleSiteContactsList({
       body: {
-        items: [
-          {
-            id: testId(12),
-            tags: [],
-            revision: 1,
-            ...TIMESTAMPS,
-          },
-        ],
+        items: [{ ...NO_CONTACT_FIELDS, id: testId(12), tags: [], revision: 1, ...TIMESTAMPS }],
         page: 1,
         pageSize: 50,
         totalItems: 1,

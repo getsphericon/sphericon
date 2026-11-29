@@ -28,6 +28,8 @@ const MOUNT = {
 }
 
 const HOOLI: StaffWorkspaceDetailResource = {
+  discardedAt: null,
+  erasedAt: null,
   id: 'HooliWs5',
   name: 'Hooli',
   createdAt: '2026-01-01T00:00:00Z',
@@ -40,7 +42,13 @@ const HOOLI: StaffWorkspaceDetailResource = {
   holds: [],
   exempt: false,
   warned: false,
-  abuse: { exempt: false },
+  abuse: {
+    clearedAt: null,
+    warningNotifiedAt: null,
+    freezeNotifiedAt: null,
+    warning: null,
+    exempt: false,
+  },
 }
 
 const ABOVE_FLOOR = {
@@ -59,7 +67,7 @@ const BELOW_FLOOR = {
 
 // The page always reads the Audit log; tests that care override it.
 beforeEach(() => {
-  worker.use(handleStaffWorkspaceAuditList({ body: { items: [] } }))
+  worker.use(handleStaffWorkspaceAuditList({ body: { nextCursor: null, items: [] } }))
 })
 
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
@@ -106,13 +114,18 @@ test('a hold change in the audit log names the credential', async () => {
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList({
       body: {
+        nextCursor: null,
         items: [
           {
+            diff: null,
+            requestId: null,
+            ip: null,
+            userAgent: null,
             id: testId(3),
             occurredAt: '2026-02-01T00:00:00Z',
             actor: { kind: 'service', id: testId(4), name: 'hold-service' },
             action: 'hold.create',
-            target: { type: 'hold', name: 'review' },
+            target: { id: null, type: 'hold', name: 'review' },
           },
         ],
       },
@@ -128,27 +141,40 @@ test('the audit log names a system actor and an API token by its name or its id'
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList({
       body: {
+        nextCursor: null,
         items: [
           {
+            diff: null,
+            requestId: null,
+            ip: null,
+            userAgent: null,
             id: testId(5),
             occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'system' },
+            actor: { id: null, name: null, kind: 'system' },
             action: 'workspace.suspend',
-            target: { type: 'workspace', id: testId(1) },
+            target: { name: null, type: 'workspace', id: testId(1) },
           },
           {
+            diff: null,
+            requestId: null,
+            ip: null,
+            userAgent: null,
             id: testId(4),
             occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'api_token', id: testId(7) },
+            actor: { name: null, kind: 'api_token', id: testId(7) },
             action: 'tag.create',
-            target: { type: 'tag', name: 'vip' },
+            target: { id: null, type: 'tag', name: 'vip' },
           },
           {
+            diff: null,
+            requestId: null,
+            ip: null,
+            userAgent: null,
             id: testId(3),
             occurredAt: '2026-02-01T00:00:00Z',
             actor: { kind: 'api_token', id: testId(8), name: 'Zapier' },
             action: 'tag.delete',
-            target: { type: 'tag' },
+            target: { id: null, name: null, type: 'tag' },
           },
         ],
       },
@@ -192,7 +218,7 @@ test('a non-staff actor shows its kind, not an id', async () => {
     handleStaffWorkspacesGet({
       body: {
         ...HOOLI,
-        suspension: { at: '2026-02-01T00:00:00Z', actor: { kind: 'cli' }, reason: null },
+        suspension: { at: '2026-02-01T00:00:00Z', actor: { id: null, kind: 'cli' }, reason: null },
       },
     }),
   )
@@ -414,6 +440,7 @@ test('lists the active holds with key, reason code, message, since, expiry and s
         ...HOOLI,
         holds: [
           {
+            actionUrl: null,
             key: 'k1',
             reasonCode: 'review',
             message: 'Sending is paused for now.',
@@ -422,6 +449,7 @@ test('lists the active holds with key, reason code, message, since, expiry and s
             setBy: 'service-a',
           },
           {
+            actionUrl: null,
             key: 'k2',
             reasonCode: 'quota_reached',
             message: 'Quota reached.',
@@ -458,6 +486,7 @@ test('shows the warning the detector computes now and when the owners were last 
         suspension: null,
         warned: true,
         abuse: {
+          freezeNotifiedAt: null,
           exempt: false,
           warning: { domain: 'mail.hooli.test', metric: 'complaint', rate: 0.0015 },
           clearedAt: '2026-02-02T00:00:00Z',
@@ -502,7 +531,17 @@ test('an exempt workspace offers to police it again', async () => {
   const policed: string[] = []
   worker.use(
     handleStaffWorkspacesGet({
-      body: { ...HOOLI, exempt: true, abuse: { exempt: true } },
+      body: {
+        ...HOOLI,
+        exempt: true,
+        abuse: {
+          clearedAt: null,
+          warningNotifiedAt: null,
+          freezeNotifiedAt: null,
+          warning: null,
+          exempt: true,
+        },
+      },
     }),
     handleStaffWorkspacesUnexempt(({ params }) => {
       policed.push(params.workspaceId)

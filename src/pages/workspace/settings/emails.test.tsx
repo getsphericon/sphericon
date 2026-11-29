@@ -80,6 +80,7 @@ test('shows no Send cap when none applies', async () => {
 })
 
 const telegramBot: SiteIntegrationResource = {
+  discardedAt: null,
   id: testId(8),
   name: 'News bot',
   channel: 'telegram',

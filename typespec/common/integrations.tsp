@@ -221,9 +221,9 @@ model SmtpConfig {
   kind: "smtp";
   host: string;
   port: int32;
-  username?: string | null;
+  username: string | null;
   from: EmailAddress;
-  fromName?: string | null;
+  fromName: string | null;
 }
 
 /** SES config without the secret access key */
@@ -231,16 +231,16 @@ model SesConfig {
   kind: "ses";
   region: string;
   from: EmailAddress;
-  fromName?: string | null;
+  fromName: string | null;
 
   /** Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS */
-  endpoint?: string | null;
+  endpoint: string | null;
 
   /** Last 4 chars of the access key id, for recognition */
-  accessKeyIdLast4?: string | null;
+  accessKeyIdLast4: string | null;
 
   /** The SES configuration set every send names; empty when sends go through the account's default pool */
-  configurationSet?: SesConfigurationSetName | null;
+  configurationSet: SesConfigurationSetName | null;
 
   /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
   configurationSetMissing: boolean;

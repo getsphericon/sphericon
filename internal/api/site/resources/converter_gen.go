@@ -315,8 +315,8 @@ func (c *ConverterImpl) AttentionSubjectToResource(source needsattentionreport.S
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) site.AuditActor {
 	var siteapiAuditActor site.AuditActor
 	siteapiAuditActor.Kind = site.AuditActorKind(source.ActorKind)
-	siteapiAuditActor.ID = optNilString(source.ActorID)
-	siteapiAuditActor.Name = optNilString(source.ActorName)
+	siteapiAuditActor.ID = nilString(source.ActorID)
+	siteapiAuditActor.Name = nilString(source.ActorName)
 	return siteapiAuditActor
 }
 func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.AuditEntryResource {
@@ -335,16 +335,16 @@ func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) site.AuditEnt
 	siteapiAuditEntryResource.Action = site.AuditAction(source.Action)
 	siteapiAuditEntryResource.Target = c.AuditTargetToResource(source)
 	siteapiAuditEntryResource.Diff = auditDiff(source.Diff)
-	siteapiAuditEntryResource.RequestId = optNilString(source.RequestID)
-	siteapiAuditEntryResource.IP = optNilString(source.IP)
-	siteapiAuditEntryResource.UserAgent = optNilString(source.UserAgent)
+	siteapiAuditEntryResource.RequestId = nilString(source.RequestID)
+	siteapiAuditEntryResource.IP = nilString(source.IP)
+	siteapiAuditEntryResource.UserAgent = nilString(source.UserAgent)
 	return siteapiAuditEntryResource
 }
 func (c *ConverterImpl) AuditFacetActorToResource(source auditlog.Actor) site.AuditActor {
 	var siteapiAuditActor site.AuditActor
 	siteapiAuditActor.Kind = site.AuditActorKind(source.Kind)
-	siteapiAuditActor.ID = optNilString(source.ID)
-	siteapiAuditActor.Name = optNilString(source.Name)
+	siteapiAuditActor.ID = nilString(source.ID)
+	siteapiAuditActor.Name = nilString(source.Name)
 	return siteapiAuditActor
 }
 func (c *ConverterImpl) AuditFacetsToResource(source auditlog.Facets) site.SiteAuditFacets {
@@ -366,8 +366,8 @@ func (c *ConverterImpl) AuditFacetsToResource(source auditlog.Facets) site.SiteA
 func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) site.AuditTarget {
 	var siteapiAuditTarget site.AuditTarget
 	siteapiAuditTarget.Type = source.TargetType
-	siteapiAuditTarget.ID = optNilString(source.TargetID)
-	siteapiAuditTarget.Name = optNilString(source.TargetName)
+	siteapiAuditTarget.ID = nilString(source.TargetID)
+	siteapiAuditTarget.Name = nilString(source.TargetName)
 	return siteapiAuditTarget
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
@@ -520,7 +520,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
-		siteapiSiteAutomationResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		// siteapiSiteAutomationResource.Revenue: ignore
 		// siteapiSiteAutomationResource.Warnings: ignore
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
@@ -601,7 +601,7 @@ func (c *ConverterImpl) AutomationWithRevenueToResource(source automations.WithR
 	if source.Automation != nil {
 		pTimeTime = source.Automation.ArchivedAt
 	}
-	siteapiSiteAutomationResource.ArchivedAt = optNilTimestamp(pTimeTime)
+	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Revenue = optMessageRevenue(c, source.Revenue)
 	// siteapiSiteAutomationResource.Warnings: ignore
 	var pInt642 *int64
@@ -773,7 +773,7 @@ func (c *ConverterImpl) BroadcastProgressToResource(source broadcasts.Progress) 
 	var siteapiSiteBroadcastProgress site.SiteBroadcastProgress
 	siteapiSiteBroadcastProgress.ProcessedCount = count(source.Processed)
 	siteapiSiteBroadcastProgress.RemainingCount = count(source.Remaining)
-	siteapiSiteBroadcastProgress.EstimatedCompletionAt = optNilTimestamp(source.EstimatedCompletion)
+	siteapiSiteBroadcastProgress.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletion)
 	siteapiSiteBroadcastProgress.LimitedBy = broadcastLimit(c, source.LimitedBy)
 	return siteapiSiteBroadcastProgress
 }
@@ -782,7 +782,7 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 	if source != nil {
 		siteapiContactExportBroadcastRecipient.ID = site.EntityId((*source).ID)
 		siteapiContactExportBroadcastRecipient.BroadcastId = site.EntityId((*source).BroadcastID)
-		siteapiContactExportBroadcastRecipient.UnsubscribedAt = optNilTimestamp((*source).UnsubscribedAt)
+		siteapiContactExportBroadcastRecipient.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		siteapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportBroadcastRecipient
@@ -855,18 +855,18 @@ func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) site.SiteBroa
 		siteapiSiteBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
 		siteapiSiteBroadcastResource.Content = broadcastContent(c, source)
 		// siteapiSiteBroadcastResource.Warnings: ignore
-		siteapiSiteBroadcastResource.SegmentId = optNilEntityID((*source).SegmentID)
-		siteapiSiteBroadcastResource.IntegrationId = optNilEntityID((*source).IntegrationID)
+		siteapiSiteBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
 		siteapiSiteBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteBroadcastResource.HoldReason = optNilHoldReason(c, (*source).HoldReason)
-		siteapiSiteBroadcastResource.ScheduledAt = optNilTimestamp((*source).ScheduledAt)
+		siteapiSiteBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
 		// siteapiSiteBroadcastResource.Recipients: ignore
 		// siteapiSiteBroadcastResource.Unsent: ignore
-		siteapiSiteBroadcastResource.SentAt = optNilTimestamp((*source).SentAt)
-		siteapiSiteBroadcastResource.FailedAt = optNilTimestamp((*source).FailedAt)
+		siteapiSiteBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		// siteapiSiteBroadcastResource.Stats: ignore
 		// siteapiSiteBroadcastResource.Progress: ignore
-		siteapiSiteBroadcastResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		siteapiSiteBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteBroadcastResource.Revision = revision((*source).Revision)
 		siteapiSiteBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1033,9 +1033,9 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 		siteapiContactExportConfirmation.Channel = string((*source).Channel)
 		siteapiContactExportConfirmation.Destination = (*source).Destination
 		siteapiContactExportConfirmation.Provenance = string((*source).Provenance)
-		siteapiContactExportConfirmation.Wording = optNilString((*source).Wording)
-		siteapiContactExportConfirmation.Source = optNilString((*source).Source)
-		siteapiContactExportConfirmation.Brand = optNilString((*source).Brand)
+		siteapiContactExportConfirmation.Wording = nilString((*source).Wording)
+		siteapiContactExportConfirmation.Source = nilString((*source).Source)
+		siteapiContactExportConfirmation.Brand = nilString((*source).Brand)
 		siteapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportConfirmation
@@ -1416,17 +1416,17 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 	var siteapiContactExportContact site.ContactExportContact
 	if source != nil {
 		siteapiContactExportContact.ID = site.EntityId((*source).ID)
-		siteapiContactExportContact.SubjectId = optNilString((*source).SubjectID)
-		siteapiContactExportContact.Email = optNilString((*source).Email)
-		siteapiContactExportContact.Phone = optNilString((*source).Phone)
-		siteapiContactExportContact.FirstName = optNilString((*source).FirstName)
-		siteapiContactExportContact.LastName = optNilString((*source).LastName)
-		siteapiContactExportContact.TimeZone = optNilString((*source).TimeZone)
-		siteapiContactExportContact.Country = optNilString((*source).Country)
-		siteapiContactExportContact.Locale = optNilString((*source).Locale)
-		siteapiContactExportContact.Birthday = optNilDate((*source).Birthday)
-		siteapiContactExportContact.City = optNilString((*source).City)
-		siteapiContactExportContact.Avatar = optNilString((*source).Avatar)
+		siteapiContactExportContact.SubjectId = nilString((*source).SubjectID)
+		siteapiContactExportContact.Email = nilString((*source).Email)
+		siteapiContactExportContact.Phone = nilString((*source).Phone)
+		siteapiContactExportContact.FirstName = nilString((*source).FirstName)
+		siteapiContactExportContact.LastName = nilString((*source).LastName)
+		siteapiContactExportContact.TimeZone = nilString((*source).TimeZone)
+		siteapiContactExportContact.Country = nilString((*source).Country)
+		siteapiContactExportContact.Locale = nilString((*source).Locale)
+		siteapiContactExportContact.Birthday = nilDate((*source).Birthday)
+		siteapiContactExportContact.City = nilString((*source).City)
+		siteapiContactExportContact.Avatar = nilString((*source).Avatar)
 		siteapiContactExportContact.CustomFields = jsonObject((*source).CustomFields)
 		siteapiContactExportContact.Source = c.ContactExportSourceToResource((*source).Source)
 		siteapiContactExportContact.CreatedAt = timestamp((*source).CreatedAt)
@@ -1438,17 +1438,17 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 	var siteapiSiteContactResource site.SiteContactResource
 	if source != nil {
 		siteapiSiteContactResource.ID = site.EntityId((*source).ID)
-		siteapiSiteContactResource.SubjectId = optNilString((*source).SubjectID)
-		siteapiSiteContactResource.Email = optNilEmailAddress((*source).Email)
-		siteapiSiteContactResource.Phone = optNilString((*source).Phone)
-		siteapiSiteContactResource.FirstName = optNilString((*source).FirstName)
-		siteapiSiteContactResource.LastName = optNilString((*source).LastName)
-		siteapiSiteContactResource.TimeZone = optNilTimeZone((*source).TimeZone)
-		siteapiSiteContactResource.Country = optNilCountry((*source).Country)
-		siteapiSiteContactResource.Locale = optNilLocale((*source).Locale)
-		siteapiSiteContactResource.Birthday = optNilDate((*source).Birthday)
-		siteapiSiteContactResource.City = optNilString((*source).City)
-		siteapiSiteContactResource.Avatar = optNilImageURL((*source).Avatar)
+		siteapiSiteContactResource.SubjectId = nilString((*source).SubjectID)
+		siteapiSiteContactResource.Email = nilEmailAddress((*source).Email)
+		siteapiSiteContactResource.Phone = nilString((*source).Phone)
+		siteapiSiteContactResource.FirstName = nilString((*source).FirstName)
+		siteapiSiteContactResource.LastName = nilString((*source).LastName)
+		siteapiSiteContactResource.TimeZone = nilTimeZone((*source).TimeZone)
+		siteapiSiteContactResource.Country = nilCountryCode((*source).Country)
+		siteapiSiteContactResource.Locale = nilLocale((*source).Locale)
+		siteapiSiteContactResource.Birthday = nilDate((*source).Birthday)
+		siteapiSiteContactResource.City = nilString((*source).City)
+		siteapiSiteContactResource.Avatar = nilImageURL((*source).Avatar)
 		siteapiSiteContactResource.CustomFields = jsonObject((*source).CustomFields)
 		siteapiSiteContactResource.Tags = tagNames((*source).Edges.Tags)
 		siteapiSiteContactResource.Revision = revision((*source).Revision)
@@ -1642,13 +1642,13 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Subject != nil {
 			siteapiEmailBroadcastContent.Subject = *(*source).Subject
 		}
-		siteapiEmailBroadcastContent.FromName = optNilString((*source).FromName)
-		siteapiEmailBroadcastContent.FromEmail = optNilEmailAddress((*source).FromEmail)
+		siteapiEmailBroadcastContent.FromName = nilString((*source).FromName)
+		siteapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			siteapiEmailBroadcastContent.Body = *(*source).Body
 		}
 		siteapiEmailBroadcastContent.Doc = editorDocument((*source).Doc)
-		siteapiEmailBroadcastContent.EditorVersion = optNilString((*source).EditorVersion)
+		siteapiEmailBroadcastContent.EditorVersion = nilString((*source).EditorVersion)
 	}
 	return siteapiEmailBroadcastContent
 }
@@ -1671,7 +1671,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.Subject = (*source).Subject
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
 		siteapiSiteEmailTemplateResource.Doc = editorDocument((*source).Doc)
-		siteapiSiteEmailTemplateResource.EditorVersion = optNilString((*source).EditorVersion)
+		siteapiSiteEmailTemplateResource.EditorVersion = nilString((*source).EditorVersion)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
 		siteapiSiteEmailTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -1712,9 +1712,9 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	siteapiEngagementTrackingConsent.Channel = c.EngagementTrackingChannelToResource(source.Channel)
 	siteapiEngagementTrackingConsent.Destination = source.Destination
 	siteapiEngagementTrackingConsent.State = c.EngagementTrackingReadingToResource(source.State)
-	siteapiEngagementTrackingConsent.Provenance = optNilEngagementTrackingProvenance(c, source.Provenance)
+	siteapiEngagementTrackingConsent.Provenance = nilEngagementTrackingProvenance(c, source.Provenance)
 	siteapiEngagementTrackingConsent.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
-	siteapiEngagementTrackingConsent.UpdatedAt = optNilTimestamp(source.UpdatedAt)
+	siteapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
 	return siteapiEngagementTrackingConsent
 }
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) site.EngagementTrackingDecision {
@@ -1871,11 +1871,11 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent
 	var siteapiContactExportEvent site.ContactExportEvent
 	if source != nil {
 		siteapiContactExportEvent.ID = site.EntityId((*source).ID)
-		siteapiContactExportEvent.SourceId = optNilString((*source).SourceID)
-		siteapiContactExportEvent.VisitorId = optNilString((*source).VisitorID)
+		siteapiContactExportEvent.SourceId = nilString((*source).SourceID)
+		siteapiContactExportEvent.VisitorId = nilString((*source).VisitorID)
 		siteapiContactExportEvent.SubjectId = (*source).SubjectID
-		siteapiContactExportEvent.Email = optNilString((*source).Email)
-		siteapiContactExportEvent.Phone = optNilString((*source).Phone)
+		siteapiContactExportEvent.Email = nilString((*source).Email)
+		siteapiContactExportEvent.Phone = nilString((*source).Phone)
 		siteapiContactExportEvent.Action = (*source).Action
 		siteapiContactExportEvent.Properties = eventProperties(source)
 		siteapiContactExportEvent.OccurredAt = timestamp((*source).OccurredAt)
@@ -1889,7 +1889,7 @@ func (c *ConverterImpl) EventToResource(source *ent.Event) site.SiteEventResourc
 	if source != nil {
 		siteapiSiteEventResource.ID = site.EntityId((*source).ID)
 		siteapiSiteEventResource.SubjectId = (*source).SubjectID
-		siteapiSiteEventResource.Email = optNilString((*source).Email)
+		siteapiSiteEventResource.Email = nilString((*source).Email)
 		siteapiSiteEventResource.Action = (*source).Action
 		siteapiSiteEventResource.Properties = eventProperties(source)
 		// siteapiSiteEventResource.EmailSubject: ignore
@@ -1966,7 +1966,7 @@ func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold 
 		siteapiSiteWorkspaceHold.ReasonCode = (*source).ReasonCode
 		siteapiSiteWorkspaceHold.Message = (*source).Message
 		siteapiSiteWorkspaceHold.Since = timestamp((*source).CreatedAt)
-		siteapiSiteWorkspaceHold.ActionUrl = optNilString((*source).ActionURL)
+		siteapiSiteWorkspaceHold.ActionUrl = nilString((*source).ActionURL)
 	}
 	return siteapiSiteWorkspaceHold
 }
@@ -2065,7 +2065,7 @@ func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) site.Site
 		// siteapiSiteIntegrationResource.Params: ignore
 		// siteapiSiteIntegrationResource.SecretsRetiring: ignore
 		// siteapiSiteIntegrationResource.HookUrl: ignore
-		siteapiSiteIntegrationResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
+		siteapiSiteIntegrationResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
 		siteapiSiteIntegrationResource.Revision = revision((*source).Revision)
 		siteapiSiteIntegrationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteIntegrationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -2127,8 +2127,8 @@ func (c *ConverterImpl) JoinDomainToResource(source *ent.JoinDomain) site.SiteJo
 		siteapiSiteJoinDomainResource.Domain = (*source).Domain
 		siteapiSiteJoinDomainResource.Verified = joinDomainVerified((*source))
 		siteapiSiteJoinDomainResource.Record = joinDomainRecord((*source))
-		siteapiSiteJoinDomainResource.LastCheckedAt = optNilTimestamp((*source).LastCheckedAt)
-		siteapiSiteJoinDomainResource.VerifiedAt = optNilTimestamp((*source).VerifiedAt)
+		siteapiSiteJoinDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
+		siteapiSiteJoinDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
 		siteapiSiteJoinDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteJoinDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -2440,30 +2440,35 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		siteapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		siteapiContactExportOutboundMessage.Destination = (*source).Destination
-		siteapiContactExportOutboundMessage.Destinations = optNilStrings((*source).Destinations)
-		siteapiContactExportOutboundMessage.SendingSource = optNilString((*source).SendingSource)
-		siteapiContactExportOutboundMessage.SendingDomain = optNilString((*source).SendingDomain)
-		siteapiContactExportOutboundMessage.ProviderMessageId = optNilString((*source).ProviderMessageID)
+		if (*source).Destinations != nil {
+			siteapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
+			for i := 0; i < len((*source).Destinations); i++ {
+				siteapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
+			}
+		}
+		siteapiContactExportOutboundMessage.SendingSource = nilString((*source).SendingSource)
+		siteapiContactExportOutboundMessage.SendingDomain = nilString((*source).SendingDomain)
+		siteapiContactExportOutboundMessage.ProviderMessageId = nilString((*source).ProviderMessageID)
 		siteapiContactExportOutboundMessage.Status = string((*source).Status)
-		siteapiContactExportOutboundMessage.SkippedReason = optSkippedReason(c, (*source).SkippedReason)
-		siteapiContactExportOutboundMessage.Failure = optNilString((*source).Failure)
+		siteapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
+		siteapiContactExportOutboundMessage.Failure = nilString((*source).Failure)
 		siteapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
-		siteapiContactExportOutboundMessage.SentAt = optNilTimestamp((*source).SentAt)
-		siteapiContactExportOutboundMessage.DeliveredAt = optNilTimestamp((*source).DeliveredAt)
-		siteapiContactExportOutboundMessage.BouncedAt = optNilTimestamp((*source).BouncedAt)
-		siteapiContactExportOutboundMessage.UndeliveredAt = optNilTimestamp((*source).UndeliveredAt)
-		siteapiContactExportOutboundMessage.UndeliveredCode = optNilString((*source).UndeliveredCode)
-		siteapiContactExportOutboundMessage.ComplainedAt = optNilTimestamp((*source).ComplainedAt)
-		siteapiContactExportOutboundMessage.OpenedAt = optNilTimestamp((*source).OpenedAt)
-		siteapiContactExportOutboundMessage.ClickedAt = optNilTimestamp((*source).ClickedAt)
+		siteapiContactExportOutboundMessage.SentAt = nilTimestamp((*source).SentAt)
+		siteapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
+		siteapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
+		siteapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		siteapiContactExportOutboundMessage.UndeliveredCode = nilString((*source).UndeliveredCode)
+		siteapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
+		siteapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
+		siteapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
 		siteapiContactExportOutboundMessage.Captured = (*source).Captured
 		siteapiContactExportOutboundMessage.Tracked = (*source).Tracked
-		siteapiContactExportOutboundMessage.TrackingDecidedAt = optNilTimestamp((*source).TrackingDecidedAt)
-		siteapiContactExportOutboundMessage.TrackingWithdrawnAt = optNilTimestamp((*source).TrackingWithdrawnAt)
-		siteapiContactExportOutboundMessage.BroadcastId = optNilEntityID((*source).BroadcastID)
-		siteapiContactExportOutboundMessage.AutomationId = optNilEntityID((*source).AutomationID)
-		siteapiContactExportOutboundMessage.AutomationStepId = optNilStepID((*source).AutomationStepID)
-		siteapiContactExportOutboundMessage.TemplateId = optNilEntityID((*source).TemplateID)
+		siteapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)
+		siteapiContactExportOutboundMessage.TrackingWithdrawnAt = nilTimestamp((*source).TrackingWithdrawnAt)
+		siteapiContactExportOutboundMessage.BroadcastId = nilEntityID((*source).BroadcastID)
+		siteapiContactExportOutboundMessage.AutomationId = nilEntityID((*source).AutomationID)
+		siteapiContactExportOutboundMessage.AutomationStepId = nilStepID((*source).AutomationStepID)
+		siteapiContactExportOutboundMessage.TemplateId = nilEntityID((*source).TemplateID)
 		siteapiContactExportOutboundMessage.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportOutboundMessage
@@ -2715,7 +2720,7 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SiteP
 				siteapiSitePersonalTokenResource.Scopes[i] = site.PersonalScope((*source).Scopes[i])
 			}
 		}
-		siteapiSitePersonalTokenResource.ExpiresAt = optNilTimestamp((*source).ExpiresAt)
+		siteapiSitePersonalTokenResource.ExpiresAt = nilTimestamp((*source).ExpiresAt)
 		var pInt64 *int64
 		if (*source).Edges.Membership != nil {
 			pInt64 = &(*source).Edges.Membership.UserID
@@ -2990,8 +2995,8 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 			return siteapiSiteRuleResource, err
 		}
 		siteapiSiteRuleResource.Draft = siteapiNilRuleVersion2
-		siteapiSiteRuleResource.ActivatedAt = optNilTimestamp((*source).ActivatedAt)
-		siteapiSiteRuleResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
+		siteapiSiteRuleResource.ActivatedAt = nilTimestamp((*source).ActivatedAt)
+		siteapiSiteRuleResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
 		siteapiSiteRuleResource.Revision = revision((*source).Revision)
 		siteapiSiteRuleResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteRuleResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -3047,7 +3052,7 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegment
 			return siteapiSiteSegmentResource, err
 		}
 		siteapiSiteSegmentResource.Condition = siteapiSegmentCondition
-		siteapiSiteSegmentResource.ArchivedAt = optNilTimestamp((*source).ArchivedAt)
+		siteapiSiteSegmentResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteSegmentResource.Revision = revision((*source).Revision)
 		siteapiSiteSegmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -3079,8 +3084,8 @@ func (c *ConverterImpl) SegmentsToResources(source []*ent.Segment) ([]site.SiteS
 	}
 	return siteapiSiteSegmentResourceList, nil
 }
-func (c *ConverterImpl) SendCapStatusToResource(source *providerlimit.SendCapStatus) site.OptNilSendCap {
-	return optNilSendCap(c, source)
+func (c *ConverterImpl) SendCapStatusToResource(source *providerlimit.SendCapStatus) site.NilSendCap {
+	return nilSendCap(c, source)
 }
 func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) site.SendCap {
 	var siteapiSendCap site.SendCap
@@ -3140,12 +3145,12 @@ func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) site.
 		// siteapiSendingDomainResource.DkimRecord: ignore
 		// siteapiSendingDomainResource.Envelopes: ignore
 		// siteapiSendingDomainResource.DmarcRecord: ignore
-		siteapiSendingDomainResource.DmarcCheckedAt = optNilTimestamp((*source).DmarcCheckedAt)
-		siteapiSendingDomainResource.DmarcFoundAt = optNilTimestamp((*source).DmarcFoundAt)
-		siteapiSendingDomainResource.LastCheckedAt = optNilTimestamp((*source).LastCheckedAt)
-		siteapiSendingDomainResource.VerifiedAt = optNilTimestamp((*source).VerifiedAt)
-		siteapiSendingDomainResource.VerificationLostAt = optNilTimestamp((*source).VerificationLostAt)
-		siteapiSendingDomainResource.DiscardedAt = optNilTimestamp((*source).DiscardedAt)
+		siteapiSendingDomainResource.DmarcCheckedAt = nilTimestamp((*source).DmarcCheckedAt)
+		siteapiSendingDomainResource.DmarcFoundAt = nilTimestamp((*source).DmarcFoundAt)
+		siteapiSendingDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
+		siteapiSendingDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
+		siteapiSendingDomainResource.VerificationLostAt = nilTimestamp((*source).VerificationLostAt)
+		siteapiSendingDomainResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
 		siteapiSendingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSendingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -3219,7 +3224,7 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress
 	siteapiSiteSetupProgress.Steps = c.setupchecklistStepsToSiteapiSiteSetupSteps(source.Steps)
-	siteapiSiteSetupProgress.CompletedAt = optNilTimestamp(source.CompletedAt)
+	siteapiSiteSetupProgress.CompletedAt = nilTimestamp(source.CompletedAt)
 	return siteapiSiteSetupProgress
 }
 func (c *ConverterImpl) SetupStepStatusToResource(source setupchecklist.Status) site.SiteSetupStepStatus {
@@ -3365,18 +3370,18 @@ func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site
 	var siteapiSmsConfirmation site.SmsConfirmation
 	if source != nil {
 		siteapiSmsConfirmation.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
-		siteapiSmsConfirmation.Wording = optNilString((*source).Wording)
-		siteapiSmsConfirmation.Source = optNilString((*source).Source)
-		siteapiSmsConfirmation.Brand = optNilString((*source).Brand)
+		siteapiSmsConfirmation.Wording = nilString((*source).Wording)
+		siteapiSmsConfirmation.Source = nilString((*source).Source)
+		siteapiSmsConfirmation.Brand = nilString((*source).Brand)
 		siteapiSmsConfirmation.ConfirmedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSmsConfirmation
 }
 func (c *ConverterImpl) SmsConsentToResource(source confirmations.ContactSMS) site.SmsConsent {
 	var siteapiSmsConsent site.SmsConsent
-	siteapiSmsConsent.Phone = optNilString(source.Phone)
-	siteapiSmsConsent.Confirmation = optNilSmsConfirmation(c, source.Confirmation)
-	siteapiSmsConsent.OptOut = optNilSmsOptOut(c, source.OptOut)
+	siteapiSmsConsent.Phone = nilString(source.Phone)
+	siteapiSmsConsent.Confirmation = nilSmsConfirmation(c, source.Confirmation)
+	siteapiSmsConsent.OptOut = nilSmsOptOut(c, source.OptOut)
 	return siteapiSmsConsent
 }
 func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) site.SmsFromKind {
@@ -3544,7 +3549,7 @@ func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) site.Contac
 		siteapiContactExportSuppression.Channel = string((*source).Channel)
 		siteapiContactExportSuppression.Destination = (*source).Destination
 		siteapiContactExportSuppression.Reason = string((*source).Reason)
-		siteapiContactExportSuppression.LiftedAt = optNilTimestamp((*source).LiftedAt)
+		siteapiContactExportSuppression.LiftedAt = nilTimestamp((*source).LiftedAt)
 		siteapiContactExportSuppression.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportSuppression
@@ -3556,7 +3561,7 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) site.Site
 		siteapiSiteSuppressionResource.Channel = c.SuppressionChannelToResource((*source).Channel)
 		siteapiSiteSuppressionResource.Destination = (*source).Destination
 		siteapiSiteSuppressionResource.Reason = c.SuppressionReasonToResource((*source).Reason)
-		siteapiSiteSuppressionResource.LiftedAt = optNilTimestamp((*source).LiftedAt)
+		siteapiSiteSuppressionResource.LiftedAt = nilTimestamp((*source).LiftedAt)
 		siteapiSiteSuppressionResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteSuppressionResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -3630,7 +3635,7 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		if (*source).Text != nil {
 			siteapiTelegramBroadcastContent.Text = *(*source).Text
 		}
-		siteapiTelegramBroadcastContent.ImageUrl = optNilString((*source).ImageURL)
+		siteapiTelegramBroadcastContent.ImageUrl = nilString((*source).ImageURL)
 		if (*source).Buttons != nil {
 			siteapiTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
 			for i := 0; i < len((*source).Buttons); i++ {
@@ -3638,7 +3643,7 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 			}
 		}
 		siteapiTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
-		siteapiTelegramBroadcastContent.UnsubscribeButton = optNilString((*source).UnsubscribeButton)
+		siteapiTelegramBroadcastContent.UnsubscribeButton = nilString((*source).UnsubscribeButton)
 	}
 	return siteapiTelegramBroadcastContent
 }
@@ -3715,9 +3720,9 @@ func (c *ConverterImpl) TokenToResource(source *ent.ApiToken) site.SiteApiTokenR
 				siteapiSiteApiTokenResource.Scopes[i] = site.ApiTokenScope((*source).Scopes[i])
 			}
 		}
-		siteapiSiteApiTokenResource.LastUsedAt = optNilTimestamp((*source).LastUsedAt)
-		siteapiSiteApiTokenResource.ExpiresAt = optNilTimestamp((*source).ExpiresAt)
-		siteapiSiteApiTokenResource.RevokedAt = optNilTimestamp((*source).RevokedAt)
+		siteapiSiteApiTokenResource.LastUsedAt = nilTimestamp((*source).LastUsedAt)
+		siteapiSiteApiTokenResource.ExpiresAt = nilTimestamp((*source).ExpiresAt)
+		siteapiSiteApiTokenResource.RevokedAt = nilTimestamp((*source).RevokedAt)
 		siteapiSiteApiTokenResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSiteApiTokenResource
@@ -3754,9 +3759,9 @@ func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) sit
 		siteapiTrackingDomainResource.Reason = optTrackingReason(c, (*source).Reason)
 		// siteapiTrackingDomainResource.Record: ignore
 		// siteapiTrackingDomainResource.OwnershipRecord: ignore
-		siteapiTrackingDomainResource.ServedAt = optNilTimestamp((*source).ServedAt)
-		siteapiTrackingDomainResource.LastCheckedAt = optNilTimestamp((*source).CheckedAt)
-		siteapiTrackingDomainResource.StateChangedAt = optNilTimestamp((*source).StateChangedAt)
+		siteapiTrackingDomainResource.ServedAt = nilTimestamp((*source).ServedAt)
+		siteapiTrackingDomainResource.LastCheckedAt = nilTimestamp((*source).CheckedAt)
+		siteapiTrackingDomainResource.StateChangedAt = nilTimestamp((*source).StateChangedAt)
 		siteapiTrackingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiTrackingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -3805,7 +3810,7 @@ func (c *ConverterImpl) TransactionalMessageToResource(source *ent.OutboundMessa
 		if (*source).TemplateID != nil {
 			siteapiSiteTransactionalEmailResource.TemplateId = site.EntityId(*(*source).TemplateID)
 		}
-		siteapiSiteTransactionalEmailResource.ContactId = optNilEntityID((*source).ContactID)
+		siteapiSiteTransactionalEmailResource.ContactId = nilEntityID((*source).ContactID)
 		siteapiSiteTransactionalEmailResource.Status = transactionalStatus(source)
 		siteapiSiteTransactionalEmailResource.Error = transactionalError(source)
 		siteapiSiteTransactionalEmailResource.Captured = (*source).Captured
@@ -3838,7 +3843,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 		siteapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		siteapiContactExportUnsubscribe.Destination = (*source).Destination
 		siteapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
-		siteapiContactExportUnsubscribe.Via = optNilOptOutVia(c, (*source).Via)
+		siteapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		siteapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportUnsubscribe
@@ -4042,8 +4047,8 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWork
 		}
 		// siteapiSiteWorkspaceResource.Role: ignore
 		// siteapiSiteWorkspaceResource.Permissions: ignore
-		siteapiSiteWorkspaceResource.SuspendedAt = optNilTimestamp((*source).SuspendedAt)
-		siteapiSiteWorkspaceResource.SuspensionReason = optNilString((*source).SuspensionReason)
+		siteapiSiteWorkspaceResource.SuspendedAt = nilTimestamp((*source).SuspendedAt)
+		siteapiSiteWorkspaceResource.SuspensionReason = nilString((*source).SuspensionReason)
 		// siteapiSiteWorkspaceResource.SupportEmail: ignore
 		// siteapiSiteWorkspaceResource.McpUrl: ignore
 		// siteapiSiteWorkspaceResource.TrackerUrl: ignore
@@ -4051,7 +4056,7 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWork
 		// siteapiSiteWorkspaceResource.ShortLinkLength: ignore
 		// siteapiSiteWorkspaceResource.SmsMaxLength: ignore
 		// siteapiSiteWorkspaceResource.Holds: ignore
-		siteapiSiteWorkspaceResource.SecondFactorRequiredAt = optNilTimestamp((*source).SecondFactorRequiredAt)
+		siteapiSiteWorkspaceResource.SecondFactorRequiredAt = nilTimestamp((*source).SecondFactorRequiredAt)
 		// siteapiSiteWorkspaceResource.SecondFactorGraceEndsAt: ignore
 		// siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt: ignore
 		// siteapiSiteWorkspaceResource.SendCap: ignore
@@ -4222,12 +4227,12 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	var siteapiSiteAttentionItem site.SiteAttentionItem
 	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	siteapiSiteAttentionItem.Subject = optAttentionSubject(c, source.Subject)
+	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
 	siteapiSiteAttentionItem.Count = count(source.Count)
-	siteapiSiteAttentionItem.Since = optNilTimestamp(source.Since)
-	siteapiSiteAttentionItem.HoldReason = optNilHoldReason(c, source.HoldReason)
-	siteapiSiteAttentionItem.Abuse = optAbuseWarning(c, source.Abuse)
-	siteapiSiteAttentionItem.EstimatedCompletionAt = optNilTimestamp(source.EstimatedCompletionAt)
+	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
+	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
+	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
+	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
 }
 func (c *ConverterImpl) ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source orders.CurrencyOrders) site.SiteOrdersInCurrency {

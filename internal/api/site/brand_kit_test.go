@@ -57,7 +57,7 @@ func TestSiteBrandKitIsTheDefaultsUntilItsFirstSave(t *testing.T) {
 	assert.False(t, kit.Saved)
 	assert.NotEmpty(t, kit.AccentColor)
 	assert.NotEqual(t, "#cc0000", kit.AccentColor, "another Workspace's Brand kit is never shown")
-	assert.False(t, kit.UpdatedAt.Set && !kit.UpdatedAt.Null)
+	assert.True(t, kit.UpdatedAt.Null)
 
 	saved := saveBrandKit(t, c, fixtures.VandelayPublicID, brandKitInput())
 	assert.True(t, saved.Saved)

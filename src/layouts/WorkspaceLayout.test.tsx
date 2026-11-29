@@ -112,6 +112,7 @@ const HOLD = {
   reasonCode: 'review',
   message: 'Please wait a day.',
   since: '2026-02-01T00:00:00Z',
+  actionUrl: null as string | null,
 }
 
 const ACTION_URL = 'https://account.sphericon.test/acme/resolve'

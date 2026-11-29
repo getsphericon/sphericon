@@ -145,6 +145,10 @@ async function emittedAdditionalProperties(program: Program): Promise<(name: str
   }
 }
 
+await test('a response carries every property it has: optional and nullable is refused once, where it is written', async () => {
+  await assertDiagnostics('responses.tsp')
+})
+
 await test('every model of a request body is closed at every depth, an @openMap left open', async () => {
   const program = await assertDiagnostics('bodies.tsp')
   const additionalProperties = await emittedAdditionalProperties(program)

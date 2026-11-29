@@ -143,26 +143,26 @@ model SendingDomainResource {
   dmarcRecord: DnsRecord;
 
   /** When a DMARC lookup of the domain most recently answered, the record found or not (null = none has) */
-  dmarcCheckedAt?: Timestamp | null;
+  dmarcCheckedAt: Timestamp | null;
 
   /**
    * When a lookup first found a DMARC record published for the domain, at the domain or a parent
    * of it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).
    * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
    */
-  dmarcFoundAt?: Timestamp | null;
+  dmarcFoundAt: Timestamp | null;
 
   /** When the DKIM DNS was most recently checked (null = never) */
-  lastCheckedAt?: Timestamp | null;
+  lastCheckedAt: Timestamp | null;
 
   /** When the domain most recently became verified (null = never); kept after a loss */
-  verifiedAt?: Timestamp | null;
+  verifiedAt: Timestamp | null;
 
   /** When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since) */
-  verificationLostAt?: Timestamp | null;
+  verificationLostAt: Timestamp | null;
 
   /** When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id. */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

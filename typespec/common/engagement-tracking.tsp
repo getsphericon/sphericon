@@ -45,14 +45,14 @@ model EngagementTrackingConsent {
   /** The consent recorded, or `default` where none is */
   state: EngagementTrackingReading;
 
-  /** Who recorded the consent; absent while none is recorded */
-  provenance?: EngagementTrackingProvenance | null;
+  /** Who recorded the consent; null while none is recorded */
+  provenance: EngagementTrackingProvenance | null;
 
   /** Whether the Destination's opens and clicks are tracked: what the consent says, else the Workspace's default */
   effective: EngagementTrackingDecision;
 
-  /** When the consent last changed; absent while none is recorded */
-  updatedAt?: Timestamp | null;
+  /** When the consent last changed; null while none is recorded */
+  updatedAt: Timestamp | null;
 }
 
 /** The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats */

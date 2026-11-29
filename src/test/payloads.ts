@@ -9,6 +9,7 @@ import type {
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
+  SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
   SiteWorkspaceResource,
@@ -17,6 +18,23 @@ import type {
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+
+// The properties of a Contact that may have no value, each null as the API returns it (ADR 0197):
+// a contact payload spreads it first and states the ones the test is about.
+export const NO_CONTACT_FIELDS = {
+  subjectId: null,
+  email: null,
+  phone: null,
+  firstName: null,
+  lastName: null,
+  timeZone: null,
+  country: null,
+  locale: null,
+  birthday: null,
+  city: null,
+  avatar: null,
+  customFields: null,
+} satisfies Partial<SiteContactResource>
 
 // page wraps items in the paginated list envelope every list endpoint returns.
 export function page<T>(items: T[], totalItems = items.length) {
@@ -93,6 +111,13 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     holds: [],
     role: 'owner',
     createdAt: TIMESTAMPS.createdAt,
+    suspendedAt: null,
+    suspensionReason: null,
+    supportEmail: null,
+    secondFactorRequiredAt: null,
+    secondFactorGraceEndsAt: null,
+    secondFactorRequirementGraceEndsAt: null,
+    sendCap: null,
     ...extra,
   }
 }
@@ -118,12 +143,20 @@ export function emailIntegration(
       sentLast24h: 0,
       warnings: ['unlimited'],
     },
-    config: { kind: 'smtp', host: 'smtp.test', port: 587, from: 'a@acme.com' },
+    config: {
+      kind: 'smtp',
+      host: 'smtp.test',
+      port: 587,
+      from: 'a@acme.com',
+      username: null,
+      fromName: null,
+    },
     preset: null,
     params: {},
     secretsRetiring: [],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,
+    discardedAt: null,
     ...TIMESTAMPS,
     ...extra,
   }

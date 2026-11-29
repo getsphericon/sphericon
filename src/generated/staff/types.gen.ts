@@ -315,9 +315,9 @@ export type StaffEnrolment = {
 export type StaffInstanceAuditEntryList = {
   items: Array<StaffInstanceAuditEntryResource>;
   /**
-   * Pass as `cursor` for the next page; absent on the last page
+   * Pass as `cursor` for the next page; null on the last page
    */
-  nextCursor?: string | null;
+  nextCursor: string | null;
 };
 
 /**

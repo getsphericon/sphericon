@@ -23,13 +23,13 @@ model BroadcastResource {
   content: BroadcastContent;
 
   /** Segment this broadcast goes to; null means all contacts. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
-  segmentId?: EntityId | null;
+  segmentId: EntityId | null;
 
   /** Lifecycle status. Broadcasts created here are always drafts. */
   status: BroadcastStatus;
 
   /** When the broadcast is scheduled to send */
-  scheduledAt?: Timestamp | null;
+  scheduledAt: Timestamp | null;
 
   /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
   recipients?: int32;
@@ -38,13 +38,13 @@ model BroadcastResource {
   unsent?: int32;
 
   /** When the broadcast finished sending */
-  sentAt?: Timestamp | null;
+  sentAt: Timestamp | null;
 
   /** When the broadcast failed */
-  failedAt?: Timestamp | null;
+  failedAt: Timestamp | null;
 
   /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
-  archivedAt?: Timestamp | null;
+  archivedAt: Timestamp | null;
 
   /** The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it */
   revision: Revision;
@@ -76,7 +76,7 @@ model BroadcastReport {
   status: BroadcastStatus;
 
   /** Why sending is currently held, when it is */
-  holdReason?: HoldReason | null;
+  holdReason: HoldReason | null;
 
   /** Recipients the broadcast targets */
   recipientsTotal: int32;

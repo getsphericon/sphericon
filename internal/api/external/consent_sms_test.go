@@ -72,7 +72,7 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConfirmationProvenanceKeyword, standing.Provenance)
-	assert.False(t, standing.Wording.Set, "the START carries no wording")
+	assert.True(t, standing.Wording.Null, "the START carries no wording")
 	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, nil)
 	assert.Equal(t, 0, smsConfirmed)
 }

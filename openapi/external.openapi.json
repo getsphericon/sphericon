@@ -5800,7 +5800,16 @@
     "schemas": {
       "ApiTokenInfo": {
         "type": "object",
-        "required": ["id", "name", "scopes", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "expiresAt",
+          "revokedAt",
+          "lastUsedAt",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -6162,7 +6171,7 @@
       },
       "AuditActor": {
         "type": "object",
-        "required": ["kind"],
+        "required": ["kind", "id", "name"],
         "properties": {
           "kind": {
             "allOf": [
@@ -6175,7 +6184,7 @@
           "id": {
             "type": "string",
             "nullable": true,
-            "description": "The actor's id (a User id or an API token id); absent for the system"
+            "description": "The actor's id (a User id or an API token id); null for the system"
           },
           "name": {
             "type": "string",
@@ -6192,7 +6201,7 @@
       },
       "AuditEntryList": {
         "type": "object",
-        "required": ["items"],
+        "required": ["items", "nextCursor"],
         "properties": {
           "items": {
             "type": "array",
@@ -6203,14 +6212,24 @@
           "nextCursor": {
             "type": "string",
             "nullable": true,
-            "description": "Pass as `cursor` for the next page; absent on the last page"
+            "description": "Pass as `cursor` for the next page; null on the last page"
           }
         },
         "description": "A page of Audit entries, newest first"
       },
       "AuditEntryResource": {
         "type": "object",
-        "required": ["id", "occurredAt", "actor", "action", "target"],
+        "required": [
+          "id",
+          "occurredAt",
+          "actor",
+          "action",
+          "target",
+          "diff",
+          "requestId",
+          "ip",
+          "userAgent"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -6282,7 +6301,7 @@
       },
       "AuditTarget": {
         "type": "object",
-        "required": ["type"],
+        "required": ["type", "id", "name"],
         "properties": {
           "type": {
             "type": "string",
@@ -6296,7 +6315,7 @@
           "name": {
             "type": "string",
             "nullable": true,
-            "description": "Name snapshot taken when the entry was written; absent for a Contact"
+            "description": "Name snapshot taken when the entry was written; null for a Contact"
           }
         },
         "description": "What an audited change was done to"
@@ -6603,7 +6622,17 @@
       },
       "AutomationResource": {
         "type": "object",
-        "required": ["id", "name", "status", "live", "draft", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "status",
+          "live",
+          "draft",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -7878,6 +7907,7 @@
           "buttonTextColor",
           "buttonRadius",
           "footerText",
+          "updatedAt",
           "revision"
         ],
         "properties": {
@@ -7939,7 +7969,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the Brand kit was last saved; absent while it is not saved"
+            "description": "When the Brand kit was last saved; null while it is not saved"
           },
           "revision": {
             "allOf": [
@@ -8007,6 +8037,7 @@
         "type": "object",
         "required": [
           "status",
+          "holdReason",
           "recipientsTotal",
           "sentCount",
           "skippedCount",
@@ -8168,7 +8199,12 @@
           "name",
           "channel",
           "content",
+          "segmentId",
           "status",
+          "scheduledAt",
+          "sentAt",
+          "failedAt",
+          "archivedAt",
           "revision",
           "createdAt",
           "updatedAt"
@@ -8661,7 +8697,16 @@
       },
       "ConfirmationResource": {
         "type": "object",
-        "required": ["id", "channel", "destination", "provenance", "createdAt"],
+        "required": [
+          "id",
+          "channel",
+          "destination",
+          "provenance",
+          "wording",
+          "source",
+          "brand",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -8694,17 +8739,17 @@
           "wording": {
             "type": "string",
             "nullable": true,
-            "description": "The consent wording the person was shown; absent when the confirmation carries no evidence"
+            "description": "The consent wording the person was shown; null when the confirmation carries no evidence"
           },
           "source": {
             "type": "string",
             "nullable": true,
-            "description": "Where the consent was collected; absent when the confirmation carries no evidence"
+            "description": "Where the consent was collected; null when the confirmation carries no evidence"
           },
           "brand": {
             "type": "string",
             "nullable": true,
-            "description": "The brand the person agreed to hear from; absent when the confirmation carries no evidence"
+            "description": "The brand the person agreed to hear from; null when the confirmation carries no evidence"
           },
           "createdAt": {
             "allOf": [
@@ -8850,7 +8895,7 @@
       },
       "ContactExportBroadcastRecipient": {
         "type": "object",
-        "required": ["id", "broadcastId", "createdAt"],
+        "required": ["id", "broadcastId", "unsubscribedAt", "createdAt"],
         "properties": {
           "id": {
             "allOf": [
@@ -8891,7 +8936,16 @@
       },
       "ContactExportConfirmation": {
         "type": "object",
-        "required": ["id", "channel", "destination", "provenance", "createdAt"],
+        "required": [
+          "id",
+          "channel",
+          "destination",
+          "provenance",
+          "wording",
+          "source",
+          "brand",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -8941,7 +8995,24 @@
       },
       "ContactExportContact": {
         "type": "object",
-        "required": ["id", "source", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "subjectId",
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "customFields",
+          "source",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -9127,7 +9198,19 @@
       },
       "ContactExportEvent": {
         "type": "object",
-        "required": ["id", "subjectId", "action", "occurredAt", "backfill", "createdAt"],
+        "required": [
+          "id",
+          "sourceId",
+          "visitorId",
+          "subjectId",
+          "email",
+          "phone",
+          "action",
+          "properties",
+          "occurredAt",
+          "backfill",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -9205,10 +9288,30 @@
           "kind",
           "channel",
           "destination",
+          "destinations",
+          "sendingSource",
+          "sendingDomain",
+          "providerMessageId",
           "status",
+          "skippedReason",
+          "failure",
           "claimedAt",
+          "sentAt",
+          "deliveredAt",
+          "bouncedAt",
+          "undeliveredAt",
+          "undeliveredCode",
+          "complainedAt",
+          "openedAt",
+          "clickedAt",
           "captured",
           "tracked",
+          "trackingDecidedAt",
+          "trackingWithdrawnAt",
+          "broadcastId",
+          "automationId",
+          "automationStepId",
+          "templateId",
           "createdAt"
         ],
         "properties": {
@@ -9437,7 +9540,7 @@
       },
       "ContactExportSuppression": {
         "type": "object",
-        "required": ["id", "channel", "destination", "reason", "createdAt"],
+        "required": ["id", "channel", "destination", "reason", "liftedAt", "createdAt"],
         "properties": {
           "id": {
             "allOf": [
@@ -9509,7 +9612,7 @@
       },
       "ContactExportUnsubscribe": {
         "type": "object",
-        "required": ["id", "channel", "destination", "sendingSource", "createdAt"],
+        "required": ["id", "channel", "destination", "sendingSource", "via", "createdAt"],
         "properties": {
           "id": {
             "allOf": [
@@ -9538,7 +9641,7 @@
               }
             ],
             "nullable": true,
-            "description": "How the person stopped; absent on email"
+            "description": "How the person stopped; null on email"
           },
           "createdAt": {
             "allOf": [
@@ -9588,7 +9691,24 @@
       },
       "ContactResource": {
         "type": "object",
-        "required": ["id", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "subjectId",
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "customFields",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -9601,7 +9721,7 @@
           "subjectId": {
             "type": "string",
             "nullable": true,
-            "description": "The customer's own user id — an alias key. May be absent."
+            "description": "The customer's own user id — an alias key. May be null."
           },
           "email": {
             "type": "string",
@@ -9611,12 +9731,12 @@
               }
             ],
             "nullable": true,
-            "description": "Email address — an alias key. May be absent for anonymous contacts."
+            "description": "Email address — an alias key. May be null for anonymous contacts."
           },
           "phone": {
             "type": "string",
             "nullable": true,
-            "description": "Phone number in E.164 (`+14155550100`) — an alias key. May be absent."
+            "description": "Phone number in E.164 (`+14155550100`) — an alias key. May be null."
           },
           "firstName": {
             "type": "string",
@@ -10956,7 +11076,7 @@
       },
       "EmailBroadcastContent": {
         "type": "object",
-        "required": ["channel", "subject", "body"],
+        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc", "editorVersion"],
         "properties": {
           "channel": {
             "type": "string",
@@ -11274,7 +11394,7 @@
       },
       "EngagementTrackingConsent": {
         "type": "object",
-        "required": ["channel", "destination", "state", "effective"],
+        "required": ["channel", "destination", "state", "provenance", "effective", "updatedAt"],
         "properties": {
           "channel": {
             "allOf": [
@@ -11303,7 +11423,7 @@
               }
             ],
             "nullable": true,
-            "description": "Who recorded the consent; absent while none is recorded"
+            "description": "Who recorded the consent; null while none is recorded"
           },
           "effective": {
             "allOf": [
@@ -11321,7 +11441,7 @@
               }
             ],
             "nullable": true,
-            "description": "When the consent last changed; absent while none is recorded"
+            "description": "When the consent last changed; null while none is recorded"
           }
         },
         "description": "The Engagement tracking consent of one Destination on one Channel (ADR 0120)"
@@ -13411,6 +13531,7 @@
           "params",
           "secretsRetiring",
           "hookUrl",
+          "discardedAt",
           "revision",
           "createdAt",
           "updatedAt"
@@ -15195,7 +15316,18 @@
       },
       "RuleResource": {
         "type": "object",
-        "required": ["id", "name", "status", "live", "draft", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "status",
+          "live",
+          "draft",
+          "activatedAt",
+          "discardedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -15504,7 +15636,7 @@
       },
       "SegmentResource": {
         "type": "object",
-        "required": ["id", "name", "condition", "revision", "createdAt", "updatedAt"],
+        "required": ["id", "name", "condition", "archivedAt", "revision", "createdAt", "updatedAt"],
         "properties": {
           "id": {
             "allOf": [
@@ -15825,6 +15957,12 @@
           "dkimRecord",
           "envelopes",
           "dmarcRecord",
+          "dmarcCheckedAt",
+          "dmarcFoundAt",
+          "lastCheckedAt",
+          "verifiedAt",
+          "verificationLostAt",
+          "discardedAt",
           "createdAt",
           "updatedAt"
         ],
@@ -16097,7 +16235,16 @@
       },
       "SesConfig": {
         "type": "object",
-        "required": ["kind", "region", "from", "configurationSetMissing"],
+        "required": [
+          "kind",
+          "region",
+          "from",
+          "fromName",
+          "endpoint",
+          "accessKeyIdLast4",
+          "configurationSet",
+          "configurationSetMissing"
+        ],
         "properties": {
           "kind": {
             "type": "string",
@@ -16422,7 +16569,7 @@
       },
       "SmsConfirmation": {
         "type": "object",
-        "required": ["provenance", "confirmedAt"],
+        "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
         "properties": {
           "provenance": {
             "allOf": [
@@ -16435,17 +16582,17 @@
           "wording": {
             "type": "string",
             "nullable": true,
-            "description": "The consent wording the person was shown; absent when the confirmation carries no evidence"
+            "description": "The consent wording the person was shown; null when the confirmation carries no evidence"
           },
           "source": {
             "type": "string",
             "nullable": true,
-            "description": "Where the consent was collected; absent when the confirmation carries no evidence"
+            "description": "Where the consent was collected; null when the confirmation carries no evidence"
           },
           "brand": {
             "type": "string",
             "nullable": true,
-            "description": "The brand the person agreed to hear from; absent when the confirmation carries no evidence"
+            "description": "The brand the person agreed to hear from; null when the confirmation carries no evidence"
           },
           "confirmedAt": {
             "allOf": [
@@ -16460,11 +16607,12 @@
       },
       "SmsConsent": {
         "type": "object",
+        "required": ["phone", "confirmation", "optOut"],
         "properties": {
           "phone": {
             "type": "string",
             "nullable": true,
-            "description": "The contact's phone in E.164; absent when it has none, and then nothing else is"
+            "description": "The contact's phone in E.164; null when it has none, and then nothing else is"
           },
           "confirmation": {
             "type": "object",
@@ -16474,7 +16622,7 @@
               }
             ],
             "nullable": true,
-            "description": "The phone's SMS Confirmation; absent when the number never consented, and a text does not go to it"
+            "description": "The phone's SMS Confirmation; null when the number never consented, and a text does not go to it"
           },
           "optOut": {
             "type": "object",
@@ -16484,7 +16632,7 @@
               }
             ],
             "nullable": true,
-            "description": "The phone's opt-out of every SMS of the Workspace; absent while it has none"
+            "description": "The phone's opt-out of every SMS of the Workspace; null while it has none"
           }
         },
         "description": "Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number"
@@ -16631,7 +16779,7 @@
       },
       "SmtpConfig": {
         "type": "object",
-        "required": ["kind", "host", "port", "from"],
+        "required": ["kind", "host", "port", "username", "from", "fromName"],
         "properties": {
           "kind": {
             "type": "string",
@@ -17186,7 +17334,7 @@
       },
       "TelegramBroadcastContent": {
         "type": "object",
-        "required": ["channel", "text", "buttons", "linkPreview"],
+        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
         "properties": {
           "channel": {
             "type": "string",
@@ -17491,7 +17639,17 @@
       },
       "TemplateResource": {
         "type": "object",
-        "required": ["id", "name", "subject", "body", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "subject",
+          "body",
+          "doc",
+          "editorVersion",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -17667,6 +17825,9 @@
           "state",
           "record",
           "ownershipRecord",
+          "servedAt",
+          "lastCheckedAt",
+          "stateChangedAt",
           "createdAt",
           "updatedAt"
         ],
@@ -19505,6 +19666,7 @@
           "linkIdentityEnabled",
           "linkIdentityHosts",
           "timezone",
+          "sendCap",
           "sendingRules",
           "revision"
         ],

@@ -29,6 +29,8 @@ const adapter = resourceEditorAdapter({
 const PATH = { workspaceId: 'TestWs01', id: testId(7) }
 // Published as version 1, with a draft above it.
 const RESOURCE: SiteRuleResource = {
+  activatedAt: null,
+  discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
   status: 'active',

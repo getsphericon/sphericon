@@ -18,40 +18,40 @@ model ContactExportContact {
   id: EntityId;
 
   /** Canonical subject identifier */
-  subjectId?: string | null;
+  subjectId: string | null;
 
   /** Email address */
-  email?: string | null;
+  email: string | null;
 
   /** Phone number */
-  phone?: string | null;
+  phone: string | null;
 
   /** Given name */
-  firstName?: string | null;
+  firstName: string | null;
 
   /** Family name */
-  lastName?: string | null;
+  lastName: string | null;
 
   /** IANA time zone identifier */
-  timeZone?: string | null;
+  timeZone: string | null;
 
   /** ISO 3166-1 alpha-2 country code */
-  country?: string | null;
+  country: string | null;
 
   /** BCP 47 language tag */
-  locale?: string | null;
+  locale: string | null;
 
   /** Date of birth */
-  birthday?: plainDate | null;
+  birthday: plainDate | null;
 
   /** City */
-  city?: string | null;
+  city: string | null;
 
   /** https URL of the contact's photo */
-  avatar?: string | null;
+  avatar: string | null;
 
   /** Typed custom field values keyed by the field's machine key */
-  customFields?: JsonObject | null;
+  customFields: JsonObject | null;
 
   /** The door the contact came through */
   source: ContactExportSource;
@@ -96,25 +96,25 @@ model ContactExportEvent {
   id: EntityId;
 
   /** Source identifier */
-  sourceId?: string | null;
+  sourceId: string | null;
 
   /** Visitor id the event was tracked under */
-  visitorId?: string | null;
+  visitorId: string | null;
 
   /** Canonical subject identifier */
   subjectId: string;
 
   /** Email address associated with the event */
-  email?: string | null;
+  email: string | null;
 
   /** Phone number associated with the event */
-  phone?: string | null;
+  phone: string | null;
 
   /** Event action */
   action: string;
 
   /** Event properties */
-  properties?: JsonObject | null;
+  properties: JsonObject | null;
 
   /** When the event happened: the time the source gave, or when it was published if it gave none */
   occurredAt: Timestamp;
@@ -140,8 +140,8 @@ model ContactExportUnsubscribe {
   /** The sending source (kind of mail) opted out of */
   sendingSource: string;
 
-  /** How the person stopped; absent on email */
-  via?: OptOutVia | null;
+  /** How the person stopped; null on email */
+  via: OptOutVia | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -162,7 +162,7 @@ model ContactExportSuppression {
   reason: string;
 
   /** When the suppression was lifted; null while it is active */
-  liftedAt?: Timestamp | null;
+  liftedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -183,13 +183,13 @@ model ContactExportConfirmation {
   provenance: string;
 
   /** The consent wording the person was shown, on a confirmation recorded with its evidence */
-  wording?: string | null;
+  wording: string | null;
 
   /** Where the consent was collected, on a confirmation recorded with its evidence */
-  source?: string | null;
+  source: string | null;
 
   /** The brand the person agreed to hear from, on a confirmation recorded with its evidence */
-  brand?: string | null;
+  brand: string | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -211,52 +211,52 @@ model ContactExportOutboundMessage {
 
   /** Every address a message rendered once for several went to (a Telegram message to the
    * contact's chats), `destination` among them; null for a message to one */
-  destinations?: string[] | null;
+  destinations: string[] | null;
 
   /** Sending source */
-  sendingSource?: string | null;
+  sendingSource: string | null;
 
   /** Sending domain */
-  sendingDomain?: string | null;
+  sendingDomain: string | null;
 
   /** The provider's message id */
-  providerMessageId?: string | null;
+  providerMessageId: string | null;
 
   /** Delivery status */
   status: string;
 
   /** Why a skipped message was skipped */
-  skippedReason?: SkippedReason | null;
+  skippedReason: SkippedReason | null;
 
   /** What a failed message failed with */
-  failure?: string | null;
+  failure: string | null;
 
   /** When the send was claimed */
   claimedAt: Timestamp;
 
   /** When the message was sent */
-  sentAt?: Timestamp | null;
+  sentAt: Timestamp | null;
 
   /** When the provider first reported the message delivered */
-  deliveredAt?: Timestamp | null;
+  deliveredAt: Timestamp | null;
 
   /** When the provider first reported the message bounced */
-  bouncedAt?: Timestamp | null;
+  bouncedAt: Timestamp | null;
 
   /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
-  undeliveredAt?: Timestamp | null;
+  undeliveredAt: Timestamp | null;
 
   /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
-  undeliveredCode?: string | null;
+  undeliveredCode: string | null;
 
   /** When the provider first reported a spam complaint about the message */
-  complainedAt?: Timestamp | null;
+  complainedAt: Timestamp | null;
 
   /** When the contact first opened the message (a person, not a mail client) */
-  openedAt?: Timestamp | null;
+  openedAt: Timestamp | null;
 
   /** When the contact first clicked a link of the message (a person, not a mail client) */
-  clickedAt?: Timestamp | null;
+  clickedAt: Timestamp | null;
 
   /** True when the message went through a Test inbox: captured, not delivered */
   captured: boolean;
@@ -268,23 +268,23 @@ model ContactExportOutboundMessage {
 
   /** When a render decided whether the message goes out tracked; null for a message no render
    * decided, and for one sent before the moment was recorded, which went out tracked */
-  trackingDecidedAt?: Timestamp | null;
+  trackingDecidedAt: Timestamp | null;
 
   /** When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace's
    * default turned to `dont_track`); null while it was not */
-  trackingWithdrawnAt?: Timestamp | null;
+  trackingWithdrawnAt: Timestamp | null;
 
   /** Broadcast that produced the message */
-  broadcastId?: EntityId | null;
+  broadcastId: EntityId | null;
 
   /** Automation that produced the message */
-  automationId?: EntityId | null;
+  automationId: EntityId | null;
 
   /** Id of the automation Step that produced the message, the same in every version */
-  automationStepId?: string | null;
+  automationStepId: string | null;
 
   /** Template the message was rendered from */
-  templateId?: EntityId | null;
+  templateId: EntityId | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -299,7 +299,7 @@ model ContactExportBroadcastRecipient {
   broadcastId: EntityId;
 
   /** When the contact unsubscribed from it */
-  unsubscribedAt?: Timestamp | null;
+  unsubscribedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

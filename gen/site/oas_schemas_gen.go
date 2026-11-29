@@ -1589,10 +1589,10 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 type AuditActor struct {
 	// The kind of actor; a staff member is shown to the customer as "Sphericon staff".
 	Kind AuditActorKind `json:"kind"`
-	// The actor's id (a User id or an API token id); absent for the system.
-	ID OptNilString `json:"id"`
+	// The actor's id (a User id or an API token id); null for the system.
+	ID NilString `json:"id"`
 	// Display name snapshot taken when the entry was written.
-	Name OptNilString `json:"name"`
+	Name NilString `json:"name"`
 }
 
 // GetKind returns the value of Kind.
@@ -1601,12 +1601,12 @@ func (s *AuditActor) GetKind() AuditActorKind {
 }
 
 // GetID returns the value of ID.
-func (s *AuditActor) GetID() OptNilString {
+func (s *AuditActor) GetID() NilString {
 	return s.ID
 }
 
 // GetName returns the value of Name.
-func (s *AuditActor) GetName() OptNilString {
+func (s *AuditActor) GetName() NilString {
 	return s.Name
 }
 
@@ -1616,12 +1616,12 @@ func (s *AuditActor) SetKind(val AuditActorKind) {
 }
 
 // SetID sets the value of ID.
-func (s *AuditActor) SetID(val OptNilString) {
+func (s *AuditActor) SetID(val NilString) {
 	s.ID = val
 }
 
 // SetName sets the value of Name.
-func (s *AuditActor) SetName(val OptNilString) {
+func (s *AuditActor) SetName(val NilString) {
 	s.Name = val
 }
 
@@ -1686,8 +1686,8 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AuditEntryList
 type AuditEntryList struct {
 	Items []AuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; absent on the last page.
-	NextCursor OptNilString `json:"nextCursor"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -1696,7 +1696,7 @@ func (s *AuditEntryList) GetItems() []AuditEntryResource {
 }
 
 // GetNextCursor returns the value of NextCursor.
-func (s *AuditEntryList) GetNextCursor() OptNilString {
+func (s *AuditEntryList) GetNextCursor() NilString {
 	return s.NextCursor
 }
 
@@ -1706,7 +1706,7 @@ func (s *AuditEntryList) SetItems(val []AuditEntryResource) {
 }
 
 // SetNextCursor sets the value of NextCursor.
-func (s *AuditEntryList) SetNextCursor(val OptNilString) {
+func (s *AuditEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
@@ -1724,13 +1724,13 @@ type AuditEntryResource struct {
 	// What it was done to.
 	Target AuditTarget `json:"target"`
 	// Before/after of the changed fields; secrets appear as changed only.
-	Diff OptNilJsonObject `json:"diff"`
+	Diff NilJsonObject `json:"diff"`
 	// Request id of the change.
-	RequestId OptNilString `json:"requestId"`
+	RequestId NilString `json:"requestId"`
 	// Client address of the change.
-	IP OptNilString `json:"ip"`
+	IP NilString `json:"ip"`
 	// Client user agent of the change.
-	UserAgent OptNilString `json:"userAgent"`
+	UserAgent NilString `json:"userAgent"`
 }
 
 // GetID returns the value of ID.
@@ -1759,22 +1759,22 @@ func (s *AuditEntryResource) GetTarget() AuditTarget {
 }
 
 // GetDiff returns the value of Diff.
-func (s *AuditEntryResource) GetDiff() OptNilJsonObject {
+func (s *AuditEntryResource) GetDiff() NilJsonObject {
 	return s.Diff
 }
 
 // GetRequestId returns the value of RequestId.
-func (s *AuditEntryResource) GetRequestId() OptNilString {
+func (s *AuditEntryResource) GetRequestId() NilString {
 	return s.RequestId
 }
 
 // GetIP returns the value of IP.
-func (s *AuditEntryResource) GetIP() OptNilString {
+func (s *AuditEntryResource) GetIP() NilString {
 	return s.IP
 }
 
 // GetUserAgent returns the value of UserAgent.
-func (s *AuditEntryResource) GetUserAgent() OptNilString {
+func (s *AuditEntryResource) GetUserAgent() NilString {
 	return s.UserAgent
 }
 
@@ -1804,22 +1804,22 @@ func (s *AuditEntryResource) SetTarget(val AuditTarget) {
 }
 
 // SetDiff sets the value of Diff.
-func (s *AuditEntryResource) SetDiff(val OptNilJsonObject) {
+func (s *AuditEntryResource) SetDiff(val NilJsonObject) {
 	s.Diff = val
 }
 
 // SetRequestId sets the value of RequestId.
-func (s *AuditEntryResource) SetRequestId(val OptNilString) {
+func (s *AuditEntryResource) SetRequestId(val NilString) {
 	s.RequestId = val
 }
 
 // SetIP sets the value of IP.
-func (s *AuditEntryResource) SetIP(val OptNilString) {
+func (s *AuditEntryResource) SetIP(val NilString) {
 	s.IP = val
 }
 
 // SetUserAgent sets the value of UserAgent.
-func (s *AuditEntryResource) SetUserAgent(val OptNilString) {
+func (s *AuditEntryResource) SetUserAgent(val NilString) {
 	s.UserAgent = val
 }
 
@@ -1829,9 +1829,9 @@ type AuditTarget struct {
 	// Entity type, e.g. membership.
 	Type string `json:"type"`
 	// The target's id.
-	ID OptNilString `json:"id"`
-	// Name snapshot taken when the entry was written; absent for a Contact.
-	Name OptNilString `json:"name"`
+	ID NilString `json:"id"`
+	// Name snapshot taken when the entry was written; null for a Contact.
+	Name NilString `json:"name"`
 }
 
 // GetType returns the value of Type.
@@ -1840,12 +1840,12 @@ func (s *AuditTarget) GetType() string {
 }
 
 // GetID returns the value of ID.
-func (s *AuditTarget) GetID() OptNilString {
+func (s *AuditTarget) GetID() NilString {
 	return s.ID
 }
 
 // GetName returns the value of Name.
-func (s *AuditTarget) GetName() OptNilString {
+func (s *AuditTarget) GetName() NilString {
 	return s.Name
 }
 
@@ -1855,12 +1855,12 @@ func (s *AuditTarget) SetType(val string) {
 }
 
 // SetID sets the value of ID.
-func (s *AuditTarget) SetID(val OptNilString) {
+func (s *AuditTarget) SetID(val NilString) {
 	s.ID = val
 }
 
 // SetName sets the value of Name.
-func (s *AuditTarget) SetName(val OptNilString) {
+func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
 }
 
@@ -6359,8 +6359,8 @@ type BrandKitResource struct {
 	ButtonRadius int32 `json:"buttonRadius"`
 	// Plain text printed under the starter messages, at most 500 characters; empty for none.
 	FooterText string `json:"footerText"`
-	// When the Brand kit was last saved; absent while it is not saved.
-	UpdatedAt OptNilTimestamp `json:"updatedAt"`
+	// When the Brand kit was last saved; null while it is not saved.
+	UpdatedAt NilTimestamp `json:"updatedAt"`
 	// The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet
 	// is revision 1.
 	Revision Revision `json:"revision"`
@@ -6422,7 +6422,7 @@ func (s *BrandKitResource) GetFooterText() string {
 }
 
 // GetUpdatedAt returns the value of UpdatedAt.
-func (s *BrandKitResource) GetUpdatedAt() OptNilTimestamp {
+func (s *BrandKitResource) GetUpdatedAt() NilTimestamp {
 	return s.UpdatedAt
 }
 
@@ -6487,7 +6487,7 @@ func (s *BrandKitResource) SetFooterText(val string) {
 }
 
 // SetUpdatedAt sets the value of UpdatedAt.
-func (s *BrandKitResource) SetUpdatedAt(val OptNilTimestamp) {
+func (s *BrandKitResource) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
@@ -7479,7 +7479,7 @@ type ContactExportBroadcastRecipient struct {
 	// The broadcast.
 	BroadcastId EntityId `json:"broadcastId"`
 	// When the contact unsubscribed from it.
-	UnsubscribedAt OptNilTimestamp `json:"unsubscribedAt"`
+	UnsubscribedAt NilTimestamp `json:"unsubscribedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -7495,7 +7495,7 @@ func (s *ContactExportBroadcastRecipient) GetBroadcastId() EntityId {
 }
 
 // GetUnsubscribedAt returns the value of UnsubscribedAt.
-func (s *ContactExportBroadcastRecipient) GetUnsubscribedAt() OptNilTimestamp {
+func (s *ContactExportBroadcastRecipient) GetUnsubscribedAt() NilTimestamp {
 	return s.UnsubscribedAt
 }
 
@@ -7515,7 +7515,7 @@ func (s *ContactExportBroadcastRecipient) SetBroadcastId(val EntityId) {
 }
 
 // SetUnsubscribedAt sets the value of UnsubscribedAt.
-func (s *ContactExportBroadcastRecipient) SetUnsubscribedAt(val OptNilTimestamp) {
+func (s *ContactExportBroadcastRecipient) SetUnsubscribedAt(val NilTimestamp) {
 	s.UnsubscribedAt = val
 }
 
@@ -7536,11 +7536,11 @@ type ContactExportConfirmation struct {
 	// How the confirmation was obtained.
 	Provenance string `json:"provenance"`
 	// The consent wording the person was shown, on a confirmation recorded with its evidence.
-	Wording OptNilString `json:"wording"`
+	Wording NilString `json:"wording"`
 	// Where the consent was collected, on a confirmation recorded with its evidence.
-	Source OptNilString `json:"source"`
+	Source NilString `json:"source"`
 	// The brand the person agreed to hear from, on a confirmation recorded with its evidence.
-	Brand OptNilString `json:"brand"`
+	Brand NilString `json:"brand"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -7566,17 +7566,17 @@ func (s *ContactExportConfirmation) GetProvenance() string {
 }
 
 // GetWording returns the value of Wording.
-func (s *ContactExportConfirmation) GetWording() OptNilString {
+func (s *ContactExportConfirmation) GetWording() NilString {
 	return s.Wording
 }
 
 // GetSource returns the value of Source.
-func (s *ContactExportConfirmation) GetSource() OptNilString {
+func (s *ContactExportConfirmation) GetSource() NilString {
 	return s.Source
 }
 
 // GetBrand returns the value of Brand.
-func (s *ContactExportConfirmation) GetBrand() OptNilString {
+func (s *ContactExportConfirmation) GetBrand() NilString {
 	return s.Brand
 }
 
@@ -7606,17 +7606,17 @@ func (s *ContactExportConfirmation) SetProvenance(val string) {
 }
 
 // SetWording sets the value of Wording.
-func (s *ContactExportConfirmation) SetWording(val OptNilString) {
+func (s *ContactExportConfirmation) SetWording(val NilString) {
 	s.Wording = val
 }
 
 // SetSource sets the value of Source.
-func (s *ContactExportConfirmation) SetSource(val OptNilString) {
+func (s *ContactExportConfirmation) SetSource(val NilString) {
 	s.Source = val
 }
 
 // SetBrand sets the value of Brand.
-func (s *ContactExportConfirmation) SetBrand(val OptNilString) {
+func (s *ContactExportConfirmation) SetBrand(val NilString) {
 	s.Brand = val
 }
 
@@ -7631,29 +7631,29 @@ type ContactExportContact struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Canonical subject identifier.
-	SubjectId OptNilString `json:"subjectId"`
+	SubjectId NilString `json:"subjectId"`
 	// Email address.
-	Email OptNilString `json:"email"`
+	Email NilString `json:"email"`
 	// Phone number.
-	Phone OptNilString `json:"phone"`
+	Phone NilString `json:"phone"`
 	// Given name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName NilString `json:"firstName"`
 	// Family name.
-	LastName OptNilString `json:"lastName"`
+	LastName NilString `json:"lastName"`
 	// IANA time zone identifier.
-	TimeZone OptNilString `json:"timeZone"`
+	TimeZone NilString `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
-	Country OptNilString `json:"country"`
+	Country NilString `json:"country"`
 	// BCP 47 language tag.
-	Locale OptNilString `json:"locale"`
+	Locale NilString `json:"locale"`
 	// Date of birth.
-	Birthday OptNilDate `json:"birthday"`
+	Birthday NilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City NilString `json:"city"`
 	// Https URL of the contact's photo.
-	Avatar OptNilString `json:"avatar"`
+	Avatar NilString `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key.
-	CustomFields OptNilJsonObject `json:"customFields"`
+	CustomFields NilJsonObject `json:"customFields"`
 	// The door the contact came through.
 	Source ContactExportSource `json:"source"`
 	// Creation timestamp.
@@ -7668,62 +7668,62 @@ func (s *ContactExportContact) GetID() EntityId {
 }
 
 // GetSubjectId returns the value of SubjectId.
-func (s *ContactExportContact) GetSubjectId() OptNilString {
+func (s *ContactExportContact) GetSubjectId() NilString {
 	return s.SubjectId
 }
 
 // GetEmail returns the value of Email.
-func (s *ContactExportContact) GetEmail() OptNilString {
+func (s *ContactExportContact) GetEmail() NilString {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *ContactExportContact) GetPhone() OptNilString {
+func (s *ContactExportContact) GetPhone() NilString {
 	return s.Phone
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *ContactExportContact) GetFirstName() OptNilString {
+func (s *ContactExportContact) GetFirstName() NilString {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *ContactExportContact) GetLastName() OptNilString {
+func (s *ContactExportContact) GetLastName() NilString {
 	return s.LastName
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *ContactExportContact) GetTimeZone() OptNilString {
+func (s *ContactExportContact) GetTimeZone() NilString {
 	return s.TimeZone
 }
 
 // GetCountry returns the value of Country.
-func (s *ContactExportContact) GetCountry() OptNilString {
+func (s *ContactExportContact) GetCountry() NilString {
 	return s.Country
 }
 
 // GetLocale returns the value of Locale.
-func (s *ContactExportContact) GetLocale() OptNilString {
+func (s *ContactExportContact) GetLocale() NilString {
 	return s.Locale
 }
 
 // GetBirthday returns the value of Birthday.
-func (s *ContactExportContact) GetBirthday() OptNilDate {
+func (s *ContactExportContact) GetBirthday() NilDate {
 	return s.Birthday
 }
 
 // GetCity returns the value of City.
-func (s *ContactExportContact) GetCity() OptNilString {
+func (s *ContactExportContact) GetCity() NilString {
 	return s.City
 }
 
 // GetAvatar returns the value of Avatar.
-func (s *ContactExportContact) GetAvatar() OptNilString {
+func (s *ContactExportContact) GetAvatar() NilString {
 	return s.Avatar
 }
 
 // GetCustomFields returns the value of CustomFields.
-func (s *ContactExportContact) GetCustomFields() OptNilJsonObject {
+func (s *ContactExportContact) GetCustomFields() NilJsonObject {
 	return s.CustomFields
 }
 
@@ -7748,62 +7748,62 @@ func (s *ContactExportContact) SetID(val EntityId) {
 }
 
 // SetSubjectId sets the value of SubjectId.
-func (s *ContactExportContact) SetSubjectId(val OptNilString) {
+func (s *ContactExportContact) SetSubjectId(val NilString) {
 	s.SubjectId = val
 }
 
 // SetEmail sets the value of Email.
-func (s *ContactExportContact) SetEmail(val OptNilString) {
+func (s *ContactExportContact) SetEmail(val NilString) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *ContactExportContact) SetPhone(val OptNilString) {
+func (s *ContactExportContact) SetPhone(val NilString) {
 	s.Phone = val
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *ContactExportContact) SetFirstName(val OptNilString) {
+func (s *ContactExportContact) SetFirstName(val NilString) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *ContactExportContact) SetLastName(val OptNilString) {
+func (s *ContactExportContact) SetLastName(val NilString) {
 	s.LastName = val
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *ContactExportContact) SetTimeZone(val OptNilString) {
+func (s *ContactExportContact) SetTimeZone(val NilString) {
 	s.TimeZone = val
 }
 
 // SetCountry sets the value of Country.
-func (s *ContactExportContact) SetCountry(val OptNilString) {
+func (s *ContactExportContact) SetCountry(val NilString) {
 	s.Country = val
 }
 
 // SetLocale sets the value of Locale.
-func (s *ContactExportContact) SetLocale(val OptNilString) {
+func (s *ContactExportContact) SetLocale(val NilString) {
 	s.Locale = val
 }
 
 // SetBirthday sets the value of Birthday.
-func (s *ContactExportContact) SetBirthday(val OptNilDate) {
+func (s *ContactExportContact) SetBirthday(val NilDate) {
 	s.Birthday = val
 }
 
 // SetCity sets the value of City.
-func (s *ContactExportContact) SetCity(val OptNilString) {
+func (s *ContactExportContact) SetCity(val NilString) {
 	s.City = val
 }
 
 // SetAvatar sets the value of Avatar.
-func (s *ContactExportContact) SetAvatar(val OptNilString) {
+func (s *ContactExportContact) SetAvatar(val NilString) {
 	s.Avatar = val
 }
 
 // SetCustomFields sets the value of CustomFields.
-func (s *ContactExportContact) SetCustomFields(val OptNilJsonObject) {
+func (s *ContactExportContact) SetCustomFields(val NilJsonObject) {
 	s.CustomFields = val
 }
 
@@ -7970,19 +7970,19 @@ type ContactExportEvent struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Source identifier.
-	SourceId OptNilString `json:"sourceId"`
+	SourceId NilString `json:"sourceId"`
 	// Visitor id the event was tracked under.
-	VisitorId OptNilString `json:"visitorId"`
+	VisitorId NilString `json:"visitorId"`
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
 	// Email address associated with the event.
-	Email OptNilString `json:"email"`
+	Email NilString `json:"email"`
 	// Phone number associated with the event.
-	Phone OptNilString `json:"phone"`
+	Phone NilString `json:"phone"`
 	// Event action.
 	Action string `json:"action"`
 	// Event properties.
-	Properties OptNilJsonObject `json:"properties"`
+	Properties NilJsonObject `json:"properties"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Whether the event was loaded as history rather than tracked live.
@@ -7997,12 +7997,12 @@ func (s *ContactExportEvent) GetID() EntityId {
 }
 
 // GetSourceId returns the value of SourceId.
-func (s *ContactExportEvent) GetSourceId() OptNilString {
+func (s *ContactExportEvent) GetSourceId() NilString {
 	return s.SourceId
 }
 
 // GetVisitorId returns the value of VisitorId.
-func (s *ContactExportEvent) GetVisitorId() OptNilString {
+func (s *ContactExportEvent) GetVisitorId() NilString {
 	return s.VisitorId
 }
 
@@ -8012,12 +8012,12 @@ func (s *ContactExportEvent) GetSubjectId() string {
 }
 
 // GetEmail returns the value of Email.
-func (s *ContactExportEvent) GetEmail() OptNilString {
+func (s *ContactExportEvent) GetEmail() NilString {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *ContactExportEvent) GetPhone() OptNilString {
+func (s *ContactExportEvent) GetPhone() NilString {
 	return s.Phone
 }
 
@@ -8027,7 +8027,7 @@ func (s *ContactExportEvent) GetAction() string {
 }
 
 // GetProperties returns the value of Properties.
-func (s *ContactExportEvent) GetProperties() OptNilJsonObject {
+func (s *ContactExportEvent) GetProperties() NilJsonObject {
 	return s.Properties
 }
 
@@ -8052,12 +8052,12 @@ func (s *ContactExportEvent) SetID(val EntityId) {
 }
 
 // SetSourceId sets the value of SourceId.
-func (s *ContactExportEvent) SetSourceId(val OptNilString) {
+func (s *ContactExportEvent) SetSourceId(val NilString) {
 	s.SourceId = val
 }
 
 // SetVisitorId sets the value of VisitorId.
-func (s *ContactExportEvent) SetVisitorId(val OptNilString) {
+func (s *ContactExportEvent) SetVisitorId(val NilString) {
 	s.VisitorId = val
 }
 
@@ -8067,12 +8067,12 @@ func (s *ContactExportEvent) SetSubjectId(val string) {
 }
 
 // SetEmail sets the value of Email.
-func (s *ContactExportEvent) SetEmail(val OptNilString) {
+func (s *ContactExportEvent) SetEmail(val NilString) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *ContactExportEvent) SetPhone(val OptNilString) {
+func (s *ContactExportEvent) SetPhone(val NilString) {
 	s.Phone = val
 }
 
@@ -8082,7 +8082,7 @@ func (s *ContactExportEvent) SetAction(val string) {
 }
 
 // SetProperties sets the value of Properties.
-func (s *ContactExportEvent) SetProperties(val OptNilJsonObject) {
+func (s *ContactExportEvent) SetProperties(val NilJsonObject) {
 	s.Properties = val
 }
 
@@ -8114,38 +8114,38 @@ type ContactExportOutboundMessage struct {
 	Destination string `json:"destination"`
 	// Every address a message rendered once for several went to (a Telegram message to the contact's
 	// chats), `destination` among them; null for a message to one.
-	Destinations OptNilStringArray `json:"destinations"`
+	Destinations []string `json:"destinations"`
 	// Sending source.
-	SendingSource OptNilString `json:"sendingSource"`
+	SendingSource NilString `json:"sendingSource"`
 	// Sending domain.
-	SendingDomain OptNilString `json:"sendingDomain"`
+	SendingDomain NilString `json:"sendingDomain"`
 	// The provider's message id.
-	ProviderMessageId OptNilString `json:"providerMessageId"`
+	ProviderMessageId NilString `json:"providerMessageId"`
 	// Delivery status.
 	Status string `json:"status"`
 	// Why a skipped message was skipped.
-	SkippedReason OptNilSkippedReason `json:"skippedReason"`
+	SkippedReason NilSkippedReason `json:"skippedReason"`
 	// What a failed message failed with.
-	Failure OptNilString `json:"failure"`
+	Failure NilString `json:"failure"`
 	// When the send was claimed.
 	ClaimedAt Timestamp `json:"claimedAt"`
 	// When the message was sent.
-	SentAt OptNilTimestamp `json:"sentAt"`
+	SentAt NilTimestamp `json:"sentAt"`
 	// When the provider first reported the message delivered.
-	DeliveredAt OptNilTimestamp `json:"deliveredAt"`
+	DeliveredAt NilTimestamp `json:"deliveredAt"`
 	// When the provider first reported the message bounced.
-	BouncedAt OptNilTimestamp `json:"bouncedAt"`
+	BouncedAt NilTimestamp `json:"bouncedAt"`
 	// When the provider reported the message undelivered (SMS); a message delivered first is never
 	// undelivered after.
-	UndeliveredAt OptNilTimestamp `json:"undeliveredAt"`
+	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
 	// The provider's error code of the undelivered report (Twilio's ErrorCode).
-	UndeliveredCode OptNilString `json:"undeliveredCode"`
+	UndeliveredCode NilString `json:"undeliveredCode"`
 	// When the provider first reported a spam complaint about the message.
-	ComplainedAt OptNilTimestamp `json:"complainedAt"`
+	ComplainedAt NilTimestamp `json:"complainedAt"`
 	// When the contact first opened the message (a person, not a mail client).
-	OpenedAt OptNilTimestamp `json:"openedAt"`
+	OpenedAt NilTimestamp `json:"openedAt"`
 	// When the contact first clicked a link of the message (a person, not a mail client).
-	ClickedAt OptNilTimestamp `json:"clickedAt"`
+	ClickedAt NilTimestamp `json:"clickedAt"`
 	// True when the message went through a Test inbox: captured, not delivered.
 	Captured bool `json:"captured"`
 	// Whether the message went out tracked: with an open pixel and its links rewritten, or its links made
@@ -8154,18 +8154,18 @@ type ContactExportOutboundMessage struct {
 	Tracked bool `json:"tracked"`
 	// When a render decided whether the message goes out tracked; null for a message no render decided,
 	// and for one sent before the moment was recorded, which went out tracked.
-	TrackingDecidedAt OptNilTimestamp `json:"trackingDecidedAt"`
+	TrackingDecidedAt NilTimestamp `json:"trackingDecidedAt"`
 	// When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace's default
 	// turned to `dont_track`); null while it was not.
-	TrackingWithdrawnAt OptNilTimestamp `json:"trackingWithdrawnAt"`
+	TrackingWithdrawnAt NilTimestamp `json:"trackingWithdrawnAt"`
 	// Broadcast that produced the message.
-	BroadcastId OptNilEntityId `json:"broadcastId"`
+	BroadcastId NilEntityId `json:"broadcastId"`
 	// Automation that produced the message.
-	AutomationId OptNilEntityId `json:"automationId"`
+	AutomationId NilEntityId `json:"automationId"`
 	// Id of the automation Step that produced the message, the same in every version.
-	AutomationStepId OptNilString `json:"automationStepId"`
+	AutomationStepId NilString `json:"automationStepId"`
 	// Template the message was rendered from.
-	TemplateId OptNilEntityId `json:"templateId"`
+	TemplateId NilEntityId `json:"templateId"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -8191,22 +8191,22 @@ func (s *ContactExportOutboundMessage) GetDestination() string {
 }
 
 // GetDestinations returns the value of Destinations.
-func (s *ContactExportOutboundMessage) GetDestinations() OptNilStringArray {
+func (s *ContactExportOutboundMessage) GetDestinations() []string {
 	return s.Destinations
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *ContactExportOutboundMessage) GetSendingSource() OptNilString {
+func (s *ContactExportOutboundMessage) GetSendingSource() NilString {
 	return s.SendingSource
 }
 
 // GetSendingDomain returns the value of SendingDomain.
-func (s *ContactExportOutboundMessage) GetSendingDomain() OptNilString {
+func (s *ContactExportOutboundMessage) GetSendingDomain() NilString {
 	return s.SendingDomain
 }
 
 // GetProviderMessageId returns the value of ProviderMessageId.
-func (s *ContactExportOutboundMessage) GetProviderMessageId() OptNilString {
+func (s *ContactExportOutboundMessage) GetProviderMessageId() NilString {
 	return s.ProviderMessageId
 }
 
@@ -8216,12 +8216,12 @@ func (s *ContactExportOutboundMessage) GetStatus() string {
 }
 
 // GetSkippedReason returns the value of SkippedReason.
-func (s *ContactExportOutboundMessage) GetSkippedReason() OptNilSkippedReason {
+func (s *ContactExportOutboundMessage) GetSkippedReason() NilSkippedReason {
 	return s.SkippedReason
 }
 
 // GetFailure returns the value of Failure.
-func (s *ContactExportOutboundMessage) GetFailure() OptNilString {
+func (s *ContactExportOutboundMessage) GetFailure() NilString {
 	return s.Failure
 }
 
@@ -8231,42 +8231,42 @@ func (s *ContactExportOutboundMessage) GetClaimedAt() Timestamp {
 }
 
 // GetSentAt returns the value of SentAt.
-func (s *ContactExportOutboundMessage) GetSentAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetSentAt() NilTimestamp {
 	return s.SentAt
 }
 
 // GetDeliveredAt returns the value of DeliveredAt.
-func (s *ContactExportOutboundMessage) GetDeliveredAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetDeliveredAt() NilTimestamp {
 	return s.DeliveredAt
 }
 
 // GetBouncedAt returns the value of BouncedAt.
-func (s *ContactExportOutboundMessage) GetBouncedAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetBouncedAt() NilTimestamp {
 	return s.BouncedAt
 }
 
 // GetUndeliveredAt returns the value of UndeliveredAt.
-func (s *ContactExportOutboundMessage) GetUndeliveredAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetUndeliveredAt() NilTimestamp {
 	return s.UndeliveredAt
 }
 
 // GetUndeliveredCode returns the value of UndeliveredCode.
-func (s *ContactExportOutboundMessage) GetUndeliveredCode() OptNilString {
+func (s *ContactExportOutboundMessage) GetUndeliveredCode() NilString {
 	return s.UndeliveredCode
 }
 
 // GetComplainedAt returns the value of ComplainedAt.
-func (s *ContactExportOutboundMessage) GetComplainedAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetComplainedAt() NilTimestamp {
 	return s.ComplainedAt
 }
 
 // GetOpenedAt returns the value of OpenedAt.
-func (s *ContactExportOutboundMessage) GetOpenedAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetOpenedAt() NilTimestamp {
 	return s.OpenedAt
 }
 
 // GetClickedAt returns the value of ClickedAt.
-func (s *ContactExportOutboundMessage) GetClickedAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetClickedAt() NilTimestamp {
 	return s.ClickedAt
 }
 
@@ -8281,32 +8281,32 @@ func (s *ContactExportOutboundMessage) GetTracked() bool {
 }
 
 // GetTrackingDecidedAt returns the value of TrackingDecidedAt.
-func (s *ContactExportOutboundMessage) GetTrackingDecidedAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetTrackingDecidedAt() NilTimestamp {
 	return s.TrackingDecidedAt
 }
 
 // GetTrackingWithdrawnAt returns the value of TrackingWithdrawnAt.
-func (s *ContactExportOutboundMessage) GetTrackingWithdrawnAt() OptNilTimestamp {
+func (s *ContactExportOutboundMessage) GetTrackingWithdrawnAt() NilTimestamp {
 	return s.TrackingWithdrawnAt
 }
 
 // GetBroadcastId returns the value of BroadcastId.
-func (s *ContactExportOutboundMessage) GetBroadcastId() OptNilEntityId {
+func (s *ContactExportOutboundMessage) GetBroadcastId() NilEntityId {
 	return s.BroadcastId
 }
 
 // GetAutomationId returns the value of AutomationId.
-func (s *ContactExportOutboundMessage) GetAutomationId() OptNilEntityId {
+func (s *ContactExportOutboundMessage) GetAutomationId() NilEntityId {
 	return s.AutomationId
 }
 
 // GetAutomationStepId returns the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) GetAutomationStepId() OptNilString {
+func (s *ContactExportOutboundMessage) GetAutomationStepId() NilString {
 	return s.AutomationStepId
 }
 
 // GetTemplateId returns the value of TemplateId.
-func (s *ContactExportOutboundMessage) GetTemplateId() OptNilEntityId {
+func (s *ContactExportOutboundMessage) GetTemplateId() NilEntityId {
 	return s.TemplateId
 }
 
@@ -8336,22 +8336,22 @@ func (s *ContactExportOutboundMessage) SetDestination(val string) {
 }
 
 // SetDestinations sets the value of Destinations.
-func (s *ContactExportOutboundMessage) SetDestinations(val OptNilStringArray) {
+func (s *ContactExportOutboundMessage) SetDestinations(val []string) {
 	s.Destinations = val
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *ContactExportOutboundMessage) SetSendingSource(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetSendingSource(val NilString) {
 	s.SendingSource = val
 }
 
 // SetSendingDomain sets the value of SendingDomain.
-func (s *ContactExportOutboundMessage) SetSendingDomain(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetSendingDomain(val NilString) {
 	s.SendingDomain = val
 }
 
 // SetProviderMessageId sets the value of ProviderMessageId.
-func (s *ContactExportOutboundMessage) SetProviderMessageId(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetProviderMessageId(val NilString) {
 	s.ProviderMessageId = val
 }
 
@@ -8361,12 +8361,12 @@ func (s *ContactExportOutboundMessage) SetStatus(val string) {
 }
 
 // SetSkippedReason sets the value of SkippedReason.
-func (s *ContactExportOutboundMessage) SetSkippedReason(val OptNilSkippedReason) {
+func (s *ContactExportOutboundMessage) SetSkippedReason(val NilSkippedReason) {
 	s.SkippedReason = val
 }
 
 // SetFailure sets the value of Failure.
-func (s *ContactExportOutboundMessage) SetFailure(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetFailure(val NilString) {
 	s.Failure = val
 }
 
@@ -8376,42 +8376,42 @@ func (s *ContactExportOutboundMessage) SetClaimedAt(val Timestamp) {
 }
 
 // SetSentAt sets the value of SentAt.
-func (s *ContactExportOutboundMessage) SetSentAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetSentAt(val NilTimestamp) {
 	s.SentAt = val
 }
 
 // SetDeliveredAt sets the value of DeliveredAt.
-func (s *ContactExportOutboundMessage) SetDeliveredAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetDeliveredAt(val NilTimestamp) {
 	s.DeliveredAt = val
 }
 
 // SetBouncedAt sets the value of BouncedAt.
-func (s *ContactExportOutboundMessage) SetBouncedAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetBouncedAt(val NilTimestamp) {
 	s.BouncedAt = val
 }
 
 // SetUndeliveredAt sets the value of UndeliveredAt.
-func (s *ContactExportOutboundMessage) SetUndeliveredAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetUndeliveredAt(val NilTimestamp) {
 	s.UndeliveredAt = val
 }
 
 // SetUndeliveredCode sets the value of UndeliveredCode.
-func (s *ContactExportOutboundMessage) SetUndeliveredCode(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetUndeliveredCode(val NilString) {
 	s.UndeliveredCode = val
 }
 
 // SetComplainedAt sets the value of ComplainedAt.
-func (s *ContactExportOutboundMessage) SetComplainedAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetComplainedAt(val NilTimestamp) {
 	s.ComplainedAt = val
 }
 
 // SetOpenedAt sets the value of OpenedAt.
-func (s *ContactExportOutboundMessage) SetOpenedAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetOpenedAt(val NilTimestamp) {
 	s.OpenedAt = val
 }
 
 // SetClickedAt sets the value of ClickedAt.
-func (s *ContactExportOutboundMessage) SetClickedAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetClickedAt(val NilTimestamp) {
 	s.ClickedAt = val
 }
 
@@ -8426,32 +8426,32 @@ func (s *ContactExportOutboundMessage) SetTracked(val bool) {
 }
 
 // SetTrackingDecidedAt sets the value of TrackingDecidedAt.
-func (s *ContactExportOutboundMessage) SetTrackingDecidedAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetTrackingDecidedAt(val NilTimestamp) {
 	s.TrackingDecidedAt = val
 }
 
 // SetTrackingWithdrawnAt sets the value of TrackingWithdrawnAt.
-func (s *ContactExportOutboundMessage) SetTrackingWithdrawnAt(val OptNilTimestamp) {
+func (s *ContactExportOutboundMessage) SetTrackingWithdrawnAt(val NilTimestamp) {
 	s.TrackingWithdrawnAt = val
 }
 
 // SetBroadcastId sets the value of BroadcastId.
-func (s *ContactExportOutboundMessage) SetBroadcastId(val OptNilEntityId) {
+func (s *ContactExportOutboundMessage) SetBroadcastId(val NilEntityId) {
 	s.BroadcastId = val
 }
 
 // SetAutomationId sets the value of AutomationId.
-func (s *ContactExportOutboundMessage) SetAutomationId(val OptNilEntityId) {
+func (s *ContactExportOutboundMessage) SetAutomationId(val NilEntityId) {
 	s.AutomationId = val
 }
 
 // SetAutomationStepId sets the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) SetAutomationStepId(val OptNilString) {
+func (s *ContactExportOutboundMessage) SetAutomationStepId(val NilString) {
 	s.AutomationStepId = val
 }
 
 // SetTemplateId sets the value of TemplateId.
-func (s *ContactExportOutboundMessage) SetTemplateId(val OptNilEntityId) {
+func (s *ContactExportOutboundMessage) SetTemplateId(val NilEntityId) {
 	s.TemplateId = val
 }
 
@@ -8529,7 +8529,7 @@ type ContactExportSuppression struct {
 	// Why the destination is suppressed.
 	Reason string `json:"reason"`
 	// When the suppression was lifted; null while it is active.
-	LiftedAt OptNilTimestamp `json:"liftedAt"`
+	LiftedAt NilTimestamp `json:"liftedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -8555,7 +8555,7 @@ func (s *ContactExportSuppression) GetReason() string {
 }
 
 // GetLiftedAt returns the value of LiftedAt.
-func (s *ContactExportSuppression) GetLiftedAt() OptNilTimestamp {
+func (s *ContactExportSuppression) GetLiftedAt() NilTimestamp {
 	return s.LiftedAt
 }
 
@@ -8585,7 +8585,7 @@ func (s *ContactExportSuppression) SetReason(val string) {
 }
 
 // SetLiftedAt sets the value of LiftedAt.
-func (s *ContactExportSuppression) SetLiftedAt(val OptNilTimestamp) {
+func (s *ContactExportSuppression) SetLiftedAt(val NilTimestamp) {
 	s.LiftedAt = val
 }
 
@@ -8646,8 +8646,8 @@ type ContactExportUnsubscribe struct {
 	Destination string `json:"destination"`
 	// The sending source (kind of mail) opted out of.
 	SendingSource string `json:"sendingSource"`
-	// How the person stopped; absent on email.
-	Via OptNilOptOutVia `json:"via"`
+	// How the person stopped; null on email.
+	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -8673,7 +8673,7 @@ func (s *ContactExportUnsubscribe) GetSendingSource() string {
 }
 
 // GetVia returns the value of Via.
-func (s *ContactExportUnsubscribe) GetVia() OptNilOptOutVia {
+func (s *ContactExportUnsubscribe) GetVia() NilOptOutVia {
 	return s.Via
 }
 
@@ -8703,7 +8703,7 @@ func (s *ContactExportUnsubscribe) SetSendingSource(val string) {
 }
 
 // SetVia sets the value of Via.
-func (s *ContactExportUnsubscribe) SetVia(val OptNilOptOutVia) {
+func (s *ContactExportUnsubscribe) SetVia(val NilOptOutVia) {
 	s.Via = val
 }
 
@@ -14277,15 +14277,15 @@ type EmailBroadcastContent struct {
 	// Email subject line.
 	Subject string `json:"subject"`
 	// Sender display name (defaults to the integration's).
-	FromName OptNilString `json:"fromName"`
+	FromName NilString `json:"fromName"`
 	// Sender email address (defaults to the integration's).
-	FromEmail OptNilEmailAddress `json:"fromEmail"`
+	FromEmail NilEmailAddress `json:"fromEmail"`
 	// HTML body with Liquid merge tags.
 	Body string `json:"body"`
 	// The editor's JSON document the body was built from; null when the body was written as HTML.
-	Doc OptNilEditorDocument `json:"doc"`
+	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
-	EditorVersion OptNilString `json:"editorVersion"`
+	EditorVersion NilString `json:"editorVersion"`
 }
 
 // GetChannel returns the value of Channel.
@@ -14299,12 +14299,12 @@ func (s *EmailBroadcastContent) GetSubject() string {
 }
 
 // GetFromName returns the value of FromName.
-func (s *EmailBroadcastContent) GetFromName() OptNilString {
+func (s *EmailBroadcastContent) GetFromName() NilString {
 	return s.FromName
 }
 
 // GetFromEmail returns the value of FromEmail.
-func (s *EmailBroadcastContent) GetFromEmail() OptNilEmailAddress {
+func (s *EmailBroadcastContent) GetFromEmail() NilEmailAddress {
 	return s.FromEmail
 }
 
@@ -14314,12 +14314,12 @@ func (s *EmailBroadcastContent) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailBroadcastContent) GetDoc() OptNilEditorDocument {
+func (s *EmailBroadcastContent) GetDoc() NilEditorDocument {
 	return s.Doc
 }
 
 // GetEditorVersion returns the value of EditorVersion.
-func (s *EmailBroadcastContent) GetEditorVersion() OptNilString {
+func (s *EmailBroadcastContent) GetEditorVersion() NilString {
 	return s.EditorVersion
 }
 
@@ -14334,12 +14334,12 @@ func (s *EmailBroadcastContent) SetSubject(val string) {
 }
 
 // SetFromName sets the value of FromName.
-func (s *EmailBroadcastContent) SetFromName(val OptNilString) {
+func (s *EmailBroadcastContent) SetFromName(val NilString) {
 	s.FromName = val
 }
 
 // SetFromEmail sets the value of FromEmail.
-func (s *EmailBroadcastContent) SetFromEmail(val OptNilEmailAddress) {
+func (s *EmailBroadcastContent) SetFromEmail(val NilEmailAddress) {
 	s.FromEmail = val
 }
 
@@ -14349,12 +14349,12 @@ func (s *EmailBroadcastContent) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailBroadcastContent) SetDoc(val OptNilEditorDocument) {
+func (s *EmailBroadcastContent) SetDoc(val NilEditorDocument) {
 	s.Doc = val
 }
 
 // SetEditorVersion sets the value of EditorVersion.
-func (s *EmailBroadcastContent) SetEditorVersion(val OptNilString) {
+func (s *EmailBroadcastContent) SetEditorVersion(val NilString) {
 	s.EditorVersion = val
 }
 
@@ -14938,13 +14938,13 @@ type EngagementTrackingConsent struct {
 	Destination string `json:"destination"`
 	// The consent recorded, or `default` where none is.
 	State EngagementTrackingReading `json:"state"`
-	// Who recorded the consent; absent while none is recorded.
-	Provenance OptNilEngagementTrackingProvenance `json:"provenance"`
+	// Who recorded the consent; null while none is recorded.
+	Provenance NilEngagementTrackingProvenance `json:"provenance"`
 	// Whether the Destination's opens and clicks are tracked: what the consent says, else the Workspace's
 	// default.
 	Effective EngagementTrackingDecision `json:"effective"`
-	// When the consent last changed; absent while none is recorded.
-	UpdatedAt OptNilTimestamp `json:"updatedAt"`
+	// When the consent last changed; null while none is recorded.
+	UpdatedAt NilTimestamp `json:"updatedAt"`
 }
 
 // GetChannel returns the value of Channel.
@@ -14963,7 +14963,7 @@ func (s *EngagementTrackingConsent) GetState() EngagementTrackingReading {
 }
 
 // GetProvenance returns the value of Provenance.
-func (s *EngagementTrackingConsent) GetProvenance() OptNilEngagementTrackingProvenance {
+func (s *EngagementTrackingConsent) GetProvenance() NilEngagementTrackingProvenance {
 	return s.Provenance
 }
 
@@ -14973,7 +14973,7 @@ func (s *EngagementTrackingConsent) GetEffective() EngagementTrackingDecision {
 }
 
 // GetUpdatedAt returns the value of UpdatedAt.
-func (s *EngagementTrackingConsent) GetUpdatedAt() OptNilTimestamp {
+func (s *EngagementTrackingConsent) GetUpdatedAt() NilTimestamp {
 	return s.UpdatedAt
 }
 
@@ -14993,7 +14993,7 @@ func (s *EngagementTrackingConsent) SetState(val EngagementTrackingReading) {
 }
 
 // SetProvenance sets the value of Provenance.
-func (s *EngagementTrackingConsent) SetProvenance(val OptNilEngagementTrackingProvenance) {
+func (s *EngagementTrackingConsent) SetProvenance(val NilEngagementTrackingProvenance) {
 	s.Provenance = val
 }
 
@@ -15003,7 +15003,7 @@ func (s *EngagementTrackingConsent) SetEffective(val EngagementTrackingDecision)
 }
 
 // SetUpdatedAt sets the value of UpdatedAt.
-func (s *EngagementTrackingConsent) SetUpdatedAt(val OptNilTimestamp) {
+func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
@@ -19690,6 +19690,51 @@ func (s *MxFailureBehavior) UnmarshalText(data []byte) error {
 
 type Name string
 
+// NewNilAbuseWarning returns new NilAbuseWarning with value set to v.
+func NewNilAbuseWarning(v AbuseWarning) NilAbuseWarning {
+	return NilAbuseWarning{
+		Value: v,
+	}
+}
+
+// NilAbuseWarning is nullable AbuseWarning.
+type NilAbuseWarning struct {
+	Value AbuseWarning
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAbuseWarning) SetTo(v AbuseWarning) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAbuseWarning) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAbuseWarning) SetToNull() {
+	o.Null = true
+	var v AbuseWarning
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAbuseWarning) Get() (v AbuseWarning, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilAutomationVersion returns new NilAutomationVersion with value set to v.
 func NewNilAutomationVersion(v AutomationVersion) NilAutomationVersion {
 	return NilAutomationVersion{
@@ -19915,6 +19960,96 @@ func (o NilCurrencyCode) Or(d CurrencyCode) CurrencyCode {
 	return d
 }
 
+// NewNilDate returns new NilDate with value set to v.
+func NewNilDate(v time.Time) NilDate {
+	return NilDate{
+		Value: v,
+	}
+}
+
+// NilDate is nullable time.Time.
+type NilDate struct {
+	Value time.Time
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDate) SetTo(v time.Time) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDate) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDate) SetToNull() {
+	o.Null = true
+	var v time.Time
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDate) Get() (v time.Time, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDate) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEditorDocument returns new NilEditorDocument with value set to v.
+func NewNilEditorDocument(v EditorDocument) NilEditorDocument {
+	return NilEditorDocument{
+		Value: v,
+	}
+}
+
+// NilEditorDocument is nullable EditorDocument.
+type NilEditorDocument struct {
+	Value EditorDocument
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEditorDocument) SetTo(v EditorDocument) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEditorDocument) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEditorDocument) SetToNull() {
+	o.Null = true
+	var v EditorDocument
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEditorDocument) Get() (v EditorDocument, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEditorDocument) Or(d EditorDocument) EditorDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilEmailAddress returns new NilEmailAddress with value set to v.
 func NewNilEmailAddress(v EmailAddress) NilEmailAddress {
 	return NilEmailAddress{
@@ -19954,6 +20089,51 @@ func (o NilEmailAddress) Get() (v EmailAddress, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilEmailAddress) Or(d EmailAddress) EmailAddress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEngagementTrackingProvenance returns new NilEngagementTrackingProvenance with value set to v.
+func NewNilEngagementTrackingProvenance(v EngagementTrackingProvenance) NilEngagementTrackingProvenance {
+	return NilEngagementTrackingProvenance{
+		Value: v,
+	}
+}
+
+// NilEngagementTrackingProvenance is nullable EngagementTrackingProvenance.
+type NilEngagementTrackingProvenance struct {
+	Value EngagementTrackingProvenance
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEngagementTrackingProvenance) SetTo(v EngagementTrackingProvenance) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEngagementTrackingProvenance) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEngagementTrackingProvenance) SetToNull() {
+	o.Null = true
+	var v EngagementTrackingProvenance
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEngagementTrackingProvenance) Get() (v EngagementTrackingProvenance, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEngagementTrackingProvenance) Or(d EngagementTrackingProvenance) EngagementTrackingProvenance {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -20230,6 +20410,96 @@ func (o NilFrequencyCapPeriodMinutes) Or(d FrequencyCapPeriodMinutes) FrequencyC
 	return d
 }
 
+// NewNilHoldReason returns new NilHoldReason with value set to v.
+func NewNilHoldReason(v HoldReason) NilHoldReason {
+	return NilHoldReason{
+		Value: v,
+	}
+}
+
+// NilHoldReason is nullable HoldReason.
+type NilHoldReason struct {
+	Value HoldReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilHoldReason) SetTo(v HoldReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilHoldReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilHoldReason) SetToNull() {
+	o.Null = true
+	var v HoldReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilHoldReason) Get() (v HoldReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilHoldReason) Or(d HoldReason) HoldReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilImageUrl returns new NilImageUrl with value set to v.
+func NewNilImageUrl(v ImageUrl) NilImageUrl {
+	return NilImageUrl{
+		Value: v,
+	}
+}
+
+// NilImageUrl is nullable ImageUrl.
+type NilImageUrl struct {
+	Value ImageUrl
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilImageUrl) SetTo(v ImageUrl) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilImageUrl) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilImageUrl) SetToNull() {
+	o.Null = true
+	var v ImageUrl
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilImageUrl) Get() (v ImageUrl, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilImageUrl) Or(d ImageUrl) ImageUrl {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -20320,6 +20590,96 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
+// NewNilJsonObject returns new NilJsonObject with value set to v.
+func NewNilJsonObject(v JsonObject) NilJsonObject {
+	return NilJsonObject{
+		Value: v,
+	}
+}
+
+// NilJsonObject is nullable JsonObject.
+type NilJsonObject struct {
+	Value JsonObject
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilJsonObject) SetTo(v JsonObject) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilJsonObject) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilJsonObject) SetToNull() {
+	o.Null = true
+	var v JsonObject
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilJsonObject) Get() (v JsonObject, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilJsonObject) Or(d JsonObject) JsonObject {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilLocaleTag returns new NilLocaleTag with value set to v.
+func NewNilLocaleTag(v LocaleTag) NilLocaleTag {
+	return NilLocaleTag{
+		Value: v,
+	}
+}
+
+// NilLocaleTag is nullable LocaleTag.
+type NilLocaleTag struct {
+	Value LocaleTag
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilLocaleTag) SetTo(v LocaleTag) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilLocaleTag) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilLocaleTag) SetToNull() {
+	o.Null = true
+	var v LocaleTag
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilLocaleTag) Get() (v LocaleTag, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -20359,6 +20719,51 @@ func (o NilName) Get() (v Name, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOptOutVia returns new NilOptOutVia with value set to v.
+func NewNilOptOutVia(v OptOutVia) NilOptOutVia {
+	return NilOptOutVia{
+		Value: v,
+	}
+}
+
+// NilOptOutVia is nullable OptOutVia.
+type NilOptOutVia struct {
+	Value OptOutVia
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOptOutVia) SetTo(v OptOutVia) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOptOutVia) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOptOutVia) SetToNull() {
+	o.Null = true
+	var v OptOutVia
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOptOutVia) Get() (v OptOutVia, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOptOutVia) Or(d OptOutVia) OptOutVia {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -20545,6 +20950,51 @@ func (o NilRuleVersion) Or(d RuleVersion) RuleVersion {
 	return d
 }
 
+// NewNilSendCap returns new NilSendCap with value set to v.
+func NewNilSendCap(v SendCap) NilSendCap {
+	return NilSendCap{
+		Value: v,
+	}
+}
+
+// NilSendCap is nullable SendCap.
+type NilSendCap struct {
+	Value SendCap
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSendCap) SetTo(v SendCap) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSendCap) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSendCap) SetToNull() {
+	o.Null = true
+	var v SendCap
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSendCap) Get() (v SendCap, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSendCap) Or(d SendCap) SendCap {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilSendingDomainMailFrom returns new NilSendingDomainMailFrom with value set to v.
 func NewNilSendingDomainMailFrom(v SendingDomainMailFrom) NilSendingDomainMailFrom {
 	return NilSendingDomainMailFrom{
@@ -20590,6 +21040,96 @@ func (o NilSendingDomainMailFrom) Or(d SendingDomainMailFrom) SendingDomainMailF
 	return d
 }
 
+// NewNilSesConfigurationSetName returns new NilSesConfigurationSetName with value set to v.
+func NewNilSesConfigurationSetName(v SesConfigurationSetName) NilSesConfigurationSetName {
+	return NilSesConfigurationSetName{
+		Value: v,
+	}
+}
+
+// NilSesConfigurationSetName is nullable SesConfigurationSetName.
+type NilSesConfigurationSetName struct {
+	Value SesConfigurationSetName
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSesConfigurationSetName) SetTo(v SesConfigurationSetName) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSesConfigurationSetName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSesConfigurationSetName) SetToNull() {
+	o.Null = true
+	var v SesConfigurationSetName
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSesConfigurationSetName) Get() (v SesConfigurationSetName, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurationSetName {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteAttentionSubject returns new NilSiteAttentionSubject with value set to v.
+func NewNilSiteAttentionSubject(v SiteAttentionSubject) NilSiteAttentionSubject {
+	return NilSiteAttentionSubject{
+		Value: v,
+	}
+}
+
+// NilSiteAttentionSubject is nullable SiteAttentionSubject.
+type NilSiteAttentionSubject struct {
+	Value SiteAttentionSubject
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteAttentionSubject) SetTo(v SiteAttentionSubject) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteAttentionSubject) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteAttentionSubject) SetToNull() {
+	o.Null = true
+	var v SiteAttentionSubject
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteAttentionSubject) Get() (v SiteAttentionSubject, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteAttentionSubject) Or(d SiteAttentionSubject) SiteAttentionSubject {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilSiteBroadcastLimit returns new NilSiteBroadcastLimit with value set to v.
 func NewNilSiteBroadcastLimit(v SiteBroadcastLimit) NilSiteBroadcastLimit {
 	return NilSiteBroadcastLimit{
@@ -20629,6 +21169,186 @@ func (o NilSiteBroadcastLimit) Get() (v SiteBroadcastLimit, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilSiteBroadcastLimit) Or(d SiteBroadcastLimit) SiteBroadcastLimit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteBroadcastProgress returns new NilSiteBroadcastProgress with value set to v.
+func NewNilSiteBroadcastProgress(v SiteBroadcastProgress) NilSiteBroadcastProgress {
+	return NilSiteBroadcastProgress{
+		Value: v,
+	}
+}
+
+// NilSiteBroadcastProgress is nullable SiteBroadcastProgress.
+type NilSiteBroadcastProgress struct {
+	Value SiteBroadcastProgress
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteBroadcastProgress) SetTo(v SiteBroadcastProgress) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteBroadcastProgress) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteBroadcastProgress) SetToNull() {
+	o.Null = true
+	var v SiteBroadcastProgress
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteBroadcastProgress) Get() (v SiteBroadcastProgress, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteBroadcastProgress) Or(d SiteBroadcastProgress) SiteBroadcastProgress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSkippedReason returns new NilSkippedReason with value set to v.
+func NewNilSkippedReason(v SkippedReason) NilSkippedReason {
+	return NilSkippedReason{
+		Value: v,
+	}
+}
+
+// NilSkippedReason is nullable SkippedReason.
+type NilSkippedReason struct {
+	Value SkippedReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSkippedReason) SetTo(v SkippedReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSkippedReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSkippedReason) SetToNull() {
+	o.Null = true
+	var v SkippedReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSkippedReason) Get() (v SkippedReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSkippedReason) Or(d SkippedReason) SkippedReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSmsConfirmation returns new NilSmsConfirmation with value set to v.
+func NewNilSmsConfirmation(v SmsConfirmation) NilSmsConfirmation {
+	return NilSmsConfirmation{
+		Value: v,
+	}
+}
+
+// NilSmsConfirmation is nullable SmsConfirmation.
+type NilSmsConfirmation struct {
+	Value SmsConfirmation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSmsConfirmation) SetTo(v SmsConfirmation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSmsConfirmation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSmsConfirmation) SetToNull() {
+	o.Null = true
+	var v SmsConfirmation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSmsConfirmation) Get() (v SmsConfirmation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
+func NewNilSmsOptOut(v SmsOptOut) NilSmsOptOut {
+	return NilSmsOptOut{
+		Value: v,
+	}
+}
+
+// NilSmsOptOut is nullable SmsOptOut.
+type NilSmsOptOut struct {
+	Value SmsOptOut
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSmsOptOut) SetTo(v SmsOptOut) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSmsOptOut) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSmsOptOut) SetToNull() {
+	o.Null = true
+	var v SmsOptOut
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSmsOptOut) Get() (v SmsOptOut, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22408,74 +23128,6 @@ func (o OptName) Or(d Name) Name {
 	return d
 }
 
-// NewOptNilAbuseWarning returns new OptNilAbuseWarning with value set to v.
-func NewOptNilAbuseWarning(v AbuseWarning) OptNilAbuseWarning {
-	return OptNilAbuseWarning{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilAbuseWarning is optional nullable AbuseWarning.
-type OptNilAbuseWarning struct {
-	Value AbuseWarning
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilAbuseWarning was set.
-func (o OptNilAbuseWarning) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilAbuseWarning) Reset() {
-	var v AbuseWarning
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilAbuseWarning) SetTo(v AbuseWarning) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilAbuseWarning) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilAbuseWarning) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v AbuseWarning
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilAbuseWarning) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilAbuseWarning) Get() (v AbuseWarning, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilCountryCode returns new OptNilCountryCode with value set to v.
 func NewOptNilCountryCode(v CountryCode) OptNilCountryCode {
 	return OptNilCountryCode{
@@ -22612,74 +23264,6 @@ func (o OptNilDate) Or(d time.Time) time.Time {
 	return d
 }
 
-// NewOptNilEditorDocument returns new OptNilEditorDocument with value set to v.
-func NewOptNilEditorDocument(v EditorDocument) OptNilEditorDocument {
-	return OptNilEditorDocument{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilEditorDocument is optional nullable EditorDocument.
-type OptNilEditorDocument struct {
-	Value EditorDocument
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilEditorDocument was set.
-func (o OptNilEditorDocument) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilEditorDocument) Reset() {
-	var v EditorDocument
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilEditorDocument) SetTo(v EditorDocument) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilEditorDocument) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilEditorDocument) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v EditorDocument
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilEditorDocument) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilEditorDocument) Get() (v EditorDocument, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilEditorDocument) Or(d EditorDocument) EditorDocument {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilEmailAddress returns new OptNilEmailAddress with value set to v.
 func NewOptNilEmailAddress(v EmailAddress) OptNilEmailAddress {
 	return OptNilEmailAddress{
@@ -22742,74 +23326,6 @@ func (o OptNilEmailAddress) Get() (v EmailAddress, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilEmailAddress) Or(d EmailAddress) EmailAddress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilEngagementTrackingProvenance returns new OptNilEngagementTrackingProvenance with value set to v.
-func NewOptNilEngagementTrackingProvenance(v EngagementTrackingProvenance) OptNilEngagementTrackingProvenance {
-	return OptNilEngagementTrackingProvenance{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilEngagementTrackingProvenance is optional nullable EngagementTrackingProvenance.
-type OptNilEngagementTrackingProvenance struct {
-	Value EngagementTrackingProvenance
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilEngagementTrackingProvenance was set.
-func (o OptNilEngagementTrackingProvenance) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilEngagementTrackingProvenance) Reset() {
-	var v EngagementTrackingProvenance
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilEngagementTrackingProvenance) SetTo(v EngagementTrackingProvenance) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilEngagementTrackingProvenance) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilEngagementTrackingProvenance) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v EngagementTrackingProvenance
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilEngagementTrackingProvenance) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilEngagementTrackingProvenance) Get() (v EngagementTrackingProvenance, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilEngagementTrackingProvenance) Or(d EngagementTrackingProvenance) EngagementTrackingProvenance {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22946,74 +23462,6 @@ func (o OptNilEventMatcherInput) Get() (v EventMatcherInput, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilEventMatcherInput) Or(d EventMatcherInput) EventMatcherInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilHoldReason returns new OptNilHoldReason with value set to v.
-func NewOptNilHoldReason(v HoldReason) OptNilHoldReason {
-	return OptNilHoldReason{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilHoldReason is optional nullable HoldReason.
-type OptNilHoldReason struct {
-	Value HoldReason
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilHoldReason was set.
-func (o OptNilHoldReason) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilHoldReason) Reset() {
-	var v HoldReason
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilHoldReason) SetTo(v HoldReason) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilHoldReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilHoldReason) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v HoldReason
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilHoldReason) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilHoldReason) Get() (v HoldReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilHoldReason) Or(d HoldReason) HoldReason {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -23360,74 +23808,6 @@ func (o OptNilMaxPerSecond) Or(d MaxPerSecond) MaxPerSecond {
 	return d
 }
 
-// NewOptNilOptOutVia returns new OptNilOptOutVia with value set to v.
-func NewOptNilOptOutVia(v OptOutVia) OptNilOptOutVia {
-	return OptNilOptOutVia{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilOptOutVia is optional nullable OptOutVia.
-type OptNilOptOutVia struct {
-	Value OptOutVia
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilOptOutVia was set.
-func (o OptNilOptOutVia) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilOptOutVia) Reset() {
-	var v OptOutVia
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilOptOutVia) SetTo(v OptOutVia) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilOptOutVia) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilOptOutVia) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v OptOutVia
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilOptOutVia) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilOptOutVia) Get() (v OptOutVia, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilOptOutVia) Or(d OptOutVia) OptOutVia {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilRegionalFormat returns new OptNilRegionalFormat with value set to v.
 func NewOptNilRegionalFormat(v RegionalFormat) OptNilRegionalFormat {
 	return OptNilRegionalFormat{
@@ -23490,74 +23870,6 @@ func (o OptNilRegionalFormat) Get() (v RegionalFormat, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilRegionalFormat) Or(d RegionalFormat) RegionalFormat {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSendCap returns new OptNilSendCap with value set to v.
-func NewOptNilSendCap(v SendCap) OptNilSendCap {
-	return OptNilSendCap{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSendCap is optional nullable SendCap.
-type OptNilSendCap struct {
-	Value SendCap
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSendCap was set.
-func (o OptNilSendCap) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSendCap) Reset() {
-	var v SendCap
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSendCap) SetTo(v SendCap) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSendCap) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSendCap) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SendCap
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSendCap) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSendCap) Get() (v SendCap, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSendCap) Or(d SendCap) SendCap {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -23632,346 +23944,6 @@ func (o OptNilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigur
 	return d
 }
 
-// NewOptNilSiteAttentionSubject returns new OptNilSiteAttentionSubject with value set to v.
-func NewOptNilSiteAttentionSubject(v SiteAttentionSubject) OptNilSiteAttentionSubject {
-	return OptNilSiteAttentionSubject{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSiteAttentionSubject is optional nullable SiteAttentionSubject.
-type OptNilSiteAttentionSubject struct {
-	Value SiteAttentionSubject
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSiteAttentionSubject was set.
-func (o OptNilSiteAttentionSubject) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSiteAttentionSubject) Reset() {
-	var v SiteAttentionSubject
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSiteAttentionSubject) SetTo(v SiteAttentionSubject) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSiteAttentionSubject) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSiteAttentionSubject) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SiteAttentionSubject
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSiteAttentionSubject) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSiteAttentionSubject) Get() (v SiteAttentionSubject, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSiteAttentionSubject) Or(d SiteAttentionSubject) SiteAttentionSubject {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSiteBroadcastProgress returns new OptNilSiteBroadcastProgress with value set to v.
-func NewOptNilSiteBroadcastProgress(v SiteBroadcastProgress) OptNilSiteBroadcastProgress {
-	return OptNilSiteBroadcastProgress{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSiteBroadcastProgress is optional nullable SiteBroadcastProgress.
-type OptNilSiteBroadcastProgress struct {
-	Value SiteBroadcastProgress
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSiteBroadcastProgress was set.
-func (o OptNilSiteBroadcastProgress) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSiteBroadcastProgress) Reset() {
-	var v SiteBroadcastProgress
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSiteBroadcastProgress) SetTo(v SiteBroadcastProgress) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSiteBroadcastProgress) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSiteBroadcastProgress) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SiteBroadcastProgress
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSiteBroadcastProgress) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSiteBroadcastProgress) Get() (v SiteBroadcastProgress, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSiteBroadcastProgress) Or(d SiteBroadcastProgress) SiteBroadcastProgress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSkippedReason returns new OptNilSkippedReason with value set to v.
-func NewOptNilSkippedReason(v SkippedReason) OptNilSkippedReason {
-	return OptNilSkippedReason{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSkippedReason is optional nullable SkippedReason.
-type OptNilSkippedReason struct {
-	Value SkippedReason
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSkippedReason was set.
-func (o OptNilSkippedReason) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSkippedReason) Reset() {
-	var v SkippedReason
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSkippedReason) SetTo(v SkippedReason) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSkippedReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSkippedReason) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SkippedReason
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSkippedReason) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSkippedReason) Get() (v SkippedReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSkippedReason) Or(d SkippedReason) SkippedReason {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSmsConfirmation returns new OptNilSmsConfirmation with value set to v.
-func NewOptNilSmsConfirmation(v SmsConfirmation) OptNilSmsConfirmation {
-	return OptNilSmsConfirmation{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSmsConfirmation is optional nullable SmsConfirmation.
-type OptNilSmsConfirmation struct {
-	Value SmsConfirmation
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSmsConfirmation was set.
-func (o OptNilSmsConfirmation) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSmsConfirmation) Reset() {
-	var v SmsConfirmation
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSmsConfirmation) SetTo(v SmsConfirmation) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSmsConfirmation) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSmsConfirmation) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SmsConfirmation
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSmsConfirmation) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSmsConfirmation) Get() (v SmsConfirmation, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilSmsOptOut returns new OptNilSmsOptOut with value set to v.
-func NewOptNilSmsOptOut(v SmsOptOut) OptNilSmsOptOut {
-	return OptNilSmsOptOut{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilSmsOptOut is optional nullable SmsOptOut.
-type OptNilSmsOptOut struct {
-	Value SmsOptOut
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilSmsOptOut was set.
-func (o OptNilSmsOptOut) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilSmsOptOut) Reset() {
-	var v SmsOptOut
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilSmsOptOut) SetTo(v SmsOptOut) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilSmsOptOut) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilSmsOptOut) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v SmsOptOut
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilSmsOptOut) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilSmsOptOut) Get() (v SmsOptOut, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilString returns new OptNilString with value set to v.
 func NewOptNilString(v string) OptNilString {
 	return OptNilString{
@@ -24034,74 +24006,6 @@ func (o OptNilString) Get() (v string, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilStringArray returns new OptNilStringArray with value set to v.
-func NewOptNilStringArray(v []string) OptNilStringArray {
-	return OptNilStringArray{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilStringArray is optional nullable []string.
-type OptNilStringArray struct {
-	Value []string
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilStringArray was set.
-func (o OptNilStringArray) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilStringArray) Reset() {
-	var v []string
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilStringArray) SetTo(v []string) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilStringArray) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilStringArray) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v []string
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilStringArray) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilStringArray) Get() (v []string, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilStringArray) Or(d []string) []string {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -31081,21 +30985,21 @@ type SendingDomainResource struct {
 	// The suggested DMARC TXT record (advisory bulk-readiness signal).
 	DmarcRecord DnsRecord `json:"dmarcRecord"`
 	// When a DMARC lookup of the domain most recently answered, the record found or not (null = none has).
-	DmarcCheckedAt OptNilTimestamp `json:"dmarcCheckedAt"`
+	DmarcCheckedAt NilTimestamp `json:"dmarcCheckedAt"`
 	// When a lookup first found a DMARC record published for the domain, at the domain or a parent of it
 	// (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered). The
 	// domain is bulk-ready while it is set (ADR 0012); it never gates sending.
-	DmarcFoundAt OptNilTimestamp `json:"dmarcFoundAt"`
+	DmarcFoundAt NilTimestamp `json:"dmarcFoundAt"`
 	// When the DKIM DNS was most recently checked (null = never).
-	LastCheckedAt OptNilTimestamp `json:"lastCheckedAt"`
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
 	// When the domain most recently became verified (null = never); kept after a loss.
-	VerifiedAt OptNilTimestamp `json:"verifiedAt"`
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or
 	// verified again since).
-	VerificationLostAt OptNilTimestamp `json:"verificationLostAt"`
+	VerificationLostAt NilTimestamp `json:"verificationLostAt"`
 	// When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer
 	// listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
-	DiscardedAt OptNilTimestamp `json:"discardedAt"`
+	DiscardedAt NilTimestamp `json:"discardedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -31138,32 +31042,32 @@ func (s *SendingDomainResource) GetDmarcRecord() DnsRecord {
 }
 
 // GetDmarcCheckedAt returns the value of DmarcCheckedAt.
-func (s *SendingDomainResource) GetDmarcCheckedAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetDmarcCheckedAt() NilTimestamp {
 	return s.DmarcCheckedAt
 }
 
 // GetDmarcFoundAt returns the value of DmarcFoundAt.
-func (s *SendingDomainResource) GetDmarcFoundAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetDmarcFoundAt() NilTimestamp {
 	return s.DmarcFoundAt
 }
 
 // GetLastCheckedAt returns the value of LastCheckedAt.
-func (s *SendingDomainResource) GetLastCheckedAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetLastCheckedAt() NilTimestamp {
 	return s.LastCheckedAt
 }
 
 // GetVerifiedAt returns the value of VerifiedAt.
-func (s *SendingDomainResource) GetVerifiedAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
 	return s.VerifiedAt
 }
 
 // GetVerificationLostAt returns the value of VerificationLostAt.
-func (s *SendingDomainResource) GetVerificationLostAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetVerificationLostAt() NilTimestamp {
 	return s.VerificationLostAt
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *SendingDomainResource) GetDiscardedAt() OptNilTimestamp {
+func (s *SendingDomainResource) GetDiscardedAt() NilTimestamp {
 	return s.DiscardedAt
 }
 
@@ -31213,32 +31117,32 @@ func (s *SendingDomainResource) SetDmarcRecord(val DnsRecord) {
 }
 
 // SetDmarcCheckedAt sets the value of DmarcCheckedAt.
-func (s *SendingDomainResource) SetDmarcCheckedAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetDmarcCheckedAt(val NilTimestamp) {
 	s.DmarcCheckedAt = val
 }
 
 // SetDmarcFoundAt sets the value of DmarcFoundAt.
-func (s *SendingDomainResource) SetDmarcFoundAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetDmarcFoundAt(val NilTimestamp) {
 	s.DmarcFoundAt = val
 }
 
 // SetLastCheckedAt sets the value of LastCheckedAt.
-func (s *SendingDomainResource) SetLastCheckedAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetLastCheckedAt(val NilTimestamp) {
 	s.LastCheckedAt = val
 }
 
 // SetVerifiedAt sets the value of VerifiedAt.
-func (s *SendingDomainResource) SetVerifiedAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
 	s.VerifiedAt = val
 }
 
 // SetVerificationLostAt sets the value of VerificationLostAt.
-func (s *SendingDomainResource) SetVerificationLostAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetVerificationLostAt(val NilTimestamp) {
 	s.VerificationLostAt = val
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *SendingDomainResource) SetDiscardedAt(val OptNilTimestamp) {
+func (s *SendingDomainResource) SetDiscardedAt(val NilTimestamp) {
 	s.DiscardedAt = val
 }
 
@@ -31615,13 +31519,13 @@ type SesConfig struct {
 	Kind     SesConfigKind `json:"kind"`
 	Region   string        `json:"region"`
 	From     EmailAddress  `json:"from"`
-	FromName OptNilString  `json:"fromName"`
+	FromName NilString     `json:"fromName"`
 	// Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS.
-	Endpoint OptNilString `json:"endpoint"`
+	Endpoint NilString `json:"endpoint"`
 	// Last 4 chars of the access key id, for recognition.
-	AccessKeyIdLast4 OptNilString `json:"accessKeyIdLast4"`
+	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
 	// The SES configuration set every send names; empty when sends go through the account's default pool.
-	ConfigurationSet OptNilSesConfigurationSetName `json:"configurationSet"`
+	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
 	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
 	// every message that names it, and a refused message is not sent again, until the set exists. False
 	// when no set is named or SES did not answer.
@@ -31644,22 +31548,22 @@ func (s *SesConfig) GetFrom() EmailAddress {
 }
 
 // GetFromName returns the value of FromName.
-func (s *SesConfig) GetFromName() OptNilString {
+func (s *SesConfig) GetFromName() NilString {
 	return s.FromName
 }
 
 // GetEndpoint returns the value of Endpoint.
-func (s *SesConfig) GetEndpoint() OptNilString {
+func (s *SesConfig) GetEndpoint() NilString {
 	return s.Endpoint
 }
 
 // GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
-func (s *SesConfig) GetAccessKeyIdLast4() OptNilString {
+func (s *SesConfig) GetAccessKeyIdLast4() NilString {
 	return s.AccessKeyIdLast4
 }
 
 // GetConfigurationSet returns the value of ConfigurationSet.
-func (s *SesConfig) GetConfigurationSet() OptNilSesConfigurationSetName {
+func (s *SesConfig) GetConfigurationSet() NilSesConfigurationSetName {
 	return s.ConfigurationSet
 }
 
@@ -31684,22 +31588,22 @@ func (s *SesConfig) SetFrom(val EmailAddress) {
 }
 
 // SetFromName sets the value of FromName.
-func (s *SesConfig) SetFromName(val OptNilString) {
+func (s *SesConfig) SetFromName(val NilString) {
 	s.FromName = val
 }
 
 // SetEndpoint sets the value of Endpoint.
-func (s *SesConfig) SetEndpoint(val OptNilString) {
+func (s *SesConfig) SetEndpoint(val NilString) {
 	s.Endpoint = val
 }
 
 // SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
-func (s *SesConfig) SetAccessKeyIdLast4(val OptNilString) {
+func (s *SesConfig) SetAccessKeyIdLast4(val NilString) {
 	s.AccessKeyIdLast4 = val
 }
 
 // SetConfigurationSet sets the value of ConfigurationSet.
-func (s *SesConfig) SetConfigurationSet(val OptNilSesConfigurationSetName) {
+func (s *SesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
 	s.ConfigurationSet = val
 }
 
@@ -33597,11 +33501,11 @@ type SiteApiTokenResource struct {
 	// Granted scopes.
 	Scopes []ApiTokenScope `json:"scopes"`
 	// Last time the token authenticated, if ever.
-	LastUsedAt OptNilTimestamp `json:"lastUsedAt"`
+	LastUsedAt NilTimestamp `json:"lastUsedAt"`
 	// Expiry, if set.
-	ExpiresAt OptNilTimestamp `json:"expiresAt"`
+	ExpiresAt NilTimestamp `json:"expiresAt"`
 	// When the token was revoked, if it was (revoked tokens stay listed).
-	RevokedAt OptNilTimestamp `json:"revokedAt"`
+	RevokedAt NilTimestamp `json:"revokedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -33627,17 +33531,17 @@ func (s *SiteApiTokenResource) GetScopes() []ApiTokenScope {
 }
 
 // GetLastUsedAt returns the value of LastUsedAt.
-func (s *SiteApiTokenResource) GetLastUsedAt() OptNilTimestamp {
+func (s *SiteApiTokenResource) GetLastUsedAt() NilTimestamp {
 	return s.LastUsedAt
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
-func (s *SiteApiTokenResource) GetExpiresAt() OptNilTimestamp {
+func (s *SiteApiTokenResource) GetExpiresAt() NilTimestamp {
 	return s.ExpiresAt
 }
 
 // GetRevokedAt returns the value of RevokedAt.
-func (s *SiteApiTokenResource) GetRevokedAt() OptNilTimestamp {
+func (s *SiteApiTokenResource) GetRevokedAt() NilTimestamp {
 	return s.RevokedAt
 }
 
@@ -33667,17 +33571,17 @@ func (s *SiteApiTokenResource) SetScopes(val []ApiTokenScope) {
 }
 
 // SetLastUsedAt sets the value of LastUsedAt.
-func (s *SiteApiTokenResource) SetLastUsedAt(val OptNilTimestamp) {
+func (s *SiteApiTokenResource) SetLastUsedAt(val NilTimestamp) {
 	s.LastUsedAt = val
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
-func (s *SiteApiTokenResource) SetExpiresAt(val OptNilTimestamp) {
+func (s *SiteApiTokenResource) SetExpiresAt(val NilTimestamp) {
 	s.ExpiresAt = val
 }
 
 // SetRevokedAt sets the value of RevokedAt.
-func (s *SiteApiTokenResource) SetRevokedAt(val OptNilTimestamp) {
+func (s *SiteApiTokenResource) SetRevokedAt(val NilTimestamp) {
 	s.RevokedAt = val
 }
 
@@ -33691,24 +33595,24 @@ func (s *SiteApiTokenResource) SetCreatedAt(val Timestamp) {
 type SiteAttentionItem struct {
 	Kind     SiteAttentionKind     `json:"kind"`
 	Severity SiteAttentionSeverity `json:"severity"`
-	// The object the item is about; absent for the Workspace's own Send cap, a deliverability warning and
-	// a missing postal address.
-	Subject OptNilSiteAttentionSubject `json:"subject"`
+	// The object the item is about; null for the Workspace's own Send cap, a deliverability warning and a
+	// missing postal address.
+	Subject NilSiteAttentionSubject `json:"subject"`
 	// How many the item stands for: failed runs of an Automation, the estimated audience of a
 	// `scheduledBroadcastOverSendCap` Broadcast, 1 for every other kind.
 	Count int32 `json:"count"`
 	// When the problem began, when that is known.
-	Since OptNilTimestamp `json:"since"`
+	Since NilTimestamp `json:"since"`
 	// Why sending is held, set on a `broadcastHeld` item (the Broadcast's own hold reason) and an
 	// `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
 	// reason of the object's own source makes an item: a Workspace-level hold is the layout's banner.
-	HoldReason OptNilHoldReason `json:"holdReason"`
+	HoldReason NilHoldReason `json:"holdReason"`
 	// The rate behind a deliverability warning.
-	Abuse OptNilAbuseWarning `json:"abuse"`
+	Abuse NilAbuseWarning `json:"abuse"`
 	// When the Send cap is expected to have let the Broadcast out, set on a
 	// `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once it is
 	// sending.
-	EstimatedCompletionAt OptNilTimestamp `json:"estimatedCompletionAt"`
+	EstimatedCompletionAt NilTimestamp `json:"estimatedCompletionAt"`
 }
 
 // GetKind returns the value of Kind.
@@ -33722,7 +33626,7 @@ func (s *SiteAttentionItem) GetSeverity() SiteAttentionSeverity {
 }
 
 // GetSubject returns the value of Subject.
-func (s *SiteAttentionItem) GetSubject() OptNilSiteAttentionSubject {
+func (s *SiteAttentionItem) GetSubject() NilSiteAttentionSubject {
 	return s.Subject
 }
 
@@ -33732,22 +33636,22 @@ func (s *SiteAttentionItem) GetCount() int32 {
 }
 
 // GetSince returns the value of Since.
-func (s *SiteAttentionItem) GetSince() OptNilTimestamp {
+func (s *SiteAttentionItem) GetSince() NilTimestamp {
 	return s.Since
 }
 
 // GetHoldReason returns the value of HoldReason.
-func (s *SiteAttentionItem) GetHoldReason() OptNilHoldReason {
+func (s *SiteAttentionItem) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
 // GetAbuse returns the value of Abuse.
-func (s *SiteAttentionItem) GetAbuse() OptNilAbuseWarning {
+func (s *SiteAttentionItem) GetAbuse() NilAbuseWarning {
 	return s.Abuse
 }
 
 // GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
-func (s *SiteAttentionItem) GetEstimatedCompletionAt() OptNilTimestamp {
+func (s *SiteAttentionItem) GetEstimatedCompletionAt() NilTimestamp {
 	return s.EstimatedCompletionAt
 }
 
@@ -33762,7 +33666,7 @@ func (s *SiteAttentionItem) SetSeverity(val SiteAttentionSeverity) {
 }
 
 // SetSubject sets the value of Subject.
-func (s *SiteAttentionItem) SetSubject(val OptNilSiteAttentionSubject) {
+func (s *SiteAttentionItem) SetSubject(val NilSiteAttentionSubject) {
 	s.Subject = val
 }
 
@@ -33772,22 +33676,22 @@ func (s *SiteAttentionItem) SetCount(val int32) {
 }
 
 // SetSince sets the value of Since.
-func (s *SiteAttentionItem) SetSince(val OptNilTimestamp) {
+func (s *SiteAttentionItem) SetSince(val NilTimestamp) {
 	s.Since = val
 }
 
 // SetHoldReason sets the value of HoldReason.
-func (s *SiteAttentionItem) SetHoldReason(val OptNilHoldReason) {
+func (s *SiteAttentionItem) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
 // SetAbuse sets the value of Abuse.
-func (s *SiteAttentionItem) SetAbuse(val OptNilAbuseWarning) {
+func (s *SiteAttentionItem) SetAbuse(val NilAbuseWarning) {
 	s.Abuse = val
 }
 
 // SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
-func (s *SiteAttentionItem) SetEstimatedCompletionAt(val OptNilTimestamp) {
+func (s *SiteAttentionItem) SetEstimatedCompletionAt(val NilTimestamp) {
 	s.EstimatedCompletionAt = val
 }
 
@@ -34369,7 +34273,7 @@ type SiteAutomationResource struct {
 	// Unpublished changes, the one version above live; null when there are none.
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
-	ArchivedAt OptNilTimestamp `json:"archivedAt"`
+	ArchivedAt NilTimestamp `json:"archivedAt"`
 	// Orders credited to the automation and their net revenue (ADR 0064); set on the list and on the
 	// single read, absent on the responses of a change.
 	Revenue OptMessageRevenue `json:"revenue"`
@@ -34411,7 +34315,7 @@ func (s *SiteAutomationResource) GetDraft() NilAutomationVersion {
 }
 
 // GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteAutomationResource) GetArchivedAt() OptNilTimestamp {
+func (s *SiteAutomationResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
 }
 
@@ -34466,7 +34370,7 @@ func (s *SiteAutomationResource) SetDraft(val NilAutomationVersion) {
 }
 
 // SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteAutomationResource) SetArchivedAt(val OptNilTimestamp) {
+func (s *SiteAutomationResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
 }
 
@@ -34664,7 +34568,7 @@ type SiteBindingResource struct {
 	// The bot's name as the integration is named.
 	IntegrationName string `json:"integrationName"`
 	// The bot's `@username`, without the.
-	BotUsername OptNilString `json:"botUsername"`
+	BotUsername NilString `json:"botUsername"`
 	// When the chat was bound to its current owner.
 	BoundAt Timestamp `json:"boundAt"`
 }
@@ -34685,7 +34589,7 @@ func (s *SiteBindingResource) GetIntegrationName() string {
 }
 
 // GetBotUsername returns the value of BotUsername.
-func (s *SiteBindingResource) GetBotUsername() OptNilString {
+func (s *SiteBindingResource) GetBotUsername() NilString {
 	return s.BotUsername
 }
 
@@ -34710,7 +34614,7 @@ func (s *SiteBindingResource) SetIntegrationName(val string) {
 }
 
 // SetBotUsername sets the value of BotUsername.
-func (s *SiteBindingResource) SetBotUsername(val OptNilString) {
+func (s *SiteBindingResource) SetBotUsername(val NilString) {
 	s.BotUsername = val
 }
 
@@ -34876,7 +34780,7 @@ type SiteBroadcastProgress struct {
 	RemainingCount int32 `json:"remainingCount"`
 	// When the last remaining recipient is expected to be sent. Null when it is not knowable: the
 	// broadcast is on hold, or nothing limits it.
-	EstimatedCompletionAt OptNilTimestamp `json:"estimatedCompletionAt"`
+	EstimatedCompletionAt NilTimestamp `json:"estimatedCompletionAt"`
 	// What slows the broadcast and sets the estimate; null when nothing does or it is on hold.
 	LimitedBy NilSiteBroadcastLimit `json:"limitedBy"`
 }
@@ -34892,7 +34796,7 @@ func (s *SiteBroadcastProgress) GetRemainingCount() int32 {
 }
 
 // GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
-func (s *SiteBroadcastProgress) GetEstimatedCompletionAt() OptNilTimestamp {
+func (s *SiteBroadcastProgress) GetEstimatedCompletionAt() NilTimestamp {
 	return s.EstimatedCompletionAt
 }
 
@@ -34912,7 +34816,7 @@ func (s *SiteBroadcastProgress) SetRemainingCount(val int32) {
 }
 
 // SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
-func (s *SiteBroadcastProgress) SetEstimatedCompletionAt(val OptNilTimestamp) {
+func (s *SiteBroadcastProgress) SetEstimatedCompletionAt(val NilTimestamp) {
 	s.EstimatedCompletionAt = val
 }
 
@@ -34937,15 +34841,15 @@ type SiteBroadcastResource struct {
 	Warnings []LintFinding `json:"warnings"`
 	// Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of the
 	// segment's condition taken then, and this names the segment only as where its audience came from.
-	SegmentId OptNilEntityId `json:"segmentId"`
+	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration; null means the workspace default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationId NilEntityId `json:"integrationId"`
 	// Lifecycle status.
 	Status BroadcastStatus `json:"status"`
 	// Why sending is currently held, when it is.
-	HoldReason OptNilHoldReason `json:"holdReason"`
+	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send.
-	ScheduledAt OptNilTimestamp `json:"scheduledAt"`
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
 	// The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with
 	// a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by
 	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
@@ -34955,17 +34859,17 @@ type SiteBroadcastResource struct {
 	// already handed to the provider goes out and is not counted. Answered by Cancel only.
 	Unsent OptInt32 `json:"unsent"`
 	// When the broadcast finished sending.
-	SentAt OptNilTimestamp `json:"sentAt"`
+	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
-	FailedAt OptNilTimestamp `json:"failedAt"`
+	FailedAt NilTimestamp `json:"failedAt"`
 	// Delivery counters.
 	Stats SiteBroadcastStats `json:"stats"`
 	// Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only,
 	// never by the list.
-	Progress OptNilSiteBroadcastProgress `json:"progress"`
+	Progress NilSiteBroadcastProgress `json:"progress"`
 	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
 	// is unarchived.
-	ArchivedAt OptNilTimestamp `json:"archivedAt"`
+	ArchivedAt NilTimestamp `json:"archivedAt"`
 	// The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -35000,12 +34904,12 @@ func (s *SiteBroadcastResource) GetWarnings() []LintFinding {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *SiteBroadcastResource) GetSegmentId() OptNilEntityId {
+func (s *SiteBroadcastResource) GetSegmentId() NilEntityId {
 	return s.SegmentId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
-func (s *SiteBroadcastResource) GetIntegrationId() OptNilEntityId {
+func (s *SiteBroadcastResource) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
 }
 
@@ -35015,12 +34919,12 @@ func (s *SiteBroadcastResource) GetStatus() BroadcastStatus {
 }
 
 // GetHoldReason returns the value of HoldReason.
-func (s *SiteBroadcastResource) GetHoldReason() OptNilHoldReason {
+func (s *SiteBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
 // GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteBroadcastResource) GetScheduledAt() OptNilTimestamp {
+func (s *SiteBroadcastResource) GetScheduledAt() NilTimestamp {
 	return s.ScheduledAt
 }
 
@@ -35035,12 +34939,12 @@ func (s *SiteBroadcastResource) GetUnsent() OptInt32 {
 }
 
 // GetSentAt returns the value of SentAt.
-func (s *SiteBroadcastResource) GetSentAt() OptNilTimestamp {
+func (s *SiteBroadcastResource) GetSentAt() NilTimestamp {
 	return s.SentAt
 }
 
 // GetFailedAt returns the value of FailedAt.
-func (s *SiteBroadcastResource) GetFailedAt() OptNilTimestamp {
+func (s *SiteBroadcastResource) GetFailedAt() NilTimestamp {
 	return s.FailedAt
 }
 
@@ -35050,12 +34954,12 @@ func (s *SiteBroadcastResource) GetStats() SiteBroadcastStats {
 }
 
 // GetProgress returns the value of Progress.
-func (s *SiteBroadcastResource) GetProgress() OptNilSiteBroadcastProgress {
+func (s *SiteBroadcastResource) GetProgress() NilSiteBroadcastProgress {
 	return s.Progress
 }
 
 // GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteBroadcastResource) GetArchivedAt() OptNilTimestamp {
+func (s *SiteBroadcastResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
 }
 
@@ -35100,12 +35004,12 @@ func (s *SiteBroadcastResource) SetWarnings(val []LintFinding) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *SiteBroadcastResource) SetSegmentId(val OptNilEntityId) {
+func (s *SiteBroadcastResource) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
-func (s *SiteBroadcastResource) SetIntegrationId(val OptNilEntityId) {
+func (s *SiteBroadcastResource) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
 }
 
@@ -35115,12 +35019,12 @@ func (s *SiteBroadcastResource) SetStatus(val BroadcastStatus) {
 }
 
 // SetHoldReason sets the value of HoldReason.
-func (s *SiteBroadcastResource) SetHoldReason(val OptNilHoldReason) {
+func (s *SiteBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
 // SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteBroadcastResource) SetScheduledAt(val OptNilTimestamp) {
+func (s *SiteBroadcastResource) SetScheduledAt(val NilTimestamp) {
 	s.ScheduledAt = val
 }
 
@@ -35135,12 +35039,12 @@ func (s *SiteBroadcastResource) SetUnsent(val OptInt32) {
 }
 
 // SetSentAt sets the value of SentAt.
-func (s *SiteBroadcastResource) SetSentAt(val OptNilTimestamp) {
+func (s *SiteBroadcastResource) SetSentAt(val NilTimestamp) {
 	s.SentAt = val
 }
 
 // SetFailedAt sets the value of FailedAt.
-func (s *SiteBroadcastResource) SetFailedAt(val OptNilTimestamp) {
+func (s *SiteBroadcastResource) SetFailedAt(val NilTimestamp) {
 	s.FailedAt = val
 }
 
@@ -35150,12 +35054,12 @@ func (s *SiteBroadcastResource) SetStats(val SiteBroadcastStats) {
 }
 
 // SetProgress sets the value of Progress.
-func (s *SiteBroadcastResource) SetProgress(val OptNilSiteBroadcastProgress) {
+func (s *SiteBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
 	s.Progress = val
 }
 
 // SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteBroadcastResource) SetArchivedAt(val OptNilTimestamp) {
+func (s *SiteBroadcastResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
 }
 
@@ -36820,30 +36724,30 @@ func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
 type SiteContactResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// The customer's own user id — an alias key. May be absent.
-	SubjectId OptNilString `json:"subjectId"`
-	// Email address — an alias key. May be absent for anonymous contacts.
-	Email OptNilEmailAddress `json:"email"`
-	// Phone number in E.164 (`+14155550100`) — an alias key. May be absent.
-	Phone OptNilString `json:"phone"`
+	// The customer's own user id — an alias key. May be null.
+	SubjectId NilString `json:"subjectId"`
+	// Email address — an alias key. May be null for anonymous contacts.
+	Email NilEmailAddress `json:"email"`
+	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
+	Phone NilString `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName NilString `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName NilString `json:"lastName"`
 	// IANA time zone identifier.
-	TimeZone OptNilTimeZoneName `json:"timeZone"`
+	TimeZone NilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
-	Country OptNilCountryCode `json:"country"`
+	Country NilCountryCode `json:"country"`
 	// BCP 47 language tag of the language the contact reads in.
-	Locale OptNilLocaleTag `json:"locale"`
+	Locale NilLocaleTag `json:"locale"`
 	// Date of birth.
-	Birthday OptNilDate `json:"birthday"`
+	Birthday NilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City NilString `json:"city"`
 	// Https URL of the contact's photo.
-	Avatar OptNilImageUrl `json:"avatar"`
+	Avatar NilImageUrl `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key.
-	CustomFields OptNilJsonObject `json:"customFields"`
+	CustomFields NilJsonObject `json:"customFields"`
 	// The labels the contact carries, ordered by name.
 	Tags []string `json:"tags"`
 	// The revision of the state this answer shows (ADR 0119): an update names it. Every write of the
@@ -36861,62 +36765,62 @@ func (s *SiteContactResource) GetID() EntityId {
 }
 
 // GetSubjectId returns the value of SubjectId.
-func (s *SiteContactResource) GetSubjectId() OptNilString {
+func (s *SiteContactResource) GetSubjectId() NilString {
 	return s.SubjectId
 }
 
 // GetEmail returns the value of Email.
-func (s *SiteContactResource) GetEmail() OptNilEmailAddress {
+func (s *SiteContactResource) GetEmail() NilEmailAddress {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *SiteContactResource) GetPhone() OptNilString {
+func (s *SiteContactResource) GetPhone() NilString {
 	return s.Phone
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *SiteContactResource) GetFirstName() OptNilString {
+func (s *SiteContactResource) GetFirstName() NilString {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *SiteContactResource) GetLastName() OptNilString {
+func (s *SiteContactResource) GetLastName() NilString {
 	return s.LastName
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *SiteContactResource) GetTimeZone() OptNilTimeZoneName {
+func (s *SiteContactResource) GetTimeZone() NilTimeZoneName {
 	return s.TimeZone
 }
 
 // GetCountry returns the value of Country.
-func (s *SiteContactResource) GetCountry() OptNilCountryCode {
+func (s *SiteContactResource) GetCountry() NilCountryCode {
 	return s.Country
 }
 
 // GetLocale returns the value of Locale.
-func (s *SiteContactResource) GetLocale() OptNilLocaleTag {
+func (s *SiteContactResource) GetLocale() NilLocaleTag {
 	return s.Locale
 }
 
 // GetBirthday returns the value of Birthday.
-func (s *SiteContactResource) GetBirthday() OptNilDate {
+func (s *SiteContactResource) GetBirthday() NilDate {
 	return s.Birthday
 }
 
 // GetCity returns the value of City.
-func (s *SiteContactResource) GetCity() OptNilString {
+func (s *SiteContactResource) GetCity() NilString {
 	return s.City
 }
 
 // GetAvatar returns the value of Avatar.
-func (s *SiteContactResource) GetAvatar() OptNilImageUrl {
+func (s *SiteContactResource) GetAvatar() NilImageUrl {
 	return s.Avatar
 }
 
 // GetCustomFields returns the value of CustomFields.
-func (s *SiteContactResource) GetCustomFields() OptNilJsonObject {
+func (s *SiteContactResource) GetCustomFields() NilJsonObject {
 	return s.CustomFields
 }
 
@@ -36946,62 +36850,62 @@ func (s *SiteContactResource) SetID(val EntityId) {
 }
 
 // SetSubjectId sets the value of SubjectId.
-func (s *SiteContactResource) SetSubjectId(val OptNilString) {
+func (s *SiteContactResource) SetSubjectId(val NilString) {
 	s.SubjectId = val
 }
 
 // SetEmail sets the value of Email.
-func (s *SiteContactResource) SetEmail(val OptNilEmailAddress) {
+func (s *SiteContactResource) SetEmail(val NilEmailAddress) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *SiteContactResource) SetPhone(val OptNilString) {
+func (s *SiteContactResource) SetPhone(val NilString) {
 	s.Phone = val
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *SiteContactResource) SetFirstName(val OptNilString) {
+func (s *SiteContactResource) SetFirstName(val NilString) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *SiteContactResource) SetLastName(val OptNilString) {
+func (s *SiteContactResource) SetLastName(val NilString) {
 	s.LastName = val
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *SiteContactResource) SetTimeZone(val OptNilTimeZoneName) {
+func (s *SiteContactResource) SetTimeZone(val NilTimeZoneName) {
 	s.TimeZone = val
 }
 
 // SetCountry sets the value of Country.
-func (s *SiteContactResource) SetCountry(val OptNilCountryCode) {
+func (s *SiteContactResource) SetCountry(val NilCountryCode) {
 	s.Country = val
 }
 
 // SetLocale sets the value of Locale.
-func (s *SiteContactResource) SetLocale(val OptNilLocaleTag) {
+func (s *SiteContactResource) SetLocale(val NilLocaleTag) {
 	s.Locale = val
 }
 
 // SetBirthday sets the value of Birthday.
-func (s *SiteContactResource) SetBirthday(val OptNilDate) {
+func (s *SiteContactResource) SetBirthday(val NilDate) {
 	s.Birthday = val
 }
 
 // SetCity sets the value of City.
-func (s *SiteContactResource) SetCity(val OptNilString) {
+func (s *SiteContactResource) SetCity(val NilString) {
 	s.City = val
 }
 
 // SetAvatar sets the value of Avatar.
-func (s *SiteContactResource) SetAvatar(val OptNilImageUrl) {
+func (s *SiteContactResource) SetAvatar(val NilImageUrl) {
 	s.Avatar = val
 }
 
 // SetCustomFields sets the value of CustomFields.
-func (s *SiteContactResource) SetCustomFields(val OptNilJsonObject) {
+func (s *SiteContactResource) SetCustomFields(val NilJsonObject) {
 	s.CustomFields = val
 }
 
@@ -37988,9 +37892,9 @@ type SiteEmailTemplateResource struct {
 	// HTML body with Liquid merge tags.
 	Body string `json:"body"`
 	// The editor's JSON document the body was built from; null when the body was written as HTML.
-	Doc OptNilEditorDocument `json:"doc"`
+	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
-	EditorVersion OptNilString `json:"editorVersion"`
+	EditorVersion NilString `json:"editorVersion"`
 	// Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response
 	// of a save, never block it.
 	Warnings []LintFinding `json:"warnings"`
@@ -38023,12 +37927,12 @@ func (s *SiteEmailTemplateResource) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailTemplateResource) GetDoc() OptNilEditorDocument {
+func (s *SiteEmailTemplateResource) GetDoc() NilEditorDocument {
 	return s.Doc
 }
 
 // GetEditorVersion returns the value of EditorVersion.
-func (s *SiteEmailTemplateResource) GetEditorVersion() OptNilString {
+func (s *SiteEmailTemplateResource) GetEditorVersion() NilString {
 	return s.EditorVersion
 }
 
@@ -38073,12 +37977,12 @@ func (s *SiteEmailTemplateResource) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailTemplateResource) SetDoc(val OptNilEditorDocument) {
+func (s *SiteEmailTemplateResource) SetDoc(val NilEditorDocument) {
 	s.Doc = val
 }
 
 // SetEditorVersion sets the value of EditorVersion.
-func (s *SiteEmailTemplateResource) SetEditorVersion(val OptNilString) {
+func (s *SiteEmailTemplateResource) SetEditorVersion(val NilString) {
 	s.EditorVersion = val
 }
 
@@ -38246,14 +38150,14 @@ type SiteEventResource struct {
 	// Subject (tracking profile / visitor) the event belongs to.
 	SubjectId string `json:"subjectId"`
 	// Email associated with the event, if known.
-	Email OptNilString `json:"email"`
+	Email NilString `json:"email"`
 	// Event action: a System event's (`SystemEventAction`) or the customer's own.
 	Action string `json:"action"`
 	// Arbitrary event properties.
-	Properties OptNilJsonObject `json:"properties"`
+	Properties NilJsonObject `json:"properties"`
 	// The subject the Contact received on the email the event is about, merge tags filled; null for an
 	// event that is about no email, or whose email kept no subject (erased with the Contact).
-	EmailSubject OptNilString `json:"emailSubject"`
+	EmailSubject NilString `json:"emailSubject"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// When the event was recorded.
@@ -38271,7 +38175,7 @@ func (s *SiteEventResource) GetSubjectId() string {
 }
 
 // GetEmail returns the value of Email.
-func (s *SiteEventResource) GetEmail() OptNilString {
+func (s *SiteEventResource) GetEmail() NilString {
 	return s.Email
 }
 
@@ -38281,12 +38185,12 @@ func (s *SiteEventResource) GetAction() string {
 }
 
 // GetProperties returns the value of Properties.
-func (s *SiteEventResource) GetProperties() OptNilJsonObject {
+func (s *SiteEventResource) GetProperties() NilJsonObject {
 	return s.Properties
 }
 
 // GetEmailSubject returns the value of EmailSubject.
-func (s *SiteEventResource) GetEmailSubject() OptNilString {
+func (s *SiteEventResource) GetEmailSubject() NilString {
 	return s.EmailSubject
 }
 
@@ -38311,7 +38215,7 @@ func (s *SiteEventResource) SetSubjectId(val string) {
 }
 
 // SetEmail sets the value of Email.
-func (s *SiteEventResource) SetEmail(val OptNilString) {
+func (s *SiteEventResource) SetEmail(val NilString) {
 	s.Email = val
 }
 
@@ -38321,12 +38225,12 @@ func (s *SiteEventResource) SetAction(val string) {
 }
 
 // SetProperties sets the value of Properties.
-func (s *SiteEventResource) SetProperties(val OptNilJsonObject) {
+func (s *SiteEventResource) SetProperties(val NilJsonObject) {
 	s.Properties = val
 }
 
 // SetEmailSubject sets the value of EmailSubject.
-func (s *SiteEventResource) SetEmailSubject(val OptNilString) {
+func (s *SiteEventResource) SetEmailSubject(val NilString) {
 	s.EmailSubject = val
 }
 
@@ -38583,7 +38487,7 @@ type SiteIntegrationResource struct {
 	// longer listed, is read-only and cannot be restored, but stays readable by id for the history that
 	// names it; it is never the default, takes no new work, and its hook still reads the provider's
 	// callbacks (a Telegram bot's webhook is removed, so Telegram sends it none).
-	DiscardedAt OptNilTimestamp `json:"discardedAt"`
+	DiscardedAt NilTimestamp `json:"discardedAt"`
 	// The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of
 	// the integration (its quota, standing and refusal) does not move it.
 	Revision Revision `json:"revision"`
@@ -38664,7 +38568,7 @@ func (s *SiteIntegrationResource) GetHookUrl() string {
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *SiteIntegrationResource) GetDiscardedAt() OptNilTimestamp {
+func (s *SiteIntegrationResource) GetDiscardedAt() NilTimestamp {
 	return s.DiscardedAt
 }
 
@@ -38754,7 +38658,7 @@ func (s *SiteIntegrationResource) SetHookUrl(val string) {
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *SiteIntegrationResource) SetDiscardedAt(val OptNilTimestamp) {
+func (s *SiteIntegrationResource) SetDiscardedAt(val NilTimestamp) {
 	s.DiscardedAt = val
 }
 
@@ -38860,7 +38764,7 @@ type SiteInvitationResource struct {
 	// When the invitation link expires.
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// Email of the User who sent the invite, if still known.
-	InvitedByEmail OptNilString `json:"invitedByEmail"`
+	InvitedByEmail NilString `json:"invitedByEmail"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -38886,7 +38790,7 @@ func (s *SiteInvitationResource) GetExpiresAt() Timestamp {
 }
 
 // GetInvitedByEmail returns the value of InvitedByEmail.
-func (s *SiteInvitationResource) GetInvitedByEmail() OptNilString {
+func (s *SiteInvitationResource) GetInvitedByEmail() NilString {
 	return s.InvitedByEmail
 }
 
@@ -38916,7 +38820,7 @@ func (s *SiteInvitationResource) SetExpiresAt(val Timestamp) {
 }
 
 // SetInvitedByEmail sets the value of InvitedByEmail.
-func (s *SiteInvitationResource) SetInvitedByEmail(val OptNilString) {
+func (s *SiteInvitationResource) SetInvitedByEmail(val NilString) {
 	s.InvitedByEmail = val
 }
 
@@ -38942,9 +38846,9 @@ type SiteJoinDomainResource struct {
 	// The TXT record to publish to prove the domain.
 	Record DnsRecord `json:"record"`
 	// When the TXT record was most recently checked (null = never).
-	LastCheckedAt OptNilTimestamp `json:"lastCheckedAt"`
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
 	// When the domain most recently became verified (null = pending).
-	VerifiedAt OptNilTimestamp `json:"verifiedAt"`
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -38972,12 +38876,12 @@ func (s *SiteJoinDomainResource) GetRecord() DnsRecord {
 }
 
 // GetLastCheckedAt returns the value of LastCheckedAt.
-func (s *SiteJoinDomainResource) GetLastCheckedAt() OptNilTimestamp {
+func (s *SiteJoinDomainResource) GetLastCheckedAt() NilTimestamp {
 	return s.LastCheckedAt
 }
 
 // GetVerifiedAt returns the value of VerifiedAt.
-func (s *SiteJoinDomainResource) GetVerifiedAt() OptNilTimestamp {
+func (s *SiteJoinDomainResource) GetVerifiedAt() NilTimestamp {
 	return s.VerifiedAt
 }
 
@@ -39012,12 +38916,12 @@ func (s *SiteJoinDomainResource) SetRecord(val DnsRecord) {
 }
 
 // SetLastCheckedAt sets the value of LastCheckedAt.
-func (s *SiteJoinDomainResource) SetLastCheckedAt(val OptNilTimestamp) {
+func (s *SiteJoinDomainResource) SetLastCheckedAt(val NilTimestamp) {
 	s.LastCheckedAt = val
 }
 
 // SetVerifiedAt sets the value of VerifiedAt.
-func (s *SiteJoinDomainResource) SetVerifiedAt(val OptNilTimestamp) {
+func (s *SiteJoinDomainResource) SetVerifiedAt(val NilTimestamp) {
 	s.VerifiedAt = val
 }
 
@@ -41256,7 +41160,7 @@ type SitePersonalTokenResource struct {
 	// Granted scopes.
 	Scopes []PersonalScope `json:"scopes"`
 	// Expiry, if set.
-	ExpiresAt OptNilTimestamp `json:"expiresAt"`
+	ExpiresAt NilTimestamp `json:"expiresAt"`
 	// The User the Personal token belongs to.
 	UserId EntityId `json:"userId"`
 	// That User's display name.
@@ -41288,7 +41192,7 @@ func (s *SitePersonalTokenResource) GetScopes() []PersonalScope {
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
-func (s *SitePersonalTokenResource) GetExpiresAt() OptNilTimestamp {
+func (s *SitePersonalTokenResource) GetExpiresAt() NilTimestamp {
 	return s.ExpiresAt
 }
 
@@ -41333,7 +41237,7 @@ func (s *SitePersonalTokenResource) SetScopes(val []PersonalScope) {
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
-func (s *SitePersonalTokenResource) SetExpiresAt(val OptNilTimestamp) {
+func (s *SitePersonalTokenResource) SetExpiresAt(val NilTimestamp) {
 	s.ExpiresAt = val
 }
 
@@ -41916,10 +41820,10 @@ type SiteRuleResource struct {
 	// Unpublished changes, the one version above live; null when there are none.
 	Draft NilRuleVersion `json:"draft"`
 	// When the Rule last became active by Publish. It acts only on Events recorded after it.
-	ActivatedAt OptNilTimestamp `json:"activatedAt"`
+	ActivatedAt NilTimestamp `json:"activatedAt"`
 	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
 	// changes no more. Null while it is kept.
-	DiscardedAt OptNilTimestamp `json:"discardedAt"`
+	DiscardedAt NilTimestamp `json:"discardedAt"`
 	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -41954,12 +41858,12 @@ func (s *SiteRuleResource) GetDraft() NilRuleVersion {
 }
 
 // GetActivatedAt returns the value of ActivatedAt.
-func (s *SiteRuleResource) GetActivatedAt() OptNilTimestamp {
+func (s *SiteRuleResource) GetActivatedAt() NilTimestamp {
 	return s.ActivatedAt
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
-func (s *SiteRuleResource) GetDiscardedAt() OptNilTimestamp {
+func (s *SiteRuleResource) GetDiscardedAt() NilTimestamp {
 	return s.DiscardedAt
 }
 
@@ -42004,12 +41908,12 @@ func (s *SiteRuleResource) SetDraft(val NilRuleVersion) {
 }
 
 // SetActivatedAt sets the value of ActivatedAt.
-func (s *SiteRuleResource) SetActivatedAt(val OptNilTimestamp) {
+func (s *SiteRuleResource) SetActivatedAt(val NilTimestamp) {
 	s.ActivatedAt = val
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
-func (s *SiteRuleResource) SetDiscardedAt(val OptNilTimestamp) {
+func (s *SiteRuleResource) SetDiscardedAt(val NilTimestamp) {
 	s.DiscardedAt = val
 }
 
@@ -42473,8 +42377,8 @@ func (s *SiteSecondFactorStatus) SetIdentityProofFresh(val bool) {
 // Ref: #/components/schemas/SiteSegmentContactList
 type SiteSegmentContactList struct {
 	Items []SiteContactResource `json:"items"`
-	// Pass as `cursor` for the next page; absent on the last page.
-	NextCursor OptNilString `json:"nextCursor"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -42483,7 +42387,7 @@ func (s *SiteSegmentContactList) GetItems() []SiteContactResource {
 }
 
 // GetNextCursor returns the value of NextCursor.
-func (s *SiteSegmentContactList) GetNextCursor() OptNilString {
+func (s *SiteSegmentContactList) GetNextCursor() NilString {
 	return s.NextCursor
 }
 
@@ -42493,7 +42397,7 @@ func (s *SiteSegmentContactList) SetItems(val []SiteContactResource) {
 }
 
 // SetNextCursor sets the value of NextCursor.
-func (s *SiteSegmentContactList) SetNextCursor(val OptNilString) {
+func (s *SiteSegmentContactList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
@@ -42507,7 +42411,7 @@ type SiteSegmentResource struct {
 	// Segment condition: the tree of tests; an empty group matches all contacts.
 	Condition SegmentCondition `json:"condition"`
 	// When the segment was archived; null while it is kept.
-	ArchivedAt OptNilTimestamp `json:"archivedAt"`
+	ArchivedAt NilTimestamp `json:"archivedAt"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -42532,7 +42436,7 @@ func (s *SiteSegmentResource) GetCondition() SegmentCondition {
 }
 
 // GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteSegmentResource) GetArchivedAt() OptNilTimestamp {
+func (s *SiteSegmentResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
 }
 
@@ -42567,7 +42471,7 @@ func (s *SiteSegmentResource) SetCondition(val SegmentCondition) {
 }
 
 // SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteSegmentResource) SetArchivedAt(val OptNilTimestamp) {
+func (s *SiteSegmentResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
 }
 
@@ -42953,7 +42857,7 @@ func (s *SiteSetLinkIdentityInput) SetLinkIdentityHosts(val []LinkIdentityHost) 
 type SiteSetupProgress struct {
 	Steps SiteSetupSteps `json:"steps"`
 	// When every step was first found done; null until then. A step that regresses later does not undo it.
-	CompletedAt OptNilTimestamp `json:"completedAt"`
+	CompletedAt NilTimestamp `json:"completedAt"`
 }
 
 // GetSteps returns the value of Steps.
@@ -42962,7 +42866,7 @@ func (s *SiteSetupProgress) GetSteps() SiteSetupSteps {
 }
 
 // GetCompletedAt returns the value of CompletedAt.
-func (s *SiteSetupProgress) GetCompletedAt() OptNilTimestamp {
+func (s *SiteSetupProgress) GetCompletedAt() NilTimestamp {
 	return s.CompletedAt
 }
 
@@ -42972,7 +42876,7 @@ func (s *SiteSetupProgress) SetSteps(val SiteSetupSteps) {
 }
 
 // SetCompletedAt sets the value of CompletedAt.
-func (s *SiteSetupProgress) SetCompletedAt(val OptNilTimestamp) {
+func (s *SiteSetupProgress) SetCompletedAt(val NilTimestamp) {
 	s.CompletedAt = val
 }
 
@@ -43565,7 +43469,7 @@ type SiteSuppressionResource struct {
 	// Why the destination is suppressed.
 	Reason SuppressionReason `json:"reason"`
 	// When the suppression was lifted; null while it is active. A lifted one no longer blocks sends.
-	LiftedAt OptNilTimestamp `json:"liftedAt"`
+	LiftedAt NilTimestamp `json:"liftedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -43593,7 +43497,7 @@ func (s *SiteSuppressionResource) GetReason() SuppressionReason {
 }
 
 // GetLiftedAt returns the value of LiftedAt.
-func (s *SiteSuppressionResource) GetLiftedAt() OptNilTimestamp {
+func (s *SiteSuppressionResource) GetLiftedAt() NilTimestamp {
 	return s.LiftedAt
 }
 
@@ -43628,7 +43532,7 @@ func (s *SiteSuppressionResource) SetReason(val SuppressionReason) {
 }
 
 // SetLiftedAt sets the value of LiftedAt.
-func (s *SiteSuppressionResource) SetLiftedAt(val OptNilTimestamp) {
+func (s *SiteSuppressionResource) SetLiftedAt(val NilTimestamp) {
 	s.LiftedAt = val
 }
 
@@ -44037,11 +43941,11 @@ type SiteTransactionalEmailResource struct {
 	// The id of the Template rendered at send time (bound by reference).
 	TemplateId EntityId `json:"templateId"`
 	// The contact this destination resolved to, when one existed.
-	ContactId OptNilEntityId `json:"contactId"`
+	ContactId NilEntityId `json:"contactId"`
 	// Outcome of the send.
 	Status SiteTransactionalEmailStatus `json:"status"`
 	// Provider error message, present when status is `failed`.
-	Error OptNilString `json:"error"`
+	Error NilString `json:"error"`
 	// True when the send went through a Test inbox: captured, not delivered.
 	Captured bool `json:"captured"`
 	// Creation timestamp.
@@ -44069,7 +43973,7 @@ func (s *SiteTransactionalEmailResource) GetTemplateId() EntityId {
 }
 
 // GetContactId returns the value of ContactId.
-func (s *SiteTransactionalEmailResource) GetContactId() OptNilEntityId {
+func (s *SiteTransactionalEmailResource) GetContactId() NilEntityId {
 	return s.ContactId
 }
 
@@ -44079,7 +43983,7 @@ func (s *SiteTransactionalEmailResource) GetStatus() SiteTransactionalEmailStatu
 }
 
 // GetError returns the value of Error.
-func (s *SiteTransactionalEmailResource) GetError() OptNilString {
+func (s *SiteTransactionalEmailResource) GetError() NilString {
 	return s.Error
 }
 
@@ -44114,7 +44018,7 @@ func (s *SiteTransactionalEmailResource) SetTemplateId(val EntityId) {
 }
 
 // SetContactId sets the value of ContactId.
-func (s *SiteTransactionalEmailResource) SetContactId(val OptNilEntityId) {
+func (s *SiteTransactionalEmailResource) SetContactId(val NilEntityId) {
 	s.ContactId = val
 }
 
@@ -44124,7 +44028,7 @@ func (s *SiteTransactionalEmailResource) SetStatus(val SiteTransactionalEmailSta
 }
 
 // SetError sets the value of Error.
-func (s *SiteTransactionalEmailResource) SetError(val OptNilString) {
+func (s *SiteTransactionalEmailResource) SetError(val NilString) {
 	s.Error = val
 }
 
@@ -45223,8 +45127,8 @@ type SiteWorkspaceHold struct {
 	Message string `json:"message"`
 	// When the hold was set.
 	Since Timestamp `json:"since"`
-	// Where an Owner or Admin can resolve the hold, as the setter gave it; absent when none was given.
-	ActionUrl OptNilString `json:"actionUrl"`
+	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
+	ActionUrl NilString `json:"actionUrl"`
 }
 
 // GetKey returns the value of Key.
@@ -45248,7 +45152,7 @@ func (s *SiteWorkspaceHold) GetSince() Timestamp {
 }
 
 // GetActionUrl returns the value of ActionUrl.
-func (s *SiteWorkspaceHold) GetActionUrl() OptNilString {
+func (s *SiteWorkspaceHold) GetActionUrl() NilString {
 	return s.ActionUrl
 }
 
@@ -45273,7 +45177,7 @@ func (s *SiteWorkspaceHold) SetSince(val Timestamp) {
 }
 
 // SetActionUrl sets the value of ActionUrl.
-func (s *SiteWorkspaceHold) SetActionUrl(val OptNilString) {
+func (s *SiteWorkspaceHold) SetActionUrl(val NilString) {
 	s.ActionUrl = val
 }
 
@@ -45314,14 +45218,14 @@ type SiteWorkspaceResource struct {
 	// The Permissions the authenticated User's Role holds in this Workspace (ADR 0061): the client asks
 	// these whether to offer an action, it never computes them from the Role.
 	Permissions []Permission `json:"permissions"`
-	// When outbound sending was suspended (ADR 0007); absent while the workspace can send. A suspension
+	// When outbound sending was suspended (ADR 0007); null while the workspace can send. A suspension
 	// freezes every send surface but not login, reads or tracking.
-	SuspendedAt OptNilTimestamp `json:"suspendedAt"`
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
 	// Why sending was suspended, shown to the owner; present only while suspended.
-	SuspensionReason OptNilString `json:"suspensionReason"`
-	// Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); absent when the instance configured
+	SuspensionReason NilString `json:"suspensionReason"`
+	// Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); null when the instance configured
 	// none.
-	SupportEmail OptNilString `json:"supportEmail"`
+	SupportEmail NilString `json:"supportEmail"`
 	// The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its own
 	// host, otherwise the app origin.
 	McpUrl string `json:"mcpUrl"`
@@ -45341,21 +45245,21 @@ type SiteWorkspaceResource struct {
 	// The Staff holds active now, oldest key first; empty while nothing holds sending. Any one freezes
 	// every send surface, like a suspension, but a lapsed hold is never listed.
 	Holds []SiteWorkspaceHold `json:"holds"`
-	// When an Owner or Admin switched on the Two-factor requirement (ADR 0020); absent while every member
+	// When an Owner or Admin switched on the Two-factor requirement (ADR 0020); null while every member
 	// may work without a Second factor.
-	SecondFactorRequiredAt OptNilTimestamp `json:"secondFactorRequiredAt"`
+	SecondFactorRequiredAt NilTimestamp `json:"secondFactorRequiredAt"`
 	// When the authenticated User's grace under the Two-factor requirement ends: 7 days after the later of
 	// the requirement's start and their Membership's creation. Absent without a requirement or once the
 	// User has a Second factor. After it, every request to this Workspace answers 403 with code
 	// second_factor_required until the User enrolls one.
-	SecondFactorGraceEndsAt OptNilTimestamp `json:"secondFactorGraceEndsAt"`
+	SecondFactorGraceEndsAt NilTimestamp `json:"secondFactorGraceEndsAt"`
 	// When the grace of the members the Workspace had when its Two-factor requirement was switched on
 	// ends: 7 days after `secondFactorRequiredAt`. A later member's grace counts from their joining.
 	// Absent without a requirement.
-	SecondFactorRequirementGraceEndsAt OptNilTimestamp `json:"secondFactorRequirementGraceEndsAt"`
+	SecondFactorRequirementGraceEndsAt NilTimestamp `json:"secondFactorRequirementGraceEndsAt"`
 	// The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null when no
 	// Send cap applies. Read-only: no operation lets the Workspace change it.
-	SendCap OptNilSendCap `json:"sendCap"`
+	SendCap NilSendCap `json:"sendCap"`
 	// Whether the authenticated User may open the Account link: true only for an Owner, and only on an
 	// installation configured for it.
 	AccountLinkAvailable bool `json:"accountLinkAvailable"`
@@ -45423,17 +45327,17 @@ func (s *SiteWorkspaceResource) GetPermissions() []Permission {
 }
 
 // GetSuspendedAt returns the value of SuspendedAt.
-func (s *SiteWorkspaceResource) GetSuspendedAt() OptNilTimestamp {
+func (s *SiteWorkspaceResource) GetSuspendedAt() NilTimestamp {
 	return s.SuspendedAt
 }
 
 // GetSuspensionReason returns the value of SuspensionReason.
-func (s *SiteWorkspaceResource) GetSuspensionReason() OptNilString {
+func (s *SiteWorkspaceResource) GetSuspensionReason() NilString {
 	return s.SuspensionReason
 }
 
 // GetSupportEmail returns the value of SupportEmail.
-func (s *SiteWorkspaceResource) GetSupportEmail() OptNilString {
+func (s *SiteWorkspaceResource) GetSupportEmail() NilString {
 	return s.SupportEmail
 }
 
@@ -45468,22 +45372,22 @@ func (s *SiteWorkspaceResource) GetHolds() []SiteWorkspaceHold {
 }
 
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
-func (s *SiteWorkspaceResource) GetSecondFactorRequiredAt() OptNilTimestamp {
+func (s *SiteWorkspaceResource) GetSecondFactorRequiredAt() NilTimestamp {
 	return s.SecondFactorRequiredAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
-func (s *SiteWorkspaceResource) GetSecondFactorGraceEndsAt() OptNilTimestamp {
+func (s *SiteWorkspaceResource) GetSecondFactorGraceEndsAt() NilTimestamp {
 	return s.SecondFactorGraceEndsAt
 }
 
 // GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteWorkspaceResource) GetSecondFactorRequirementGraceEndsAt() OptNilTimestamp {
+func (s *SiteWorkspaceResource) GetSecondFactorRequirementGraceEndsAt() NilTimestamp {
 	return s.SecondFactorRequirementGraceEndsAt
 }
 
 // GetSendCap returns the value of SendCap.
-func (s *SiteWorkspaceResource) GetSendCap() OptNilSendCap {
+func (s *SiteWorkspaceResource) GetSendCap() NilSendCap {
 	return s.SendCap
 }
 
@@ -45558,17 +45462,17 @@ func (s *SiteWorkspaceResource) SetPermissions(val []Permission) {
 }
 
 // SetSuspendedAt sets the value of SuspendedAt.
-func (s *SiteWorkspaceResource) SetSuspendedAt(val OptNilTimestamp) {
+func (s *SiteWorkspaceResource) SetSuspendedAt(val NilTimestamp) {
 	s.SuspendedAt = val
 }
 
 // SetSuspensionReason sets the value of SuspensionReason.
-func (s *SiteWorkspaceResource) SetSuspensionReason(val OptNilString) {
+func (s *SiteWorkspaceResource) SetSuspensionReason(val NilString) {
 	s.SuspensionReason = val
 }
 
 // SetSupportEmail sets the value of SupportEmail.
-func (s *SiteWorkspaceResource) SetSupportEmail(val OptNilString) {
+func (s *SiteWorkspaceResource) SetSupportEmail(val NilString) {
 	s.SupportEmail = val
 }
 
@@ -45603,22 +45507,22 @@ func (s *SiteWorkspaceResource) SetHolds(val []SiteWorkspaceHold) {
 }
 
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
-func (s *SiteWorkspaceResource) SetSecondFactorRequiredAt(val OptNilTimestamp) {
+func (s *SiteWorkspaceResource) SetSecondFactorRequiredAt(val NilTimestamp) {
 	s.SecondFactorRequiredAt = val
 }
 
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
-func (s *SiteWorkspaceResource) SetSecondFactorGraceEndsAt(val OptNilTimestamp) {
+func (s *SiteWorkspaceResource) SetSecondFactorGraceEndsAt(val NilTimestamp) {
 	s.SecondFactorGraceEndsAt = val
 }
 
 // SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
-func (s *SiteWorkspaceResource) SetSecondFactorRequirementGraceEndsAt(val OptNilTimestamp) {
+func (s *SiteWorkspaceResource) SetSecondFactorRequirementGraceEndsAt(val NilTimestamp) {
 	s.SecondFactorRequirementGraceEndsAt = val
 }
 
 // SetSendCap sets the value of SendCap.
-func (s *SiteWorkspaceResource) SetSendCap(val OptNilSendCap) {
+func (s *SiteWorkspaceResource) SetSendCap(val NilSendCap) {
 	s.SendCap = val
 }
 
@@ -46153,12 +46057,12 @@ func (s *SmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 type SmsConfirmation struct {
 	// How the consent was obtained.
 	Provenance ConfirmationProvenance `json:"provenance"`
-	// The consent wording the person was shown; absent when the confirmation carries no evidence.
-	Wording OptNilString `json:"wording"`
-	// Where the consent was collected; absent when the confirmation carries no evidence.
-	Source OptNilString `json:"source"`
-	// The brand the person agreed to hear from; absent when the confirmation carries no evidence.
-	Brand OptNilString `json:"brand"`
+	// The consent wording the person was shown; null when the confirmation carries no evidence.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected; null when the confirmation carries no evidence.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from; null when the confirmation carries no evidence.
+	Brand NilString `json:"brand"`
 	// When the consent was recorded.
 	ConfirmedAt Timestamp `json:"confirmedAt"`
 }
@@ -46169,17 +46073,17 @@ func (s *SmsConfirmation) GetProvenance() ConfirmationProvenance {
 }
 
 // GetWording returns the value of Wording.
-func (s *SmsConfirmation) GetWording() OptNilString {
+func (s *SmsConfirmation) GetWording() NilString {
 	return s.Wording
 }
 
 // GetSource returns the value of Source.
-func (s *SmsConfirmation) GetSource() OptNilString {
+func (s *SmsConfirmation) GetSource() NilString {
 	return s.Source
 }
 
 // GetBrand returns the value of Brand.
-func (s *SmsConfirmation) GetBrand() OptNilString {
+func (s *SmsConfirmation) GetBrand() NilString {
 	return s.Brand
 }
 
@@ -46194,17 +46098,17 @@ func (s *SmsConfirmation) SetProvenance(val ConfirmationProvenance) {
 }
 
 // SetWording sets the value of Wording.
-func (s *SmsConfirmation) SetWording(val OptNilString) {
+func (s *SmsConfirmation) SetWording(val NilString) {
 	s.Wording = val
 }
 
 // SetSource sets the value of Source.
-func (s *SmsConfirmation) SetSource(val OptNilString) {
+func (s *SmsConfirmation) SetSource(val NilString) {
 	s.Source = val
 }
 
 // SetBrand sets the value of Brand.
-func (s *SmsConfirmation) SetBrand(val OptNilString) {
+func (s *SmsConfirmation) SetBrand(val NilString) {
 	s.Brand = val
 }
 
@@ -46217,41 +46121,41 @@ func (s *SmsConfirmation) SetConfirmedAt(val Timestamp) {
 // keyed by the number.
 // Ref: #/components/schemas/SmsConsent
 type SmsConsent struct {
-	// The contact's phone in E.164; absent when it has none, and then nothing else is.
-	Phone OptNilString `json:"phone"`
-	// The phone's SMS Confirmation; absent when the number never consented, and a text does not go to it.
-	Confirmation OptNilSmsConfirmation `json:"confirmation"`
-	// The phone's opt-out of every SMS of the Workspace; absent while it has none.
-	OptOut OptNilSmsOptOut `json:"optOut"`
+	// The contact's phone in E.164; null when it has none, and then nothing else is.
+	Phone NilString `json:"phone"`
+	// The phone's SMS Confirmation; null when the number never consented, and a text does not go to it.
+	Confirmation NilSmsConfirmation `json:"confirmation"`
+	// The phone's opt-out of every SMS of the Workspace; null while it has none.
+	OptOut NilSmsOptOut `json:"optOut"`
 }
 
 // GetPhone returns the value of Phone.
-func (s *SmsConsent) GetPhone() OptNilString {
+func (s *SmsConsent) GetPhone() NilString {
 	return s.Phone
 }
 
 // GetConfirmation returns the value of Confirmation.
-func (s *SmsConsent) GetConfirmation() OptNilSmsConfirmation {
+func (s *SmsConsent) GetConfirmation() NilSmsConfirmation {
 	return s.Confirmation
 }
 
 // GetOptOut returns the value of OptOut.
-func (s *SmsConsent) GetOptOut() OptNilSmsOptOut {
+func (s *SmsConsent) GetOptOut() NilSmsOptOut {
 	return s.OptOut
 }
 
 // SetPhone sets the value of Phone.
-func (s *SmsConsent) SetPhone(val OptNilString) {
+func (s *SmsConsent) SetPhone(val NilString) {
 	s.Phone = val
 }
 
 // SetConfirmation sets the value of Confirmation.
-func (s *SmsConsent) SetConfirmation(val OptNilSmsConfirmation) {
+func (s *SmsConsent) SetConfirmation(val NilSmsConfirmation) {
 	s.Confirmation = val
 }
 
 // SetOptOut sets the value of OptOut.
-func (s *SmsConsent) SetOptOut(val OptNilSmsOptOut) {
+func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
 	s.OptOut = val
 }
 
@@ -46669,9 +46573,9 @@ type SmtpConfig struct {
 	Kind     SmtpConfigKind `json:"kind"`
 	Host     string         `json:"host"`
 	Port     int32          `json:"port"`
-	Username OptNilString   `json:"username"`
+	Username NilString      `json:"username"`
 	From     EmailAddress   `json:"from"`
-	FromName OptNilString   `json:"fromName"`
+	FromName NilString      `json:"fromName"`
 }
 
 // GetKind returns the value of Kind.
@@ -46690,7 +46594,7 @@ func (s *SmtpConfig) GetPort() int32 {
 }
 
 // GetUsername returns the value of Username.
-func (s *SmtpConfig) GetUsername() OptNilString {
+func (s *SmtpConfig) GetUsername() NilString {
 	return s.Username
 }
 
@@ -46700,7 +46604,7 @@ func (s *SmtpConfig) GetFrom() EmailAddress {
 }
 
 // GetFromName returns the value of FromName.
-func (s *SmtpConfig) GetFromName() OptNilString {
+func (s *SmtpConfig) GetFromName() NilString {
 	return s.FromName
 }
 
@@ -46720,7 +46624,7 @@ func (s *SmtpConfig) SetPort(val int32) {
 }
 
 // SetUsername sets the value of Username.
-func (s *SmtpConfig) SetUsername(val OptNilString) {
+func (s *SmtpConfig) SetUsername(val NilString) {
 	s.Username = val
 }
 
@@ -46730,7 +46634,7 @@ func (s *SmtpConfig) SetFrom(val EmailAddress) {
 }
 
 // SetFromName sets the value of FromName.
-func (s *SmtpConfig) SetFromName(val OptNilString) {
+func (s *SmtpConfig) SetFromName(val NilString) {
 	s.FromName = val
 }
 
@@ -48367,13 +48271,13 @@ type TelegramBroadcastContent struct {
 	// The message text in Telegram's HTML subset, with Liquid merge tags.
 	Text string `json:"text"`
 	// The https image sent with the message, its caption being the text; null for a text message.
-	ImageUrl OptNilString `json:"imageUrl"`
+	ImageUrl NilString `json:"imageUrl"`
 	// The link buttons under the message, one per row, in order.
 	Buttons []TelegramButton `json:"buttons"`
 	// Whether a link in the text unfolds a preview.
 	LinkPreview bool `json:"linkPreview"`
 	// The label of the unsubscribe button under the message; null for none.
-	UnsubscribeButton OptNilString `json:"unsubscribeButton"`
+	UnsubscribeButton NilString `json:"unsubscribeButton"`
 }
 
 // GetChannel returns the value of Channel.
@@ -48387,7 +48291,7 @@ func (s *TelegramBroadcastContent) GetText() string {
 }
 
 // GetImageUrl returns the value of ImageUrl.
-func (s *TelegramBroadcastContent) GetImageUrl() OptNilString {
+func (s *TelegramBroadcastContent) GetImageUrl() NilString {
 	return s.ImageUrl
 }
 
@@ -48402,7 +48306,7 @@ func (s *TelegramBroadcastContent) GetLinkPreview() bool {
 }
 
 // GetUnsubscribeButton returns the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) GetUnsubscribeButton() OptNilString {
+func (s *TelegramBroadcastContent) GetUnsubscribeButton() NilString {
 	return s.UnsubscribeButton
 }
 
@@ -48417,7 +48321,7 @@ func (s *TelegramBroadcastContent) SetText(val string) {
 }
 
 // SetImageUrl sets the value of ImageUrl.
-func (s *TelegramBroadcastContent) SetImageUrl(val OptNilString) {
+func (s *TelegramBroadcastContent) SetImageUrl(val NilString) {
 	s.ImageUrl = val
 }
 
@@ -48432,7 +48336,7 @@ func (s *TelegramBroadcastContent) SetLinkPreview(val bool) {
 }
 
 // SetUnsubscribeButton sets the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) SetUnsubscribeButton(val OptNilString) {
+func (s *TelegramBroadcastContent) SetUnsubscribeButton(val NilString) {
 	s.UnsubscribeButton = val
 }
 
@@ -49495,11 +49399,11 @@ type TrackingDomainResource struct {
 	// needs both (ADR 0173).
 	OwnershipRecord DnsRecord `json:"ownershipRecord"`
 	// When the host first served (null = never): only a host that served is retired rather than deleted.
-	ServedAt OptNilTimestamp `json:"servedAt"`
+	ServedAt NilTimestamp `json:"servedAt"`
 	// When the host was most recently checked (null = never).
-	LastCheckedAt OptNilTimestamp `json:"lastCheckedAt"`
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
 	// When the state most recently changed (null = never).
-	StateChangedAt OptNilTimestamp `json:"stateChangedAt"`
+	StateChangedAt NilTimestamp `json:"stateChangedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -49542,17 +49446,17 @@ func (s *TrackingDomainResource) GetOwnershipRecord() DnsRecord {
 }
 
 // GetServedAt returns the value of ServedAt.
-func (s *TrackingDomainResource) GetServedAt() OptNilTimestamp {
+func (s *TrackingDomainResource) GetServedAt() NilTimestamp {
 	return s.ServedAt
 }
 
 // GetLastCheckedAt returns the value of LastCheckedAt.
-func (s *TrackingDomainResource) GetLastCheckedAt() OptNilTimestamp {
+func (s *TrackingDomainResource) GetLastCheckedAt() NilTimestamp {
 	return s.LastCheckedAt
 }
 
 // GetStateChangedAt returns the value of StateChangedAt.
-func (s *TrackingDomainResource) GetStateChangedAt() OptNilTimestamp {
+func (s *TrackingDomainResource) GetStateChangedAt() NilTimestamp {
 	return s.StateChangedAt
 }
 
@@ -49602,17 +49506,17 @@ func (s *TrackingDomainResource) SetOwnershipRecord(val DnsRecord) {
 }
 
 // SetServedAt sets the value of ServedAt.
-func (s *TrackingDomainResource) SetServedAt(val OptNilTimestamp) {
+func (s *TrackingDomainResource) SetServedAt(val NilTimestamp) {
 	s.ServedAt = val
 }
 
 // SetLastCheckedAt sets the value of LastCheckedAt.
-func (s *TrackingDomainResource) SetLastCheckedAt(val OptNilTimestamp) {
+func (s *TrackingDomainResource) SetLastCheckedAt(val NilTimestamp) {
 	s.LastCheckedAt = val
 }
 
 // SetStateChangedAt sets the value of StateChangedAt.
-func (s *TrackingDomainResource) SetStateChangedAt(val OptNilTimestamp) {
+func (s *TrackingDomainResource) SetStateChangedAt(val NilTimestamp) {
 	s.StateChangedAt = val
 }
 

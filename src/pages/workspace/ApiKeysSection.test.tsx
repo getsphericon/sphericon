@@ -84,6 +84,9 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 const REVOKE_FAILED = 'Failed to revoke token'
 
 const token: SiteApiTokenResource = {
+  lastUsedAt: null,
+  expiresAt: null,
+  revokedAt: null,
   id: testId(2),
   name: 'CI',
   prefix: 'newprefix',

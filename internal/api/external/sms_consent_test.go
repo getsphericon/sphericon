@@ -35,11 +35,11 @@ func TestAnAPIClientReadsAContactsSMSConfirmationAndOptOut(t *testing.T) {
 
 	none := before
 	assert.Equal(t, fixtures.ContactKrustyTexterPhone, none.Phone.Value)
-	assert.False(t, none.Confirmation.Set, "no consent yet")
-	assert.False(t, none.OptOut.Set, "no opt-out yet")
+	assert.True(t, none.Confirmation.Null, "no consent yet")
+	assert.True(t, none.OptOut.Null, "no opt-out yet")
 
 	consent := confirmed
-	require.True(t, consent.Confirmation.Set)
+	require.False(t, consent.Confirmation.Null)
 	evidence := consent.Confirmation.Value
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, evidence.Provenance)
 	assert.Equal(t, "Yes, text me offers from Krusty. Reply STOP to opt out.", evidence.Wording.Value)
@@ -49,9 +49,9 @@ func TestAnAPIClientReadsAContactsSMSConfirmationAndOptOut(t *testing.T) {
 	assert.False(t, confirmedAt.IsZero(), "when the number consented")
 
 	optedOut := stopped
-	require.True(t, optedOut.OptOut.Set, "opted out")
+	require.False(t, optedOut.OptOut.Null, "opted out")
 	assert.Equal(t, externalapi.OptOutViaManual, optedOut.OptOut.Value.Via)
-	assert.False(t, optedOut.Confirmation.Set, "the opt-out ended the consent")
+	assert.True(t, optedOut.Confirmation.Null, "the opt-out ended the consent")
 }
 
 func TestReadingSMSConsentNeedsContactsReadAndStaysInTheWorkspace(t *testing.T) {

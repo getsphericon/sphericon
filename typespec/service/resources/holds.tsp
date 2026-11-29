@@ -14,8 +14,8 @@ model HoldResource {
   /** The message shown to the Workspace Owner, as given */
   message: string;
 
-  /** Where the Workspace's Owners and Admins can resolve the hold; absent when none was given */
-  actionUrl?: string | null;
+  /** Where the Workspace's Owners and Admins can resolve the hold; null when none was given */
+  actionUrl: string | null;
 
   /** When the hold stops freezing sending unless its setter renews it */
   expiresAt: Timestamp;

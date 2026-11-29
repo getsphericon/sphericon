@@ -106,19 +106,19 @@ model EmailBroadcastContent {
   subject: string;
 
   /** Sender display name (defaults to the integration's) */
-  fromName?: string | null;
+  fromName: string | null;
 
   /** Sender email address (defaults to the integration's) */
-  fromEmail?: EmailAddress | null;
+  fromEmail: EmailAddress | null;
 
   /** HTML body with Liquid merge tags */
   body: string;
 
   /** The editor's JSON document the body was built from; null when the body was written as HTML */
-  doc?: EditorDocument | null;
+  doc: EditorDocument | null;
 
   /** Version of the editor that rendered the document; null with it */
-  editorVersion?: string | null;
+  editorVersion: string | null;
 }
 
 /** Telegram's content of a Broadcast as stored */
@@ -130,7 +130,7 @@ model TelegramBroadcastContent {
   text: string;
 
   /** The https image sent with the message, its caption being the text; null for a text message */
-  imageUrl?: string | null;
+  imageUrl: string | null;
 
   /** The link buttons under the message, one per row, in order */
   buttons: TelegramButton[];
@@ -139,7 +139,7 @@ model TelegramBroadcastContent {
   linkPreview: boolean;
 
   /** The label of the unsubscribe button under the message; null for none */
-  unsubscribeButton?: string | null;
+  unsubscribeButton: string | null;
 }
 
 /** SMS's content of a Broadcast as stored */

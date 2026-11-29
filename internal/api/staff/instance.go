@@ -6,6 +6,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // StaffInstanceSetDefaultSendCap sets the Send cap of new Workspaces as the signed-in Staff member
@@ -36,9 +37,7 @@ func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params sta
 		return nil, err
 	}
 	out := &staffapi.StaffInstanceAuditEntryList{Items: mapper.InstanceAuditEntriesToResources(page.Entries)}
-	if page.Next != "" {
-		out.NextCursor = staffapi.NewOptNilString(page.Next)
-	}
+	out.NextCursor = convert.NilNonZero[staffapi.NilString](page.Next)
 	return out, nil
 }
 

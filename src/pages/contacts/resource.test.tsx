@@ -16,7 +16,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -220,7 +220,7 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: { ...LOADED_CONTACT, ...TIMESTAMPS } }),
+    handleSiteContactsGet({ body: { ...NO_CONTACT_FIELDS, ...LOADED_CONTACT, ...TIMESTAMPS } }),
     handleSiteContactsUpdate(
       recording(bodies, { ...LOADED_CONTACT, firstName: 'Grace', tags: [] }),
     ),

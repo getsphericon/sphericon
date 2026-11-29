@@ -179,7 +179,7 @@ func Nil[N any, T any, P interface {
 }
 
 // NilVia is Nil of v mapped through f, null when v is nil: a nullable object goes through its
-// converter's method, NilVia[siteapi.OptNilSendCap](v, c.SendCapToResource).
+// converter's method, NilVia[siteapi.NilSendCap](v, c.SendCapToResource).
 func NilVia[N any, S any, T any, P interface {
 	*N
 	SetTo(v T)
@@ -198,9 +198,9 @@ type setter[O any, T any] interface {
 }
 
 // Opt is the ogen Opt* or OptNil* value O of v (OptString, OptNilTimestamp, ...): absent when v is
-// nil, never null. As with Nil, every surface's package has its own O, so its mapper names the
-// type and the rule stays here. A named contract scalar takes a converted pointer:
-// Opt[siteapi.OptNilEmailAddress]((*siteapi.EmailAddress)(v)).
+// nil. A response never has an OptNil* (ADR 0197): it says null with Nil. As with Nil, every
+// surface's package has its own O, so its mapper names the type and the rule stays here. A named
+// contract scalar takes a converted pointer: Opt[siteapi.OptEmailAddress]((*siteapi.EmailAddress)(v)).
 func Opt[O any, T any, P setter[O, T]](v *T) O {
 	var o O
 	if v != nil {
@@ -230,6 +230,20 @@ func OptNonZero[O any, T comparable, P setter[O, T]](v T) O {
 	return Opt[O, T, P](&v)
 }
 
+// NilNonZero is the ogen Nil* value N of v, null when v is its zero value: an empty text a
+// response says as null rather than "".
+func NilNonZero[N any, T comparable, P interface {
+	*N
+	SetTo(v T)
+	SetToNull()
+}](v T) N {
+	var zero T
+	if v == zero {
+		return Nil[N, T, P](nil)
+	}
+	return Nil[N, T, P](&v)
+}
+
 // Document is a stored document (a jsonb column's Go value, ADR 0169) as the contract's typed model
 // T: the document's JSON read by T's own decoder. A stored document is checked when it is written,
 // so one T refuses is a broken row, and the error fails the response that reads it.
@@ -255,6 +269,18 @@ func OptObject[O any, M ~map[string]jx.Raw, P setter[O, M]](m M) O {
 		return o
 	}
 	return Opt[O, M, P](&m)
+}
+
+// NilObject is the ogen Nil* value N of an opaque object, null when m is nil.
+func NilObject[N any, M ~map[string]jx.Raw, P interface {
+	*N
+	SetTo(v M)
+	SetToNull()
+}](m M) N {
+	if m == nil {
+		return Nil[N, M, P](nil)
+	}
+	return Nil[N, M, P](&m)
 }
 
 // RawObject is a stored JSON object as an ogen Record<unknown> (the reverse of RawMap): nil when it

@@ -55,7 +55,7 @@ func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {
 	assert.Equal(t, staffeeapi.SignupGoalMigrating, got.MainGoal)
 	assert.Equal(t, staffeeapi.SignupSourceOther, got.HeardFrom.Value)
 	assert.Equal(t, "A newsletter", got.HeardFromOtherText.Value)
-	assert.False(t, got.RoleOtherText.IsSet())
+	assert.True(t, got.RoleOtherText.IsNull())
 }
 
 func TestASkippedOptionalQuestionIsAbsentFromAUsersAnswers(t *testing.T) {
@@ -65,7 +65,7 @@ func TestASkippedOptionalQuestionIsAbsentFromAUsersAnswers(t *testing.T) {
 	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: fixtures.SurveyAnsweredBobID})
 	require.NoError(t, err)
 
-	assert.False(t, got.HeardFrom.IsSet())
+	assert.True(t, got.HeardFrom.IsNull())
 }
 
 func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {

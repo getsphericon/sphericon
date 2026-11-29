@@ -151,11 +151,11 @@ export type AuditTarget = {
   /**
    * The target's id
    */
-  id?: string | null;
+  id: string | null;
   /**
-   * Name snapshot taken when the entry was written; absent for a Contact
+   * Name snapshot taken when the entry was written; null for a Contact
    */
-  name?: string | null;
+  name: string | null;
 };
 
 /**
@@ -440,19 +440,19 @@ export type StaffAbuse = {
   /**
    * When a Staff member last lifted a suspension; the detector counts only Events after it
    */
-  clearedAt?: Timestamp | null;
+  clearedAt: Timestamp | null;
   /**
-   * When the owners were told of the current warning; absent outside an episode
+   * When the owners were told of the current warning; null outside an episode
    */
-  warningNotifiedAt?: Timestamp | null;
+  warningNotifiedAt: Timestamp | null;
   /**
    * When the owners were last told of a suspension
    */
-  freezeNotifiedAt?: Timestamp | null;
+  freezeNotifiedAt: Timestamp | null;
   /**
    * Present while the Workspace is in the warning tier, computed now
    */
-  warning?: AbuseWarning | null;
+  warning: AbuseWarning | null;
 };
 
 /**
@@ -464,13 +464,13 @@ export type StaffAuditActor = {
    */
   kind: StaffAuditActorKind;
   /**
-   * The actor's id (a User id or an API token id); absent for the system and a staff member
+   * The actor's id (a User id or an API token id); null for the system and a staff member
    */
-  id?: string | null;
+  id: string | null;
   /**
    * Display name snapshot taken when the entry was written
    */
-  name?: string | null;
+  name: string | null;
 };
 
 /**
@@ -495,9 +495,9 @@ export type StaffAuditActorKind = typeof StaffAuditActorKind[keyof typeof StaffA
 export type StaffAuditEntryList = {
   items: Array<StaffAuditEntryResource>;
   /**
-   * Pass as `cursor` for the next page; absent on the last page
+   * Pass as `cursor` for the next page; null on the last page
    */
-  nextCursor?: string | null;
+  nextCursor: string | null;
 };
 
 /**
@@ -527,19 +527,19 @@ export type StaffAuditEntryResource = {
   /**
    * Before/after of the changed fields; secrets appear as changed only
    */
-  diff?: JsonObject | null;
+  diff: JsonObject | null;
   /**
    * Request id of the change
    */
-  requestId?: string | null;
+  requestId: string | null;
   /**
    * Client address of the change
    */
-  ip?: string | null;
+  ip: string | null;
   /**
    * Client user agent of the change
    */
-  userAgent?: string | null;
+  userAgent: string | null;
 };
 
 /**
@@ -616,9 +616,9 @@ export type StaffHold = {
    */
   setBy: string;
   /**
-   * Where an Owner or Admin can resolve the hold, as the setter gave it; absent when none was given
+   * Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given
    */
-  actionUrl?: string | null;
+  actionUrl: string | null;
 };
 
 /**
@@ -753,7 +753,7 @@ export type StaffSignupSurveyResponseResource = {
   /**
    * What the User does, when `role` is `other`
    */
-  roleOtherText?: string | null;
+  roleOtherText: string | null;
   /**
    * How many people work at the User's company
    */
@@ -761,7 +761,7 @@ export type StaffSignupSurveyResponseResource = {
   /**
    * The company size, when `companySize` is `other`
    */
-  companySizeOtherText?: string | null;
+  companySizeOtherText: string | null;
   /**
    * What the User mainly wants to do with the product
    */
@@ -769,15 +769,15 @@ export type StaffSignupSurveyResponseResource = {
   /**
    * The main goal, when `mainGoal` is `other`
    */
-  mainGoalOtherText?: string | null;
+  mainGoalOtherText: string | null;
   /**
-   * Where the User heard about the product; absent when the optional question was skipped
+   * Where the User heard about the product; null when the optional question was skipped
    */
-  heardFrom?: SignupSource | null;
+  heardFrom: SignupSource | null;
   /**
    * Where the User heard about the product, when `heardFrom` is `other`
    */
-  heardFromOtherText?: string | null;
+  heardFromOtherText: string | null;
   /**
    * When the User answered
    */
@@ -809,7 +809,7 @@ export type StaffSuspension = {
   /**
    * Why, as given by the actor
    */
-  reason?: string | null;
+  reason: string | null;
 };
 
 /**
@@ -820,7 +820,7 @@ export type StaffSuspensionActor = {
   /**
    * The Staff member id; present only for the `staff` kind
    */
-  id?: string | null;
+  id: string | null;
 };
 
 /**
@@ -863,15 +863,15 @@ export type StaffWorkspaceDetailResource = {
   /**
    * When the Workspace was deleted; present from deletion until a restore (ADR 0043)
    */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
   /**
    * When the Workspace's data was erased; the row stays as a tombstone
    */
-  erasedAt?: Timestamp | null;
+  erasedAt: Timestamp | null;
   /**
    * Present only while sending is suspended
    */
-  suspension?: StaffSuspension | null;
+  suspension: StaffSuspension | null;
   /**
    * Exempt from the abuse detector (set by a Staff member)
    */
@@ -909,15 +909,15 @@ export type StaffWorkspaceResource = {
   /**
    * When the Workspace was deleted; present from deletion until a restore (ADR 0043)
    */
-  discardedAt?: Timestamp | null;
+  discardedAt: Timestamp | null;
   /**
    * When the Workspace's data was erased; the row stays as a tombstone
    */
-  erasedAt?: Timestamp | null;
+  erasedAt: Timestamp | null;
   /**
    * Present only while sending is suspended
    */
-  suspension?: StaffSuspension | null;
+  suspension: StaffSuspension | null;
   /**
    * Exempt from the abuse detector (set by a Staff member)
    */

@@ -27,7 +27,7 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.Contains(t, res.Body, "Hello {{ first_name }}")
-	assert.True(t, res.Doc.Set && !res.Doc.Null, "the response carries the document")
+	assert.False(t, res.Doc.Null, "the response carries the document")
 	assert.Equal(t, emaildoc.EditorVersion(), res.EditorVersion.Value)
 
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
@@ -55,7 +55,7 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	clr, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: sub.Revision, Body: siteapi.NewOptString("<p>Plain</p>")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
-	assert.False(t, clr.Doc.Set && !clr.Doc.Null, "the response carries no document")
+	assert.True(t, clr.Doc.Null, "the response carries no document")
 	row = env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
 	assert.Empty(t, row.Doc)
 	assert.Nil(t, row.EditorVersion)

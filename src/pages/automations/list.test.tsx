@@ -24,6 +24,7 @@ const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 const NOW = '2026-01-01T00:00:00Z'
 
 const WELCOME: SiteAutomationResource = {
+  archivedAt: null,
   revision: 1,
   id: testId(1),
   name: 'Welcome flow',

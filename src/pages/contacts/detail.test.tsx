@@ -25,7 +25,12 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { page, testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  page,
+  testId,
+  workspace as workspacePayload,
+  NO_CONTACT_FIELDS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -48,6 +53,7 @@ const DETAIL_ROUTE = routeMount(contactsDetailRoute, {
 const NOW = '2026-01-01T00:00:00Z'
 
 const ADA: SiteContactResource = {
+  ...NO_CONTACT_FIELDS,
   id: testId(9),
   revision: 1,
   email: 'ada@example.com',
@@ -64,7 +70,7 @@ beforeEach(() => {
   worker.use(
     holding([]),
     handleSiteTelegramListBindings({ body: [] }),
-    handleSiteSmsConsentsGet({ body: {} }),
+    handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
     handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
     handleSiteIntegrationsList({ body: [] }),
   )
@@ -398,6 +404,7 @@ test('lists the tags of the contact', async () => {
 })
 
 const BOT: SiteIntegrationResource = {
+  discardedAt: null,
   id: testId(9),
   name: 'Acme bot',
   channel: 'telegram',
@@ -490,7 +497,7 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({ body: { phone: '+14155550810' } }),
+    handleSiteSmsConsentsGet({ body: { confirmation: null, optOut: null, phone: '+14155550810' } }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
     handleSiteSmsConsentsOptOut(() => {
       optOuts += 1
@@ -523,8 +530,15 @@ test('a consent texted with START carries no evidence, so its evidence rows show
     NO_EVENTS,
     handleSiteSmsConsentsGet({
       body: {
+        optOut: null,
         phone: '+14155550810',
-        confirmation: { provenance: 'keyword', confirmedAt: NOW },
+        confirmation: {
+          wording: null,
+          source: null,
+          brand: null,
+          provenance: 'keyword',
+          confirmedAt: NOW,
+        },
       },
     }),
   )
@@ -539,6 +553,8 @@ test('a consent texted with START carries no evidence, so its evidence rows show
 })
 
 const ADA_TRACKING: EngagementTrackingConsent = {
+  provenance: null,
+  updatedAt: null,
   channel: 'email',
   destination: 'ada@example.com',
   state: 'default',

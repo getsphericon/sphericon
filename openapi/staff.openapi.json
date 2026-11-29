@@ -1121,7 +1121,7 @@
       },
       "StaffInstanceAuditEntryList": {
         "type": "object",
-        "required": ["items"],
+        "required": ["items", "nextCursor"],
         "properties": {
           "items": {
             "type": "array",
@@ -1132,7 +1132,7 @@
           "nextCursor": {
             "type": "string",
             "nullable": true,
-            "description": "Pass as `cursor` for the next page; absent on the last page"
+            "description": "Pass as `cursor` for the next page; null on the last page"
           }
         },
         "description": "A page of the Instance audit log, newest first"

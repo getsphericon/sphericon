@@ -44,6 +44,7 @@ const member: SiteMembershipResource = {
 }
 
 const invitation: SiteInvitationResource = {
+  invitedByEmail: null,
   id: testId(5),
   email: 'new@example.com',
   role: 'admin',

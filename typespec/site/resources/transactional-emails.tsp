@@ -44,13 +44,13 @@ model SiteTransactionalEmailResource {
   templateId: EntityId;
 
   /** The contact this destination resolved to, when one existed */
-  contactId?: EntityId | null;
+  contactId: EntityId | null;
 
   /** Outcome of the send */
   status: SiteTransactionalEmailStatus;
 
   /** Provider error message, present when status is `failed` */
-  error?: string | null;
+  error: string | null;
 
   /** True when the send went through a Test inbox: captured, not delivered */
   captured: boolean;

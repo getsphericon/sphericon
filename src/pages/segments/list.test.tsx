@@ -23,6 +23,7 @@ const VIPS = {
   name: 'VIP customers',
   condition: EMPTY_CONDITION,
   revision: 1,
+  archivedAt: null,
   ...TIMESTAMPS,
 }
 const TRIAL = {
@@ -30,6 +31,7 @@ const TRIAL = {
   name: 'Trial users',
   condition: EMPTY_CONDITION,
   revision: 1,
+  archivedAt: null,
   ...TIMESTAMPS,
 }
 

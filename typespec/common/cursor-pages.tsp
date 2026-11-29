@@ -10,12 +10,12 @@ namespace Sphericon;
 // model: a query parameter spread from a named model is emitted as a shared parameter named after
 // that model, and these are emitted inline in each operation.
 
-/** A page of a list read by cursor that ends: `nextCursor` is absent on the last page */
+/** A page of a list read by cursor that ends: `nextCursor` is null on the last page */
 model CursorPage<T> {
   items: T[];
 
-  /** Pass as `cursor` for the next page; absent on the last page */
-  nextCursor?: string | null;
+  /** Pass as `cursor` for the next page; null on the last page */
+  nextCursor: string | null;
 }
 
 /** The query of a list read by `CursorPage` */

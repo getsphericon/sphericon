@@ -41,6 +41,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
   worker.use(
     handleSiteAutomationsGet({
       body: {
+        archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
         status: 'active',
@@ -123,6 +124,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   worker.use(
     handleSiteAutomationsGet({
       body: {
+        archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
         status: 'active',
@@ -186,6 +188,7 @@ test('shows the orders and the net revenue credited to the automation', async ()
   worker.use(
     handleSiteAutomationsGet({
       body: {
+        archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
         status: 'active',
@@ -235,6 +238,7 @@ test('shows the orders and the net revenue credited to the automation', async ()
 
 // An active Automation with a draft above its live version (ADR 0065).
 const PENDING: SiteAutomationResource = {
+  archivedAt: null,
   id: testId(1),
   name: 'Welcome series',
   status: 'active',

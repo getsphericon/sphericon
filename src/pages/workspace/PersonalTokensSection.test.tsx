@@ -22,6 +22,7 @@ const workspace: SiteWorkspaceResource = workspacePayload({
 })
 
 const token: SitePersonalTokenResource = {
+  expiresAt: null,
   id: testId(9),
   name: 'Import script',
   prefix: 'omk_pt12',

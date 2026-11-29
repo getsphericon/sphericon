@@ -20,13 +20,17 @@ func (h *ServiceHandlers) ServiceUserFeedList(ctx context.Context, params servic
 // userFeedItem is a feed entry as a resource: a tombstone, or the User with the mailings consent
 // the entry carries.
 func userFeedItem(e workspaceoversight.UserFeedEntry) serviceapi.ServiceUserResource {
+	null := serviceapi.NilTimestamp{Null: true}
 	if e.Tombstone != nil {
-		return serviceMapper.TombstoneToResource(e.Tombstone)
+		item := serviceMapper.TombstoneToResource(e.Tombstone)
+		item.EmailVerifiedAt, item.MailingsConsentChangedAt = null, null
+		return item
 	}
 	item := serviceMapper.UserToResource(e.User)
+	item.DeletedAt, item.MailingsConsentChangedAt = null, null
 	if e.Mailing != nil {
 		item.MailingsConsent = e.Mailing.Accepted
-		item.MailingsConsentChangedAt = serviceapi.NewOptNilTimestamp(serviceapi.Timestamp(e.Mailing.DecidedAt))
+		item.MailingsConsentChangedAt = serviceapi.NewNilTimestamp(serviceapi.Timestamp(e.Mailing.DecidedAt))
 	}
 	return item
 }

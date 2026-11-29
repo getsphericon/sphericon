@@ -18,6 +18,8 @@ const SENT = {
   destination: 'alice@example.com',
   status: 'sent' as const,
   captured: false,
+  contactId: null,
+  error: null,
   createdAt: '2026-03-04T10:15:00Z',
 }
 const FAILED = {
@@ -27,6 +29,7 @@ const FAILED = {
   destination: 'bob@example.com',
   status: 'failed' as const,
   captured: false,
+  contactId: null,
   error: 'mailbox full',
   createdAt: '2026-03-05T11:30:00Z',
 }

@@ -8,7 +8,13 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { EMPTY_CONDITION, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import {
+  EMPTY_CONDITION,
+  testId,
+  TIMESTAMPS,
+  workspace,
+  NO_CONTACT_FIELDS,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -22,11 +28,12 @@ beforeEach(() => {
 })
 
 function contact(id: number, email: string): SiteContactResource {
-  return { id: testId(id), email, tags: [], revision: 1, ...TIMESTAMPS }
+  return { ...NO_CONTACT_FIELDS, id: testId(id), email, tags: [], revision: 1, ...TIMESTAMPS }
 }
 
 const SEGMENT = handleSiteSegmentsGet({
   body: {
+    archivedAt: null,
     id: testId(1),
     name: 'VIP customers',
     condition: EMPTY_CONDITION,
@@ -38,7 +45,9 @@ const SEGMENT = handleSiteSegmentsGet({
 test('shows the segment name and the contacts it matches', async () => {
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList({ body: { items: [contact(7, 'vip@example.com')] } }),
+    handleSiteSegmentContactsList({
+      body: { nextCursor: null, items: [contact(7, 'vip@example.com')] },
+    }),
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -74,7 +83,7 @@ test('loading more reads the next page by its cursor, below the first', async ()
 })
 
 test('says so when no contact matches', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { items: [] } }))
+  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }))
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 

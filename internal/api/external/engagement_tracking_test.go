@@ -91,7 +91,7 @@ func TestADestinationWithNoConsentReadsAsTheDefault(t *testing.T) {
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 
 	assert.Equal(t, externalapi.EngagementTrackingReadingDefault, read.State)
-	assert.False(t, read.Provenance.Set)
+	assert.True(t, read.Provenance.Null)
 	assert.Equal(t, externalapi.EngagementTrackingDecisionTrack, read.Effective)
 }
 

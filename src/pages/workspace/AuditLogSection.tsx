@@ -530,7 +530,7 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
   const current = filterActorValue(filter)
   const actors =
     current && filter.actorKind && !facets.actors.some((actor) => actorValue(actor) === current)
-      ? [...facets.actors, { kind: filter.actorKind, id: filter.actorId ?? null }]
+      ? [...facets.actors, { kind: filter.actorKind, id: filter.actorId ?? null, name: null }]
       : facets.actors
   const actorGroups = zAuditActorKind.options.flatMap((kind) => {
     const items = actors

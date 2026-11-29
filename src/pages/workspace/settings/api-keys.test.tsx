@@ -74,6 +74,9 @@ test('renames an API key from its row menu', async () => {
     prefix: 'omk_ab12',
     scopes: ['contacts:read' as const],
     createdAt: '2026-01-01T00:00:00Z',
+    lastUsedAt: null,
+    expiresAt: null,
+    revokedAt: null,
   }
   const renamed: unknown[] = []
   worker.use(

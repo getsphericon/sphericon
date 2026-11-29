@@ -76,7 +76,7 @@ func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
 
 	res := h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
 	assert.True(t, res.Changed)
-	require.True(t, res.Workspace.Suspension.IsSet())
+	require.False(t, res.Workspace.Suspension.IsNull())
 	s := res.Workspace.Suspension.Value
 	assert.Equal(t, staffeeapi.StaffSuspensionActorKindStaff, s.Actor.Kind)
 	assert.Equal(t, strconv.Itoa(fixtures.StaffEnrolledID), s.Actor.ID.Value, "the session's StaffMember id is the actor")
@@ -84,7 +84,7 @@ func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
 
 	res = h.unsuspend(t, c, fixtures.AcmePublicID)
 	assert.True(t, res.Changed)
-	assert.False(t, res.Workspace.Suspension.IsSet())
+	assert.True(t, res.Workspace.Suspension.IsNull())
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
 
@@ -174,5 +174,5 @@ func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
 	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
 	require.Len(t, got, 1)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-	assert.False(t, got[0].Actor.ID.IsSet() && got[0].Actor.ID.Value != "")
+	assert.True(t, got[0].Actor.ID.IsNull())
 }

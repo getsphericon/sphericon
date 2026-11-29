@@ -220,7 +220,7 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 	at, verified := vera.EmailVerifiedAt.Get()
 	require.True(t, verified)
 	assert.WithinDuration(t, verifiedAt, time.Time(at), time.Second)
-	assert.False(t, vic.EmailVerifiedAt.IsSet() && !vic.EmailVerifiedAt.IsNull(), "the co-owner stays unverified")
+	assert.True(t, vic.EmailVerifiedAt.IsNull() && !vic.EmailVerifiedAt.IsNull(), "the co-owner stays unverified")
 
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("john@acme.test").Exec(t.Context())
@@ -264,8 +264,8 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	require.NoError(t, err)
 	got, saved := feedFrom(t, c, "")
 	live := entry(t, got, fixtures.InitechPublicID)
-	assert.False(t, live.DiscardedAt.IsSet())
-	assert.False(t, live.ErasedAt.IsSet())
+	assert.True(t, live.DiscardedAt.IsNull())
+	assert.True(t, live.ErasedAt.IsNull())
 
 	_, err = workspaces.New(h.env.DB, h.env.Bus, func() time.Time { return now }).Delete(t.Context(), initech, actor, ws.Name)
 	require.NoError(t, err)
@@ -274,7 +274,7 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	discardedAt, ok := got[0].DiscardedAt.Get()
 	require.True(t, ok)
 	assert.WithinDuration(t, now, time.Time(discardedAt), time.Second)
-	assert.False(t, got[0].ErasedAt.IsSet())
+	assert.True(t, got[0].ErasedAt.IsNull())
 	assert.NotEmpty(t, got[0].Owners)
 
 	// Replaying the cursor returns the same entries.
@@ -286,5 +286,5 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	require.NoError(t, err)
 	got, _ = feedFrom(t, c, afterDelete)
 	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
-	assert.False(t, got[0].DiscardedAt.IsSet())
+	assert.True(t, got[0].DiscardedAt.IsNull())
 }

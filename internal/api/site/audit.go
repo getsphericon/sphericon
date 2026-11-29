@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 )
@@ -34,9 +35,7 @@ func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditLi
 		return nil, err
 	}
 	out := &siteapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}
-	if page.Next != "" {
-		out.NextCursor = siteapi.NewOptNilString(page.Next)
-	}
+	out.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)
 	return out, nil
 }
 

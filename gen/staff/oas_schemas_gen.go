@@ -181,6 +181,51 @@ func (o NilMaxPerDay) Or(d MaxPerDay) MaxPerDay {
 	return d
 }
 
+// NewNilString returns new NilString with value set to v.
+func NewNilString(v string) NilString {
+	return NilString{
+		Value: v,
+	}
+}
+
+// NilString is nullable string.
+type NilString struct {
+	Value string
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilString) SetTo(v string) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilString) SetToNull() {
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptBool returns new OptBool with value set to v.
 func NewOptBool(v bool) OptBool {
 	return OptBool{
@@ -313,74 +358,6 @@ func (o OptLegalDocumentMarkdown) Get() (v LegalDocumentMarkdown, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptLegalDocumentMarkdown) Or(d LegalDocumentMarkdown) LegalDocumentMarkdown {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilString returns new OptNilString with value set to v.
-func NewOptNilString(v string) OptNilString {
-	return OptNilString{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilString is optional nullable string.
-type OptNilString struct {
-	Value string
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilString was set.
-func (o OptNilString) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilString) Reset() {
-	var v string
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilString) SetTo(v string) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilString) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilString) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v string
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilString) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilString) Get() (v string, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilString) Or(d string) string {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1463,8 +1440,8 @@ func (s *StaffEnrolment) SetQrCode(val string) {
 // Ref: #/components/schemas/StaffInstanceAuditEntryList
 type StaffInstanceAuditEntryList struct {
 	Items []StaffInstanceAuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; absent on the last page.
-	NextCursor OptNilString `json:"nextCursor"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -1473,7 +1450,7 @@ func (s *StaffInstanceAuditEntryList) GetItems() []StaffInstanceAuditEntryResour
 }
 
 // GetNextCursor returns the value of NextCursor.
-func (s *StaffInstanceAuditEntryList) GetNextCursor() OptNilString {
+func (s *StaffInstanceAuditEntryList) GetNextCursor() NilString {
 	return s.NextCursor
 }
 
@@ -1483,7 +1460,7 @@ func (s *StaffInstanceAuditEntryList) SetItems(val []StaffInstanceAuditEntryReso
 }
 
 // SetNextCursor sets the value of NextCursor.
-func (s *StaffInstanceAuditEntryList) SetNextCursor(val OptNilString) {
+func (s *StaffInstanceAuditEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 

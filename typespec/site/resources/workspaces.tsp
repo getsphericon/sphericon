@@ -20,8 +20,8 @@ model SiteWorkspaceHold {
   /** When the hold was set */
   since: Timestamp;
 
-  /** Where an Owner or Admin can resolve the hold, as the setter gave it; absent when none was given */
-  actionUrl?: string | null;
+  /** Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given */
+  actionUrl: string | null;
 }
 
 /** Workspace the current user belongs to */
@@ -77,16 +77,16 @@ model SiteWorkspaceResource {
    * Role. */
   permissions: Permission[];
 
-  /** When outbound sending was suspended (ADR 0007); absent while the workspace can
+  /** When outbound sending was suspended (ADR 0007); null while the workspace can
    * send. A suspension freezes every send surface but not login, reads or tracking. */
-  suspendedAt?: Timestamp | null;
+  suspendedAt: Timestamp | null;
 
   /** Why sending was suspended, shown to the owner; present only while suspended. */
-  suspensionReason?: string | null;
+  suspensionReason: string | null;
 
-  /** Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); absent when the instance
+  /** Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); null when the instance
    * configured none. */
-  supportEmail?: string | null;
+  supportEmail: string | null;
 
   /** The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its
    * own host, otherwise the app origin. */
@@ -113,24 +113,24 @@ model SiteWorkspaceResource {
   holds: SiteWorkspaceHold[];
 
   /** When an Owner or Admin switched on the Two-factor requirement (ADR 0020);
-   * absent while every member may work without a Second factor. */
-  secondFactorRequiredAt?: Timestamp | null;
+   * null while every member may work without a Second factor. */
+  secondFactorRequiredAt: Timestamp | null;
 
   /** When the authenticated User's grace under the Two-factor requirement ends:
    * 7 days after the later of the requirement's start and their Membership's
    * creation. Absent without a requirement or once the User has a Second factor.
    * After it, every request to this Workspace answers 403 with code
    * second_factor_required until the User enrolls one. */
-  secondFactorGraceEndsAt?: Timestamp | null;
+  secondFactorGraceEndsAt: Timestamp | null;
 
   /** When the grace of the members the Workspace had when its Two-factor requirement was
    * switched on ends: 7 days after `secondFactorRequiredAt`. A later member's grace counts
    * from their joining. Absent without a requirement. */
-  secondFactorRequirementGraceEndsAt?: Timestamp | null;
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
 
   /** The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null
    * when no Send cap applies. Read-only: no operation lets the Workspace change it. */
-  sendCap?: SendCap | null;
+  sendCap: SendCap | null;
 
   /** Whether the authenticated User may open the Account link: true only for an
    * Owner, and only on an installation configured for it. */

@@ -68,13 +68,13 @@ model TrackingDomainResource {
   ownershipRecord: DnsRecord;
 
   /** When the host first served (null = never): only a host that served is retired rather than deleted */
-  servedAt?: Timestamp | null;
+  servedAt: Timestamp | null;
 
   /** When the host was most recently checked (null = never) */
-  lastCheckedAt?: Timestamp | null;
+  lastCheckedAt: Timestamp | null;
 
   /** When the state most recently changed (null = never) */
-  stateChangedAt?: Timestamp | null;
+  stateChangedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

@@ -30,7 +30,7 @@ model SiteInvitationResource {
   expiresAt: Timestamp;
 
   /** Email of the User who sent the invite, if still known */
-  invitedByEmail?: string | null;
+  invitedByEmail: string | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

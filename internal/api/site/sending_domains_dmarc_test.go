@@ -34,8 +34,8 @@ func TestARecheckAnswersWithTheDMARCLookupAndAReadShowsTheSame(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.True(t, missing.Verified, "DMARC never gates sending")
-	assert.True(t, missing.DmarcCheckedAt.Set, "the DMARC lookup answered")
-	assert.False(t, missing.DmarcFoundAt.Set, "the check found no DMARC record")
-	assert.True(t, published.DmarcFoundAt.Set, "the organizational domain's record covers mail.acme.com")
+	assert.False(t, missing.DmarcCheckedAt.Null, "the DMARC lookup answered")
+	assert.True(t, missing.DmarcFoundAt.Null, "the check found no DMARC record")
+	assert.False(t, published.DmarcFoundAt.Null, "the organizational domain's record covers mail.acme.com")
 	assert.Equal(t, published.DmarcFoundAt, read.DmarcFoundAt, "a read of the domain shows the same moment")
 }

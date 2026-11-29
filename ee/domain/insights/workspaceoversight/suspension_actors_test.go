@@ -41,7 +41,7 @@ func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T)
 	})
 	for _, e := range suspensions {
 		assert.Equal(t, "Sphericon staff", e.Actor.Name.Value, e.Action)
-		assert.False(t, e.Actor.ID.IsSet() && e.Actor.ID.Value != "", e.Action)
+		assert.True(t, e.Actor.ID.IsNull(), e.Action)
 	}
 	assert.Len(t, suspensions, 2)
 }
@@ -60,9 +60,9 @@ func TestTheConsoleShowsSystemAndCLISuspensionsWithoutAnActorId(t *testing.T) {
 
 			ws, err := h.getWorkspace(t, c, tc.publicID)
 			require.NoError(t, err)
-			require.True(t, ws.Suspension.Set)
+			require.False(t, ws.Suspension.Null)
 			assert.Equal(t, tc.kind, ws.Suspension.Value.Actor.Kind)
-			assert.False(t, ws.Suspension.Value.Actor.ID.IsSet() && !ws.Suspension.Value.Actor.ID.IsNull(), "no actor id")
+			assert.True(t, ws.Suspension.Value.Actor.ID.IsNull() && !ws.Suspension.Value.Actor.ID.IsNull(), "no actor id")
 			assert.Equal(t, "complaint rate", ws.Suspension.Value.Reason.Value)
 		})
 	}

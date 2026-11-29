@@ -41,6 +41,7 @@ function suppression(over: Partial<SiteSuppressionResource> = {}): SiteSuppressi
     destination: 'bounced@example.com',
     reason: 'bounce',
     ...TIMESTAMPS,
+    liftedAt: null,
     ...over,
   }
 }

@@ -123,8 +123,8 @@ export const zAuditAction = z.enum([
  */
 export const zAuditTarget = z.object({
   type: z.string(),
-  id: z.string().nullable().exactOptional(),
-  name: z.string().nullable().exactOptional()
+  id: z.string().nullable(),
+  name: z.string().nullable()
 });
 
 /**
@@ -289,8 +289,8 @@ export const zStaffAuditActorKind = z.enum([
  */
 export const zStaffAuditActor = z.object({
   kind: zStaffAuditActorKind,
-  id: z.string().nullable().exactOptional(),
-  name: z.string().nullable().exactOptional()
+  id: z.string().nullable(),
+  name: z.string().nullable()
 });
 
 /**
@@ -426,7 +426,7 @@ export const zStaffSuspensionActorKind = z.enum([
  */
 export const zStaffSuspensionActor = z.object({
   kind: zStaffSuspensionActorKind,
-  id: z.string().nullable().exactOptional()
+  id: z.string().nullable()
 });
 
 /**
@@ -447,10 +447,10 @@ export const zTimestamp = z.iso.datetime();
  */
 export const zStaffAbuse = z.object({
   exempt: z.boolean(),
-  clearedAt: zTimestamp.nullable().exactOptional(),
-  warningNotifiedAt: zTimestamp.nullable().exactOptional(),
-  freezeNotifiedAt: zTimestamp.nullable().exactOptional(),
-  warning: zAbuseWarning.nullable().exactOptional()
+  clearedAt: zTimestamp.nullable(),
+  warningNotifiedAt: zTimestamp.nullable(),
+  freezeNotifiedAt: zTimestamp.nullable(),
+  warning: zAbuseWarning.nullable()
 });
 
 /**
@@ -462,10 +462,10 @@ export const zStaffAuditEntryResource = z.object({
   actor: zStaffAuditActor,
   action: zAuditAction,
   target: zAuditTarget,
-  diff: zJsonObject.nullable().exactOptional(),
-  requestId: z.string().nullable().exactOptional(),
-  ip: z.string().nullable().exactOptional(),
-  userAgent: z.string().nullable().exactOptional()
+  diff: zJsonObject.nullable(),
+  requestId: z.string().nullable(),
+  ip: z.string().nullable(),
+  userAgent: z.string().nullable()
 });
 
 /**
@@ -473,7 +473,7 @@ export const zStaffAuditEntryResource = z.object({
  */
 export const zStaffAuditEntryList = z.object({
   items: z.array(zStaffAuditEntryResource),
-  nextCursor: z.string().nullable().exactOptional()
+  nextCursor: z.string().nullable()
 });
 
 /**
@@ -486,7 +486,7 @@ export const zStaffHold = z.object({
   createdAt: zTimestamp,
   expiresAt: zTimestamp,
   setBy: z.string(),
-  actionUrl: z.string().nullable().exactOptional()
+  actionUrl: z.string().nullable()
 });
 
 /**
@@ -495,13 +495,13 @@ export const zStaffHold = z.object({
 export const zStaffSignupSurveyResponseResource = z.object({
   userId: zEntityId,
   role: zSignupRole,
-  roleOtherText: z.string().nullable().exactOptional(),
+  roleOtherText: z.string().nullable(),
   companySize: zSignupCompanySize,
-  companySizeOtherText: z.string().nullable().exactOptional(),
+  companySizeOtherText: z.string().nullable(),
   mainGoal: zSignupGoal,
-  mainGoalOtherText: z.string().nullable().exactOptional(),
-  heardFrom: zSignupSource.nullable().exactOptional(),
-  heardFromOtherText: z.string().nullable().exactOptional(),
+  mainGoalOtherText: z.string().nullable(),
+  heardFrom: zSignupSource.nullable(),
+  heardFromOtherText: z.string().nullable(),
   answeredAt: zTimestamp
 });
 
@@ -511,7 +511,7 @@ export const zStaffSignupSurveyResponseResource = z.object({
 export const zStaffSuspension = z.object({
   at: zTimestamp,
   actor: zStaffSuspensionActor,
-  reason: z.string().nullable().exactOptional()
+  reason: z.string().nullable()
 });
 
 /**
@@ -577,9 +577,9 @@ export const zStaffWorkspaceDetailResource = z.object({
   id: zWorkspaceId,
   name: z.string(),
   createdAt: zTimestamp,
-  discardedAt: zTimestamp.nullable().exactOptional(),
-  erasedAt: zTimestamp.nullable().exactOptional(),
-  suspension: zStaffSuspension.nullable().exactOptional(),
+  discardedAt: zTimestamp.nullable(),
+  erasedAt: zTimestamp.nullable(),
+  suspension: zStaffSuspension.nullable(),
   exempt: z.boolean(),
   warned: z.boolean(),
   holds: z.array(zStaffHold),
@@ -596,9 +596,9 @@ export const zStaffWorkspaceResource = z.object({
   id: zWorkspaceId,
   name: z.string(),
   createdAt: zTimestamp,
-  discardedAt: zTimestamp.nullable().exactOptional(),
-  erasedAt: zTimestamp.nullable().exactOptional(),
-  suspension: zStaffSuspension.nullable().exactOptional(),
+  discardedAt: zTimestamp.nullable(),
+  erasedAt: zTimestamp.nullable(),
+  suspension: zStaffSuspension.nullable(),
   exempt: z.boolean(),
   warned: z.boolean()
 });
