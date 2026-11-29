@@ -13,7 +13,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { ResourceEditor } from '../../resources/defineResource.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { ScheduleConfirmation } from './ScheduleConfirmation.tsx'
+import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
 
 // The operations of a Broadcast's editor session that deliver it.
 export type BroadcastDelivery = 'SEND' | 'SCHEDULE'
@@ -22,9 +22,9 @@ export type BroadcastDelivery = 'SEND' | 'SCHEDULE'
 // editor's session: they deliver the saved content, so they wait for a pending Save and for the
 // form's unsaved edits to be saved, and are only possible for drafts. Test send works for any
 // status of an email Broadcast, to an address, and of an SMS one, to a phone number: Telegram has
-// none, so its action is not offered (ADR 0080). Schedule first shows the Recipients it would take
-// now (ADR 0149), on SMS with the share the Sending window would hold at the moment chosen (ADR
-// 0134), and schedules once that is confirmed.
+// none, so its action is not offered (ADR 0080). Schedule and Send now each first show the
+// Recipients it would take now (ADR 0149), on SMS with the share the Sending window would hold at
+// the moment it goes out (ADR 0134), and its review (ADR 0132), and deliver once that is confirmed.
 export function DeliveryBlock({
   broadcast,
   editor,
@@ -36,6 +36,8 @@ export function DeliveryBlock({
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
   const [scheduledAt, setScheduledAt] = useState('')
+  // The moment Send now's confirmation opened: the Sending window is read at it.
+  const [sendingAt, setSendingAt] = useState('')
   // Where the Test send goes: an address on email, a phone number on SMS.
   const [testTo, setTestTo] = useState('')
 
@@ -53,12 +55,30 @@ export function DeliveryBlock({
     }
   }
 
+  const confirmSend = useActionModal(
+    t(($) => $.broadcasts.sendConfirm.title),
+    (close) => (
+      <DeliveryConfirmation
+        broadcast={broadcast}
+        scheduledAt={sendingAt}
+        consequence={t(($) => $.broadcasts.sendConfirm.consequence)}
+        confirmLabel={t(($) => $.broadcasts.sendConfirm.confirm)}
+        onCancel={close}
+        onConfirm={() => {
+          close()
+          void deliver('SEND')
+        }}
+      />
+    ),
+  )
+
   const confirmSchedule = useActionModal(
     t(($) => $.broadcasts.scheduleConfirm.title),
     (close) => (
-      <ScheduleConfirmation
+      <DeliveryConfirmation
         broadcast={broadcast}
         scheduledAt={new Date(scheduledAt).toISOString()}
+        confirmLabel={t(($) => $.broadcasts.scheduleConfirm.confirm)}
         onCancel={close}
         onConfirm={() => {
           close()
@@ -94,7 +114,8 @@ export function DeliveryBlock({
           disabled={!editor.can('SEND')}
           loading={editor.operation === 'SEND'}
           onClick={() => {
-            void deliver('SEND')
+            setSendingAt(new Date().toISOString())
+            confirmSend.open()
           }}
         >
           {t(($) => $.broadcasts.sendNow)}
@@ -114,6 +135,7 @@ export function DeliveryBlock({
           {t(($) => $.broadcasts.schedule)}
         </Button>
       </Group>
+      {confirmSend.modal}
       {confirmSchedule.modal}
 
       {broadcast.channel === 'email' && (
