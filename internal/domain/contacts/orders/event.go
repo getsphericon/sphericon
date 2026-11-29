@@ -2,7 +2,7 @@
 // Event keeps the names of the RudderStack E-Commerce Events spec; this package checks its
 // amounts at ingest and builds the Order and its Movements from it once it is stored.
 //
-// It owns attribution (attribution.go: which click counts, the Attribution window and the credit)
+// It owns the Attribution window, the credit stored on an Order
 // and every read of revenue (revenue.go): the overview, a Broadcast's and an Automation's figures
 // read it here and never query the Movements themselves.
 package orders

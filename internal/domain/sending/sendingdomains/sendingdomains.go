@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -165,7 +164,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return nil
 		}
 		setSelector := func(u *ent.SendingDomainScopedUpdate) { u.SetDkimSelector(selector) }
-		if dkimstate.Is(cur) {
+		if IsVerified(cur) {
 			// The published record is under the old selector: the verification is lost
 			// (DKIMSelectorMoved). The Owner made the edit, so no Owner is told.
 			if _, err := moveDKIM(ctx, ts, cur, DKIMSelectorMoved, m.now(), setSelector); err != nil {

@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -81,7 +80,7 @@ type Shared struct {
 	BrandKitSaving *brandkitsaving.UseCase
 	Webhooks       *webhookendpoints.Module
 	Outbound       *outboundmessages.Module
-	Bindings       *bindings.Module
+
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).

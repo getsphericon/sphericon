@@ -49,8 +49,8 @@ documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontre
 any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
-migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, with
-`dkimstate`, the one definition of a verified Sending domain that the DKIM signer reads), the
+migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, which sign
+email with the verified Sending domain key the message carries), the
 outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releasehost`, which the
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
@@ -117,28 +117,28 @@ link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
 Contacts, above it, is one component (`domain-contacts`, the glob of
 `internal/domain/contacts`): `contacts`, `segments`, `tags`, `condition`, `confirmations`,
-`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `visitors`, `orders` and
+`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` and
 `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/kernel/emailcase`), which each owner of an address applies. None of them holds the raw
-client. A contacts module imports no module of a
-context above: not `broadcasts`, `automations` or `rules`, not `integrations`, `bindings` or
+(`internal/kernel/emailcase`), which each owner of an address applies. The Instance-wide Start token prune in
+`bindings` and the expiry in `contactimports` take the raw client. A contacts module imports no module of a
+context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
 `internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
 definition shares. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
-`integrations`, `sendingdomains`, `bindings`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
+`integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
 Known hosts, ADR 0132), with two packages
 placed by the same rule: `preset`, the engine that reads an Integration's callbacks
 (`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
 table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
-domain are `sendingdomains`' own. Its raw-client holders are `bindings`, `callbackinterpretation`, `capturedmessages`, `frequencycap`,
+domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `frequencycap`,
 `integrations`, `privaterelayranges`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,

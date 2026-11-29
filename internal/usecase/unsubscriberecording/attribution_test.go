@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -19,9 +21,28 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
+
+func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.InitechID)
+	target := linktarget.Unsubscribe{
+		Channel: channels.Email, Source: eligibility.SourceEverything, Destination: fixtures.ContactErasableEmail,
+		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
+	}
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
+	require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: externalapi.EntityId(target.ContactID)}))
+	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+
+	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribe.SendingSource(target.Source)).OnlyX(ctx)
+	assert.Nil(t, optOut.ContactID)
+	logged := s.Event().Query().Where(event.Action(systemevent.EmailUnsubscribed), event.Email(target.Destination)).OnlyX(ctx)
+	assert.Nil(t, logged.ContactID)
+}
 
 func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 	for name, beforeErasure := range map[string]func(*testing.T, *testhelper.TestEnv){

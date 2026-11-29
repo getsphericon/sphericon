@@ -11,7 +11,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -20,67 +19,28 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // TokenTTL is how long a start link works: a link waits in an inbox for weeks (ADR 0076).
 const TokenTTL = 30 * 24 * time.Hour
 
-var (
-	// ErrContactNotFound: no such Contact in this Workspace.
-	ErrContactNotFound = validation.NotFound("bindings: contact not found", i18n.ErrorsContactNotFound)
-	// ErrNoIntegration: no Integration to issue the link for: the Workspace has no default
-	// Telegram Integration.
-	ErrNoIntegration = validation.RefuseField(fieldname.IntegrationID, "bindings: no default Telegram integration", i18n.ErrorsTelegramStartNoIntegration)
-	// ErrIntegrationNotFound: the named Integration is not one of the Workspace's.
-	ErrIntegrationNotFound = validation.NotFound("bindings: integration not found", i18n.ErrorsIntegrationNotFound)
-	// ErrNotTelegram: the named Integration is not a Telegram bot.
-	ErrNotTelegram = validation.RefuseField(fieldname.IntegrationID, "bindings: not a Telegram integration", i18n.ErrorsTelegramStartNotTelegram)
-	// ErrBotOff: the named bot holds no webhook (disabled or archived), so a link to it would
-	// bind nothing.
-	ErrBotOff = validation.RefuseField(fieldname.IntegrationID, "bindings: the bot is off", i18n.ErrorsTelegramStartBotOff)
-)
-
 // tokenPattern is what a Start token may be: Telegram's limit on a deep-link parameter.
 var tokenPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-
-// Module issues start links and lists Bindings.
-type Module struct {
-	integ    *integrations.Module
-	visitors *visitors.Module
-	now      func() time.Time
-}
-
-// New builds the module over the Visitors a start link of a Visitor binds to; now is the clock a
-// token's expiry is counted from.
-func New(integ *integrations.Module, visits *visitors.Module, now func() time.Time) *Module {
-	return &Module{integ: integ, visitors: visits, now: now}
-}
 
 // Chats is the Telegram side of the Bindings, what the bots learn about the chats bound to them: a
 // `/start <token>` that binds one, a message read from one, a chat Telegram no longer reaches, the
 // Telegram users a Contact is Bound as, and the Start tokens that lapsed. The hand-over of a
 // Visitor's Bindings on every Channel is Owners'.
 // It records the System events of those changes in the transaction of the scope it is given, so
-// that scope must be bound to a transaction of its bus (events.Bus.PublishIn). It is a role apart
-// from Module: it publishes, and it reads no Integration's config.
+// that scope must be bound to a transaction of its bus (events.Bus.PublishIn).
 type Chats struct {
 	bus *events.Bus
 	// locks takes the owner Contact's row lock before a redemption binds the chat to it.
@@ -94,39 +54,6 @@ func NewChats(bus *events.Bus, now func() time.Time) *Chats {
 	return &Chats{bus: bus, locks: contactlock.New(), now: now}
 }
 
-// StartLink is a start link and when it lapses.
-type StartLink struct {
-	URL       string
-	ExpiresAt time.Time
-}
-
-// IssueStartLink issues a single-use Start token for the Contact and returns the link
-// `https://t.me/<bot>?start=<token>` that carries it. Only the token's hash is stored. The bot is
-// the named Integration, or the default Telegram one when integrationID is nil.
-func (m *Module) IssueStartLink(ctx context.Context, s *ent.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
-	exists, err := s.Contact().Query().Where(contact.ID(contactID)).Exist(ctx)
-	if err != nil {
-		return StartLink{}, fmt.Errorf("find contact: %w", err)
-	}
-	if !exists {
-		return StartLink{}, ErrContactNotFound
-	}
-	return m.issue(ctx, s, integrationID, func(c *ent.StartTokenScopedCreate) { c.SetContactID(contactID) })
-}
-
-// IssueVisitorStartLink issues a single-use Start token for the Visitor with the tracker's id
-// visitorID, creating the Visitor when it has not been seen, on the default Telegram Integration.
-// The chat that starts with it binds to the Visitor and reaches no Contact until a proven Identify
-// hands it over (ADR 0171).
-// ErrNoIntegration and ErrBotOff when there is no bot to link to.
-func (m *Module) IssueVisitorStartLink(ctx context.Context, s *ent.Scoped, visitorID string) (StartLink, error) {
-	vis, err := m.visitors.EnsureIn(ctx, s, visitorID)
-	if err != nil {
-		return StartLink{}, err
-	}
-	return m.issue(ctx, s, nil, func(c *ent.StartTokenScopedCreate) { c.SetVisitorID(vis.ID) })
-}
-
 // The unique constraints of the Bindings and Start tokens (ADR 0106): no client can break them.
 var _ = db.Declare(
 	db.Fault("bindings_workspace_id_integration_destination",
@@ -134,95 +61,27 @@ var _ = db.Declare(
 	db.Fault("start_tokens_token_hash", "a Start token is random (newToken), stored by its hash"),
 )
 
-// issue stores a Start token whose owner own sets and returns the link that carries it.
-func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64, own func(*ent.StartTokenScopedCreate)) (StartLink, error) {
-	row, err := m.bot(ctx, s, integrationID)
-	if err != nil {
-		return StartLink{}, err
-	}
-	cfg, err := m.integ.Redact(row)
-	if err != nil || cfg.Telegram == nil {
-		return StartLink{}, fmt.Errorf("open the bot of integration %d: %w", row.ID, err)
-	}
+// StartToken is the secret for a start link and the time it expires.
+type StartToken struct {
+	Secret    string
+	ExpiresAt time.Time
+}
+
+// StoreStartToken issues a single-use token on integrationID for owner. Only its hash is stored.
+func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, owner Owner) (StartToken, error) {
 	token := credentials.GenerateTokenSecret()
-	expires := m.now().Add(TokenTTL)
-	create := s.StartToken().Create().
-		SetIntegrationID(row.ID).
+	expires := c.now().Add(TokenTTL)
+	err := s.StartToken().Create().
+		SetIntegrationID(integrationID).
+		SetNillableContactID(owner.ContactID).
+		SetNillableVisitorID(owner.VisitorID).
 		SetTokenHash(credentials.HashSecret(token)).
-		SetExpiresAt(expires)
-	own(create)
-	if err := create.Exec(ctx); err != nil {
-		return StartLink{}, fmt.Errorf("store start token: %w", err)
-	}
-	link := applink.At("", cfg.Telegram.Username).With(url.Values{"start": {token}})
-	return StartLink{URL: link.On(telegramLinks), ExpiresAt: expires}, nil
-}
-
-// telegramLinks is Telegram's origin of a bot's deep link (t.me/<bot>?start=<token>).
-var telegramLinks = origin.Origin("https://t.me")
-
-// bot is the Integration a link is issued for: the named one, or the default Telegram one.
-func (m *Module) bot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {
-	q := s.Integration().Query().Where(integration.DiscardedAtIsNil())
-	if id != nil {
-		q = q.Where(integration.ID(*id))
-	} else {
-		q = q.Where(integration.ChannelEQ(channels.Telegram), integration.IsDefault(true))
-	}
-	row, err := q.Only(ctx)
-	switch {
-	case ent.IsNotFound(err) && id == nil:
-		return nil, ErrNoIntegration
-	case ent.IsNotFound(err):
-		return nil, ErrIntegrationNotFound
-	case err != nil:
-		return nil, fmt.Errorf("find integration: %w", err)
-	}
-	if row.Channel != channels.Telegram {
-		return nil, ErrNotTelegram
-	}
-	if !row.Enabled {
-		return nil, ErrBotOff
-	}
-	return row, nil
-}
-
-// Chat is a Binding as the Contact's card shows it: the bot and since when.
-type Chat struct {
-	ID              int64
-	IntegrationID   int64
-	IntegrationName string
-	// BotUsername is the bot's @username without the @-sign, "" when it cannot be read.
-	BotUsername string
-	BoundAt     time.Time
-}
-
-// ForContact lists the Telegram Bindings a Contact is reached through, with the bot each is on,
-// oldest first.
-func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]Chat, error) {
-	exists, err := s.Contact().Query().Where(contact.ID(contactID)).Exist(ctx)
+		SetExpiresAt(expires).
+		Exec(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("find contact: %w", err)
+		return StartToken{}, fmt.Errorf("store start token: %w", err)
 	}
-	if !exists {
-		return nil, ErrContactNotFound
-	}
-	rows, err := s.Binding().Query().
-		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
-		WithIntegration().
-		Order(binding.ByBoundAt(), binding.ByID()).
-		All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("list bindings: %w", err)
-	}
-	return lo.Map(rows, func(b *ent.Binding, _ int) Chat {
-		bot := b.Edges.Integration
-		c := Chat{ID: b.ID, IntegrationID: bot.ID, IntegrationName: bot.Name, BoundAt: b.BoundAt}
-		if cfg, err := m.integ.Redact(bot); err == nil && cfg.Telegram != nil {
-			c.BotUsername = cfg.Telegram.Username
-		}
-		return c
-	}), nil
+	return StartToken{Secret: token, ExpiresAt: expires}, nil
 }
 
 // Redemption is what a `/start <token>` carries to Redeem.
@@ -242,14 +101,14 @@ type Redemption struct {
 // gained the chat and telegram.unbound for the Contact that lost it. Anything else (another
 // message, a bare `/start`, a used, expired or other bot's token) records nothing: the bot never
 // answers. Run it inside a transaction of the bus that s is bound to.
-func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, bot *ent.Integration, r Redemption) error {
+func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, r Redemption) error {
 	now := c.now()
 	token, ok := startToken(r.Text)
 	if !ok {
 		return nil
 	}
 	tok, err := s.StartToken().Query().
-		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(bot.ID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
+		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(integrationID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -272,22 +131,22 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, bot *ent.Integration,
 	if err != nil {
 		return fmt.Errorf("use start token: %w", err)
 	}
-	own := owner{contactID: tok.ContactID, visitorID: tok.VisitorID}
-	if own.contactID != nil {
+	own := Owner{ContactID: tok.ContactID, VisitorID: tok.VisitorID}
+	if own.ContactID != nil {
 		// The owner's row is locked first, as every write about a Contact does (contactlock), so
 		// an Erasure of it and this bind are ordered.
-		if _, err := c.locks.Lock(ctx, s, *own.contactID); err != nil {
+		if _, err := c.locks.Lock(ctx, s, *own.ContactID); err != nil {
 			if ent.IsNotFound(err) {
 				return nil
 			}
 			return fmt.Errorf("lock contact: %w", err)
 		}
 	}
-	return c.bind(ctx, s, bot, now, own, r)
+	return c.bind(ctx, s, integrationID, now, own, r)
 }
 
-// owner is whose a Binding is: exactly one of a Contact and a Visitor.
-type owner struct{ contactID, visitorID *int64 }
+// Owner identifies exactly one Contact or Visitor that holds a Binding or a Start token.
+type Owner struct{ ContactID, VisitorID *int64 }
 
 // startToken is the token of a `/start <token>` message: `/start`, optionally addressed to a bot
 // (`/start@name`), then one word of what a Start token may be.
@@ -306,33 +165,33 @@ func startToken(text string) (string, bool) {
 // bind gives the chat of r to own: a new Binding, or the chat's Binding on bot moved to it. A
 // Binding another redemption wrote since the read is found on the second read, which the insert's
 // conflict and the read share the key of.
-func (c *Chats) bind(ctx context.Context, s *ent.Scoped, bot *ent.Integration, now time.Time, own owner, r Redemption) error {
+func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) error {
 	for range 2 {
 		existing, err := s.Binding().Query().
-			Where(binding.IntegrationID(bot.ID), binding.Destination(r.Destination)).
+			Where(binding.IntegrationID(integrationID), binding.Destination(r.Destination)).
 			Only(ctx)
 		switch {
 		case ent.IsNotFound(err):
-			created, err := createBinding(ctx, s, bot, now, own, r)
+			created, err := createBinding(ctx, s, integrationID, now, own, r)
 			switch {
 			case err != nil:
 				return err
 			case created:
-				return c.announce(ctx, s, bot, systemevent.TelegramBound, own.contactID, r.DedupKey+"/bound")
+				return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
 			}
 			// Another redemption bound the chat since the read: read its Binding.
 			continue
 		case err != nil:
 			return fmt.Errorf("find binding: %w", err)
 		}
-		return c.rebind(ctx, s, bot, now, own, r, existing)
+		return c.rebind(ctx, s, integrationID, now, own, r, existing)
 	}
-	return fmt.Errorf("bind: the Binding of the chat on bot %d was neither written nor found", bot.ID)
+	return fmt.Errorf("bind: the Binding of the chat on bot %d was neither written nor found", integrationID)
 }
 
 // rebind moves the chat's existing Binding on bot to own, and announces what changed hands.
-func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, bot *ent.Integration, now time.Time, own owner, r Redemption, existing *ent.Binding) error {
-	if lo.FromPtr(existing.ContactID) == lo.FromPtr(own.contactID) && lo.FromPtr(existing.VisitorID) == lo.FromPtr(own.visitorID) {
+func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption, existing *ent.Binding) error {
+	if lo.FromPtr(existing.ContactID) == lo.FromPtr(own.ContactID) && lo.FromPtr(existing.VisitorID) == lo.FromPtr(own.VisitorID) {
 		// The chat stays with its owner: nobody gains or loses it, so nothing is announced.
 		if lo.FromPtr(existing.ChatID) == r.ChatID {
 			return nil
@@ -343,31 +202,31 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, bot *ent.Integration,
 		return nil
 	}
 	move := s.Binding().UpdateOneID(existing.ID).SetChatID(r.ChatID).SetBoundAt(now)
-	if own.contactID != nil {
-		move.SetContactID(*own.contactID).ClearVisitorID()
+	if own.ContactID != nil {
+		move.SetContactID(*own.ContactID).ClearVisitorID()
 	} else {
-		move.SetVisitorID(*own.visitorID).ClearContactID()
+		move.SetVisitorID(*own.VisitorID).ClearContactID()
 	}
 	if err := move.Exec(ctx); err != nil {
 		return fmt.Errorf("move binding: %w", err)
 	}
-	if err := c.announce(ctx, s, bot, systemevent.TelegramUnbound, existing.ContactID, r.DedupKey+"/unbound"); err != nil {
+	if err := c.announce(ctx, s, integrationID, systemevent.TelegramUnbound, existing.ContactID, r.DedupKey+"/unbound"); err != nil {
 		return err
 	}
-	return c.announce(ctx, s, bot, systemevent.TelegramBound, own.contactID, r.DedupKey+"/bound")
+	return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
 }
 
 // createBinding writes the Binding of the chat; false, with nothing written, when the chat already
 // has a Binding on bot.
-func createBinding(ctx context.Context, s *ent.Scoped, bot *ent.Integration, now time.Time, own owner, r Redemption) (bool, error) {
+func createBinding(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
 	c := s.Binding().Create().
-		SetIntegrationID(bot.ID).
+		SetIntegrationID(integrationID).
 		SetChannel(binding.ChannelTelegram).
 		SetDestination(r.Destination).
 		SetChatID(r.ChatID).
 		SetBoundAt(now).
-		SetNillableContactID(own.contactID).
-		SetNillableVisitorID(own.visitorID)
+		SetNillableContactID(own.ContactID).
+		SetNillableVisitorID(own.VisitorID)
 	_, err := c.OnConflictColumns(binding.FieldWorkspaceID, binding.FieldIntegrationID, binding.FieldDestination).DoNothing().ID(ctx)
 	created, err := db.Inserted(err)
 	if err != nil {
@@ -406,9 +265,9 @@ type Removal struct {
 // Contact it reached, if it was a Contact's. No Binding is nothing to remove. The removal's
 // DedupKey keys the event, so a retried removal records it once. Run it inside a transaction of
 // the bus that s is bound to.
-func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, bot *ent.Integration, r Removal) error {
+func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, r Removal) error {
 	b, err := s.Binding().Query().
-		Where(binding.IntegrationID(bot.ID), binding.Destination(r.Destination)).
+		Where(binding.IntegrationID(integrationID), binding.Destination(r.Destination)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -419,12 +278,12 @@ func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, bot *ent.Integration,
 	if err := s.Binding().DeleteOneID(b.ID).Exec(ctx); err != nil {
 		return fmt.Errorf("delete binding: %w", err)
 	}
-	return c.announce(ctx, s, bot, systemevent.TelegramUnbound, b.ContactID, r.DedupKey)
+	return c.announce(ctx, s, integrationID, systemevent.TelegramUnbound, b.ContactID, r.DedupKey)
 }
 
 // announce records the System event of a Contact gaining or losing the chat; a Visitor with no
 // Contact has none to record it for.
-func (c *Chats) announce(ctx context.Context, s *ent.Scoped, bot *ent.Integration, action string, contactID *int64, dedup string) error {
+func (c *Chats) announce(ctx context.Context, s *ent.Scoped, integrationID int64, action string, contactID *int64, dedup string) error {
 	if contactID == nil {
 		return nil
 	}
@@ -432,7 +291,7 @@ func (c *Chats) announce(ctx context.Context, s *ent.Scoped, bot *ent.Integratio
 	if err != nil {
 		return fmt.Errorf("read contact: %w", err)
 	}
-	return publishChange(ctx, c.bus, s, action, person, bot.ID, dedup)
+	return publishChange(ctx, c.bus, s, action, person, integrationID, dedup)
 }
 
 // publishChange records on bus the System event action of person gaining or losing a Binding on
@@ -457,9 +316,9 @@ type Message struct {
 // with the text cut by events.ReceivedText. A Destination that is unknown, or Bound to a Visitor,
 // records nothing and creates no Contact. Run it inside a transaction of the bus that s is bound
 // to.
-func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, bot *ent.Integration, m Message) error {
+func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64, m Message) error {
 	b, err := s.Binding().Query().
-		Where(binding.IntegrationID(bot.ID), binding.Destination(m.Destination)).
+		Where(binding.IntegrationID(integrationID), binding.Destination(m.Destination)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -475,7 +334,7 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, bot *ent.Integration
 		return fmt.Errorf("read contact: %w", err)
 	}
 	return c.bus.PublishIn(ctx, s, &events.TelegramReceived{
-		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email), IntegrationID: bot.ID,
+		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email), IntegrationID: integrationID,
 		Text: events.ReceivedText(m.Text), DedupID: m.DedupKey,
 	})
 }

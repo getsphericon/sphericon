@@ -9,12 +9,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
 // DKIMState is a Sending domain's DKIM verification (ADR 0010), a machine (ADR 0109) kept as its
-// two moments with no column of its own: dkimstate is the one read rule, and DKIMStateOf derives
+// two moments with no column of its own: IsVerified is the row rule, and DKIMStateOf derives
 // the state from it.
 type DKIMState string
 
@@ -41,10 +40,10 @@ const (
 	DKIMSelectorMoved DKIMTrigger = "selector moved"
 )
 
-// DKIMStateOf derives the state of the row through dkimstate.
+// DKIMStateOf derives the state of the row through IsVerified.
 func DKIMStateOf(d *ent.SendingDomain) DKIMState {
 	switch {
-	case dkimstate.Is(d):
+	case IsVerified(d):
 		return DKIMVerified
 	case d.VerifiedAt != nil:
 		return DKIMLost

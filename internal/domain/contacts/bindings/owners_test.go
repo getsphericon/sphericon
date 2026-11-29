@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/schema"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 )
 
 // A proven Identify hands a Visitor's Bindings over on every Channel (ADR 0179), so every Channel a

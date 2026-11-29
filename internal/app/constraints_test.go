@@ -31,34 +31,38 @@ const module = "github.com/getsphericon/sphericon/"
 // declaration is made by the time the test runs. Each unique index of a table of ours (a primary
 // key aside, and a unique key that holds the primary key's columns, as the Workspace's
 // (workspace_id, id) does: the id comes from a sequence, so neither can be broken) is declared exactly once, by the package that owns the
-// table in entrywrite's ownership map; no declaration names an index the schema lacks; and each
+// table in entrywrite's ownership map; declared foreign keys also belong to their table owner, no declaration names a constraint the schema lacks; and each
 // declared refusal is asserted with ErrorIs in a test of its owner, which breaks the constraint
 // through the module's interface (or, a refusal that never leaves its owner, unexported, is caught
 // there with errors.Is and turned into the outcome its tests assert). The tables of river, the job
 // queue, are no entity of ours and have no owner here.
 func TestEveryUniqueConstraintIsDeclaredByItsOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	indexes := testhelper.UniqueIndexes(t, env.SQLDB)
 	owners := tableOwners(t)
 	declarations := db.Declarations()
 
-	schema := schemaProblems(indexes, owners, declarations)
+	names := make([]string, 0, len(declarations))
+	for _, d := range declarations {
+		names = append(names, d.Constraint)
+	}
+	constraints := testhelper.ConstraintTables(t, env.SQLDB, names)
+	schema := schemaProblems(constraints, owners, declarations)
 	refusals := refusalProblems(t, declarations)
 
 	assert.Empty(t, schema)
 	assert.Empty(t, refusals)
 }
 
-// schemaProblems is what is wrong between the schema's unique indexes (index to table), the owners
+// schemaProblems is what is wrong between the schema's checked constraints (constraint to table), the owners
 // of the tables (table to package) and the declarations: an index of a table without an owner, one
 // declared other than once or outside its owner, and a declaration of an index the schema lacks.
-func schemaProblems(indexes, ownerOf map[string]string, declarations []db.Declaration) []string {
+func schemaProblems(constraints, ownerOf map[string]string, declarations []db.Declaration) []string {
 	byName := map[string][]db.Declaration{}
 	for _, d := range declarations {
 		byName[d.Constraint] = append(byName[d.Constraint], d)
 	}
 	var problems []string
-	for name, table := range indexes {
+	for name, table := range constraints {
 		owner, owned := ownerOf[table]
 		ds := byName[name]
 		switch {
@@ -66,13 +70,13 @@ func schemaProblems(indexes, ownerOf map[string]string, declarations []db.Declar
 			problems = append(problems, fmt.Sprintf("the table %s of %s has no owner in entrywrite", table, name))
 		case !owned:
 		case len(ds) != 1:
-			problems = append(problems, fmt.Sprintf("the unique constraint %s of %s is declared %d times; its owner %s declares it once (db.Refusal or db.Fault)", name, table, len(ds), owner))
+			problems = append(problems, fmt.Sprintf("the constraint %s of %s is declared %d times; its owner %s declares it once (db.Refusal or db.Fault)", name, table, len(ds), owner))
 		case ds[0].Owner != module+owner:
-			problems = append(problems, fmt.Sprintf("the unique constraint %s of %s is declared by %s, not by its owner %s", name, table, ds[0].Owner, owner))
+			problems = append(problems, fmt.Sprintf("the constraint %s of %s is declared by %s, not by its owner %s", name, table, ds[0].Owner, owner))
 		}
 	}
 	for name, ds := range byName {
-		if _, exists := indexes[name]; !exists {
+		if _, exists := constraints[name]; !exists {
 			problems = append(problems, fmt.Sprintf("%s declares %s, which the schema does not have", ds[0].Owner, name))
 		}
 	}

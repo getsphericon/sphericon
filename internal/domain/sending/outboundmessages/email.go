@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -97,7 +98,7 @@ func (c emailChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Int
 	if err != nil {
 		return nil, err
 	}
-	return emailAdapter{sender: sender}, nil
+	return emailAdapter{sender: sender, domains: c.m.sendingDomains}, nil
 }
 
 // targets is the Request's Destination, the one address the message goes to; none for a Contact
@@ -252,7 +253,10 @@ func (m *Module) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.T
 
 // emailAdapter is email's provider adapter over the EmailSender built for the Integration: SMTP and
 // SES in production, a Test inbox, an in-memory one in tests.
-type emailAdapter struct{ sender messaging.EmailSender }
+type emailAdapter struct {
+	sender  messaging.EmailSender
+	domains *sendingdomains.Module
+}
 
 // DeliversOutside is the EmailSender's own word (messaging.DeliversOutside).
 func (a emailAdapter) DeliversOutside() bool { return messaging.DeliversOutside(a.sender) }
@@ -268,16 +272,18 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 		return sendAs{}, "", err
 	}
 	from, name := messaging.EffectiveFrom(a.sender, email.FromEmail, email.FromName)
+	as := sendAs{address: from, name: name, sendingDomain: messaging.DomainOf(from)}
 	if a.DeliversOutside() {
-		verified, err := messaging.HasVerifiedSendingDomain(ctx, s, from)
+		key, err := a.domains.DKIMKey(ctx, s, from)
 		if err != nil {
 			return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
 		}
-		if !verified {
+		if key == nil {
 			return sendAs{}, holdreason.UnverifiedDomain, nil
 		}
+		as.key = key
 	}
-	return sendAs{address: from, name: name, sendingDomain: messaging.DomainOf(from)}, "", nil
+	return as, "", nil
 }
 
 func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
@@ -285,12 +291,12 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	if !ok {
 		return messaging.Receipt{}, fmt.Errorf("outbound: %T is no email message", msg)
 	}
+	email.DKIMKey = as.key
 	email.From, email.FromName, email.To, email.Origin = as.address, as.name, to.dest, &origin
 	return sendEmail(ctx, a.sender, email)
 }
 
-// sendEmail sends one email through sender. The Sending domain losing its verification between
-// prepare and the signer is a Hold, not a failure.
+// sendEmail maps a provider's unverified-domain refusal to a Hold.
 func sendEmail(ctx context.Context, sender messaging.EmailSender, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	receipt, err := sender.Send(ctx, msg)
 	if errors.Is(err, messaging.ErrUnverifiedSendingDomain) {

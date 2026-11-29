@@ -49,7 +49,7 @@ func (m *Module) SeeIn(ctx context.Context, s *ent.Scoped, visitorID string) (*e
 
 // EnsureIn returns the Visitor visitorID, creating it when it has not been seen; a Visitor that
 // exists is left as it is. A chat started on its behalf binds to it
-// (internal/domain/sending/bindings).
+// (internal/domain/contacts/bindings).
 func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) (*ent.Visitor, error) {
 	if err := checkVisitorID(visitorID); err != nil {
 		return nil, err

@@ -7,15 +7,16 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -27,21 +28,22 @@ func (env *TestEnv) OutboundModule() *outboundmessages.Module {
 }
 
 // OutboundModules are the Modules of an Outbound send module a test builds over bus and now: the
-// env's Contacts, Users, Integrations, Bindings and Tracking domains (a send only reads through
+// env's Contacts, Users, Integrations and Tracking domains (a send only reads through
 // them), and the Chats, the Provider limit's reads, the Standing and the Frequency cap over that bus
 // and clock, as the wiring builds them over the Instance's. A test with a bus or a clock of its own
 // passes it, so the chats publish in its send's transaction.
 func (env *TestEnv) OutboundModules(bus *events.Bus, now func() time.Time) outboundmessages.Modules {
 	return outboundmessages.Modules{
-		Contacts:        Module[*contacts.Module](env),
-		Chats:           bindings.NewChats(bus, now),
-		Limits:          providerlimit.New(now),
-		Standing:        integrations.NewStanding(now),
-		Consents:        Module[*engagementtracking.Module](env),
-		Caps:            frequencycap.New(bus, now),
-		Users:           Module[*users.Module](env),
-		Integrations:    Module[*integrations.Module](env),
-		Bindings:        Module[*bindings.Module](env),
+		Contacts:     Module[*contacts.Module](env),
+		Chats:        bindings.NewChats(bus, now),
+		Limits:       providerlimit.New(now),
+		Standing:     integrations.NewStanding(now),
+		Consents:     Module[*engagementtracking.Module](env),
+		Caps:         frequencycap.New(bus, now),
+		Users:        Module[*users.Module](env),
+		Integrations: Module[*integrations.Module](env),
+
+		SendingDomains:  Module[*sendingdomains.Module](env),
 		TrackingDomains: Module[*trackingdomains.Module](env),
 	}
 }

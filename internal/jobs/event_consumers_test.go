@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 )
 
 // publishEvent publishes ev in a bus transaction of its own.
@@ -113,7 +114,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	// The handled event is published while handling another, the chain's root.
 	root := events.Handling(ctx, events.Envelope{ID: "01JROOT"})
 	err := bus.WithinTx(root, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(root, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 6, Email: "handled@example.com"})
+		return pub.Publish(root, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
 	})
 	require.NoError(t, err)
 	queued, err := testhelper.RiverClientOn(t, sqlDB).JobList(ctx, river.NewJobListParams().Kinds(chainArgs{}.Kind()))
@@ -126,7 +127,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	t.Cleanup(func() { _ = tx.Rollback() })
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.WorkFunc(func(ctx context.Context, _ *river.Job[chainArgs]) error {
 		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: 7, Email: "caused@example.com"})
+			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
 		})
 	}))
 
@@ -196,7 +197,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, listed.Jobs, 2)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
-		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orders.Module](env))))
+		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))))
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))

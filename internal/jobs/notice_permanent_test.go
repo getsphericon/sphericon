@@ -52,7 +52,7 @@ func failedNotice(t *testing.T, reply sesReply) *rivertype.JobRow {
 	t.Helper()
 	// The job client is stopped by a cleanup, which runs after t.Context() is done.
 	ctx := context.WithoutCancel(t.Context())
-	_, sendErr := sesReplying(t, reply).Send(ctx, messaging.EmailMessage{To: "a@example.com", Subject: "s", Text: "x"})
+	_, sendErr := sesReplying(t, reply).Send(ctx, messaging.EmailMessage{Unsigned: true, To: "a@example.com", Subject: "s", Text: "x"})
 	require.Error(t, sendErr)
 
 	e := newRiverEnvWithRealQueue(t)

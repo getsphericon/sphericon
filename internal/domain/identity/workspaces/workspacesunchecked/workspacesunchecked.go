@@ -2,7 +2,8 @@
 // methods of its Module, which each importer builds in its own constructor: the
 // restore and the erase of the deletion cycle, which need a Membership that holds the delete
 // Permission and every owner's rows removed, and the edit of the name and the postal address,
-// whose clearing needs no marketing email armed (ADR 0156). Their checks are the use cases'
+// whose clearing needs no marketing email armed (ADR 0156), and the confirmation email, whose From
+// must belong to a verified Sending domain. Their checks are the use cases'
 // (internal/usecase/workspaceview, which restores and edits one, and
 // internal/usecase/workspacedeletion); only
 // a use case may import this package. The workspaces module does not import it; it declares the
@@ -200,4 +201,22 @@ func (m *Module) SwitchConfirmedOptInIn(ctx context.Context, s *ent.Scoped, in S
 		Workspace: after,
 		Audit:     events.WorkspaceAudit(after, s.Actor(), events.ActionWorkspaceUpdate, diff),
 	}, nil
+}
+
+// SetConfirmationEmail saves the settings after the use case verifies the From address.
+func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, in workspaces.SetConfirmationEmailInput) (*ent.Workspace, error) {
+	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(in.FromEmail)
+	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
+	setOrClear(in.Subject, upd.SetConfirmationSubject, upd.ClearConfirmationSubject)
+	setOrClear(in.Intro, upd.SetConfirmationIntro, upd.ClearConfirmationIntro)
+	return upd.Save(ctx)
+}
+
+// setOrClear sets a text setting to v trimmed, or clears it to its default when v is nil or blank.
+func setOrClear(v *string, set func(string) *ent.WorkspaceScopedUpdateOne, reset func() *ent.WorkspaceScopedUpdateOne) {
+	if v != nil && strings.TrimSpace(*v) != "" {
+		set(strings.TrimSpace(*v))
+		return
+	}
+	reset()
 }

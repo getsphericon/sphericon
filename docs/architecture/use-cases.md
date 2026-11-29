@@ -139,7 +139,7 @@ A use case need not guard a removal: an operation whose subject's owner would ha
 module above it is one too, and so is one that reads modules of several contexts. A Visitor
 identification (`internal/usecase/visitoridentification`, built in the container like every
 use case and handed to the collect surface) upserts the Contact through `contacts`, binds the
-Visitor through `visitors`, announces its chats through `bindings` (sending, above the Contact)
+Visitor through `visitors`, hands over its Bindings through `bindings`
 and stitches its Events through the bus, in one transaction. The Analytics reports (`analyticsreport`) and what Needs
 attention (`needsattentionreport`) only read. The Workspace view (`workspaceview`) reads the Workspace summary, and
 makes the changes of a Workspace a member answers with it, its creation and its restore included:

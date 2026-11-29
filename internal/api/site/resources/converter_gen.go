@@ -48,7 +48,6 @@ import (
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -721,7 +720,7 @@ func (c *ConverterImpl) AutomationsWithRevenueToResources(source []automations.W
 	}
 	return siteapiSiteAutomationResourceList, nil
 }
-func (c *ConverterImpl) BindingToResource(source bindings.Chat) site.SiteBindingResource {
+func (c *ConverterImpl) BindingToResource(source integrations.Chat) site.SiteBindingResource {
 	var siteapiSiteBindingResource site.SiteBindingResource
 	siteapiSiteBindingResource.ID = site.EntityId(source.ID)
 	siteapiSiteBindingResource.IntegrationId = site.EntityId(source.IntegrationID)
@@ -730,7 +729,7 @@ func (c *ConverterImpl) BindingToResource(source bindings.Chat) site.SiteBinding
 	siteapiSiteBindingResource.BoundAt = timestamp(source.BoundAt)
 	return siteapiSiteBindingResource
 }
-func (c *ConverterImpl) BindingsToResources(source []bindings.Chat) []site.SiteBindingResource {
+func (c *ConverterImpl) BindingsToResources(source []integrations.Chat) []site.SiteBindingResource {
 	var siteapiSiteBindingResourceList []site.SiteBindingResource
 	siteapiSiteBindingResourceList = make([]site.SiteBindingResource, len(source))
 	for i := 0; i < len(source); i++ {
@@ -3630,7 +3629,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 	}
 	return siteapiSplitStep, nil
 }
-func (c *ConverterImpl) StartLinkToResource(source bindings.StartLink) site.TelegramStartLinkResource {
+func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.TelegramStartLinkResource {
 	var siteapiTelegramStartLinkResource site.TelegramStartLinkResource
 	siteapiTelegramStartLinkResource.URL = source.URL
 	siteapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)

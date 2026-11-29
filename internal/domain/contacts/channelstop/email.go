@@ -80,6 +80,7 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 			return EmailStopped{}, err
 		}
 	}
+	st.ContactID = change.ContactID
 	return EmailStopped{stop: st, recorded: true}, nil
 }
 
