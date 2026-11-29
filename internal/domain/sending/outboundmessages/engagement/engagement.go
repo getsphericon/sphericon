@@ -226,8 +226,10 @@ func (r *Recorder) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (eng
 		}
 	}
 	e := engaged{msg: msg}
-	if msg.Channel == channels.Email {
+	switch msg.Channel {
+	case channels.Email:
 		e.email = msg.Destination
+	case channels.SMS, channels.Telegram: // The message destination is not an email address.
 	}
 	if msg.ContactID == nil {
 		return e, true, nil

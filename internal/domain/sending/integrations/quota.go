@@ -88,19 +88,21 @@ func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, integ *ent.Int
 // messaging.QuotaReader); ok is false for a provider that cannot. An error is a stored config that
 // cannot be read or built from.
 func (m *Module) quotaReader(integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
-	if integ.Channel != channels.Email {
-		return nil, false, nil
+	switch integ.Channel {
+	case channels.Email:
+		config, err := m.cipher.Decrypt(integ.ConfigEncrypted)
+		if err != nil {
+			return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
+		}
+		built, err := m.catalog.BuildEmail(integ.Provider, config, messaging.Deps{})
+		if err != nil {
+			return nil, false, err
+		}
+		reader, ok = messaging.AsQuotaReader(built)
+		return reader, ok, nil
+	case channels.SMS, channels.Telegram: // These integrations have no email quota reader.
 	}
-	config, err := m.cipher.Decrypt(integ.ConfigEncrypted)
-	if err != nil {
-		return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
-	}
-	built, err := m.catalog.BuildEmail(integ.Provider, config, messaging.Deps{})
-	if err != nil {
-		return nil, false, err
-	}
-	reader, ok = messaging.AsQuotaReader(built)
-	return reader, ok, nil
+	return nil, false, nil
 }
 
 // recordQuotaUnavailable stores that the lookup for the Integration id failed: the moment it was

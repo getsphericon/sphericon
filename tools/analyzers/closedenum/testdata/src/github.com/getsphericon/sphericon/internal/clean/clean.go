@@ -39,3 +39,15 @@ var full = map[channels.Channel]string{channels.Email: "mail", channels.SMS: "te
 var empty = map[channels.Channel]int{}
 
 var byName = map[string]channels.Channel{"mail": channels.Email}
+
+func withinCase(c channels.Channel, other channels.Channel) bool {
+	switch c {
+	case channels.Email:
+		return true
+	case channels.SMS, channels.Telegram:
+		if other == channels.SMS {
+			return true
+		}
+	}
+	return false
+}

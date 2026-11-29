@@ -458,7 +458,8 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, ErrNoChannel
 	}
 	channel := f.Content.Channel()
-	if channel == channels.SMS {
+	switch channel {
+	case channels.SMS:
 		ok, err := messaging.HasIntegrationOn(ctx, s, channel)
 		if err != nil {
 			return nil, err
@@ -466,6 +467,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		if !ok {
 			return nil, ErrChannelNoIntegration
 		}
+	case channels.Email, channels.Telegram: // No SMS integration check applies.
 	}
 	if err := m.checkRefs(ctx, s, channel, f.SegmentID, f.IntegrationID); err != nil {
 		return nil, err

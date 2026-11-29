@@ -321,9 +321,18 @@ func callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rou
 	for i := range calls {
 		calls[i] = 1
 	}
-	if b.Channel != channels.Telegram || route.Integration == nil || len(recipientIDs) == 0 {
-		return calls, nil
+	switch b.Channel {
+	case channels.Telegram:
+		if route.Integration == nil || len(recipientIDs) == 0 {
+			return calls, nil
+		}
+		return telegramCallsPerRecipient(ctx, s, b, route, recipientIDs, calls)
+	case channels.Email, channels.SMS: // Each recipient accounts for one call.
 	}
+	return calls, nil
+}
+
+func telegramCallsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64, calls []int) ([]int, error) {
 	contacts, err := s.BroadcastRecipient().Query().
 		Where(broadcastrecipient.IDIn(recipientIDs...)).
 		Select(broadcastrecipient.FieldContactID).
