@@ -23,13 +23,13 @@ func ColumnsOf(t *testing.T, sqlDB *sql.DB, table string, columns ...string) int
 	return n
 }
 
-// UniqueIndexes maps each unique index of the public schema that is no primary key, and holds no
+// ConstraintTables maps each declared foreign key and each unique index of the public schema that is no primary key, and holds no
 // primary key's columns either, to its table: such a key (the Workspace's (workspace_id, id)) can no
 // more be broken than the primary key. A unique constraint is an index too, and Postgres reports a
 // violation by the index's name.
-func UniqueIndexes(t *testing.T, sqlDB *sql.DB) map[string]string {
+func ConstraintTables(t *testing.T, sqlDB *sql.DB, declared []string) map[string]string {
 	t.Helper()
-	// raw sql: reads pg_index, which is not an ent entity.
+	// raw sql: reads the PostgreSQL catalogs for indexes and foreign keys.
 	rows, err := sqlDB.QueryContext(t.Context(), `
 		SELECT i.relname, c.relname FROM pg_index x
 		JOIN pg_class i ON i.oid = x.indexrelid
@@ -37,7 +37,12 @@ func UniqueIndexes(t *testing.T, sqlDB *sql.DB) map[string]string {
 		JOIN pg_namespace n ON n.oid = c.relnamespace
 		WHERE x.indisunique AND NOT x.indisprimary AND n.nspname = 'public'
 		  AND NOT EXISTS (SELECT 1 FROM pg_index p WHERE p.indrelid = x.indrelid AND p.indisprimary
-		    AND p.indkey::int2[] <@ x.indkey::int2[])`)
+		    AND p.indkey::int2[] <@ x.indkey::int2[])
+		UNION ALL
+		SELECT f.conname, c.relname FROM pg_constraint f
+		JOIN pg_class c ON c.oid = f.conrelid
+		JOIN pg_namespace n ON n.oid = c.relnamespace
+		WHERE f.contype = 'f' AND n.nspname = 'public' AND f.conname::text = ANY($1::text[])`, declared)
 	require.NoError(t, err)
 	defer func() { _ = rows.Close() }()
 	out := map[string]string{}
@@ -56,7 +61,7 @@ func UniqueIndexes(t *testing.T, sqlDB *sql.DB) map[string]string {
 func IndexIsValid(t *testing.T, sqlDB *sql.DB, index string) bool {
 	t.Helper()
 	var valid bool
-	// raw sql: reads pg_index, which is not an ent entity.
+	// raw sql: reads the PostgreSQL catalogs for indexes and foreign keys.
 	require.NoError(t, sqlDB.QueryRowContext(t.Context(),
 		`SELECT indisvalid FROM pg_index WHERE indexrelid = $1::regclass`, index).Scan(&valid))
 	return valid
