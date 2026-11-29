@@ -31,6 +31,8 @@ const (
 	FieldCondition = "condition"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeAuthors holds the string denoting the authors edge name in mutations.
+	EdgeAuthors = "authors"
 	// Table holds the table name of the segment in the database.
 	Table = "segments"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -40,6 +42,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// AuthorsTable is the table that holds the authors relation/edge.
+	AuthorsTable = "segment_authors"
+	// AuthorsInverseTable is the table name for the SegmentAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "segmentauthor" package.
+	AuthorsInverseTable = "segment_authors"
+	// AuthorsColumn is the table column denoting the authors relation/edge.
+	AuthorsColumn = "segment_id"
 )
 
 // Columns holds all SQL columns for segment fields.
@@ -125,10 +134,31 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAuthorsCount orders the results by authors count.
+func ByAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAuthorsStep(), opts...)
+	}
+}
+
+// ByAuthors orders the results by authors terms.
+func ByAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WorkspaceInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+	)
+}
+func newAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, AuthorsTable, AuthorsColumn),
 	)
 }

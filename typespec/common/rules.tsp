@@ -92,6 +92,7 @@ model RuleActionResult {
   status: RuleActionStatus;
 
   /** Why it failed or was skipped */
+  @untrusted
   detail?: string;
 }
 
@@ -172,9 +173,11 @@ model RuleFiringResource {
   contactId: EntityId;
 
   /** The Trigger event: the action of the Event that fired the Rule */
+  @untrusted
   action: string;
 
   /** The Event's source id: the same Event delivered twice fires a Rule once */
+  @untrusted
   eventSourceId: string;
 
   /** One result per Action run so far, in the Rule's order */

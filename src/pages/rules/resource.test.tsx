@@ -12,6 +12,8 @@ import {
   handleSiteRulesDryRun,
   handleSiteRulesCreate,
   handleSiteRulesGet,
+  handleSiteRulesPublish,
+  handleSiteRulesReview,
   handleSiteRulesRevert,
   handleSiteRulesUpdate,
 } from '../../generated/site/msw.gen.ts'
@@ -26,11 +28,14 @@ import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/
 import {
   EMPTY_CONDITION,
   eventActions,
+  inAppAuthor,
+  NO_DRAFT_REVIEW,
   page,
   stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -200,6 +205,37 @@ test('editing shows the stored rule and saves a change, a removed action include
     ])
   await expect.element(screen.getByText('Rule updated')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+// The editor's Publish asks first too, with the same review as the Rule's page.
+test('Publish from the editor confirms with the draft review', async () => {
+  const published: string[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteRulesGet({ body: STORED }),
+    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada Lovelace')] } }),
+    handleSiteRulesPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json({ ...STORED, status: 'active', live: STORED.draft, draft: null })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  await expect
+    .element(
+      screen
+        .getByRole('dialog', { name: 'Publish this rule?' })
+        .getByRole('list', { name: 'Authors' })
+        .getByText('Ada Lovelace in the app'),
+    )
+    .toBeVisible()
+  expect(published).toEqual([])
+  await confirmPublish(screen, 'Publish this rule?')
+
+  await expect.poll(() => published).toEqual([testId(7)])
+  await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
 })
 
 const automation = (id: string, name: string): SiteAutomationResource => ({

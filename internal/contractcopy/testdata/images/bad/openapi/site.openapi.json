@@ -1,0 +1,17 @@
+{
+  "components": {
+    "schemas": {
+      "ImageUrl": { "type": "string" },
+      "Contact": {
+        "properties": {
+          "avatar": { "type": "string", "allOf": [{ "$ref": "#/components/schemas/ImageUrl" }], "x-untrusted": true },
+          "coverImage": { "type": "string", "x-untrusted": true },
+          "logo": { "$ref": "#/components/schemas/ImageUrl", "x-untrusted": true }
+        }
+      },
+      "TelegramStep": {
+        "properties": { "imageUrl": { "type": "string", "x-untrusted": true } }
+      }
+    }
+  }
+}

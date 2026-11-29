@@ -77,6 +77,15 @@ interface Automations
     | AutomationResource
     | Problem;
 
+  /** Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.automationsRead])
+  review(...ResourceParameters<AutomationResource>):
+    | AutomationDraftReview
+    | Problem;
+
   /** Read the report: the engagement of the automation's emails over its whole history, and its
    * results over a period of Report days in the Workspace time zone (entered, completed,
    * goal_reached, exited and failed enrollments, their average duration and the revenue credited),

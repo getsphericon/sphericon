@@ -317,6 +317,47 @@ export const AuditActorKind = {
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 
 /**
+ * The credential an audited change was made with, which tells an agent from a person
+ */
+export type AuditCredential = {
+  /**
+   * What the actor acted with; a Personal token and a Connection act as their User
+   */
+  kind: AuditCredentialKind;
+  /**
+   * The token's id; null for a session
+   */
+  tokenId: string | null;
+  /**
+   * Name snapshot of the token taken when the entry was written; null for a session
+   */
+  tokenName: string | null;
+  /**
+   * A Connection's client name, as the client declared it when the entry was written; null for any other credential
+   */
+  clientName: string | null;
+  /**
+   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
+   */
+  clientHost: string | null;
+};
+
+/**
+ * What the actor of an audited change acted with
+ */
+export const AuditCredentialKind = {
+  SESSION: 'session',
+  PERSONAL_TOKEN: 'personal_token',
+  CONNECTION: 'connection',
+  API_TOKEN: 'api_token'
+} as const;
+
+/**
+ * What the actor of an audited change acted with
+ */
+export type AuditCredentialKind = typeof AuditCredentialKind[keyof typeof AuditCredentialKind];
+
+/**
  * A page of Audit entries, newest first
  */
 export type AuditEntryList = {
@@ -343,6 +384,10 @@ export type AuditEntryResource = {
    * Who did it
    */
   actor: AuditActor;
+  /**
+   * What the actor acted with; null for the system, a staff member and work the server does for a User
+   */
+  credential: AuditCredential | null;
   /**
    * What was done
    */
@@ -385,6 +430,110 @@ export type AuditTarget = {
    * Name snapshot taken when the entry was written; null for a Contact
    */
   name: string | null;
+};
+
+/**
+ * Who wrote a change to an authored object (ADR 0132)
+ */
+export type Author = {
+  /**
+   * What wrote it
+   */
+  kind: AuthorKind;
+  /**
+   * The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token
+   */
+  user?: AuthorUser;
+  /**
+   * The token: absent for a User in the app
+   */
+  token?: AuthorToken;
+  /**
+   * The client of a Connection; absent for any other kind
+   */
+  client?: AuthorClient;
+  /**
+   * The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template)
+   */
+  firstWriteAt: Timestamp;
+  /**
+   * The author's last write
+   */
+  lastWriteAt: Timestamp;
+};
+
+/**
+ * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ */
+export type AuthorClient = {
+  /**
+   * The client's self-declared name
+   */
+  name: string;
+  /**
+   * The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)
+   */
+  host: string | null;
+};
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export const AuthorKind = {
+  USER: 'user',
+  API_TOKEN: 'api_token',
+  CONNECTION: 'connection'
+} as const;
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
+
+/**
+ * The token an author wrote with: an API token, a Personal token or a Connection
+ */
+export type AuthorToken = {
+  /**
+   * The token's id; absent once the token was deleted
+   */
+  id?: EntityId;
+  /**
+   * The token's name as it was at the author's last write
+   */
+  name: string;
+};
+
+/**
+ * The User an author is or acts for
+ */
+export type AuthorUser = {
+  /**
+   * The User's id; absent once the User was deleted
+   */
+  id?: EntityId;
+  /**
+   * The User's name as it was at the author's last write
+   */
+  name: string;
+};
+
+/**
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
+ */
+export type AutomationDraftReview = {
+  /**
+   * The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+  /**
+   * Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL
+   */
+  hosts: Array<ReviewHost>;
 };
 
 /**
@@ -1499,6 +1648,28 @@ export type BroadcastContentInput = ({
 } & TelegramBroadcastContentInput) | ({
   channel: 'sms';
 } & SmsBroadcastContentInput);
+
+/**
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
+ */
+export type BroadcastReview = {
+  /**
+   * The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
+   */
+  authors: Array<Author>;
+  /**
+   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment
+   */
+  segmentAuthor?: Author;
+  /**
+   * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
+   */
+  hosts: Array<ReviewHost>;
+};
 
 /**
  * Broadcast lifecycle status
@@ -4572,6 +4743,20 @@ export const HoldReason = {
 export type HoldReason = typeof HoldReason[keyof typeof HoldReason];
 
 /**
+ * What uses a host: a message's link or image, or an HTTP call
+ */
+export const HostUse = {
+  LINK: 'link',
+  IMAGE: 'image',
+  HTTP: 'http'
+} as const;
+
+/**
+ * What uses a host: a message's link or image, or an HTTP call
+ */
+export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+/**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
  * character, which cannot be stored), it was JSON but not an object, or it weighed more than an
  * Event's properties may (32 KiB).
@@ -5576,6 +5761,28 @@ export type RemoveTagStepInput = {
 export type RetentionDays = number;
 
 /**
+ * A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)
+ */
+export type ReviewHost = {
+  /**
+   * The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per recipient
+   */
+  host?: string;
+  /**
+   * Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its Sending or Tracking domains; false for a link whose host is decided per recipient
+   */
+  new: boolean;
+  /**
+   * What uses the host: a link, an image, an HTTP call, or several of them
+   */
+  uses: Array<HostUse>;
+  /**
+   * The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host
+   */
+  url?: string;
+};
+
+/**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
  * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
  * does not.
@@ -5824,6 +6031,24 @@ export type RuleConditionNodeInput = ({
 } & EventLeafInput) | ({
   kind: 'property';
 } & RulePropertyLeafInput);
+
+/**
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
+ */
+export type RuleDraftReview = {
+  /**
+   * The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+  /**
+   * The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL
+   */
+  hosts: Array<ReviewHost>;
+};
 
 /**
  * One Action a Rule would run, described without running it
@@ -8543,6 +8768,10 @@ export type SiteEmailTemplateResource = {
    */
   editorVersion: string | null;
   /**
+   * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
+   */
+  authors: Array<Author>;
+  /**
    * Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it
    */
   warnings?: Array<LintFinding>;
@@ -9971,6 +10200,10 @@ export type SiteSegmentResource = {
    * When the segment was archived; null while it is kept
    */
   archivedAt: Timestamp | null;
+  /**
+   * Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved
+   */
+  authors: Array<Author>;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
@@ -16589,6 +16822,46 @@ export type SiteAutomationsRevertResponses = {
 
 export type SiteAutomationsRevertResponse = SiteAutomationsRevertResponses[keyof SiteAutomationsRevertResponses];
 
+export type SiteAutomationsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: WorkspaceId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{id}/review';
+};
+
+export type SiteAutomationsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsReviewError = SiteAutomationsReviewErrors[keyof SiteAutomationsReviewErrors];
+
+export type SiteAutomationsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: AutomationDraftReview;
+};
+
+export type SiteAutomationsReviewResponse = SiteAutomationsReviewResponses[keyof SiteAutomationsReviewResponses];
+
 export type SiteAutomationsUnarchiveData = {
   body?: never;
   path: {
@@ -17071,6 +17344,46 @@ export type SiteBroadcastsCancelResponses = {
 };
 
 export type SiteBroadcastsCancelResponse = SiteBroadcastsCancelResponses[keyof SiteBroadcastsCancelResponses];
+
+export type SiteBroadcastsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: WorkspaceId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/{id}/review';
+};
+
+export type SiteBroadcastsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteBroadcastsReviewError = SiteBroadcastsReviewErrors[keyof SiteBroadcastsReviewErrors];
+
+export type SiteBroadcastsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: BroadcastReview;
+};
+
+export type SiteBroadcastsReviewResponse = SiteBroadcastsReviewResponses[keyof SiteBroadcastsReviewResponses];
 
 export type SiteBroadcastsScheduleData = {
   body: ScheduleBroadcastInput;
@@ -20546,6 +20859,46 @@ export type SiteRulesRevertResponses = {
 };
 
 export type SiteRulesRevertResponse = SiteRulesRevertResponses[keyof SiteRulesRevertResponses];
+
+export type SiteRulesReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: WorkspaceId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/rules/{id}/review';
+};
+
+export type SiteRulesReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteRulesReviewError = SiteRulesReviewErrors[keyof SiteRulesReviewErrors];
+
+export type SiteRulesReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: RuleDraftReview;
+};
+
+export type SiteRulesReviewResponse = SiteRulesReviewResponses[keyof SiteRulesReviewResponses];
 
 export type SiteRuleFiringsListData = {
   body?: never;

@@ -248,9 +248,10 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
   // Automation holds them.
   const names = useMemo(() => storedNames([resource.draft, resource.live]), [resource])
   // The lint's warnings of the saved email steps (ADR 0188): each in its step's panel, and all of
-  // them in the review Publish opens first. Publish acts on the saved flow, which the canvas holds.
+  // them in the confirmation Publish opens first, beside the review of the draft (ADR 0132).
+  // Publish acts on the saved flow, which the canvas holds.
   const lint = resource.warnings ?? []
-  const publishReview = usePublishReview(flow, lint)
+  const publishReview = usePublishReview()
 
   useUnknownPaths({
     workspaceId,
@@ -401,8 +402,12 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                 disabled={busy}
                 {...(unsaved && { unsaved: t(($) => $.automations.leaveMessage) })}
                 onPublish={() => {
-                  publishReview.review(() => {
-                    void run('PUBLISH')
+                  publishReview.review({
+                    automationId: resource.id,
+                    checks: { flow, warnings: lint },
+                    publish: () => {
+                      void run('PUBLISH')
+                    },
                   })
                 }}
                 onRevert={() => {

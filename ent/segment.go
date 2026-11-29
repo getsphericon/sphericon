@@ -44,9 +44,11 @@ type Segment struct {
 type SegmentEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Authors holds the value of the authors edge.
+	Authors []*SegmentAuthor `json:"authors,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -58,6 +60,15 @@ func (e SegmentEdges) WorkspaceOrErr() (*Workspace, error) {
 		return nil, &NotFoundError{label: workspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
+}
+
+// AuthorsOrErr returns the Authors value or an error if the edge
+// was not loaded in eager-loading.
+func (e SegmentEdges) AuthorsOrErr() ([]*SegmentAuthor, error) {
+	if e.loadedTypes[1] {
+		return e.Authors, nil
+	}
+	return nil, &NotLoadedError{edge: "authors"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -155,6 +166,11 @@ func (_m *Segment) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the Segment entity.
 func (_m *Segment) QueryWorkspace() *WorkspaceQuery {
 	return NewSegmentClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryAuthors queries the "authors" edge of the Segment entity.
+func (_m *Segment) QueryAuthors() *SegmentAuthorQuery {
+	return NewSegmentClient(_m.config).QueryAuthors(_m)
 }
 
 // Update returns a builder for updating this Segment.

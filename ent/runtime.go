@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -34,6 +36,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -50,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -66,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
@@ -73,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -157,11 +164,11 @@ func init() {
 	// auditentry.EntryKeyValidator is a validator for the "entry_key" field. It is called by the builders before save.
 	auditentry.EntryKeyValidator = auditentryDescEntryKey.Validators[0].(func(string) error)
 	// auditentryDescAction is the schema descriptor for action field.
-	auditentryDescAction := auditentryFields[6].Descriptor()
+	auditentryDescAction := auditentryFields[11].Descriptor()
 	// auditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	auditentry.ActionValidator = auditentryDescAction.Validators[0].(func(string) error)
 	// auditentryDescTargetType is the schema descriptor for target_type field.
-	auditentryDescTargetType := auditentryFields[7].Descriptor()
+	auditentryDescTargetType := auditentryFields[12].Descriptor()
 	// auditentry.TargetTypeValidator is a validator for the "target_type" field. It is called by the builders before save.
 	auditentry.TargetTypeValidator = auditentryDescTargetType.Validators[0].(func(string) error)
 	authattemptMixin := schema.AuthAttempt{}.Mixin()
@@ -216,6 +223,21 @@ func init() {
 	automationDescName := automationFields[1].Descriptor()
 	// automation.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	automation.NameValidator = automationDescName.Validators[0].(func(string) error)
+	automationauthorMixin := schema.AutomationAuthor{}.Mixin()
+	automationauthorMixinFields0 := automationauthorMixin[0].Fields()
+	_ = automationauthorMixinFields0
+	automationauthorFields := schema.AutomationAuthor{}.Fields()
+	_ = automationauthorFields
+	// automationauthorDescCreatedAt is the schema descriptor for created_at field.
+	automationauthorDescCreatedAt := automationauthorMixinFields0[0].Descriptor()
+	// automationauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	automationauthor.DefaultCreatedAt = automationauthorDescCreatedAt.Default.(func() time.Time)
+	// automationauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	automationauthorDescUpdatedAt := automationauthorMixinFields0[1].Descriptor()
+	// automationauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	automationauthor.DefaultUpdatedAt = automationauthorDescUpdatedAt.Default.(func() time.Time)
+	// automationauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	automationauthor.UpdateDefaultUpdatedAt = automationauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	automationfigureMixin := schema.AutomationFigure{}.Mixin()
 	automationfigureMixinFields0 := automationfigureMixin[0].Fields()
 	_ = automationfigureMixinFields0
@@ -517,6 +539,21 @@ func init() {
 	broadcastDescLinkTracking := broadcastFields[11].Descriptor()
 	// broadcast.DefaultLinkTracking holds the default value on creation for the link_tracking field.
 	broadcast.DefaultLinkTracking = broadcastDescLinkTracking.Default.(bool)
+	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
+	broadcastauthorMixinFields0 := broadcastauthorMixin[0].Fields()
+	_ = broadcastauthorMixinFields0
+	broadcastauthorFields := schema.BroadcastAuthor{}.Fields()
+	_ = broadcastauthorFields
+	// broadcastauthorDescCreatedAt is the schema descriptor for created_at field.
+	broadcastauthorDescCreatedAt := broadcastauthorMixinFields0[0].Descriptor()
+	// broadcastauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastauthor.DefaultCreatedAt = broadcastauthorDescCreatedAt.Default.(func() time.Time)
+	// broadcastauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastauthorDescUpdatedAt := broadcastauthorMixinFields0[1].Descriptor()
+	// broadcastauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastauthor.DefaultUpdatedAt = broadcastauthorDescUpdatedAt.Default.(func() time.Time)
+	// broadcastauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastauthor.UpdateDefaultUpdatedAt = broadcastauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	broadcastfigureMixin := schema.BroadcastFigure{}.Mixin()
 	broadcastfigureMixinFields0 := broadcastfigureMixin[0].Fields()
 	_ = broadcastfigureMixinFields0
@@ -1019,6 +1056,36 @@ func init() {
 	emailtemplateDescBody := emailtemplateFields[3].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
+	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()
+	emailtemplateauthorMixinFields0 := emailtemplateauthorMixin[0].Fields()
+	_ = emailtemplateauthorMixinFields0
+	emailtemplateauthorFields := schema.EmailTemplateAuthor{}.Fields()
+	_ = emailtemplateauthorFields
+	// emailtemplateauthorDescCreatedAt is the schema descriptor for created_at field.
+	emailtemplateauthorDescCreatedAt := emailtemplateauthorMixinFields0[0].Descriptor()
+	// emailtemplateauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailtemplateauthor.DefaultCreatedAt = emailtemplateauthorDescCreatedAt.Default.(func() time.Time)
+	// emailtemplateauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	emailtemplateauthorDescUpdatedAt := emailtemplateauthorMixinFields0[1].Descriptor()
+	// emailtemplateauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailtemplateauthor.DefaultUpdatedAt = emailtemplateauthorDescUpdatedAt.Default.(func() time.Time)
+	// emailtemplateauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailtemplateauthor.UpdateDefaultUpdatedAt = emailtemplateauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	emailtemplatetransactionaluseMixin := schema.EmailTemplateTransactionalUse{}.Mixin()
+	emailtemplatetransactionaluseMixinFields0 := emailtemplatetransactionaluseMixin[0].Fields()
+	_ = emailtemplatetransactionaluseMixinFields0
+	emailtemplatetransactionaluseFields := schema.EmailTemplateTransactionalUse{}.Fields()
+	_ = emailtemplatetransactionaluseFields
+	// emailtemplatetransactionaluseDescCreatedAt is the schema descriptor for created_at field.
+	emailtemplatetransactionaluseDescCreatedAt := emailtemplatetransactionaluseMixinFields0[0].Descriptor()
+	// emailtemplatetransactionaluse.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailtemplatetransactionaluse.DefaultCreatedAt = emailtemplatetransactionaluseDescCreatedAt.Default.(func() time.Time)
+	// emailtemplatetransactionaluseDescUpdatedAt is the schema descriptor for updated_at field.
+	emailtemplatetransactionaluseDescUpdatedAt := emailtemplatetransactionaluseMixinFields0[1].Descriptor()
+	// emailtemplatetransactionaluse.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailtemplatetransactionaluse.DefaultUpdatedAt = emailtemplatetransactionaluseDescUpdatedAt.Default.(func() time.Time)
+	// emailtemplatetransactionaluse.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailtemplatetransactionaluse.UpdateDefaultUpdatedAt = emailtemplatetransactionaluseDescUpdatedAt.UpdateDefault.(func() time.Time)
 	engagementtrackingconsentMixin := schema.EngagementTrackingConsent{}.Mixin()
 	engagementtrackingconsentMixinFields0 := engagementtrackingconsentMixin[0].Fields()
 	_ = engagementtrackingconsentMixinFields0
@@ -1411,6 +1478,25 @@ func init() {
 	joindomainDescToken := joindomainFields[2].Descriptor()
 	// joindomain.TokenValidator is a validator for the "token" field. It is called by the builders before save.
 	joindomain.TokenValidator = joindomainDescToken.Validators[0].(func(string) error)
+	knownhostMixin := schema.KnownHost{}.Mixin()
+	knownhostMixinFields0 := knownhostMixin[0].Fields()
+	_ = knownhostMixinFields0
+	knownhostFields := schema.KnownHost{}.Fields()
+	_ = knownhostFields
+	// knownhostDescCreatedAt is the schema descriptor for created_at field.
+	knownhostDescCreatedAt := knownhostMixinFields0[0].Descriptor()
+	// knownhost.DefaultCreatedAt holds the default value on creation for the created_at field.
+	knownhost.DefaultCreatedAt = knownhostDescCreatedAt.Default.(func() time.Time)
+	// knownhostDescUpdatedAt is the schema descriptor for updated_at field.
+	knownhostDescUpdatedAt := knownhostMixinFields0[1].Descriptor()
+	// knownhost.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	knownhost.DefaultUpdatedAt = knownhostDescUpdatedAt.Default.(func() time.Time)
+	// knownhost.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	knownhost.UpdateDefaultUpdatedAt = knownhostDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// knownhostDescHost is the schema descriptor for host field.
+	knownhostDescHost := knownhostFields[1].Descriptor()
+	// knownhost.HostValidator is a validator for the "host" field. It is called by the builders before save.
+	knownhost.HostValidator = knownhostDescHost.Validators[0].(func(string) error)
 	legaldocumentdraftMixin := schema.LegalDocumentDraft{}.Mixin()
 	legaldocumentdraftMixinFields0 := legaldocumentdraftMixin[0].Fields()
 	_ = legaldocumentdraftMixinFields0
@@ -1787,6 +1873,21 @@ func init() {
 	ruleDescName := ruleFields[1].Descriptor()
 	// rule.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	rule.NameValidator = ruleDescName.Validators[0].(func(string) error)
+	ruleauthorMixin := schema.RuleAuthor{}.Mixin()
+	ruleauthorMixinFields0 := ruleauthorMixin[0].Fields()
+	_ = ruleauthorMixinFields0
+	ruleauthorFields := schema.RuleAuthor{}.Fields()
+	_ = ruleauthorFields
+	// ruleauthorDescCreatedAt is the schema descriptor for created_at field.
+	ruleauthorDescCreatedAt := ruleauthorMixinFields0[0].Descriptor()
+	// ruleauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ruleauthor.DefaultCreatedAt = ruleauthorDescCreatedAt.Default.(func() time.Time)
+	// ruleauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	ruleauthorDescUpdatedAt := ruleauthorMixinFields0[1].Descriptor()
+	// ruleauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ruleauthor.DefaultUpdatedAt = ruleauthorDescUpdatedAt.Default.(func() time.Time)
+	// ruleauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ruleauthor.UpdateDefaultUpdatedAt = ruleauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	rulefiringMixin := schema.RuleFiring{}.Mixin()
 	rulefiringMixinFields0 := rulefiringMixin[0].Fields()
 	_ = rulefiringMixinFields0
@@ -1931,6 +2032,21 @@ func init() {
 	segmentDescCondition := segmentFields[2].Descriptor()
 	// segment.DefaultCondition holds the default value on creation for the condition field.
 	segment.DefaultCondition = segmentDescCondition.Default.(conditiontree.Segment)
+	segmentauthorMixin := schema.SegmentAuthor{}.Mixin()
+	segmentauthorMixinFields0 := segmentauthorMixin[0].Fields()
+	_ = segmentauthorMixinFields0
+	segmentauthorFields := schema.SegmentAuthor{}.Fields()
+	_ = segmentauthorFields
+	// segmentauthorDescCreatedAt is the schema descriptor for created_at field.
+	segmentauthorDescCreatedAt := segmentauthorMixinFields0[0].Descriptor()
+	// segmentauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segmentauthor.DefaultCreatedAt = segmentauthorDescCreatedAt.Default.(func() time.Time)
+	// segmentauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	segmentauthorDescUpdatedAt := segmentauthorMixinFields0[1].Descriptor()
+	// segmentauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	segmentauthor.DefaultUpdatedAt = segmentauthorDescUpdatedAt.Default.(func() time.Time)
+	// segmentauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	segmentauthor.UpdateDefaultUpdatedAt = segmentauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	sendcaplimiterMixin := schema.SendCapLimiter{}.Mixin()
 	sendcaplimiterMixinFields0 := sendcaplimiterMixin[0].Fields()
 	_ = sendcaplimiterMixinFields0

@@ -107,6 +107,11 @@ func AutomationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/automations").Link(workspaceId)
 }
 
+// AutomationsReview is the link of GET /site/workspaces/{workspaceId}/automations/{id}/review (SiteAutomations_review).
+func AutomationsReview(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{id}/review").Link(workspaceId, id)
+}
+
 // BrandKitGet is the link of GET /site/workspaces/{workspaceId}/brand-kit (SiteBrandKit_get).
 func BrandKitGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/brand-kit").Link(workspaceId)
@@ -125,6 +130,11 @@ func BroadcastsGet(workspaceId, id string) applink.Link {
 // BroadcastsList is the link of GET /site/workspaces/{workspaceId}/broadcasts (SiteBroadcasts_list).
 func BroadcastsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/broadcasts").Link(workspaceId)
+}
+
+// BroadcastsReview is the link of GET /site/workspaces/{workspaceId}/broadcasts/{id}/review (SiteBroadcasts_review).
+func BroadcastsReview(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/{id}/review").Link(workspaceId, id)
 }
 
 // CapturedMessagesGet is the link of GET /site/workspaces/{workspaceId}/captured-messages/{id} (SiteCapturedMessages_get).
@@ -325,6 +335,11 @@ func RulesGet(workspaceId, id string) applink.Link {
 // RulesList is the link of GET /site/workspaces/{workspaceId}/rules (SiteRules_list).
 func RulesList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/rules").Link(workspaceId)
+}
+
+// RulesReview is the link of GET /site/workspaces/{workspaceId}/rules/{id}/review (SiteRules_review).
+func RulesReview(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/rules/{id}/review").Link(workspaceId, id)
 }
 
 // SecondFactorGetStatus is the link of GET /site/me/second-factor (SiteSecondFactor_getStatus).

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -31,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -42,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -49,10 +53,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
@@ -247,10 +253,15 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastFigure, broadcastfigure.IDIn),
+		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
+		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
+		stepOf((*ent.Scoped).EmailTemplateAuthor, emailtemplateauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationFigure, automationfigure.IDIn),
+		stepOf((*ent.Scoped).AutomationAuthor, automationauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
 		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),
 		stepOf((*ent.Scoped).RuleFiring, rulefiring.IDIn),
+		stepOf((*ent.Scoped).RuleAuthor, ruleauthor.IDIn),
 		stepOf((*ent.Scoped).RuleVersionTrigger, ruleversiontrigger.IDIn),
 		stepOf((*ent.Scoped).RuleVersion, ruleversion.IDIn),
 		keptStepOf((*ent.Scoped).Rule, (*ent.RuleScoped).QueryWithDiscarded, (*ent.RuleScoped).Purge, rule.IDIn),
@@ -288,6 +299,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Contact, contact.IDIn),
 		stepOf((*ent.Scoped).Tag, tag.IDIn),
 		stepOf((*ent.Scoped).CustomField, customfield.IDIn),
+		stepOf((*ent.Scoped).KnownHost, knownhost.IDIn),
 		// The tracking host change log hook records each released host here.
 		stepOf((*ent.Scoped).TrackingDomain, trackingdomain.IDIn),
 		keptStepOf((*ent.Scoped).SendingDomain, (*ent.SendingDomainScoped).QueryWithDiscarded, (*ent.SendingDomainScoped).Purge, sendingdomain.IDIn),

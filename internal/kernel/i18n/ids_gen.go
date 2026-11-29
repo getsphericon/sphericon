@@ -437,6 +437,7 @@ var (
 	ErrorsTelemetryLocked                                 = ID{key: "errors.telemetry_locked"}
 	ErrorsTemplateNotFound                                = ID{key: "errors.template_not_found"}
 	ErrorsTemplateRevisionChanged                         = ID{key: "errors.template_revision_changed"}
+	ErrorsTemplateSendLocked                              = ID{key: "errors.template_send_locked"}
 	ErrorsTestSendEmailRequired                           = ID{key: "errors.test_send_email_required"}
 	ErrorsTestSendNoPhoneWithoutSend                      = ID{key: "errors.test_send_no_phone_without_send"}
 	ErrorsTestSendOwnAddressOnly                          = ID{key: "errors.test_send_own_address_only"}

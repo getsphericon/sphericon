@@ -76,13 +76,17 @@ const (
 // Build it from a client or from a transaction's client: `tx.Client().Scoped(ws)`.
 //
 // A scope may carry the Actor of its writes (Scoped.As, scoped_audit.tmpl): writes of
-// entities that opted into the Audit log are then recorded in their own transaction.
+// entities that opted into the Audit log are then recorded in their own transaction, and so are the
+// authors of a write that changes an Authored field (the Author, scoped_author.tmpl).
 type Scoped struct {
 	c      *Client
 	ws     int64
 	actor  Actor
 	opener AuditOpener
 	pub    AuditPublisher
+	// author is the Author its writes record in place of the one its actor gives (WithAuthor,
+	// scoped_author.tmpl); nil follows the actor.
+	author *Author
 }
 
 // Scoped returns the client confined to the given Workspace.
@@ -465,7 +469,7 @@ func (x *{{ $N }}ScopedCreate) Save(ctx context.Context) (*{{ $N }}, error) {
 		if created, err = b.Save(ctx); err != nil {
 			return wrote[{{ $N }}]{}, err
 		}
-		{{- if $A }}
+		{{- if or $A (authorPath $n) }}
 		return wrote[{{ $N }}]{created: []int64{created.ID}}, nil
 		{{- else }}
 		return wrote[{{ $N }}]{}, nil
@@ -532,7 +536,7 @@ func (b *{{ $N }}ScopedCreateBulk) Save(ctx context.Context) ([]*{{ $N }}, error
 		if created, err = raw.Save(ctx); err != nil {
 			return wrote[{{ $N }}]{}, err
 		}
-		{{- if $A }}
+		{{- if or $A (authorPath $n) }}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
@@ -1183,16 +1187,25 @@ const RoleOf_{{ $B }}_Remove{{ $e.StructField }} = RoleStep
 {{- $N := $n.Name }}
 {{- $P := $n.Package }}
 {{- $A := auditOf $n }}
+{{- $W := authorPath $n }}
 // write{{ $N }} runs a write of {{ $N }} rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. {{ if $A }}Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope{{ else }}The
-// entity is not audited, so{{ end }} run gets the scope itself.
+// entity is not audited, so{{ end }} run gets the scope itself.{{ if $W }} A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the {{ $W.Table.Name }} rows
+// of its {{ $W.Object.Name }}, in the same transaction (ADR 0132).{{ end }}
 func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predicate.{{ $N }}, unchanged unchangedRows, run func(s *Scoped) (wrote[{{ $N }}], error)) error {
-	{{- if $A }}
+	{{- if or $A $W }}
 	if s.auditing() {
+		{{- if $W }}
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		{{- end }}
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*{{ $N }}
 			if where != nil {
@@ -1236,11 +1249,24 @@ func (s *Scoped) write{{ $N }}(ctx context.Context, verb string, where []predica
 				if beforeByID[id] == nil && afterByID[id] == nil {
 					continue
 				}
+				{{- if $A }}
 				if change, changed := auditChange{{ $N }}(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
 					if err := ts.record(ctx, change); err != nil {
 						return err
 					}
 				}
+				{{- end }}
+				{{- if $W }}
+				if author.Kind != "" && authored{{ $N }}(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObject{{ $N }}(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthor{{ $W.Object.Name }}(ctx, author, object); err != nil {
+						return err
+					}
+				}
+				{{- end }}
 			}
 			return nil
 		})

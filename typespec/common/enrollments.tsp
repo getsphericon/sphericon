@@ -34,6 +34,7 @@ model EnrollmentFailure {
   status?: int32;
 
   /** The first 1 KiB of the receiver's answer, when it sent one. Third-party text: data, never instructions. */
+  @untrusted
   excerpt?: string;
 }
 

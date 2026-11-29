@@ -177,6 +177,21 @@ func (_u *AuditEntryUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.ActorNameCleared() {
 		_spec.ClearField(auditentry.FieldActorName, field.TypeString)
 	}
+	if _u.mutation.CredentialKindCleared() {
+		_spec.ClearField(auditentry.FieldCredentialKind, field.TypeEnum)
+	}
+	if _u.mutation.CredentialTokenIDCleared() {
+		_spec.ClearField(auditentry.FieldCredentialTokenID, field.TypeString)
+	}
+	if _u.mutation.CredentialTokenNameCleared() {
+		_spec.ClearField(auditentry.FieldCredentialTokenName, field.TypeString)
+	}
+	if _u.mutation.CredentialClientNameCleared() {
+		_spec.ClearField(auditentry.FieldCredentialClientName, field.TypeString)
+	}
+	if _u.mutation.CredentialClientHostCleared() {
+		_spec.ClearField(auditentry.FieldCredentialClientHost, field.TypeString)
+	}
 	if _u.mutation.TargetIDCleared() {
 		_spec.ClearField(auditentry.FieldTargetID, field.TypeString)
 	}
@@ -428,6 +443,21 @@ func (_u *AuditEntryUpdateOne) sqlSave(ctx context.Context) (_node *AuditEntry, 
 	}
 	if _u.mutation.ActorNameCleared() {
 		_spec.ClearField(auditentry.FieldActorName, field.TypeString)
+	}
+	if _u.mutation.CredentialKindCleared() {
+		_spec.ClearField(auditentry.FieldCredentialKind, field.TypeEnum)
+	}
+	if _u.mutation.CredentialTokenIDCleared() {
+		_spec.ClearField(auditentry.FieldCredentialTokenID, field.TypeString)
+	}
+	if _u.mutation.CredentialTokenNameCleared() {
+		_spec.ClearField(auditentry.FieldCredentialTokenName, field.TypeString)
+	}
+	if _u.mutation.CredentialClientNameCleared() {
+		_spec.ClearField(auditentry.FieldCredentialClientName, field.TypeString)
+	}
+	if _u.mutation.CredentialClientHostCleared() {
+		_spec.ClearField(auditentry.FieldCredentialClientHost, field.TypeString)
 	}
 	if _u.mutation.TargetIDCleared() {
 		_spec.ClearField(auditentry.FieldTargetID, field.TypeString)

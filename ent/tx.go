@@ -22,6 +22,8 @@ type Tx struct {
 	AuthAttempt *AuthAttemptClient
 	// Automation is the client for interacting with the Automation builders.
 	Automation *AutomationClient
+	// AutomationAuthor is the client for interacting with the AutomationAuthor builders.
+	AutomationAuthor *AutomationAuthorClient
 	// AutomationFigure is the client for interacting with the AutomationFigure builders.
 	AutomationFigure *AutomationFigureClient
 	// AutomationOccurrenceCursor is the client for interacting with the AutomationOccurrenceCursor builders.
@@ -40,6 +42,8 @@ type Tx struct {
 	BrandKit *BrandKitClient
 	// Broadcast is the client for interacting with the Broadcast builders.
 	Broadcast *BroadcastClient
+	// BroadcastAuthor is the client for interacting with the BroadcastAuthor builders.
+	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastFigure is the client for interacting with the BroadcastFigure builders.
 	BroadcastFigure *BroadcastFigureClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
@@ -74,6 +78,10 @@ type Tx struct {
 	DownloadLink *DownloadLinkClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
+	// EmailTemplateAuthor is the client for interacting with the EmailTemplateAuthor builders.
+	EmailTemplateAuthor *EmailTemplateAuthorClient
+	// EmailTemplateTransactionalUse is the client for interacting with the EmailTemplateTransactionalUse builders.
+	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
 	// Erasure is the client for interacting with the Erasure builders.
@@ -106,6 +114,8 @@ type Tx struct {
 	Invitation *InvitationClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
+	// KnownHost is the client for interacting with the KnownHost builders.
+	KnownHost *KnownHostClient
 	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
 	LegalDocumentDraft *LegalDocumentDraftClient
 	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
@@ -138,6 +148,8 @@ type Tx struct {
 	RecoveryCode *RecoveryCodeClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
+	// RuleAuthor is the client for interacting with the RuleAuthor builders.
+	RuleAuthor *RuleAuthorClient
 	// RuleFiring is the client for interacting with the RuleFiring builders.
 	RuleFiring *RuleFiringClient
 	// RuleVersion is the client for interacting with the RuleVersion builders.
@@ -150,6 +162,8 @@ type Tx struct {
 	SecondFactor *SecondFactorClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// SegmentAuthor is the client for interacting with the SegmentAuthor builders.
+	SegmentAuthor *SegmentAuthorClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -333,6 +347,7 @@ func (tx *Tx) init() {
 	tx.AuditEntry = NewAuditEntryClient(tx.config)
 	tx.AuthAttempt = NewAuthAttemptClient(tx.config)
 	tx.Automation = NewAutomationClient(tx.config)
+	tx.AutomationAuthor = NewAutomationAuthorClient(tx.config)
 	tx.AutomationFigure = NewAutomationFigureClient(tx.config)
 	tx.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(tx.config)
 	tx.AutomationRun = NewAutomationRunClient(tx.config)
@@ -342,6 +357,7 @@ func (tx *Tx) init() {
 	tx.Binding = NewBindingClient(tx.config)
 	tx.BrandKit = NewBrandKitClient(tx.config)
 	tx.Broadcast = NewBroadcastClient(tx.config)
+	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
 	tx.BroadcastFigure = NewBroadcastFigureClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
@@ -359,6 +375,8 @@ func (tx *Tx) init() {
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
+	tx.EmailTemplateAuthor = NewEmailTemplateAuthorClient(tx.config)
+	tx.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(tx.config)
 	tx.EngagementTrackingConsent = NewEngagementTrackingConsentClient(tx.config)
 	tx.Erasure = NewErasureClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
@@ -375,6 +393,7 @@ func (tx *Tx) init() {
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.JoinDomain = NewJoinDomainClient(tx.config)
+	tx.KnownHost = NewKnownHostClient(tx.config)
 	tx.LegalDocumentDraft = NewLegalDocumentDraftClient(tx.config)
 	tx.LegalDocumentVersion = NewLegalDocumentVersionClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)
@@ -391,12 +410,14 @@ func (tx *Tx) init() {
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
+	tx.RuleAuthor = NewRuleAuthorClient(tx.config)
 	tx.RuleFiring = NewRuleFiringClient(tx.config)
 	tx.RuleVersion = NewRuleVersionClient(tx.config)
 	tx.RuleVersionTrigger = NewRuleVersionTriggerClient(tx.config)
 	tx.SchemaState = NewSchemaStateClient(tx.config)
 	tx.SecondFactor = NewSecondFactorClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
+	tx.SegmentAuthor = NewSegmentAuthorClient(tx.config)
 	tx.SendCapLimiter = NewSendCapLimiterClient(tx.config)
 	tx.SendingDomain = NewSendingDomainClient(tx.config)
 	tx.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(tx.config)

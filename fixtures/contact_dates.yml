@@ -418,3 +418,13 @@
   written_at: '2026-01-01 00:00:00'
   send_locked: false
   workspace_id: 2
+# Babel (workspace 84): Mallory's birthday.
+- id: 47
+  contact_id: 7410
+  kind: birthday
+  key: ''
+  date: '1990-04-01'
+  month_day: 401
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 84

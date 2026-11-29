@@ -24,7 +24,10 @@ import (
 // segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
 // Segment's Condition, which the plan resolves (ADR 0065).
 // Its figures are read from its recipients and their Outbound messages (ADR 0015) until message
-// retention freezes them into a BroadcastFigure (ADR 0143).
+// retention freezes them into a BroadcastFigure (ADR 0143). Its content, name, Segment and
+// Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
+// approves it (ADR 0132); its lifecycle fields (status, schedule, the copied Condition, archive) are
+// not.
 type Broadcast struct {
 	ent.Schema
 }
@@ -44,6 +47,7 @@ func (Broadcast) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.String(NameColumn).
+			Annotations(Authored{}).
 			NotEmpty(),
 		// The Channel the Broadcast sends on, set when it is created and never changed: a
 		// Broadcast is never converted to another Channel (ADR 0080).
@@ -52,12 +56,15 @@ func (Broadcast) Fields() []ent.Field {
 			Immutable(),
 		// Email's content: set on an email Broadcast, unset on any other (broadcastContents).
 		field.String("subject").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		field.String("from_name").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		field.String("from_email").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// Telegram's content, the same Message content as a Telegram step (ADR 0078), set on a
@@ -66,39 +73,49 @@ func (Broadcast) Fields() []ent.Field {
 		// buttons, whether a link unfolds a preview and the label of an optional unsubscribe button.
 		// An SMS Broadcast's content is the text alone: plain, with Liquid merge tags.
 		field.String("text").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		field.String("image_url").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		field.JSON("buttons", []telegramrender.Button{}).
+			Annotations(Authored{}).
 			Optional(),
 		// Only a Telegram Broadcast reads it; an email Broadcast keeps the default.
 		field.Bool("link_preview").
+			Annotations(Authored{}).
 			Annotations(Attribute(reasonSetting)).
 			Default(true),
 		field.String("unsubscribe_button").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// Whether the links of an SMS Broadcast's text go out as short tracked links (ADR 0083). Only
 		// an SMS Broadcast reads it; any other keeps the default.
 		field.Bool("link_tracking").
+			Annotations(Authored{}).
 			Annotations(Attribute(reasonSetting)).
 			Default(true),
 		// Email-ready HTML with Liquid merge tags (ADR 0040).
 		field.String("body").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// The editor's JSON document (ADR 0040), set only when the Broadcast was written as a
 		// document; the server rendered body from it in the same save. A body-only write clears it.
 		field.JSON("doc", json.RawMessage{}).
+			Annotations(Authored{}).
 			Optional(),
 		// The editor version that rendered doc; set and cleared with it.
 		field.String("editor_version").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// Nil segment_id means "all contacts in the workspace".
 		field.Int64("segment_id").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// The Segment's Condition, copied when the Broadcast leaves draft (schedule, send) and
@@ -111,6 +128,7 @@ func (Broadcast) Fields() []ent.Field {
 		// The Integration of the Broadcast's Channel it sends through; nil means that Channel's
 		// default.
 		field.Int64("integration_id").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		field.Enum("status").

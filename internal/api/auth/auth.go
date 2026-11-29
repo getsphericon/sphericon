@@ -9,8 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
-
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/samber/lo"
 
@@ -23,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -250,6 +249,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 	token, err := h.ent.ApiToken.Query().
 		Where(apitoken.Prefix(parsed.Prefix), apitoken.HasWorkspaceWith(workspaces.Live())).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser().WithWorkspace() }).
+		WithOauthClient().
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return ctx, ErrUnauthorized
@@ -269,17 +269,20 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		return ctx, ErrUnauthorized
 	}
 
-	actor := events.Actor{Kind: events.ActorAPIToken, ID: publicid.Encode(token.ID), Name: token.Name}
+	tok := events.ActorToken{ID: token.ID, Name: token.Name}
+	actor := events.APITokenActor(tok)
 	m := token.Edges.Membership
 	if m != nil {
-		// A Connection acts as its User through its client, and a Personal token (a Connection
-		// without the application) through its own name. Each is admitted as the User's own
-		// session is (ADR 0061), and a token carries no Second factor step. The Workspace's API
-		// token is no User's and is not admitted.
+		// A Connection and a Personal token act as their User, with themselves as the credential
+		// (ADR 0061, ADR 0132). Each is admitted as the User's own session is, and a token carries
+		// no Second factor step. The Workspace's API token is no User's and is not admitted.
 		if err := h.admit.AdmitMembership(ctx, m, h.now()); err != nil {
 			return ctx, err
 		}
-		actor = events.ConnectionActor(m.UserID, m.Edges.User.Name, token.Name)
+		actor = events.PersonalTokenActor(m.UserID, m.Edges.User.Name, tok)
+		if c := token.Edges.OauthClient; c != nil {
+			actor = events.ConnectionActor(m.UserID, m.Edges.User.Name, tok, events.ConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
+		}
 	}
 
 	auth := &TokenAuth{

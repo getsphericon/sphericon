@@ -130,7 +130,8 @@ Content, above contacts, is one component too (`domain-content`, the glob of
 `internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
 definition shares. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `bindings`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
-`linkclick`, `reputation`, `capturedmessages` and `privaterelayranges` (the spec's list), with two packages
+`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
+Known hosts, ADR 0132), with two packages
 placed by the same rule: `preset`, the engine that reads an Integration's callbacks
 (`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
 table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending

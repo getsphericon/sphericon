@@ -207,7 +207,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the composition moves into the domain module that owns its rule, or into a use case when it spans
   several, and the driver makes that one call.
 - **Rule 19, `closedenum`.** The closed enums are the list in `tools/analyzers/closedenum`, which holds
-  `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`, `providers.Provider` and
+  `authorkind.Kind`, `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`, `providers.Provider` and
   `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
   every member (a constant of the type its package declares) in its cases; a map literal keyed by it
   lists every member (an empty literal is a map to fill, not a table), a literal of a named map type
@@ -262,6 +262,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `internal/domain/identity/memberships/role.go`. Only that file and the Permission table
   (`internal/domain/identity/memberships/permissions.go`) are not read, with tests and
   generated code. Setting a Role is not a comparison.
+- **Rule 20, `remote-image-loads-on-click` (ast-grep).** A JSX `src` or `srcSet` that reads a
+  Contact's `avatar`, and any `srcDoc`, is a finding outside the two components that load such
+  content only after a click: `RemoteAvatar` (a Contact's avatar) and `MessageFrame` (a message's
+  HTML, its remote content blocked by a Content Security Policy until the Member shows it), both in
+  `src/components`. The rule's names are held to the contract by `check:copies`
+  (`internal/contractcopy`, `CheckImages`): every field the site, staff or staffee contract marks
+  `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
+  `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message

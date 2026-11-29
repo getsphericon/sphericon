@@ -204,3 +204,10 @@ or `AGENTS.md`.
     refusal, nothing); a table keyed by it lists every member. A new member is then added by adding
     it and following the build's errors, never by searching for the places that decide per member,
     and none of them takes it silently through a fallback.
+
+## Untrusted content
+
+20. **What someone outside the Workspace wrote reaches no one's server by being shown** (ADR 0132).
+    An image whose URL a non-Member wrote (a Contact's avatar) loads only after a Member clicks, and
+    a message's HTML is framed with its images, styles and fonts blocked until the Member shows
+    them, so opening a page tells no stranger's server that a Member looked.

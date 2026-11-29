@@ -1682,6 +1682,130 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// The credential an audited change was made with, which tells an agent from a person.
+// Ref: #/components/schemas/AuditCredential
+type AuditCredential struct {
+	// What the actor acted with; a Personal token and a Connection act as their User.
+	Kind AuditCredentialKind `json:"kind"`
+	// The token's id; null for a session.
+	TokenId NilString `json:"tokenId"`
+	// Name snapshot of the token taken when the entry was written; null for a session.
+	TokenName NilString `json:"tokenName"`
+	// A Connection's client name, as the client declared it when the entry was written; null for any other
+	// credential.
+	ClientName NilString `json:"clientName"`
+	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
+	// Document; null for a dynamically registered client and any other credential.
+	ClientHost NilString `json:"clientHost"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AuditCredential) GetKind() AuditCredentialKind {
+	return s.Kind
+}
+
+// GetTokenId returns the value of TokenId.
+func (s *AuditCredential) GetTokenId() NilString {
+	return s.TokenId
+}
+
+// GetTokenName returns the value of TokenName.
+func (s *AuditCredential) GetTokenName() NilString {
+	return s.TokenName
+}
+
+// GetClientName returns the value of ClientName.
+func (s *AuditCredential) GetClientName() NilString {
+	return s.ClientName
+}
+
+// GetClientHost returns the value of ClientHost.
+func (s *AuditCredential) GetClientHost() NilString {
+	return s.ClientHost
+}
+
+// SetKind sets the value of Kind.
+func (s *AuditCredential) SetKind(val AuditCredentialKind) {
+	s.Kind = val
+}
+
+// SetTokenId sets the value of TokenId.
+func (s *AuditCredential) SetTokenId(val NilString) {
+	s.TokenId = val
+}
+
+// SetTokenName sets the value of TokenName.
+func (s *AuditCredential) SetTokenName(val NilString) {
+	s.TokenName = val
+}
+
+// SetClientName sets the value of ClientName.
+func (s *AuditCredential) SetClientName(val NilString) {
+	s.ClientName = val
+}
+
+// SetClientHost sets the value of ClientHost.
+func (s *AuditCredential) SetClientHost(val NilString) {
+	s.ClientHost = val
+}
+
+// What the actor of an audited change acted with.
+// Ref: #/components/schemas/AuditCredentialKind
+type AuditCredentialKind string
+
+const (
+	AuditCredentialKindSession       AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
+	AuditCredentialKindConnection    AuditCredentialKind = "connection"
+	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+)
+
+// AllValues returns all AuditCredentialKind values.
+func (AuditCredentialKind) AllValues() []AuditCredentialKind {
+	return []AuditCredentialKind{
+		AuditCredentialKindSession,
+		AuditCredentialKindPersonalToken,
+		AuditCredentialKindConnection,
+		AuditCredentialKindAPIToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuditCredentialKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AuditCredentialKindSession:
+		return []byte(s), nil
+	case AuditCredentialKindPersonalToken:
+		return []byte(s), nil
+	case AuditCredentialKindConnection:
+		return []byte(s), nil
+	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
+	switch AuditCredentialKind(data) {
+	case AuditCredentialKindSession:
+		*s = AuditCredentialKindSession
+		return nil
+	case AuditCredentialKindPersonalToken:
+		*s = AuditCredentialKindPersonalToken
+		return nil
+	case AuditCredentialKindConnection:
+		*s = AuditCredentialKindConnection
+		return nil
+	case AuditCredentialKindAPIToken:
+		*s = AuditCredentialKindAPIToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A page of Audit entries, newest first.
 // Ref: #/components/schemas/AuditEntryList
 type AuditEntryList struct {
@@ -1719,6 +1843,8 @@ type AuditEntryResource struct {
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Who did it.
 	Actor AuditActor `json:"actor"`
+	// What the actor acted with; null for the system, a staff member and work the server does for a User.
+	Credential NilAuditCredential `json:"credential"`
 	// What was done.
 	Action AuditAction `json:"action"`
 	// What it was done to.
@@ -1746,6 +1872,11 @@ func (s *AuditEntryResource) GetOccurredAt() Timestamp {
 // GetActor returns the value of Actor.
 func (s *AuditEntryResource) GetActor() AuditActor {
 	return s.Actor
+}
+
+// GetCredential returns the value of Credential.
+func (s *AuditEntryResource) GetCredential() NilAuditCredential {
+	return s.Credential
 }
 
 // GetAction returns the value of Action.
@@ -1791,6 +1922,11 @@ func (s *AuditEntryResource) SetOccurredAt(val Timestamp) {
 // SetActor sets the value of Actor.
 func (s *AuditEntryResource) SetActor(val AuditActor) {
 	s.Actor = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *AuditEntryResource) SetCredential(val NilAuditCredential) {
+	s.Credential = val
 }
 
 // SetAction sets the value of Action.
@@ -1862,6 +1998,270 @@ func (s *AuditTarget) SetID(val NilString) {
 // SetName sets the value of Name.
 func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
+}
+
+// Who wrote a change to an authored object (ADR 0132).
+// Ref: #/components/schemas/Author
+type Author struct {
+	// What wrote it.
+	Kind AuthorKind `json:"kind"`
+	// The User: a User in the app, the User of a Personal token or of a Connection; absent for the
+	// Workspace's API token.
+	User OptAuthorUser `json:"user"`
+	// The token: absent for a User in the app.
+	Token OptAuthorToken `json:"token"`
+	// The client of a Connection; absent for any other kind.
+	Client OptAuthorClient `json:"client"`
+	// The author's first write since the object was last approved, or since it was made for an object
+	// never approved (a segment, a template).
+	FirstWriteAt Timestamp `json:"firstWriteAt"`
+	// The author's last write.
+	LastWriteAt Timestamp `json:"lastWriteAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *Author) GetKind() AuthorKind {
+	return s.Kind
+}
+
+// GetUser returns the value of User.
+func (s *Author) GetUser() OptAuthorUser {
+	return s.User
+}
+
+// GetToken returns the value of Token.
+func (s *Author) GetToken() OptAuthorToken {
+	return s.Token
+}
+
+// GetClient returns the value of Client.
+func (s *Author) GetClient() OptAuthorClient {
+	return s.Client
+}
+
+// GetFirstWriteAt returns the value of FirstWriteAt.
+func (s *Author) GetFirstWriteAt() Timestamp {
+	return s.FirstWriteAt
+}
+
+// GetLastWriteAt returns the value of LastWriteAt.
+func (s *Author) GetLastWriteAt() Timestamp {
+	return s.LastWriteAt
+}
+
+// SetKind sets the value of Kind.
+func (s *Author) SetKind(val AuthorKind) {
+	s.Kind = val
+}
+
+// SetUser sets the value of User.
+func (s *Author) SetUser(val OptAuthorUser) {
+	s.User = val
+}
+
+// SetToken sets the value of Token.
+func (s *Author) SetToken(val OptAuthorToken) {
+	s.Token = val
+}
+
+// SetClient sets the value of Client.
+func (s *Author) SetClient(val OptAuthorClient) {
+	s.Client = val
+}
+
+// SetFirstWriteAt sets the value of FirstWriteAt.
+func (s *Author) SetFirstWriteAt(val Timestamp) {
+	s.FirstWriteAt = val
+}
+
+// SetLastWriteAt sets the value of LastWriteAt.
+func (s *Author) SetLastWriteAt(val Timestamp) {
+	s.LastWriteAt = val
+}
+
+// A Connection's client as it declared itself at the author's last write: nothing in it is checked.
+// Ref: #/components/schemas/AuthorClient
+type AuthorClient struct {
+	// The client's self-declared name.
+	Name string `json:"name"`
+	// The host of the client's id, known only when that id is the URL of a Client ID Metadata Document;
+	// null for a client that declared none (a dynamically registered one).
+	Host NilString `json:"host"`
+}
+
+// GetName returns the value of Name.
+func (s *AuthorClient) GetName() string {
+	return s.Name
+}
+
+// GetHost returns the value of Host.
+func (s *AuthorClient) GetHost() NilString {
+	return s.Host
+}
+
+// SetName sets the value of Name.
+func (s *AuthorClient) SetName(val string) {
+	s.Name = val
+}
+
+// SetHost sets the value of Host.
+func (s *AuthorClient) SetHost(val NilString) {
+	s.Host = val
+}
+
+// What wrote a change to an authored object (ADR 0132).
+// Ref: #/components/schemas/AuthorKind
+type AuthorKind string
+
+const (
+	AuthorKindUser       AuthorKind = "user"
+	AuthorKindAPIToken   AuthorKind = "api_token"
+	AuthorKindConnection AuthorKind = "connection"
+)
+
+// AllValues returns all AuthorKind values.
+func (AuthorKind) AllValues() []AuthorKind {
+	return []AuthorKind{
+		AuthorKindUser,
+		AuthorKindAPIToken,
+		AuthorKindConnection,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuthorKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AuthorKindUser:
+		return []byte(s), nil
+	case AuthorKindAPIToken:
+		return []byte(s), nil
+	case AuthorKindConnection:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuthorKind) UnmarshalText(data []byte) error {
+	switch AuthorKind(data) {
+	case AuthorKindUser:
+		*s = AuthorKindUser
+		return nil
+	case AuthorKindAPIToken:
+		*s = AuthorKindAPIToken
+		return nil
+	case AuthorKindConnection:
+		*s = AuthorKindConnection
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The token an author wrote with: an API token, a Personal token or a Connection.
+// Ref: #/components/schemas/AuthorToken
+type AuthorToken struct {
+	// The token's id; absent once the token was deleted.
+	ID OptEntityId `json:"id"`
+	// The token's name as it was at the author's last write.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *AuthorToken) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AuthorToken) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *AuthorToken) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AuthorToken) SetName(val string) {
+	s.Name = val
+}
+
+// The User an author is or acts for.
+// Ref: #/components/schemas/AuthorUser
+type AuthorUser struct {
+	// The User's id; absent once the User was deleted.
+	ID OptEntityId `json:"id"`
+	// The User's name as it was at the author's last write.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *AuthorUser) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AuthorUser) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *AuthorUser) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AuthorUser) SetName(val string) {
+	s.Name = val
+}
+
+// What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
+// last published, and the hosts it reaches. It warns and never blocks.
+// Ref: #/components/schemas/AutomationDraftReview
+type AutomationDraftReview struct {
+	// The automation's revision the review was computed on (ADR 0119): Publish names the revision it
+	// approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the automation's draft since it was last published, earliest first; none
+	// when it has no draft.
+	Authors []Author `json:"authors"`
+	// Every host the links and images of the draft's messages reach (the live version's when it has no
+	// draft), and the host of every HTTP step URL the draft adds against the live version, each once and
+	// by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never
+	// its URL.
+	Hosts []ReviewHost `json:"hosts"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *AutomationDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *AutomationDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *AutomationDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// SetRevision sets the value of Revision.
+func (s *AutomationDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *AutomationDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // Closed error kind of an HTTP step's body.
@@ -6770,6 +7170,63 @@ func NewSmsBroadcastContentBroadcastContentSum(v SmsBroadcastContent) BroadcastC
 	var s BroadcastContentSum
 	s.SetSmsBroadcastContent(v)
 	return s
+}
+
+// What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
+// last scheduled or sent, and who last changed its segment. It warns and never blocks.
+// Ref: #/components/schemas/BroadcastReview
+type BroadcastReview struct {
+	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
+	// they approve.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
+	Authors []Author `json:"authors"`
+	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when
+	// the broadcast goes to all contacts or nobody wrote the segment.
+	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
+	// is decided per recipient.
+	Hosts []ReviewHost `json:"hosts"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *BroadcastReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *BroadcastReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetSegmentAuthor returns the value of SegmentAuthor.
+func (s *BroadcastReview) GetSegmentAuthor() OptAuthor {
+	return s.SegmentAuthor
+}
+
+// GetHosts returns the value of Hosts.
+func (s *BroadcastReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// SetRevision sets the value of Revision.
+func (s *BroadcastReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *BroadcastReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetSegmentAuthor sets the value of SegmentAuthor.
+func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
+	s.SegmentAuthor = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *BroadcastReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // Broadcast lifecycle status.
@@ -17937,6 +18394,56 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// What uses a host: a message's link or image, or an HTTP call.
+// Ref: #/components/schemas/HostUse
+type HostUse string
+
+const (
+	HostUseLink  HostUse = "link"
+	HostUseImage HostUse = "image"
+	HostUseHTTP  HostUse = "http"
+)
+
+// AllValues returns all HostUse values.
+func (HostUse) AllValues() []HostUse {
+	return []HostUse{
+		HostUseLink,
+		HostUseImage,
+		HostUseHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HostUse) MarshalText() ([]byte, error) {
+	switch s {
+	case HostUseLink:
+		return []byte(s), nil
+	case HostUseImage:
+		return []byte(s), nil
+	case HostUseHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HostUse) UnmarshalText(data []byte) error {
+	switch HostUse(data) {
+	case HostUseLink:
+		*s = HostUseLink
+		return nil
+	case HostUseImage:
+		*s = HostUseImage
+		return nil
+	case HostUseHTTP:
+		*s = HostUseHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
 // character, which cannot be stored), it was JSON but not an object, or it weighed more than an
 // Event's properties may (32 KiB).
@@ -19729,6 +20236,51 @@ func (o NilAbuseWarning) Get() (v AbuseWarning, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAuditCredential returns new NilAuditCredential with value set to v.
+func NewNilAuditCredential(v AuditCredential) NilAuditCredential {
+	return NilAuditCredential{
+		Value: v,
+	}
+}
+
+// NilAuditCredential is nullable AuditCredential.
+type NilAuditCredential struct {
+	Value AuditCredential
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAuditCredential) SetTo(v AuditCredential) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAuditCredential) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAuditCredential) SetToNull() {
+	o.Null = true
+	var v AuditCredential
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAuditCredential) Get() (v AuditCredential, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAuditCredential) Or(d AuditCredential) AuditCredential {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -21880,6 +22432,190 @@ func (o OptAuditActorKind) Get() (v AuditActorKind, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAuditActorKind) Or(d AuditActorKind) AuditActorKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthor returns new OptAuthor with value set to v.
+func NewOptAuthor(v Author) OptAuthor {
+	return OptAuthor{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthor is optional Author.
+type OptAuthor struct {
+	Value Author
+	Set   bool
+}
+
+// IsSet returns true if OptAuthor was set.
+func (o OptAuthor) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthor) Reset() {
+	var v Author
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthor) SetTo(v Author) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthor) Get() (v Author, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthor) Or(d Author) Author {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorClient returns new OptAuthorClient with value set to v.
+func NewOptAuthorClient(v AuthorClient) OptAuthorClient {
+	return OptAuthorClient{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorClient is optional AuthorClient.
+type OptAuthorClient struct {
+	Value AuthorClient
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorClient was set.
+func (o OptAuthorClient) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorClient) Reset() {
+	var v AuthorClient
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorClient) SetTo(v AuthorClient) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorClient) Get() (v AuthorClient, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorClient) Or(d AuthorClient) AuthorClient {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorToken returns new OptAuthorToken with value set to v.
+func NewOptAuthorToken(v AuthorToken) OptAuthorToken {
+	return OptAuthorToken{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorToken is optional AuthorToken.
+type OptAuthorToken struct {
+	Value AuthorToken
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorToken was set.
+func (o OptAuthorToken) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorToken) Reset() {
+	var v AuthorToken
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorToken) SetTo(v AuthorToken) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorToken) Get() (v AuthorToken, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorToken) Or(d AuthorToken) AuthorToken {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAuthorUser returns new OptAuthorUser with value set to v.
+func NewOptAuthorUser(v AuthorUser) OptAuthorUser {
+	return OptAuthorUser{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAuthorUser is optional AuthorUser.
+type OptAuthorUser struct {
+	Value AuthorUser
+	Set   bool
+}
+
+// IsSet returns true if OptAuthorUser was set.
+func (o OptAuthorUser) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAuthorUser) Reset() {
+	var v AuthorUser
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAuthorUser) SetTo(v AuthorUser) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAuthorUser) Get() (v AuthorUser, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAuthorUser) Or(d AuthorUser) AuthorUser {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -28079,6 +28815,63 @@ func (s *RemoveTagStepType) UnmarshalText(data []byte) error {
 
 type RetentionDays int32
 
+// A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient
+// (ADR 0132).
+// Ref: #/components/schemas/ReviewHost
+type ReviewHost struct {
+	// The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per
+	// recipient.
+	Host OptString `json:"host"`
+	// Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its
+	// Sending or Tracking domains; false for a link whose host is decided per recipient.
+	New bool `json:"new"`
+	// What uses the host: a link, an image, an HTTP call, or several of them.
+	Uses []HostUse `json:"uses"`
+	// The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a
+	// host.
+	URL OptString `json:"url"`
+}
+
+// GetHost returns the value of Host.
+func (s *ReviewHost) GetHost() OptString {
+	return s.Host
+}
+
+// GetNew returns the value of New.
+func (s *ReviewHost) GetNew() bool {
+	return s.New
+}
+
+// GetUses returns the value of Uses.
+func (s *ReviewHost) GetUses() []HostUse {
+	return s.Uses
+}
+
+// GetURL returns the value of URL.
+func (s *ReviewHost) GetURL() OptString {
+	return s.URL
+}
+
+// SetHost sets the value of Host.
+func (s *ReviewHost) SetHost(val OptString) {
+	s.Host = val
+}
+
+// SetNew sets the value of New.
+func (s *ReviewHost) SetNew(val bool) {
+	s.New = val
+}
+
+// SetUses sets the value of Uses.
+func (s *ReviewHost) SetUses(val []HostUse) {
+	s.Uses = val
+}
+
+// SetURL sets the value of URL.
+func (s *ReviewHost) SetURL(val OptString) {
+	s.URL = val
+}
+
 type Revision int
 
 // The body of an editor's operation on stored content (Publish, Revert): the revision of what the
@@ -29296,6 +30089,50 @@ func NewRulePropertyLeafRuleConditionNodeSum(v RulePropertyLeaf) RuleConditionNo
 	var s RuleConditionNodeSum
 	s.SetRulePropertyLeaf(v)
 	return s
+}
+
+// What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last
+// published, and the hosts its HTTP Actions call. It warns and never blocks.
+// Ref: #/components/schemas/RuleDraftReview
+type RuleDraftReview struct {
+	// The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the rule's draft since it was last published, earliest first; none when
+	// it has no draft.
+	Authors []Author `json:"authors"`
+	// The host of every HTTP Action URL the draft adds against the live version, each once and by name;
+	// none when it has no draft. Only the host is shown, never the URL.
+	Hosts []ReviewHost `json:"hosts"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *RuleDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *RuleDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *RuleDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// SetRevision sets the value of Revision.
+func (s *RuleDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *RuleDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // One Action a Rule would run, described without running it.
@@ -37895,6 +38732,10 @@ type SiteEmailTemplateResource struct {
 	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
 	EditorVersion NilString `json:"editorVersion"`
+	// Every author of a change to the template's name or content since it was made, earliest first (ADR
+	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
+	// copy it.
+	Authors []Author `json:"authors"`
 	// Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response
 	// of a save, never block it.
 	Warnings []LintFinding `json:"warnings"`
@@ -37934,6 +38775,11 @@ func (s *SiteEmailTemplateResource) GetDoc() NilEditorDocument {
 // GetEditorVersion returns the value of EditorVersion.
 func (s *SiteEmailTemplateResource) GetEditorVersion() NilString {
 	return s.EditorVersion
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteEmailTemplateResource) GetAuthors() []Author {
+	return s.Authors
 }
 
 // GetWarnings returns the value of Warnings.
@@ -37984,6 +38830,11 @@ func (s *SiteEmailTemplateResource) SetDoc(val NilEditorDocument) {
 // SetEditorVersion sets the value of EditorVersion.
 func (s *SiteEmailTemplateResource) SetEditorVersion(val NilString) {
 	s.EditorVersion = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteEmailTemplateResource) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // SetWarnings sets the value of Warnings.
@@ -42412,6 +43263,9 @@ type SiteSegmentResource struct {
 	Condition SegmentCondition `json:"condition"`
 	// When the segment was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
+	// 0132): a segment is never approved.
+	Authors []Author `json:"authors"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
@@ -42438,6 +43292,11 @@ func (s *SiteSegmentResource) GetCondition() SegmentCondition {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteSegmentResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteSegmentResource) GetAuthors() []Author {
+	return s.Authors
 }
 
 // GetRevision returns the value of Revision.
@@ -42473,6 +43332,11 @@ func (s *SiteSegmentResource) SetCondition(val SegmentCondition) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SiteSegmentResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteSegmentResource) SetAuthors(val []Author) {
+	s.Authors = val
 }
 
 // SetRevision sets the value of Revision.

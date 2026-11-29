@@ -30,6 +30,7 @@ function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
     requestId: null,
     ip: null,
     userAgent: null,
+    credential: null,
     ...over,
   }
 }
@@ -67,6 +68,68 @@ test('lists who changed what, with the change', async () => {
     .element(screen.getByRole('cell', { name: "Changed a member's role" }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('membership Mary')).toBeInTheDocument()
+})
+
+test('names the credential an agent or a script acted with beside its User', async () => {
+  worker.use(
+    handleSiteAuditList({
+      body: {
+        nextCursor: null,
+        items: [
+          entry({
+            id: testId(4),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: {
+              kind: 'connection',
+              tokenId: testId(9),
+              tokenName: 'Example Agent',
+              clientName: 'Example Agent',
+              clientHost: 'agent.example',
+            },
+          }),
+          entry({
+            id: testId(5),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: {
+              kind: 'connection',
+              tokenId: testId(8),
+              tokenName: null,
+              clientName: 'Fixture Connector',
+              clientHost: null,
+            },
+          }),
+          entry({
+            id: testId(6),
+            actor: { kind: 'user', id: testId(1), name: 'Mel' },
+            credential: {
+              kind: 'personal_token',
+              tokenId: testId(7),
+              tokenName: 'import script',
+              clientName: null,
+              clientHost: null,
+            },
+          }),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      onFilterChange={vi.fn<() => void>()}
+      canConfigureRetention
+    />,
+  )
+
+  await expect
+    .element(screen.getByText('via Example Agent (agent.example)', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText('via Fixture Connector (no host)', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText('via Personal token import script', { exact: true }))
+    .toBeInTheDocument()
 })
 
 test('expands an entry to its before/after diff', async () => {

@@ -49,6 +49,15 @@ func (c *StaffConverterImpl) AuditActorToResource(source auditlog.View) staffee.
 	staffeeapiStaffAuditActor.Name = nilableString(source.ActorName)
 	return staffeeapiStaffAuditActor
 }
+func (c *StaffConverterImpl) AuditCredentialToResource(source auditlog.Credential) staffee.AuditCredential {
+	var staffeeapiAuditCredential staffee.AuditCredential
+	staffeeapiAuditCredential.Kind = staffee.AuditCredentialKind(source.Kind)
+	staffeeapiAuditCredential.TokenId = nilableString(source.TokenID)
+	staffeeapiAuditCredential.TokenName = nilableString(source.TokenName)
+	staffeeapiAuditCredential.ClientName = nilableString(source.ClientName)
+	staffeeapiAuditCredential.ClientHost = nilableString(source.ClientHost)
+	return staffeeapiAuditCredential
+}
 func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []staffee.StaffAuditEntryResource {
 	var staffeeapiStaffAuditEntryResourceList []staffee.StaffAuditEntryResource
 	staffeeapiStaffAuditEntryResourceList = make([]staffee.StaffAuditEntryResource, len(source))
@@ -62,6 +71,7 @@ func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.
 	staffeeapiStaffAuditEntryResource.ID = staffee.EntityId(source.ID)
 	staffeeapiStaffAuditEntryResource.OccurredAt = staffTimestamp(source.OccurredAt)
 	staffeeapiStaffAuditEntryResource.Actor = c.AuditActorToResource(source)
+	staffeeapiStaffAuditEntryResource.Credential = staffAuditCredential(c, source.Credential)
 	staffeeapiStaffAuditEntryResource.Action = staffee.AuditAction(source.Action)
 	staffeeapiStaffAuditEntryResource.Target = c.AuditTargetToResource(source)
 	staffeeapiStaffAuditEntryResource.Diff = staffAuditDiff(source.Diff)

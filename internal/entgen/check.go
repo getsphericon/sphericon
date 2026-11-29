@@ -51,6 +51,15 @@ const (
 	RuleAuditNameField Rule = "audit-name-field"
 	// RuleAuditAlways: schema.Audited.Always names fields of the entity.
 	RuleAuditAlways Rule = "audit-always"
+	// RuleAuthoredWithoutAuthors: an entity with schema.Authored fields has an author table
+	// (schema.AuthorMixin) that names it, which the scoped client records its authors in (ADR 0132).
+	RuleAuthoredWithoutAuthors Rule = "authored-without-authors"
+	// RuleAuthorsWithoutAuthored: an author table names a Workspace-owned entity of the schema that
+	// has schema.Authored fields or an entity authored through it, and no other author table names it.
+	RuleAuthorsWithoutAuthored Rule = "authors-without-authored"
+	// RuleAuthoredThrough: schema.AuthoredThrough names a required unique edge with a field of its
+	// entity, so every row reaches the object it records its authors on.
+	RuleAuthoredThrough Rule = "authored-through"
 	// RuleStateWithoutForm: every state-shaped field declares its form (ADR 0109, rule 7).
 	RuleStateWithoutForm Rule = "state-without-form"
 	// RuleStateUnknownForm: a declared form is a machine, a latch or an attribute.
@@ -105,6 +114,12 @@ func (c *checker) check(n *gen.Type) {
 	}
 	for _, f := range n.Fields {
 		c.checkField(n, e, f)
+	}
+	if len(c.s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })) > 0 && e.path == nil {
+		c.add(Problem{Entity: n.Name, Rule: RuleAuthoredWithoutAuthors, Message: fmt.Sprintf(
+			"an entity with schema.Authored fields records its authors in a table of its own: add an entity with "+
+				"schema.AuthorMixin{Of: %s.Type}, TimeMixin and WorkspaceMixin, name the entity it is part of with "+
+				"schema.AuthoredThrough, or drop the annotations", n.Name)})
 	}
 	for _, edge := range n.Edges {
 		if k.WorkspaceOwned && edge.M2M() && !edge.IsInverse() && c.s.kind(edge.Type).WorkspaceOwned &&

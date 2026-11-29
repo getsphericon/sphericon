@@ -5,9 +5,11 @@ namespace Sphericon;
 /** A link button under a Telegram message: an inline URL button on a row of its own */
 model TelegramButton {
   /** The button's label */
+  @untrusted
   label: string;
 
   /** The URL it opens: absolute, http or https */
+  @untrusted
   url: string;
 }
 

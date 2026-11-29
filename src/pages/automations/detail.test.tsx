@@ -5,16 +5,25 @@ import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
+  handleSiteAutomationsReview,
   handleSiteAutomationsRevert,
   handleSiteEnrollmentsList,
   handleSiteIntegrationsGet,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteAutomationResource, AutomationResults } from '../../generated/site/types.gen.ts'
+import { HostUse } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationDraftReview,
+  SiteAutomationResource,
+  AutomationResults,
+} from '../../generated/site/types.gen.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import {
+  connectionAuthor,
   emailIntegration,
+  inAppAuthor,
   NO_AUTOMATION_REPORT,
+  NO_DRAFT_REVIEW,
   NO_AUTOMATION_RESULTS,
   page,
   stepId,
@@ -23,6 +32,7 @@ import {
   workspace,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -272,6 +282,58 @@ const PENDING: SiteAutomationResource = {
 
 const PUBLISHED: SiteAutomationResource = { ...PENDING, live: PENDING.draft, draft: null }
 
+const PUBLISH_DIALOG = 'Publish this automation?'
+
+// The review of a draft an agent wrote and a User touched, which calls a new host from an HTTP
+// step and links to a known one (ADR 0132).
+const REVIEW: AutomationDraftReview = {
+  revision: 1,
+  authors: [connectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
+  hosts: [
+    { host: 'acme.com', new: false, uses: [HostUse.LINK] },
+    { host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] },
+  ],
+}
+
+// Publish asks first with the review of the draft: who wrote it and the hosts it reaches, an HTTP
+// step's by its host alone. Cancel publishes nothing; Publish in the dialog does.
+test('Publish confirms with the draft review and publishes only once confirmed', async () => {
+  const published: string[] = []
+  worker.use(
+    handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteAutomationsReview({ body: REVIEW }),
+    handleSiteAutomationsPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json(PUBLISHED)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  const authors = dialog.getByRole('list', { name: 'Authors' })
+  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
+  await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
+  const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
+  await expect.element(hosts.nth(0).getByText('acme.com', { exact: true })).toBeVisible()
+  await expect.element(hosts.nth(1).getByText('api.shopfront.io', { exact: true })).toBeVisible()
+  await expect.element(hosts.nth(1).getByText('HTTP', { exact: true })).toBeVisible()
+  await expect.element(hosts.nth(1).getByText('New', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(published).toEqual([])
+
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => published).toEqual([testId(1)])
+  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+})
+
 test('shows what the live version does, its exit and goal events included, not the draft above it', async () => {
   worker.use(
     handleSiteAutomationsGet({
@@ -400,6 +462,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json(PUBLISHED)
@@ -409,6 +472,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
@@ -441,11 +505,13 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(() => problem(422, { detail: 'integration not found' })),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
   await expect.element(screen.getByText('integration not found')).toBeInTheDocument()

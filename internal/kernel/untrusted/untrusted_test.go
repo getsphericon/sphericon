@@ -74,6 +74,24 @@ func TestWrapFollowsComposedVariants(t *testing.T) {
 	assert.Equal(t, map[string]any{"action": map[string]any{"untrusted_data": injection}, "id": "e1"}, got)
 }
 
+// A discriminated union is walked by the one variant its discriminator names: a field two variants
+// both mark (the text of a Telegram and of an SMS message) is wrapped once, not once per variant.
+func TestWrapFollowsOnlyTheVariantTheDiscriminatorNames(t *testing.T) {
+	telegram := openapi3.NewSchemaRef("#/components/schemas/Telegram", object(map[string]*openapi3.SchemaRef{"text": marked()}).Value)
+	sms := openapi3.NewSchemaRef("#/components/schemas/Sms", object(map[string]*openapi3.SchemaRef{"text": marked()}).Value)
+	schema := openapi3.NewSchemaRef("", &openapi3.Schema{
+		OneOf: openapi3.SchemaRefs{telegram, sms},
+		Discriminator: &openapi3.Discriminator{PropertyName: "channel", Mapping: map[string]openapi3.MappingRef{
+			"telegram": {Ref: "#/components/schemas/Telegram"},
+			"sms":      {Ref: "#/components/schemas/Sms"},
+		}},
+	})
+
+	got := untrusted.Wrap(map[string]any{"channel": "sms", "text": injection}, schema)
+
+	assert.Equal(t, map[string]any{"channel": "sms", "text": map[string]any{"untrusted_data": injection}}, got)
+}
+
 func TestWrapLeavesNullAndUnknownFieldsAsTheyAre(t *testing.T) {
 	schema := object(map[string]*openapi3.SchemaRef{"firstName": marked()})
 

@@ -52,7 +52,7 @@ type MemberScope struct {
 }
 
 // Scope resolves the Workspace addressed by a /w/{id} path segment for a User and
-// returns its scoped client with the User's Membership (its User and Workspace
+// returns its scoped client, acting as the User in their session, with the User's Membership (its User and Workspace
 // loaded, for the Role and the Two-factor requirement). It is the site's construction
 // point of the scoped client: access is "does this User have a Membership on this
 // Workspace?". workspaces.ErrNotFound means the Workspace id does not exist or the User is
@@ -69,7 +69,8 @@ func (ms *Module) Scope(ctx context.Context, userID int64, publicID string) (Mem
 	if err != nil {
 		return MemberScope{}, err
 	}
-	return MemberScope{Scope: ms.ScopeOf(m), Membership: m}, nil
+	actor := events.SessionActor(m.UserID, m.Edges.User.Name)
+	return MemberScope{Scope: ms.bus.Act(ms.client.Scoped(m.WorkspaceID), actor), Membership: m}, nil
 }
 
 // Restorable is the id of the deleted Workspace publicID whose User's Role holds workspace:delete
@@ -93,8 +94,8 @@ func (ms *Module) Restorable(ctx context.Context, userID int64, publicID string)
 }
 
 // ScopeOf is the scoped client of a loaded Membership's Workspace, acting as its User
-// (the User edge, when loaded, names the actor). It is Scope without the lookup, for a
-// caller that already holds the Membership.
+// (the User edge, when loaded, names the actor) with no credential: the work the server does for
+// the User, such as a Contact import's run. Scope is the User's own session.
 func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
 	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(m.UserID)}
 	if u := m.Edges.User; u != nil {

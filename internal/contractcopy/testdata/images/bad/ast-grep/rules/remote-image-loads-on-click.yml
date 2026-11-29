@@ -1,0 +1,16 @@
+id: remote-image-loads-on-click
+language: Tsx
+metadata:
+  memberWritten:
+    - TelegramStep.imageUrl
+rule:
+  kind: jsx_attribute
+  has:
+    kind: jsx_expression
+    has:
+      stopBy: end
+      any:
+        - kind: identifier
+          regex: ^(avatar|badge|logo)$
+        - kind: property_identifier
+          regex: ^(avatar|badge)$

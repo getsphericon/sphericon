@@ -87,6 +87,8 @@ const (
 	EdgeContactDates = "contact_dates"
 	// EdgeSegments holds the string denoting the segments edge name in mutations.
 	EdgeSegments = "segments"
+	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
+	EdgeSegmentAuthors = "segment_authors"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// EdgeEventJournalEntries holds the string denoting the event_journal_entries edge name in mutations.
@@ -117,6 +119,8 @@ const (
 	EdgeJoinDomains = "join_domains"
 	// EdgeTrackingDomains holds the string denoting the tracking_domains edge name in mutations.
 	EdgeTrackingDomains = "tracking_domains"
+	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
+	EdgeKnownHosts = "known_hosts"
 	// EdgeProviderLimiters holds the string denoting the provider_limiters edge name in mutations.
 	EdgeProviderLimiters = "provider_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
@@ -139,6 +143,12 @@ const (
 	EdgeSendingWindows = "sending_windows"
 	// EdgeBroadcasts holds the string denoting the broadcasts edge name in mutations.
 	EdgeBroadcasts = "broadcasts"
+	// EdgeBroadcastAuthors holds the string denoting the broadcast_authors edge name in mutations.
+	EdgeBroadcastAuthors = "broadcast_authors"
+	// EdgeAutomationAuthors holds the string denoting the automation_authors edge name in mutations.
+	EdgeAutomationAuthors = "automation_authors"
+	// EdgeRuleAuthors holds the string denoting the rule_authors edge name in mutations.
+	EdgeRuleAuthors = "rule_authors"
 	// EdgeBroadcastRecipients holds the string denoting the broadcast_recipients edge name in mutations.
 	EdgeBroadcastRecipients = "broadcast_recipients"
 	// EdgeBroadcastFigures holds the string denoting the broadcast_figures edge name in mutations.
@@ -151,6 +161,10 @@ const (
 	EdgeAutomationOccurrenceCursors = "automation_occurrence_cursors"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
 	EdgeEmailTemplates = "email_templates"
+	// EdgeEmailTemplateAuthors holds the string denoting the email_template_authors edge name in mutations.
+	EdgeEmailTemplateAuthors = "email_template_authors"
+	// EdgeEmailTemplateTransactionalUses holds the string denoting the email_template_transactional_uses edge name in mutations.
+	EdgeEmailTemplateTransactionalUses = "email_template_transactional_uses"
 	// EdgeBrandKits holds the string denoting the brand_kits edge name in mutations.
 	EdgeBrandKits = "brand_kits"
 	// EdgeIdentitySecrets holds the string denoting the identity_secrets edge name in mutations.
@@ -251,6 +265,13 @@ const (
 	SegmentsInverseTable = "segments"
 	// SegmentsColumn is the table column denoting the segments relation/edge.
 	SegmentsColumn = "workspace_id"
+	// SegmentAuthorsTable is the table that holds the segment_authors relation/edge.
+	SegmentAuthorsTable = "segment_authors"
+	// SegmentAuthorsInverseTable is the table name for the SegmentAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "segmentauthor" package.
+	SegmentAuthorsInverseTable = "segment_authors"
+	// SegmentAuthorsColumn is the table column denoting the segment_authors relation/edge.
+	SegmentAuthorsColumn = "workspace_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "events"
 	// EventsInverseTable is the table name for the Event entity.
@@ -356,6 +377,13 @@ const (
 	TrackingDomainsInverseTable = "tracking_domains"
 	// TrackingDomainsColumn is the table column denoting the tracking_domains relation/edge.
 	TrackingDomainsColumn = "workspace_id"
+	// KnownHostsTable is the table that holds the known_hosts relation/edge.
+	KnownHostsTable = "known_hosts"
+	// KnownHostsInverseTable is the table name for the KnownHost entity.
+	// It exists in this package in order to avoid circular dependency with the "knownhost" package.
+	KnownHostsInverseTable = "known_hosts"
+	// KnownHostsColumn is the table column denoting the known_hosts relation/edge.
+	KnownHostsColumn = "workspace_id"
 	// ProviderLimitersTable is the table that holds the provider_limiters relation/edge.
 	ProviderLimitersTable = "provider_limiters"
 	// ProviderLimitersInverseTable is the table name for the ProviderLimiter entity.
@@ -433,6 +461,27 @@ const (
 	BroadcastsInverseTable = "broadcasts"
 	// BroadcastsColumn is the table column denoting the broadcasts relation/edge.
 	BroadcastsColumn = "workspace_id"
+	// BroadcastAuthorsTable is the table that holds the broadcast_authors relation/edge.
+	BroadcastAuthorsTable = "broadcast_authors"
+	// BroadcastAuthorsInverseTable is the table name for the BroadcastAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastauthor" package.
+	BroadcastAuthorsInverseTable = "broadcast_authors"
+	// BroadcastAuthorsColumn is the table column denoting the broadcast_authors relation/edge.
+	BroadcastAuthorsColumn = "workspace_id"
+	// AutomationAuthorsTable is the table that holds the automation_authors relation/edge.
+	AutomationAuthorsTable = "automation_authors"
+	// AutomationAuthorsInverseTable is the table name for the AutomationAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "automationauthor" package.
+	AutomationAuthorsInverseTable = "automation_authors"
+	// AutomationAuthorsColumn is the table column denoting the automation_authors relation/edge.
+	AutomationAuthorsColumn = "workspace_id"
+	// RuleAuthorsTable is the table that holds the rule_authors relation/edge.
+	RuleAuthorsTable = "rule_authors"
+	// RuleAuthorsInverseTable is the table name for the RuleAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "ruleauthor" package.
+	RuleAuthorsInverseTable = "rule_authors"
+	// RuleAuthorsColumn is the table column denoting the rule_authors relation/edge.
+	RuleAuthorsColumn = "workspace_id"
 	// BroadcastRecipientsTable is the table that holds the broadcast_recipients relation/edge.
 	BroadcastRecipientsTable = "broadcast_recipients"
 	// BroadcastRecipientsInverseTable is the table name for the BroadcastRecipient entity.
@@ -475,6 +524,20 @@ const (
 	EmailTemplatesInverseTable = "email_templates"
 	// EmailTemplatesColumn is the table column denoting the email_templates relation/edge.
 	EmailTemplatesColumn = "workspace_id"
+	// EmailTemplateAuthorsTable is the table that holds the email_template_authors relation/edge.
+	EmailTemplateAuthorsTable = "email_template_authors"
+	// EmailTemplateAuthorsInverseTable is the table name for the EmailTemplateAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "emailtemplateauthor" package.
+	EmailTemplateAuthorsInverseTable = "email_template_authors"
+	// EmailTemplateAuthorsColumn is the table column denoting the email_template_authors relation/edge.
+	EmailTemplateAuthorsColumn = "workspace_id"
+	// EmailTemplateTransactionalUsesTable is the table that holds the email_template_transactional_uses relation/edge.
+	EmailTemplateTransactionalUsesTable = "email_template_transactional_uses"
+	// EmailTemplateTransactionalUsesInverseTable is the table name for the EmailTemplateTransactionalUse entity.
+	// It exists in this package in order to avoid circular dependency with the "emailtemplatetransactionaluse" package.
+	EmailTemplateTransactionalUsesInverseTable = "email_template_transactional_uses"
+	// EmailTemplateTransactionalUsesColumn is the table column denoting the email_template_transactional_uses relation/edge.
+	EmailTemplateTransactionalUsesColumn = "workspace_id"
 	// BrandKitsTable is the table that holds the brand_kits relation/edge.
 	BrandKitsTable = "brand_kits"
 	// BrandKitsInverseTable is the table name for the BrandKit entity.
@@ -1054,6 +1117,20 @@ func BySegments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// BySegmentAuthorsCount orders the results by segment_authors count.
+func BySegmentAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSegmentAuthorsStep(), opts...)
+	}
+}
+
+// BySegmentAuthors orders the results by segment_authors terms.
+func BySegmentAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEventsCount orders the results by events count.
 func ByEventsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1264,6 +1341,20 @@ func ByTrackingDomains(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByKnownHostsCount orders the results by known_hosts count.
+func ByKnownHostsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newKnownHostsStep(), opts...)
+	}
+}
+
+// ByKnownHosts orders the results by known_hosts terms.
+func ByKnownHosts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newKnownHostsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByProviderLimitersCount orders the results by provider_limiters count.
 func ByProviderLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1418,6 +1509,48 @@ func ByBroadcasts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByBroadcastAuthorsCount orders the results by broadcast_authors count.
+func ByBroadcastAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastAuthorsStep(), opts...)
+	}
+}
+
+// ByBroadcastAuthors orders the results by broadcast_authors terms.
+func ByBroadcastAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAutomationAuthorsCount orders the results by automation_authors count.
+func ByAutomationAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAutomationAuthorsStep(), opts...)
+	}
+}
+
+// ByAutomationAuthors orders the results by automation_authors terms.
+func ByAutomationAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByRuleAuthorsCount orders the results by rule_authors count.
+func ByRuleAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRuleAuthorsStep(), opts...)
+	}
+}
+
+// ByRuleAuthors orders the results by rule_authors terms.
+func ByRuleAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRuleAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastRecipientsCount orders the results by broadcast_recipients count.
 func ByBroadcastRecipientsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1499,6 +1632,34 @@ func ByEmailTemplatesCount(opts ...sql.OrderTermOption) OrderOption {
 func ByEmailTemplates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEmailTemplatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByEmailTemplateAuthorsCount orders the results by email_template_authors count.
+func ByEmailTemplateAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEmailTemplateAuthorsStep(), opts...)
+	}
+}
+
+// ByEmailTemplateAuthors orders the results by email_template_authors terms.
+func ByEmailTemplateAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailTemplateAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByEmailTemplateTransactionalUsesCount orders the results by email_template_transactional_uses count.
+func ByEmailTemplateTransactionalUsesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEmailTemplateTransactionalUsesStep(), opts...)
+	}
+}
+
+// ByEmailTemplateTransactionalUses orders the results by email_template_transactional_uses terms.
+func ByEmailTemplateTransactionalUses(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailTemplateTransactionalUsesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -1928,6 +2089,13 @@ func newSegmentsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SegmentsTable, SegmentsColumn),
 	)
 }
+func newSegmentAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
+	)
+}
 func newEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2033,6 +2201,13 @@ func newTrackingDomainsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TrackingDomainsTable, TrackingDomainsColumn),
 	)
 }
+func newKnownHostsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(KnownHostsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, KnownHostsTable, KnownHostsColumn),
+	)
+}
 func newProviderLimitersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2110,6 +2285,27 @@ func newBroadcastsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastsTable, BroadcastsColumn),
 	)
 }
+func newBroadcastAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastAuthorsTable, BroadcastAuthorsColumn),
+	)
+}
+func newAutomationAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AutomationAuthorsTable, AutomationAuthorsColumn),
+	)
+}
+func newRuleAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RuleAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RuleAuthorsTable, RuleAuthorsColumn),
+	)
+}
 func newBroadcastRecipientsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2150,6 +2346,20 @@ func newEmailTemplatesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EmailTemplatesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplatesTable, EmailTemplatesColumn),
+	)
+}
+func newEmailTemplateAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailTemplateAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateAuthorsTable, EmailTemplateAuthorsColumn),
+	)
+}
+func newEmailTemplateTransactionalUsesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailTemplateTransactionalUsesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateTransactionalUsesTable, EmailTemplateTransactionalUsesColumn),
 	)
 }
 func newBrandKitsStep() *sqlgraph.Step {

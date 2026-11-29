@@ -178,3 +178,15 @@ func (h *Handlers) SiteBroadcastsTestSend(ctx context.Context, req *siteapi.Test
 	out := mapper.TestSendResultToResource(res)
 	return &out, nil
 }
+
+// SiteBroadcastsReview reads what sending or scheduling the Broadcast would approve (ADR 0132): its
+// authors since it was last scheduled or sent, its Segment's last author and the hosts its message
+// reaches.
+func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.BroadcastReview, error) {
+	r, err := h.broadcasts.Review(ctx, workspaceScope(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.BroadcastReviewToResource(r)
+	return &res, nil
+}

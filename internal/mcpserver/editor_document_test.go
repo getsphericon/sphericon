@@ -65,7 +65,7 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 
 	created := call(t, s, "templates_create", map[string]any{"name": "From the example", "doc": schema["example"]})
 	require.False(t, created.IsError, text(t, created))
-	assert.NotEmpty(t, decode(t, text(t, created))["body"], "the server rendered the body")
+	assert.NotEmpty(t, object(t, decode(t, text(t, created)), "body")["untrusted_data"], "the server rendered the body")
 }
 
 // An agent copies a starter Template: it reads one (document included) and writes a new Template
@@ -81,24 +81,25 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(starter.ID)})
 	require.False(t, read.IsError, text(t, read))
 	got := decode(t, text(t, read))
-	require.NotNil(t, got["doc"], "a read returns the document")
+	// Message content reaches an agent wrapped (ADR 0132): it writes back the value inside.
+	doc := object(t, object(t, got, "doc"), "untrusted_data")
+	subject := object(t, got, "subject")["untrusted_data"]
 
 	// The edit: the copy's document is the starter's with its heading's words changed.
-	doc := got["doc"].(map[string]any)
 	replaced := replaceText(doc, "Welcome", "Hello there")
 	require.True(t, replaced, "the starter has a heading to edit")
 
-	lintRes := call(t, s, "email_lint", map[string]any{"subject": got["subject"], "doc": doc})
+	lintRes := call(t, s, "email_lint", map[string]any{"subject": subject, "doc": doc})
 	require.False(t, lintRes.IsError, text(t, lintRes))
 	var lintOut lintResult
 	require.NoError(t, json.Unmarshal([]byte(text(t, lintRes)), &lintOut))
 	assert.Empty(t, lintOut.Errors)
 
-	copied := call(t, s, "templates_create", map[string]any{"name": "My welcome", "subject": got["subject"], "doc": doc})
+	copied := call(t, s, "templates_create", map[string]any{"name": "My welcome", "subject": subject, "doc": doc})
 	require.False(t, copied.IsError, text(t, copied))
-	out := decode(t, text(t, copied))
-	assert.Contains(t, out["body"], "Hello there")
-	assert.NotContains(t, out["body"], "Welcome")
+	body := object(t, decode(t, text(t, copied)), "body")["untrusted_data"]
+	assert.Contains(t, body, "Hello there")
+	assert.NotContains(t, body, "Welcome")
 
 	assert.Contains(t, env.DB.EmailTemplate.GetX(ctx, starter.ID).Body, "Welcome", "the starter is untouched")
 }

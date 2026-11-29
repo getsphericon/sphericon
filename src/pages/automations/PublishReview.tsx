@@ -1,45 +1,97 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Skeleton, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { LintWarnings } from '../../components/LintWarnings.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ReviewBlock } from '../../components/ReviewBlock.tsx'
+import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
+import {
+  siteAutomationsGetOptions,
+  siteAutomationsReviewOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { allSteps } from './definition.ts'
 import type { Flow } from './definition.ts'
+import { editedFlow } from './editorSession.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { namedStepWarnings } from './stepWarnings.ts'
 
-// PublishReview lists the warnings of the email steps Publish arms, each step's under its name,
-// with Publish and Cancel.
+// PublishReview is what an Automation's Publish confirms: the review of its draft, and the
+// warnings of the email steps it arms, each step's under its name, when there are any. A page that
+// holds the version (the detail page, the builder) passes its `checks`; without them (a list row
+// holds no warnings) the confirmation reads the Automation for them, under a boundary of its own.
 export function PublishReview({
-  flow,
-  warnings,
+  automationId,
+  checks,
   onCancel,
   onConfirm,
 }: {
-  flow: Flow
-  warnings: AutomationStepWarnings[]
+  automationId: string
+  checks?: { flow: Flow; warnings: AutomationStepWarnings[] }
   onCancel: () => void
   onConfirm: () => void
 }) {
   const { t } = useTranslation()
+  return (
+    <ReviewConfirmation
+      consequence={t(($) => $.automations.publishReview.consequence)}
+      review={<Review automationId={automationId} />}
+      confirmLabel={t(($) => $.draft.publish)}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    >
+      {checks === undefined ? (
+        <QueryBoundary
+          fallback={<Skeleton height={40} />}
+          errorTitle={t(($) => $.automations.publishReview.checksError)}
+        >
+          <StoredChecks automationId={automationId} />
+        </QueryBoundary>
+      ) : (
+        <ContentChecks flow={checks.flow} warnings={checks.warnings} />
+      )}
+    </ReviewConfirmation>
+  )
+}
+
+// The review of the stored draft, read as the confirmation opens.
+function Review({ automationId }: { automationId: string }) {
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data } = useSuspenseQuery(
+    siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
+  )
+  return <ReviewBlock authors={data.authors} hosts={data.hosts} />
+}
+
+// The warnings of the stored version Publish arms, read as the confirmation opens.
+function StoredChecks({ automationId }: { automationId: string }) {
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data } = useSuspenseQuery(
+    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+  )
+  return <ContentChecks flow={editedFlow(data)} warnings={data.warnings ?? []} />
+}
+
+// The Content checks (ADR 0188) of the email steps, each under its step's name; nothing when there
+// are none.
+function ContentChecks({ flow, warnings }: { flow: Flow; warnings: AutomationStepWarnings[] }) {
+  const { t } = useTranslation()
   const info = useStepInfo()
+  if (warnings.length === 0) {
+    return null
+  }
   const named = namedStepWarnings(allSteps(flow.path), warnings, {
     kind: (step) => info(step).label,
     fallback: t(($) => $.automations.stepEmail),
   })
-
   return (
-    <Stack>
+    <>
       <Text size="sm">{t(($) => $.automations.publishReview.description)}</Text>
       {named.map((entry) => (
         <LintWarnings key={entry.stepId} title={entry.label} warnings={entry.warnings} />
       ))}
-      <Group justify="flex-end">
-        <Button variant="default" onClick={onCancel}>
-          {t(($) => $.actions.cancel)}
-        </Button>
-        <Button onClick={onConfirm}>{t(($) => $.draft.publish)}</Button>
-      </Group>
-    </Stack>
+    </>
   )
 }

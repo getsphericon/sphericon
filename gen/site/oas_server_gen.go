@@ -316,6 +316,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
 	SiteAutomationsRevert(ctx context.Context, req *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	// SiteAutomationsReview implements SiteAutomations_review operation.
+	//
+	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
+	// it was last published, every host its messages reach and the host of every HTTP step URL the draft
+	// adds, and the revision that was read on. It warns and never blocks: Publish does not need it read.
+	//
+	// GET /workspaces/{workspaceId}/automations/{id}/review
+	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*AutomationDraftReview, error)
 	// SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -411,6 +419,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/outside-window
 	SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
+	// SiteBroadcastsReview implements SiteBroadcasts_review operation.
+	//
+	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
+	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
+	// Send and Schedule do not need it read.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
 	// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
@@ -1143,6 +1159,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
 	SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	// SiteRulesReview implements SiteRules_review operation.
+	//
+	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+	// was last published, the host of every HTTP Action URL the draft adds, and the revision that was read
+	// on. It warns and never blocks: Publish does not need it read.
+	//
+	// GET /workspaces/{workspaceId}/rules/{id}/review
+	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*RuleDraftReview, error)
 	// SiteRulesUpdate implements SiteRules_update operation.
 	//
 	// Update a resource from the site UI.

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -39,6 +41,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -51,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -59,11 +64,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -79,6 +86,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -144,13 +152,17 @@ const (
 // Build it from a client or from a transaction's client: `tx.Client().Scoped(ws)`.
 //
 // A scope may carry the Actor of its writes (Scoped.As, scoped_audit.tmpl): writes of
-// entities that opted into the Audit log are then recorded in their own transaction.
+// entities that opted into the Audit log are then recorded in their own transaction, and so are the
+// authors of a write that changes an Authored field (the Author, scoped_author.tmpl).
 type Scoped struct {
 	c      *Client
 	ws     int64
 	actor  Actor
 	opener AuditOpener
 	pub    AuditPublisher
+	// author is the Author its writes record in place of the one its actor gives (WithAuthor,
+	// scoped_author.tmpl); nil follows the actor.
+	author *Author
 }
 
 // Scoped returns the client confined to the given Workspace.
@@ -1758,6 +1770,96 @@ func (x *AuditEntryScopedCreate) SetNillableActorName(v *string) *AuditEntryScop
 }
 
 const RoleOf_AuditEntryScopedCreate_SetNillableActorName = RoleStep
+
+// SetCredentialKind sets the "credential_kind" field.
+func (x *AuditEntryScopedCreate) SetCredentialKind(v auditentry.CredentialKind) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialKind(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialKind = RoleStep
+
+// SetNillableCredentialKind sets the "credential_kind" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialKind(v *auditentry.CredentialKind) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialKind(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialKind = RoleStep
+
+// SetCredentialTokenID sets the "credential_token_id" field.
+func (x *AuditEntryScopedCreate) SetCredentialTokenID(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialTokenID(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialTokenID = RoleStep
+
+// SetNillableCredentialTokenID sets the "credential_token_id" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialTokenID(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialTokenID = RoleStep
+
+// SetCredentialTokenName sets the "credential_token_name" field.
+func (x *AuditEntryScopedCreate) SetCredentialTokenName(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialTokenName(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialTokenName = RoleStep
+
+// SetNillableCredentialTokenName sets the "credential_token_name" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialTokenName(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialTokenName = RoleStep
+
+// SetCredentialClientName sets the "credential_client_name" field.
+func (x *AuditEntryScopedCreate) SetCredentialClientName(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialClientName(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialClientName = RoleStep
+
+// SetNillableCredentialClientName sets the "credential_client_name" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialClientName(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialClientName = RoleStep
+
+// SetCredentialClientHost sets the "credential_client_host" field.
+func (x *AuditEntryScopedCreate) SetCredentialClientHost(v string) *AuditEntryScopedCreate {
+	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialClientHost(v) })
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetCredentialClientHost = RoleStep
+
+// SetNillableCredentialClientHost sets the "credential_client_host" field if the given value is not nil.
+func (x *AuditEntryScopedCreate) SetNillableCredentialClientHost(v *string) *AuditEntryScopedCreate {
+	if v != nil {
+		x.SetCredentialClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_AuditEntryScopedCreate_SetNillableCredentialClientHost = RoleStep
 
 // SetAction sets the "action" field.
 func (x *AuditEntryScopedCreate) SetAction(v string) *AuditEntryScopedCreate {
@@ -4176,6 +4278,1422 @@ const (
 	RoleOf_AutomationScopedUpdate_Modify = RoleStep
 	RoleOf_AutomationScopedUpdate_Save   = RoleStep
 	RoleOf_AutomationScopedUpdate_Exec   = RoleStep
+)
+
+// AutomationAuthorScoped reaches AutomationAuthor entities of one Workspace.
+type AutomationAuthorScoped struct{ s *Scoped }
+
+// AutomationAuthor returns the AutomationAuthor entities of the Workspace.
+func (s *Scoped) AutomationAuthor() *AutomationAuthorScoped { return &AutomationAuthorScoped{s: s} }
+
+const (
+	TypeOf_AutomationAuthorScoped             = TypeWrapper
+	EntityOf_AutomationAuthorScoped           = "AutomationAuthor"
+	RoleOf_Scoped_AutomationAuthor            = RoleNone
+	RoleOf_AutomationAuthorScoped_Query       = RoleRead
+	RoleOf_AutomationAuthorScoped_Get         = RoleRead
+	RoleOf_AutomationAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_AutomationAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_AutomationAuthorScoped_Delete      = RoleStart
+	RoleOf_AutomationAuthorScoped_Create      = RoleStart
+	RoleOf_AutomationAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_AutomationAuthorScoped_Update      = RoleStart
+)
+
+// inAutomationAuthor confines predicates of AutomationAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAutomationAuthor(ps ...predicate.AutomationAuthor) []predicate.AutomationAuthor {
+	return append([]predicate.AutomationAuthor{automationauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AutomationAuthor query already confined to the Workspace.
+func (t *AutomationAuthorScoped) Query() *AutomationAuthorQuery {
+	return t.s.c.AutomationAuthor.Query().Where(t.s.inAutomationAuthor()...)
+}
+
+// Get returns the AutomationAuthor with the id; a row of another Workspace is not found.
+func (t *AutomationAuthorScoped) Get(ctx context.Context, id int64) (*AutomationAuthor, error) {
+	return t.Query().Where(automationauthor.ID(id)).Only(ctx)
+}
+
+// writeAutomationAuthor runs a write of AutomationAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAutomationAuthor(ctx context.Context, verb string, where []predicate.AutomationAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkAutomationAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkAutomationAuthor(ctx context.Context, ms ...*AutomationAuthorMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationAuthorMutation).AutomationIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*AutomationAuthorMutation).TokenIDs)},
+	)
+}
+
+// AutomationAuthorScopedDeleteOne deletes one AutomationAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AutomationAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationAuthor
+}
+
+// DeleteOneID deletes the AutomationAuthor with the id; a row of another Workspace is not found.
+func (t *AutomationAuthorScoped) DeleteOneID(id int64) *AutomationAuthorScopedDeleteOne {
+	return &AutomationAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationAuthorScopedDeleteOne) Where(ps ...predicate.AutomationAuthor) *AutomationAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AutomationAuthorScopedDeleteOne     = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_AutomationAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AutomationAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAutomationAuthor(x.where...)
+	return x.s.writeAutomationAuthor(ctx, "delete", append([]predicate.AutomationAuthor{automationauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		return wrote[AutomationAuthor]{gone: true}, s.c.AutomationAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AutomationAuthorScopedDelete deletes the AutomationAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AutomationAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.AutomationAuthor
+}
+
+// Delete deletes the AutomationAuthor entities of the Workspace that match the predicates.
+func (t *AutomationAuthorScoped) Delete() *AutomationAuthorScopedDelete {
+	return &AutomationAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationAuthorScopedDelete) Where(ps ...predicate.AutomationAuthor) *AutomationAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_AutomationAuthorScopedDelete     = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedDelete_Where = RoleStep
+	RoleOf_AutomationAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AutomationAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAutomationAuthor(x.where...)
+	var n int
+	err := x.s.writeAutomationAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		var err error
+		n, err = s.c.AutomationAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[AutomationAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AutomationAuthorScopedCreate creates a AutomationAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AutomationAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*AutomationAuthorCreate)
+}
+
+// Create starts a AutomationAuthor in the Workspace.
+func (t *AutomationAuthorScoped) Create() *AutomationAuthorScopedCreate {
+	return &AutomationAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *AutomationAuthorScopedCreate) raw(s *Scoped) *AutomationAuthorCreate {
+	b := s.c.AutomationAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *AutomationAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*AutomationAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkAutomationAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AutomationAuthorScopedCreate) SetCreatedAt(v time.Time) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationAuthorScopedCreate) SetUpdatedAt(v time.Time) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *AutomationAuthorScopedCreate) SetAutomationID(v int64) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetAutomationID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *AutomationAuthorScopedCreate) SetKind(v authorkind.Kind) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *AutomationAuthorScopedCreate) SetUserID(v int64) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableUserID(v *int64) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *AutomationAuthorScopedCreate) SetUserName(v string) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableUserName(v *string) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *AutomationAuthorScopedCreate) SetTokenID(v int64) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableTokenID(v *int64) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *AutomationAuthorScopedCreate) SetTokenName(v string) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableTokenName(v *string) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *AutomationAuthorScopedCreate) SetClientName(v string) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableClientName(v *string) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *AutomationAuthorScopedCreate) SetClientHost(v string) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableClientHost(v *string) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *AutomationAuthorScopedCreate) SetApprovedAt(v time.Time) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *AutomationAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *AutomationAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *AutomationAuthorScopedCreate) SetAutomation(v *Automation) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetAutomation = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *AutomationAuthorScopedCreate) SetUser(v *User) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *AutomationAuthorScopedCreate) SetToken(v *ApiToken) *AutomationAuthorScopedCreate {
+	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_AutomationAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_AutomationAuthorScopedCreate                      = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_AutomationAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_AutomationAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_AutomationAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the AutomationAuthor.
+func (x *AutomationAuthorScopedCreate) Save(ctx context.Context) (*AutomationAuthor, error) {
+	var created *AutomationAuthor
+	err := x.s.writeAutomationAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		return wrote[AutomationAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AutomationAuthorScopedCreateBulk creates several AutomationAuthor entities of one Workspace at once.
+type AutomationAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AutomationAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AutomationAuthorScoped) CreateBulk(xs ...*AutomationAuthorScopedCreate) *AutomationAuthorScopedCreateBulk {
+	return &AutomationAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AutomationAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AutomationAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *AutomationAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*AutomationAuthorCreateBulk, error) {
+	builders := make([]*AutomationAuthorCreate, len(b.xs))
+	ms := make([]*AutomationAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkAutomationAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.AutomationAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the AutomationAuthor entities.
+func (b *AutomationAuthorScopedCreateBulk) Save(ctx context.Context) ([]*AutomationAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AutomationAuthor
+	err := b.s.writeAutomationAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		return wrote[AutomationAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AutomationAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_AutomationAuthorScopedCreateBulk                 = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_AutomationAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_AutomationAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// AutomationAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type AutomationAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_AutomationAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_AutomationAuthorScopedUpsert = "AutomationAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AutomationAuthorScopedUpsert) SetUpdatedAt(v time.Time) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateUpdatedAt() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *AutomationAuthorScopedUpsert) SetUserID(v int64) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateUserID() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *AutomationAuthorScopedUpsert) ClearUserID() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *AutomationAuthorScopedUpsert) SetUserName(v string) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateUserName() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *AutomationAuthorScopedUpsert) ClearUserName() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateTokenID() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *AutomationAuthorScopedUpsert) ClearTokenID() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *AutomationAuthorScopedUpsert) SetTokenName(v string) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateTokenName() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *AutomationAuthorScopedUpsert) ClearTokenName() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *AutomationAuthorScopedUpsert) SetClientName(v string) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateClientName() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *AutomationAuthorScopedUpsert) ClearClientName() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *AutomationAuthorScopedUpsert) SetClientHost(v string) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateClientHost() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *AutomationAuthorScopedUpsert) ClearClientHost() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *AutomationAuthorScopedUpsert) SetApprovedAt(v time.Time) *AutomationAuthorScopedUpsert {
+	u.u.Set(automationauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *AutomationAuthorScopedUpsert) UpdateApprovedAt() *AutomationAuthorScopedUpsert {
+	u.u.SetExcluded(automationauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *AutomationAuthorScopedUpsert) ClearApprovedAt() *AutomationAuthorScopedUpsert {
+	u.u.SetNull(automationauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_AutomationAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_AutomationAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// AutomationAuthorScopedUpsertOne is the "upsert" of one AutomationAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type AutomationAuthorScopedUpsertOne struct {
+	x        *AutomationAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*AutomationAuthorUpsertOne)
+}
+
+const (
+	TypeOf_AutomationAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_AutomationAuthorScopedUpsertOne               = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *AutomationAuthorScopedCreate) OnConflictColumns(columns ...string) *AutomationAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *AutomationAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationAuthorScopedUpsertOne {
+	return &AutomationAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AutomationAuthorScopedUpsertOne) UpdateNewValues() *AutomationAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AutomationAuthorScopedUpsertOne) Ignore() *AutomationAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AutomationAuthorScopedUpsertOne) DoNothing() *AutomationAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AutomationAuthorScopedUpsertOne) Update(set func(*AutomationAuthorScopedUpsert)) *AutomationAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertOne) {
+		r.Update(func(s *AutomationAuthorUpsert) { set(&AutomationAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *AutomationAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*AutomationAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *AutomationAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *AutomationAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeAutomationAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		return wrote[AutomationAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// AutomationAuthorScopedUpsertBulk is the "upsert" of several AutomationAuthor entities.
+type AutomationAuthorScopedUpsertBulk struct {
+	b        *AutomationAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_AutomationAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_AutomationAuthorScopedUpsertBulk               = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_AutomationAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *AutomationAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationAuthorScopedUpsertBulk {
+	return &AutomationAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AutomationAuthorScopedUpsertBulk) UpdateNewValues() *AutomationAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AutomationAuthorScopedUpsertBulk) Ignore() *AutomationAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AutomationAuthorScopedUpsertBulk) DoNothing() *AutomationAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AutomationAuthorScopedUpsertBulk) Update(set func(*AutomationAuthorScopedUpsert)) *AutomationAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationAuthorUpsertBulk) {
+		r.Update(func(s *AutomationAuthorUpsert) { set(&AutomationAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *AutomationAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeAutomationAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[AutomationAuthor]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// AutomationAuthorScopedUpdateOne updates one AutomationAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AutomationAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationAuthor
+	set   []func(*AutomationAuthorUpdateOne)
+}
+
+// UpdateOneID updates the AutomationAuthor with the id; a row of another Workspace is not found.
+func (t *AutomationAuthorScoped) UpdateOneID(id int64) *AutomationAuthorScopedUpdateOne {
+	return &AutomationAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationAuthorScopedUpdateOne) Where(ps ...predicate.AutomationAuthor) *AutomationAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *AutomationAuthorScopedUpdateOne) SetUserID(v int64) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableUserID(v *int64) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearUserID() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *AutomationAuthorScopedUpdateOne) SetUserName(v string) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableUserName(v *string) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearUserName() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *AutomationAuthorScopedUpdateOne) SetTokenID(v int64) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearTokenID() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *AutomationAuthorScopedUpdateOne) SetTokenName(v string) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableTokenName(v *string) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearTokenName() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *AutomationAuthorScopedUpdateOne) SetClientName(v string) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableClientName(v *string) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearClientName() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *AutomationAuthorScopedUpdateOne) SetClientHost(v string) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableClientHost(v *string) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearClientHost() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *AutomationAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *AutomationAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *AutomationAuthorScopedUpdateOne) ClearApprovedAt() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_AutomationAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *AutomationAuthorScopedUpdateOne) SetUser(v *User) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *AutomationAuthorScopedUpdateOne) ClearUser() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *AutomationAuthorScopedUpdateOne) SetToken(v *ApiToken) *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *AutomationAuthorScopedUpdateOne) ClearToken() *AutomationAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the AutomationAuthor.
+func (x *AutomationAuthorScopedUpdateOne) Save(ctx context.Context) (*AutomationAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AutomationAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*AutomationAuthorUpdateOne, error) {
+	b := s.c.AutomationAuthor.UpdateOneID(x.id).Where(s.inAutomationAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAutomationAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AutomationAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationAuthor, error) {
+	where := x.s.inAutomationAuthor(x.where...)
+	var updated *AutomationAuthor
+	err := x.s.writeAutomationAuthor(ctx, verb, append([]predicate.AutomationAuthor{automationauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[AutomationAuthor]{rows: []*AutomationAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AutomationAuthorScopedUpdateOne     = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_AutomationAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_AutomationAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// AutomationAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AutomationAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AutomationAuthor
+	set   []func(*AutomationAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AutomationAuthor entities of the Workspace that match the predicates.
+func (t *AutomationAuthorScoped) Update() *AutomationAuthorScopedUpdate {
+	return &AutomationAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationAuthorScopedUpdate) Where(ps ...predicate.AutomationAuthor) *AutomationAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AutomationAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AutomationAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(automationauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AutomationAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationAuthorScopedUpdate) SetUpdatedAt(v time.Time) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *AutomationAuthorScopedUpdate) SetUserID(v int64) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableUserID(v *int64) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *AutomationAuthorScopedUpdate) ClearUserID() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *AutomationAuthorScopedUpdate) SetUserName(v string) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableUserName(v *string) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *AutomationAuthorScopedUpdate) ClearUserName() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *AutomationAuthorScopedUpdate) SetTokenID(v int64) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableTokenID(v *int64) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *AutomationAuthorScopedUpdate) ClearTokenID() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *AutomationAuthorScopedUpdate) SetTokenName(v string) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableTokenName(v *string) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *AutomationAuthorScopedUpdate) ClearTokenName() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *AutomationAuthorScopedUpdate) SetClientName(v string) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableClientName(v *string) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *AutomationAuthorScopedUpdate) ClearClientName() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *AutomationAuthorScopedUpdate) SetClientHost(v string) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableClientHost(v *string) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *AutomationAuthorScopedUpdate) ClearClientHost() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *AutomationAuthorScopedUpdate) SetApprovedAt(v time.Time) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *AutomationAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *AutomationAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_AutomationAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *AutomationAuthorScopedUpdate) ClearApprovedAt() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_AutomationAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *AutomationAuthorScopedUpdate) SetUser(v *User) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *AutomationAuthorScopedUpdate) ClearUser() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *AutomationAuthorScopedUpdate) SetToken(v *ApiToken) *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *AutomationAuthorScopedUpdate) ClearToken() *AutomationAuthorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_AutomationAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AutomationAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*AutomationAuthorUpdate, error) {
+	b := s.c.AutomationAuthor.Update().Where(s.inAutomationAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAutomationAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *AutomationAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAutomationAuthor(x.where...)
+	var n int
+	err := x.s.writeAutomationAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationAuthor]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[AutomationAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AutomationAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_AutomationAuthorScopedUpdate      = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_AutomationAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_AutomationAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_AutomationAuthorScopedUpdate_Exec   = RoleStep
 )
 
 // AutomationFigureScoped reaches AutomationFigure entities of one Workspace.
@@ -12014,8 +13532,71 @@ func (t *AutomationVersionScoped) Get(ctx context.Context, id int64) (*Automatio
 
 // writeAutomationVersion runs a write of AutomationVersion rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the AutomationAuthor rows
+// of its Automation, in the same transaction (ADR 0132).
 func (s *Scoped) writeAutomationVersion(ctx context.Context, verb string, where []predicate.AutomationVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationVersion], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*AutomationVersion
+			if where != nil {
+				var err error
+				if before, err = ts.c.AutomationVersion.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*AutomationVersion, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*AutomationVersion, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.AutomationVersion.Query().Where(automationversion.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredAutomationVersion(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectAutomationVersion(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorAutomation(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
 	_, err := run(s)
 	return err
 }
@@ -12329,7 +13910,7 @@ func (x *AutomationVersionScopedCreate) Save(ctx context.Context) (*AutomationVe
 		if created, err = b.Save(ctx); err != nil {
 			return wrote[AutomationVersion]{}, err
 		}
-		return wrote[AutomationVersion]{}, nil
+		return wrote[AutomationVersion]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -12392,7 +13973,11 @@ func (b *AutomationVersionScopedCreateBulk) Save(ctx context.Context) ([]*Automa
 		if created, err = raw.Save(ctx); err != nil {
 			return wrote[AutomationVersion]{}, err
 		}
-		return wrote[AutomationVersion]{}, nil
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[AutomationVersion]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -16097,9 +17682,15 @@ func (t *BroadcastScoped) Get(ctx context.Context, id int64) (*Broadcast, error)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
-// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the BroadcastAuthor rows
+// of its Broadcast, in the same transaction (ADR 0132).
 func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predicate.Broadcast, unchanged unchangedRows, run func(s *Scoped) (wrote[Broadcast], error)) error {
 	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Broadcast
 			if where != nil {
@@ -16145,6 +17736,15 @@ func (s *Scoped) writeBroadcast(ctx context.Context, verb string, where []predic
 				}
 				if change, changed := auditChangeBroadcast(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
 					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+				if author.Kind != "" && authoredBroadcast(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectBroadcast(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorBroadcast(ctx, author, object); err != nil {
 						return err
 					}
 				}
@@ -19329,6 +20929,1422 @@ const (
 	RoleOf_BroadcastScopedUpdate_Modify = RoleStep
 	RoleOf_BroadcastScopedUpdate_Save   = RoleStep
 	RoleOf_BroadcastScopedUpdate_Exec   = RoleStep
+)
+
+// BroadcastAuthorScoped reaches BroadcastAuthor entities of one Workspace.
+type BroadcastAuthorScoped struct{ s *Scoped }
+
+// BroadcastAuthor returns the BroadcastAuthor entities of the Workspace.
+func (s *Scoped) BroadcastAuthor() *BroadcastAuthorScoped { return &BroadcastAuthorScoped{s: s} }
+
+const (
+	TypeOf_BroadcastAuthorScoped             = TypeWrapper
+	EntityOf_BroadcastAuthorScoped           = "BroadcastAuthor"
+	RoleOf_Scoped_BroadcastAuthor            = RoleNone
+	RoleOf_BroadcastAuthorScoped_Query       = RoleRead
+	RoleOf_BroadcastAuthorScoped_Get         = RoleRead
+	RoleOf_BroadcastAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_BroadcastAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_BroadcastAuthorScoped_Delete      = RoleStart
+	RoleOf_BroadcastAuthorScoped_Create      = RoleStart
+	RoleOf_BroadcastAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_BroadcastAuthorScoped_Update      = RoleStart
+)
+
+// inBroadcastAuthor confines predicates of BroadcastAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastAuthor(ps ...predicate.BroadcastAuthor) []predicate.BroadcastAuthor {
+	return append([]predicate.BroadcastAuthor{broadcastauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastAuthor query already confined to the Workspace.
+func (t *BroadcastAuthorScoped) Query() *BroadcastAuthorQuery {
+	return t.s.c.BroadcastAuthor.Query().Where(t.s.inBroadcastAuthor()...)
+}
+
+// Get returns the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) Get(ctx context.Context, id int64) (*BroadcastAuthor, error) {
+	return t.Query().Where(broadcastauthor.ID(id)).Only(ctx)
+}
+
+// writeBroadcastAuthor runs a write of BroadcastAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastAuthor(ctx context.Context, verb string, where []predicate.BroadcastAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkBroadcastAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkBroadcastAuthor(ctx context.Context, ms ...*BroadcastAuthorMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastAuthorMutation).BroadcastIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*BroadcastAuthorMutation).TokenIDs)},
+	)
+}
+
+// BroadcastAuthorScopedDeleteOne deletes one BroadcastAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastAuthor
+}
+
+// DeleteOneID deletes the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) DeleteOneID(id int64) *BroadcastAuthorScopedDeleteOne {
+	return &BroadcastAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastAuthorScopedDeleteOne) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_BroadcastAuthorScopedDeleteOne     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastAuthor(x.where...)
+	return x.s.writeBroadcastAuthor(ctx, "delete", append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		return wrote[BroadcastAuthor]{gone: true}, s.c.BroadcastAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastAuthorScopedDelete deletes the BroadcastAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastAuthor
+}
+
+// Delete deletes the BroadcastAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastAuthorScoped) Delete() *BroadcastAuthorScopedDelete {
+	return &BroadcastAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastAuthorScopedDelete) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_BroadcastAuthorScopedDelete     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedDelete_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		var err error
+		n, err = s.c.BroadcastAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[BroadcastAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastAuthorScopedCreate creates a BroadcastAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*BroadcastAuthorCreate)
+}
+
+// Create starts a BroadcastAuthor in the Workspace.
+func (t *BroadcastAuthorScoped) Create() *BroadcastAuthorScopedCreate {
+	return &BroadcastAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *BroadcastAuthorScopedCreate) raw(s *Scoped) *BroadcastAuthorCreate {
+	b := s.c.BroadcastAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *BroadcastAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*BroadcastAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastAuthorScopedCreate) SetCreatedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedCreate) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *BroadcastAuthorScopedCreate) SetBroadcastID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetBroadcastID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *BroadcastAuthorScopedCreate) SetKind(v authorkind.Kind) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedCreate) SetUserID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUserID(v *int64) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedCreate) SetUserName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableUserName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedCreate) SetTokenID(v int64) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableTokenID(v *int64) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedCreate) SetTokenName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableTokenName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedCreate) SetClientName(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableClientName(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedCreate) SetClientHost(v string) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableClientHost(v *string) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedCreate) SetApprovedAt(v time.Time) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *BroadcastAuthorScopedCreate) SetBroadcast(v *Broadcast) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetBroadcast = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedCreate) SetUser(v *User) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedCreate) SetToken(v *ApiToken) *BroadcastAuthorScopedCreate {
+	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_BroadcastAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_BroadcastAuthorScopedCreate                      = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_BroadcastAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the BroadcastAuthor.
+func (x *BroadcastAuthorScopedCreate) Save(ctx context.Context) (*BroadcastAuthor, error) {
+	var created *BroadcastAuthor
+	err := x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		return wrote[BroadcastAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastAuthorScopedCreateBulk creates several BroadcastAuthor entities of one Workspace at once.
+type BroadcastAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastAuthorScoped) CreateBulk(xs ...*BroadcastAuthorScopedCreate) *BroadcastAuthorScopedCreateBulk {
+	return &BroadcastAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *BroadcastAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*BroadcastAuthorCreateBulk, error) {
+	builders := make([]*BroadcastAuthorCreate, len(b.xs))
+	ms := make([]*BroadcastAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkBroadcastAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.BroadcastAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the BroadcastAuthor entities.
+func (b *BroadcastAuthorScopedCreateBulk) Save(ctx context.Context) ([]*BroadcastAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*BroadcastAuthor
+	err := b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		return wrote[BroadcastAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_BroadcastAuthorScopedCreateBulk                 = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type BroadcastAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsert = "BroadcastAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastAuthorScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUpdatedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *BroadcastAuthorScopedUpsert) SetUserID(v int64) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUserID() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *BroadcastAuthorScopedUpsert) ClearUserID() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetUserName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateUserName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearUserName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateTokenID() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *BroadcastAuthorScopedUpsert) ClearTokenID() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetTokenName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateTokenName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearTokenName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *BroadcastAuthorScopedUpsert) SetClientName(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateClientName() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *BroadcastAuthorScopedUpsert) ClearClientName() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *BroadcastAuthorScopedUpsert) SetClientHost(v string) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateClientHost() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *BroadcastAuthorScopedUpsert) ClearClientHost() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *BroadcastAuthorScopedUpsert) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpsert {
+	u.u.Set(broadcastauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *BroadcastAuthorScopedUpsert) UpdateApprovedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *BroadcastAuthorScopedUpsert) ClearApprovedAt() *BroadcastAuthorScopedUpsert {
+	u.u.SetNull(broadcastauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// BroadcastAuthorScopedUpsertOne is the "upsert" of one BroadcastAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastAuthorScopedUpsertOne struct {
+	x        *BroadcastAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastAuthorUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsertOne               = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastAuthorScopedCreate) OnConflictColumns(columns ...string) *BroadcastAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastAuthorScopedUpsertOne {
+	return &BroadcastAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastAuthorScopedUpsertOne) UpdateNewValues() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastAuthorScopedUpsertOne) Ignore() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastAuthorScopedUpsertOne) DoNothing() *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastAuthorScopedUpsertOne) Update(set func(*BroadcastAuthorScopedUpsert)) *BroadcastAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertOne) {
+		r.Update(func(s *BroadcastAuthorUpsert) { set(&BroadcastAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *BroadcastAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *BroadcastAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		return wrote[BroadcastAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastAuthorScopedUpsertBulk is the "upsert" of several BroadcastAuthor entities.
+type BroadcastAuthorScopedUpsertBulk struct {
+	b        *BroadcastAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_BroadcastAuthorScopedUpsertBulk               = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_BroadcastAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastAuthorScopedUpsertBulk {
+	return &BroadcastAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastAuthorScopedUpsertBulk) UpdateNewValues() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastAuthorScopedUpsertBulk) Ignore() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastAuthorScopedUpsertBulk) DoNothing() *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastAuthorScopedUpsertBulk) Update(set func(*BroadcastAuthorScopedUpsert)) *BroadcastAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastAuthorUpsertBulk) {
+		r.Update(func(s *BroadcastAuthorUpsert) { set(&BroadcastAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *BroadcastAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[BroadcastAuthor]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastAuthorScopedUpdateOne updates one BroadcastAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastAuthor
+	set   []func(*BroadcastAuthorUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastAuthorScoped) UpdateOneID(id int64) *BroadcastAuthorScopedUpdateOne {
+	return &BroadcastAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastAuthorScopedUpdateOne) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUserID(v int64) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableUserID(v *int64) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUserID() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetUserName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableUserName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUserName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetTokenID(v int64) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearTokenID() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetTokenName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableTokenName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearTokenName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetClientName(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableClientName(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearClientName() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetClientHost(v string) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableClientHost(v *string) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearClientHost() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdateOne) ClearApprovedAt() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdateOne) SetUser(v *User) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdateOne) ClearUser() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdateOne) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdateOne) ClearToken() *BroadcastAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the BroadcastAuthor.
+func (x *BroadcastAuthorScopedUpdateOne) Save(ctx context.Context) (*BroadcastAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpdateOne, error) {
+	b := s.c.BroadcastAuthor.UpdateOneID(x.id).Where(s.inBroadcastAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastAuthor, error) {
+	where := x.s.inBroadcastAuthor(x.where...)
+	var updated *BroadcastAuthor
+	err := x.s.writeBroadcastAuthor(ctx, verb, append([]predicate.BroadcastAuthor{broadcastauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[BroadcastAuthor]{rows: []*BroadcastAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_BroadcastAuthorScopedUpdateOne     = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// BroadcastAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastAuthor
+	set   []func(*BroadcastAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastAuthorScoped) Update() *BroadcastAuthorScopedUpdate {
+	return &BroadcastAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastAuthorScopedUpdate) Where(ps ...predicate.BroadcastAuthor) *BroadcastAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *BroadcastAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastAuthorScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastAuthorScopedUpdate) SetUserID(v int64) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableUserID(v *int64) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastAuthorScopedUpdate) ClearUserID() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetUserName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableUserName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearUserName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastAuthorScopedUpdate) SetTokenID(v int64) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableTokenID(v *int64) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastAuthorScopedUpdate) ClearTokenID() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetTokenName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableTokenName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearTokenName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastAuthorScopedUpdate) SetClientName(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableClientName(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastAuthorScopedUpdate) ClearClientName() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastAuthorScopedUpdate) SetClientHost(v string) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableClientHost(v *string) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastAuthorScopedUpdate) ClearClientHost() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdate) SetApprovedAt(v time.Time) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_BroadcastAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastAuthorScopedUpdate) ClearApprovedAt() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_BroadcastAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdate) SetUser(v *User) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastAuthorScopedUpdate) ClearUser() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdate) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *BroadcastAuthorScopedUpdate) ClearToken() *BroadcastAuthorScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*BroadcastAuthorUpdate, error) {
+	b := s.c.BroadcastAuthor.Update().Where(s.inBroadcastAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *BroadcastAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastAuthor]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[BroadcastAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_BroadcastAuthorScopedUpdate      = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_BroadcastAuthorScopedUpdate_Exec   = RoleStep
 )
 
 // BroadcastFigureScoped reaches BroadcastFigure entities of one Workspace.
@@ -35567,9 +38583,15 @@ func (t *EmailTemplateScoped) Get(ctx context.Context, id int64) (*EmailTemplate
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
-// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the EmailTemplateAuthor rows
+// of its EmailTemplate, in the same transaction (ADR 0132).
 func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []predicate.EmailTemplate, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplate], error)) error {
 	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*EmailTemplate
 			if where != nil {
@@ -35618,6 +38640,15 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 						return err
 					}
 				}
+				if author.Kind != "" && authoredEmailTemplate(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectEmailTemplate(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorEmailTemplate(ctx, author, object); err != nil {
+						return err
+					}
+				}
 			}
 			return nil
 		})
@@ -35629,7 +38660,10 @@ func (s *Scoped) writeEmailTemplate(ctx context.Context, verb string, where []pr
 // checkEmailTemplate verifies every reference the mutations set against the Workspace of s, in one
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkEmailTemplate(ctx context.Context, ms ...*EmailTemplateMutation) error {
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "transactional_use", entity: "EmailTemplateTransactionalUse", table: "email_template_transactional_uses", ids: refIDs(ms, (*EmailTemplateMutation).TransactionalUseIDs)},
+		scopedRef{name: "authors", entity: "EmailTemplateAuthor", table: "email_template_authors", ids: refIDs(ms, (*EmailTemplateMutation).AuthorsIDs)},
+	)
 }
 
 // EmailTemplateScopedDeleteOne deletes one EmailTemplate: it keeps the row's id and its fences, and builds the
@@ -35857,6 +38891,48 @@ func (x *EmailTemplateScopedCreate) SetNillableEditorVersion(v *string) *EmailTe
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetNillableEditorVersion = RoleStep
+
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedCreate) SetTransactionalUseID(id int64) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedCreate) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedCreate {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedCreate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetTransactionalUse = RoleStep
+
+// AddAuthorIDs adds the "authors" edge to the EmailTemplateAuthor entity by IDs.
+func (x *EmailTemplateScopedCreate) AddAuthorIDs(ids ...int64) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the EmailTemplateAuthor entity.
+func (x *EmailTemplateScopedCreate) AddAuthors(v ...*EmailTemplateAuthor) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_AddAuthors = RoleStep
 
 const (
 	TypeOf_EmailTemplateScopedCreate                        = TypeScopedCreate
@@ -36509,6 +39585,80 @@ func (x *EmailTemplateScopedUpdateOne) ClearEditorVersion() *EmailTemplateScoped
 
 const RoleOf_EmailTemplateScopedUpdateOne_ClearEditorVersion = RoleStep
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedUpdateOne) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedUpdateOne {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdateOne) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetTransactionalUse = RoleStep
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdateOne) ClearTransactionalUse() *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.ClearTransactionalUse() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_ClearTransactionalUse = RoleStep
+
+// AddAuthorIDs adds the "authors" edge to the EmailTemplateAuthor entity by IDs.
+func (x *EmailTemplateScopedUpdateOne) AddAuthorIDs(ids ...int64) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the EmailTemplateAuthor entity.
+func (x *EmailTemplateScopedUpdateOne) AddAuthors(v ...*EmailTemplateAuthor) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_AddAuthors = RoleStep
+
+// ClearAuthors clears the "authors" edges to the EmailTemplateAuthor entity.
+func (x *EmailTemplateScopedUpdateOne) ClearAuthors() *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.ClearAuthors() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_ClearAuthors = RoleStep
+
+// RemoveAuthorIDs removes the "authors" edge to EmailTemplateAuthor entities by IDs.
+func (x *EmailTemplateScopedUpdateOne) RemoveAuthorIDs(ids ...int64) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.RemoveAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_RemoveAuthorIDs = RoleStep
+
+// RemoveAuthors removes "authors" edges to EmailTemplateAuthor entities.
+func (x *EmailTemplateScopedUpdateOne) RemoveAuthors(v ...*EmailTemplateAuthor) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.RemoveAuthors(v...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_RemoveAuthors = RoleStep
+
 // Save verifies the references against the Workspace, then updates the EmailTemplate.
 func (x *EmailTemplateScopedUpdateOne) Save(ctx context.Context) (*EmailTemplate, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -36713,6 +39863,80 @@ func (x *EmailTemplateScopedUpdate) ClearEditorVersion() *EmailTemplateScopedUpd
 
 const RoleOf_EmailTemplateScopedUpdate_ClearEditorVersion = RoleStep
 
+// SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
+func (x *EmailTemplateScopedUpdate) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetTransactionalUseID(id) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetTransactionalUseID = RoleStep
+
+// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
+func (x *EmailTemplateScopedUpdate) SetNillableTransactionalUseID(id *int64) *EmailTemplateScopedUpdate {
+	if id != nil {
+		x.SetTransactionalUseID(*id)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetNillableTransactionalUseID = RoleStep
+
+// SetTransactionalUse sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdate) SetTransactionalUse(v *EmailTemplateTransactionalUse) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetTransactionalUse(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetTransactionalUse = RoleStep
+
+// ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
+func (x *EmailTemplateScopedUpdate) ClearTransactionalUse() *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.ClearTransactionalUse() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_ClearTransactionalUse = RoleStep
+
+// AddAuthorIDs adds the "authors" edge to the EmailTemplateAuthor entity by IDs.
+func (x *EmailTemplateScopedUpdate) AddAuthorIDs(ids ...int64) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the EmailTemplateAuthor entity.
+func (x *EmailTemplateScopedUpdate) AddAuthors(v ...*EmailTemplateAuthor) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_AddAuthors = RoleStep
+
+// ClearAuthors clears the "authors" edges to the EmailTemplateAuthor entity.
+func (x *EmailTemplateScopedUpdate) ClearAuthors() *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.ClearAuthors() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_ClearAuthors = RoleStep
+
+// RemoveAuthorIDs removes the "authors" edge to EmailTemplateAuthor entities by IDs.
+func (x *EmailTemplateScopedUpdate) RemoveAuthorIDs(ids ...int64) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.RemoveAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_RemoveAuthorIDs = RoleStep
+
+// RemoveAuthors removes "authors" edges to EmailTemplateAuthor entities.
+func (x *EmailTemplateScopedUpdate) RemoveAuthors(v ...*EmailTemplateAuthor) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.RemoveAuthors(v...) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_RemoveAuthors = RoleStep
+
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *EmailTemplateScopedUpdate) build(ctx context.Context, s *Scoped) (*EmailTemplateUpdate, error) {
 	b := s.c.EmailTemplate.Update().Where(s.inEmailTemplate(x.where...)...)
@@ -36754,6 +39978,2089 @@ const (
 	RoleOf_EmailTemplateScopedUpdate_Modify = RoleStep
 	RoleOf_EmailTemplateScopedUpdate_Save   = RoleStep
 	RoleOf_EmailTemplateScopedUpdate_Exec   = RoleStep
+)
+
+// EmailTemplateAuthorScoped reaches EmailTemplateAuthor entities of one Workspace.
+type EmailTemplateAuthorScoped struct{ s *Scoped }
+
+// EmailTemplateAuthor returns the EmailTemplateAuthor entities of the Workspace.
+func (s *Scoped) EmailTemplateAuthor() *EmailTemplateAuthorScoped {
+	return &EmailTemplateAuthorScoped{s: s}
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScoped             = TypeWrapper
+	EntityOf_EmailTemplateAuthorScoped           = "EmailTemplateAuthor"
+	RoleOf_Scoped_EmailTemplateAuthor            = RoleNone
+	RoleOf_EmailTemplateAuthorScoped_Query       = RoleRead
+	RoleOf_EmailTemplateAuthorScoped_Get         = RoleRead
+	RoleOf_EmailTemplateAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_Delete      = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_Create      = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_Update      = RoleStart
+)
+
+// inEmailTemplateAuthor confines predicates of EmailTemplateAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inEmailTemplateAuthor(ps ...predicate.EmailTemplateAuthor) []predicate.EmailTemplateAuthor {
+	return append([]predicate.EmailTemplateAuthor{emailtemplateauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a EmailTemplateAuthor query already confined to the Workspace.
+func (t *EmailTemplateAuthorScoped) Query() *EmailTemplateAuthorQuery {
+	return t.s.c.EmailTemplateAuthor.Query().Where(t.s.inEmailTemplateAuthor()...)
+}
+
+// Get returns the EmailTemplateAuthor with the id; a row of another Workspace is not found.
+func (t *EmailTemplateAuthorScoped) Get(ctx context.Context, id int64) (*EmailTemplateAuthor, error) {
+	return t.Query().Where(emailtemplateauthor.ID(id)).Only(ctx)
+}
+
+// writeEmailTemplateAuthor runs a write of EmailTemplateAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeEmailTemplateAuthor(ctx context.Context, verb string, where []predicate.EmailTemplateAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplateAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkEmailTemplateAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkEmailTemplateAuthor(ctx context.Context, ms ...*EmailTemplateAuthorMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "email_template", entity: "EmailTemplate", table: "email_templates", ids: refIDs(ms, (*EmailTemplateAuthorMutation).EmailTemplateIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*EmailTemplateAuthorMutation).TokenIDs)},
+	)
+}
+
+// EmailTemplateAuthorScopedDeleteOne deletes one EmailTemplateAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type EmailTemplateAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateAuthor
+}
+
+// DeleteOneID deletes the EmailTemplateAuthor with the id; a row of another Workspace is not found.
+func (t *EmailTemplateAuthorScoped) DeleteOneID(id int64) *EmailTemplateAuthorScopedDeleteOne {
+	return &EmailTemplateAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateAuthorScopedDeleteOne) Where(ps ...predicate.EmailTemplateAuthor) *EmailTemplateAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_EmailTemplateAuthorScopedDeleteOne     = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_EmailTemplateAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *EmailTemplateAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inEmailTemplateAuthor(x.where...)
+	return x.s.writeEmailTemplateAuthor(ctx, "delete", append([]predicate.EmailTemplateAuthor{emailtemplateauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		return wrote[EmailTemplateAuthor]{gone: true}, s.c.EmailTemplateAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// EmailTemplateAuthorScopedDelete deletes the EmailTemplateAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type EmailTemplateAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.EmailTemplateAuthor
+}
+
+// Delete deletes the EmailTemplateAuthor entities of the Workspace that match the predicates.
+func (t *EmailTemplateAuthorScoped) Delete() *EmailTemplateAuthorScopedDelete {
+	return &EmailTemplateAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateAuthorScopedDelete) Where(ps ...predicate.EmailTemplateAuthor) *EmailTemplateAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_EmailTemplateAuthorScopedDelete     = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedDelete_Where = RoleStep
+	RoleOf_EmailTemplateAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *EmailTemplateAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inEmailTemplateAuthor(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		var err error
+		n, err = s.c.EmailTemplateAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[EmailTemplateAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// EmailTemplateAuthorScopedCreate creates a EmailTemplateAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type EmailTemplateAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*EmailTemplateAuthorCreate)
+}
+
+// Create starts a EmailTemplateAuthor in the Workspace.
+func (t *EmailTemplateAuthorScoped) Create() *EmailTemplateAuthorScopedCreate {
+	return &EmailTemplateAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *EmailTemplateAuthorScopedCreate) raw(s *Scoped) *EmailTemplateAuthorCreate {
+	b := s.c.EmailTemplateAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *EmailTemplateAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*EmailTemplateAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkEmailTemplateAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *EmailTemplateAuthorScopedCreate) SetCreatedAt(v time.Time) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateAuthorScopedCreate) SetUpdatedAt(v time.Time) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetEmailTemplateID sets the "email_template_id" field.
+func (x *EmailTemplateAuthorScopedCreate) SetEmailTemplateID(v int64) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetEmailTemplateID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetEmailTemplateID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *EmailTemplateAuthorScopedCreate) SetKind(v authorkind.Kind) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *EmailTemplateAuthorScopedCreate) SetUserID(v int64) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableUserID(v *int64) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *EmailTemplateAuthorScopedCreate) SetUserName(v string) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableUserName(v *string) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *EmailTemplateAuthorScopedCreate) SetTokenID(v int64) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableTokenID(v *int64) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *EmailTemplateAuthorScopedCreate) SetTokenName(v string) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableTokenName(v *string) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *EmailTemplateAuthorScopedCreate) SetClientName(v string) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableClientName(v *string) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *EmailTemplateAuthorScopedCreate) SetClientHost(v string) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableClientHost(v *string) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *EmailTemplateAuthorScopedCreate) SetApprovedAt(v time.Time) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *EmailTemplateAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetEmailTemplate sets the "email_template" edge to the EmailTemplate entity.
+func (x *EmailTemplateAuthorScopedCreate) SetEmailTemplate(v *EmailTemplate) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetEmailTemplate(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetEmailTemplate = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *EmailTemplateAuthorScopedCreate) SetUser(v *User) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *EmailTemplateAuthorScopedCreate) SetToken(v *ApiToken) *EmailTemplateAuthorScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_EmailTemplateAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_EmailTemplateAuthorScopedCreate                      = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_EmailTemplateAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the EmailTemplateAuthor.
+func (x *EmailTemplateAuthorScopedCreate) Save(ctx context.Context) (*EmailTemplateAuthor, error) {
+	var created *EmailTemplateAuthor
+	err := x.s.writeEmailTemplateAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		return wrote[EmailTemplateAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// EmailTemplateAuthorScopedCreateBulk creates several EmailTemplateAuthor entities of one Workspace at once.
+type EmailTemplateAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*EmailTemplateAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *EmailTemplateAuthorScoped) CreateBulk(xs ...*EmailTemplateAuthorScopedCreate) *EmailTemplateAuthorScopedCreateBulk {
+	return &EmailTemplateAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *EmailTemplateAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("EmailTemplateAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *EmailTemplateAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*EmailTemplateAuthorCreateBulk, error) {
+	builders := make([]*EmailTemplateAuthorCreate, len(b.xs))
+	ms := make([]*EmailTemplateAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkEmailTemplateAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.EmailTemplateAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the EmailTemplateAuthor entities.
+func (b *EmailTemplateAuthorScopedCreateBulk) Save(ctx context.Context) ([]*EmailTemplateAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*EmailTemplateAuthor
+	err := b.s.writeEmailTemplateAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		return wrote[EmailTemplateAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *EmailTemplateAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_EmailTemplateAuthorScopedCreateBulk                 = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// EmailTemplateAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type EmailTemplateAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_EmailTemplateAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_EmailTemplateAuthorScopedUpsert = "EmailTemplateAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetUpdatedAt(v time.Time) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateUpdatedAt() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetUserID(v int64) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateUserID() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearUserID() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetUserName(v string) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateUserName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearUserName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateTokenID() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearTokenID() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetTokenName(v string) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateTokenName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearTokenName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetClientName(v string) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateClientName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearClientName() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetClientHost(v string) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateClientHost() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearClientHost() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *EmailTemplateAuthorScopedUpsert) SetApprovedAt(v time.Time) *EmailTemplateAuthorScopedUpsert {
+	u.u.Set(emailtemplateauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *EmailTemplateAuthorScopedUpsert) UpdateApprovedAt() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetExcluded(emailtemplateauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *EmailTemplateAuthorScopedUpsert) ClearApprovedAt() *EmailTemplateAuthorScopedUpsert {
+	u.u.SetNull(emailtemplateauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_EmailTemplateAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// EmailTemplateAuthorScopedUpsertOne is the "upsert" of one EmailTemplateAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type EmailTemplateAuthorScopedUpsertOne struct {
+	x        *EmailTemplateAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateAuthorUpsertOne)
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_EmailTemplateAuthorScopedUpsertOne               = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *EmailTemplateAuthorScopedCreate) OnConflictColumns(columns ...string) *EmailTemplateAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *EmailTemplateAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateAuthorScopedUpsertOne {
+	return &EmailTemplateAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateAuthorScopedUpsertOne) UpdateNewValues() *EmailTemplateAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateAuthorScopedUpsertOne) Ignore() *EmailTemplateAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateAuthorScopedUpsertOne) DoNothing() *EmailTemplateAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateAuthorScopedUpsertOne) Update(set func(*EmailTemplateAuthorScopedUpsert)) *EmailTemplateAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertOne) {
+		r.Update(func(s *EmailTemplateAuthorUpsert) { set(&EmailTemplateAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *EmailTemplateAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*EmailTemplateAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *EmailTemplateAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *EmailTemplateAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeEmailTemplateAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		return wrote[EmailTemplateAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// EmailTemplateAuthorScopedUpsertBulk is the "upsert" of several EmailTemplateAuthor entities.
+type EmailTemplateAuthorScopedUpsertBulk struct {
+	b        *EmailTemplateAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_EmailTemplateAuthorScopedUpsertBulk               = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *EmailTemplateAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateAuthorScopedUpsertBulk {
+	return &EmailTemplateAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateAuthorScopedUpsertBulk) UpdateNewValues() *EmailTemplateAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateAuthorScopedUpsertBulk) Ignore() *EmailTemplateAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateAuthorScopedUpsertBulk) DoNothing() *EmailTemplateAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateAuthorScopedUpsertBulk) Update(set func(*EmailTemplateAuthorScopedUpsert)) *EmailTemplateAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateAuthorUpsertBulk) {
+		r.Update(func(s *EmailTemplateAuthorUpsert) { set(&EmailTemplateAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *EmailTemplateAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeEmailTemplateAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[EmailTemplateAuthor]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// EmailTemplateAuthorScopedUpdateOne updates one EmailTemplateAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type EmailTemplateAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateAuthor
+	set   []func(*EmailTemplateAuthorUpdateOne)
+}
+
+// UpdateOneID updates the EmailTemplateAuthor with the id; a row of another Workspace is not found.
+func (t *EmailTemplateAuthorScoped) UpdateOneID(id int64) *EmailTemplateAuthorScopedUpdateOne {
+	return &EmailTemplateAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateAuthorScopedUpdateOne) Where(ps ...predicate.EmailTemplateAuthor) *EmailTemplateAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetUserID(v int64) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableUserID(v *int64) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearUserID() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetUserName(v string) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableUserName(v *string) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearUserName() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetTokenID(v int64) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearTokenID() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetTokenName(v string) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableTokenName(v *string) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearTokenName() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetClientName(v string) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableClientName(v *string) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearClientName() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetClientHost(v string) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableClientHost(v *string) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearClientHost() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *EmailTemplateAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearApprovedAt() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_EmailTemplateAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetUser(v *User) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearUser() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetToken(v *ApiToken) *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) ClearToken() *EmailTemplateAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the EmailTemplateAuthor.
+func (x *EmailTemplateAuthorScopedUpdateOne) Save(ctx context.Context) (*EmailTemplateAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*EmailTemplateAuthorUpdateOne, error) {
+	b := s.c.EmailTemplateAuthor.UpdateOneID(x.id).Where(s.inEmailTemplateAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *EmailTemplateAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EmailTemplateAuthor, error) {
+	where := x.s.inEmailTemplateAuthor(x.where...)
+	var updated *EmailTemplateAuthor
+	err := x.s.writeEmailTemplateAuthor(ctx, verb, append([]predicate.EmailTemplateAuthor{emailtemplateauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[EmailTemplateAuthor]{rows: []*EmailTemplateAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_EmailTemplateAuthorScopedUpdateOne     = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// EmailTemplateAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type EmailTemplateAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.EmailTemplateAuthor
+	set   []func(*EmailTemplateAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the EmailTemplateAuthor entities of the Workspace that match the predicates.
+func (t *EmailTemplateAuthorScoped) Update() *EmailTemplateAuthorScopedUpdate {
+	return &EmailTemplateAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateAuthorScopedUpdate) Where(ps ...predicate.EmailTemplateAuthor) *EmailTemplateAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *EmailTemplateAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *EmailTemplateAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(emailtemplateauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetUpdatedAt(v time.Time) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetUserID(v int64) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableUserID(v *int64) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearUserID() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetUserName(v string) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableUserName(v *string) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearUserName() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetTokenID(v int64) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableTokenID(v *int64) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearTokenID() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetTokenName(v string) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableTokenName(v *string) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearTokenName() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetClientName(v string) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableClientName(v *string) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearClientName() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetClientHost(v string) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableClientHost(v *string) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearClientHost() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *EmailTemplateAuthorScopedUpdate) SetApprovedAt(v time.Time) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *EmailTemplateAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *EmailTemplateAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_EmailTemplateAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *EmailTemplateAuthorScopedUpdate) ClearApprovedAt() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_EmailTemplateAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *EmailTemplateAuthorScopedUpdate) SetUser(v *User) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *EmailTemplateAuthorScopedUpdate) ClearUser() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *EmailTemplateAuthorScopedUpdate) SetToken(v *ApiToken) *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *EmailTemplateAuthorScopedUpdate) ClearToken() *EmailTemplateAuthorScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_EmailTemplateAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*EmailTemplateAuthorUpdate, error) {
+	b := s.c.EmailTemplateAuthor.Update().Where(s.inEmailTemplateAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *EmailTemplateAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inEmailTemplateAuthor(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateAuthor]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[EmailTemplateAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *EmailTemplateAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_EmailTemplateAuthorScopedUpdate      = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_EmailTemplateAuthorScopedUpdate_Exec   = RoleStep
+)
+
+// EmailTemplateTransactionalUseScoped reaches EmailTemplateTransactionalUse entities of one Workspace.
+type EmailTemplateTransactionalUseScoped struct{ s *Scoped }
+
+// EmailTemplateTransactionalUse returns the EmailTemplateTransactionalUse entities of the Workspace.
+func (s *Scoped) EmailTemplateTransactionalUse() *EmailTemplateTransactionalUseScoped {
+	return &EmailTemplateTransactionalUseScoped{s: s}
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScoped             = TypeWrapper
+	EntityOf_EmailTemplateTransactionalUseScoped           = "EmailTemplateTransactionalUse"
+	RoleOf_Scoped_EmailTemplateTransactionalUse            = RoleNone
+	RoleOf_EmailTemplateTransactionalUseScoped_Query       = RoleRead
+	RoleOf_EmailTemplateTransactionalUseScoped_Get         = RoleRead
+	RoleOf_EmailTemplateTransactionalUseScoped_DeleteOneID = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_UpdateOneID = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Delete      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Create      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_CreateBulk  = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScoped_Update      = RoleStart
+)
+
+// inEmailTemplateTransactionalUse confines predicates of EmailTemplateTransactionalUse rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inEmailTemplateTransactionalUse(ps ...predicate.EmailTemplateTransactionalUse) []predicate.EmailTemplateTransactionalUse {
+	return append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a EmailTemplateTransactionalUse query already confined to the Workspace.
+func (t *EmailTemplateTransactionalUseScoped) Query() *EmailTemplateTransactionalUseQuery {
+	return t.s.c.EmailTemplateTransactionalUse.Query().Where(t.s.inEmailTemplateTransactionalUse()...)
+}
+
+// Get returns the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) Get(ctx context.Context, id int64) (*EmailTemplateTransactionalUse, error) {
+	return t.Query().Where(emailtemplatetransactionaluse.ID(id)).Only(ctx)
+}
+
+// writeEmailTemplateTransactionalUse runs a write of EmailTemplateTransactionalUse rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeEmailTemplateTransactionalUse(ctx context.Context, verb string, where []predicate.EmailTemplateTransactionalUse, unchanged unchangedRows, run func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkEmailTemplateTransactionalUse verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkEmailTemplateTransactionalUse(ctx context.Context, ms ...*EmailTemplateTransactionalUseMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "template", entity: "EmailTemplate", table: "email_templates", ids: refIDs(ms, (*EmailTemplateTransactionalUseMutation).TemplateIDs)},
+	)
+}
+
+// EmailTemplateTransactionalUseScopedDeleteOne deletes one EmailTemplateTransactionalUse: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type EmailTemplateTransactionalUseScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateTransactionalUse
+}
+
+// DeleteOneID deletes the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) DeleteOneID(id int64) *EmailTemplateTransactionalUseScopedDeleteOne {
+	return &EmailTemplateTransactionalUseScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateTransactionalUseScopedDeleteOne) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedDeleteOne       = TypeScopedDelete
+	EntityOf_EmailTemplateTransactionalUseScopedDeleteOne     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedDeleteOne_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *EmailTemplateTransactionalUseScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	return x.s.writeEmailTemplateTransactionalUse(ctx, "delete", append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		return wrote[EmailTemplateTransactionalUse]{gone: true}, s.c.EmailTemplateTransactionalUse.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// EmailTemplateTransactionalUseScopedDelete deletes the EmailTemplateTransactionalUse rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type EmailTemplateTransactionalUseScopedDelete struct {
+	s     *Scoped
+	where []predicate.EmailTemplateTransactionalUse
+}
+
+// Delete deletes the EmailTemplateTransactionalUse entities of the Workspace that match the predicates.
+func (t *EmailTemplateTransactionalUseScoped) Delete() *EmailTemplateTransactionalUseScopedDelete {
+	return &EmailTemplateTransactionalUseScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateTransactionalUseScopedDelete) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedDelete       = TypeScopedDelete
+	EntityOf_EmailTemplateTransactionalUseScopedDelete     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedDelete_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *EmailTemplateTransactionalUseScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		var err error
+		n, err = s.c.EmailTemplateTransactionalUse.Delete().Where(where...).Exec(ctx)
+		return wrote[EmailTemplateTransactionalUse]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// EmailTemplateTransactionalUseScopedCreate creates a EmailTemplateTransactionalUse of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type EmailTemplateTransactionalUseScopedCreate struct {
+	s   *Scoped
+	set []func(*EmailTemplateTransactionalUseCreate)
+}
+
+// Create starts a EmailTemplateTransactionalUse in the Workspace.
+func (t *EmailTemplateTransactionalUseScoped) Create() *EmailTemplateTransactionalUseScopedCreate {
+	return &EmailTemplateTransactionalUseScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *EmailTemplateTransactionalUseScopedCreate) raw(s *Scoped) *EmailTemplateTransactionalUseCreate {
+	b := s.c.EmailTemplateTransactionalUse.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *EmailTemplateTransactionalUseScopedCreate) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetCreatedAt(v time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateTransactionalUseScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetTemplateID sets the "template_id" field.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetTemplateID(v int64) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetTemplateID(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetTemplateID = RoleStep
+
+// SetTemplate sets the "template" edge to the EmailTemplate entity.
+func (x *EmailTemplateTransactionalUseScopedCreate) SetTemplate(v *EmailTemplate) *EmailTemplateTransactionalUseScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseCreate) { b.SetTemplate(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedCreate_SetTemplate = RoleStep
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedCreate                        = TypeScopedCreate
+	EntityOf_EmailTemplateTransactionalUseScopedCreate                      = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_Save                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_Exec                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the EmailTemplateTransactionalUse.
+func (x *EmailTemplateTransactionalUseScopedCreate) Save(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
+	var created *EmailTemplateTransactionalUse
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		return wrote[EmailTemplateTransactionalUse]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateTransactionalUseScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// EmailTemplateTransactionalUseScopedCreateBulk creates several EmailTemplateTransactionalUse entities of one Workspace at once.
+type EmailTemplateTransactionalUseScopedCreateBulk struct {
+	s  *Scoped
+	xs []*EmailTemplateTransactionalUseScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *EmailTemplateTransactionalUseScoped) CreateBulk(xs ...*EmailTemplateTransactionalUseScopedCreate) *EmailTemplateTransactionalUseScopedCreateBulk {
+	return &EmailTemplateTransactionalUseScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("EmailTemplateTransactionalUse: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseCreateBulk, error) {
+	builders := make([]*EmailTemplateTransactionalUseCreate, len(b.xs))
+	ms := make([]*EmailTemplateTransactionalUseMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkEmailTemplateTransactionalUse(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.EmailTemplateTransactionalUse.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the EmailTemplateTransactionalUse entities.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) Save(ctx context.Context) ([]*EmailTemplateTransactionalUse, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*EmailTemplateTransactionalUse
+	err := b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		return wrote[EmailTemplateTransactionalUse]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_EmailTemplateTransactionalUseScopedCreateBulk                 = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Save              = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Exec              = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// EmailTemplateTransactionalUseScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type EmailTemplateTransactionalUseScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsert   = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsert = "EmailTemplateTransactionalUse"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EmailTemplateTransactionalUseScopedUpsert) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpsert {
+	u.u.Set(emailtemplatetransactionaluse.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EmailTemplateTransactionalUseScopedUpsert) UpdateUpdatedAt() *EmailTemplateTransactionalUseScopedUpsert {
+	u.u.SetExcluded(emailtemplatetransactionaluse.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// EmailTemplateTransactionalUseScopedUpsertOne is the "upsert" of one EmailTemplateTransactionalUse: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type EmailTemplateTransactionalUseScopedUpsertOne struct {
+	x        *EmailTemplateTransactionalUseScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateTransactionalUseUpsertOne)
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsertOne               = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Update          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_Exec            = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *EmailTemplateTransactionalUseScopedCreate) OnConflictColumns(columns ...string) *EmailTemplateTransactionalUseScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *EmailTemplateTransactionalUseScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateTransactionalUseScopedUpsertOne {
+	return &EmailTemplateTransactionalUseScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) UpdateNewValues() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Ignore() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) DoNothing() *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Update(set func(*EmailTemplateTransactionalUseScopedUpsert)) *EmailTemplateTransactionalUseScopedUpsertOne {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertOne) {
+		r.Update(func(s *EmailTemplateTransactionalUseUpsert) {
+			set(&EmailTemplateTransactionalUseScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *EmailTemplateTransactionalUseScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		return wrote[EmailTemplateTransactionalUse]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// EmailTemplateTransactionalUseScopedUpsertBulk is the "upsert" of several EmailTemplateTransactionalUse entities.
+type EmailTemplateTransactionalUseScopedUpsertBulk struct {
+	b        *EmailTemplateTransactionalUseScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EmailTemplateTransactionalUseUpsertBulk)
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_EmailTemplateTransactionalUseScopedUpsertBulk               = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Update          = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateTransactionalUseScopedUpsertBulk {
+	return &EmailTemplateTransactionalUseScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) UpdateNewValues() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Ignore() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) DoNothing() *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Update(set func(*EmailTemplateTransactionalUseScopedUpsert)) *EmailTemplateTransactionalUseScopedUpsertBulk {
+	u.set = append(u.set, func(r *EmailTemplateTransactionalUseUpsertBulk) {
+		r.Update(func(s *EmailTemplateTransactionalUseUpsert) {
+			set(&EmailTemplateTransactionalUseScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *EmailTemplateTransactionalUseScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeEmailTemplateTransactionalUse(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[EmailTemplateTransactionalUse]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// EmailTemplateTransactionalUseScopedUpdateOne updates one EmailTemplateTransactionalUse. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type EmailTemplateTransactionalUseScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EmailTemplateTransactionalUse
+	set   []func(*EmailTemplateTransactionalUseUpdateOne)
+}
+
+// UpdateOneID updates the EmailTemplateTransactionalUse with the id; a row of another Workspace is not found.
+func (t *EmailTemplateTransactionalUseScoped) UpdateOneID(id int64) *EmailTemplateTransactionalUseScopedUpdateOne {
+	return &EmailTemplateTransactionalUseScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the EmailTemplateTransactionalUse.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Save(ctx context.Context) (*EmailTemplateTransactionalUse, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpdateOne, error) {
+	b := s.c.EmailTemplateTransactionalUse.UpdateOneID(x.id).Where(s.inEmailTemplateTransactionalUse(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EmailTemplateTransactionalUse, error) {
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var updated *EmailTemplateTransactionalUse
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, verb, append([]predicate.EmailTemplateTransactionalUse{emailtemplatetransactionaluse.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[EmailTemplateTransactionalUse]{rows: []*EmailTemplateTransactionalUse{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EmailTemplateTransactionalUseScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_EmailTemplateTransactionalUseScopedUpdateOne     = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Where = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Save  = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdateOne_Exec  = RoleStep
+)
+
+// EmailTemplateTransactionalUseScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type EmailTemplateTransactionalUseScopedUpdate struct {
+	s     *Scoped
+	where []predicate.EmailTemplateTransactionalUse
+	set   []func(*EmailTemplateTransactionalUseUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the EmailTemplateTransactionalUse entities of the Workspace that match the predicates.
+func (t *EmailTemplateTransactionalUseScoped) Update() *EmailTemplateTransactionalUseScopedUpdate {
+	return &EmailTemplateTransactionalUseScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Where(ps ...predicate.EmailTemplateTransactionalUse) *EmailTemplateTransactionalUseScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *EmailTemplateTransactionalUseScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(emailtemplatetransactionaluse.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EmailTemplateTransactionalUseScopedUpdate) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateTransactionalUseUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateTransactionalUseScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *EmailTemplateTransactionalUseScopedUpdate) build(ctx context.Context, s *Scoped) (*EmailTemplateTransactionalUseUpdate, error) {
+	b := s.c.EmailTemplateTransactionalUse.Update().Where(s.inEmailTemplateTransactionalUse(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkEmailTemplateTransactionalUse(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inEmailTemplateTransactionalUse(x.where...)
+	var n int
+	err := x.s.writeEmailTemplateTransactionalUse(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplateTransactionalUse], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[EmailTemplateTransactionalUse]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[EmailTemplateTransactionalUse]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *EmailTemplateTransactionalUseScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EmailTemplateTransactionalUseScopedUpdate        = TypeScopedUpdate
+	EntityOf_EmailTemplateTransactionalUseScopedUpdate      = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Where  = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Modify = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Save   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedUpdate_Exec   = RoleStep
 )
 
 // EngagementTrackingConsentScoped reaches EngagementTrackingConsent entities of one Workspace.
@@ -50463,6 +55770,681 @@ const (
 	RoleOf_JoinDomainScopedUpdate_Exec   = RoleStep
 )
 
+// KnownHostScoped reaches KnownHost entities of one Workspace.
+type KnownHostScoped struct{ s *Scoped }
+
+// KnownHost returns the KnownHost entities of the Workspace.
+func (s *Scoped) KnownHost() *KnownHostScoped { return &KnownHostScoped{s: s} }
+
+const (
+	TypeOf_KnownHostScoped             = TypeWrapper
+	EntityOf_KnownHostScoped           = "KnownHost"
+	RoleOf_Scoped_KnownHost            = RoleNone
+	RoleOf_KnownHostScoped_Query       = RoleRead
+	RoleOf_KnownHostScoped_Get         = RoleRead
+	RoleOf_KnownHostScoped_DeleteOneID = RoleStart
+	RoleOf_KnownHostScoped_UpdateOneID = RoleStart
+	RoleOf_KnownHostScoped_Delete      = RoleStart
+	RoleOf_KnownHostScoped_Create      = RoleStart
+	RoleOf_KnownHostScoped_CreateBulk  = RoleStart
+	RoleOf_KnownHostScoped_Update      = RoleStart
+)
+
+// inKnownHost confines predicates of KnownHost rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inKnownHost(ps ...predicate.KnownHost) []predicate.KnownHost {
+	return append([]predicate.KnownHost{knownhost.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a KnownHost query already confined to the Workspace.
+func (t *KnownHostScoped) Query() *KnownHostQuery {
+	return t.s.c.KnownHost.Query().Where(t.s.inKnownHost()...)
+}
+
+// Get returns the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) Get(ctx context.Context, id int64) (*KnownHost, error) {
+	return t.Query().Where(knownhost.ID(id)).Only(ctx)
+}
+
+// writeKnownHost runs a write of KnownHost rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeKnownHost(ctx context.Context, verb string, where []predicate.KnownHost, unchanged unchangedRows, run func(s *Scoped) (wrote[KnownHost], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkKnownHost verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkKnownHost(ctx context.Context, ms ...*KnownHostMutation) error {
+	return nil
+}
+
+// KnownHostScopedDeleteOne deletes one KnownHost: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type KnownHostScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.KnownHost
+}
+
+// DeleteOneID deletes the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) DeleteOneID(id int64) *KnownHostScopedDeleteOne {
+	return &KnownHostScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *KnownHostScopedDeleteOne) Where(ps ...predicate.KnownHost) *KnownHostScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_KnownHostScopedDeleteOne       = TypeScopedDelete
+	EntityOf_KnownHostScopedDeleteOne     = "KnownHost"
+	RoleOf_KnownHostScopedDeleteOne_Where = RoleStep
+	RoleOf_KnownHostScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *KnownHostScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inKnownHost(x.where...)
+	return x.s.writeKnownHost(ctx, "delete", append([]predicate.KnownHost{knownhost.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		return wrote[KnownHost]{gone: true}, s.c.KnownHost.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// KnownHostScopedDelete deletes the KnownHost rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type KnownHostScopedDelete struct {
+	s     *Scoped
+	where []predicate.KnownHost
+}
+
+// Delete deletes the KnownHost entities of the Workspace that match the predicates.
+func (t *KnownHostScoped) Delete() *KnownHostScopedDelete {
+	return &KnownHostScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *KnownHostScopedDelete) Where(ps ...predicate.KnownHost) *KnownHostScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_KnownHostScopedDelete       = TypeScopedDelete
+	EntityOf_KnownHostScopedDelete     = "KnownHost"
+	RoleOf_KnownHostScopedDelete_Where = RoleStep
+	RoleOf_KnownHostScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *KnownHostScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inKnownHost(x.where...)
+	var n int
+	err := x.s.writeKnownHost(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		var err error
+		n, err = s.c.KnownHost.Delete().Where(where...).Exec(ctx)
+		return wrote[KnownHost]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// KnownHostScopedCreate creates a KnownHost of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type KnownHostScopedCreate struct {
+	s   *Scoped
+	set []func(*KnownHostCreate)
+}
+
+// Create starts a KnownHost in the Workspace.
+func (t *KnownHostScoped) Create() *KnownHostScopedCreate {
+	return &KnownHostScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *KnownHostScopedCreate) raw(s *Scoped) *KnownHostCreate {
+	b := s.c.KnownHost.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *KnownHostScopedCreate) build(ctx context.Context, s *Scoped) (*KnownHostCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *KnownHostScopedCreate) SetCreatedAt(v time.Time) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableCreatedAt(v *time.Time) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedCreate) SetUpdatedAt(v time.Time) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableUpdatedAt(v *time.Time) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetHost sets the "host" field.
+func (x *KnownHostScopedCreate) SetHost(v string) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetHost(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetHost = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *KnownHostScopedCreate) SetUserID(v int64) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableUserID(v *int64) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableUserID = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *KnownHostScopedCreate) SetUser(v *User) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUser = RoleStep
+
+const (
+	TypeOf_KnownHostScopedCreate                        = TypeScopedCreate
+	EntityOf_KnownHostScopedCreate                      = "KnownHost"
+	RoleOf_KnownHostScopedCreate_Save                   = RoleStep
+	RoleOf_KnownHostScopedCreate_Exec                   = RoleStep
+	RoleOf_KnownHostScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_KnownHostScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the KnownHost.
+func (x *KnownHostScopedCreate) Save(ctx context.Context) (*KnownHost, error) {
+	var created *KnownHost
+	err := x.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *KnownHostScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// KnownHostScopedCreateBulk creates several KnownHost entities of one Workspace at once.
+type KnownHostScopedCreateBulk struct {
+	s  *Scoped
+	xs []*KnownHostScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *KnownHostScoped) CreateBulk(xs ...*KnownHostScopedCreate) *KnownHostScopedCreateBulk {
+	return &KnownHostScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *KnownHostScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("KnownHost: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *KnownHostScopedCreateBulk) build(ctx context.Context, s *Scoped) (*KnownHostCreateBulk, error) {
+	builders := make([]*KnownHostCreate, len(b.xs))
+	ms := make([]*KnownHostMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkKnownHost(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.KnownHost.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the KnownHost entities.
+func (b *KnownHostScopedCreateBulk) Save(ctx context.Context) ([]*KnownHost, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*KnownHost
+	err := b.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *KnownHostScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_KnownHostScopedCreateBulk                 = "KnownHost"
+	RoleOf_KnownHostScopedCreateBulk_Save              = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_Exec              = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// KnownHostScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type KnownHostScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_KnownHostScopedUpsert   = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsert = "KnownHost"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *KnownHostScopedUpsert) SetUpdatedAt(v time.Time) *KnownHostScopedUpsert {
+	u.u.Set(knownhost.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_KnownHostScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *KnownHostScopedUpsert) UpdateUpdatedAt() *KnownHostScopedUpsert {
+	u.u.SetExcluded(knownhost.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_KnownHostScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// KnownHostScopedUpsertOne is the "upsert" of one KnownHost: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type KnownHostScopedUpsertOne struct {
+	x        *KnownHostScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*KnownHostUpsertOne)
+}
+
+const (
+	TypeOf_KnownHostScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsertOne               = "KnownHost"
+	RoleOf_KnownHostScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Update          = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Exec            = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *KnownHostScopedCreate) OnConflictColumns(columns ...string) *KnownHostScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *KnownHostScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *KnownHostScopedUpsertOne {
+	return &KnownHostScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *KnownHostScopedUpsertOne) UpdateNewValues() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *KnownHostScopedUpsertOne) Ignore() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *KnownHostScopedUpsertOne) DoNothing() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *KnownHostScopedUpsertOne) Update(set func(*KnownHostScopedUpsert)) *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) {
+		r.Update(func(s *KnownHostUpsert) { set(&KnownHostScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *KnownHostScopedUpsertOne) build(ctx context.Context, s *Scoped) (*KnownHostUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *KnownHostScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *KnownHostScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// KnownHostScopedUpsertBulk is the "upsert" of several KnownHost entities.
+type KnownHostScopedUpsertBulk struct {
+	b        *KnownHostScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*KnownHostUpsertBulk)
+}
+
+const (
+	TypeOf_KnownHostScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsertBulk               = "KnownHost"
+	RoleOf_KnownHostScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Update          = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *KnownHostScopedCreateBulk) OnConflictColumns(columns ...string) *KnownHostScopedUpsertBulk {
+	return &KnownHostScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *KnownHostScopedUpsertBulk) UpdateNewValues() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *KnownHostScopedUpsertBulk) Ignore() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *KnownHostScopedUpsertBulk) DoNothing() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *KnownHostScopedUpsertBulk) Update(set func(*KnownHostScopedUpsert)) *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) {
+		r.Update(func(s *KnownHostUpsert) { set(&KnownHostScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *KnownHostScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[KnownHost]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// KnownHostScopedUpdateOne updates one KnownHost. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type KnownHostScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.KnownHost
+	set   []func(*KnownHostUpdateOne)
+}
+
+// UpdateOneID updates the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) UpdateOneID(id int64) *KnownHostScopedUpdateOne {
+	return &KnownHostScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *KnownHostScopedUpdateOne) Where(ps ...predicate.KnownHost) *KnownHostScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedUpdateOne) SetUpdatedAt(v time.Time) *KnownHostScopedUpdateOne {
+	x.set = append(x.set, func(b *KnownHostUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the KnownHost.
+func (x *KnownHostScopedUpdateOne) Save(ctx context.Context) (*KnownHost, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *KnownHostScopedUpdateOne) build(ctx context.Context, s *Scoped) (*KnownHostUpdateOne, error) {
+	b := s.c.KnownHost.UpdateOneID(x.id).Where(s.inKnownHost(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *KnownHostScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*KnownHost, error) {
+	where := x.s.inKnownHost(x.where...)
+	var updated *KnownHost
+	err := x.s.writeKnownHost(ctx, verb, append([]predicate.KnownHost{knownhost.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[KnownHost]{rows: []*KnownHost{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *KnownHostScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_KnownHostScopedUpdateOne     = "KnownHost"
+	RoleOf_KnownHostScopedUpdateOne_Where = RoleStep
+	RoleOf_KnownHostScopedUpdateOne_Save  = RoleStep
+	RoleOf_KnownHostScopedUpdateOne_Exec  = RoleStep
+)
+
+// KnownHostScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type KnownHostScopedUpdate struct {
+	s     *Scoped
+	where []predicate.KnownHost
+	set   []func(*KnownHostUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the KnownHost entities of the Workspace that match the predicates.
+func (t *KnownHostScoped) Update() *KnownHostScopedUpdate {
+	return &KnownHostScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *KnownHostScopedUpdate) Where(ps ...predicate.KnownHost) *KnownHostScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *KnownHostScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *KnownHostScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(knownhost.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *KnownHostUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedUpdate) SetUpdatedAt(v time.Time) *KnownHostScopedUpdate {
+	x.set = append(x.set, func(b *KnownHostUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *KnownHostScopedUpdate) build(ctx context.Context, s *Scoped) (*KnownHostUpdate, error) {
+	b := s.c.KnownHost.Update().Where(s.inKnownHost(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *KnownHostScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inKnownHost(x.where...)
+	var n int
+	err := x.s.writeKnownHost(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[KnownHost]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *KnownHostScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedUpdate        = TypeScopedUpdate
+	EntityOf_KnownHostScopedUpdate      = "KnownHost"
+	RoleOf_KnownHostScopedUpdate_Where  = RoleStep
+	RoleOf_KnownHostScopedUpdate_Modify = RoleStep
+	RoleOf_KnownHostScopedUpdate_Save   = RoleStep
+	RoleOf_KnownHostScopedUpdate_Exec   = RoleStep
+)
+
 // MembershipScoped reaches Membership entities of one Workspace.
 type MembershipScoped struct{ s *Scoped }
 
@@ -61825,6 +67807,1422 @@ const (
 	RoleOf_RuleScopedUpdate_Exec   = RoleStep
 )
 
+// RuleAuthorScoped reaches RuleAuthor entities of one Workspace.
+type RuleAuthorScoped struct{ s *Scoped }
+
+// RuleAuthor returns the RuleAuthor entities of the Workspace.
+func (s *Scoped) RuleAuthor() *RuleAuthorScoped { return &RuleAuthorScoped{s: s} }
+
+const (
+	TypeOf_RuleAuthorScoped             = TypeWrapper
+	EntityOf_RuleAuthorScoped           = "RuleAuthor"
+	RoleOf_Scoped_RuleAuthor            = RoleNone
+	RoleOf_RuleAuthorScoped_Query       = RoleRead
+	RoleOf_RuleAuthorScoped_Get         = RoleRead
+	RoleOf_RuleAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_RuleAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_RuleAuthorScoped_Delete      = RoleStart
+	RoleOf_RuleAuthorScoped_Create      = RoleStart
+	RoleOf_RuleAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_RuleAuthorScoped_Update      = RoleStart
+)
+
+// inRuleAuthor confines predicates of RuleAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inRuleAuthor(ps ...predicate.RuleAuthor) []predicate.RuleAuthor {
+	return append([]predicate.RuleAuthor{ruleauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a RuleAuthor query already confined to the Workspace.
+func (t *RuleAuthorScoped) Query() *RuleAuthorQuery {
+	return t.s.c.RuleAuthor.Query().Where(t.s.inRuleAuthor()...)
+}
+
+// Get returns the RuleAuthor with the id; a row of another Workspace is not found.
+func (t *RuleAuthorScoped) Get(ctx context.Context, id int64) (*RuleAuthor, error) {
+	return t.Query().Where(ruleauthor.ID(id)).Only(ctx)
+}
+
+// writeRuleAuthor runs a write of RuleAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeRuleAuthor(ctx context.Context, verb string, where []predicate.RuleAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkRuleAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkRuleAuthor(ctx context.Context, ms ...*RuleAuthorMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "rule", entity: "Rule", table: "rules", ids: refIDs(ms, (*RuleAuthorMutation).RuleIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*RuleAuthorMutation).TokenIDs)},
+	)
+}
+
+// RuleAuthorScopedDeleteOne deletes one RuleAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type RuleAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.RuleAuthor
+}
+
+// DeleteOneID deletes the RuleAuthor with the id; a row of another Workspace is not found.
+func (t *RuleAuthorScoped) DeleteOneID(id int64) *RuleAuthorScopedDeleteOne {
+	return &RuleAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *RuleAuthorScopedDeleteOne) Where(ps ...predicate.RuleAuthor) *RuleAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_RuleAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_RuleAuthorScopedDeleteOne     = "RuleAuthor"
+	RoleOf_RuleAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_RuleAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *RuleAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inRuleAuthor(x.where...)
+	return x.s.writeRuleAuthor(ctx, "delete", append([]predicate.RuleAuthor{ruleauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		return wrote[RuleAuthor]{gone: true}, s.c.RuleAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// RuleAuthorScopedDelete deletes the RuleAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type RuleAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.RuleAuthor
+}
+
+// Delete deletes the RuleAuthor entities of the Workspace that match the predicates.
+func (t *RuleAuthorScoped) Delete() *RuleAuthorScopedDelete {
+	return &RuleAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *RuleAuthorScopedDelete) Where(ps ...predicate.RuleAuthor) *RuleAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_RuleAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_RuleAuthorScopedDelete     = "RuleAuthor"
+	RoleOf_RuleAuthorScopedDelete_Where = RoleStep
+	RoleOf_RuleAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *RuleAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inRuleAuthor(x.where...)
+	var n int
+	err := x.s.writeRuleAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		var err error
+		n, err = s.c.RuleAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[RuleAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// RuleAuthorScopedCreate creates a RuleAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type RuleAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*RuleAuthorCreate)
+}
+
+// Create starts a RuleAuthor in the Workspace.
+func (t *RuleAuthorScoped) Create() *RuleAuthorScopedCreate {
+	return &RuleAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *RuleAuthorScopedCreate) raw(s *Scoped) *RuleAuthorCreate {
+	b := s.c.RuleAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *RuleAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*RuleAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkRuleAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *RuleAuthorScopedCreate) SetCreatedAt(v time.Time) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RuleAuthorScopedCreate) SetUpdatedAt(v time.Time) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetRuleID sets the "rule_id" field.
+func (x *RuleAuthorScopedCreate) SetRuleID(v int64) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetRuleID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetRuleID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *RuleAuthorScopedCreate) SetKind(v authorkind.Kind) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *RuleAuthorScopedCreate) SetUserID(v int64) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableUserID(v *int64) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *RuleAuthorScopedCreate) SetUserName(v string) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableUserName(v *string) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *RuleAuthorScopedCreate) SetTokenID(v int64) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableTokenID(v *int64) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *RuleAuthorScopedCreate) SetTokenName(v string) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableTokenName(v *string) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *RuleAuthorScopedCreate) SetClientName(v string) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableClientName(v *string) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *RuleAuthorScopedCreate) SetClientHost(v string) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableClientHost(v *string) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *RuleAuthorScopedCreate) SetApprovedAt(v time.Time) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *RuleAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *RuleAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetRule sets the "rule" edge to the Rule entity.
+func (x *RuleAuthorScopedCreate) SetRule(v *Rule) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetRule(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetRule = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *RuleAuthorScopedCreate) SetUser(v *User) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *RuleAuthorScopedCreate) SetToken(v *ApiToken) *RuleAuthorScopedCreate {
+	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_RuleAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_RuleAuthorScopedCreate                      = "RuleAuthor"
+	RoleOf_RuleAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_RuleAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_RuleAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_RuleAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the RuleAuthor.
+func (x *RuleAuthorScopedCreate) Save(ctx context.Context) (*RuleAuthor, error) {
+	var created *RuleAuthor
+	err := x.s.writeRuleAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		return wrote[RuleAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *RuleAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// RuleAuthorScopedCreateBulk creates several RuleAuthor entities of one Workspace at once.
+type RuleAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*RuleAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *RuleAuthorScoped) CreateBulk(xs ...*RuleAuthorScopedCreate) *RuleAuthorScopedCreateBulk {
+	return &RuleAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *RuleAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("RuleAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *RuleAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*RuleAuthorCreateBulk, error) {
+	builders := make([]*RuleAuthorCreate, len(b.xs))
+	ms := make([]*RuleAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkRuleAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.RuleAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the RuleAuthor entities.
+func (b *RuleAuthorScopedCreateBulk) Save(ctx context.Context) ([]*RuleAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*RuleAuthor
+	err := b.s.writeRuleAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		return wrote[RuleAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *RuleAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RuleAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_RuleAuthorScopedCreateBulk                 = "RuleAuthor"
+	RoleOf_RuleAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_RuleAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_RuleAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// RuleAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type RuleAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_RuleAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_RuleAuthorScopedUpsert = "RuleAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RuleAuthorScopedUpsert) SetUpdatedAt(v time.Time) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateUpdatedAt() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *RuleAuthorScopedUpsert) SetUserID(v int64) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateUserID() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *RuleAuthorScopedUpsert) ClearUserID() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *RuleAuthorScopedUpsert) SetUserName(v string) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateUserName() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *RuleAuthorScopedUpsert) ClearUserName() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateTokenID() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *RuleAuthorScopedUpsert) ClearTokenID() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *RuleAuthorScopedUpsert) SetTokenName(v string) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateTokenName() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *RuleAuthorScopedUpsert) ClearTokenName() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *RuleAuthorScopedUpsert) SetClientName(v string) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateClientName() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *RuleAuthorScopedUpsert) ClearClientName() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *RuleAuthorScopedUpsert) SetClientHost(v string) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateClientHost() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *RuleAuthorScopedUpsert) ClearClientHost() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *RuleAuthorScopedUpsert) SetApprovedAt(v time.Time) *RuleAuthorScopedUpsert {
+	u.u.Set(ruleauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *RuleAuthorScopedUpsert) UpdateApprovedAt() *RuleAuthorScopedUpsert {
+	u.u.SetExcluded(ruleauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *RuleAuthorScopedUpsert) ClearApprovedAt() *RuleAuthorScopedUpsert {
+	u.u.SetNull(ruleauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_RuleAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_RuleAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// RuleAuthorScopedUpsertOne is the "upsert" of one RuleAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type RuleAuthorScopedUpsertOne struct {
+	x        *RuleAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*RuleAuthorUpsertOne)
+}
+
+const (
+	TypeOf_RuleAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_RuleAuthorScopedUpsertOne               = "RuleAuthor"
+	RoleOf_RuleAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_RuleAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_RuleAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_RuleAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_RuleAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_RuleAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *RuleAuthorScopedCreate) OnConflictColumns(columns ...string) *RuleAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *RuleAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleAuthorScopedUpsertOne {
+	return &RuleAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *RuleAuthorScopedUpsertOne) UpdateNewValues() *RuleAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *RuleAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *RuleAuthorScopedUpsertOne) Ignore() *RuleAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *RuleAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *RuleAuthorScopedUpsertOne) DoNothing() *RuleAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *RuleAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *RuleAuthorScopedUpsertOne) Update(set func(*RuleAuthorScopedUpsert)) *RuleAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *RuleAuthorUpsertOne) {
+		r.Update(func(s *RuleAuthorUpsert) { set(&RuleAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *RuleAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*RuleAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *RuleAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *RuleAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeRuleAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		return wrote[RuleAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// RuleAuthorScopedUpsertBulk is the "upsert" of several RuleAuthor entities.
+type RuleAuthorScopedUpsertBulk struct {
+	b        *RuleAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RuleAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_RuleAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_RuleAuthorScopedUpsertBulk               = "RuleAuthor"
+	RoleOf_RuleAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_RuleAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_RuleAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_RuleAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_RuleAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *RuleAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *RuleAuthorScopedUpsertBulk {
+	return &RuleAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *RuleAuthorScopedUpsertBulk) UpdateNewValues() *RuleAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *RuleAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *RuleAuthorScopedUpsertBulk) Ignore() *RuleAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *RuleAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *RuleAuthorScopedUpsertBulk) DoNothing() *RuleAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *RuleAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *RuleAuthorScopedUpsertBulk) Update(set func(*RuleAuthorScopedUpsert)) *RuleAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *RuleAuthorUpsertBulk) {
+		r.Update(func(s *RuleAuthorUpsert) { set(&RuleAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *RuleAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeRuleAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[RuleAuthor]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// RuleAuthorScopedUpdateOne updates one RuleAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type RuleAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.RuleAuthor
+	set   []func(*RuleAuthorUpdateOne)
+}
+
+// UpdateOneID updates the RuleAuthor with the id; a row of another Workspace is not found.
+func (t *RuleAuthorScoped) UpdateOneID(id int64) *RuleAuthorScopedUpdateOne {
+	return &RuleAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *RuleAuthorScopedUpdateOne) Where(ps ...predicate.RuleAuthor) *RuleAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RuleAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *RuleAuthorScopedUpdateOne) SetUserID(v int64) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableUserID(v *int64) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *RuleAuthorScopedUpdateOne) ClearUserID() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *RuleAuthorScopedUpdateOne) SetUserName(v string) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableUserName(v *string) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *RuleAuthorScopedUpdateOne) ClearUserName() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *RuleAuthorScopedUpdateOne) SetTokenID(v int64) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *RuleAuthorScopedUpdateOne) ClearTokenID() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *RuleAuthorScopedUpdateOne) SetTokenName(v string) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableTokenName(v *string) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *RuleAuthorScopedUpdateOne) ClearTokenName() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *RuleAuthorScopedUpdateOne) SetClientName(v string) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableClientName(v *string) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *RuleAuthorScopedUpdateOne) ClearClientName() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *RuleAuthorScopedUpdateOne) SetClientHost(v string) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableClientHost(v *string) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *RuleAuthorScopedUpdateOne) ClearClientHost() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *RuleAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *RuleAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *RuleAuthorScopedUpdateOne) ClearApprovedAt() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_RuleAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *RuleAuthorScopedUpdateOne) SetUser(v *User) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *RuleAuthorScopedUpdateOne) ClearUser() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *RuleAuthorScopedUpdateOne) SetToken(v *ApiToken) *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *RuleAuthorScopedUpdateOne) ClearToken() *RuleAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the RuleAuthor.
+func (x *RuleAuthorScopedUpdateOne) Save(ctx context.Context) (*RuleAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *RuleAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*RuleAuthorUpdateOne, error) {
+	b := s.c.RuleAuthor.UpdateOneID(x.id).Where(s.inRuleAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkRuleAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *RuleAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*RuleAuthor, error) {
+	where := x.s.inRuleAuthor(x.where...)
+	var updated *RuleAuthor
+	err := x.s.writeRuleAuthor(ctx, verb, append([]predicate.RuleAuthor{ruleauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[RuleAuthor]{rows: []*RuleAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *RuleAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RuleAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_RuleAuthorScopedUpdateOne     = "RuleAuthor"
+	RoleOf_RuleAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_RuleAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_RuleAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// RuleAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type RuleAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.RuleAuthor
+	set   []func(*RuleAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the RuleAuthor entities of the Workspace that match the predicates.
+func (t *RuleAuthorScoped) Update() *RuleAuthorScopedUpdate {
+	return &RuleAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *RuleAuthorScopedUpdate) Where(ps ...predicate.RuleAuthor) *RuleAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *RuleAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *RuleAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(ruleauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *RuleAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RuleAuthorScopedUpdate) SetUpdatedAt(v time.Time) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *RuleAuthorScopedUpdate) SetUserID(v int64) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableUserID(v *int64) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *RuleAuthorScopedUpdate) ClearUserID() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *RuleAuthorScopedUpdate) SetUserName(v string) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableUserName(v *string) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *RuleAuthorScopedUpdate) ClearUserName() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *RuleAuthorScopedUpdate) SetTokenID(v int64) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableTokenID(v *int64) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *RuleAuthorScopedUpdate) ClearTokenID() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *RuleAuthorScopedUpdate) SetTokenName(v string) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableTokenName(v *string) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *RuleAuthorScopedUpdate) ClearTokenName() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *RuleAuthorScopedUpdate) SetClientName(v string) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableClientName(v *string) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *RuleAuthorScopedUpdate) ClearClientName() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *RuleAuthorScopedUpdate) SetClientHost(v string) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableClientHost(v *string) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *RuleAuthorScopedUpdate) ClearClientHost() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *RuleAuthorScopedUpdate) SetApprovedAt(v time.Time) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *RuleAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *RuleAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_RuleAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *RuleAuthorScopedUpdate) ClearApprovedAt() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_RuleAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *RuleAuthorScopedUpdate) SetUser(v *User) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *RuleAuthorScopedUpdate) ClearUser() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *RuleAuthorScopedUpdate) SetToken(v *ApiToken) *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *RuleAuthorScopedUpdate) ClearToken() *RuleAuthorScopedUpdate {
+	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_RuleAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *RuleAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*RuleAuthorUpdate, error) {
+	b := s.c.RuleAuthor.Update().Where(s.inRuleAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkRuleAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *RuleAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inRuleAuthor(x.where...)
+	var n int
+	err := x.s.writeRuleAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[RuleAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[RuleAuthor]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[RuleAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *RuleAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RuleAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_RuleAuthorScopedUpdate      = "RuleAuthor"
+	RoleOf_RuleAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_RuleAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_RuleAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_RuleAuthorScopedUpdate_Exec   = RoleStep
+)
+
 // RuleFiringScoped reaches RuleFiring entities of one Workspace.
 type RuleFiringScoped struct{ s *Scoped }
 
@@ -63162,8 +70560,71 @@ func (t *RuleVersionScoped) Get(ctx context.Context, id int64) (*RuleVersion, er
 
 // writeRuleVersion runs a write of RuleVersion rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the RuleAuthor rows
+// of its Rule, in the same transaction (ADR 0132).
 func (s *Scoped) writeRuleVersion(ctx context.Context, verb string, where []predicate.RuleVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleVersion], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*RuleVersion
+			if where != nil {
+				var err error
+				if before, err = ts.c.RuleVersion.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*RuleVersion, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*RuleVersion, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.RuleVersion.Query().Where(ruleversion.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredRuleVersion(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectRuleVersion(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorRule(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
 	_, err := run(s)
 	return err
 }
@@ -63418,7 +70879,7 @@ func (x *RuleVersionScopedCreate) Save(ctx context.Context) (*RuleVersion, error
 		if created, err = b.Save(ctx); err != nil {
 			return wrote[RuleVersion]{}, err
 		}
-		return wrote[RuleVersion]{}, nil
+		return wrote[RuleVersion]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -63481,7 +70942,11 @@ func (b *RuleVersionScopedCreateBulk) Save(ctx context.Context) ([]*RuleVersion,
 		if created, err = raw.Save(ctx); err != nil {
 			return wrote[RuleVersion]{}, err
 		}
-		return wrote[RuleVersion]{}, nil
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[RuleVersion]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -64227,8 +71692,71 @@ func (t *RuleVersionTriggerScoped) Get(ctx context.Context, id int64) (*RuleVers
 
 // writeRuleVersionTrigger runs a write of RuleVersionTrigger rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the RuleAuthor rows
+// of its Rule, in the same transaction (ADR 0132).
 func (s *Scoped) writeRuleVersionTrigger(ctx context.Context, verb string, where []predicate.RuleVersionTrigger, unchanged unchangedRows, run func(s *Scoped) (wrote[RuleVersionTrigger], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*RuleVersionTrigger
+			if where != nil {
+				var err error
+				if before, err = ts.c.RuleVersionTrigger.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*RuleVersionTrigger, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*RuleVersionTrigger, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.RuleVersionTrigger.Query().Where(ruleversiontrigger.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredRuleVersionTrigger(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectRuleVersionTrigger(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorRule(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
 	_, err := run(s)
 	return err
 }
@@ -64423,7 +71951,7 @@ func (x *RuleVersionTriggerScopedCreate) Save(ctx context.Context) (*RuleVersion
 		if created, err = b.Save(ctx); err != nil {
 			return wrote[RuleVersionTrigger]{}, err
 		}
-		return wrote[RuleVersionTrigger]{}, nil
+		return wrote[RuleVersionTrigger]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
@@ -64486,7 +72014,11 @@ func (b *RuleVersionTriggerScopedCreateBulk) Save(ctx context.Context) ([]*RuleV
 		if created, err = raw.Save(ctx); err != nil {
 			return wrote[RuleVersionTrigger]{}, err
 		}
-		return wrote[RuleVersionTrigger]{}, nil
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[RuleVersionTrigger]{created: ids}, nil
 	})
 	return written(created, err)
 }
@@ -65045,9 +72577,15 @@ func (t *SegmentScoped) Get(ctx context.Context, id int64) (*Segment, error) {
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
-// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the SegmentAuthor rows
+// of its Segment, in the same transaction (ADR 0132).
 func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicate.Segment, unchanged unchangedRows, run func(s *Scoped) (wrote[Segment], error)) error {
 	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
 		return s.audited(ctx, func(ts *Scoped) error {
 			var before []*Segment
 			if where != nil {
@@ -65096,6 +72634,15 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 						return err
 					}
 				}
+				if author.Kind != "" && authoredSegment(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectSegment(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorSegment(ctx, author, object); err != nil {
+						return err
+					}
+				}
 			}
 			return nil
 		})
@@ -65107,7 +72654,9 @@ func (s *Scoped) writeSegment(ctx context.Context, verb string, where []predicat
 // checkSegment verifies every reference the mutations set against the Workspace of s, in one
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkSegment(ctx context.Context, ms ...*SegmentMutation) error {
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "authors", entity: "SegmentAuthor", table: "segment_authors", ids: refIDs(ms, (*SegmentMutation).AuthorsIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept Segment with the id (ps fence it further); a row of
@@ -65337,6 +72886,22 @@ func (x *SegmentScopedCreate) SetNillableCondition(v *conditiontree.Segment) *Se
 }
 
 const RoleOf_SegmentScopedCreate_SetNillableCondition = RoleStep
+
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (x *SegmentScopedCreate) AddAuthorIDs(ids ...int64) *SegmentScopedCreate {
+	x.set = append(x.set, func(b *SegmentCreate) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedCreate_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (x *SegmentScopedCreate) AddAuthors(v ...*SegmentAuthor) *SegmentScopedCreate {
+	x.set = append(x.set, func(b *SegmentCreate) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedCreate_AddAuthors = RoleStep
 
 const (
 	TypeOf_SegmentScopedCreate                        = TypeScopedCreate
@@ -65919,6 +73484,46 @@ func (x *SegmentScopedUpdateOne) SetNillableCondition(v *conditiontree.Segment) 
 
 const RoleOf_SegmentScopedUpdateOne_SetNillableCondition = RoleStep
 
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (x *SegmentScopedUpdateOne) AddAuthorIDs(ids ...int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (x *SegmentScopedUpdateOne) AddAuthors(v ...*SegmentAuthor) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_AddAuthors = RoleStep
+
+// ClearAuthors clears the "authors" edges to the SegmentAuthor entity.
+func (x *SegmentScopedUpdateOne) ClearAuthors() *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.ClearAuthors() })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_ClearAuthors = RoleStep
+
+// RemoveAuthorIDs removes the "authors" edge to SegmentAuthor entities by IDs.
+func (x *SegmentScopedUpdateOne) RemoveAuthorIDs(ids ...int64) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.RemoveAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_RemoveAuthorIDs = RoleStep
+
+// RemoveAuthors removes "authors" edges to SegmentAuthor entities.
+func (x *SegmentScopedUpdateOne) RemoveAuthors(v ...*SegmentAuthor) *SegmentScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentUpdateOne) { b.RemoveAuthors(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdateOne_RemoveAuthors = RoleStep
+
 // Save verifies the references against the Workspace, then updates the Segment.
 func (x *SegmentScopedUpdateOne) Save(ctx context.Context) (*Segment, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -66087,6 +73692,46 @@ func (x *SegmentScopedUpdate) SetNillableCondition(v *conditiontree.Segment) *Se
 
 const RoleOf_SegmentScopedUpdate_SetNillableCondition = RoleStep
 
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (x *SegmentScopedUpdate) AddAuthorIDs(ids ...int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.AddAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_AddAuthorIDs = RoleStep
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (x *SegmentScopedUpdate) AddAuthors(v ...*SegmentAuthor) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.AddAuthors(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_AddAuthors = RoleStep
+
+// ClearAuthors clears the "authors" edges to the SegmentAuthor entity.
+func (x *SegmentScopedUpdate) ClearAuthors() *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.ClearAuthors() })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_ClearAuthors = RoleStep
+
+// RemoveAuthorIDs removes the "authors" edge to SegmentAuthor entities by IDs.
+func (x *SegmentScopedUpdate) RemoveAuthorIDs(ids ...int64) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.RemoveAuthorIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_RemoveAuthorIDs = RoleStep
+
+// RemoveAuthors removes "authors" edges to SegmentAuthor entities.
+func (x *SegmentScopedUpdate) RemoveAuthors(v ...*SegmentAuthor) *SegmentScopedUpdate {
+	x.set = append(x.set, func(b *SegmentUpdate) { b.RemoveAuthors(v...) })
+	return x
+}
+
+const RoleOf_SegmentScopedUpdate_RemoveAuthors = RoleStep
+
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *SegmentScopedUpdate) build(ctx context.Context, s *Scoped) (*SegmentUpdate, error) {
 	b := s.c.Segment.Update().Where(s.inSegment(x.where...)...)
@@ -66128,6 +73773,1422 @@ const (
 	RoleOf_SegmentScopedUpdate_Modify = RoleStep
 	RoleOf_SegmentScopedUpdate_Save   = RoleStep
 	RoleOf_SegmentScopedUpdate_Exec   = RoleStep
+)
+
+// SegmentAuthorScoped reaches SegmentAuthor entities of one Workspace.
+type SegmentAuthorScoped struct{ s *Scoped }
+
+// SegmentAuthor returns the SegmentAuthor entities of the Workspace.
+func (s *Scoped) SegmentAuthor() *SegmentAuthorScoped { return &SegmentAuthorScoped{s: s} }
+
+const (
+	TypeOf_SegmentAuthorScoped             = TypeWrapper
+	EntityOf_SegmentAuthorScoped           = "SegmentAuthor"
+	RoleOf_Scoped_SegmentAuthor            = RoleNone
+	RoleOf_SegmentAuthorScoped_Query       = RoleRead
+	RoleOf_SegmentAuthorScoped_Get         = RoleRead
+	RoleOf_SegmentAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_SegmentAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_SegmentAuthorScoped_Delete      = RoleStart
+	RoleOf_SegmentAuthorScoped_Create      = RoleStart
+	RoleOf_SegmentAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_SegmentAuthorScoped_Update      = RoleStart
+)
+
+// inSegmentAuthor confines predicates of SegmentAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inSegmentAuthor(ps ...predicate.SegmentAuthor) []predicate.SegmentAuthor {
+	return append([]predicate.SegmentAuthor{segmentauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a SegmentAuthor query already confined to the Workspace.
+func (t *SegmentAuthorScoped) Query() *SegmentAuthorQuery {
+	return t.s.c.SegmentAuthor.Query().Where(t.s.inSegmentAuthor()...)
+}
+
+// Get returns the SegmentAuthor with the id; a row of another Workspace is not found.
+func (t *SegmentAuthorScoped) Get(ctx context.Context, id int64) (*SegmentAuthor, error) {
+	return t.Query().Where(segmentauthor.ID(id)).Only(ctx)
+}
+
+// writeSegmentAuthor runs a write of SegmentAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeSegmentAuthor(ctx context.Context, verb string, where []predicate.SegmentAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkSegmentAuthor verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkSegmentAuthor(ctx context.Context, ms ...*SegmentAuthorMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "segment", entity: "Segment", table: "segments", ids: refIDs(ms, (*SegmentAuthorMutation).SegmentIDs)},
+		scopedRef{name: "token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*SegmentAuthorMutation).TokenIDs)},
+	)
+}
+
+// SegmentAuthorScopedDeleteOne deletes one SegmentAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type SegmentAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentAuthor
+}
+
+// DeleteOneID deletes the SegmentAuthor with the id; a row of another Workspace is not found.
+func (t *SegmentAuthorScoped) DeleteOneID(id int64) *SegmentAuthorScopedDeleteOne {
+	return &SegmentAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentAuthorScopedDeleteOne) Where(ps ...predicate.SegmentAuthor) *SegmentAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_SegmentAuthorScopedDeleteOne     = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_SegmentAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *SegmentAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inSegmentAuthor(x.where...)
+	return x.s.writeSegmentAuthor(ctx, "delete", append([]predicate.SegmentAuthor{segmentauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		return wrote[SegmentAuthor]{gone: true}, s.c.SegmentAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// SegmentAuthorScopedDelete deletes the SegmentAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type SegmentAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.SegmentAuthor
+}
+
+// Delete deletes the SegmentAuthor entities of the Workspace that match the predicates.
+func (t *SegmentAuthorScoped) Delete() *SegmentAuthorScopedDelete {
+	return &SegmentAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentAuthorScopedDelete) Where(ps ...predicate.SegmentAuthor) *SegmentAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_SegmentAuthorScopedDelete     = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedDelete_Where = RoleStep
+	RoleOf_SegmentAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *SegmentAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inSegmentAuthor(x.where...)
+	var n int
+	err := x.s.writeSegmentAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		var err error
+		n, err = s.c.SegmentAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[SegmentAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// SegmentAuthorScopedCreate creates a SegmentAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type SegmentAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*SegmentAuthorCreate)
+}
+
+// Create starts a SegmentAuthor in the Workspace.
+func (t *SegmentAuthorScoped) Create() *SegmentAuthorScopedCreate {
+	return &SegmentAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *SegmentAuthorScopedCreate) raw(s *Scoped) *SegmentAuthorCreate {
+	b := s.c.SegmentAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *SegmentAuthorScopedCreate) build(ctx context.Context, s *Scoped) (*SegmentAuthorCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkSegmentAuthor(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *SegmentAuthorScopedCreate) SetCreatedAt(v time.Time) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentAuthorScopedCreate) SetUpdatedAt(v time.Time) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *SegmentAuthorScopedCreate) SetSegmentID(v int64) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetSegmentID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *SegmentAuthorScopedCreate) SetKind(v authorkind.Kind) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *SegmentAuthorScopedCreate) SetUserID(v int64) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableUserID(v *int64) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *SegmentAuthorScopedCreate) SetUserName(v string) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableUserName(v *string) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *SegmentAuthorScopedCreate) SetTokenID(v int64) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableTokenID(v *int64) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *SegmentAuthorScopedCreate) SetTokenName(v string) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableTokenName(v *string) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *SegmentAuthorScopedCreate) SetClientName(v string) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableClientName(v *string) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *SegmentAuthorScopedCreate) SetClientHost(v string) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableClientHost(v *string) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *SegmentAuthorScopedCreate) SetApprovedAt(v time.Time) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *SegmentAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *SegmentAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *SegmentAuthorScopedCreate) SetSegment(v *Segment) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetSegment = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *SegmentAuthorScopedCreate) SetUser(v *User) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *SegmentAuthorScopedCreate) SetToken(v *ApiToken) *SegmentAuthorScopedCreate {
+	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_SegmentAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_SegmentAuthorScopedCreate                      = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_SegmentAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_SegmentAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_SegmentAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the SegmentAuthor.
+func (x *SegmentAuthorScopedCreate) Save(ctx context.Context) (*SegmentAuthor, error) {
+	var created *SegmentAuthor
+	err := x.s.writeSegmentAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		return wrote[SegmentAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// SegmentAuthorScopedCreateBulk creates several SegmentAuthor entities of one Workspace at once.
+type SegmentAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*SegmentAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *SegmentAuthorScoped) CreateBulk(xs ...*SegmentAuthorScopedCreate) *SegmentAuthorScopedCreateBulk {
+	return &SegmentAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *SegmentAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("SegmentAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *SegmentAuthorScopedCreateBulk) build(ctx context.Context, s *Scoped) (*SegmentAuthorCreateBulk, error) {
+	builders := make([]*SegmentAuthorCreate, len(b.xs))
+	ms := make([]*SegmentAuthorMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkSegmentAuthor(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.SegmentAuthor.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the SegmentAuthor entities.
+func (b *SegmentAuthorScopedCreateBulk) Save(ctx context.Context) ([]*SegmentAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*SegmentAuthor
+	err := b.s.writeSegmentAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		return wrote[SegmentAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *SegmentAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_SegmentAuthorScopedCreateBulk                 = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_SegmentAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_SegmentAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// SegmentAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type SegmentAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_SegmentAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_SegmentAuthorScopedUpsert = "SegmentAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *SegmentAuthorScopedUpsert) SetUpdatedAt(v time.Time) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateUpdatedAt() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *SegmentAuthorScopedUpsert) SetUserID(v int64) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateUserID() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *SegmentAuthorScopedUpsert) ClearUserID() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *SegmentAuthorScopedUpsert) SetUserName(v string) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateUserName() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *SegmentAuthorScopedUpsert) ClearUserName() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateTokenID() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *SegmentAuthorScopedUpsert) ClearTokenID() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *SegmentAuthorScopedUpsert) SetTokenName(v string) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateTokenName() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *SegmentAuthorScopedUpsert) ClearTokenName() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *SegmentAuthorScopedUpsert) SetClientName(v string) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateClientName() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *SegmentAuthorScopedUpsert) ClearClientName() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *SegmentAuthorScopedUpsert) SetClientHost(v string) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateClientHost() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *SegmentAuthorScopedUpsert) ClearClientHost() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *SegmentAuthorScopedUpsert) SetApprovedAt(v time.Time) *SegmentAuthorScopedUpsert {
+	u.u.Set(segmentauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *SegmentAuthorScopedUpsert) UpdateApprovedAt() *SegmentAuthorScopedUpsert {
+	u.u.SetExcluded(segmentauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *SegmentAuthorScopedUpsert) ClearApprovedAt() *SegmentAuthorScopedUpsert {
+	u.u.SetNull(segmentauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_SegmentAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_SegmentAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// SegmentAuthorScopedUpsertOne is the "upsert" of one SegmentAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type SegmentAuthorScopedUpsertOne struct {
+	x        *SegmentAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*SegmentAuthorUpsertOne)
+}
+
+const (
+	TypeOf_SegmentAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_SegmentAuthorScopedUpsertOne               = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *SegmentAuthorScopedCreate) OnConflictColumns(columns ...string) *SegmentAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *SegmentAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SegmentAuthorScopedUpsertOne {
+	return &SegmentAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *SegmentAuthorScopedUpsertOne) UpdateNewValues() *SegmentAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *SegmentAuthorScopedUpsertOne) Ignore() *SegmentAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *SegmentAuthorScopedUpsertOne) DoNothing() *SegmentAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *SegmentAuthorScopedUpsertOne) Update(set func(*SegmentAuthorScopedUpsert)) *SegmentAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertOne) {
+		r.Update(func(s *SegmentAuthorUpsert) { set(&SegmentAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *SegmentAuthorScopedUpsertOne) build(ctx context.Context, s *Scoped) (*SegmentAuthorUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *SegmentAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *SegmentAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeSegmentAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		return wrote[SegmentAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// SegmentAuthorScopedUpsertBulk is the "upsert" of several SegmentAuthor entities.
+type SegmentAuthorScopedUpsertBulk struct {
+	b        *SegmentAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*SegmentAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_SegmentAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_SegmentAuthorScopedUpsertBulk               = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_SegmentAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *SegmentAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *SegmentAuthorScopedUpsertBulk {
+	return &SegmentAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *SegmentAuthorScopedUpsertBulk) UpdateNewValues() *SegmentAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *SegmentAuthorScopedUpsertBulk) Ignore() *SegmentAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *SegmentAuthorScopedUpsertBulk) DoNothing() *SegmentAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *SegmentAuthorScopedUpsertBulk) Update(set func(*SegmentAuthorScopedUpsert)) *SegmentAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *SegmentAuthorUpsertBulk) {
+		r.Update(func(s *SegmentAuthorUpsert) { set(&SegmentAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *SegmentAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeSegmentAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[SegmentAuthor]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// SegmentAuthorScopedUpdateOne updates one SegmentAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type SegmentAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentAuthor
+	set   []func(*SegmentAuthorUpdateOne)
+}
+
+// UpdateOneID updates the SegmentAuthor with the id; a row of another Workspace is not found.
+func (t *SegmentAuthorScoped) UpdateOneID(id int64) *SegmentAuthorScopedUpdateOne {
+	return &SegmentAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentAuthorScopedUpdateOne) Where(ps ...predicate.SegmentAuthor) *SegmentAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *SegmentAuthorScopedUpdateOne) SetUserID(v int64) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableUserID(v *int64) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearUserID() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *SegmentAuthorScopedUpdateOne) SetUserName(v string) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableUserName(v *string) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearUserName() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *SegmentAuthorScopedUpdateOne) SetTokenID(v int64) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearTokenID() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *SegmentAuthorScopedUpdateOne) SetTokenName(v string) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableTokenName(v *string) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearTokenName() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *SegmentAuthorScopedUpdateOne) SetClientName(v string) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableClientName(v *string) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearClientName() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *SegmentAuthorScopedUpdateOne) SetClientHost(v string) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableClientHost(v *string) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearClientHost() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *SegmentAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *SegmentAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *SegmentAuthorScopedUpdateOne) ClearApprovedAt() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_SegmentAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *SegmentAuthorScopedUpdateOne) SetUser(v *User) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *SegmentAuthorScopedUpdateOne) ClearUser() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *SegmentAuthorScopedUpdateOne) SetToken(v *ApiToken) *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *SegmentAuthorScopedUpdateOne) ClearToken() *SegmentAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save verifies the references against the Workspace, then updates the SegmentAuthor.
+func (x *SegmentAuthorScopedUpdateOne) Save(ctx context.Context) (*SegmentAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *SegmentAuthorScopedUpdateOne) build(ctx context.Context, s *Scoped) (*SegmentAuthorUpdateOne, error) {
+	b := s.c.SegmentAuthor.UpdateOneID(x.id).Where(s.inSegmentAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkSegmentAuthor(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *SegmentAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SegmentAuthor, error) {
+	where := x.s.inSegmentAuthor(x.where...)
+	var updated *SegmentAuthor
+	err := x.s.writeSegmentAuthor(ctx, verb, append([]predicate.SegmentAuthor{segmentauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[SegmentAuthor]{rows: []*SegmentAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_SegmentAuthorScopedUpdateOne     = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_SegmentAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_SegmentAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// SegmentAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type SegmentAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.SegmentAuthor
+	set   []func(*SegmentAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the SegmentAuthor entities of the Workspace that match the predicates.
+func (t *SegmentAuthorScoped) Update() *SegmentAuthorScopedUpdate {
+	return &SegmentAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentAuthorScopedUpdate) Where(ps ...predicate.SegmentAuthor) *SegmentAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *SegmentAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *SegmentAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(segmentauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *SegmentAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentAuthorScopedUpdate) SetUpdatedAt(v time.Time) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *SegmentAuthorScopedUpdate) SetUserID(v int64) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableUserID(v *int64) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *SegmentAuthorScopedUpdate) ClearUserID() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *SegmentAuthorScopedUpdate) SetUserName(v string) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableUserName(v *string) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *SegmentAuthorScopedUpdate) ClearUserName() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *SegmentAuthorScopedUpdate) SetTokenID(v int64) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableTokenID(v *int64) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *SegmentAuthorScopedUpdate) ClearTokenID() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *SegmentAuthorScopedUpdate) SetTokenName(v string) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableTokenName(v *string) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *SegmentAuthorScopedUpdate) ClearTokenName() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *SegmentAuthorScopedUpdate) SetClientName(v string) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableClientName(v *string) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *SegmentAuthorScopedUpdate) ClearClientName() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *SegmentAuthorScopedUpdate) SetClientHost(v string) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableClientHost(v *string) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *SegmentAuthorScopedUpdate) ClearClientHost() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *SegmentAuthorScopedUpdate) SetApprovedAt(v time.Time) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *SegmentAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *SegmentAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_SegmentAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *SegmentAuthorScopedUpdate) ClearApprovedAt() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_SegmentAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *SegmentAuthorScopedUpdate) SetUser(v *User) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *SegmentAuthorScopedUpdate) ClearUser() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *SegmentAuthorScopedUpdate) SetToken(v *ApiToken) *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *SegmentAuthorScopedUpdate) ClearToken() *SegmentAuthorScopedUpdate {
+	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_SegmentAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *SegmentAuthorScopedUpdate) build(ctx context.Context, s *Scoped) (*SegmentAuthorUpdate, error) {
+	b := s.c.SegmentAuthor.Update().Where(s.inSegmentAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkSegmentAuthor(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *SegmentAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inSegmentAuthor(x.where...)
+	var n int
+	err := x.s.writeSegmentAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SegmentAuthor], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[SegmentAuthor]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[SegmentAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *SegmentAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_SegmentAuthorScopedUpdate      = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_SegmentAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_SegmentAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_SegmentAuthorScopedUpdate_Exec   = RoleStep
 )
 
 // SendCapLimiterScoped reaches SendCapLimiter entities of one Workspace.

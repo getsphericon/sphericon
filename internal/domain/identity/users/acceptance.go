@@ -122,7 +122,7 @@ func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *en
 	}
 
 	ts := tx.Scoped(inv.WorkspaceID)
-	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(u.ID), Name: u.Name}
+	actor := events.SessionActor(u.ID, u.Name)
 	existing, err := a.ensureMembership(ctx, ts, u, role)
 	if err != nil {
 		return err

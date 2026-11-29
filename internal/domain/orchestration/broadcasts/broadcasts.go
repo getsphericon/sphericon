@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -103,13 +104,15 @@ type Module struct {
 	revenues  *orders.Revenues
 	// windows reads the Sending window an audience would meet (OutsideWindow).
 	windows *sendingwindow.Module
+	// hosts marks the hosts a review lists new and makes those of a confirmed claim known.
+	hosts *knownhosts.Module
 }
 
 // New builds the module. The bus runs a claim and its send job in one transaction; the renderer
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks.
 func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module) *Module {
-	return &Module{bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New()}
+	return &Module{bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -274,7 +277,9 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 // claim makes a move out of draft or scheduled through the transition table and queues the
 // send job (at `at`, nil for as soon as possible) in the same transaction. The write is a
 // compare-and-swap on the status, so two racing requests cannot both win, and a job that
-// cannot be queued rolls the claim back with it. check, when given, may refuse the claimed
+// cannot be queued rolls the claim back with it. The claim approves the Broadcast's authors (ADR
+// 0132): its next review starts from who writes after it; a claim by a User in their session also
+// makes the hosts its messages reach known. check, when given, may refuse the claimed
 // Broadcast after the move, which rolls the move back. An archived Broadcast is read-only and is
 // ErrArchived, and one that moved past revision is ErrRevisionChanged (ADR 0119). A claimed
 // Broadcast is Live use, so the claim
@@ -295,6 +300,12 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 			if err := check(ctx, ts, claimed); err != nil {
 				return err
 			}
+		}
+		if err := m.approve(ctx, ts, id); err != nil {
+			return err
+		}
+		if err := m.hosts.Confirm(ctx, ts, hostsOf(claimed)); err != nil {
+			return err
 		}
 		var opts *river.InsertOpts
 		if at != nil {

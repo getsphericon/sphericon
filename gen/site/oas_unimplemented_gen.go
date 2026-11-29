@@ -438,6 +438,17 @@ func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *Revi
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAutomationsReview implements SiteAutomations_review operation.
+//
+// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
+// it was last published, every host its messages reach and the host of every HTTP step URL the draft
+// adds, and the revision that was read on. It warns and never blocks: Publish does not need it read.
+//
+// GET /workspaces/{workspaceId}/automations/{id}/review
+func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (r *AutomationDraftReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 //
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -569,6 +580,17 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 //
 // POST /workspaces/{workspaceId}/broadcasts/outside-window
 func (UnimplementedHandler) SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (r *SiteBroadcastOutsideWindowResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastsReview implements SiteBroadcasts_review operation.
+//
+// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
+// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
+// Send and Schedule do not need it read.
+//
+// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *BroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1601,6 +1623,17 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
 func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteRulesReview implements SiteRules_review operation.
+//
+// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+// was last published, the host of every HTTP Action URL the draft adds, and the revision that was read
+// on. It warns and never blocks: Publish does not need it read.
+//
+// GET /workspaces/{workspaceId}/rules/{id}/review
+func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (r *RuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

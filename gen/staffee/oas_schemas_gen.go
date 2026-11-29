@@ -800,6 +800,130 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	}
 }
 
+// The credential an audited change was made with, which tells an agent from a person.
+// Ref: #/components/schemas/AuditCredential
+type AuditCredential struct {
+	// What the actor acted with; a Personal token and a Connection act as their User.
+	Kind AuditCredentialKind `json:"kind"`
+	// The token's id; null for a session.
+	TokenId NilString `json:"tokenId"`
+	// Name snapshot of the token taken when the entry was written; null for a session.
+	TokenName NilString `json:"tokenName"`
+	// A Connection's client name, as the client declared it when the entry was written; null for any other
+	// credential.
+	ClientName NilString `json:"clientName"`
+	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
+	// Document; null for a dynamically registered client and any other credential.
+	ClientHost NilString `json:"clientHost"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AuditCredential) GetKind() AuditCredentialKind {
+	return s.Kind
+}
+
+// GetTokenId returns the value of TokenId.
+func (s *AuditCredential) GetTokenId() NilString {
+	return s.TokenId
+}
+
+// GetTokenName returns the value of TokenName.
+func (s *AuditCredential) GetTokenName() NilString {
+	return s.TokenName
+}
+
+// GetClientName returns the value of ClientName.
+func (s *AuditCredential) GetClientName() NilString {
+	return s.ClientName
+}
+
+// GetClientHost returns the value of ClientHost.
+func (s *AuditCredential) GetClientHost() NilString {
+	return s.ClientHost
+}
+
+// SetKind sets the value of Kind.
+func (s *AuditCredential) SetKind(val AuditCredentialKind) {
+	s.Kind = val
+}
+
+// SetTokenId sets the value of TokenId.
+func (s *AuditCredential) SetTokenId(val NilString) {
+	s.TokenId = val
+}
+
+// SetTokenName sets the value of TokenName.
+func (s *AuditCredential) SetTokenName(val NilString) {
+	s.TokenName = val
+}
+
+// SetClientName sets the value of ClientName.
+func (s *AuditCredential) SetClientName(val NilString) {
+	s.ClientName = val
+}
+
+// SetClientHost sets the value of ClientHost.
+func (s *AuditCredential) SetClientHost(val NilString) {
+	s.ClientHost = val
+}
+
+// What the actor of an audited change acted with.
+// Ref: #/components/schemas/AuditCredentialKind
+type AuditCredentialKind string
+
+const (
+	AuditCredentialKindSession       AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
+	AuditCredentialKindConnection    AuditCredentialKind = "connection"
+	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+)
+
+// AllValues returns all AuditCredentialKind values.
+func (AuditCredentialKind) AllValues() []AuditCredentialKind {
+	return []AuditCredentialKind{
+		AuditCredentialKindSession,
+		AuditCredentialKindPersonalToken,
+		AuditCredentialKindConnection,
+		AuditCredentialKindAPIToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuditCredentialKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AuditCredentialKindSession:
+		return []byte(s), nil
+	case AuditCredentialKindPersonalToken:
+		return []byte(s), nil
+	case AuditCredentialKindConnection:
+		return []byte(s), nil
+	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
+	switch AuditCredentialKind(data) {
+	case AuditCredentialKindSession:
+		*s = AuditCredentialKindSession
+		return nil
+	case AuditCredentialKindPersonalToken:
+		*s = AuditCredentialKindPersonalToken
+		return nil
+	case AuditCredentialKindConnection:
+		*s = AuditCredentialKindConnection
+		return nil
+	case AuditCredentialKindAPIToken:
+		*s = AuditCredentialKindAPIToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an audited change was done to.
 // Ref: #/components/schemas/AuditTarget
 type AuditTarget struct {
@@ -899,6 +1023,51 @@ func (o NilAbuseWarning) Get() (v AbuseWarning, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAuditCredential returns new NilAuditCredential with value set to v.
+func NewNilAuditCredential(v AuditCredential) NilAuditCredential {
+	return NilAuditCredential{
+		Value: v,
+	}
+}
+
+// NilAuditCredential is nullable AuditCredential.
+type NilAuditCredential struct {
+	Value AuditCredential
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAuditCredential) SetTo(v AuditCredential) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAuditCredential) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAuditCredential) SetToNull() {
+	o.Null = true
+	var v AuditCredential
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAuditCredential) Get() (v AuditCredential, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAuditCredential) Or(d AuditCredential) AuditCredential {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2459,6 +2628,8 @@ type StaffAuditEntryResource struct {
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Who did it.
 	Actor StaffAuditActor `json:"actor"`
+	// What the actor acted with; null for the system, a staff member and work the server does for a User.
+	Credential NilAuditCredential `json:"credential"`
 	// What was done.
 	Action AuditAction `json:"action"`
 	// What it was done to.
@@ -2486,6 +2657,11 @@ func (s *StaffAuditEntryResource) GetOccurredAt() Timestamp {
 // GetActor returns the value of Actor.
 func (s *StaffAuditEntryResource) GetActor() StaffAuditActor {
 	return s.Actor
+}
+
+// GetCredential returns the value of Credential.
+func (s *StaffAuditEntryResource) GetCredential() NilAuditCredential {
+	return s.Credential
 }
 
 // GetAction returns the value of Action.
@@ -2531,6 +2707,11 @@ func (s *StaffAuditEntryResource) SetOccurredAt(val Timestamp) {
 // SetActor sets the value of Actor.
 func (s *StaffAuditEntryResource) SetActor(val StaffAuditActor) {
 	s.Actor = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *StaffAuditEntryResource) SetCredential(val NilAuditCredential) {
+	s.Credential = val
 }
 
 // SetAction sets the value of Action.

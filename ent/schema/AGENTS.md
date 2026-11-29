@@ -16,6 +16,15 @@
   the manifest of kinds (`ent.Kinds`). A unique index or field of an archivable or discardable entity
   is partial, or says why it holds over every row (`UniqueOverAll{Reason}`); a `workspace_id` outside
   `WorkspaceMixin` says why it does not make its entity Workspace-owned (`NotWorkspaceOwned{Reason}`).
+- **A content field that a person approves is `Authored`** (ADR 0132): an entity with `Authored`
+  fields has an author table, an entity with `AuthorMixin{Of: <Entity>.Type}`, `TimeMixin` and
+  `WorkspaceMixin` (`broadcast_author.go`), its checks `AuthorTable`, its unique index of unapproved
+  rows listed in `nullsNotDistinct`; the generation refuses one without the other. The scoped client
+  records the scope's Author there in the transaction of a write that creates the row or changes an
+  `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`. A
+  part of an object kept in rows of its own (a Versioned definition's version, a version's child
+  rows) is `AuthoredThrough{Edge}` the required unique edge to the entity it belongs to, and records
+  its authors in that entity's table (`automation_author.go`).
 - Migrations: **ent diffs, goose applies, Squawk lints, CI guards immutability.** `mise run db:generate <desc>`
   (`tools/db`, ent's diff engine as a library, no CLI and no checksum file) diffs the ent schema against
   `migrations/` in the scratch `<PGDATABASE>_diff` database (`SPHERICON_DIFF_DATABASE_URL`) and writes a goose `.sql` file;

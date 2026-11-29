@@ -5,6 +5,7 @@ import { page } from 'vitest/browser'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
+  handleSiteAutomationsReview,
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteContactsList,
@@ -26,6 +27,7 @@ import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId
 import {
   eventActions,
   NO_AUTOMATION_REPORT,
+  NO_DRAFT_REVIEW,
   page as pageOf,
   stepId,
   testId,
@@ -67,7 +69,8 @@ export function draftAutomation(
 }
 
 // What the editor reads besides the Automation, empty: no report figures, no event, field,
-// Integration, Contact or Enrollment, and no Branch that needs an unknown path.
+// Integration, Contact or Enrollment, no Branch that needs an unknown path, and a draft review
+// with no author and no host (Publish confirms with it).
 function emptyReads() {
   return [
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
@@ -79,6 +82,7 @@ function emptyReads() {
     handleSiteContactsList({ body: pageOf([]) }),
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEnrollmentsList({ body: pageOf([]) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
   ]
 }
 

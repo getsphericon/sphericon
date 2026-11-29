@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -25,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -42,6 +44,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -58,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -74,12 +79,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -164,98 +171,105 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			apitoken.Table:                   apitoken.ValidColumn,
-			auditentry.Table:                 auditentry.ValidColumn,
-			authattempt.Table:                authattempt.ValidColumn,
-			automation.Table:                 automation.ValidColumn,
-			automationfigure.Table:           automationfigure.ValidColumn,
-			automationoccurrencecursor.Table: automationoccurrencecursor.ValidColumn,
-			automationrun.Table:              automationrun.ValidColumn,
-			automationskippedentry.Table:     automationskippedentry.ValidColumn,
-			automationsteprecord.Table:       automationsteprecord.ValidColumn,
-			automationversion.Table:          automationversion.ValidColumn,
-			binding.Table:                    binding.ValidColumn,
-			brandkit.Table:                   brandkit.ValidColumn,
-			broadcast.Table:                  broadcast.ValidColumn,
-			broadcastfigure.Table:            broadcastfigure.ValidColumn,
-			broadcastrecipient.Table:         broadcastrecipient.ValidColumn,
-			capturedmessage.Table:            capturedmessage.ValidColumn,
-			confirmation.Table:               confirmation.ValidColumn,
-			consentrecord.Table:              consentrecord.ValidColumn,
-			consentstamp.Table:               consentstamp.ValidColumn,
-			contact.Table:                    contact.ValidColumn,
-			contactdate.Table:                contactdate.ValidColumn,
-			contactimport.Table:              contactimport.ValidColumn,
-			contactimportchunk.Table:         contactimportchunk.ValidColumn,
-			contactimportreportrow.Table:     contactimportreportrow.ValidColumn,
-			contacttag.Table:                 contacttag.ValidColumn,
-			controlgroupperiod.Table:         controlgroupperiod.ValidColumn,
-			customfield.Table:                customfield.ValidColumn,
-			defaultsendcap.Table:             defaultsendcap.ValidColumn,
-			downloadlink.Table:               downloadlink.ValidColumn,
-			emailtemplate.Table:              emailtemplate.ValidColumn,
-			engagementtrackingconsent.Table:  engagementtrackingconsent.ValidColumn,
-			erasure.Table:                    erasure.ValidColumn,
-			event.Table:                      event.ValidColumn,
-			eventjournalentry.Table:          eventjournalentry.ValidColumn,
-			eventreceipt.Table:               eventreceipt.ValidColumn,
-			frequencycap.Table:               frequencycap.ValidColumn,
-			frequencycount.Table:             frequencycount.ValidColumn,
-			heldorderevent.Table:             heldorderevent.ValidColumn,
-			hold.Table:                       hold.ValidColumn,
-			identitysecret.Table:             identitysecret.ValidColumn,
-			instanceauditentry.Table:         instanceauditentry.ValidColumn,
-			instancestate.Table:              instancestate.ValidColumn,
-			integration.Table:                integration.ValidColumn,
-			integrationproviderstate.Table:   integrationproviderstate.ValidColumn,
-			invitation.Table:                 invitation.ValidColumn,
-			joindomain.Table:                 joindomain.ValidColumn,
-			legaldocumentdraft.Table:         legaldocumentdraft.ValidColumn,
-			legaldocumentversion.Table:       legaldocumentversion.ValidColumn,
-			membership.Table:                 membership.ValidColumn,
-			oauthclient.Table:                oauthclient.ValidColumn,
-			oauthcode.Table:                  oauthcode.ValidColumn,
-			oauthrefreshtoken.Table:          oauthrefreshtoken.ValidColumn,
-			order.Table:                      order.ValidColumn,
-			ordermovement.Table:              ordermovement.ValidColumn,
-			outboundmessage.Table:            outboundmessage.ValidColumn,
-			passkey.Table:                    passkey.ValidColumn,
-			passkeychallenge.Table:           passkeychallenge.ValidColumn,
-			pendingsignup.Table:              pendingsignup.ValidColumn,
-			privaterelayrange.Table:          privaterelayrange.ValidColumn,
-			providerlimiter.Table:            providerlimiter.ValidColumn,
-			recoverycode.Table:               recoverycode.ValidColumn,
-			rule.Table:                       rule.ValidColumn,
-			rulefiring.Table:                 rulefiring.ValidColumn,
-			ruleversion.Table:                ruleversion.ValidColumn,
-			ruleversiontrigger.Table:         ruleversiontrigger.ValidColumn,
-			schemastate.Table:                schemastate.ValidColumn,
-			secondfactor.Table:               secondfactor.ValidColumn,
-			segment.Table:                    segment.ValidColumn,
-			sendcaplimiter.Table:             sendcaplimiter.ValidColumn,
-			sendingdomain.Table:              sendingdomain.ValidColumn,
-			sendingdomainenvelope.Table:      sendingdomainenvelope.ValidColumn,
-			sendingwindow.Table:              sendingwindow.ValidColumn,
-			servicecredential.Table:          servicecredential.ValidColumn,
-			signupitem.Table:                 signupitem.ValidColumn,
-			signupsurveyresponse.Table:       signupsurveyresponse.ValidColumn,
-			staffmember.Table:                staffmember.ValidColumn,
-			starttoken.Table:                 starttoken.ValidColumn,
-			suppression.Table:                suppression.ValidColumn,
-			tag.Table:                        tag.ValidColumn,
-			trackedlink.Table:                trackedlink.ValidColumn,
-			trackingdomain.Table:             trackingdomain.ValidColumn,
-			trackinghostchange.Table:         trackinghostchange.ValidColumn,
-			unsubscribe.Table:                unsubscribe.ValidColumn,
-			usage.Table:                      usage.ValidColumn,
-			user.Table:                       user.ValidColumn,
-			useridentity.Table:               useridentity.ValidColumn,
-			usertombstone.Table:              usertombstone.ValidColumn,
-			visitor.Table:                    visitor.ValidColumn,
-			webhookendpoint.Table:            webhookendpoint.ValidColumn,
-			webhookendpointhealth.Table:      webhookendpointhealth.ValidColumn,
-			workspace.Table:                  workspace.ValidColumn,
-			workspacestanding.Table:          workspacestanding.ValidColumn,
+			apitoken.Table:                      apitoken.ValidColumn,
+			auditentry.Table:                    auditentry.ValidColumn,
+			authattempt.Table:                   authattempt.ValidColumn,
+			automation.Table:                    automation.ValidColumn,
+			automationauthor.Table:              automationauthor.ValidColumn,
+			automationfigure.Table:              automationfigure.ValidColumn,
+			automationoccurrencecursor.Table:    automationoccurrencecursor.ValidColumn,
+			automationrun.Table:                 automationrun.ValidColumn,
+			automationskippedentry.Table:        automationskippedentry.ValidColumn,
+			automationsteprecord.Table:          automationsteprecord.ValidColumn,
+			automationversion.Table:             automationversion.ValidColumn,
+			binding.Table:                       binding.ValidColumn,
+			brandkit.Table:                      brandkit.ValidColumn,
+			broadcast.Table:                     broadcast.ValidColumn,
+			broadcastauthor.Table:               broadcastauthor.ValidColumn,
+			broadcastfigure.Table:               broadcastfigure.ValidColumn,
+			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
+			capturedmessage.Table:               capturedmessage.ValidColumn,
+			confirmation.Table:                  confirmation.ValidColumn,
+			consentrecord.Table:                 consentrecord.ValidColumn,
+			consentstamp.Table:                  consentstamp.ValidColumn,
+			contact.Table:                       contact.ValidColumn,
+			contactdate.Table:                   contactdate.ValidColumn,
+			contactimport.Table:                 contactimport.ValidColumn,
+			contactimportchunk.Table:            contactimportchunk.ValidColumn,
+			contactimportreportrow.Table:        contactimportreportrow.ValidColumn,
+			contacttag.Table:                    contacttag.ValidColumn,
+			controlgroupperiod.Table:            controlgroupperiod.ValidColumn,
+			customfield.Table:                   customfield.ValidColumn,
+			defaultsendcap.Table:                defaultsendcap.ValidColumn,
+			downloadlink.Table:                  downloadlink.ValidColumn,
+			emailtemplate.Table:                 emailtemplate.ValidColumn,
+			emailtemplateauthor.Table:           emailtemplateauthor.ValidColumn,
+			emailtemplatetransactionaluse.Table: emailtemplatetransactionaluse.ValidColumn,
+			engagementtrackingconsent.Table:     engagementtrackingconsent.ValidColumn,
+			erasure.Table:                       erasure.ValidColumn,
+			event.Table:                         event.ValidColumn,
+			eventjournalentry.Table:             eventjournalentry.ValidColumn,
+			eventreceipt.Table:                  eventreceipt.ValidColumn,
+			frequencycap.Table:                  frequencycap.ValidColumn,
+			frequencycount.Table:                frequencycount.ValidColumn,
+			heldorderevent.Table:                heldorderevent.ValidColumn,
+			hold.Table:                          hold.ValidColumn,
+			identitysecret.Table:                identitysecret.ValidColumn,
+			instanceauditentry.Table:            instanceauditentry.ValidColumn,
+			instancestate.Table:                 instancestate.ValidColumn,
+			integration.Table:                   integration.ValidColumn,
+			integrationproviderstate.Table:      integrationproviderstate.ValidColumn,
+			invitation.Table:                    invitation.ValidColumn,
+			joindomain.Table:                    joindomain.ValidColumn,
+			knownhost.Table:                     knownhost.ValidColumn,
+			legaldocumentdraft.Table:            legaldocumentdraft.ValidColumn,
+			legaldocumentversion.Table:          legaldocumentversion.ValidColumn,
+			membership.Table:                    membership.ValidColumn,
+			oauthclient.Table:                   oauthclient.ValidColumn,
+			oauthcode.Table:                     oauthcode.ValidColumn,
+			oauthrefreshtoken.Table:             oauthrefreshtoken.ValidColumn,
+			order.Table:                         order.ValidColumn,
+			ordermovement.Table:                 ordermovement.ValidColumn,
+			outboundmessage.Table:               outboundmessage.ValidColumn,
+			passkey.Table:                       passkey.ValidColumn,
+			passkeychallenge.Table:              passkeychallenge.ValidColumn,
+			pendingsignup.Table:                 pendingsignup.ValidColumn,
+			privaterelayrange.Table:             privaterelayrange.ValidColumn,
+			providerlimiter.Table:               providerlimiter.ValidColumn,
+			recoverycode.Table:                  recoverycode.ValidColumn,
+			rule.Table:                          rule.ValidColumn,
+			ruleauthor.Table:                    ruleauthor.ValidColumn,
+			rulefiring.Table:                    rulefiring.ValidColumn,
+			ruleversion.Table:                   ruleversion.ValidColumn,
+			ruleversiontrigger.Table:            ruleversiontrigger.ValidColumn,
+			schemastate.Table:                   schemastate.ValidColumn,
+			secondfactor.Table:                  secondfactor.ValidColumn,
+			segment.Table:                       segment.ValidColumn,
+			segmentauthor.Table:                 segmentauthor.ValidColumn,
+			sendcaplimiter.Table:                sendcaplimiter.ValidColumn,
+			sendingdomain.Table:                 sendingdomain.ValidColumn,
+			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,
+			sendingwindow.Table:                 sendingwindow.ValidColumn,
+			servicecredential.Table:             servicecredential.ValidColumn,
+			signupitem.Table:                    signupitem.ValidColumn,
+			signupsurveyresponse.Table:          signupsurveyresponse.ValidColumn,
+			staffmember.Table:                   staffmember.ValidColumn,
+			starttoken.Table:                    starttoken.ValidColumn,
+			suppression.Table:                   suppression.ValidColumn,
+			tag.Table:                           tag.ValidColumn,
+			trackedlink.Table:                   trackedlink.ValidColumn,
+			trackingdomain.Table:                trackingdomain.ValidColumn,
+			trackinghostchange.Table:            trackinghostchange.ValidColumn,
+			unsubscribe.Table:                   unsubscribe.ValidColumn,
+			usage.Table:                         usage.ValidColumn,
+			user.Table:                          user.ValidColumn,
+			useridentity.Table:                  useridentity.ValidColumn,
+			usertombstone.Table:                 usertombstone.ValidColumn,
+			visitor.Table:                       visitor.ValidColumn,
+			webhookendpoint.Table:               webhookendpoint.ValidColumn,
+			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
+			workspace.Table:                     workspace.ValidColumn,
+			workspacestanding.Table:             workspacestanding.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

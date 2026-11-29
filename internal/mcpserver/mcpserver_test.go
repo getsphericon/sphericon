@@ -65,7 +65,7 @@ var (
 		"contacts_upsert_batch", "events_record_batch",
 		"contacts_list", "contacts_create", "contacts_get", "contacts_update", "contacts_delete", "contacts_erase_by", "contacts_export",
 		"broadcasts_list", "broadcasts_create", "broadcasts_get", "broadcasts_update",
-		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
+		"broadcasts_set_segment", "broadcasts_test_send", "broadcasts_report", "broadcasts_review", "broadcasts_archive", "broadcasts_unarchive", "broadcasts_cancel",
 		"events_record", "events_actions_list", "whoami", "workspace_get", "workspace_control_group_report",
 		"custom_fields_list", "custom_fields_update", "sending_domains_list", "sending_domains_create", "sending_domains_get", "sending_domains_update", "sending_domains_delete", "sending_domains_verify", "sending_domains_rates",
 		"tracking_domains_list", "tracking_domains_set", "tracking_domains_verify",
@@ -78,6 +78,7 @@ var (
 		"webhooks_regenerate_secret", "webhooks_test",
 		"tags_list", "tags_list_for_contact", "tags_apply", "tags_remove", "tags_delete", "telegram_start_links_issue",
 		"automations_list", "automations_create", "automations_get", "automations_update",
+		"automations_review", "rules_review",
 		"rules_list", "rules_create", "rules_get", "rules_update", "rules_dry_run", "rules_deactivate", "rules_revert", "rules_delete", "rule_firings_list",
 		"automations_deactivate", "automations_revert", "automations_archive", "automations_unarchive", "automations_dry_run_http_step", "automations_report", "automations_skipped_entries_list", "enrollments_list", "enrollments_get",
 	}
@@ -345,7 +346,7 @@ func TestMCPStoresBodiesAsWritten(t *testing.T) {
 	require.False(t, res.IsError, text(t, res))
 	var created map[string]any
 	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
-	assert.Equal(t, body, created["body"])
+	assert.Equal(t, wrapped(body), created["body"])
 }
 
 // An agent reads the Provider limit and 24-hour usage of the Integrations over MCP,

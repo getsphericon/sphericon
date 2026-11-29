@@ -5,18 +5,31 @@ import {
   handleSiteRuleFiringsList,
   handleSiteRulesPublish,
   handleSiteRulesGet,
+  handleSiteRulesReview,
   handleSiteRulesRevert,
 } from '../../generated/site/msw.gen.ts'
+import { HostUse } from '../../generated/site/types.gen.ts'
 import type { RuleFiringResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
-import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  connectionAuthor,
+  EMPTY_CONDITION,
+  inAppAuthor,
+  NO_DRAFT_REVIEW,
+  page,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
 
 const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+
+const PUBLISH_DIALOG = 'Publish this rule?'
 
 const RULE: SiteRuleResource = {
   activatedAt: null,
@@ -106,6 +119,7 @@ test('publishing the rule calls publish and shows it active', async () => {
       HttpResponse.json(published.length > 0 ? { ...RULE, status: 'active' } : RULE),
     ),
     handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({ ...RULE, status: 'active' })
@@ -114,10 +128,55 @@ test('publishing the rule calls publish and shows it active', async () => {
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+})
+
+// Publish asks first with the review of the draft: who wrote it, and the host of the HTTP Action
+// URL it adds, by its host alone. Cancel publishes nothing; Publish in the dialog does.
+test('Publish confirms with the draft review and publishes only once confirmed', async () => {
+  const published: string[] = []
+  const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
+  worker.use(
+    handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
+    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRulesReview({
+      body: {
+        revision: 1,
+        authors: [connectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
+        hosts: [{ host: 'hooks.example.net', new: true, uses: [HostUse.HTTP] }],
+      },
+    }),
+    handleSiteRulesPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json(afterPublish)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  const authors = dialog.getByRole('list', { name: 'Authors' })
+  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
+  await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
+  const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
+  await expect.element(host.getByText('hooks.example.net', { exact: true })).toBeVisible()
+  await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
+  await expect.element(host.getByText('New', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(published).toEqual([])
+
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => published).toEqual([testId(7)])
+  await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
 })
 
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
@@ -143,6 +202,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
     handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json(afterPublish)
@@ -154,6 +214,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   await expect.element(screen.getByText('Apply tag: new')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()

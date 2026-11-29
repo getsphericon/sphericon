@@ -8,10 +8,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -101,9 +103,10 @@ func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontre
 	return nil
 }
 
-// Get returns one Segment. An unknown id is ErrNotFound.
+// Get returns one Segment, archived or not, with its authors (ADR 0132). An unknown id is
+// ErrNotFound.
 func (s *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
-	seg, err := ws.Segment().Get(ctx, id)
+	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(ent.SegmentAuthorsEarliestFirst).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -283,15 +286,21 @@ func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput)
 	return pagination.ByID(rows, limit, func(c *ent.Contact) int64 { return c.ID }), nil
 }
 
-// List returns one page of the Workspace's Segments, ascending by id: the kept ones, or with
-// archived the archived ones.
+// List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
+// ones, or with archived the archived ones.
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, archived bool) (pagination.Page[*ent.Segment], error) {
 	q := ws.Segment().Query()
 	if archived {
 		q = ws.Segment().QueryArchived()
 	}
-	return pagination.List(ctx, p, q.Order(ent.Asc(segment.FieldID)))
+	return pagination.List(ctx, p, q.WithAuthors(ent.SegmentAuthorsEarliestFirst).Order(ent.Asc(segment.FieldID)))
 }
+
+// The unique constraint of the Segment's authors (ADR 0106): no client can break it.
+var _ = db.Declare(
+	db.Fault(schema.AuthorsUnapprovedIndex("Segment"),
+		schema.AuthorsUnapprovedFault),
+)
 
 // Archive puts a Segment aside (ADR 0100): it leaves the lists and new work, and Unarchive brings
 // it back. Only Live use would refuse it (ADR 0099), and none needs a Segment: a draft Broadcast

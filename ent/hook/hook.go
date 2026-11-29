@@ -57,6 +57,18 @@ func (f AutomationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationMutation", m)
 }
 
+// The AutomationAuthorFunc type is an adapter to allow the use of ordinary
+// function as AutomationAuthor mutator.
+type AutomationAuthorFunc func(context.Context, *ent.AutomationAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AutomationAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AutomationAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationAuthorMutation", m)
+}
+
 // The AutomationFigureFunc type is an adapter to allow the use of ordinary
 // function as AutomationFigure mutator.
 type AutomationFigureFunc func(context.Context, *ent.AutomationFigureMutation) (ent.Value, error)
@@ -163,6 +175,18 @@ func (f BroadcastFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastMutation", m)
+}
+
+// The BroadcastAuthorFunc type is an adapter to allow the use of ordinary
+// function as BroadcastAuthor mutator.
+type BroadcastAuthorFunc func(context.Context, *ent.BroadcastAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastAuthorMutation", m)
 }
 
 // The BroadcastFigureFunc type is an adapter to allow the use of ordinary
@@ -369,6 +393,30 @@ func (f EmailTemplateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailTemplateMutation", m)
 }
 
+// The EmailTemplateAuthorFunc type is an adapter to allow the use of ordinary
+// function as EmailTemplateAuthor mutator.
+type EmailTemplateAuthorFunc func(context.Context, *ent.EmailTemplateAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EmailTemplateAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.EmailTemplateAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailTemplateAuthorMutation", m)
+}
+
+// The EmailTemplateTransactionalUseFunc type is an adapter to allow the use of ordinary
+// function as EmailTemplateTransactionalUse mutator.
+type EmailTemplateTransactionalUseFunc func(context.Context, *ent.EmailTemplateTransactionalUseMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EmailTemplateTransactionalUseFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.EmailTemplateTransactionalUseMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailTemplateTransactionalUseMutation", m)
+}
+
 // The EngagementTrackingConsentFunc type is an adapter to allow the use of ordinary
 // function as EngagementTrackingConsent mutator.
 type EngagementTrackingConsentFunc func(context.Context, *ent.EngagementTrackingConsentMutation) (ent.Value, error)
@@ -559,6 +607,18 @@ func (f JoinDomainFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.JoinDomainMutation", m)
+}
+
+// The KnownHostFunc type is an adapter to allow the use of ordinary
+// function as KnownHost mutator.
+type KnownHostFunc func(context.Context, *ent.KnownHostMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnownHostFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnownHostMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnownHostMutation", m)
 }
 
 // The LegalDocumentDraftFunc type is an adapter to allow the use of ordinary
@@ -753,6 +813,18 @@ func (f RuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RuleMutation", m)
 }
 
+// The RuleAuthorFunc type is an adapter to allow the use of ordinary
+// function as RuleAuthor mutator.
+type RuleAuthorFunc func(context.Context, *ent.RuleAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RuleAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RuleAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RuleAuthorMutation", m)
+}
+
 // The RuleFiringFunc type is an adapter to allow the use of ordinary
 // function as RuleFiring mutator.
 type RuleFiringFunc func(context.Context, *ent.RuleFiringMutation) (ent.Value, error)
@@ -823,6 +895,18 @@ func (f SegmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentMutation", m)
+}
+
+// The SegmentAuthorFunc type is an adapter to allow the use of ordinary
+// function as SegmentAuthor mutator.
+type SegmentAuthorFunc func(context.Context, *ent.SegmentAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentAuthorMutation", m)
 }
 
 // The SendCapLimiterFunc type is an adapter to allow the use of ordinary

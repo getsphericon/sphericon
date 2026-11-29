@@ -45,7 +45,9 @@ func (AutomationVersion) Annotations() []schema.Annotation {
 		"(trigger_date IS NULL AND trigger_action <> '') OR (trigger_date IS NOT NULL AND trigger_action = '' AND "+
 			"trigger_filter IS NULL AND enrollment_key IS NULL AND entry_policy = 'once' AND cooldown_seconds = %d)",
 		bounds.TriggerCooldownDefault)
-	return []schema.Annotation{a}
+	// Its definition is the Automation's content (ADR 0132): an edit of the draft records its author
+	// on the Automation.
+	return []schema.Annotation{a, AuthoredThrough{Edge: "automation"}}
 }
 
 func (AutomationVersion) Mixin() []ent.Mixin {
@@ -66,7 +68,7 @@ func (AutomationVersion) Fields() []ent.Field {
 		// no default. Sensitive: HTTP steps carry sealed URL, header values and secret (ADR 0039). The
 		// version is not audited itself: the Automation's own entries say it was archived or restored.
 		field.JSON("steps", automationstep.Path{}).
-			Annotations(Sensitive{}),
+			Annotations(Sensitive{}, Authored{}),
 		// The version's Trigger is an Event matcher (ADR 0133, eventmatcher.Matcher): the
 		// Event.action that enrolls a Contact (e.g. "contact.created", "email.opened", a custom
 		// collect event), a column of its own for the hot lookup of the live versions an action
@@ -74,13 +76,16 @@ func (AutomationVersion) Fields() []ent.Field {
 		// jsonb object (ADR 0169) that Postgres runs as one SQL/JSON path (ADR 0180). NULL is no
 		// filter: every Event of the action enrolls.
 		// A date Trigger (ADR 0126) leaves the action empty and stores the date in trigger_date.
-		field.String("trigger_action"),
+		field.String("trigger_action").
+			Annotations(Authored{}),
 		field.JSON("trigger_filter", &conditiontree.EventFilter{}).
+			Annotations(Authored{}).
 			Optional(),
 		// A date Trigger (ADR 0126, datetrigger.Date), a jsonb object (ADR 0169): the field (the
 		// birthday or a datetime Custom field by its key), the recurrence, the offset in days and the
 		// local time of its occurrences. NULL for an Event Trigger.
 		field.JSON("trigger_date", &datetrigger.Date{}).
+			Annotations(Authored{}).
 			Optional(),
 		// The Event matchers that end an active Enrollment on this version early (`exited`), a
 		// jsonb list (ADR 0169), and the one that ends it as having reached its goal
@@ -90,8 +95,9 @@ func (AutomationVersion) Fields() []ent.Field {
 		// the goal.
 		field.JSON("exits", []eventmatcher.Matcher{}).
 			Default([]eventmatcher.Matcher{}).
-			Annotations(entsql.Default("[]")),
+			Annotations(entsql.Default("[]"), Authored{}),
 		field.JSON("goal", &eventmatcher.Matcher{}).
+			Annotations(Authored{}).
 			Optional(),
 		// The Entry policy of the Event Trigger (ADR 0127): `once` enrolls a Contact in the
 		// Automation at most once, ever; `again` enrolls it again once its previous Enrollment
@@ -99,17 +105,20 @@ func (AutomationVersion) Fields() []ent.Field {
 		// an Enrollment would begin on decides, for every way in.
 		field.Enum("entry_policy").
 			Values("once", "again").
-			Default("once"),
+			Default("once").
+			Annotations(Authored{}),
 		// The least time in seconds from the beginning of a Contact's previous Enrollment in the
 		// Automation to the next under `again`: at least an hour, which is also its default.
 		field.Int("cooldown_seconds").
-			Default(bounds.TriggerCooldownDefault),
+			Default(bounds.TriggerCooldownDefault).
+			Annotations(Authored{}),
 		// The Enrollment key of the Event Trigger (ADR 0165): the name of a property of the
 		// triggering Event (`order_id`) by whose value a Contact may have several active
 		// Enrollments in the Automation, one per value, the Entry policy and the cooldown counting
 		// per value. NULL is no key: one active Enrollment per Contact. A property name is checked
 		// for form only, as a filter's keys are (ADR 0133).
 		field.String("enrollment_key").
+			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 	}

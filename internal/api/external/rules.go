@@ -133,3 +133,15 @@ func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleF
 	}
 	return mapper.RuleFiringsListPage(page), nil
 }
+
+// RulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft
+// since it was last published and the hosts of the HTTP Actions it adds. An authoring read, never
+// send-class.
+func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesReviewParams) (*externalapi.RuleDraftReview, error) {
+	r, err := h.rules.Review(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.RuleDraftReviewToResource(r)
+	return &res, nil
+}

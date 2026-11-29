@@ -151,6 +151,18 @@ func (UnimplementedHandler) AutomationsRevert(ctx context.Context, req *Revision
 	return r, ht.ErrNotImplemented
 }
 
+// AutomationsReview implements Automations_review operation.
+//
+// Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
+// since it was last published, every host its messages reach and the host of every HTTP step URL the
+// draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it
+// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+//
+// GET /automations/{id}/review
+func (UnimplementedHandler) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (r *AutomationDraftReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AutomationsUnarchive implements Automations_unarchive operation.
 //
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -240,6 +252,17 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 //
 // GET /broadcasts/{id}/report
 func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsReview implements Broadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
+// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
+// does not need it read. Not send-class: over MCP no mcp:send.
+//
+// GET /broadcasts/{id}/review
+func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (r *BroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -798,6 +821,18 @@ func (UnimplementedHandler) RulesPublish(ctx context.Context, req *RevisionInput
 //
 // POST /rules/{id}/revert
 func (UnimplementedHandler) RulesRevert(ctx context.Context, req *RevisionInput, params RulesRevertParams) (r *RuleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RulesReview implements Rules_review operation.
+//
+// Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
+// it was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+// read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no
+// mcp:send. Needs the automations:read scope.
+//
+// GET /rules/{id}/review
+func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewParams) (r *RuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

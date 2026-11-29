@@ -62,12 +62,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
@@ -197,6 +200,7 @@ import (
 // goverter:extend timestampOf
 // goverter:extend tagNames
 // goverter:extend auditDiff
+// goverter:extend nilAuditCredential
 // goverter:extend optWebhookDisabledReason
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
@@ -212,6 +216,8 @@ type Converter interface {
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
+	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
@@ -433,7 +439,10 @@ type Converter interface {
 	// goverter:enum:map FrequencyCap @panic
 	BroadcastLimitToResource(source deferralcause.Cause) siteapi.SiteBroadcastLimit
 
+	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132); a starter the Brand
+	// kit made has none.
 	// goverter:ignore Warnings
+	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
@@ -820,6 +829,47 @@ type Converter interface {
 	// goverter:map ActorID ID
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) siteapi.AuditActor
+	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
+
+	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
+	// Segment's last author and the hosts its message reaches.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
+	// An author's User, token and client are columns of its row, nested in the contract, each only
+	// when the author has one.
+	// goverter:map Author.Kind Kind
+	// goverter:map . User | authorUser
+	// goverter:map . Token | authorToken
+	// goverter:map . Client | authorClient
+	AuthorToResource(source ent.AuthorRecord) siteapi.Author
+	// goverter:useEmptyOnNil:slice
+	AuthorsToResources(source []ent.AuthorRecord) []siteapi.Author
+	// goverter:map UserID ID | optEntityID
+	// goverter:map UserName Name
+	AuthorUserToResource(source ent.Author) siteapi.AuthorUser
+	// goverter:map TokenID ID | optEntityID
+	// goverter:map TokenName Name
+	AuthorTokenToResource(source ent.Author) siteapi.AuthorToken
+	// goverter:map ClientName Name
+	// goverter:map ClientHost Host | nilNonEmpty
+	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
+	// goverter:enum:transform value
+	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
+	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
+	// authors and the hosts the version would reach.
+	// goverter:useEmptyOnNil:slice
+	AutomationDraftReviewToResource(source automations.Review) siteapi.AutomationDraftReview
+	// The review of a Rule's draft (ADR 0132), as an Automation's.
+	// goverter:useEmptyOnNil:slice
+	RuleDraftReviewToResource(source rules.Review) siteapi.RuleDraftReview
+	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
+	// goverter:map Host.Host Host | optNonEmpty
+	// goverter:map Host.URL URL | optNonEmpty
+	// goverter:map Host.Uses Uses
+	ReviewHostToResource(source knownhosts.Reviewed) siteapi.ReviewHost
+	// goverter:enum:transform value
+	HostUseToResource(source contenthosts.Use) siteapi.HostUse
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -1971,4 +2021,54 @@ func envelopePermission(v string) siteapi.NilString {
 // envelopeCheckedAt is when an envelope was read, null when it never was.
 func envelopeCheckedAt(v *time.Time) siteapi.NilTimestamp {
 	return convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v))
+}
+
+// nilAuditCredential is an entry's credential, null when the entry stores none.
+func nilAuditCredential(c Converter, v *auditlog.Credential) siteapi.NilAuditCredential {
+	return convert.NilVia[siteapi.NilAuditCredential](v, c.AuditCredentialToResource)
+}
+
+// authorUser is an author's User: absent for the Workspace's API token. A deleted User still has
+// the name it had.
+func authorUser(c Converter, a ent.AuthorRecord) siteapi.OptAuthorUser {
+	if a.UserName == "" {
+		return siteapi.OptAuthorUser{}
+	}
+	return siteapi.NewOptAuthorUser(c.AuthorUserToResource(a.Author))
+}
+
+// authorToken is the token an author wrote with: absent for a User in the app.
+func authorToken(c Converter, a ent.AuthorRecord) siteapi.OptAuthorToken {
+	if a.TokenName == "" {
+		return siteapi.OptAuthorToken{}
+	}
+	return siteapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
+}
+
+// authorClient is a Connection's client: absent for any other kind of author.
+func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
+	if a.ClientName == "" {
+		return siteapi.OptAuthorClient{}
+	}
+	return siteapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
+}
+
+// nilNonEmpty renders a text that may be empty: null for none.
+func nilNonEmpty(s string) siteapi.NilString {
+	return convert.Nil[siteapi.NilString](lo.EmptyableToPtr(s))
+}
+
+// optAuthor is an author that may be absent: the review's Segment author.
+func optAuthor(c Converter, a *ent.AuthorRecord) siteapi.OptAuthor {
+	return convert.OptVia[siteapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// segmentAuthors are the loaded authors of a Segment, earliest first.
+func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []siteapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.SegmentAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+// templateAuthors are the loaded authors of a Template, earliest first.
+func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }

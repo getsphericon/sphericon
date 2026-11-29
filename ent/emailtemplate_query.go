@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -13,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
+	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -20,12 +23,14 @@ import (
 // EmailTemplateQuery is the builder for querying EmailTemplate entities.
 type EmailTemplateQuery struct {
 	config
-	ctx           *QueryContext
-	order         []emailtemplate.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.EmailTemplate
-	withWorkspace *WorkspaceQuery
-	modifiers     []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []emailtemplate.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.EmailTemplate
+	withWorkspace        *WorkspaceQuery
+	withTransactionalUse *EmailTemplateTransactionalUseQuery
+	withAuthors          *EmailTemplateAuthorQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -77,6 +82,50 @@ func (_q *EmailTemplateQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(emailtemplate.Table, emailtemplate.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, emailtemplate.WorkspaceTable, emailtemplate.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTransactionalUse chains the current query on the "transactional_use" edge.
+func (_q *EmailTemplateQuery) QueryTransactionalUse() *EmailTemplateTransactionalUseQuery {
+	query := (&EmailTemplateTransactionalUseClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplate.Table, emailtemplate.FieldID, selector),
+			sqlgraph.To(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, emailtemplate.TransactionalUseTable, emailtemplate.TransactionalUseColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAuthors chains the current query on the "authors" edge.
+func (_q *EmailTemplateQuery) QueryAuthors() *EmailTemplateAuthorQuery {
+	query := (&EmailTemplateAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailtemplate.Table, emailtemplate.FieldID, selector),
+			sqlgraph.To(emailtemplateauthor.Table, emailtemplateauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, emailtemplate.AuthorsTable, emailtemplate.AuthorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -271,12 +320,14 @@ func (_q *EmailTemplateQuery) Clone() *EmailTemplateQuery {
 		return nil
 	}
 	return &EmailTemplateQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]emailtemplate.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.EmailTemplate{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]emailtemplate.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.EmailTemplate{}, _q.predicates...),
+		withWorkspace:        _q.withWorkspace.Clone(),
+		withTransactionalUse: _q.withTransactionalUse.Clone(),
+		withAuthors:          _q.withAuthors.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -292,6 +343,28 @@ func (_q *EmailTemplateQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Emai
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithTransactionalUse tells the query-builder to eager-load the nodes that are connected to
+// the "transactional_use" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EmailTemplateQuery) WithTransactionalUse(opts ...func(*EmailTemplateTransactionalUseQuery)) *EmailTemplateQuery {
+	query := (&EmailTemplateTransactionalUseClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTransactionalUse = query
+	return _q
+}
+
+// WithAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EmailTemplateQuery) WithAuthors(opts ...func(*EmailTemplateAuthorQuery)) *EmailTemplateQuery {
+	query := (&EmailTemplateAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAuthors = query
 	return _q
 }
 
@@ -373,8 +446,10 @@ func (_q *EmailTemplateQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	var (
 		nodes       = []*EmailTemplate{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
+			_q.withTransactionalUse != nil,
+			_q.withAuthors != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -401,6 +476,19 @@ func (_q *EmailTemplateQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *EmailTemplate, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTransactionalUse; query != nil {
+		if err := _q.loadTransactionalUse(ctx, query, nodes, nil,
+			func(n *EmailTemplate, e *EmailTemplateTransactionalUse) { n.Edges.TransactionalUse = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAuthors; query != nil {
+		if err := _q.loadAuthors(ctx, query, nodes,
+			func(n *EmailTemplate) { n.Edges.Authors = []*EmailTemplateAuthor{} },
+			func(n *EmailTemplate, e *EmailTemplateAuthor) { n.Edges.Authors = append(n.Edges.Authors, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -433,6 +521,63 @@ func (_q *EmailTemplateQuery) loadWorkspace(ctx context.Context, query *Workspac
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *EmailTemplateQuery) loadTransactionalUse(ctx context.Context, query *EmailTemplateTransactionalUseQuery, nodes []*EmailTemplate, init func(*EmailTemplate), assign func(*EmailTemplate, *EmailTemplateTransactionalUse)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*EmailTemplate)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(emailtemplatetransactionaluse.FieldTemplateID)
+	}
+	query.Where(predicate.EmailTemplateTransactionalUse(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(emailtemplate.TransactionalUseColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.TemplateID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "template_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *EmailTemplateQuery) loadAuthors(ctx context.Context, query *EmailTemplateAuthorQuery, nodes []*EmailTemplate, init func(*EmailTemplate), assign func(*EmailTemplate, *EmailTemplateAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*EmailTemplate)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(emailtemplateauthor.FieldEmailTemplateID)
+	}
+	query.Where(predicate.EmailTemplateAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(emailtemplate.AuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.EmailTemplateID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "email_template_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

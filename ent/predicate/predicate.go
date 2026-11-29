@@ -18,6 +18,9 @@ type AuthAttempt func(*sql.Selector)
 // Automation is the predicate function for automation builders.
 type Automation func(*sql.Selector)
 
+// AutomationAuthor is the predicate function for automationauthor builders.
+type AutomationAuthor func(*sql.Selector)
+
 // AutomationFigure is the predicate function for automationfigure builders.
 type AutomationFigure func(*sql.Selector)
 
@@ -44,6 +47,9 @@ type BrandKit func(*sql.Selector)
 
 // Broadcast is the predicate function for broadcast builders.
 type Broadcast func(*sql.Selector)
+
+// BroadcastAuthor is the predicate function for broadcastauthor builders.
+type BroadcastAuthor func(*sql.Selector)
 
 // BroadcastFigure is the predicate function for broadcastfigure builders.
 type BroadcastFigure func(*sql.Selector)
@@ -96,6 +102,12 @@ type DownloadLink func(*sql.Selector)
 // EmailTemplate is the predicate function for emailtemplate builders.
 type EmailTemplate func(*sql.Selector)
 
+// EmailTemplateAuthor is the predicate function for emailtemplateauthor builders.
+type EmailTemplateAuthor func(*sql.Selector)
+
+// EmailTemplateTransactionalUse is the predicate function for emailtemplatetransactionaluse builders.
+type EmailTemplateTransactionalUse func(*sql.Selector)
+
 // EngagementTrackingConsent is the predicate function for engagementtrackingconsent builders.
 type EngagementTrackingConsent func(*sql.Selector)
 
@@ -143,6 +155,9 @@ type Invitation func(*sql.Selector)
 
 // JoinDomain is the predicate function for joindomain builders.
 type JoinDomain func(*sql.Selector)
+
+// KnownHost is the predicate function for knownhost builders.
+type KnownHost func(*sql.Selector)
 
 // LegalDocumentDraft is the predicate function for legaldocumentdraft builders.
 type LegalDocumentDraft func(*sql.Selector)
@@ -192,6 +207,9 @@ type RecoveryCode func(*sql.Selector)
 // Rule is the predicate function for rule builders.
 type Rule func(*sql.Selector)
 
+// RuleAuthor is the predicate function for ruleauthor builders.
+type RuleAuthor func(*sql.Selector)
+
 // RuleFiring is the predicate function for rulefiring builders.
 type RuleFiring func(*sql.Selector)
 
@@ -209,6 +227,9 @@ type SecondFactor func(*sql.Selector)
 
 // Segment is the predicate function for segment builders.
 type Segment func(*sql.Selector)
+
+// SegmentAuthor is the predicate function for segmentauthor builders.
+type SegmentAuthor func(*sql.Selector)
 
 // SendCapLimiter is the predicate function for sendcaplimiter builders.
 type SendCapLimiter func(*sql.Selector)

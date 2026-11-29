@@ -1,0 +1,15 @@
+# Known hosts (ADR 0132): the hosts a Workspace sent to in a send a person confirmed. Acme's
+# Owner John confirmed acme.com, so a review of an Acme Broadcast that links there marks it known
+# and a subdomain of it new; Globex's Owner Jane confirmed globex.test, which Acme does not know.
+- id: 1 # fixture: KnownHostAcme
+  host: acme.com
+  user_id: 1
+  workspace_id: 1
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 2 # fixture: KnownHostGlobex
+  host: globex.test
+  user_id: 2
+  workspace_id: 2
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'

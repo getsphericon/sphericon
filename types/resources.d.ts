@@ -480,6 +480,8 @@ export default interface Resources {
       "pendingDetails": "It runs its last published version: the changes made since then are not published yet.",
       "publish": "Publish",
       "publishReview": {
+        "checksError": "Could not read its content checks",
+        "consequence": "It goes live as soon as you confirm: new enrollments start on this version.",
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
         "title": "Publish this automation?"
       },
@@ -755,6 +757,11 @@ export default interface Resources {
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
       "sendCapWarning": "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} day. You can still send or schedule it." | "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} days. You can still send or schedule it.",
       "sendCapWarningError": "Could not read the Send cap",
+      "sendConfirm": {
+        "confirm": "Send broadcast",
+        "consequence": "It starts sending as soon as you confirm.",
+        "title": "Send this broadcast now?"
+      },
       "sendNow": "Send now",
       "stats": {
         "bounced": "Bounced",
@@ -809,7 +816,7 @@ export default interface Resources {
       "deleteError": "Failed to delete captured messages",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "description": "What the Test inbox kept instead of sending. Opening a message here counts as a real open, and its links work.",
+      "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
       "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",
@@ -1866,6 +1873,7 @@ export default interface Resources {
     "oauthConsent": {
       "allow": "Allow access",
       "clientHost": "Requested by the app at {{host}}",
+      "contactsReadWarning": "contacts:read puts your Contacts' personal data into the agent's context and its AI provider's. Grant it only to an agent you trust with that data.",
       "deny": "Deny",
       "errorMessage": "We couldn't complete the authorization. Please try again.",
       "errorTitle": "Authorization failed",
@@ -2085,6 +2093,11 @@ export default interface Resources {
       "open": "Insert event property",
       "sourceLabel": "Event"
     },
+    "remoteImages": {
+      "hidden": "Images are hidden, so that opening this message tells no server it was read.",
+      "show": "Show images",
+      "showPhoto": "Show the photo from {{host}}"
+    },
     "resetPassword": {
       "confirmPasswordLabel": "Confirm new password",
       "errorMessage": "We couldn't reset your password. The link may have expired — request a new one.",
@@ -2094,6 +2107,26 @@ export default interface Resources {
       "submitButton": "Set password",
       "successMessage": "Your password has been reset. Please sign in.",
       "title": "Set a new password"
+    },
+    "review": {
+      "apiToken": "API token {{token}}",
+      "authors": "Authors",
+      "client": "Its client declares itself as",
+      "connection": "Connection acting for {{user}}",
+      "hosts": "Hosts",
+      "intro": "Who wrote it and every host it reaches: where its messages link to or load images from, and where its HTTP calls go. A new host is one the workspace never used.",
+      "new": "New",
+      "noHost": "no host",
+      "perRecipient": "Decided per recipient",
+      "personalToken": "API token {{token}} of {{user}}",
+      "readError": "Could not read the review",
+      "segmentAuthor": "Segment last changed by",
+      "user": "{{name}} in the app",
+      "uses": {
+        "http": "HTTP",
+        "image": "Image",
+        "link": "Link"
+      }
     },
     "rules": {
       "actionAutomationLabel": "Automation",
@@ -2153,6 +2186,10 @@ export default interface Resources {
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
       "publish": "Publish",
+      "publishReview": {
+        "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on.",
+        "title": "Publish this rule?"
+      },
       "statusActive": "Active",
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",
@@ -2314,6 +2351,9 @@ export default interface Resources {
         "targetType": "Target type",
         "time": "Time",
         "today": "Today",
+        "viaConnection": "via {{client}} ({{host}})",
+        "viaConnectionNoHost": "via {{client}} (no host)",
+        "viaPersonalToken": "via Personal token {{name}}",
         "viewHistory": "View history"
       },
       "backToWorkspace": "Back to workspace",

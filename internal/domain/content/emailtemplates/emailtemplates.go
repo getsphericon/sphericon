@@ -11,6 +11,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -126,21 +128,22 @@ type UpdateInput struct {
 	Doc      patch.Field[json.RawMessage]
 }
 
-// List returns a page of the Workspace's Templates, ascending by id (a catalogue).
+// List returns a page of the Workspace's Templates with their authors, ascending by id (a
+// catalogue).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.EmailTemplate], error) {
-	return pagination.List(ctx, p, s.EmailTemplate().Query().Order(ent.Asc(emailtemplate.FieldID)))
+	return pagination.List(ctx, p, s.EmailTemplate().Query().WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Order(ent.Asc(emailtemplate.FieldID)))
 }
 
-// Get returns one Template of the Workspace.
+// Get returns one Template of the Workspace with its authors (ADR 0132).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTemplate, error) {
-	tpl, err := s.EmailTemplate().Get(ctx, id)
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
 	return tpl, err
 }
 
-// Create stores a Template and returns it. The name is held to the name rule (validation.Name); a
+// Create stores a Template and returns it with its authors. The name is held to the name rule (validation.Name); a
 // subject, body or document that cannot render is emailrender.ErrInvalidContent; the body is
 // stored as written.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
@@ -153,7 +156,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	if err != nil {
 		return nil, err
 	}
-	return create(ctx, s, in.Name, in.Subject, c, in.Doc)
+	tpl, err := create(ctx, s, in.Name, in.Subject, c, in.Doc)
+	if err != nil {
+		return nil, err
+	}
+	return m.Get(ctx, s, tpl.ID)
 }
 
 // CreatePreparedInput is a Template of a document already rendered by Prepare: its name, its
@@ -167,14 +174,15 @@ type CreatePreparedInput struct {
 
 // CreatePrepared stores a Template of a document already rendered by Prepare, for a caller that
 // renders before it opens a transaction so that no database connection is held through the render
-// (the Brand kit's starters). It is not linted: the caller wrote the document.
+// (the Brand kit's starters). It is not linted, and it records no author (ADR 0132): the app wrote
+// the document, not the person whose request made it.
 func (m *Module) CreatePrepared(ctx context.Context, s *ent.Scoped, in CreatePreparedInput) (*ent.EmailTemplate, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
 	authored := in.Authored
-	return create(ctx, s, name, &in.Subject, emailrender.Content{Body: &authored.Body, Authored: &authored}, in.Doc)
+	return create(ctx, s.WithAuthor(ent.Author{}), name, &in.Subject, emailrender.Content{Body: &authored.Body, Authored: &authored}, in.Doc)
 }
 
 func create(ctx context.Context, s *ent.Scoped, name string, subject *string, c emailrender.Content, doc json.RawMessage) (*ent.EmailTemplate, error) {
@@ -189,10 +197,14 @@ func create(ctx context.Context, s *ent.Scoped, name string, subject *string, c 
 	return tpl, err
 }
 
-// Update applies the given fields and returns the Template, conditional on the revision the edit
+// Update applies the given fields and returns the Template with its authors, conditional on the revision the edit
 // was made on (ADR 0119): ErrRevisionChanged when the Template has moved past it. A new name is
-// held to the name rule (validation.Name).
+// held to the name rule (validation.Name). Through a Connection without mcp:send, a Template a
+// Transactional send has referenced is ErrSendLocked (ADR 0132).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
+	if err := refuseSendLocked(ctx, s, id); err != nil {
+		return nil, err
+	}
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
@@ -214,8 +226,17 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		update.ClearDoc().ClearEditorVersion()
 	}
 	tpl, err := update.Save(ctx)
-	return tpl, err
+	if err != nil {
+		return nil, err
+	}
+	return m.Get(ctx, s, tpl.ID)
 }
+
+// The unique constraint of the Template's authors (ADR 0106): no client can break it.
+var _ = db.Declare(
+	db.Fault(schema.AuthorsUnapprovedIndex("EmailTemplate"),
+		schema.AuthorsUnapprovedFault),
+)
 
 // Delete removes a Template.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {

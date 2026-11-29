@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 )
@@ -115,6 +116,21 @@ func (_c *SegmentCreate) SetID(v int64) *SegmentCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *SegmentCreate) SetWorkspace(v *Workspace) *SegmentCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// AddAuthorIDs adds the "authors" edge to the SegmentAuthor entity by IDs.
+func (_c *SegmentCreate) AddAuthorIDs(ids ...int64) *SegmentCreate {
+	_c.mutation.AddAuthorIDs(ids...)
+	return _c
+}
+
+// AddAuthors adds the "authors" edges to the SegmentAuthor entity.
+func (_c *SegmentCreate) AddAuthors(v ...*SegmentAuthor) *SegmentCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAuthorIDs(ids...)
 }
 
 // Mutation returns the SegmentMutation object of the builder.
@@ -275,6 +291,22 @@ func (_c *SegmentCreate) createSpec() (*Segment, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   segment.AuthorsTable,
+			Columns: []string{segment.AuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

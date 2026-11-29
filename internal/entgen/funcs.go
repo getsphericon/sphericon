@@ -102,6 +102,25 @@ func (s *Schema) Funcs() template.FuncMap {
 			return verb, nil
 		},
 		"auditFields": s.auditFields,
+		// authorPath returns how a write of n reaches the object whose authors it records (ADR 0132):
+		// the object, its author table and the edges n is authored through; nil when n has no
+		// Authored field.
+		"authorPath": func(n *gen.Type) *AuthorPath { return s.entities[n].path },
+		// authoredNodes lists the entities whose writes record an author, in the graph's order.
+		"authoredNodes": func() []*gen.Type {
+			return slices.DeleteFunc(slices.Clone(s.graph.Nodes), func(n *gen.Type) bool { return s.entities[n].path == nil })
+		},
+		// authorObject returns the entity the author table n keeps the authors of, or nil when n is no
+		// author table.
+		"authorObject": func(n *gen.Type) *gen.Type { return s.entities[n].authorsOf },
+		// authorTables lists the author tables, in the graph's order.
+		"authorTables": func() []*gen.Type {
+			return slices.DeleteFunc(slices.Clone(s.graph.Nodes), func(n *gen.Type) bool { return s.entities[n].authorsOf == nil })
+		},
+		// authoredFields lists the fields of n whose change records an author (schema.Authored).
+		"authoredFields": func(n *gen.Type) []*gen.Field {
+			return s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.authored })
+		},
 		// auditIsKey reports whether an audited field is a reference to another row by its id (an edge
 		// field, or a plain field with schema.ScopedRef), which the Audit log records by its public
 		// form (ADR 0142).

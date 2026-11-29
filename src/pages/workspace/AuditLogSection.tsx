@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
+import { CredentialNote } from '../../components/CredentialNote.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -246,6 +247,7 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
           >
             {actorLabel(entry.actor)}
           </FilterValue>
+          {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
         </Table.Td>
         <Table.Td>
           <AuditActionName action={entry.action} />

@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -63,8 +64,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -361,6 +364,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend nilSkippedReason
 // goverter:extend optDeferralCause
 // goverter:extend auditDiff
+// goverter:extend nilAuditCredential
 // goverter:extend optWebhookDisabledReason
 // goverter:extend nilCurrencyCode
 // goverter:extend durationSeconds
@@ -439,6 +443,46 @@ type Converter interface {
 	// goverter:map Figures.SkippedByReason SkippedByReason
 	// goverter:map Figures.WaitingByCause WaitingByCause
 	BroadcastReportToResource(source broadcasts.Report) externalapi.BroadcastReport
+
+	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
+	// Segment's last author and the hosts its message reaches.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
+	// An author's User, token and client are columns of its row, nested in the contract, each only
+	// when the author has one.
+	// goverter:map Author.Kind Kind
+	// goverter:map . User | authorUser
+	// goverter:map . Token | authorToken
+	// goverter:map . Client | authorClient
+	AuthorToResource(source ent.AuthorRecord) externalapi.Author
+	// goverter:useEmptyOnNil:slice
+	AuthorsToResources(source []ent.AuthorRecord) []externalapi.Author
+	// goverter:map UserID ID | optEntityID
+	// goverter:map UserName Name
+	AuthorUserToResource(source ent.Author) externalapi.AuthorUser
+	// goverter:map TokenID ID | optEntityID
+	// goverter:map TokenName Name
+	AuthorTokenToResource(source ent.Author) externalapi.AuthorToken
+	// goverter:map ClientName Name
+	// goverter:map ClientHost Host | nilNonEmpty
+	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
+	// goverter:enum:transform value
+	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
+	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
+	// authors and the hosts the version would reach.
+	// goverter:useEmptyOnNil:slice
+	AutomationDraftReviewToResource(source automations.Review) externalapi.AutomationDraftReview
+	// The review of a Rule's draft (ADR 0132), as an Automation's.
+	// goverter:useEmptyOnNil:slice
+	RuleDraftReviewToResource(source rules.Review) externalapi.RuleDraftReview
+	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
+	// goverter:map Host.Host Host | optNonEmpty
+	// goverter:map Host.URL URL | optNonEmpty
+	// goverter:map Host.Uses Uses
+	ReviewHostToResource(source knownhosts.Reviewed) externalapi.ReviewHost
+	// goverter:enum:transform value
+	HostUseToResource(source contenthosts.Use) externalapi.HostUse
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
@@ -454,9 +498,13 @@ type Converter interface {
 	ApiTokenToInfo(source *ent.ApiToken) externalapi.ApiTokenInfo
 	// goverter:useEmptyOnNil:slice
 	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.ApiTokenInfo
+	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
+	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
@@ -738,6 +786,7 @@ type Converter interface {
 	// goverter:map ActorID ID
 	// goverter:map ActorName Name
 	AuditActorToResource(source auditlog.View) externalapi.AuditActor
+	AuditCredentialToResource(source auditlog.Credential) externalapi.AuditCredential
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
@@ -1531,4 +1580,54 @@ func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
 
 func controlGroupShare(v int) externalapi.ControlGroupShare {
 	return externalapi.ControlGroupShare(narrow.Int32(v))
+}
+
+// nilAuditCredential is an entry's credential, null when the entry stores none.
+func nilAuditCredential(c Converter, v *auditlog.Credential) externalapi.NilAuditCredential {
+	return convert.NilVia[externalapi.NilAuditCredential](v, c.AuditCredentialToResource)
+}
+
+// authorUser is an author's User: absent for the Workspace's API token. A deleted User still has
+// the name it had.
+func authorUser(c Converter, a ent.AuthorRecord) externalapi.OptAuthorUser {
+	if a.UserName == "" {
+		return externalapi.OptAuthorUser{}
+	}
+	return externalapi.NewOptAuthorUser(c.AuthorUserToResource(a.Author))
+}
+
+// authorToken is the token an author wrote with: absent for a User in the app.
+func authorToken(c Converter, a ent.AuthorRecord) externalapi.OptAuthorToken {
+	if a.TokenName == "" {
+		return externalapi.OptAuthorToken{}
+	}
+	return externalapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
+}
+
+// authorClient is a Connection's client: absent for any other kind of author.
+func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
+	if a.ClientName == "" {
+		return externalapi.OptAuthorClient{}
+	}
+	return externalapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
+}
+
+// nilNonEmpty renders a text that may be empty: null for none.
+func nilNonEmpty(s string) externalapi.NilString {
+	return convert.Nil[externalapi.NilString](lo.EmptyableToPtr(s))
+}
+
+// optAuthor is an author that may be absent: the review's Segment author.
+func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
+	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// segmentAuthors are the loaded authors of a Segment, earliest first.
+func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.SegmentAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+// templateAuthors are the loaded authors of a Template, earliest first.
+func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }

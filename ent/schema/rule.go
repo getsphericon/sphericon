@@ -73,6 +73,9 @@ func (RuleVersion) Annotations() []schema.Annotation {
 			"rule_versions_condition_entries_check": conditionEntriesCheck("condition"),
 			"rule_versions_actions_check":           jsonCheck("actions", "array"),
 		}},
+		// Its definition is the Rule's content (ADR 0132): an edit of the draft records its author on
+		// the Rule.
+		AuthoredThrough{Edge: "rule"},
 	}
 }
 
@@ -90,13 +93,13 @@ func (RuleVersion) Fields() []ent.Field {
 		// 0169); the empty group, with no tests, matches every Contact.
 		field.JSON("condition", conditiontree.Rule{}).
 			Default(conditiontree.Rule{Group: conditiontree.Empty()}).
-			Annotations(entsql.Default(emptyConditionSQL)),
+			Annotations(entsql.Default(emptyConditionSQL), Authored{}),
 		// The Actions (ruleaction.Action), a jsonb array run in order (ADR 0169):
 		// [{"type":"apply_tag","tag":"clicked"}]. Sensitive: an http Action holds a sealed URL and
 		// signing secret.
 		field.JSON("actions", []ruleaction.Action{}).
 			Default([]ruleaction.Action{}).
-			Annotations(Sensitive{}, entsql.Default("[]")),
+			Annotations(Sensitive{}, entsql.Default("[]"), Authored{}),
 	}
 }
 
@@ -120,6 +123,9 @@ type RuleVersionTrigger struct {
 func (RuleVersionTrigger) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "rule_version_triggers"},
+		// A draft's Trigger events are written as rows of their own: a change to them alone is an
+		// author's write of the Rule, through its version (ADR 0132).
+		AuthoredThrough{Edge: "version"},
 	}
 }
 
@@ -133,7 +139,8 @@ func (RuleVersionTrigger) Fields() []ent.Field {
 		field.Int64("version_id"),
 		// The Event.action that triggers the version (e.g. "email.clicked", a custom event).
 		field.String("action").
-			NotEmpty(),
+			NotEmpty().
+			Annotations(Authored{}),
 	}
 }
 

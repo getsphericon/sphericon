@@ -20,8 +20,9 @@ const exportPageSize = 500
 
 // exportHeader is the CSV column set, one row per Audit entry.
 var exportHeader = []string{
-	"id", "occurred_at", "actor_kind", "actor_id", "actor_name", "action",
-	"target_type", "target_id", "target_name", "diff", "request_id", "ip", "user_agent",
+	"id", "occurred_at", "actor_kind", "actor_id", "actor_name",
+	"credential_kind", "credential_token_id", "credential_token_name", "credential_client_name", "credential_client_host",
+	"action", "target_type", "target_id", "target_name", "diff", "request_id", "ip", "user_agent",
 }
 
 // targetAuditLog is the target of an export of the Audit log, which no entity holds, and diffFilter
@@ -103,8 +104,10 @@ func exportRow(e *ent.AuditEntry) []string {
 			diff = string(b)
 		}
 	}
+	credential := lo.FromPtr(v.Credential)
 	return []string{
 		strconv.FormatInt(v.ID, 10), v.OccurredAt.UTC().Format(time.RFC3339), v.ActorKind, lo.FromPtr(v.ActorID), lo.FromPtr(v.ActorName),
+		credential.Kind, lo.FromPtr(credential.TokenID), lo.FromPtr(credential.TokenName), lo.FromPtr(credential.ClientName), lo.FromPtr(credential.ClientHost),
 		v.Action, v.TargetType, lo.FromPtr(v.TargetID), lo.FromPtr(v.TargetName), diff,
 		lo.FromPtr(v.RequestID), lo.FromPtr(v.IP), lo.FromPtr(v.UserAgent),
 	}
