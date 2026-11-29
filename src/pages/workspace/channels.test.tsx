@@ -41,6 +41,14 @@ test('shows every channel before setup and distinguishes disabled providers', as
   await expect.poll(() => screen.getByText('In development', { exact: true }).all().length).toBe(3)
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeVisible()
   await expect.poll(() => screen.getByText('Not connected', { exact: true }).all().length).toBe(2)
+
+  await screen
+    .getByRole('row', { name: 'Web Push In development' })
+    .getByRole('cell', { name: 'In development' })
+    .click()
+  const sms = screen.getByRole('row', { name: 'SMS Not connected' })
+  await sms.getByRole('cell', { name: 'Not connected' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'SMS', exact: true })).toBeVisible()
 })
 
 test('SMS setup offers the SMS provider', async () => {

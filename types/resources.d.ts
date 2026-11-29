@@ -857,11 +857,13 @@ export default interface Resources {
       "title": "Changed since you opened it"
     },
     "channelDirectory": {
+      "channel": "Channel",
       "disabled": "Disabled",
       "empty": "Not connected",
       "enabled": "Connected",
       "mobilePush": "Mobile Push",
       "planned": "In development",
+      "status": "Status",
       "webPush": "Web Push",
       "whatsApp": "WhatsApp"
     },

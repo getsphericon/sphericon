@@ -1,4 +1,4 @@
-import { Group, Paper, Stack, Text } from '@mantine/core'
+import { Stack, Table } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -54,37 +54,58 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
     <SettingsFrame workspaceId={workspaceId} title={t(($) => $.nav.channels)}>
       {(workspace) => (
         <Stack>
-          {zIntegrationChannel.options.map((channel) => {
-            const providers = data.filter((provider) => provider.channel === channel)
-            let status: string = t(($) => $.channelDirectory.empty)
-            if (providers.length > 0) {
-              status = providers.some((provider) => provider.enabled)
-                ? t(($) => $.channelDirectory.enabled)
-                : t(($) => $.channelDirectory.disabled)
-            }
-            return (
-              <Paper key={channel} withBorder p="md">
-                <Group justify="space-between">
-                  <AnchorLink to={Route.to} params={{ workspaceId }} search={{ channel }}>
-                    {t(($) => $.settings.integrations.channels[channel])}
-                  </AnchorLink>
-                  <Text size="sm">{status}</Text>
-                </Group>
-              </Paper>
-            )
-          })}
-          {[
-            t(($) => $.channelDirectory.webPush),
-            t(($) => $.channelDirectory.whatsApp),
-            t(($) => $.channelDirectory.mobilePush),
-          ].map((label) => (
-            <Paper key={label} withBorder p="md">
-              <Group justify="space-between">
-                <Text>{label}</Text>
-                <Text size="sm">{t(($) => $.channelDirectory.planned)}</Text>
-              </Group>
-            </Paper>
-          ))}
+          <Table striped withTableBorder verticalSpacing="sm" aria-label={t(($) => $.nav.channels)}>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t(($) => $.channelDirectory.channel)}</Table.Th>
+                <Table.Th>{t(($) => $.channelDirectory.status)}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {zIntegrationChannel.options.map((channel) => {
+                const providers = data.filter((provider) => provider.channel === channel)
+                let status: string = t(($) => $.channelDirectory.empty)
+                if (providers.length > 0) {
+                  status = providers.some((provider) => provider.enabled)
+                    ? t(($) => $.channelDirectory.enabled)
+                    : t(($) => $.channelDirectory.disabled)
+                }
+                return (
+                  <Table.Tr
+                    key={channel}
+                    data-hover
+                    styles={{ tr: { cursor: 'pointer' } }}
+                    onClick={() => void navigate({ search: { channel } })}
+                  >
+                    <Table.Td>
+                      <AnchorLink
+                        c="inherit"
+                        fw={500}
+                        underline="never"
+                        onClick={(event) => event.stopPropagation()}
+                        to={Route.to}
+                        params={{ workspaceId }}
+                        search={{ channel }}
+                      >
+                        {t(($) => $.settings.integrations.channels[channel])}
+                      </AnchorLink>
+                    </Table.Td>
+                    <Table.Td>{status}</Table.Td>
+                  </Table.Tr>
+                )
+              })}
+              {[
+                t(($) => $.channelDirectory.webPush),
+                t(($) => $.channelDirectory.whatsApp),
+                t(($) => $.channelDirectory.mobilePush),
+              ].map((label) => (
+                <Table.Tr key={label}>
+                  <Table.Td>{label}</Table.Td>
+                  <Table.Td>{t(($) => $.channelDirectory.planned)}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
           <SendCapSection sendCap={workspace.sendCap} />
         </Stack>
       )}
