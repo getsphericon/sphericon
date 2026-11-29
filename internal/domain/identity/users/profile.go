@@ -29,18 +29,13 @@ type ProfileChange struct {
 	CurrentPassword     string
 }
 
-// Prover proves a User's current password the way a login does (ADR 0025): the login module's one
-// prove path (login.Module.ProvePassword), its throttle first, the decoy hash, a failure counted on
-// the Login budget. It returns nil when the password is the account's and its refusal otherwise (a
-// wrong password, or, while the throttle's delay runs, the delay even for a right password). The
-// login module is built over the Login throttle, which this module does not hold, so the
-// composition root hands it to New. Every step that asks for the current password takes it
-// (ProveIdentity, ChangeProfile, Requests.EmailChange).
-type Prover interface {
-	ProvePassword(ctx context.Context, in login.ProvePasswordInput) error
-}
-
-// provePassword proves that password is u's current one (Prover).
+// provePassword proves that password is u's current one the way a login does (ADR 0025): the
+// login module's one prove path (login.Module.ProvePassword), its throttle first, the decoy hash, a
+// failure counted on the Login budget. It returns nil when the password is the account's and its
+// refusal otherwise (a wrong password, or, while the throttle's delay runs, the delay even for a
+// right password). The login module is built over the Login throttle, which this module does not
+// hold, so the composition root hands it to New. Every step that asks for the current password
+// takes it (ProveIdentity, ChangeProfile, Requests.EmailChange).
 func (a *Module) provePassword(ctx context.Context, u *ent.User, password string) error {
 	return a.prover.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email, PasswordHash: u.PasswordHash, Password: password})
 }
@@ -83,7 +78,7 @@ func (p IdentityProof) StandsInFor(u *ent.User, now time.Time) bool {
 }
 
 // ProveIdentity is the proof the steps that ask for the password need (ADR 0020, ADR 0048). A
-// User with a password proves it the way a login does (Prover, ADR 0025): while the account's
+// User with a password proves it the way a login does (provePassword, ADR 0025): while the account's
 // Login throttle delay runs it fails even for the right password, a wrong password counts as a
 // failure of the account, and a right one does not reset the counter (only a completed login
 // does, else a session holder could clear a run of second-step guesses). A User with no password
@@ -137,8 +132,8 @@ type ProfileChanged struct {
 // u. A blank name is refused, and so is a time zone the zone database does not know
 // (ErrUnknownZone) and a Regional format that is no well-formed tag (ErrMalformedRegionalFormat); a new
 // password is checked against the password rule before the current one is proven, so a
-// refused one costs no hash, and it needs the current password, proven through the Prover. A
-// refused field is a *validation.FieldsError, and the Prover's refusal (a wrong current password,
+// refused one costs no hash, and it needs the current password, proven the way a login does. A
+// refused field is a *validation.FieldsError, and the proof's refusal (a wrong current password,
 // a running throttle delay) comes back as it is. Nothing is written unless every rule holds; a
 // change that asks for nothing writes nothing and returns u. Either way it returns the required
 // acceptances pending for the User, which their profile shows.

@@ -302,21 +302,6 @@ func first(xs []int) int {
 	return xs[0]
 }
 
-// ProvenUsers is the Users a Second factor or Passkeys module built by hand takes
-// (secondfactors.Users, passkeys.Users): the env's users module, except that every identity proof
-// holds, so a race test drives the factor's lifecycle, not the proof.
-type ProvenUsers struct {
-	*users.Module
-}
-
-// NewProvenUsers is ProvenUsers over env's users module, which publishes on env.Bus.
-func NewProvenUsers(env *TestEnv) ProvenUsers {
-	return ProvenUsers{Module: Module[*users.Module](env)}
-}
-
-// ProveIdentity holds for every User.
-func (ProvenUsers) ProveIdentity(context.Context, *ent.User, users.IdentityProof) error { return nil }
-
 // UsersModules are env's modules the users module writes Memberships and Invitations through, for a
 // test that builds its own users module (users.Modules).
 func UsersModules(env *TestEnv) users.Modules {

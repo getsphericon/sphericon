@@ -96,7 +96,7 @@ const (
 type Module struct {
 	ent   *ent.Client
 	bus   *events.Bus
-	users Users
+	users *users.Module
 	party RelyingParty
 	now   func() time.Time
 }
@@ -109,19 +109,11 @@ type RelyingParty struct {
 	key []byte
 }
 
-// Users is what the module asks of the User (users.Module): the proof of identity a User's change
-// of their own Passkeys takes, and the lock and the session epoch of the User's row the change
-// moves.
-type Users interface {
-	ProveIdentity(ctx context.Context, u *ent.User, proof users.IdentityProof) error
-	LockIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error)
-	BumpSessionEpochIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error)
-}
-
-// New builds the module over the Instance's relying party (NewRelyingParty). identity proves who a
-// User is who registers or removes a Passkey. now is the Instance clock the cookie's expiry is
-// checked against and a Passkey's use is dated by.
-func New(client *ent.Client, bus *events.Bus, identity Users, party RelyingParty, now func() time.Time) *Module {
+// New builds the module over the Instance's relying party (NewRelyingParty). identity is the Users
+// module: it proves who a User is who registers or removes a Passkey, and locks the User's row and
+// moves its session epoch in the change. now is the Instance clock the cookie's expiry is checked
+// against and a Passkey's use is dated by.
+func New(client *ent.Client, bus *events.Bus, identity *users.Module, party RelyingParty, now func() time.Time) *Module {
 	return &Module{ent: client, bus: bus, users: identity, party: party, now: now}
 }
 
