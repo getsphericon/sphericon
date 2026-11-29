@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -93,56 +94,52 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 }
 
 // An imported opt-out of everything withdraws the address's Confirmation, as any opt-out of
-// everything does (ADR 0013); one of broadcasts leaves it.
+// everything does (ADR 0013).
 func TestAnImportedOptOutOfEverythingWithdrawsTheConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	given := confirmations.Evidence{Wording: "Send me offers", Source: "old platform", Brand: "Acme", OccurredAt: time.Now().Add(-time.Hour)}
-	for _, address := range []string{"ann.moved@example.com", "bob.moved@example.com"} {
-		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, confirmations.ConfirmInput{
-			Channel: channels.Email, Destination: address, Evidence: given,
-		})
-		require.NoError(t, err)
-	}
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,status\nann.moved@example.com,left\nbob.moved@example.com,newsletter\n")
+	imp := uploaded(t, owner, "email,status\n"+fixtures.ConfirmationLiamDestination+",left\n")
 	in := mappingInput(t, imp)
-	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
-		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: siteapi.ContactImportRefusalChannelEmail,
-		Values: []siteapi.ContactImportRefusalValueInput{
-			{Value: "left", Refusal: siteapi.ContactImportRefusalUnsubscribeEverything},
-			{Value: "newsletter", Refusal: siteapi.ContactImportRefusalUnsubscribeBroadcasts},
-		},
-	})}
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "left")
 
 	done := runImport(t, env, owner, imp, in)
-	states := emailStates(t, env, "ann.moved@example.com", "bob.moved@example.com")
+	liam := emailStates(t, env, fixtures.ConfirmationLiamDestination)[fixtures.ConfirmationLiamDestination]
 
-	assert.Equal(t, int32(2), done.Counts.OptedOut)
-	assert.Nil(t, states["ann.moved@example.com"].Confirmation, "an opt-out of everything withdraws it")
-	assert.NotNil(t, states["bob.moved@example.com"].Confirmation, "an opt-out of broadcasts leaves it")
+	assert.Equal(t, int32(1), done.Counts.OptedOut)
+	assert.Nil(t, liam.Confirmation, "an opt-out of everything withdraws it")
+}
+
+// An imported opt-out of broadcasts leaves the address's Confirmation.
+func TestAnImportedOptOutOfBroadcastsKeepsTheConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email,status\n"+fixtures.ConfirmationLiamDestination+",newsletter\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeBroadcasts, "newsletter")
+
+	done := runImport(t, env, owner, imp, in)
+	liam := emailStates(t, env, fixtures.ConfirmationLiamDestination)[fixtures.ConfirmationLiamDestination]
+
+	assert.Equal(t, int32(1), done.Counts.OptedOut)
+	assert.NotNil(t, liam.Confirmation, "an opt-out of broadcasts leaves it")
 }
 
 // An SMS stop an import dates before the number's later return changes nothing (ADR 0154), and is
-// not counted as an opt-out.
+// not counted as an opt-out. The number's return a day ago is a fixture stamp of Acme.
 func TestAnImportedSMSStopOlderThanTheNumbersReturnIsNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
-	stopped := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
-		WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
-	}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{
-		WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, DedupID: "start", ObservedAt: stopped.Add(2 * time.Hour),
-	}))
+	const returned = "+14155550834"
+	stopped := env.FixturesNow().UTC().Add(-72 * time.Hour).Truncate(time.Second)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "phone,sms status,stopped at\n"+fixtures.ContactTexterPhone+",STOPPED,"+stopped.Add(time.Hour).Format(time.RFC3339)+"\n")
+	imp := uploaded(t, owner, "phone,sms status,stopped at\n"+returned+",STOPPED,"+stopped.Format(time.RFC3339)+"\n")
 	in := mappingInput(t, imp)
-	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelSMS, siteapi.ContactImportRefusalUnsubscribeEverything, "stopped")
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelSMS, siteapi.ContactImportRefusalUnsubscribeEverything, "STOPPED")
 	in.Columns[2] = timeColumn(1)
 
 	done := runImport(t, env, owner, imp, in)
-	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	imported, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Phone(returned)).Only(t.Context())
+	require.NoError(t, err)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), imported.ID)
 	require.NoError(t, err)
 
 	assert.Zero(t, done.Counts.OptedOut, "the return came after")
