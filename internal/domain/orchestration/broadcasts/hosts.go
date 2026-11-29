@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
 // messageOf is the Broadcast's content as the host extraction of its Channel reads it, its merge
@@ -17,7 +16,7 @@ func messageOf(b *ent.Broadcast) contenthosts.Message {
 		HTML:     lo.FromPtr(b.Body),
 		Text:     lo.FromPtr(b.Text),
 		ImageURL: lo.FromPtr(b.ImageURL),
-		Buttons:  lo.Map(b.Buttons, func(button telegramrender.Button, _ int) string { return button.URL }),
+		Buttons:  b.Buttons,
 	}
 }
 

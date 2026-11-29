@@ -1,13 +1,10 @@
 package automations
 
 import (
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
 // messageOf is a send Step's content as the host extraction of its Channel reads it, its merge tags
@@ -29,8 +26,7 @@ func messageOf(st *automationstep.Step) (contenthosts.Message, bool) {
 		m.Text = p.Text
 	case channels.Telegram:
 		p, _ := st.Payload.(automationstep.Telegram)
-		m.Text, m.ImageURL = p.Text, p.ImageURL
-		m.Buttons = lo.Map(p.Buttons, func(b telegramrender.Button, _ int) string { return b.URL })
+		m.Text, m.ImageURL, m.Buttons = p.Text, p.ImageURL, p.Buttons
 	}
 	return m, true
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
 // hostsOfEmail lists the hosts of an email whose body is html.
@@ -176,7 +177,7 @@ func TestATelegramMessageListsItsTextLinksButtonsAndImage(t *testing.T) {
 			`<a href="https://read.acme.com">https://shadow.acme.com</a> <code>https://code.acme.com</code> ` +
 			`<a href="tg://resolve?domain=acme">bot</a> <a href="mailto:hi@acme.com">mail</a>`,
 		ImageURL: "https://cdn.acme.com/cover.png",
-		Buttons:  []string{"https://shop.acme.com/buy", "https://cdn.acme.com/catalog"},
+		Buttons:  []telegramrender.Button{{Label: "Buy", URL: "https://shop.acme.com/buy"}, {Label: "Catalog", URL: "https://cdn.acme.com/catalog"}},
 	}))
 
 	assert.Equal(t, []contenthosts.Host{
@@ -200,7 +201,7 @@ func FuzzOfText(f *testing.F) {
 	f.Fuzz(func(t *testing.T, text string) {
 		hosts := contenthosts.List(append(
 			contenthosts.Of(contenthosts.Message{Channel: channels.SMS, Text: text}),
-			contenthosts.Of(contenthosts.Message{Channel: channels.Telegram, Text: text, ImageURL: text, Buttons: []string{text}})...))
+			contenthosts.Of(contenthosts.Message{Channel: channels.Telegram, Text: text, ImageURL: text, Buttons: []telegramrender.Button{{Label: "x", URL: text}}})...))
 		malformed := lo.Reject(hosts, func(h contenthosts.Host, _ int) bool { return wellFormed(h) })
 		assert.Empty(t, malformed, "every host has a use, and either a normalized host or its URL as written")
 	})
