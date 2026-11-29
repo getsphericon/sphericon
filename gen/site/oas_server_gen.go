@@ -238,6 +238,12 @@ type Handler interface {
 	//
 	// GET /auth/signin/{provider}/start
 	SiteAuthSigninStart(ctx context.Context, params SiteAuthSigninStartParams) (*SiteAuthSigninStartFound, error)
+	// SiteAuthUndoEmailChange implements SiteAuth_undoEmailChange operation.
+	//
+	// Restore the former login address, end every session and remove the password.
+	//
+	// POST /auth/undo-email-change
+	SiteAuthUndoEmailChange(ctx context.Context, req *SiteUndoEmailChangeInput) error
 	// SiteAuthVerifyEmail implements SiteAuth_verifyEmail operation.
 	//
 	// Complete a Sign-up from the verification link (the token is the credential): stamps the Verified

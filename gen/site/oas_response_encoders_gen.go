@@ -509,6 +509,12 @@ func encodeSiteAuthSigninStartResponse(response *SiteAuthSigninStartFound, w htt
 	return nil
 }
 
+func encodeSiteAuthUndoEmailChangeResponse(response *SiteAuthUndoEmailChangeOK, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(200)
+
+	return nil
+}
+
 func encodeSiteAuthVerifyEmailResponse(response *SiteVerifyEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")

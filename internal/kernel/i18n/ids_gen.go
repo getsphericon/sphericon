@@ -62,6 +62,10 @@ var (
 	EmailConfirmationRequestSubject                       = ID{key: "email.confirmation_request.subject"}
 	EmailEmailChangeIntro                                 = ID{key: "email.email_change.intro"}
 	EmailEmailChangeSubject                               = ID{key: "email.email_change.subject"}
+	EmailEmailChangedContact                              = ID{key: "email.email_changed.contact"}
+	EmailEmailChangedIntro                                = ID{key: "email.email_changed.intro"}
+	EmailEmailChangedSubject                              = ID{key: "email.email_changed.subject"}
+	EmailEmailChangedUndo                                 = ID{key: "email.email_changed.undo"}
 	EmailEmailVerifyIntro                                 = ID{key: "email.email_verify.intro"}
 	EmailEmailVerifySubject                               = ID{key: "email.email_verify.subject"}
 	EmailIdentityLinkedIntro                              = ID{key: "email.identity_linked.intro"}
@@ -74,6 +78,8 @@ var (
 	EmailPasskeyChangedNotMe                              = ID{key: "email.passkey_changed.not_me"}
 	EmailPasskeyRemovedIntro                              = ID{key: "email.passkey_removed.intro"}
 	EmailPasskeyRemovedSubject                            = ID{key: "email.passkey_removed.subject"}
+	EmailPasswordChangedBody                              = ID{key: "email.password_changed.body"}
+	EmailPasswordChangedSubject                           = ID{key: "email.password_changed.subject"}
 	EmailPasswordResetIntro                               = ID{key: "email.password_reset.intro"}
 	EmailPasswordResetSubject                             = ID{key: "email.password_reset.subject"}
 	EmailSecondFactorReminderBody                         = ID{key: "email.second_factor_reminder.body"}

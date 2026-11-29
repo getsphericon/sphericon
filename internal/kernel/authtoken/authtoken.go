@@ -38,9 +38,10 @@ func (e *BindingError) Unwrap() error { return e.Err }
 type Purpose string
 
 const (
-	PurposePasswordReset Purpose = "pwreset"
-	PurposeEmailVerify   Purpose = "email_verify"
-	PurposeEmailChange   Purpose = "email_change"
+	PurposePasswordReset   Purpose = "pwreset"
+	PurposeEmailVerify     Purpose = "email_verify"
+	PurposeUndoEmailChange Purpose = "undo_email_change"
+	PurposeEmailChange     Purpose = "email_change"
 	// PurposeIdentityNotMe is the "this was not me" link of the notice mailed when a
 	// Sign-in provider was linked (ADR 0048, ADR 0176). It carries the Linked identity to
 	// undo and has no binding: once the identity is gone the link has nothing left to do.

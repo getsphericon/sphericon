@@ -260,6 +260,12 @@ type Invoker interface {
 	//
 	// GET /auth/signin/{provider}/start
 	SiteAuthSigninStart(ctx context.Context, params SiteAuthSigninStartParams) (*SiteAuthSigninStartFound, error)
+	// SiteAuthUndoEmailChange invokes SiteAuth_undoEmailChange operation.
+	//
+	// Restore the former login address, end every session and remove the password.
+	//
+	// POST /auth/undo-email-change
+	SiteAuthUndoEmailChange(ctx context.Context, request *SiteUndoEmailChangeInput) error
 	// SiteAuthVerifyEmail invokes SiteAuth_verifyEmail operation.
 	//
 	// Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
@@ -5806,6 +5812,89 @@ func (c *Client) sendSiteAuthSigninStart(ctx context.Context, params SiteAuthSig
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteAuthSigninStartResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAuthUndoEmailChange invokes SiteAuth_undoEmailChange operation.
+//
+// Restore the former login address, end every session and remove the password.
+//
+// POST /auth/undo-email-change
+func (c *Client) SiteAuthUndoEmailChange(ctx context.Context, request *SiteUndoEmailChangeInput) error {
+	_, err := c.sendSiteAuthUndoEmailChange(ctx, request)
+	return err
+}
+
+func (c *Client) sendSiteAuthUndoEmailChange(ctx context.Context, request *SiteUndoEmailChangeInput) (res *SiteAuthUndoEmailChangeOK, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAuth_undoEmailChange"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/auth/undo-email-change"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAuthUndoEmailChangeOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/auth/undo-email-change"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteAuthUndoEmailChangeRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAuthUndoEmailChangeResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

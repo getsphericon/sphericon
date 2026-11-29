@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
@@ -202,6 +203,7 @@ func checkColumn(t, c string) error {
 			customfield.Table:                   customfield.ValidColumn,
 			defaultsendcap.Table:                defaultsendcap.ValidColumn,
 			downloadlink.Table:                  downloadlink.ValidColumn,
+			emailchangerecovery.Table:           emailchangerecovery.ValidColumn,
 			emailtemplate.Table:                 emailtemplate.ValidColumn,
 			emailtemplateauthor.Table:           emailtemplateauthor.ValidColumn,
 			emailtemplatetransactionaluse.Table: emailtemplatetransactionaluse.ValidColumn,

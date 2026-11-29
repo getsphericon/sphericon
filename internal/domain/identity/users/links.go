@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -65,6 +67,8 @@ const (
 	claimBrowser = "sign_up_browser"
 	// claimNewEmail is the address an email change link asks for.
 	claimNewEmail = "new"
+	// claimRecovery names the single-use record of a confirmed email change.
+	claimRecovery = "recovery"
 	// claimIdentity names the Linked identity a "this was not me" link undoes.
 	claimIdentity = "identity"
 )
@@ -127,7 +131,7 @@ func (l *Links) parse(token string, purpose authtoken.Purpose, binding func(int6
 	return userID, extra, nil
 }
 
-// passwordHashOf is the binding of a reset or verification link: the User's password hash.
+// passwordHashOf is the binding of a verification link: the User's password hash.
 func (l *Links) passwordHashOf(ctx context.Context) func(int64) (string, error) {
 	return func(id int64) (string, error) {
 		u, err := l.users.User(ctx, id)
@@ -138,20 +142,24 @@ func (l *Links) passwordHashOf(ctx context.Context) func(int64) (string, error) 
 	}
 }
 
+// resetBinding ties a reset to the mailbox and the password it is replacing.
+func resetBinding(u *ent.User) string { return u.Email + " " + u.PasswordHash }
+
 // PasswordResetLink mints the token of the password reset link mailed to u, bound to the
-// current password hash: once the password is reset the hash changes and the link stops
+// current address and password hash: once either changes the link stops
 // working. A nil u (an address that holds no User) gets a throwaway token over the same work.
 func (l *Links) PasswordResetLink(u *ent.User) (string, error) {
 	var uid int64
 	var binding string
 	if u != nil {
-		uid, binding = u.ID, u.PasswordHash
+		uid, binding = u.ID, resetBinding(u)
 	}
 	return l.tokens.Mint(authtoken.PurposePasswordReset, uid, binding, resetLinkTTL, nil)
 }
 
 // ResetLinkRead is a read reset link: the User it names and the hash of the new password it sets.
 type ResetLinkRead struct {
+	binding      string
 	UserID       int64
 	PasswordHash string
 }
@@ -164,7 +172,15 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 	if err := checkPassword(password); err != nil {
 		return ResetLinkRead{}, err
 	}
-	uid, _, err := l.parse(token, authtoken.PurposePasswordReset, l.passwordHashOf(ctx), ErrResetLinkInvalid)
+	var binding string
+	uid, _, err := l.parse(token, authtoken.PurposePasswordReset, func(id int64) (string, error) {
+		u, err := l.users.User(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		binding = resetBinding(u)
+		return binding, nil
+	}, ErrResetLinkInvalid)
 	if err != nil {
 		return ResetLinkRead{}, err
 	}
@@ -172,7 +188,7 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 	if err != nil {
 		return ResetLinkRead{}, err
 	}
-	return ResetLinkRead{UserID: uid, PasswordHash: hash}, nil
+	return ResetLinkRead{UserID: uid, PasswordHash: hash, binding: binding}, nil
 }
 
 // VerificationLink mints the token of the email verification link mailed to u (ADR 0030),
@@ -245,7 +261,7 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 
 // emailChange is what an email change link asks: the User and the address to change to.
 type emailChange struct {
-	UserID   int64
+	Before   *ent.User
 	NewEmail string
 }
 
@@ -264,11 +280,13 @@ func emailChangeBinding(u *ent.User) string {
 // emailChange reads an email change link: ErrConfirmLinkInvalid when it does not stand,
 // ErrConfirmLinkBad when it names no address.
 func (l *Links) emailChange(ctx context.Context, token string) (emailChange, error) {
-	uid, extra, err := l.parse(token, authtoken.PurposeEmailChange, func(id int64) (string, error) {
+	var before *ent.User
+	_, extra, err := l.parse(token, authtoken.PurposeEmailChange, func(id int64) (string, error) {
 		u, err := l.users.User(ctx, id)
 		if err != nil {
 			return "", err
 		}
+		before = u
 		return emailChangeBinding(u), nil
 	}, ErrConfirmLinkInvalid)
 	if err != nil {
@@ -278,7 +296,7 @@ func (l *Links) emailChange(ctx context.Context, token string) (emailChange, err
 	if newEmail == "" {
 		return emailChange{}, ErrConfirmLinkBad
 	}
-	return emailChange{UserID: uid, NewEmail: newEmail}, nil
+	return emailChange{Before: before, NewEmail: newEmail}, nil
 }
 
 // SessionHolder is the session the confirming request carried, as its signature reads it: the
@@ -307,12 +325,8 @@ func (l *Links) ConfirmEmailChange(ctx context.Context, token string, holder Ses
 	if err != nil {
 		return EmailChangeConfirmed{}, err
 	}
-	// Read before the change: its epoch bump ends the holder's session too.
-	before, err := l.users.User(ctx, c.UserID)
-	if err != nil {
-		return EmailChangeConfirmed{}, err
-	}
-	saved, err := l.users.ChangeEmail(ctx, c.UserID, c.NewEmail)
+	before := c.Before
+	saved, err := l.users.ChangeEmail(ctx, before, c.NewEmail)
 	if errors.Is(err, ErrEmailTaken) {
 		return EmailChangeConfirmed{}, ErrConfirmLinkInvalid
 	}
@@ -433,4 +447,52 @@ func (l *Links) DeclinePendingSignup(ctx context.Context, reference string) erro
 		return err
 	}
 	return l.users.declinePendingSignup(ctx, pending.ID)
+}
+
+// EmailRecoveryLink mints the former mailbox's link for a confirmed change.
+func (l *Links) EmailRecoveryLink(ctx context.Context, change *events.EmailChanged) (string, error) {
+	// A later recovery may already have invalidated this queued Notice's link.
+	n, err := l.users.ent.EmailChangeRecovery.Update().Where(emailchangerecovery.ID(change.RecoveryID), emailchangerecovery.UserID(change.UserID)).SetExpiresAt(l.users.now().Add(notMeLinkTTL)).Save(ctx)
+	if err != nil || n == 0 {
+		return "", err
+	}
+	return l.tokens.Mint(authtoken.PurposeUndoEmailChange, change.UserID, "", notMeLinkTTL, map[string]string{claimEmail: change.Email, claimRecovery: strconv.FormatInt(change.RecoveryID, 10)})
+}
+
+// UndoEmailChange spends the change's recovery and those issued after it. Earlier mailboxes
+// retain their own recovery even when a later mailbox has already used its link.
+func (l *Links) UndoEmailChange(ctx context.Context, token string) error {
+	uid, extra, err := l.tokens.Parse(token, authtoken.PurposeUndoEmailChange, func(int64) (string, error) { return "", nil })
+	if err != nil {
+		return ErrConfirmLinkInvalid
+	}
+	recoveryID, err := strconv.ParseInt(extra[claimRecovery], 10, 64)
+	if err != nil {
+		return ErrConfirmLinkInvalid
+	}
+	return l.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		if _, err := l.users.LockIn(ctx, tx, uid); err != nil {
+			if ent.IsNotFound(err) {
+				return ErrConfirmLinkInvalid
+			}
+			return err
+		}
+		n, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.ID(recoveryID)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return ErrConfirmLinkInvalid
+		}
+		if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.IDGT(recoveryID)).Exec(ctx); err != nil {
+			return err
+		}
+		err = constraints.Write(ctx, tx, func() error {
+			return tx.User.UpdateOneID(uid).SetEmail(extra[claimEmail]).ClearPasswordHash().AddSessionEpoch(1).Exec(ctx)
+		})
+		if errors.Is(err, ErrEmailTaken) {
+			return ErrConfirmLinkInvalid
+		}
+		return err
+	})
 }

@@ -16,7 +16,7 @@ import (
 // Contact: Erasure leaves their jobs queued (PurgeEventJobs).
 var notAContact = []string{
 	events.NameInvitationCreated, events.NameUserAddressClaimed, events.NameUserDeleted,
-	events.NameUserDeletionRequested, events.NameUserEmailChangeRequested, events.NameUserIdentityLinked,
+	events.NameUserDeletionRequested, events.NameUserEmailChangeRequested, events.NameUserEmailChanged, events.NameUserPasswordChanged, events.NameUserIdentityLinked,
 	events.NameUserPasskeyAdded, events.NameUserPasskeyRemoved, events.NameUserPasswordResetRequested,
 	events.NameUserSecondFactorReset, events.NameUserSignedUp, events.NameUserVerificationRequested,
 }

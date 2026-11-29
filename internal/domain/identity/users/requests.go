@@ -118,7 +118,7 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 	if taken {
 		r.publish(ctx, &events.AddressClaimed{Email: newEmail, Deliver: granted})
 	} else {
-		r.publish(ctx, &events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail, Deliver: granted})
+		r.publish(ctx, &events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail, SessionEpoch: u.SessionEpoch, Deliver: granted})
 	}
 	return nil
 }

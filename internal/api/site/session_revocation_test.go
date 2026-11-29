@@ -60,6 +60,10 @@ func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
 		`{"currentPassword":"`+fixtures.OwnerJohnPassword+`","newPassword":"brandnewpass1"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
+	messages := env.SystemMail.Messages()
+	require.Len(t, messages, 1)
+	assert.Equal(t, fixtures.OwnerJohnEmail, messages[0].To)
+	assert.Contains(t, messages[0].Text, "reset your password")
 	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other), "another device's session")
 	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, acting), "the acting cookie as it was sent")
 	fresh := reissued(t, res)
@@ -118,6 +122,12 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 
 	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other), "another device's session")
 	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, acting), "the acting cookie as it was sent")
+	messages := env.SystemMail.Messages()
+	require.Len(t, messages, 2)
+	assert.Equal(t, fixtures.OwnerJohnEmail, messages[1].To)
+	assert.Contains(t, messages[1].Text, "m***@e***.com")
+	assert.NotContains(t, messages[1].Text, "moved@example.com")
+	assert.NotContains(t, messages[1].Text, "token=", "old address was never proven")
 	fresh := reissued(t, res)
 	require.NotEmpty(t, fresh, "the confirming session is reissued in the same response")
 	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, fresh))
@@ -161,6 +171,7 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	require.NotNil(t, cleared, "the acting browser's cookie is cleared")
 	assert.Empty(t, cleared.Value)
 	assert.Negative(t, cleared.MaxAge)
+	assert.Empty(t, env.SystemMail.Messages())
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserSignOutEverywhere)
 	require.Len(t, got, 1)

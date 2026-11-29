@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
@@ -1021,6 +1022,21 @@ func init() {
 	downloadlinkDescSessionHash := downloadlinkFields[3].Descriptor()
 	// downloadlink.SessionHashValidator is a validator for the "session_hash" field. It is called by the builders before save.
 	downloadlink.SessionHashValidator = downloadlinkDescSessionHash.Validators[0].(func(string) error)
+	emailchangerecoveryMixin := schema.EmailChangeRecovery{}.Mixin()
+	emailchangerecoveryMixinFields0 := emailchangerecoveryMixin[0].Fields()
+	_ = emailchangerecoveryMixinFields0
+	emailchangerecoveryFields := schema.EmailChangeRecovery{}.Fields()
+	_ = emailchangerecoveryFields
+	// emailchangerecoveryDescCreatedAt is the schema descriptor for created_at field.
+	emailchangerecoveryDescCreatedAt := emailchangerecoveryMixinFields0[0].Descriptor()
+	// emailchangerecovery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailchangerecovery.DefaultCreatedAt = emailchangerecoveryDescCreatedAt.Default.(func() time.Time)
+	// emailchangerecoveryDescUpdatedAt is the schema descriptor for updated_at field.
+	emailchangerecoveryDescUpdatedAt := emailchangerecoveryMixinFields0[1].Descriptor()
+	// emailchangerecovery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailchangerecovery.DefaultUpdatedAt = emailchangerecoveryDescUpdatedAt.Default.(func() time.Time)
+	// emailchangerecovery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailchangerecovery.UpdateDefaultUpdatedAt = emailchangerecoveryDescUpdatedAt.UpdateDefault.(func() time.Time)
 	emailtemplateMixin := schema.EmailTemplate{}.Mixin()
 	emailtemplateMixinFields0 := emailtemplateMixin[0].Fields()
 	_ = emailtemplateMixinFields0

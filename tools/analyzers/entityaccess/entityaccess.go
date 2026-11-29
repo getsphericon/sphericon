@@ -104,6 +104,7 @@ var owners = map[string]string{
 	"CustomField":                   "internal/domain/contacts/contacts",
 	"DefaultSendCap":                "internal/domain/identity/suspension",
 	"DownloadLink":                  "internal/domain/identity/downloadlinks",
+	"EmailChangeRecovery":           "internal/domain/identity/users",
 	"EmailTemplate":                 "internal/domain/content/emailtemplates",
 	"EmailTemplateAuthor":           "internal/domain/content/emailtemplates",
 	"EmailTemplateTransactionalUse": "internal/domain/content/emailtemplates",

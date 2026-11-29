@@ -3372,6 +3372,13 @@ export const zSiteTransactionalEmailStatus = z.enum([
 ]);
 
 /**
+ * Restore the login address using the recovery link mailed to the former address.
+ */
+export const zSiteUndoEmailChangeInput = z.strictObject({
+  token: z.string()
+});
+
+/**
  * Set up the confirmation email
  */
 export const zSiteUpdateConfirmationEmailInput = z.strictObject({
@@ -7861,6 +7868,8 @@ export const zSiteAuthSigninStartQuery = z.object({
  * as the `default` response (ADR 0103).
  */
 export const zSiteAuthSigninStartResponse = zProblemDetails;
+
+export const zSiteAuthUndoEmailChangeBody = zSiteUndoEmailChangeInput;
 
 export const zSiteAuthVerifyEmailBody = zSiteVerifyEmailInput;
 

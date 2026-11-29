@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
@@ -169,6 +170,7 @@ const (
 	TypeCustomField                   = "CustomField"
 	TypeDefaultSendCap                = "DefaultSendCap"
 	TypeDownloadLink                  = "DownloadLink"
+	TypeEmailChangeRecovery           = "EmailChangeRecovery"
 	TypeEmailTemplate                 = "EmailTemplate"
 	TypeEmailTemplateAuthor           = "EmailTemplateAuthor"
 	TypeEmailTemplateTransactionalUse = "EmailTemplateTransactionalUse"
@@ -40968,6 +40970,579 @@ func (m *DownloadLinkMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown DownloadLink edge %s", name)
+}
+
+// EmailChangeRecoveryMutation represents an operation that mutates the EmailChangeRecovery nodes in the graph.
+type EmailChangeRecoveryMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	expires_at    *time.Time
+	clearedFields map[string]struct{}
+	user          *int64
+	cleareduser   bool
+	done          bool
+	oldValue      func(context.Context) (*EmailChangeRecovery, error)
+	predicates    []predicate.EmailChangeRecovery
+}
+
+var _ ent.Mutation = (*EmailChangeRecoveryMutation)(nil)
+
+// emailchangerecoveryOption allows management of the mutation configuration using functional options.
+type emailchangerecoveryOption func(*EmailChangeRecoveryMutation)
+
+// newEmailChangeRecoveryMutation creates new mutation for the EmailChangeRecovery entity.
+func newEmailChangeRecoveryMutation(c config, op Op, opts ...emailchangerecoveryOption) *EmailChangeRecoveryMutation {
+	m := &EmailChangeRecoveryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeEmailChangeRecovery,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withEmailChangeRecoveryID sets the ID field of the mutation.
+func withEmailChangeRecoveryID(id int64) emailchangerecoveryOption {
+	return func(m *EmailChangeRecoveryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EmailChangeRecovery
+		)
+		m.oldValue = func(ctx context.Context) (*EmailChangeRecovery, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EmailChangeRecovery.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEmailChangeRecovery sets the old EmailChangeRecovery of the mutation.
+func withEmailChangeRecovery(node *EmailChangeRecovery) emailchangerecoveryOption {
+	return func(m *EmailChangeRecoveryMutation) {
+		m.oldValue = func(context.Context) (*EmailChangeRecovery, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EmailChangeRecoveryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EmailChangeRecoveryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EmailChangeRecovery entities.
+func (m *EmailChangeRecoveryMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EmailChangeRecoveryMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EmailChangeRecoveryMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().EmailChangeRecovery.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *EmailChangeRecoveryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *EmailChangeRecoveryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EmailChangeRecovery entity.
+// If the EmailChangeRecovery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailChangeRecoveryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *EmailChangeRecoveryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *EmailChangeRecoveryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *EmailChangeRecoveryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EmailChangeRecovery entity.
+// If the EmailChangeRecovery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailChangeRecoveryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *EmailChangeRecoveryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *EmailChangeRecoveryMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *EmailChangeRecoveryMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the EmailChangeRecovery entity.
+// If the EmailChangeRecovery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailChangeRecoveryMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *EmailChangeRecoveryMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[emailchangerecovery.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *EmailChangeRecoveryMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[emailchangerecovery.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *EmailChangeRecoveryMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, emailchangerecovery.FieldExpiresAt)
+}
+
+// SetUserID sets the "user_id" field.
+func (m *EmailChangeRecoveryMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *EmailChangeRecoveryMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the EmailChangeRecovery entity.
+// If the EmailChangeRecovery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailChangeRecoveryMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *EmailChangeRecoveryMutation) ResetUserID() {
+	m.user = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *EmailChangeRecoveryMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[emailchangerecovery.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *EmailChangeRecoveryMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *EmailChangeRecoveryMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *EmailChangeRecoveryMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the EmailChangeRecoveryMutation builder.
+func (m *EmailChangeRecoveryMutation) Where(ps ...predicate.EmailChangeRecovery) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the EmailChangeRecoveryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *EmailChangeRecoveryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.EmailChangeRecovery, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *EmailChangeRecoveryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *EmailChangeRecoveryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (EmailChangeRecovery).
+func (m *EmailChangeRecoveryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *EmailChangeRecoveryMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, emailchangerecovery.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, emailchangerecovery.FieldUpdatedAt)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, emailchangerecovery.FieldExpiresAt)
+	}
+	if m.user != nil {
+		fields = append(fields, emailchangerecovery.FieldUserID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *EmailChangeRecoveryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case emailchangerecovery.FieldCreatedAt:
+		return m.CreatedAt()
+	case emailchangerecovery.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case emailchangerecovery.FieldExpiresAt:
+		return m.ExpiresAt()
+	case emailchangerecovery.FieldUserID:
+		return m.UserID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EmailChangeRecoveryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case emailchangerecovery.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case emailchangerecovery.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case emailchangerecovery.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case emailchangerecovery.FieldUserID:
+		return m.OldUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown EmailChangeRecovery field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailChangeRecoveryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case emailchangerecovery.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case emailchangerecovery.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case emailchangerecovery.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case emailchangerecovery.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *EmailChangeRecoveryMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *EmailChangeRecoveryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *EmailChangeRecoveryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *EmailChangeRecoveryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(emailchangerecovery.FieldExpiresAt) {
+		fields = append(fields, emailchangerecovery.FieldExpiresAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *EmailChangeRecoveryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *EmailChangeRecoveryMutation) ClearField(name string) error {
+	switch name {
+	case emailchangerecovery.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *EmailChangeRecoveryMutation) ResetField(name string) error {
+	switch name {
+	case emailchangerecovery.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case emailchangerecovery.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case emailchangerecovery.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case emailchangerecovery.FieldUserID:
+		m.ResetUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *EmailChangeRecoveryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, emailchangerecovery.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *EmailChangeRecoveryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case emailchangerecovery.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *EmailChangeRecoveryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *EmailChangeRecoveryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *EmailChangeRecoveryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, emailchangerecovery.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *EmailChangeRecoveryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case emailchangerecovery.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *EmailChangeRecoveryMutation) ClearEdge(name string) error {
+	switch name {
+	case emailchangerecovery.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *EmailChangeRecoveryMutation) ResetEdge(name string) error {
+	switch name {
+	case emailchangerecovery.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown EmailChangeRecovery edge %s", name)
 }
 
 // EmailTemplateMutation represents an operation that mutates the EmailTemplate nodes in the graph.
@@ -98627,49 +99202,52 @@ func (m *UsageMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op                            Op
-	typ                           string
-	id                            *int64
-	created_at                    *time.Time
-	updated_at                    *time.Time
-	name                          *string
-	email                         *string
-	password_hash                 *string
-	email_verified_at             *time.Time
-	email_proven_at               *time.Time
-	session_epoch                 *int64
-	addsession_epoch              *int64
-	signup_survey_due_at          *time.Time
-	timezone                      *string
-	regional_format               *string
-	feed_position                 *int64
-	addfeed_position              *int64
-	clearedFields                 map[string]struct{}
-	memberships                   map[int64]struct{}
-	removedmemberships            map[int64]struct{}
-	clearedmemberships            bool
-	sent_invitations              map[int64]struct{}
-	removedsent_invitations       map[int64]struct{}
-	clearedsent_invitations       bool
-	second_factor                 *int64
-	clearedsecond_factor          bool
-	recovery_codes                map[int64]struct{}
-	removedrecovery_codes         map[int64]struct{}
-	clearedrecovery_codes         bool
-	passkeys                      map[int64]struct{}
-	removedpasskeys               map[int64]struct{}
-	clearedpasskeys               bool
-	identities                    map[int64]struct{}
-	removedidentities             map[int64]struct{}
-	clearedidentities             bool
-	signup_survey_response        *int64
-	clearedsignup_survey_response bool
-	consent_records               map[int64]struct{}
-	removedconsent_records        map[int64]struct{}
-	clearedconsent_records        bool
-	done                          bool
-	oldValue                      func(context.Context) (*User, error)
-	predicates                    []predicate.User
+	op                             Op
+	typ                            string
+	id                             *int64
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	name                           *string
+	email                          *string
+	password_hash                  *string
+	email_verified_at              *time.Time
+	email_proven_at                *time.Time
+	session_epoch                  *int64
+	addsession_epoch               *int64
+	signup_survey_due_at           *time.Time
+	timezone                       *string
+	regional_format                *string
+	feed_position                  *int64
+	addfeed_position               *int64
+	clearedFields                  map[string]struct{}
+	memberships                    map[int64]struct{}
+	removedmemberships             map[int64]struct{}
+	clearedmemberships             bool
+	sent_invitations               map[int64]struct{}
+	removedsent_invitations        map[int64]struct{}
+	clearedsent_invitations        bool
+	second_factor                  *int64
+	clearedsecond_factor           bool
+	email_change_recoveries        map[int64]struct{}
+	removedemail_change_recoveries map[int64]struct{}
+	clearedemail_change_recoveries bool
+	recovery_codes                 map[int64]struct{}
+	removedrecovery_codes          map[int64]struct{}
+	clearedrecovery_codes          bool
+	passkeys                       map[int64]struct{}
+	removedpasskeys                map[int64]struct{}
+	clearedpasskeys                bool
+	identities                     map[int64]struct{}
+	removedidentities              map[int64]struct{}
+	clearedidentities              bool
+	signup_survey_response         *int64
+	clearedsignup_survey_response  bool
+	consent_records                map[int64]struct{}
+	removedconsent_records         map[int64]struct{}
+	clearedconsent_records         bool
+	done                           bool
+	oldValue                       func(context.Context) (*User, error)
+	predicates                     []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -99473,6 +100051,60 @@ func (m *UserMutation) ResetSecondFactor() {
 	m.clearedsecond_factor = false
 }
 
+// AddEmailChangeRecoveryIDs adds the "email_change_recoveries" edge to the EmailChangeRecovery entity by ids.
+func (m *UserMutation) AddEmailChangeRecoveryIDs(ids ...int64) {
+	if m.email_change_recoveries == nil {
+		m.email_change_recoveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.email_change_recoveries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEmailChangeRecoveries clears the "email_change_recoveries" edge to the EmailChangeRecovery entity.
+func (m *UserMutation) ClearEmailChangeRecoveries() {
+	m.clearedemail_change_recoveries = true
+}
+
+// EmailChangeRecoveriesCleared reports if the "email_change_recoveries" edge to the EmailChangeRecovery entity was cleared.
+func (m *UserMutation) EmailChangeRecoveriesCleared() bool {
+	return m.clearedemail_change_recoveries
+}
+
+// RemoveEmailChangeRecoveryIDs removes the "email_change_recoveries" edge to the EmailChangeRecovery entity by IDs.
+func (m *UserMutation) RemoveEmailChangeRecoveryIDs(ids ...int64) {
+	if m.removedemail_change_recoveries == nil {
+		m.removedemail_change_recoveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.email_change_recoveries, ids[i])
+		m.removedemail_change_recoveries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEmailChangeRecoveries returns the removed IDs of the "email_change_recoveries" edge to the EmailChangeRecovery entity.
+func (m *UserMutation) RemovedEmailChangeRecoveriesIDs() (ids []int64) {
+	for id := range m.removedemail_change_recoveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EmailChangeRecoveriesIDs returns the "email_change_recoveries" edge IDs in the mutation.
+func (m *UserMutation) EmailChangeRecoveriesIDs() (ids []int64) {
+	for id := range m.email_change_recoveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEmailChangeRecoveries resets all changes to the "email_change_recoveries" edge.
+func (m *UserMutation) ResetEmailChangeRecoveries() {
+	m.email_change_recoveries = nil
+	m.clearedemail_change_recoveries = false
+	m.removedemail_change_recoveries = nil
+}
+
 // AddRecoveryCodeIDs adds the "recovery_codes" edge to the RecoveryCode entity by ids.
 func (m *UserMutation) AddRecoveryCodeIDs(ids ...int64) {
 	if m.recovery_codes == nil {
@@ -100114,7 +100746,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.memberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -100123,6 +100755,9 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.second_factor != nil {
 		edges = append(edges, user.EdgeSecondFactor)
+	}
+	if m.email_change_recoveries != nil {
+		edges = append(edges, user.EdgeEmailChangeRecoveries)
 	}
 	if m.recovery_codes != nil {
 		edges = append(edges, user.EdgeRecoveryCodes)
@@ -100162,6 +100797,12 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 		if id := m.second_factor; id != nil {
 			return []ent.Value{*id}
 		}
+	case user.EdgeEmailChangeRecoveries:
+		ids := make([]ent.Value, 0, len(m.email_change_recoveries))
+		for id := range m.email_change_recoveries {
+			ids = append(ids, id)
+		}
+		return ids
 	case user.EdgeRecoveryCodes:
 		ids := make([]ent.Value, 0, len(m.recovery_codes))
 		for id := range m.recovery_codes {
@@ -100196,12 +100837,15 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedmemberships != nil {
 		edges = append(edges, user.EdgeMemberships)
 	}
 	if m.removedsent_invitations != nil {
 		edges = append(edges, user.EdgeSentInvitations)
+	}
+	if m.removedemail_change_recoveries != nil {
+		edges = append(edges, user.EdgeEmailChangeRecoveries)
 	}
 	if m.removedrecovery_codes != nil {
 		edges = append(edges, user.EdgeRecoveryCodes)
@@ -100231,6 +100875,12 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 	case user.EdgeSentInvitations:
 		ids := make([]ent.Value, 0, len(m.removedsent_invitations))
 		for id := range m.removedsent_invitations {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeEmailChangeRecoveries:
+		ids := make([]ent.Value, 0, len(m.removedemail_change_recoveries))
+		for id := range m.removedemail_change_recoveries {
 			ids = append(ids, id)
 		}
 		return ids
@@ -100264,7 +100914,7 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedmemberships {
 		edges = append(edges, user.EdgeMemberships)
 	}
@@ -100273,6 +100923,9 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedsecond_factor {
 		edges = append(edges, user.EdgeSecondFactor)
+	}
+	if m.clearedemail_change_recoveries {
+		edges = append(edges, user.EdgeEmailChangeRecoveries)
 	}
 	if m.clearedrecovery_codes {
 		edges = append(edges, user.EdgeRecoveryCodes)
@@ -100302,6 +100955,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedsent_invitations
 	case user.EdgeSecondFactor:
 		return m.clearedsecond_factor
+	case user.EdgeEmailChangeRecoveries:
+		return m.clearedemail_change_recoveries
 	case user.EdgeRecoveryCodes:
 		return m.clearedrecovery_codes
 	case user.EdgePasskeys:
@@ -100342,6 +100997,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeSecondFactor:
 		m.ResetSecondFactor()
+		return nil
+	case user.EdgeEmailChangeRecoveries:
+		m.ResetEmailChangeRecoveries()
 		return nil
 	case user.EdgeRecoveryCodes:
 		m.ResetRecoveryCodes()

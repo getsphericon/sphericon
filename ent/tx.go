@@ -76,6 +76,8 @@ type Tx struct {
 	DefaultSendCap *DefaultSendCapClient
 	// DownloadLink is the client for interacting with the DownloadLink builders.
 	DownloadLink *DownloadLinkClient
+	// EmailChangeRecovery is the client for interacting with the EmailChangeRecovery builders.
+	EmailChangeRecovery *EmailChangeRecoveryClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
 	// EmailTemplateAuthor is the client for interacting with the EmailTemplateAuthor builders.
@@ -374,6 +376,7 @@ func (tx *Tx) init() {
 	tx.CustomField = NewCustomFieldClient(tx.config)
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)
+	tx.EmailChangeRecovery = NewEmailChangeRecoveryClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
 	tx.EmailTemplateAuthor = NewEmailTemplateAuthorClient(tx.config)
 	tx.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(tx.config)

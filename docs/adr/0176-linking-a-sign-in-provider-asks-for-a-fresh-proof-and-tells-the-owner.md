@@ -4,6 +4,9 @@ status: accepted
 
 # Linking a Sign-in provider asks for a fresh proof and tells the owner
 
+> Amended by [[0198-account-notices-for-email-and-password-changes]] for the Notices sent after
+> the login address or password changes.
+
 > Amends [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (linking while
 > signed in).
 

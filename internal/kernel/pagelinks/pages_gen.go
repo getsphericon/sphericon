@@ -129,6 +129,11 @@ func SignupSurvey() applink.Link {
 	return applink.NewEndpoint("/signup-survey").Link()
 }
 
+// UndoEmailChange is the link of the app's page /undo-email-change.
+func UndoEmailChange() applink.Link {
+	return applink.NewEndpoint("/undo-email-change").Link()
+}
+
 // Unsubscribe is the link of the app's page /unsubscribe.
 func Unsubscribe() applink.Link {
 	return applink.NewEndpoint("/unsubscribe").Link()

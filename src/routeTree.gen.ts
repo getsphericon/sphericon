@@ -25,6 +25,7 @@ import { Route as SignUpRouteImport } from './routes/sign-up.tsx'
 import { Route as SigninNotMeRouteImport } from './routes/signin-not-me.tsx'
 import { Route as SigninPendingRouteImport } from './routes/signin-pending.tsx'
 import { Route as SignupSurveyRouteImport } from './routes/signup-survey.tsx'
+import { Route as UndoEmailChangeRouteImport } from './routes/undo-email-change.tsx'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe.tsx'
 import { Route as UnsubscribedRouteImport } from './routes/unsubscribed.tsx'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email.tsx'
@@ -193,6 +194,13 @@ const SignupSurveyRoute = SignupSurveyRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/signup-survey.lazy.tsx').then((d) => d.Route),
+)
+const UndoEmailChangeRoute = UndoEmailChangeRouteImport.update({
+  id: '/undo-email-change',
+  path: '/undo-email-change',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/undo-email-change.lazy.tsx').then((d) => d.Route),
 )
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -867,6 +875,7 @@ export interface FileRoutesByFullPath {
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
+  '/undo-email-change': typeof UndoEmailChangeRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -952,6 +961,7 @@ export interface FileRoutesByTo {
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
+  '/undo-email-change': typeof UndoEmailChangeRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -1035,6 +1045,7 @@ export interface FileRoutesById {
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
+  '/undo-email-change': typeof UndoEmailChangeRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -1125,6 +1136,7 @@ export interface FileRouteTypes {
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
+    | '/undo-email-change'
     | '/unsubscribe'
     | '/unsubscribed'
     | '/verify-email'
@@ -1210,6 +1222,7 @@ export interface FileRouteTypes {
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
+    | '/undo-email-change'
     | '/unsubscribe'
     | '/unsubscribed'
     | '/verify-email'
@@ -1292,6 +1305,7 @@ export interface FileRouteTypes {
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
+    | '/undo-email-change'
     | '/unsubscribe'
     | '/unsubscribed'
     | '/verify-email'
@@ -1381,6 +1395,7 @@ export interface RootRouteChildren {
   SigninNotMeRoute: typeof SigninNotMeRoute
   SigninPendingRoute: typeof SigninPendingRoute
   SignupSurveyRoute: typeof SignupSurveyRoute
+  UndoEmailChangeRoute: typeof UndoEmailChangeRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UnsubscribedRoute: typeof UnsubscribedRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
@@ -1497,6 +1512,13 @@ declare module '@tanstack/react-router' {
       path: '/signup-survey'
       fullPath: '/signup-survey'
       preLoaderRoute: typeof SignupSurveyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/undo-email-change': {
+      id: '/undo-email-change'
+      path: '/undo-email-change'
+      fullPath: '/undo-email-change'
+      preLoaderRoute: typeof UndoEmailChangeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unsubscribe': {
@@ -2266,6 +2288,7 @@ const rootRouteChildren: RootRouteChildren = {
   SigninNotMeRoute: SigninNotMeRoute,
   SigninPendingRoute: SigninPendingRoute,
   SignupSurveyRoute: SignupSurveyRoute,
+  UndoEmailChangeRoute: UndoEmailChangeRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UnsubscribedRoute: UnsubscribedRoute,
   VerifyEmailRoute: VerifyEmailRoute,

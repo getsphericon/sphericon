@@ -26,7 +26,10 @@ func TestCreatingAUserWithATakenAddressIsRefused(t *testing.T) {
 func TestChangingTheEmailToATakenAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*users.Module](env).ChangeEmail(t.Context(), fixtures.MemberMaryID, fixtures.OwnerJohnEmail)
+	usersModule := testhelper.Module[*users.Module](env)
+	before, err := usersModule.User(t.Context(), fixtures.MemberMaryID)
+	require.NoError(t, err)
+	_, err = usersModule.ChangeEmail(t.Context(), before, fixtures.OwnerJohnEmail)
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)
 	mary, err := env.DB.User.Get(t.Context(), fixtures.MemberMaryID)

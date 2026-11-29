@@ -2,6 +2,7 @@ import { Card, Loader, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 
+import type { Route as forgotPasswordRoute } from '../routes/forgot-password.tsx'
 import { Route as loginRoute } from '../routes/login.tsx'
 import { oneShotTokenQuery } from '../utils/oneShotToken.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
@@ -13,13 +14,14 @@ interface OneShotLinkCopy {
   working: string
   successTitle: string
   successBody: string
-  goToLogin: string
+  actionLabel: string
   errorTitle: string
   errorBody: string
 }
 
 interface OneShotLinkProps {
   // The mutation key of the operation the link's token is sent to, which names the token.
+  successRoute?: typeof loginRoute.to | typeof forgotPasswordRoute.to
   queryKey: QueryKey
   // Sends the token, throwing on a refusal.
   send: () => Promise<unknown>
@@ -40,7 +42,7 @@ function Refused({ copy }: { copy: OneShotLinkCopy }) {
 }
 
 // Opening the link is the action: the page reads what its token yields, once.
-function Answer({ queryKey, send, copy }: OneShotLinkProps) {
+function Answer({ queryKey, send, copy, successRoute = loginRoute.to }: OneShotLinkProps) {
   const { data: accepted } = useSuspenseQuery(
     oneShotTokenQuery(
       queryKey,
@@ -62,8 +64,8 @@ function Answer({ queryKey, send, copy }: OneShotLinkProps) {
       <Text c="dimmed" ta="center">
         {copy.successBody}
       </Text>
-      <AnchorLink to={loginRoute.to} size="sm" mt="md">
-        {copy.goToLogin}
+      <AnchorLink to={successRoute} size="sm" mt="md">
+        {copy.actionLabel}
       </AnchorLink>
     </>
   )
