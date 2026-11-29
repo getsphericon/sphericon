@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -54274,6 +54275,681 @@ const (
 	RoleOf_JoinDomainScopedUpdate_Modify = RoleStep
 	RoleOf_JoinDomainScopedUpdate_Save   = RoleStep
 	RoleOf_JoinDomainScopedUpdate_Exec   = RoleStep
+)
+
+// KnownHostScoped reaches KnownHost entities of one Workspace.
+type KnownHostScoped struct{ s *Scoped }
+
+// KnownHost returns the KnownHost entities of the Workspace.
+func (s *Scoped) KnownHost() *KnownHostScoped { return &KnownHostScoped{s: s} }
+
+const (
+	TypeOf_KnownHostScoped             = TypeWrapper
+	EntityOf_KnownHostScoped           = "KnownHost"
+	RoleOf_Scoped_KnownHost            = RoleNone
+	RoleOf_KnownHostScoped_Query       = RoleRead
+	RoleOf_KnownHostScoped_Get         = RoleRead
+	RoleOf_KnownHostScoped_DeleteOneID = RoleStart
+	RoleOf_KnownHostScoped_UpdateOneID = RoleStart
+	RoleOf_KnownHostScoped_Delete      = RoleStart
+	RoleOf_KnownHostScoped_Create      = RoleStart
+	RoleOf_KnownHostScoped_CreateBulk  = RoleStart
+	RoleOf_KnownHostScoped_Update      = RoleStart
+)
+
+// inKnownHost confines predicates of KnownHost rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inKnownHost(ps ...predicate.KnownHost) []predicate.KnownHost {
+	return append([]predicate.KnownHost{knownhost.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a KnownHost query already confined to the Workspace.
+func (t *KnownHostScoped) Query() *KnownHostQuery {
+	return t.s.c.KnownHost.Query().Where(t.s.inKnownHost()...)
+}
+
+// Get returns the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) Get(ctx context.Context, id int64) (*KnownHost, error) {
+	return t.Query().Where(knownhost.ID(id)).Only(ctx)
+}
+
+// writeKnownHost runs a write of KnownHost rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeKnownHost(ctx context.Context, verb string, where []predicate.KnownHost, unchanged unchangedRows, run func(s *Scoped) (wrote[KnownHost], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkKnownHost verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkKnownHost(ctx context.Context, ms ...*KnownHostMutation) error {
+	return nil
+}
+
+// KnownHostScopedDeleteOne deletes one KnownHost: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type KnownHostScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.KnownHost
+}
+
+// DeleteOneID deletes the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) DeleteOneID(id int64) *KnownHostScopedDeleteOne {
+	return &KnownHostScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *KnownHostScopedDeleteOne) Where(ps ...predicate.KnownHost) *KnownHostScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_KnownHostScopedDeleteOne       = TypeScopedDelete
+	EntityOf_KnownHostScopedDeleteOne     = "KnownHost"
+	RoleOf_KnownHostScopedDeleteOne_Where = RoleStep
+	RoleOf_KnownHostScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *KnownHostScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inKnownHost(x.where...)
+	return x.s.writeKnownHost(ctx, "delete", append([]predicate.KnownHost{knownhost.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		return wrote[KnownHost]{gone: true}, s.c.KnownHost.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// KnownHostScopedDelete deletes the KnownHost rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type KnownHostScopedDelete struct {
+	s     *Scoped
+	where []predicate.KnownHost
+}
+
+// Delete deletes the KnownHost entities of the Workspace that match the predicates.
+func (t *KnownHostScoped) Delete() *KnownHostScopedDelete {
+	return &KnownHostScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *KnownHostScopedDelete) Where(ps ...predicate.KnownHost) *KnownHostScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_KnownHostScopedDelete       = TypeScopedDelete
+	EntityOf_KnownHostScopedDelete     = "KnownHost"
+	RoleOf_KnownHostScopedDelete_Where = RoleStep
+	RoleOf_KnownHostScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *KnownHostScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inKnownHost(x.where...)
+	var n int
+	err := x.s.writeKnownHost(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		var err error
+		n, err = s.c.KnownHost.Delete().Where(where...).Exec(ctx)
+		return wrote[KnownHost]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// KnownHostScopedCreate creates a KnownHost of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type KnownHostScopedCreate struct {
+	s   *Scoped
+	set []func(*KnownHostCreate)
+}
+
+// Create starts a KnownHost in the Workspace.
+func (t *KnownHostScoped) Create() *KnownHostScopedCreate {
+	return &KnownHostScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *KnownHostScopedCreate) raw(s *Scoped) *KnownHostCreate {
+	b := s.c.KnownHost.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *KnownHostScopedCreate) build(ctx context.Context, s *Scoped) (*KnownHostCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *KnownHostScopedCreate) SetCreatedAt(v time.Time) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableCreatedAt(v *time.Time) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedCreate) SetUpdatedAt(v time.Time) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableUpdatedAt(v *time.Time) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetHost sets the "host" field.
+func (x *KnownHostScopedCreate) SetHost(v string) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetHost(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetHost = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *KnownHostScopedCreate) SetUserID(v int64) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *KnownHostScopedCreate) SetNillableUserID(v *int64) *KnownHostScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetNillableUserID = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *KnownHostScopedCreate) SetUser(v *User) *KnownHostScopedCreate {
+	x.set = append(x.set, func(b *KnownHostCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedCreate_SetUser = RoleStep
+
+const (
+	TypeOf_KnownHostScopedCreate                        = TypeScopedCreate
+	EntityOf_KnownHostScopedCreate                      = "KnownHost"
+	RoleOf_KnownHostScopedCreate_Save                   = RoleStep
+	RoleOf_KnownHostScopedCreate_Exec                   = RoleStep
+	RoleOf_KnownHostScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_KnownHostScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the KnownHost.
+func (x *KnownHostScopedCreate) Save(ctx context.Context) (*KnownHost, error) {
+	var created *KnownHost
+	err := x.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *KnownHostScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// KnownHostScopedCreateBulk creates several KnownHost entities of one Workspace at once.
+type KnownHostScopedCreateBulk struct {
+	s  *Scoped
+	xs []*KnownHostScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *KnownHostScoped) CreateBulk(xs ...*KnownHostScopedCreate) *KnownHostScopedCreateBulk {
+	return &KnownHostScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *KnownHostScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("KnownHost: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *KnownHostScopedCreateBulk) build(ctx context.Context, s *Scoped) (*KnownHostCreateBulk, error) {
+	builders := make([]*KnownHostCreate, len(b.xs))
+	ms := make([]*KnownHostMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkKnownHost(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.KnownHost.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the KnownHost entities.
+func (b *KnownHostScopedCreateBulk) Save(ctx context.Context) ([]*KnownHost, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*KnownHost
+	err := b.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *KnownHostScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_KnownHostScopedCreateBulk                 = "KnownHost"
+	RoleOf_KnownHostScopedCreateBulk_Save              = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_Exec              = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// KnownHostScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type KnownHostScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_KnownHostScopedUpsert   = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsert = "KnownHost"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *KnownHostScopedUpsert) SetUpdatedAt(v time.Time) *KnownHostScopedUpsert {
+	u.u.Set(knownhost.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_KnownHostScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *KnownHostScopedUpsert) UpdateUpdatedAt() *KnownHostScopedUpsert {
+	u.u.SetExcluded(knownhost.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_KnownHostScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// KnownHostScopedUpsertOne is the "upsert" of one KnownHost: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type KnownHostScopedUpsertOne struct {
+	x        *KnownHostScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*KnownHostUpsertOne)
+}
+
+const (
+	TypeOf_KnownHostScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsertOne               = "KnownHost"
+	RoleOf_KnownHostScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Update          = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_Exec            = RoleStep
+	RoleOf_KnownHostScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *KnownHostScopedCreate) OnConflictColumns(columns ...string) *KnownHostScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *KnownHostScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *KnownHostScopedUpsertOne {
+	return &KnownHostScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *KnownHostScopedUpsertOne) UpdateNewValues() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *KnownHostScopedUpsertOne) Ignore() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *KnownHostScopedUpsertOne) DoNothing() *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *KnownHostScopedUpsertOne) Update(set func(*KnownHostScopedUpsert)) *KnownHostScopedUpsertOne {
+	u.set = append(u.set, func(r *KnownHostUpsertOne) {
+		r.Update(func(s *KnownHostUpsert) { set(&KnownHostScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *KnownHostScopedUpsertOne) build(ctx context.Context, s *Scoped) (*KnownHostUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *KnownHostScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *KnownHostScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		return wrote[KnownHost]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// KnownHostScopedUpsertBulk is the "upsert" of several KnownHost entities.
+type KnownHostScopedUpsertBulk struct {
+	b        *KnownHostScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*KnownHostUpsertBulk)
+}
+
+const (
+	TypeOf_KnownHostScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_KnownHostScopedUpsertBulk               = "KnownHost"
+	RoleOf_KnownHostScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Update          = RoleStep
+	RoleOf_KnownHostScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *KnownHostScopedCreateBulk) OnConflictColumns(columns ...string) *KnownHostScopedUpsertBulk {
+	return &KnownHostScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *KnownHostScopedUpsertBulk) UpdateNewValues() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *KnownHostScopedUpsertBulk) Ignore() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *KnownHostScopedUpsertBulk) DoNothing() *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *KnownHostScopedUpsertBulk) Update(set func(*KnownHostScopedUpsert)) *KnownHostScopedUpsertBulk {
+	u.set = append(u.set, func(r *KnownHostUpsertBulk) {
+		r.Update(func(s *KnownHostUpsert) { set(&KnownHostScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *KnownHostScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeKnownHost(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[KnownHost]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// KnownHostScopedUpdateOne updates one KnownHost. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type KnownHostScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.KnownHost
+	set   []func(*KnownHostUpdateOne)
+}
+
+// UpdateOneID updates the KnownHost with the id; a row of another Workspace is not found.
+func (t *KnownHostScoped) UpdateOneID(id int64) *KnownHostScopedUpdateOne {
+	return &KnownHostScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *KnownHostScopedUpdateOne) Where(ps ...predicate.KnownHost) *KnownHostScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedUpdateOne) SetUpdatedAt(v time.Time) *KnownHostScopedUpdateOne {
+	x.set = append(x.set, func(b *KnownHostUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the KnownHost.
+func (x *KnownHostScopedUpdateOne) Save(ctx context.Context) (*KnownHost, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *KnownHostScopedUpdateOne) build(ctx context.Context, s *Scoped) (*KnownHostUpdateOne, error) {
+	b := s.c.KnownHost.UpdateOneID(x.id).Where(s.inKnownHost(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *KnownHostScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*KnownHost, error) {
+	where := x.s.inKnownHost(x.where...)
+	var updated *KnownHost
+	err := x.s.writeKnownHost(ctx, verb, append([]predicate.KnownHost{knownhost.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[KnownHost]{rows: []*KnownHost{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *KnownHostScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_KnownHostScopedUpdateOne     = "KnownHost"
+	RoleOf_KnownHostScopedUpdateOne_Where = RoleStep
+	RoleOf_KnownHostScopedUpdateOne_Save  = RoleStep
+	RoleOf_KnownHostScopedUpdateOne_Exec  = RoleStep
+)
+
+// KnownHostScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type KnownHostScopedUpdate struct {
+	s     *Scoped
+	where []predicate.KnownHost
+	set   []func(*KnownHostUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the KnownHost entities of the Workspace that match the predicates.
+func (t *KnownHostScoped) Update() *KnownHostScopedUpdate {
+	return &KnownHostScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *KnownHostScopedUpdate) Where(ps ...predicate.KnownHost) *KnownHostScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *KnownHostScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *KnownHostScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(knownhost.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *KnownHostUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *KnownHostScopedUpdate) SetUpdatedAt(v time.Time) *KnownHostScopedUpdate {
+	x.set = append(x.set, func(b *KnownHostUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_KnownHostScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *KnownHostScopedUpdate) build(ctx context.Context, s *Scoped) (*KnownHostUpdate, error) {
+	b := s.c.KnownHost.Update().Where(s.inKnownHost(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkKnownHost(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *KnownHostScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inKnownHost(x.where...)
+	var n int
+	err := x.s.writeKnownHost(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[KnownHost], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[KnownHost]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[KnownHost]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *KnownHostScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_KnownHostScopedUpdate        = TypeScopedUpdate
+	EntityOf_KnownHostScopedUpdate      = "KnownHost"
+	RoleOf_KnownHostScopedUpdate_Where  = RoleStep
+	RoleOf_KnownHostScopedUpdate_Modify = RoleStep
+	RoleOf_KnownHostScopedUpdate_Save   = RoleStep
+	RoleOf_KnownHostScopedUpdate_Exec   = RoleStep
 )
 
 // MembershipScoped reaches Membership entities of one Workspace.

@@ -119,6 +119,8 @@ const (
 	EdgeJoinDomains = "join_domains"
 	// EdgeTrackingDomains holds the string denoting the tracking_domains edge name in mutations.
 	EdgeTrackingDomains = "tracking_domains"
+	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
+	EdgeKnownHosts = "known_hosts"
 	// EdgeProviderLimiters holds the string denoting the provider_limiters edge name in mutations.
 	EdgeProviderLimiters = "provider_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
@@ -371,6 +373,13 @@ const (
 	TrackingDomainsInverseTable = "tracking_domains"
 	// TrackingDomainsColumn is the table column denoting the tracking_domains relation/edge.
 	TrackingDomainsColumn = "workspace_id"
+	// KnownHostsTable is the table that holds the known_hosts relation/edge.
+	KnownHostsTable = "known_hosts"
+	// KnownHostsInverseTable is the table name for the KnownHost entity.
+	// It exists in this package in order to avoid circular dependency with the "knownhost" package.
+	KnownHostsInverseTable = "known_hosts"
+	// KnownHostsColumn is the table column denoting the known_hosts relation/edge.
+	KnownHostsColumn = "workspace_id"
 	// ProviderLimitersTable is the table that holds the provider_limiters relation/edge.
 	ProviderLimitersTable = "provider_limiters"
 	// ProviderLimitersInverseTable is the table name for the ProviderLimiter entity.
@@ -1314,6 +1323,20 @@ func ByTrackingDomains(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByKnownHostsCount orders the results by known_hosts count.
+func ByKnownHostsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newKnownHostsStep(), opts...)
+	}
+}
+
+// ByKnownHosts orders the results by known_hosts terms.
+func ByKnownHosts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newKnownHostsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByProviderLimitersCount orders the results by provider_limiters count.
 func ByProviderLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2130,6 +2153,13 @@ func newTrackingDomainsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrackingDomainsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TrackingDomainsTable, TrackingDomainsColumn),
+	)
+}
+func newKnownHostsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(KnownHostsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, KnownHostsTable, KnownHostsColumn),
 	)
 }
 func newProviderLimitersStep() *sqlgraph.Step {

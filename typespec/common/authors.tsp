@@ -77,4 +77,7 @@ model BroadcastReview {
 
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment */
   segmentAuthor?: Author;
+
+  /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
+  hosts: ReviewHost[];
 }

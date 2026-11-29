@@ -153,6 +153,9 @@ type Invitation func(*sql.Selector)
 // JoinDomain is the predicate function for joindomain builders.
 type JoinDomain func(*sql.Selector)
 
+// KnownHost is the predicate function for knownhost builders.
+type KnownHost func(*sql.Selector)
+
 // LegalDocumentDraft is the predicate function for legaldocumentdraft builders.
 type LegalDocumentDraft func(*sql.Selector)
 

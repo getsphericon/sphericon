@@ -597,6 +597,18 @@ func (f JoinDomainFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.JoinDomainMutation", m)
 }
 
+// The KnownHostFunc type is an adapter to allow the use of ordinary
+// function as KnownHost mutator.
+type KnownHostFunc func(context.Context, *ent.KnownHostMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnownHostFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnownHostMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnownHostMutation", m)
+}
+
 // The LegalDocumentDraftFunc type is an adapter to allow the use of ordinary
 // function as LegalDocumentDraft mutator.
 type LegalDocumentDraftFunc func(context.Context, *ent.LegalDocumentDraftMutation) (ent.Value, error)

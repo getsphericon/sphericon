@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -2640,6 +2641,47 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastCheckedAt != nil {
 					b.SetLastCheckedAt(*src.LastCheckedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["KnownHost"],
+			Name:         "KnownHost",
+			Wrapper:      reflect.TypeFor[*KnownHostScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.KnownHost.Query().Where(knownhost.WorkspaceID(ws)).Order(Asc(knownhost.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.KnownHost().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.KnownHost().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.KnownHost().Update().Where(knownhost.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.KnownHost().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.KnownHost().Delete().Where(knownhost.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.KnownHost.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.KnownHost().Create()
+				b.SetHost(src.Host)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

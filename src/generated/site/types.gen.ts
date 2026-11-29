@@ -1647,6 +1647,10 @@ export type BroadcastReview = {
    * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment
    */
   segmentAuthor?: Author;
+  /**
+   * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
+   */
+  hosts: Array<ReviewHost>;
 };
 
 /**
@@ -4721,6 +4725,16 @@ export const HoldReason = {
 export type HoldReason = typeof HoldReason[keyof typeof HoldReason];
 
 /**
+ * What a message uses a host for
+ */
+export const HostUse = { LINK: 'link', IMAGE: 'image' } as const;
+
+/**
+ * What a message uses a host for
+ */
+export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+/**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
  * character, which cannot be stored), it was JSON but not an object, or it weighed more than an
  * Event's properties may (32 KiB).
@@ -5723,6 +5737,28 @@ export type RemoveTagStepInput = {
  * A number of days an Audit log is kept: 1 to 3650
  */
 export type RetentionDays = number;
+
+/**
+ * A host the message reaches, or a link whose host is decided per recipient (ADR 0132)
+ */
+export type ReviewHost = {
+  /**
+   * The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per recipient
+   */
+  host?: string;
+  /**
+   * Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its Sending or Tracking domains; false for a link whose host is decided per recipient
+   */
+  new: boolean;
+  /**
+   * What the message uses the host for: a link, an image or both
+   */
+  uses: Array<HostUse>;
+  /**
+   * The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host
+   */
+  url?: string;
+};
 
 /**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
