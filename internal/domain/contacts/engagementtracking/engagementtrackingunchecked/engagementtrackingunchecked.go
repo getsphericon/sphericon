@@ -42,9 +42,11 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 		return nil
 	}
 	held := in.Destinations
-	if in.Channel == channels.SMS {
+	switch in.Channel {
+	case channels.SMS:
 		// A number's consent may stand by its hash already, kept from a Contact erased before.
 		held = append(slices.Clone(held), lo.Map(held, func(n string, _ int) string { return phone.Hash(n) })...)
+	case channels.Email, channels.Telegram: // Delete grants for the supplied destinations.
 	}
 	_, err := s.EngagementTrackingConsent().Delete().Where(
 		engagementtrackingconsent.ChannelEQ(in.Channel),
@@ -54,10 +56,12 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 	if err != nil {
 		return fmt.Errorf("erase engagement tracking consent: %w", err)
 	}
-	if in.Channel != channels.SMS {
-		return nil
+	switch in.Channel {
+	case channels.SMS:
+		return hashRefusals(ctx, s, in.Destinations)
+	case channels.Email, channels.Telegram: // Refusals keep their original keys.
 	}
-	return hashRefusals(ctx, s, in.Destinations)
+	return nil
 }
 
 // hashRefusals rekeys the `denied` of each number to the number's hash. A number's consent stands

@@ -206,9 +206,13 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 		return err
 	}
 	lifted := entsuppression.ID(row.ID)
-	if row.Channel == channels.SMS && phone.IsE164(row.Destination) {
-		lifted = entsuppression.Or(lifted, entsuppression.And(
-			entsuppression.ChannelEQ(channels.SMS), entsuppression.DestinationEQ(phone.Hash(row.Destination))))
+	switch row.Channel {
+	case channels.SMS:
+		if phone.IsE164(row.Destination) {
+			lifted = entsuppression.Or(lifted, entsuppression.And(
+				entsuppression.ChannelEQ(channels.SMS), entsuppression.DestinationEQ(phone.Hash(row.Destination))))
+		}
+	case channels.Email, channels.Telegram: // Lift only the selected row.
 	}
 	at := m.now()
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {

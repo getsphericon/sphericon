@@ -190,8 +190,10 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 		return err
 	}
 	source := req.source()
-	if onChannel == channels.SMS {
+	switch onChannel {
+	case channels.SMS:
 		source = eligibility.SourceEverything
+	case channels.Email, channels.Telegram: // Keep the sending source for the link.
 	}
 	url, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel:           onChannel,

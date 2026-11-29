@@ -99,13 +99,15 @@ func (m *Module) startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*e
 	case err != nil:
 		return nil, fmt.Errorf("find integration: %w", err)
 	}
-	if row.Channel != channels.Telegram {
-		return nil, ErrNotTelegram
+	switch row.Channel {
+	case channels.Telegram:
+		if !row.Enabled {
+			return nil, ErrBotOff
+		}
+		return row, nil
+	case channels.Email, channels.SMS: // Only a Telegram Integration can own a bot.
 	}
-	if !row.Enabled {
-		return nil, ErrBotOff
-	}
-	return row, nil
+	return nil, ErrNotTelegram
 }
 
 // Chat is a Binding as the Contact's card shows it: the bot and since when.

@@ -709,8 +709,10 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 // when one stands, and an Erasure rekeys the number's only where no hash's stands.
 func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.EngagementTrackingConsent, error) {
 	same := engagementtrackingconsent.DestinationEQ(destination)
-	if channel == channels.SMS {
+	switch channel {
+	case channels.SMS:
 		same = engagementtrackingconsent.DestinationIn(destination, phone.Hash(destination))
+	case channels.Email, channels.Telegram: // Look up the destination itself.
 	}
 	row, err := s.EngagementTrackingConsent().Query().Where(
 		engagementtrackingconsent.ChannelEQ(channel),
