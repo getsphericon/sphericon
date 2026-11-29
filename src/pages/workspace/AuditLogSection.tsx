@@ -382,7 +382,7 @@ export function AuditExportButton({
       saveAs(new Blob([csv], { type: 'text/csv' }), `audit-log-${workspaceId}.csv`),
     onError: () =>
       notify({
-        color: 'red',
+        outcome: 'error',
         message: t(($) => $.settings.auditLog.exportError),
       }),
   })

@@ -77,7 +77,7 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await refresh()
       if (successMessage !== undefined) {
         notify({
-          color: 'teal',
+          outcome: 'success',
           title: t(($) => $.notifications.successTitle),
           message: typeof successMessage === 'function' ? successMessage(data) : successMessage,
         })
@@ -92,7 +92,7 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: errorTitle,
         message:
           forbiddenMessage && isForbiddenError(error)

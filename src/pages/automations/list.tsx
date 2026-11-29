@@ -74,7 +74,7 @@ export function AutomationsListPage() {
         return false
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.alerts.automationStatusErrorTitle),
         message: postalAddressRefusal({
           message: getApiErrorMessage(

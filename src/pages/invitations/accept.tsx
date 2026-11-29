@@ -101,7 +101,7 @@ function AcceptInvitation() {
     onSuccess: (_data, variables) => {
       const joined = Object.keys(variables.body).length === 0
       notify({
-        color: 'teal',
+        outcome: 'success',
         title: t(($) => $.acceptInvitation.successTitle),
         message: joined
           ? t(($) => $.acceptInvitation.joinedMessage)
@@ -115,7 +115,7 @@ function AcceptInvitation() {
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.acceptInvitation.errorTitle),
         message: apiErrorMessage(
           error,

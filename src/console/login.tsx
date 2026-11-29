@@ -36,7 +36,7 @@ export function ConsoleLoginPage() {
 
   const showError = (error: unknown) => {
     notify({
-      color: 'red',
+      outcome: 'error',
       title: t(($) => $.console.login.errorTitle),
       message: apiErrorMessage(
         error,

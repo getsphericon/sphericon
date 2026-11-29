@@ -57,7 +57,7 @@ function EraseAction({
     ...siteContactsEraseMutation(),
     onSuccess: async () => {
       notify({
-        color: 'teal',
+        outcome: 'success',
         title: t(($) => $.notifications.successTitle),
         message: t(($) => $.settings.privacy.erased),
       })
@@ -70,7 +70,7 @@ function EraseAction({
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.alerts.eraseErrorTitle),
         message: apiErrorMessage(
           error,

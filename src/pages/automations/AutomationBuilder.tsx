@@ -214,7 +214,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       sent.current = submission.body
       if (submission.filterIncomplete) {
         notify({
-          color: 'red',
+          outcome: 'error',
           title: t(($) => $.automations.triggerFilterIncompleteTitle),
           message: t(($) => $.automations.triggerFilterIncomplete),
         })

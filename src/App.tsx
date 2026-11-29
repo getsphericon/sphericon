@@ -1,4 +1,5 @@
 import { MantineProvider } from '@mantine/core'
+import { useReducedMotion } from '@mantine/hooks'
 import { ModalsProvider } from '@mantine/modals'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
@@ -21,6 +22,7 @@ const Devtools = import.meta.env.DEV
 // The app's providers around the router. It lives apart from main.tsx so an edit here hot-reloads:
 // main.tsx is the entry and owns the long-lived queryClient and router, which a refresh must keep.
 export function App({ queryClient, router }: { queryClient: QueryClient; router: AppRouter }) {
+  const reducedMotion = useReducedMotion()
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
@@ -33,7 +35,10 @@ export function App({ queryClient, router }: { queryClient: QueryClient; router:
             <RegionalNumberInputs>
               <ModalsProvider>
                 <NotificationsProvider>
-                  <RouterProvider router={router} />
+                  <RouterProvider
+                    router={router}
+                    defaultViewTransition={!reducedMotion && import.meta.env.MODE !== 'test'}
+                  />
                 </NotificationsProvider>
               </ModalsProvider>
             </RegionalNumberInputs>

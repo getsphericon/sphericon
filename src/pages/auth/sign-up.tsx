@@ -90,7 +90,7 @@ export function SignUpPage() {
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.signUp.errorTitle),
         message: apiErrorMessage(
           error,

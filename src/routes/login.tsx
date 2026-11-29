@@ -7,6 +7,8 @@ import { zReturnPath } from '../utils/returnPath.ts'
 import { Route as rootRoute } from './__root.tsx'
 
 export const Route = createFileRoute('/login')({
+  staticData: { providesMain: true },
+
   validateSearch: z.object({
     // A same-origin path to return to after signing in.
     redirect: zReturnPath,

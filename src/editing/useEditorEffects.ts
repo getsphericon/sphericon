@@ -36,7 +36,7 @@ export function useEditorEffects<TResource, TOperation extends string>(
     },
     accepted: (operation) => {
       notify({
-        color: 'teal',
+        outcome: 'success',
         title: t(($) => $.notifications.successTitle),
         message: texts(operation).accepted,
       })
@@ -44,7 +44,7 @@ export function useEditorEffects<TResource, TOperation extends string>(
     failed: (operation, error) => {
       const { failedTitle, failedMessage } = texts(operation)
       notify({
-        color: 'red',
+        outcome: 'error',
         title: failedTitle,
         message: apiErrorMessage(error, failedMessage ?? t(($) => $.notifications.errorMessage)),
       })
