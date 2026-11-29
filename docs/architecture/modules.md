@@ -185,8 +185,8 @@ around (ADR 0102). A type of the domain or the use case tier, of either edition,
 interface of those tiers only when both are declared in one package (variants of one module, or an
 outside party's adapter beside the port it fills), when the interface is in the core and the type
 in the Enterprise Edition (the edition boundary, ADR 0014), or when the interface is one several
-modules implement, named in the analyzer's list with its reason (`versioneddefinition`'s
-`Definition` and `Activating`, and `login.Store`). A sealed interface (one with an unexported
+modules implement, named with its reason in the analyzer's list (`shared` in
+`tools/analyzers/coreport`). A sealed interface (one with an unexported
 method) is a sum type, not a port. A port filled from the infrastructure, a driver, the wiring or
 the harness has two real sides and stays: an outside party's adapter that fills the ports of
 several modules lives in the infrastructure (`releasehost`). The fix of a port in front of a module
