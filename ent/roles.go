@@ -3300,6 +3300,71 @@ const (
 	RoleOf_JoinDomainCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for KnownHost.
+const (
+	TypeOf_KnownHost             = TypeEntity
+	TypeOf_KnownHosts            = TypeOther
+	TypeOf_KnownHostEdges        = TypeOther
+	EntityOf_KnownHostEdges      = "KnownHost"
+	TypeOf_KnownHostMutation     = TypeOther
+	TypeOf_KnownHostClient       = TypeClient
+	TypeOf_KnownHostQuery        = TypeQuery
+	TypeOf_KnownHostSelect       = TypeQuery
+	TypeOf_KnownHostGroupBy      = TypeQuery
+	TypeOf_KnownHostCreate       = TypeCreate
+	TypeOf_KnownHostCreateBulk   = TypeCreate
+	TypeOf_KnownHostUpdate       = TypeUpdate
+	TypeOf_KnownHostUpdateOne    = TypeUpdate
+	TypeOf_KnownHostDelete       = TypeDelete
+	TypeOf_KnownHostDeleteOne    = TypeDelete
+	TypeOf_KnownHostUpsert       = TypeUpsert
+	TypeOf_KnownHostUpsertOne    = TypeUpsert
+	TypeOf_KnownHostUpsertBulk   = TypeUpsert
+	EntityOf_KnownHosts          = "KnownHost"
+	EntityOf_KnownHost           = "KnownHost"
+	EntityOf_KnownHostMutation   = "KnownHost"
+	EntityOf_KnownHostClient     = "KnownHost"
+	EntityOf_KnownHostQuery      = "KnownHost"
+	EntityOf_KnownHostSelect     = "KnownHost"
+	EntityOf_KnownHostGroupBy    = "KnownHost"
+	EntityOf_KnownHostCreate     = "KnownHost"
+	EntityOf_KnownHostCreateBulk = "KnownHost"
+	EntityOf_KnownHostUpdate     = "KnownHost"
+	EntityOf_KnownHostUpdateOne  = "KnownHost"
+	EntityOf_KnownHostDelete     = "KnownHost"
+	EntityOf_KnownHostDeleteOne  = "KnownHost"
+	EntityOf_KnownHostUpsert     = "KnownHost"
+	EntityOf_KnownHostUpsertOne  = "KnownHost"
+	EntityOf_KnownHostUpsertBulk = "KnownHost"
+)
+
+// The reads and the writes ent's methods for KnownHost start.
+const (
+	RoleOf_KnownHostClient_Create                = RoleStart
+	RoleOf_KnownHostClient_CreateBulk            = RoleStart
+	RoleOf_KnownHostClient_MapCreateBulk         = RoleStart
+	RoleOf_KnownHostClient_Update                = RoleStart
+	RoleOf_KnownHostClient_UpdateOne             = RoleStart
+	RoleOf_KnownHostClient_Delete                = RoleStart
+	RoleOf_KnownHostClient_Query                 = RoleRead
+	RoleOf_KnownHostClient_UpdateOneID           = RoleStart
+	RoleOf_KnownHostClient_DeleteOne             = RoleStart
+	RoleOf_KnownHostClient_DeleteOneID           = RoleStart
+	RoleOf_KnownHostClient_Get                   = RoleRead
+	RoleOf_KnownHostClient_GetX                  = RoleRead
+	RoleOf_KnownHostClient_QueryWorkspace        = RoleRead
+	RoleOf_KnownHost_QueryWorkspace              = RoleRead
+	RoleOf_KnownHostQuery_QueryWorkspace         = RoleRead
+	RoleOf_KnownHostClient_QueryUser             = RoleRead
+	RoleOf_KnownHost_QueryUser                   = RoleRead
+	RoleOf_KnownHostQuery_QueryUser              = RoleRead
+	RoleOf_KnownHost_Update                      = RoleStart
+	RoleOf_KnownHostCreate_OnConflict            = RoleStart
+	RoleOf_KnownHostCreate_OnConflictColumns     = RoleStart
+	RoleOf_KnownHostCreateBulk_OnConflict        = RoleStart
+	RoleOf_KnownHostCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for LegalDocumentDraft.
 const (
 	TypeOf_LegalDocumentDraft             = TypeEntity
@@ -6371,6 +6436,9 @@ const (
 	RoleOf_WorkspaceClient_QueryTrackingDomains                = RoleRead
 	RoleOf_Workspace_QueryTrackingDomains                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackingDomains                 = RoleRead
+	RoleOf_WorkspaceClient_QueryKnownHosts                     = RoleRead
+	RoleOf_Workspace_QueryKnownHosts                           = RoleRead
+	RoleOf_WorkspaceQuery_QueryKnownHosts                      = RoleRead
 	RoleOf_WorkspaceClient_QueryProviderLimiters               = RoleRead
 	RoleOf_Workspace_QueryProviderLimiters                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryProviderLimiters                = RoleRead

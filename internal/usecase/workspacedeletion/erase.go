@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -294,6 +295,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Contact, contact.IDIn),
 		stepOf((*ent.Scoped).Tag, tag.IDIn),
 		stepOf((*ent.Scoped).CustomField, customfield.IDIn),
+		stepOf((*ent.Scoped).KnownHost, knownhost.IDIn),
 		// The tracking host change log hook records each released host here.
 		stepOf((*ent.Scoped).TrackingDomain, trackingdomain.IDIn),
 		keptStepOf((*ent.Scoped).SendingDomain, (*ent.SendingDomainScoped).QueryWithDiscarded, (*ent.SendingDomainScoped).Purge, sendingdomain.IDIn),

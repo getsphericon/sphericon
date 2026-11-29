@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -116,6 +117,7 @@ type WorkspaceQuery struct {
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
 	withTrackingDomains                *TrackingDomainQuery
+	withKnownHosts                     *KnownHostQuery
 	withProviderLimiters               *ProviderLimiterQuery
 	withSendCapLimiters                *SendCapLimiterQuery
 	withHolds                          *HoldQuery
@@ -678,6 +680,28 @@ func (_q *WorkspaceQuery) QueryTrackingDomains() *TrackingDomainQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(trackingdomain.Table, trackingdomain.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TrackingDomainsTable, workspace.TrackingDomainsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryKnownHosts chains the current query on the "known_hosts" edge.
+func (_q *WorkspaceQuery) QueryKnownHosts() *KnownHostQuery {
+	query := (&KnownHostClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(knownhost.Table, knownhost.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.KnownHostsTable, workspace.KnownHostsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1955,6 +1979,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
+		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withProviderLimiters:               _q.withProviderLimiters.Clone(),
 		withSendCapLimiters:                _q.withSendCapLimiters.Clone(),
 		withHolds:                          _q.withHolds.Clone(),
@@ -2249,6 +2274,17 @@ func (_q *WorkspaceQuery) WithTrackingDomains(opts ...func(*TrackingDomainQuery)
 		opt(query)
 	}
 	_q.withTrackingDomains = query
+	return _q
+}
+
+// WithKnownHosts tells the query-builder to eager-load the nodes that are connected to
+// the "known_hosts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithKnownHosts(opts ...func(*KnownHostQuery)) *WorkspaceQuery {
+	query := (&KnownHostClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withKnownHosts = query
 	return _q
 }
 
@@ -2858,7 +2894,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [70]bool{
+		loadedTypes = [71]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -2881,6 +2917,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
 			_q.withTrackingDomains != nil,
+			_q.withKnownHosts != nil,
 			_q.withProviderLimiters != nil,
 			_q.withSendCapLimiters != nil,
 			_q.withHolds != nil,
@@ -3105,6 +3142,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadTrackingDomains(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TrackingDomains = []*TrackingDomain{} },
 			func(n *Workspace, e *TrackingDomain) { n.Edges.TrackingDomains = append(n.Edges.TrackingDomains, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withKnownHosts; query != nil {
+		if err := _q.loadKnownHosts(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.KnownHosts = []*KnownHost{} },
+			func(n *Workspace, e *KnownHost) { n.Edges.KnownHosts = append(n.Edges.KnownHosts, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4126,6 +4170,36 @@ func (_q *WorkspaceQuery) loadTrackingDomains(ctx context.Context, query *Tracki
 	}
 	query.Where(predicate.TrackingDomain(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.TrackingDomainsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadKnownHosts(ctx context.Context, query *KnownHostQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *KnownHost)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(knownhost.FieldWorkspaceID)
+	}
+	query.Where(predicate.KnownHost(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.KnownHostsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

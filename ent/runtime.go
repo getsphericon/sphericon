@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -1460,6 +1461,25 @@ func init() {
 	joindomainDescToken := joindomainFields[2].Descriptor()
 	// joindomain.TokenValidator is a validator for the "token" field. It is called by the builders before save.
 	joindomain.TokenValidator = joindomainDescToken.Validators[0].(func(string) error)
+	knownhostMixin := schema.KnownHost{}.Mixin()
+	knownhostMixinFields0 := knownhostMixin[0].Fields()
+	_ = knownhostMixinFields0
+	knownhostFields := schema.KnownHost{}.Fields()
+	_ = knownhostFields
+	// knownhostDescCreatedAt is the schema descriptor for created_at field.
+	knownhostDescCreatedAt := knownhostMixinFields0[0].Descriptor()
+	// knownhost.DefaultCreatedAt holds the default value on creation for the created_at field.
+	knownhost.DefaultCreatedAt = knownhostDescCreatedAt.Default.(func() time.Time)
+	// knownhostDescUpdatedAt is the schema descriptor for updated_at field.
+	knownhostDescUpdatedAt := knownhostMixinFields0[1].Descriptor()
+	// knownhost.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	knownhost.DefaultUpdatedAt = knownhostDescUpdatedAt.Default.(func() time.Time)
+	// knownhost.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	knownhost.UpdateDefaultUpdatedAt = knownhostDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// knownhostDescHost is the schema descriptor for host field.
+	knownhostDescHost := knownhostFields[1].Descriptor()
+	// knownhost.HostValidator is a validator for the "host" field. It is called by the builders before save.
+	knownhost.HostValidator = knownhostDescHost.Validators[0].(func(string) error)
 	legaldocumentdraftMixin := schema.LegalDocumentDraft{}.Mixin()
 	legaldocumentdraftMixinFields0 := legaldocumentdraftMixin[0].Fields()
 	_ = legaldocumentdraftMixinFields0

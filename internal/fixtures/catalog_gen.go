@@ -3015,6 +3015,14 @@ const (
 	JournalOtherWorkspaceID = 81006
 	// JournalOtherWorkspaceName is from fixtures/event_journal_entries.
 	JournalOtherWorkspaceName = "inspection.example"
+	// KnownHostAcmeHost is from fixtures/known_hosts.
+	KnownHostAcmeHost = "acme.com"
+	// KnownHostAcmeID is from fixtures/known_hosts.
+	KnownHostAcmeID = 1
+	// KnownHostGlobexHost is from fixtures/known_hosts.
+	KnownHostGlobexHost = "globex.test"
+	// KnownHostGlobexID is from fixtures/known_hosts.
+	KnownHostGlobexID = 2
 	// KramericaCollectKey is from fixtures/workspaces.
 	KramericaCollectKey = "omck_test_kramerica_collect_key"
 	// KramericaID is from fixtures/workspaces.

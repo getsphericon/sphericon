@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -924,6 +925,21 @@ func (_u *WorkspaceUpdate) AddTrackingDomains(v ...*TrackingDomain) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddTrackingDomainIDs(ids...)
+}
+
+// AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
+func (_u *WorkspaceUpdate) AddKnownHostIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddKnownHostIDs(ids...)
+	return _u
+}
+
+// AddKnownHosts adds the "known_hosts" edges to the KnownHost entity.
+func (_u *WorkspaceUpdate) AddKnownHosts(v ...*KnownHost) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddKnownHostIDs(ids...)
 }
 
 // AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
@@ -2094,6 +2110,27 @@ func (_u *WorkspaceUpdate) RemoveTrackingDomains(v ...*TrackingDomain) *Workspac
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackingDomainIDs(ids...)
+}
+
+// ClearKnownHosts clears all "known_hosts" edges to the KnownHost entity.
+func (_u *WorkspaceUpdate) ClearKnownHosts() *WorkspaceUpdate {
+	_u.mutation.ClearKnownHosts()
+	return _u
+}
+
+// RemoveKnownHostIDs removes the "known_hosts" edge to KnownHost entities by IDs.
+func (_u *WorkspaceUpdate) RemoveKnownHostIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveKnownHostIDs(ids...)
+	return _u
+}
+
+// RemoveKnownHosts removes "known_hosts" edges to KnownHost entities.
+func (_u *WorkspaceUpdate) RemoveKnownHosts(v ...*KnownHost) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveKnownHostIDs(ids...)
 }
 
 // ClearProviderLimiters clears all "provider_limiters" edges to the ProviderLimiter entity.
@@ -4303,6 +4340,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.KnownHostsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedKnownHostsIDs(); len(nodes) > 0 && !_u.mutation.KnownHostsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.KnownHostsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -7303,6 +7385,21 @@ func (_u *WorkspaceUpdateOne) AddTrackingDomains(v ...*TrackingDomain) *Workspac
 	return _u.AddTrackingDomainIDs(ids...)
 }
 
+// AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
+func (_u *WorkspaceUpdateOne) AddKnownHostIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddKnownHostIDs(ids...)
+	return _u
+}
+
+// AddKnownHosts adds the "known_hosts" edges to the KnownHost entity.
+func (_u *WorkspaceUpdateOne) AddKnownHosts(v ...*KnownHost) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddKnownHostIDs(ids...)
+}
+
 // AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
 func (_u *WorkspaceUpdateOne) AddProviderLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddProviderLimiterIDs(ids...)
@@ -8471,6 +8568,27 @@ func (_u *WorkspaceUpdateOne) RemoveTrackingDomains(v ...*TrackingDomain) *Works
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackingDomainIDs(ids...)
+}
+
+// ClearKnownHosts clears all "known_hosts" edges to the KnownHost entity.
+func (_u *WorkspaceUpdateOne) ClearKnownHosts() *WorkspaceUpdateOne {
+	_u.mutation.ClearKnownHosts()
+	return _u
+}
+
+// RemoveKnownHostIDs removes the "known_hosts" edge to KnownHost entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveKnownHostIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveKnownHostIDs(ids...)
+	return _u
+}
+
+// RemoveKnownHosts removes "known_hosts" edges to KnownHost entities.
+func (_u *WorkspaceUpdateOne) RemoveKnownHosts(v ...*KnownHost) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveKnownHostIDs(ids...)
 }
 
 // ClearProviderLimiters clears all "provider_limiters" edges to the ProviderLimiter entity.
@@ -10710,6 +10828,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.KnownHostsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedKnownHostsIDs(); len(nodes) > 0 && !_u.mutation.KnownHostsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.KnownHostsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
