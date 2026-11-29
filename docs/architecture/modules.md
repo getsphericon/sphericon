@@ -49,8 +49,8 @@ documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontre
 any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
-migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, with
-`dkimstate`, the one definition of a verified Sending domain that the DKIM signer reads), the
+migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, which sign
+email with the verified Sending domain key the message carries), the
 outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releasehost`, which the
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,

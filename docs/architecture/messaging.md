@@ -5,10 +5,11 @@
 Email via `internal/infra/messaging`
 (per-workspace providers: smtp/ses). Both providers send the bytes of
 `messaging.BuildSignedMessage`: wneessen/go-mail builds the MIME message unsigned, and
-emersion/go-msgauth DKIM-signs its bytes with the key of the From's verified Sending domain
+emersion/go-msgauth DKIM-signs its bytes with the key the Outbound send obtained from
+`sendingdomains` for its effective From
 (ADR 0010), relaxed header and body canonicalization, the one-click headers in the signed set
 on marketing mail (ADR 0012). smtp sends them through the SMTP client go-mail dials, ses as
-the raw content of SES v2 `SendEmail`. System mail has no keys and goes out unsigned.
+the raw content of SES v2 `SendEmail`. The Instance explicitly marks its own mail unsigned.
 
 ## Retry decisions
 

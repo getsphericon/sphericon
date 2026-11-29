@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -42,6 +43,7 @@ func (env *TestEnv) OutboundModules(bus *events.Bus, now func() time.Time) outbo
 		Users:           Module[*users.Module](env),
 		Integrations:    Module[*integrations.Module](env),
 		Bindings:        Module[*bindings.Module](env),
+		SendingDomains:  Module[*sendingdomains.Module](env),
 		TrackingDomains: Module[*trackingdomains.Module](env),
 	}
 }

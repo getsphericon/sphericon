@@ -71,8 +71,8 @@ func NewDescriptor(client aws.HTTPClient) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: providers.SES,
 		Validate: validate,
-		Build: func(raw []byte, deps messaging.Deps) (any, error) {
-			return build(raw, deps.DKIMKeys, client)
+		Build: func(raw []byte, _ messaging.Deps) (any, error) {
+			return build(raw, client)
 		},
 	}
 }
@@ -106,12 +106,12 @@ func validEndpoint(endpoint string) error {
 	return nil
 }
 
-func build(raw []byte, keys messaging.DKIMKeys, client aws.HTTPClient) (any, error) {
+func build(raw []byte, client aws.HTTPClient) (any, error) {
 	cfg, err := parse(raw)
 	if err != nil {
 		return nil, err
 	}
-	return &sender{cfg: cfg, keys: keys, http: client}, nil
+	return &sender{cfg: cfg, http: client}, nil
 }
 
 func parse(raw []byte) (Config, error) {
@@ -124,7 +124,6 @@ func parse(raw []byte) (Config, error) {
 
 type sender struct {
 	cfg  Config
-	keys messaging.DKIMKeys
 	http aws.HTTPClient
 }
 
@@ -136,7 +135,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
 	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.cfg.ReplyTo)
 
-	wire, err := messaging.BuildSignedMessage(ctx, msg, s.keys)
+	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {
 		return messaging.Receipt{}, err
 	}

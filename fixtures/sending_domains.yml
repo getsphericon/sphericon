@@ -11,8 +11,8 @@
 - id: 1 # fixture: SendingDomainVerified
   domain: mail.acme.com
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC6OeP7UhVMJVIH\njetvNSbLLobYp79zy1XfnvszKi9o0FJ8VmlRllvOsGSmSypz9rZGYVkHh+474Vbh\ntxebDeM38S8cq4+i27JJX1OxJZ0TMyOV6DgYbFUfcZ2cd+m/pLuUtDxYdlADSk3M\nqKov/oJQHwze8+C8itiCcbPxqto5L+OqLhSKICPUvNWlc1iuExmKCWY+udpi6YDR\nRwb2P/aPX00MLQ3W4Ja0SZ9SWx7nlURZIVX85o81KE+F1649H0CgigrRdeIe13Di\nTIOBzeWUdRvQoXO5G7tlmCFqkHpK+eU3Y4a7MkrKS1zcQiPr7oMRlkv3bL/MFLCL\nCImbAvxJAgMBAAECggEAEx3ofAcK+eY+X5lnZOL+TJ8F93Vv60OBORudQp024PH6\nt7oYpWgTnFoB+QqwDNezkjHB1Yq0D2hUVocouJFyRO7AtPcdH30hVhQft6iKcXs/\nUM8V/BbZ3aiYgwSRxasz2OHwLG4XzGCrMCJT1ymvp6kqVXRQWpZ/v5NLwzgUXwiR\nQucDr7tp4Gy2qkacqpyM/s2XllxR4cnyWfp5/lZsvmrre78mIfAOQwqfB8Wl5buS\nBaZhAE98mLm1vOFchl0o98s/oLAxvNsvCfHiS8HCYDboP2goeK8DpHy0RaejbQKn\ntnDeN2TyJHWdh/aVJ90HZEsxMH4JpYH7fsSOCbDq0QKBgQDhbJ4X/1iyBG40W8Vz\nID2zrsUp73ISwZ00qC/rM7SdNKeOI+ALRqI7t3nintHMvIMPCPGmOk4Jk8UyibIq\nh4QtpSyA9bk9AecYjHxTXP6qxnxpyiUALs88GUzVNgUpXvkann+2XlcOqi16krYc\nqlOGO0U0F0u6e7gwvM50pxkrsQKBgQDTfDMty76Rzq++t3tzjRLkBNg4Ls516fSY\nr6E/fQa9QHSimsii4NSnSal8v9bnFbOMfxMvQEl2fezc8wxe1UglZWYTHVJW/+/I\ndJmskFyOBUsL2EQXYlg+MN6C4I1sx6QqCGwTvjEwNZF7UL+vKvUZd/VvndVqYOKh\n9REOCq84GQKBgFUQ4vvVTQgoadnyQ6l1IjObISX5CMgRLhy/1w1fvqmQRCZ8XUCE\nEBaO3zzoh+1FugNDccUzvV0Z2VF/6q7n4rZC3W9wys092ZJG+WeP8T5KloppUNsn\nzuYz+e1/bCU3hLNJ2pHcOef7yhu2H2jj0Y8W8L9+hwJBS7mAljwpDnORAoGAMD42\n1o2RzWUexhzI9pUJ6CYKxNY4lsFl4Ka/2+HDdcyMTsOMXUt4dyjgluqUNWbH7JbY\nY4EAwRz8uXJgMgnpSU6WOGoJ7Hq50jp3C9xqoKMoeW0+Ky9t/dHcEHL1EAmCs2v0\na5SJV/wAUecbsvPTsZmhzXJtyrSLPnLPDyr0yZECgYBtcJCJ5OrK9JwYhplxCJ12\nmow/B8wRLKtg2qr0AxHg2Uv/DqmVIXST1P32JpiaPyQ9QQItpGbbTsa6baILa9CM\n5oJrdG8u2AiuDbg6wFfu4iIStS04ILAdmdFfZEkyCkx4VEPDYhdkP1s4i1j0NHJz\nzJHIZVw3u5GM7jUurm2osA==\n-----END PRIVATE KEY-----\n" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujnj+1IVTCVSB43rbzUmyy6G2Ke/c8tV3577MyovaNBSfFZpUZZbzrBkpksqc/a2RmFZB4fuO+FW4bcXmw3jN/EvHKuPotuySV9TsSWdEzMjleg4GGxVH3GdnHfpv6S7lLQ8WHZQA0pNzKiqL/6CUB8M3vPgvIrYgnGz8araOS/jqi4UiiAj1LzVpXNYrhMZiglmPrnaYumA0UcG9j/2j19NDC0N1uCWtEmfUlse55VEWSFV/OaPNShPhdeuPR9AoIoK0XXiHtdw4kyDgc3llHUb0KFzuRu7ZZghapB6SvnlN2OGuzJKyktc3EIj6+6DEZZL92y/zBSwiwiJmwL8SQIDAQAB'
+  dkim_private_key_encrypted: &sealedDKIMKey '{{ encrypt "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC6OeP7UhVMJVIH\njetvNSbLLobYp79zy1XfnvszKi9o0FJ8VmlRllvOsGSmSypz9rZGYVkHh+474Vbh\ntxebDeM38S8cq4+i27JJX1OxJZ0TMyOV6DgYbFUfcZ2cd+m/pLuUtDxYdlADSk3M\nqKov/oJQHwze8+C8itiCcbPxqto5L+OqLhSKICPUvNWlc1iuExmKCWY+udpi6YDR\nRwb2P/aPX00MLQ3W4Ja0SZ9SWx7nlURZIVX85o81KE+F1649H0CgigrRdeIe13Di\nTIOBzeWUdRvQoXO5G7tlmCFqkHpK+eU3Y4a7MkrKS1zcQiPr7oMRlkv3bL/MFLCL\nCImbAvxJAgMBAAECggEAEx3ofAcK+eY+X5lnZOL+TJ8F93Vv60OBORudQp024PH6\nt7oYpWgTnFoB+QqwDNezkjHB1Yq0D2hUVocouJFyRO7AtPcdH30hVhQft6iKcXs/\nUM8V/BbZ3aiYgwSRxasz2OHwLG4XzGCrMCJT1ymvp6kqVXRQWpZ/v5NLwzgUXwiR\nQucDr7tp4Gy2qkacqpyM/s2XllxR4cnyWfp5/lZsvmrre78mIfAOQwqfB8Wl5buS\nBaZhAE98mLm1vOFchl0o98s/oLAxvNsvCfHiS8HCYDboP2goeK8DpHy0RaejbQKn\ntnDeN2TyJHWdh/aVJ90HZEsxMH4JpYH7fsSOCbDq0QKBgQDhbJ4X/1iyBG40W8Vz\nID2zrsUp73ISwZ00qC/rM7SdNKeOI+ALRqI7t3nintHMvIMPCPGmOk4Jk8UyibIq\nh4QtpSyA9bk9AecYjHxTXP6qxnxpyiUALs88GUzVNgUpXvkann+2XlcOqi16krYc\nqlOGO0U0F0u6e7gwvM50pxkrsQKBgQDTfDMty76Rzq++t3tzjRLkBNg4Ls516fSY\nr6E/fQa9QHSimsii4NSnSal8v9bnFbOMfxMvQEl2fezc8wxe1UglZWYTHVJW/+/I\ndJmskFyOBUsL2EQXYlg+MN6C4I1sx6QqCGwTvjEwNZF7UL+vKvUZd/VvndVqYOKh\n9REOCq84GQKBgFUQ4vvVTQgoadnyQ6l1IjObISX5CMgRLhy/1w1fvqmQRCZ8XUCE\nEBaO3zzoh+1FugNDccUzvV0Z2VF/6q7n4rZC3W9wys092ZJG+WeP8T5KloppUNsn\nzuYz+e1/bCU3hLNJ2pHcOef7yhu2H2jj0Y8W8L9+hwJBS7mAljwpDnORAoGAMD42\n1o2RzWUexhzI9pUJ6CYKxNY4lsFl4Ka/2+HDdcyMTsOMXUt4dyjgluqUNWbH7JbY\nY4EAwRz8uXJgMgnpSU6WOGoJ7Hq50jp3C9xqoKMoeW0+Ky9t/dHcEHL1EAmCs2v0\na5SJV/wAUecbsvPTsZmhzXJtyrSLPnLPDyr0yZECgYBtcJCJ5OrK9JwYhplxCJ12\nmow/B8wRLKtg2qr0AxHg2Uv/DqmVIXST1P32JpiaPyQ9QQItpGbbTsa6baILa9CM\n5oJrdG8u2AiuDbg6wFfu4iIStS04ILAdmdFfZEkyCkx4VEPDYhdkP1s4i1j0NHJz\nzJHIZVw3u5GM7jUurm2osA==\n-----END PRIVATE KEY-----\n" }}'
+  dkim_public_key: &publicDKIMKey 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujnj+1IVTCVSB43rbzUmyy6G2Ke/c8tV3577MyovaNBSfFZpUZZbzrBkpksqc/a2RmFZB4fuO+FW4bcXmw3jN/EvHKuPotuySV9TsSWdEzMjleg4GGxVH3GdnHfpv6S7lLQ8WHZQA0pNzKiqL/6CUB8M3vPgvIrYgnGz8araOS/jqi4UiiAj1LzVpXNYrhMZiglmPrnaYumA0UcG9j/2j19NDC0N1uCWtEmfUlse55VEWSFV/OaPNShPhdeuPR9AoIoK0XXiHtdw4kyDgc3llHUb0KFzuRu7ZZghapB6SvnlN2OGuzJKyktc3EIj6+6DEZZL92y/zBSwiwiJmwL8SQIDAQAB'
   last_checked_at: '{{daysAgo 1}}'
   verified_at: '{{daysAgo 30}}'
   dmarc_checked_at: '{{daysAgo 1}}'
@@ -91,8 +91,8 @@
 - id: 300 # fixture: SendingDomainInitech
   domain: mail.initech.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "initech-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=initech'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
@@ -103,8 +103,8 @@
 - id: 400 # fixture: SendingDomainSoylent
   domain: mail.soylent.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "soylent-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=soylent'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 6
   created_at: '2026-01-01 00:00:00'
@@ -112,8 +112,8 @@
 - id: 401 # fixture: SendingDomainSoylentIdle
   domain: idle.soylent.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "soylent-idle-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=soylentidle'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   workspace_id: 6
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -121,8 +121,8 @@
 - id: 410 # fixture: SendingDomainVandelay
   domain: mail.vandelay.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "vandelay-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=vandelay'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 7
   created_at: '2026-01-01 00:00:00'
@@ -130,8 +130,8 @@
 - id: 411 # fixture: SendingDomainVandelayNews
   domain: news.vandelay.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "vandelay-news-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=vandelaynews'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 7
   created_at: '2026-01-01 00:00:00'
@@ -139,8 +139,8 @@
 - id: 420 # fixture: SendingDomainKramerica
   domain: mail.kramerica.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "kramerica-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=kramerica'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 8
   created_at: '2026-01-01 00:00:00'
@@ -150,8 +150,8 @@
 - id: 7100 # fixture: SendingDomainMonarch
   domain: mail.monarch.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "monarch-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=monarch'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 73
   created_at: '2026-01-01 00:00:00'
@@ -159,8 +159,8 @@
 - id: 7101 # fixture: SendingDomainBluth
   domain: mail.bluth.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "bluth-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=bluth'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 12
   created_at: '2026-01-01 00:00:00'
@@ -171,8 +171,8 @@
 - id: 502 # fixture: SendingDomainUmbrella
   domain: mail.umbrella.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "umbrella-mail-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=umbrellamail'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
@@ -232,8 +232,8 @@
 - id: 7400 # fixture: SendingDomainMeridian
   domain: meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=meridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -241,16 +241,16 @@
 - id: 7401 # fixture: SendingDomainMeridianRelay
   domain: relay.meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "relay.meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=relaymeridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7402 # fixture: SendingDomainMeridianNews
   domain: news.meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "news.meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=newsmeridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   last_checked_at: '{{daysAgo 1}}'
   dmarc_checked_at: '{{daysAgo 1}}'
   workspace_id: 83
@@ -259,8 +259,8 @@
 - id: 7403 # fixture: SendingDomainMeridianMail
   domain: mail.meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "mail.meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=mailmeridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   last_checked_at: '{{daysAgo 1}}'
   workspace_id: 83
@@ -269,8 +269,8 @@
 - id: 7404 # fixture: SendingDomainMeridianArchived
   domain: old.meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "old.meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=oldmeridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   last_checked_at: '{{daysAgo 1}}'
   dmarc_checked_at: '{{daysAgo 1}}'
@@ -281,8 +281,8 @@
 - id: 7405 # fixture: SendingDomainMeridianKept
   domain: kept.meridian.test
   dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: '{{ encrypt "kept.meridian.test-dkim-private-key" }}'
-  dkim_public_key: 'v=DKIM1; k=rsa; p=keptmeridiantest'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
   verified_at: '2026-01-01 00:00:00'
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'

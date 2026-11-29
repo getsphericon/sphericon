@@ -1,13 +1,9 @@
 package workspaces
 
 import (
-	"context"
-	"strings"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -110,36 +106,6 @@ type SetConfirmationEmailInput struct {
 	FromName  *string
 	Subject   *string
 	Intro     *string
-}
-
-// SetConfirmationEmail saves the confirmation email's settings (ADR 0013), each text trimmed. A
-// From whose domain is not a verified Sending domain of the Workspace is refused with
-// ErrConfirmationFromNotVerified, checked on every save as the send gate checks it, so the email
-// is set up only with a From it can send from. The change is the Workspace's `workspace.update`
-// Audit entry.
-func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, in SetConfirmationEmailInput) (*ent.Workspace, error) {
-	from := strings.TrimSpace(in.FromEmail)
-	verified, err := messaging.HasVerifiedSendingDomain(ctx, s, from)
-	if err != nil {
-		return nil, err
-	}
-	if !verified {
-		return nil, ErrConfirmationFromNotVerified.With(messaging.DomainOf(from))
-	}
-	upd := edit(s, in.Revision).SetConfirmationFromEmail(from)
-	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
-	setOrClear(in.Subject, upd.SetConfirmationSubject, upd.ClearConfirmationSubject)
-	setOrClear(in.Intro, upd.SetConfirmationIntro, upd.ClearConfirmationIntro)
-	return upd.Save(ctx)
-}
-
-// setOrClear sets a text setting to v trimmed, or clears it to its default when v is nil or blank.
-func setOrClear(v *string, set func(string) *ent.WorkspaceScopedUpdateOne, reset func() *ent.WorkspaceScopedUpdateOne) {
-	if v != nil && strings.TrimSpace(*v) != "" {
-		set(strings.TrimSpace(*v))
-		return
-	}
-	reset()
 }
 
 // ConfirmedOptInSwitch decides a switch of ws's confirmed opt-in to on, made on revision (ADR

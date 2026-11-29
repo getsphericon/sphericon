@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -56,16 +55,16 @@ func TestVerify_becomesVerified(t *testing.T) {
 	ctx := t.Context()
 	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
-	require.False(t, dkimstate.Is(dom))
+	require.False(t, sendingdomains.IsVerified(dom))
 
 	lookup := dnstest.Resolver(t, map[string]mockdns.Zone{"sphericon._domainkey.news.acme.com.": {TXT: []string{dom.DkimPublicKey}}}).LookupTXT
 	row, err := domains(env, lookup).Verify(ctx, acme(env), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(row.Domain))
+	assert.True(t, sendingdomains.IsVerified(row.Domain))
 
 	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(reloaded))
+	assert.True(t, sendingdomains.IsVerified(reloaded))
 	require.NotNil(t, reloaded.VerifiedAt)
 	assert.Nil(t, reloaded.VerificationLostAt)
 	require.NotNil(t, reloaded.LastCheckedAt)
@@ -79,11 +78,11 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 
 	row, err := domains(env, gone).Verify(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.False(t, dkimstate.Is(row.Domain))
+	assert.False(t, sendingdomains.IsVerified(row.Domain))
 
 	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.False(t, dkimstate.Is(reloaded), "a verified domain loses verification when its DKIM DNS is gone")
+	assert.False(t, sendingdomains.IsVerified(reloaded), "a verified domain loses verification when its DKIM DNS is gone")
 	require.NotNil(t, reloaded.VerificationLostAt, "the loss is visible in the data")
 	require.NotNil(t, reloaded.VerifiedAt, "when it was verified is kept")
 	lostAt := *reloaded.VerificationLostAt
@@ -116,10 +115,10 @@ func TestVerify_verifiedAgainClearsTheLoss(t *testing.T) {
 	verified, err := domains(env, back).Verify(ctx, acme(env), dom.ID)
 
 	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(verified.Domain))
+	assert.True(t, sendingdomains.IsVerified(verified.Domain))
 	row, err := env.DB.SendingDomain.Get(ctx, dom.ID)
 	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(row))
+	assert.True(t, sendingdomains.IsVerified(row))
 	assert.Nil(t, row.VerificationLostAt)
 	assert.True(t, row.VerifiedAt.After(*dom.VerifiedAt), "verified_at moves to the new verification")
 }
@@ -132,10 +131,10 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 	checked, err := domains(env, dnstest.Resolver(t, nil).LookupTXT).Verify(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 
 	require.NoError(t, err)
-	assert.False(t, dkimstate.Is(checked.Domain))
+	assert.False(t, sendingdomains.IsVerified(checked.Domain))
 	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.False(t, dkimstate.Is(row))
+	assert.False(t, sendingdomains.IsVerified(row))
 	assert.NotNil(t, row.VerificationLostAt)
 }
 
@@ -149,7 +148,7 @@ func TestRecheck_withoutASystemSenderStillFlips(t *testing.T) {
 	require.NoError(t, err)
 	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.False(t, dkimstate.Is(row))
+	assert.False(t, sendingdomains.IsVerified(row))
 	assert.NotNil(t, row.VerificationLostAt)
 }
 
@@ -171,7 +170,7 @@ func TestRecheck_resolverErrorDoesNotChangeState(t *testing.T) {
 
 	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.True(t, dkimstate.Is(reloaded), "a transient resolver failure must not flip verified")
+	assert.True(t, sendingdomains.IsVerified(reloaded), "a transient resolver failure must not flip verified")
 }
 
 // A check judged on a row another check already changed is stale: the lookup runs between the
@@ -220,7 +219,7 @@ func TestRecheck_aCheckUnderAMovedSelectorDoesNotVerify(t *testing.T) {
 	row, err := env.DB.SendingDomain.Get(ctx, dom.ID)
 	require.NoError(t, err)
 	assert.Equal(t, "moved", row.DkimSelector)
-	assert.False(t, dkimstate.Is(row), "a record nobody checked under the new selector verifies nothing")
+	assert.False(t, sendingdomains.IsVerified(row), "a record nobody checked under the new selector verifies nothing")
 }
 
 // Moving the selector of a verified domain loses its verification at once: the published record
@@ -234,7 +233,7 @@ func TestUpdate_movingTheSelectorOfAVerifiedDomainLosesItWithoutANotice(t *testi
 
 	require.NoError(t, err)
 	assert.Equal(t, "moved", row.Domain.DkimSelector)
-	assert.False(t, dkimstate.Is(row.Domain))
+	assert.False(t, sendingdomains.IsVerified(row.Domain))
 	assert.NotNil(t, row.Domain.VerificationLostAt)
 	assert.Empty(t, env.SystemMail.Messages(), "the Owner who moved it is not told")
 }
@@ -301,7 +300,7 @@ func TestRecheck_aFailedDMARCLookupChangesNothing(t *testing.T) {
 	require.NotNil(t, after.DmarcFoundAt)
 	assert.Equal(t, *before.DmarcFoundAt, *after.DmarcFoundAt)
 	assert.Equal(t, before.DmarcCheckedAt, after.DmarcCheckedAt, "a failed lookup is not a lookup")
-	verified := dkimstate.Is(after)
+	verified := sendingdomains.IsVerified(after)
 	assert.True(t, verified)
 	require.NotNil(t, after.LastCheckedAt)
 	assert.NotEqual(t, *before.LastCheckedAt, *after.LastCheckedAt, "the DKIM check was stored")
@@ -333,7 +332,7 @@ func TestRecheck_aDeletedDomainChangesNothingAndNotifiesNoOne(t *testing.T) {
 	ctx := t.Context()
 	before, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainArchivedID)
 	require.NoError(t, err)
-	require.True(t, dkimstate.Is(before), "the deleted fixture domain was verified")
+	require.True(t, sendingdomains.IsVerified(before), "the deleted fixture domain was verified")
 
 	err = domains(env, dnstest.Resolver(t, nil).LookupTXT).Recheck(ctx, acme(env), fixtures.SendingDomainArchivedID)
 

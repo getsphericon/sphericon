@@ -129,6 +129,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -936,6 +937,7 @@ var sendingPackage = do.Package(
 			Users:    do.MustInvoke[*users.Module](i),
 			// An Instance that offers no Tracking domains serves none (ServingHost is "").
 			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
+			SendingDomains:  do.MustInvoke[*sendingdomains.Module](i),
 			Integrations:    do.MustInvoke[*integrations.Module](i),
 			Bindings:        do.MustInvoke[*bindings.Module](i),
 		}
@@ -1116,6 +1118,9 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*confirmationemailsaving.UseCase, error) {
+		return confirmationemailsaving.New(do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1353,6 +1358,8 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		return nil, err
 	}
 	return &apisite.Deps{
+		ConfirmationEmailSaving: do.MustInvoke[*confirmationemailsaving.UseCase](i),
+
 		Shared:          do.MustInvoke[apisurface.Shared](i),
 		Links:           do.MustInvoke[*users.Links](i),
 		SignupSurvey:    do.MustInvoke[*signupsurveyresponses.Module](i),

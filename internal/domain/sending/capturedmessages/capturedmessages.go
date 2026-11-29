@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
@@ -56,7 +57,7 @@ type capturer struct {
 // the Workspace, the way the gate at a provider that delivers outside would refuse it.
 func (c capturer) Capture(ctx context.Context, captured messaging.Captured) error {
 	msg := captured.Message
-	verified, err := messaging.HasVerifiedSendingDomain(ctx, c.s, msg.From)
+	verified, err := sendingdomains.NewVerification().HasFrom(ctx, c.s, msg.From)
 	if err != nil {
 		return fmt.Errorf("capturedmessages: check sending domain: %w", err)
 	}

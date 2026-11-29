@@ -31,7 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -530,7 +530,7 @@ func failedBroadcasts(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item
 // check says nothing of DMARC), and an unverified one is the loss item's or not yet sending.
 func domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
 	domains, err := s.SendingDomain().Query().
-		Where(dkimstate.Verified(), sendingdomain.DmarcCheckedAtNotNil(), sendingdomain.DmarcFoundAtIsNil()).
+		Where(sendingdomains.Verified(), sendingdomain.DmarcCheckedAtNotNil(), sendingdomain.DmarcFoundAtIsNil()).
 		Order(ent.Asc(sendingdomain.FieldID)).
 		All(ctx)
 	if err != nil {

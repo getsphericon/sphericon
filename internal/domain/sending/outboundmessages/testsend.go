@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/dkimstate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -203,6 +203,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if err != nil {
 		return failedContent(err)
 	}
+	msg.DKIMKey = g.as.key
 	res, err := sendTestMessage(ctx, adapter.sender, msg, g.as.address, g.as.name, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	return res, err
@@ -215,7 +216,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 // cannot send is no reason for the System sender, and the gate holds the Test send as it holds a
 // real one.
 func (m *Module) systemStandsIn(ctx context.Context, s *ent.Scoped, route Route, integrationID *int64) (bool, error) {
-	anyVerified, err := s.SendingDomain().Query().Where(dkimstate.Verified()).Exist(ctx)
+	anyVerified, err := s.SendingDomain().Query().Where(sendingdomains.Verified()).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("outbound: check sending domains: %w", err)
 	}
@@ -300,5 +301,6 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 			return Result{}, &ratelimit.WaitError{Policy: ratelimit.PolicyTestSend, Refusal: refusal, At: m.now()}
 		}
 	}
+	msg.Unsigned = true
 	return sendTestMessage(ctx, m.system, msg, from, name, to)
 }
