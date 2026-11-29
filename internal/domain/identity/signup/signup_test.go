@@ -241,6 +241,7 @@ func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {
 	require.True(t, ok, "got %v", err)
 	refused := slices.Sorted(maps.Keys(fields.Messages()))
 	assert.Equal(t, []string{"email", "name", "password"}, refused)
+	assert.Equal(t, "check the name, email and password", fields.Detail(), "the form's labels, in its order")
 	assert.Empty(t, r.queue.published(t))
 	assert.False(t, r.budgetTaken(t, "not-an-address"))
 }
