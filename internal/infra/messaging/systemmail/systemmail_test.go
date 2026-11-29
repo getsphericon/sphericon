@@ -29,7 +29,7 @@ func relayConfig(sink *testhelper.MailSink) *config.Config {
 // sendOne sends a message without a From of its own through sender and returns what the relay got.
 func sendOne(t *testing.T, sender messaging.EmailSender, sink *testhelper.MailSink) testhelper.SunkMail {
 	t.Helper()
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{To: "owner@example.test", Subject: "Notice", Text: "hello"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello"})
 	require.NoError(t, err)
 	got := sink.Messages()
 	require.Len(t, got, 1)
@@ -113,7 +113,7 @@ func TestSenderMailsThroughSESFromTheSystemAddress(t *testing.T) {
 
 	sender, err := systemmail.Sender(cfg, messaging.NewCatalog(ses.NewDescriptor(api)))
 	require.NoError(t, err)
-	_, err = sender.Send(t.Context(), messaging.EmailMessage{To: "owner@example.test", Subject: "Notice", Text: "hello"})
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello"})
 	require.NoError(t, err)
 
 	msg, err := mail.ReadMessage(bytes.NewReader(api.mime))
