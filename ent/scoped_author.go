@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
@@ -72,39 +71,53 @@ func (s *Scoped) Author() (Author, error) {
 
 // authorOf is the Author an actor gives (ADR 0132): a User in their session (or with no credential,
 // a job acting for them), a Personal token with its User, a Connection with its User and client,
-// the Workspace's API token; none for any other actor.
+// the Workspace's API token; none for the system, Staff, a Service credential, ingest or a scope
+// with no actor. Every kind of actor and of credential is named: one this does not know is an
+// error, never an Author it falls back to.
 func authorOf(a Actor) (Author, error) {
 	switch a.Kind {
 	case ActorUser:
-		userID, err := publicid.Decode(a.ID)
-		if err != nil {
-			return Author{}, fmt.Errorf("author of user %q: %w", a.ID, err)
-		}
-		user := Author{Kind: authorkind.User, UserID: &userID, UserName: a.Name}
-		switch a.Credential.Kind {
-		case CredentialPersonalToken, CredentialAPIToken:
-			user.Kind = authorkind.APIToken
-		case CredentialConnection:
-			user.Kind = authorkind.Connection
-			user.ClientName, user.ClientHost = a.Credential.ClientName, a.Credential.ClientHost
-		default:
-			return user, nil
-		}
-		tokenID, err := publicid.Decode(a.Credential.TokenID)
-		if err != nil {
-			return Author{}, fmt.Errorf("author of token %q: %w", a.Credential.TokenID, err)
-		}
-		user.TokenID, user.TokenName = &tokenID, a.Credential.TokenName
-		return user, nil
+		return userAuthorOf(a)
 	case ActorAPIToken:
-		tokenID, err := publicid.Decode(a.ID)
+		tokenID, err := a.RowID()
 		if err != nil {
-			return Author{}, fmt.Errorf("author of token %q: %w", a.ID, err)
+			return Author{}, fmt.Errorf("author: %w", err)
 		}
 		return Author{Kind: authorkind.APIToken, TokenID: &tokenID, TokenName: a.Name}, nil
-	default:
+	case ActorStaff, ActorService, ActorSystem, ActorIngest, "":
 		return Author{}, nil
+	default:
+		return Author{}, fmt.Errorf("author: unknown actor kind %q", a.Kind)
 	}
+}
+
+// userAuthorOf is the Author a User actor gives, by the credential they acted with.
+func userAuthorOf(a Actor) (Author, error) {
+	userID, err := a.RowID()
+	if err != nil {
+		return Author{}, fmt.Errorf("author: %w", err)
+	}
+	author := Author{UserID: &userID, UserName: a.Name}
+	switch a.Credential.Kind {
+	case CredentialSession, "":
+		author.Kind = authorkind.User
+		return author, nil
+	case CredentialPersonalToken:
+		author.Kind = authorkind.APIToken
+	case CredentialConnection:
+		author.Kind = authorkind.Connection
+		author.ClientName, author.ClientHost = a.Credential.ClientName, a.Credential.ClientHost
+	case CredentialAPIToken:
+		return Author{}, fmt.Errorf("author: user %q acts with the Workspace's API token, which acts only as itself", a.ID)
+	default:
+		return Author{}, fmt.Errorf("author: user %q acts with an unknown credential kind %q", a.ID, a.Credential.Kind)
+	}
+	tokenID, err := a.Credential.TokenRowID()
+	if err != nil {
+		return Author{}, fmt.Errorf("author: %w", err)
+	}
+	author.TokenID, author.TokenName = &tokenID, a.Credential.TokenName
+	return author, nil
 }
 
 // snapshot is a name as an author row stores it: nil for none.
@@ -287,7 +300,55 @@ func (e *AutomationAuthor) Record() AuthorRecord {
 	}
 }
 
-const RoleOf_AutomationAuthor_Record = RoleNone
+const (
+	RoleOf_AutomationAuthor_Record           = RoleNone
+	RoleOf_AutomationAuthorScoped_Unapproved = RoleRead
+	RoleOf_AutomationAuthorScoped_Approve    = RoleStart
+	RoleOf_AutomationAuthorScoped_Disown     = RoleStart
+)
+
+// AutomationAuthorsEarliestFirst orders the AutomationAuthor rows by their first write, then by id: the order every
+// list of a Automation's authors takes (an eager load's WithAuthors included).
+func AutomationAuthorsEarliestFirst(q *AutomationAuthorQuery) {
+	q.Order(Asc(automationauthor.FieldCreatedAt), Asc(automationauthor.FieldID))
+}
+
+// Unapproved reads the authors of the Automation id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *AutomationAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(automationauthor.AutomationID(id), automationauthor.ApprovedAtIsNil())
+	AutomationAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the Automation id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A Automation nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *AutomationAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(automationauthor.AutomationID(id), automationauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the Automation id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *AutomationAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(automationauthor.AutomationID(id), automationauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
 
 // recordAuthorAutomation upserts a into the unapproved AutomationAuthor rows of the Automation id: a new row for
 // an author the Automation has no unapproved row of, or that row's last write and snapshots moved.
@@ -301,6 +362,8 @@ func (s *Scoped) recordAuthorAutomation(ctx context.Context, a Author, id int64)
 		SetNillableTokenName(snapshot(a.TokenName)).
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
 		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
 			automationauthor.FieldWorkspaceID, automationauthor.FieldAutomationID, automationauthor.FieldKind,
 			automationauthor.FieldUserID, automationauthor.FieldTokenID).
@@ -328,7 +391,55 @@ func (e *BroadcastAuthor) Record() AuthorRecord {
 	}
 }
 
-const RoleOf_BroadcastAuthor_Record = RoleNone
+const (
+	RoleOf_BroadcastAuthor_Record           = RoleNone
+	RoleOf_BroadcastAuthorScoped_Unapproved = RoleRead
+	RoleOf_BroadcastAuthorScoped_Approve    = RoleStart
+	RoleOf_BroadcastAuthorScoped_Disown     = RoleStart
+)
+
+// BroadcastAuthorsEarliestFirst orders the BroadcastAuthor rows by their first write, then by id: the order every
+// list of a Broadcast's authors takes (an eager load's WithAuthors included).
+func BroadcastAuthorsEarliestFirst(q *BroadcastAuthorQuery) {
+	q.Order(Asc(broadcastauthor.FieldCreatedAt), Asc(broadcastauthor.FieldID))
+}
+
+// Unapproved reads the authors of the Broadcast id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *BroadcastAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(broadcastauthor.BroadcastID(id), broadcastauthor.ApprovedAtIsNil())
+	BroadcastAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the Broadcast id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A Broadcast nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *BroadcastAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(broadcastauthor.BroadcastID(id), broadcastauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the Broadcast id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *BroadcastAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(broadcastauthor.BroadcastID(id), broadcastauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
 
 // recordAuthorBroadcast upserts a into the unapproved BroadcastAuthor rows of the Broadcast id: a new row for
 // an author the Broadcast has no unapproved row of, or that row's last write and snapshots moved.
@@ -342,6 +453,8 @@ func (s *Scoped) recordAuthorBroadcast(ctx context.Context, a Author, id int64) 
 		SetNillableTokenName(snapshot(a.TokenName)).
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
 		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
 			broadcastauthor.FieldWorkspaceID, broadcastauthor.FieldBroadcastID, broadcastauthor.FieldKind,
 			broadcastauthor.FieldUserID, broadcastauthor.FieldTokenID).
@@ -369,7 +482,55 @@ func (e *EmailTemplateAuthor) Record() AuthorRecord {
 	}
 }
 
-const RoleOf_EmailTemplateAuthor_Record = RoleNone
+const (
+	RoleOf_EmailTemplateAuthor_Record           = RoleNone
+	RoleOf_EmailTemplateAuthorScoped_Unapproved = RoleRead
+	RoleOf_EmailTemplateAuthorScoped_Approve    = RoleStart
+	RoleOf_EmailTemplateAuthorScoped_Disown     = RoleStart
+)
+
+// EmailTemplateAuthorsEarliestFirst orders the EmailTemplateAuthor rows by their first write, then by id: the order every
+// list of a EmailTemplate's authors takes (an eager load's WithAuthors included).
+func EmailTemplateAuthorsEarliestFirst(q *EmailTemplateAuthorQuery) {
+	q.Order(Asc(emailtemplateauthor.FieldCreatedAt), Asc(emailtemplateauthor.FieldID))
+}
+
+// Unapproved reads the authors of the EmailTemplate id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *EmailTemplateAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(emailtemplateauthor.EmailTemplateID(id), emailtemplateauthor.ApprovedAtIsNil())
+	EmailTemplateAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the EmailTemplate id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A EmailTemplate nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *EmailTemplateAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(emailtemplateauthor.EmailTemplateID(id), emailtemplateauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the EmailTemplate id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *EmailTemplateAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(emailtemplateauthor.EmailTemplateID(id), emailtemplateauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
 
 // recordAuthorEmailTemplate upserts a into the unapproved EmailTemplateAuthor rows of the EmailTemplate id: a new row for
 // an author the EmailTemplate has no unapproved row of, or that row's last write and snapshots moved.
@@ -383,6 +544,8 @@ func (s *Scoped) recordAuthorEmailTemplate(ctx context.Context, a Author, id int
 		SetNillableTokenName(snapshot(a.TokenName)).
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
 		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
 			emailtemplateauthor.FieldWorkspaceID, emailtemplateauthor.FieldEmailTemplateID, emailtemplateauthor.FieldKind,
 			emailtemplateauthor.FieldUserID, emailtemplateauthor.FieldTokenID).
@@ -410,7 +573,55 @@ func (e *RuleAuthor) Record() AuthorRecord {
 	}
 }
 
-const RoleOf_RuleAuthor_Record = RoleNone
+const (
+	RoleOf_RuleAuthor_Record           = RoleNone
+	RoleOf_RuleAuthorScoped_Unapproved = RoleRead
+	RoleOf_RuleAuthorScoped_Approve    = RoleStart
+	RoleOf_RuleAuthorScoped_Disown     = RoleStart
+)
+
+// RuleAuthorsEarliestFirst orders the RuleAuthor rows by their first write, then by id: the order every
+// list of a Rule's authors takes (an eager load's WithAuthors included).
+func RuleAuthorsEarliestFirst(q *RuleAuthorQuery) {
+	q.Order(Asc(ruleauthor.FieldCreatedAt), Asc(ruleauthor.FieldID))
+}
+
+// Unapproved reads the authors of the Rule id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *RuleAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(ruleauthor.RuleID(id), ruleauthor.ApprovedAtIsNil())
+	RuleAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the Rule id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A Rule nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *RuleAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(ruleauthor.RuleID(id), ruleauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the Rule id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *RuleAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(ruleauthor.RuleID(id), ruleauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
 
 // recordAuthorRule upserts a into the unapproved RuleAuthor rows of the Rule id: a new row for
 // an author the Rule has no unapproved row of, or that row's last write and snapshots moved.
@@ -424,6 +635,8 @@ func (s *Scoped) recordAuthorRule(ctx context.Context, a Author, id int64) error
 		SetNillableTokenName(snapshot(a.TokenName)).
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
 		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
 			ruleauthor.FieldWorkspaceID, ruleauthor.FieldRuleID, ruleauthor.FieldKind,
 			ruleauthor.FieldUserID, ruleauthor.FieldTokenID).
@@ -451,7 +664,55 @@ func (e *SegmentAuthor) Record() AuthorRecord {
 	}
 }
 
-const RoleOf_SegmentAuthor_Record = RoleNone
+const (
+	RoleOf_SegmentAuthor_Record           = RoleNone
+	RoleOf_SegmentAuthorScoped_Unapproved = RoleRead
+	RoleOf_SegmentAuthorScoped_Approve    = RoleStart
+	RoleOf_SegmentAuthorScoped_Disown     = RoleStart
+)
+
+// SegmentAuthorsEarliestFirst orders the SegmentAuthor rows by their first write, then by id: the order every
+// list of a Segment's authors takes (an eager load's WithAuthors included).
+func SegmentAuthorsEarliestFirst(q *SegmentAuthorQuery) {
+	q.Order(Asc(segmentauthor.FieldCreatedAt), Asc(segmentauthor.FieldID))
+}
+
+// Unapproved reads the authors of the Segment id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *SegmentAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(segmentauthor.SegmentID(id), segmentauthor.ApprovedAtIsNil())
+	SegmentAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the Segment id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A Segment nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *SegmentAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(segmentauthor.SegmentID(id), segmentauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the Segment id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *SegmentAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(segmentauthor.SegmentID(id), segmentauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
 
 // recordAuthorSegment upserts a into the unapproved SegmentAuthor rows of the Segment id: a new row for
 // an author the Segment has no unapproved row of, or that row's last write and snapshots moved.
@@ -465,6 +726,8 @@ func (s *Scoped) recordAuthorSegment(ctx context.Context, a Author, id int64) er
 		SetNillableTokenName(snapshot(a.TokenName)).
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
 		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
 			segmentauthor.FieldWorkspaceID, segmentauthor.FieldSegmentID, segmentauthor.FieldKind,
 			segmentauthor.FieldUserID, segmentauthor.FieldTokenID).

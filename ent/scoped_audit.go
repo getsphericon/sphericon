@@ -31,10 +31,10 @@ const (
 // with (ADR 0132). A User acts in their own session, or through a Personal token or a Connection of
 // theirs; the Workspace's API token acts as itself.
 const (
-	CredentialSession       = string(auditentry.CredentialKindSession)
-	CredentialPersonalToken = string(auditentry.CredentialKindPersonalToken)
-	CredentialConnection    = string(auditentry.CredentialKindConnection)
-	CredentialAPIToken      = string(auditentry.CredentialKindAPIToken)
+	CredentialSession       = auditentry.CredentialKindSession
+	CredentialPersonalToken = auditentry.CredentialKindPersonalToken
+	CredentialConnection    = auditentry.CredentialKindConnection
+	CredentialAPIToken      = auditentry.CredentialKindAPIToken
 )
 
 // Actor is who performs the writes of a scope. Name is a display snapshot (a User's
@@ -52,11 +52,31 @@ type Actor struct {
 // name; a Connection also carries its client's self-declared name and the host of its client id,
 // known only when that id is the URL of a Client ID Metadata Document.
 type ActorCredential struct {
-	Kind       string `json:"kind"`
-	TokenID    string `json:"tokenId,omitempty"`
-	TokenName  string `json:"tokenName,omitempty"`
-	ClientName string `json:"clientName,omitempty"`
-	ClientHost string `json:"clientHost,omitempty"`
+	Kind       auditentry.CredentialKind `json:"kind"`
+	TokenID    string                    `json:"tokenId,omitempty"`
+	TokenName  string                    `json:"tokenName,omitempty"`
+	ClientName string                    `json:"clientName,omitempty"`
+	ClientHost string                    `json:"clientHost,omitempty"`
+}
+
+// RowID is the row id of what the actor is, a User or the Workspace's API token: its ID is that
+// row's public id (internal/kernel/publicid).
+func (a Actor) RowID() (int64, error) {
+	id, err := publicid.Decode(a.ID)
+	if err != nil {
+		return 0, fmt.Errorf("actor %s %q: %w", a.Kind, a.ID, err)
+	}
+	return id, nil
+}
+
+// TokenRowID is the row id of the token the credential carries (api_tokens.id): its TokenID is
+// that row's public id (internal/kernel/publicid).
+func (c ActorCredential) TokenRowID() (int64, error) {
+	id, err := publicid.Decode(c.TokenID)
+	if err != nil {
+		return 0, fmt.Errorf("credential %s token %q: %w", c.Kind, c.TokenID, err)
+	}
+	return id, nil
 }
 
 // AuditChange is one change of an audited entity, as the scoped client reports it.
@@ -84,14 +104,16 @@ type AuditOpener interface {
 }
 
 const (
-	TypeOf_Actor             = TypeOther
-	EntityOf_Actor           = ""
-	TypeOf_ActorCredential   = TypeOther
-	EntityOf_ActorCredential = ""
-	TypeOf_AuditChange       = TypeOther
-	EntityOf_AuditChange     = ""
-	TypeOf_AuditPublisher    = TypeOther
-	EntityOf_AuditPublisher  = ""
+	TypeOf_Actor                      = TypeOther
+	EntityOf_Actor                    = ""
+	TypeOf_ActorCredential            = TypeOther
+	EntityOf_ActorCredential          = ""
+	RoleOf_Actor_RowID                = RoleNone
+	RoleOf_ActorCredential_TokenRowID = RoleNone
+	TypeOf_AuditChange                = TypeOther
+	EntityOf_AuditChange              = ""
+	TypeOf_AuditPublisher             = TypeOther
+	EntityOf_AuditPublisher           = ""
 	// PublishAudit records the entry of a write the scope already started.
 	RoleOf_AuditPublisher_PublishAudit = RoleStep
 	TypeOf_AuditOpener                 = TypeOther

@@ -87,6 +87,10 @@ func AuthorObjectColumn(object string) string { return snake(object) + "_id" }
 // distinct author, which counts its NULLs as one value (nullsNotDistinct).
 func AuthorsUnapprovedIndex(object string) string { return snake(object) + "_authors_unapproved" }
 
+// AuthorsUnapprovedFault is why no client can break that index, as each author table's owner
+// declares it a fault (ADR 0106): the scoped client records an author with ON CONFLICT on it.
+const AuthorsUnapprovedFault = "the scoped client records an author with ON CONFLICT on it: a later write of the same author moves its row"
+
 // AuthorsUnapprovedWhere is the predicate of that index: an unapproved row whose User and token,
 // each that it names, still exist. A row whose User was deleted or whose token went keeps its
 // snapshot names and leaves the index, so two authors whose references were set null never collide

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
@@ -132,12 +131,12 @@ type UpdateInput struct {
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.EmailTemplate], error) {
-	return pagination.List(ctx, p, s.EmailTemplate().Query().WithAuthors(earliestFirst).Order(ent.Asc(emailtemplate.FieldID)))
+	return pagination.List(ctx, p, s.EmailTemplate().Query().WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Order(ent.Asc(emailtemplate.FieldID)))
 }
 
 // Get returns one Template of the Workspace with its authors (ADR 0132).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTemplate, error) {
-	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(earliestFirst).Only(ctx)
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -233,16 +232,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.Get(ctx, s, tpl.ID)
 }
 
-// earliestFirst orders a Template's authors by their first write (ADR 0132). A Template is never
-// approved, so they are every author since it was made.
-func earliestFirst(q *ent.EmailTemplateAuthorQuery) {
-	q.Order(ent.Asc(emailtemplateauthor.FieldCreatedAt), ent.Asc(emailtemplateauthor.FieldID))
-}
-
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
 	db.Fault(schema.AuthorsUnapprovedIndex("EmailTemplate"),
-		"the scoped client records an author with ON CONFLICT on it: a later write of the same author moves its row"),
+		schema.AuthorsUnapprovedFault),
 )
 
 // Delete removes a Template.

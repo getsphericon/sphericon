@@ -64,7 +64,7 @@ func persist(ctx context.Context, client *ent.Client, env events.Envelope, e *ev
 		create.SetActorName(e.Actor.Name)
 	}
 	if c := e.Actor.Credential; c.Kind != "" {
-		create.SetCredentialKind(auditentry.CredentialKind(c.Kind)).
+		create.SetCredentialKind(c.Kind).
 			SetNillableCredentialTokenID(lo.EmptyableToPtr(c.TokenID)).
 			SetNillableCredentialTokenName(lo.EmptyableToPtr(c.TokenName)).
 			SetNillableCredentialClientName(lo.EmptyableToPtr(c.ClientName)).

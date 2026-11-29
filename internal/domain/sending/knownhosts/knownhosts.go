@@ -1,6 +1,7 @@
 // Package knownhosts owns the Workspace's Known hosts (ADR 0132): the hosts it sent to in a send a
-// person confirmed. A Schedule or Send by a User in their session confirms the hosts its messages
-// reach, in its own transaction; anything a token or a Connection did confirms none, so an agent
+// person confirmed. A Broadcast's Schedule or Send, or an Automation's or a Rule's Publish, by a
+// User in their session confirms the hosts its messages and HTTP calls reach, in its own
+// transaction; anything a token or a Connection did confirms none, so an agent
 // cannot make its own host familiar. The review of a send marks every other host new, but the
 // Workspace's Sending and Tracking domains, which count as known without a row.
 package knownhosts
@@ -17,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // The unique constraint of the Known hosts: a confirmation inserts ON CONFLICT on it.
@@ -54,9 +54,9 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthost
 	if len(names) == 0 {
 		return nil
 	}
-	userID, err := publicid.Decode(actor.ID)
+	userID, err := actor.RowID()
 	if err != nil {
-		return fmt.Errorf("knownhosts: the confirming user %q: %w", actor.ID, err)
+		return fmt.Errorf("knownhosts: the confirming user: %w", err)
 	}
 	rows := lo.Map(names, func(h string, _ int) *ent.KnownHostScopedCreate {
 		return s.KnownHost().Create().SetHost(h).SetUserID(userID)

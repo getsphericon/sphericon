@@ -3,10 +3,7 @@ package broadcasts
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -34,14 +31,10 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	rows, err := s.BroadcastAuthor().Query().
-		Where(broadcastauthor.BroadcastID(id), broadcastauthor.ApprovedAtIsNil()).
-		Order(ent.Asc(broadcastauthor.FieldCreatedAt), ent.Asc(broadcastauthor.FieldID)).
-		All(ctx)
+	authors, err := s.BroadcastAuthor().Unapproved(ctx, id)
 	if err != nil {
 		return Review{}, err
 	}
-	authors := lo.Map(rows, func(r *ent.BroadcastAuthor, _ int) ent.AuthorRecord { return r.Record() })
 	segmentAuthor, err := lastSegmentAuthor(ctx, s, b.SegmentID)
 	if err != nil {
 		return Review{}, err
@@ -80,16 +73,12 @@ func lastSegmentAuthor(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Auth
 func (m *Module) approve(ctx context.Context, ts *ent.Scoped, id int64) error {
 	at := m.out.Now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		_, err := ts.BroadcastAuthor().Update().
-			Where(broadcastauthor.BroadcastID(id), broadcastauthor.ApprovedAtIsNil()).
-			SetApprovedAt(at).
-			Save(ctx)
-		return true, err
+		return true, ts.BroadcastAuthor().Approve(ctx, id, at)
 	})
 }
 
 // The unique constraint of the Broadcast's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
 	db.Fault(schema.AuthorsUnapprovedIndex("Broadcast"),
-		"the scoped client records an author with ON CONFLICT on it: a later write of the same author moves its row"),
+		schema.AuthorsUnapprovedFault),
 )

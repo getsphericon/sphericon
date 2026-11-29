@@ -54,11 +54,11 @@ type Definition[O, V, E, B any] interface {
 	// Workspace lock (ADR 0108).
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
 	// Approve approves what a Publish made live and active (ADR 0132), in its transaction, after the
-	// move: it stamps the object's unapproved Authors approved, so the review of its next draft lists
-	// only who writes after it, and confirms the hosts version reaches, against live, the version
-	// that was live before it (nil for a first Publish; version itself when the Publish resumed it),
-	// as the review lists them.
-	Approve(ctx context.Context, ts *ent.Scoped, id int64, live, version *V) error
+	// move: it stamps the unapproved Authors of the object st read approved, so the review of its
+	// next draft lists only who writes after it, and confirms the hosts version reaches against
+	// st.Live, the version that was live before the move (nil for a first Publish; version itself
+	// when the Publish resumed it), as the review lists them.
+	Approve(ctx context.Context, ts *ent.Scoped, st ent.VersionState[O, V], version *V) error
 	// Disown deletes the object's unapproved Authors (ADR 0132), in the transaction of a Revert,
 	// after its draft went: the live version is again the latest, and it shows no one.
 	Disown(ctx context.Context, ts *ent.Scoped, id int64) error
@@ -320,7 +320,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Publish, 0, ""); err != nil {
 		return err
 	}
-	if err := l.def.Approve(ctx, wl.Scope(), st.ID, st.Live, version); err != nil {
+	if err := l.def.Approve(ctx, wl.Scope(), st, version); err != nil {
 		return err
 	}
 	if l.published == nil {
