@@ -780,7 +780,7 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*contactimports.Module, error) {
 		return contactimports.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
-			do.MustInvoke[*unsubscriberecording.UseCase](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
@@ -1141,8 +1141,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*channelstop.Module](i),
-			do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
