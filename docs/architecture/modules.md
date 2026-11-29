@@ -173,7 +173,7 @@ harness and `tools/seed` import).
 To move a module into its context: `git mv` its directory, rewrite the import paths
 (`github.com/getsphericon/sphericon/internal/<module>` to
 `.../internal/domain/<context>/<module>`) and the module-relative paths that name it (the
-`forbid_symbol` names in `easement.yml`, the ownership map of `entrywrite`, `.golangci.yml`,
+`forbid_symbol` names in `easement.yml`, the ownership map of `entityaccess`, `.golangci.yml`,
 the ast-grep rules, scopegen's outputs, the docs), put it in the context's component (and in the
 `allow_in` of `ent.Client` if it holds the raw client), regenerate (`mise run generate:scopes`, goverter, `generate:mocks`).
 
@@ -195,8 +195,8 @@ piece below both, or compose the two above in a use case.
 
 ## Table ownership
 
-**Only the owner writes a table (ADR 0102, analyzer `entrywrite`).** Each ent entity names the
-package that owns its table in the ownership map (`owners` in `tools/analyzers/entrywrite`, which a
+**Only the owner writes a table (ADR 0102, analyzer `entityaccess`).** Each ent entity names the
+package that owns its table in the ownership map (`owners` in `tools/analyzers/entityaccess`, which a
 test holds to `ent/schema` and to the directories of the repository), and a write to it from any
 other package fails the lint. The owner is the domain module of the entity (a module that owns
 several is named after the one the others belong to: `contacts` owns the Contact, its Custom fields
@@ -211,8 +211,7 @@ entries, `ee/domain/insights/erasures` the Erasures rows, `ee/domain/insights/us
 `ee/domain/identity/servicecredentials` the Service credentials). The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no
-rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. Any other package, a use case
-included, may read the table directly, and changes it only through a function of its owner: the Workspace's
+rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. A caller changes a table through the owner's functions. Examples include the Workspace's
 standing (`workspaces.Module.SuspendIn`, `SetSendCapIn`, the abuse notice markers, the feed position of `workspaces.Feed`)
 for `suspension`, `ee/domain/insights/abusedetector` and `workspacefeed`; the User's survey marker and feed position
 (`users.Module.ClearSurveyDueIn`, `users.Feed.SetPosition`) for `signupsurveyresponses` and `usertombstones`; a Membership an
@@ -229,6 +228,13 @@ with `errors.Is`; it never reads the violation itself. `TestEveryUniqueConstrain
 the table's owner in this map, and a refusal no test of its owner asserts with `ErrorIs`. A refusal
 that never leaves its owner, which records it as the row's state (`trackingdomains`' host held by
 another Workspace), is unexported and caught there with `errors.Is` instead.
+
+**Reads follow the order of the contexts (ADR 0194).** A domain package reads and joins tables of
+its own context, lower contexts and infrastructure. The same order applies within the Edition.
+Infrastructure reads its own tables. Every tier may read the Workspace row, including its lifecycle
+moments and lock. A use case composes reads across domain contexts. An HTTP handler calls a module
+or use case for its reads. The core's Audit and Erasure Export streams delegate to Edition readers.
+Workspace erase may name either edition's Workspace-owned tables to delete their rows.
 
 ## Shapes under the call contract
 

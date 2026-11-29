@@ -73,7 +73,7 @@ Two facts about easement 0.5.1 bear on the fix:
   through `*ent.Scoped`, in the order its table keeps (foreign keys first, Owner Memberships last for
   the owner feed, the Tracking domain where its hook records the released host). The test that the
   order covers every entity of `ent.ScopedEntities` stays.
-  - `entrywrite` names the erase as the one writer of any Workspace-owned table besides its owner.
+  - `entityaccess` names the erase as the one writer of any Workspace-owned table besides its owner.
     The rows of a Workspace past its window have no rule of an owner left to keep.
   - The 40 `Erase*In` functions and `EditionTables` go. The Enterprise Edition's tables are scoped
     entities like the others.
@@ -116,7 +116,7 @@ Two facts about easement 0.5.1 bear on the fix:
     core's, as today. No `forbid_symbol` list names an unchecked operation.
   - The four Live use writes keep the lock type of ADR 0108 in their signatures.
   - The subpackage may import its owner. The owner does not import it.
-  - `entrywrite` takes a subpackage as its owner's, by its prefix.
+  - `entityaccess` takes a subpackage as its owner's, by its prefix.
   - Today that is about 21 functions: the four Live use writes (`tags.DeleteIn`,
     `integrations.DeleteIn`, `sendingdomains.DeleteIn`, `contacts.UpdateCustomFieldIn`), the
     Erasure steps the foreign keys cannot do with `contacts.DeleteIn`, `workspaces.RestoreIn` and

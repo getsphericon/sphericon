@@ -36,9 +36,12 @@ or `AGENTS.md`.
 
 5. **Business logic is a layer of its own.** The drivers (handlers of every surface, MCP, jobs,
    event subscribers and the commands of the command line) only receive input, call one operation
-   of a domain module or a use case and return the result; they hold no logic (ADR 0111). A table is written only by the domain module that owns it (ADR 0102): any
-   other package but an HTTP handler, a use case included, may read it directly, in a query that joins
-   the tables of several owners too, and changes it only through a function of its owner. Which rows a
+   of a domain module or a use case and return the result; they hold no logic (ADR 0111). A table's owner writes its rows (ADR 0102).
+   Direct reads follow the order of the owner's context (ADR 0194). A domain module may join tables
+   in its own context and below it. Infrastructure reads its own tables. Every tier may read the
+   Workspace's tenant-root row. Use cases may read across contexts, and the core reaches Edition
+   data through Edition ports. Workspace erase may remove Workspace-owned rows of either edition.
+   HTTP handlers call the operation that owns a read. Which rows a
    read takes is the reader's choice, written at the call (`Query` the rows the owner keeps,
    `QueryWithArchived` and `QueryWithDiscarded` the archived or discarded ones as well).
    A write whose check needs a module its owner may not call is an unchecked operation of the
