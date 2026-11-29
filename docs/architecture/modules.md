@@ -177,6 +177,22 @@ To move a module into its context: `git mv` its directory, rewrite the import pa
 the ast-grep rules, scopegen's outputs, the docs), put it in the context's component (and in the
 `allow_in` of `ent.Client` if it holds the raw client), regenerate (`mise run generate:scopes`, goverter, `generate:mocks`).
 
+**A port of the core has an outside party, the Edition or several implementations behind it (ADR
+0195, analyzer `coreport`).** A module that needs another module of the core imports it, so its
+dependencies show in its imports, where easement checks their direction; it never declares an
+interface for another module of the core to fill (ADR 0112), and never one that turns a dependency
+around (ADR 0102). A type of the domain or the use case tier, of either edition, is converted to an
+interface of those tiers only when both are declared in one package (variants of one module, or an
+outside party's adapter beside the port it fills), when the interface is in the core and the type
+in the Enterprise Edition (the edition boundary, ADR 0014), or when the interface is one several
+modules implement, named in the analyzer's list with its reason (`versioneddefinition`'s
+`Definition` and `Activating`, and `login.Store`). A sealed interface (one with an unexported
+method) is a sum type, not a port. A port filled from the infrastructure, a driver, the wiring or
+the harness has two real sides and stays: an outside party's adapter that fills the ports of
+several modules lives in the infrastructure (`releasehost`). The fix of a port in front of a module
+of the core is one of ADR 0102's moves: move the code into the module that needs it, move a shared
+piece below both, or compose the two above in a use case.
+
 ## Table ownership
 
 **Only the owner writes a table (ADR 0102, analyzer `entrywrite`).** Each ent entity names the
