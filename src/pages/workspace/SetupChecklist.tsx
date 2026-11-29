@@ -9,7 +9,8 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as apiKeysRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
 import { Route as trackingRoute } from '../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 
 type StepKey = keyof SiteSetupProgress['steps']
@@ -18,8 +19,8 @@ type LinkedStepKey = Exclude<StepKey, 'contact' | 'sentEmail'>
 // The steps in the order the checklist shows them, each with the existing page where it is done.
 // A step with no single page (`to: null`) renders its own actions.
 const STEPS = [
-  { key: 'integration', to: channelsRoute.to },
-  { key: 'sendingDomain', to: channelsRoute.to },
+  { key: 'integration', to: emailRoute.to },
+  { key: 'sendingDomain', to: emailRoute.to },
   { key: 'contact', to: null },
   { key: 'sentEmail', to: null },
 ] as const satisfies readonly { key: StepKey; to: WorkspacePage | null }[]
@@ -50,13 +51,7 @@ function StepLink({
 }) {
   const { t } = useTranslation()
   return (
-    <ButtonLink
-      to={to}
-      params={{ workspaceId }}
-      search={{ channel: 'email' }}
-      variant="default"
-      size="xs"
-    >
+    <ButtonLink to={to} params={{ workspaceId }} variant="default" size="xs">
       {t(($) => $.setupChecklist.steps[step].action)}
     </ButtonLink>
   )
@@ -172,7 +167,7 @@ export function SetupChecklist({
 }
 
 // SMSOffer points at the other way to reach Contacts: a Twilio account connected as the SMS
-// Integration, on the same Integrations page. It is no step: the path is to the first email.
+// Integration, on the SMS settings page. It is no step: the path is to the first email.
 function SMSOffer({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
@@ -180,13 +175,7 @@ function SMSOffer({ workspaceId }: { workspaceId: string }) {
       <Text size="sm" c="dimmed">
         {t(($) => $.setupChecklist.sms.description)}
       </Text>
-      <ButtonLink
-        to={channelsRoute.to}
-        params={{ workspaceId }}
-        search={{ channel: 'sms' }}
-        variant="subtle"
-        size="xs"
-      >
+      <ButtonLink to={smsRoute.to} params={{ workspaceId }} variant="subtle" size="xs">
         {t(($) => $.setupChecklist.sms.action)}
       </ButtonLink>
     </Group>

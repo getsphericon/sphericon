@@ -1,15 +1,4 @@
-import {
-  EmptyState,
-  Button,
-  Badge,
-  Group,
-  Stack,
-  Switch,
-  Table,
-  Tabs,
-  Text,
-  Title,
-} from '@mantine/core'
+import { EmptyState, Button, Badge, Group, Stack, Switch, Table, Text, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -23,7 +12,7 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteContactsDeleteMutation,
@@ -37,11 +26,10 @@ import { useContactExport } from '../../hooks/useContactExport.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
-import {
-  contactTab,
-  Route as contactsDetailRoute,
-} from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
+import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
+import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
@@ -181,8 +169,8 @@ function ContactActions({
 function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contactId: string }) {
   const { t } = useTranslation()
   const paginationText = usePaginationText()
-  const { page = 1, machine: showMachine = false } = contactsDetailRoute.useSearch()
-  const navigate = contactsDetailRoute.useNavigate()
+  const { page = 1, machine: showMachine = false } = eventsRoute.useSearch()
+  const navigate = eventsRoute.useNavigate()
   const setPage = (next: number) =>
     void navigate({
       search: withPage(next),
@@ -214,7 +202,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           onChange={(e) =>
             // Another set of events: back to its first page.
             void navigate({
-              search: { tab: 'events', machine: e.currentTarget.checked || undefined },
+              search: { machine: e.currentTarget.checked || undefined },
               replace: true,
               viewTransition: false,
             })
@@ -301,30 +289,96 @@ function ContactDetails({ contact }: { contact: SiteContactResource }) {
 }
 
 export function ContactDetailPage() {
+  const params = contactsDetailRoute.useParams()
+  const { t } = useTranslation()
+  return (
+    <ContactFrame {...params}>
+      {(contact) => (
+        <Stack>
+          <ContactDetails contact={contact} />
+
+          {contact.tags.length > 0 ? (
+            <>
+              <Title order={5}>{t(($) => $.contacts.tagsTitle)}</Title>
+              <Group gap="xs">
+                {contact.tags.map((tag) => (
+                  <Badge key={tag} variant="light">
+                    {tag}
+                  </Badge>
+                ))}
+              </Group>
+            </>
+          ) : null}
+        </Stack>
+      )}
+    </ContactFrame>
+  )
+}
+
+export function ContactEventsPage() {
+  const params = eventsRoute.useParams()
+  return (
+    <ContactFrame {...params}>
+      {() => (
+        <Stack>
+          <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />
+        </Stack>
+      )}
+    </ContactFrame>
+  )
+}
+
+export function ContactChannelsPage() {
+  const params = channelsRoute.useParams()
+  const { t } = useTranslation()
+  return (
+    <ContactFrame {...params}>
+      {(contact) => (
+        <Stack>
+          <AttributeTable
+            rows={[
+              { label: t(($) => $.table.email), value: contact.email ?? '' },
+              {
+                label: t(($) => $.table.phone),
+                value: contact.phone ? formatPhone(contact.phone) : '',
+              },
+            ]}
+          />
+          <TrackingSection workspaceId={params.workspaceId} contactId={params.contactId} />
+
+          <SmsSection workspaceId={params.workspaceId} contactId={params.contactId} />
+
+          <TelegramSection workspaceId={params.workspaceId} contactId={params.contactId} />
+        </Stack>
+      )}
+    </ContactFrame>
+  )
+}
+
+interface ContactFrameProps {
+  workspaceId: string
+  contactId: string
+  children: (contact: SiteContactResource) => ReactNode
+}
+function ContactFrame(props: ContactFrameProps) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.alerts.contactLoadErrorTitle)}
     >
-      <ContactDetail />
+      <ContactDetail {...props} />
     </QueryBoundary>
   )
 }
 
-function ContactDetail() {
+function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) {
   const { t } = useTranslation()
-  const { workspaceId, contactId } = contactsDetailRoute.useParams()
   const { data: contact } = useSuspenseQuery(
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
   )
 
-  const search = contactsDetailRoute.useSearch()
-  const navigate = contactsDetailRoute.useNavigate()
-  const tab =
-    search.tab ?? (search.machine !== undefined || search.page !== undefined ? 'events' : 'details')
   const fullName = contactFullName(contact)
-
   return (
     <Stack>
       <Group justify="space-between" align="flex-start" wrap="wrap">
@@ -342,63 +396,33 @@ function ContactDetail() {
         />
       </Group>
 
-      <Tabs
-        value={tab}
-        keepMounted={false}
-        onChange={(value) => {
-          const next = contactTab.safeParse(value)
-          if (next.success) {
-            void navigate({ search: { tab: next.data }, viewTransition: false })
-          }
-        }}
-      >
-        <Tabs.List mb="md">
-          <Tabs.Tab value="details">{t(($) => $.contacts.detailsTitle)}</Tabs.Tab>
-          <Tabs.Tab value="events">{t(($) => $.contacts.eventsTitle)}</Tabs.Tab>
-          <Tabs.Tab value="channels">{t(($) => $.contacts.channelsTitle)}</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="details">
-          <Stack>
-            <ContactDetails contact={contact} />
-
-            {contact.tags.length > 0 ? (
-              <>
-                <Title order={5}>{t(($) => $.contacts.tagsTitle)}</Title>
-                <Group gap="xs">
-                  {contact.tags.map((tag) => (
-                    <Badge key={tag} variant="light">
-                      {tag}
-                    </Badge>
-                  ))}
-                </Group>
-              </>
-            ) : null}
-          </Stack>
-        </Tabs.Panel>
-        <Tabs.Panel value="channels">
-          <Stack>
-            <AttributeTable
-              rows={[
-                { label: t(($) => $.table.email), value: contact.email ?? '' },
-                {
-                  label: t(($) => $.table.phone),
-                  value: contact.phone ? formatPhone(contact.phone) : '',
-                },
-              ]}
-            />
-            <TrackingSection workspaceId={workspaceId} contactId={contactId} />
-
-            <SmsSection workspaceId={workspaceId} contactId={contactId} />
-
-            <TelegramSection workspaceId={workspaceId} contactId={contactId} />
-          </Stack>
-        </Tabs.Panel>
-        <Tabs.Panel value="events">
-          <Stack>
-            <ContactEvents workspaceId={workspaceId} contactId={contactId} />
-          </Stack>
-        </Tabs.Panel>
-      </Tabs>
+      <Group component="nav">
+        <AnchorLink
+          to={contactsDetailRoute.to}
+          params={{ workspaceId, contactId }}
+          activeOptions={{ exact: true }}
+          activeProps={{ fw: 700 }}
+        >
+          {t(($) => $.contacts.detailsTitle)}
+        </AnchorLink>
+        <AnchorLink
+          to={eventsRoute.to}
+          params={{ workspaceId, contactId }}
+          activeOptions={{ exact: true }}
+          activeProps={{ fw: 700 }}
+        >
+          {t(($) => $.contacts.eventsTitle)}
+        </AnchorLink>
+        <AnchorLink
+          to={channelsRoute.to}
+          params={{ workspaceId, contactId }}
+          activeOptions={{ exact: true }}
+          activeProps={{ fw: 700 }}
+        >
+          {t(($) => $.contacts.channelsTitle)}
+        </AnchorLink>
+      </Group>
+      {children(contact)}
     </Stack>
   )
 }

@@ -1,256 +1,35 @@
-import {
-  Box,
-  EmptyState,
-  Alert,
-  Badge,
-  Button,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Select,
-  Stack,
-  Tabs,
-  TextInput,
-  Title,
-} from '@mantine/core'
-import { useForm } from '@mantine/form'
-import { useDisclosure } from '@mantine/hooks'
+import { Box, Title, EmptyState, Group, Menu, Select } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteInvitationsCreateMutation,
-  siteInvitationsDeleteMutation,
-  siteInvitationsListOptions,
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
   siteMembershipsResetSecondFactorMutation,
   siteMembershipsUpdateMutation,
   siteUserGetMeOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  SiteCreateInvitationInput,
-  SiteMembershipRole,
-  SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteInvitableRole, zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
+import type { SiteMembershipRole, SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import { zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as destinationRoute } from '../../routes/workspaces/$workspaceId/settings/team_/invitations.tsx'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 const MEMBER_ROLES = zSiteMembershipRole.options
-const INVITABLE_ROLES = zSiteInvitableRole.options
-
-// MembersTabs lists the members and the pending invitations; the section's boundary shows the
-// load and its failure.
-function MembersTabs({
-  workspaceId,
-  canManage,
-  canResetSecondFactor,
-  roleChange,
-  onChangeRole,
-  onResetSecondFactor,
-  onRemove,
-  onRevoke,
-}: {
-  workspaceId: string
-  canManage: boolean
-  canResetSecondFactor: boolean
-  // The Role change being saved, if any.
-  roleChange: { id: string; role: SiteMembershipRole } | null
-  onChangeRole: (id: string, role: SiteMembershipRole) => void
-  onResetSecondFactor: (id: string) => void
-  onRemove: (id: string) => void
-  onRevoke: (id: string) => void
-}) {
-  const { formatDate, formatNumber } = useFormat()
-  const { t } = useTranslation()
-  const [{ data: me }, { data: members }, { data: invites }] = useSuspenseQueries({
-    queries: [
-      siteUserGetMeOptions(),
-      siteMembershipsListOptions({ path: { workspaceId } }),
-      siteInvitationsListOptions({ path: { workspaceId } }),
-    ],
-  })
-
-  return (
-    <Tabs defaultValue="members" keepMounted={false}>
-      <Tabs.List mb="md">
-        <Tabs.Tab value="members">{t(($) => $.settings.members.membersTitle)}</Tabs.Tab>
-        <Tabs.Tab
-          value="invitations"
-          rightSection={
-            invites.length > 0 ? <Badge size="sm">{formatNumber(invites.length)}</Badge> : null
-          }
-        >
-          {t(($) => $.settings.members.invitationsTitle)}
-        </Tabs.Tab>
-      </Tabs.List>
-
-      <Tabs.Panel value="members">
-        <DataTable
-          minHeight={members.length > 0 ? 0 : 200}
-          withTableBorder
-          records={members}
-          idAccessor="id"
-          columns={[
-            {
-              accessor: 'name',
-              title: t(($) => $.settings.members.nameHeader),
-            } satisfies FieldColumn<(typeof members)[number]>,
-            {
-              accessor: 'email',
-              title: t(($) => $.settings.members.emailLabel),
-            } satisfies FieldColumn<(typeof members)[number]>,
-            {
-              accessor: 'role',
-              title: t(($) => $.settings.members.roleLabel),
-              render: (record) => {
-                if (!canManage) {
-                  return record.role
-                }
-                // While the change is saved the row shows the chosen Role, locked, with a loader.
-                const changing = roleChange?.id === record.id
-                return (
-                  <Select
-                    size="xs"
-                    w={130}
-                    allowDeselect={false}
-                    data={MEMBER_ROLES}
-                    value={changing ? roleChange.role : record.role}
-                    disabled={changing}
-                    loading={changing}
-                    onChange={(value) => {
-                      if (value && value !== record.role) {
-                        onChangeRole(record.id, value)
-                      }
-                    }}
-                  />
-                )
-              },
-            },
-            {
-              accessor: 'source',
-              title: t(($) => $.settings.members.sourceLabel),
-              render: ({ source }) => t(($) => $.settings.members.source[source]),
-            },
-            {
-              accessor: 'actions',
-              title: '',
-              render: (record) => {
-                const canReset = canResetSecondFactor && record.userId !== me.id
-                return canManage || canReset ? (
-                  <Group justify="flex-end">
-                    <RowActionsMenu>
-                      {canReset ? (
-                        <Menu.Item color="orange" onClick={() => onResetSecondFactor(record.id)}>
-                          {t(($) => $.settings.members.resetSecondFactor)}
-                        </Menu.Item>
-                      ) : null}
-                      {canManage ? (
-                        <Menu.Item color="red" onClick={() => onRemove(record.id)}>
-                          {t(($) => $.settings.members.remove)}
-                        </Menu.Item>
-                      ) : null}
-                    </RowActionsMenu>
-                  </Group>
-                ) : null
-              },
-            },
-          ]}
-          emptyState={<EmptyState title={t(($) => $.settings.members.membersEmpty)} />}
-        />
-      </Tabs.Panel>
-
-      <Tabs.Panel value="invitations">
-        <DataTable
-          minHeight={invites.length > 0 ? 0 : 200}
-          withTableBorder
-          records={invites}
-          idAccessor="id"
-          columns={[
-            {
-              accessor: 'email',
-              title: t(($) => $.settings.members.emailLabel),
-            } satisfies FieldColumn<(typeof invites)[number]>,
-            {
-              accessor: 'role',
-              title: t(($) => $.settings.members.roleLabel),
-            } satisfies FieldColumn<(typeof invites)[number]>,
-            {
-              accessor: 'expiresAt',
-              title: t(($) => $.settings.members.expires),
-              render: (record) => formatDate(record.expiresAt),
-            },
-            {
-              accessor: 'actions',
-              title: '',
-              render: (record) =>
-                canManage ? (
-                  <Group justify="flex-end">
-                    <RowActionsMenu>
-                      <Menu.Item color="red" onClick={() => onRevoke(record.id)}>
-                        {t(($) => $.settings.members.revoke)}
-                      </Menu.Item>
-                    </RowActionsMenu>
-                  </Group>
-                ) : null,
-            },
-          ]}
-          emptyState={<EmptyState title={t(($) => $.settings.members.invitationsEmpty)} />}
-        />
-      </Tabs.Panel>
-    </Tabs>
-  )
-}
-
-// MembersSection lists the members and pending invitations to everyone; inviting, revoking an
-// invitation, changing a Role and removing a member are offered only with members:manage, and
-// resetting a Second factor only with second_factor:manage (the API refuses everyone else).
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const confirmRemove = useConfirmation()
-  const [inviteUrl, setInviteUrl] = useState<string | null>(null)
-  const [inviteOpened, { open: openInvite, close }] = useDisclosure(false)
-  const closeInvite = () => {
-    close()
-    setInviteUrl(null)
-  }
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
-
-  const form = useForm<SiteCreateInvitationInput>({
-    initialValues: { email: '', role: 'member' },
-  })
-
-  const inviteMutation = useResourceMutation({
-    mutation: siteInvitationsCreateMutation(),
-    errorTitle: t(($) => $.settings.members.inviteError),
-    onDone: (data) => {
-      setInviteUrl(data.inviteUrl)
-      form.reset()
-    },
-  })
-
-  const onRevoke = useDeleteResource({
-    mutation: siteInvitationsDeleteMutation(),
-    workspaceId,
-    successMessage: t(($) => $.settings.members.revoked),
-    errorTitle: t(($) => $.settings.members.revokeError),
-    title: t(($) => $.settings.members.revokeConfirmTitle),
-    consequence: t(($) => $.settings.members.revokeConfirmDescription),
-  })
 
   const roleMutation = useResourceMutation({
     mutation: siteMembershipsUpdateMutation(),
@@ -285,18 +64,15 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     <Box>
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.members.title)}</Title>
-        {canManage ? (
-          <Button size="xs" onClick={openInvite}>
-            {t(($) => $.settings.members.invite)}
-          </Button>
-        ) : null}
+        <AnchorLink to={destinationRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.members.invitationsTitle)}
+        </AnchorLink>
       </Group>
-
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.members.loadError)}
       >
-        <MembersTabs
+        <MembersTable
           workspaceId={workspaceId}
           canManage={canManage}
           canResetSecondFactor={canResetSecondFactor}
@@ -310,52 +86,106 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
           }
           onResetSecondFactor={onResetSecondFactor}
           onRemove={onRemove}
-          onRevoke={onRevoke}
         />
       </QueryBoundary>
-
-      <Modal
-        opened={inviteOpened}
-        onClose={closeInvite}
-        title={t(($) => $.settings.members.invite)}
-      >
-        {inviteUrl ? (
-          <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
-            <Group align="center" gap="sm" wrap="nowrap">
-              <Code>{inviteUrl}</Code>
-              <CopyTextButton value={inviteUrl} size="compact-sm" />
-            </Group>
-          </Alert>
-        ) : (
-          <form
-            onSubmit={form.onSubmit((values) =>
-              inviteMutation.mutate({
-                path: { workspaceId },
-                body: { email: values.email.trim(), role: values.role },
-              }),
-            )}
-          >
-            <Stack>
-              <TextInput
-                label={t(($) => $.settings.members.emailLabel)}
-                type="email"
-                required
-                data-autofocus
-                {...form.getInputProps('email')}
-              />
-              <Select
-                label={t(($) => $.settings.members.roleLabel)}
-                allowDeselect={false}
-                data={INVITABLE_ROLES}
-                {...form.getInputProps('role')}
-              />
-              <Button type="submit" loading={inviteMutation.isPending}>
-                {t(($) => $.settings.members.invite)}
-              </Button>
-            </Stack>
-          </form>
-        )}
-      </Modal>
     </Box>
+  )
+}
+function MembersTable({
+  workspaceId,
+  canManage,
+  canResetSecondFactor,
+  roleChange,
+  onChangeRole,
+  onResetSecondFactor,
+  onRemove,
+}: {
+  workspaceId: string
+  canManage: boolean
+  canResetSecondFactor: boolean
+  // The Role change being saved, if any.
+  roleChange: { id: string; role: SiteMembershipRole } | null
+  onChangeRole: (id: string, role: SiteMembershipRole) => void
+  onResetSecondFactor: (id: string) => void
+  onRemove: (id: string) => void
+}) {
+  const { t } = useTranslation()
+  const [{ data: me }, { data: members }] = useSuspenseQueries({
+    queries: [siteUserGetMeOptions(), siteMembershipsListOptions({ path: { workspaceId } })],
+  })
+
+  return (
+    <DataTable
+      minHeight={members.length > 0 ? 0 : 200}
+      withTableBorder
+      records={members}
+      idAccessor="id"
+      columns={[
+        {
+          accessor: 'name',
+          title: t(($) => $.settings.members.nameHeader),
+        } satisfies FieldColumn<(typeof members)[number]>,
+        {
+          accessor: 'email',
+          title: t(($) => $.settings.members.emailLabel),
+        } satisfies FieldColumn<(typeof members)[number]>,
+        {
+          accessor: 'role',
+          title: t(($) => $.settings.members.roleLabel),
+          render: (record) => {
+            if (!canManage) {
+              return record.role
+            }
+            // While the change is saved the row shows the chosen Role, locked, with a loader.
+            const changing = roleChange?.id === record.id
+            return (
+              <Select
+                size="xs"
+                w={130}
+                allowDeselect={false}
+                data={MEMBER_ROLES}
+                value={changing ? roleChange.role : record.role}
+                disabled={changing}
+                loading={changing}
+                onChange={(value) => {
+                  if (value && value !== record.role) {
+                    onChangeRole(record.id, value)
+                  }
+                }}
+              />
+            )
+          },
+        },
+        {
+          accessor: 'source',
+          title: t(($) => $.settings.members.sourceLabel),
+          render: ({ source }) => t(($) => $.settings.members.source[source]),
+        },
+        {
+          accessor: 'actions',
+          title: '',
+          render: (record) => {
+            const canReset = canResetSecondFactor && record.userId !== me.id
+            return canManage || canReset ? (
+              <Group justify="flex-end">
+                <RowActionsMenu>
+                  {canReset ? (
+                    <Menu.Item color="orange" onClick={() => onResetSecondFactor(record.id)}>
+                      {t(($) => $.settings.members.resetSecondFactor)}
+                    </Menu.Item>
+                  ) : null}
+                  {canManage ? (
+                    <Menu.Item color="red" onClick={() => onRemove(record.id)}>
+                      {t(($) => $.settings.members.remove)}
+                    </Menu.Item>
+                  ) : null}
+                </RowActionsMenu>
+              </Group>
+            ) : null
+          },
+        },
+      ]}
+      emptyState={<EmptyState title={t(($) => $.settings.members.membersEmpty)} />}
+    />
   )
 }

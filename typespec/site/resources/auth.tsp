@@ -294,7 +294,7 @@ namespace SiteAuth {
    * redirect is to `/signin-pending?token=<reference>` (plus `redirect` when the flow had a
    * `return_to`), the screen that asks the items and completes the sign-up through
    * `/auth/signin-pending` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
-   * to `/login?challenge=<token>`, the challenge of `/auth/second-factor` (ADR 0020), which
+   * to `/login/second-factor?challenge=<token>`, the challenge of `/auth/second-factor` (ADR 0020), which
    * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
    * stray visit reaches the handler and gets the same redirect as any other refusal. */
   @useAuth(NoAuth)

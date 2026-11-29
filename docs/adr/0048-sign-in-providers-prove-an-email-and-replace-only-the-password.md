@@ -83,7 +83,7 @@ Avoid list for this concept.
   provider proved the address, so there is no link to send; a password is set later through the
   reset flow.
 - **A User with a Second factor gets the `login_challenge` of ADR 0020 from the callback**, not
-  a session: the callback redirects to `/login?challenge=<token>` (plus `redirect` when the flow
+  a session: the callback redirects to `/login/second-factor?challenge=<token>` (plus `redirect` when the flow
   had a `return_to`), and the login page finishes it through the same second step, so wrong
   codes feed the Login throttle exactly as after a password. The provider's own MFA does not
   count, and a Workspace's Two-factor requirement is enforced as for any session.

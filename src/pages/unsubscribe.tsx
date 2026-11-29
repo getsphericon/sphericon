@@ -1,5 +1,6 @@
-import { Alert, Anchor, Button, Card, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Card, Stack, Text, Title } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
@@ -7,6 +8,7 @@ import { sitePublicUnsubscribesPerformMutation } from '../generated/site/@tansta
 import type { IntegrationChannel } from '../generated/site/types.gen.ts'
 import { useUnsubscribeCopy } from '../hooks/useUnsubscribeCopy.ts'
 import { Route as unsubscribeRoute } from '../routes/unsubscribe.tsx'
+import { Route as doneRoute } from '../routes/unsubscribed.tsx'
 
 // Public unsubscribe confirmation page (ADR 0012 / RFC 8058). The GET
 // /e/u/{token} endpoint redirects here and records nothing — the opt-out happens
@@ -29,41 +31,31 @@ export function Unsubscribe({
 }) {
   const { t } = useTranslation()
   const copy = useUnsubscribeCopy(channel)
-  const mutation = useMutation(sitePublicUnsubscribesPerformMutation())
+  const navigate = useNavigate()
+  const mutation = useMutation({
+    ...sitePublicUnsubscribesPerformMutation(),
+    onSuccess: async () => navigate({ to: doneRoute.to, search: { all, channel }, replace: true }),
+  })
 
   const confirm = () => mutation.mutate({ path: { token } })
 
   return (
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
-        {mutation.isSuccess ? (
-          <Stack align="center" gap="sm">
-            <Title order={1}>{t(($) => $.unsubscribed.title)}</Title>
-            <Text c="dimmed" ta="center">
-              {copy.done}
-            </Text>
-            {all ? (
-              <Anchor href={all} size="sm" mt="md">
-                {copy.all}
-              </Anchor>
-            ) : null}
-          </Stack>
-        ) : (
-          <Stack align="center" gap="md">
-            <Title order={1}>{t(($) => $.unsubscribe.title)}</Title>
-            <Text c="dimmed" ta="center">
-              {copy.ask}
-            </Text>
-            {mutation.isError ? (
-              <Alert color="red" title={t(($) => $.unsubscribe.errorTitle)} w="100%">
-                {t(($) => $.unsubscribe.errorBody)}
-              </Alert>
-            ) : null}
-            <Button onClick={confirm} loading={mutation.isPending} color="red">
-              {t(($) => $.unsubscribe.confirm)}
-            </Button>
-          </Stack>
-        )}
+        <Stack align="center" gap="md">
+          <Title order={1}>{t(($) => $.unsubscribe.title)}</Title>
+          <Text c="dimmed" ta="center">
+            {copy.ask}
+          </Text>
+          {mutation.isError ? (
+            <Alert color="red" title={t(($) => $.unsubscribe.errorTitle)} w="100%">
+              {t(($) => $.unsubscribe.errorBody)}
+            </Alert>
+          ) : null}
+          <Button onClick={confirm} loading={mutation.isPending} color="red">
+            {t(($) => $.unsubscribe.confirm)}
+          </Button>
+        </Stack>
       </Card>
     </CenteredLayout>
   )

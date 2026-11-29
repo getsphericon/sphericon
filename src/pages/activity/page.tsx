@@ -20,7 +20,7 @@ import {
 import { useEventActionFilter, useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
+import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
 
@@ -149,7 +149,6 @@ export function ActivityPage() {
                     <AnchorLink
                       to={contactRoute.to}
                       params={{ workspaceId, contactId: record.contactId }}
-                      search={{ tab: 'events' }}
                       display="inline-flex"
                       p={4}
                       onClick={(event) => event.stopPropagation()}

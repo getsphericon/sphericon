@@ -8,13 +8,17 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { Route as channelsRoute } from '../../../routes/workspaces/$workspaceId/settings/channels.tsx'
+import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as channelsRoute } from '../../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { Route as credentialsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ChannelsPage } from '../channels.tsx'
+import { IntegrationCredentialsPage } from './credentials.tsx'
+import { EmailSettingsPage } from './email.tsx'
 
 const workspace = workspacePayload({
   postalAddress: '',
@@ -30,8 +34,8 @@ test('shows the providers and the sending domains', async () => {
   )
 
   const { screen } = await renderWithRouter(
-    <ChannelsPage />,
-    withSearch(routeMount(channelsRoute, { workspaceId: 'TestWs01' }), { channel: 'email' }),
+    <EmailSettingsPage />,
+    routeMount(emailRoute, { workspaceId: 'TestWs01' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
@@ -115,18 +119,38 @@ test('a link to an Integration opens the form that saves its credentials', async
     }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = routeMount(channelsRoute, { workspaceId: 'TestWs01' })
+  const mount = routeMount(credentialsRoute, { workspaceId: 'TestWs01', integrationId: testId(8) })
 
-  const { screen, router } = await renderWithRouter(
-    <ChannelsPage />,
-    withSearch(mount, { integration: testId(8) }),
-  )
+  const { screen, router } = await renderWithRouter(<IntegrationCredentialsPage />, mount)
 
   const dialog = screen.getByRole('dialog', { name: 'Credentials: News bot' })
   await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => router.state.location.search).toEqual({ channel: 'telegram' })
-  expect(router.state.location.pathname).toBe(mount.initialPath)
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe('/workspaces/TestWs01/settings/channels/telegram')
   expect(router.history.length).toBe(1)
+})
+
+test('credentials require permission to manage integrations', async () => {
+  worker.use(handleSiteWorkspacesList({ body: [{ ...workspace, permissions: [] }] }))
+  const { screen } = await renderWithRouter(
+    <IntegrationCredentialsPage />,
+    routeMount(credentialsRoute, { workspaceId: workspace.id, integrationId: testId(8) }),
+  )
+  await expect.element(screen.getByText(/You need permission to manage integrations/)).toBeVisible()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('a direct link to a deleted integration shows the missing page', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
+    handleSiteIntegrationsGet(() => problem(404)),
+  )
+  const { screen } = await renderWithRouter(
+    <IntegrationCredentialsPage />,
+    routeMount(credentialsRoute, { workspaceId: workspace.id, integrationId: testId(8) }),
+  )
+  await expect.element(screen.getByText('404', { exact: true })).toBeVisible()
 })

@@ -34,6 +34,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -52,11 +53,11 @@ import { zIntegrationChannel, zIntegrationProvider } from '../../generated/site/
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { CredentialsModal } from './CredentialsModal.tsx'
 import { InboundModal } from './InboundModal.tsx'
 import { EmailFields, TelegramFields, TwilioFields } from './integrationFields.tsx'
 import {
@@ -151,7 +152,6 @@ function IntegrationsList({
   channelFilter,
   onMakeDefault,
   onEditLimits,
-  onCredentials,
   onInbound,
   onDelete,
 }: {
@@ -160,7 +160,6 @@ function IntegrationsList({
   canManage: boolean
   onMakeDefault: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
-  onCredentials: (record: SiteIntegrationResource) => void
   onInbound: (record: SiteIntegrationResource) => void
   onDelete: (record: SiteIntegrationResource) => void
 }) {
@@ -295,9 +294,12 @@ function IntegrationsList({
                         {canManage ? (
                           <>
                             {hasCredentials(record) ? (
-                              <Menu.Item onClick={() => onCredentials(record)}>
+                              <MenuItemLink
+                                to={credentialsRoute.to}
+                                params={{ workspaceId, integrationId: record.id }}
+                              >
                                 {t(($) => $.settings.integrations.credentials.open)}
-                              </Menu.Item>
+                              </MenuItemLink>
                             ) : null}
                             <Menu.Item onClick={() => onEditLimits(record)}>
                               {t(($) => $.settings.integrations.providerLimit.edit)}
@@ -324,19 +326,6 @@ function IntegrationsList({
   )
 }
 
-// linkedIntegration is the Integration a link opened the credentials of, once the list has it: one
-// with credentials, for a member who may save them.
-function linkedIntegration(
-  records: SiteIntegrationResource[] | undefined,
-  id: string | undefined,
-  canManage: boolean,
-): SiteIntegrationResource | null {
-  if (!canManage || id === undefined) {
-    return null
-  }
-  return records?.find((r) => r.id === id && hasCredentials(r)) ?? null
-}
-
 function ProviderInstructions({ channel }: { channel: IntegrationChannel | undefined }) {
   const { t } = useTranslation()
   return (
@@ -358,18 +347,9 @@ function ProviderInstructions({ channel }: { channel: IntegrationChannel | undef
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   channelFilter?: IntegrationChannel | undefined
-  // The id of an Integration whose credentials open on arrival (a link that names it), and what
-  // closing them does to that link.
-  linkedId?: string | undefined
-  onLinkedClosed?: () => void
 }
 
-export function IntegrationsSection({
-  workspace,
-  channelFilter,
-  linkedId,
-  onLinkedClosed,
-}: IntegrationsSectionProps) {
+export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
@@ -395,17 +375,6 @@ export function IntegrationsSection({
   })
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
   const [inbound, setInbound] = useState<SiteIntegrationResource | null>(null)
-  // The Integration whose credentials are open, from its row's menu.
-  const [credentialsOf, setCredentialsOf] = useState<SiteIntegrationResource | null>(null)
-  const linked = linkedIntegration(integrationsQuery.data, linkedId, canManageIntegrations)
-
-  function closeCredentials() {
-    setCredentialsOf(null)
-    if (linkedId !== undefined) {
-      onLinkedClosed?.()
-    }
-  }
-
   function dismissCreate() {
     form.reset()
     setTile(null)
@@ -513,7 +482,6 @@ export function IntegrationsSection({
             })
           }
           onEditLimits={setEditing}
-          onCredentials={setCredentialsOf}
           onInbound={setInbound}
           onDelete={(record) => deleteIntegration(record.id, record.name)}
         />
@@ -678,11 +646,6 @@ export function IntegrationsSection({
         workspaceId={workspaceId}
         integration={editing}
         onClose={() => setEditing(null)}
-      />
-      <CredentialsModal
-        workspaceId={workspaceId}
-        integration={credentialsOf ?? linked}
-        onClose={closeCredentials}
       />
       <InboundModal
         workspaceId={workspaceId}

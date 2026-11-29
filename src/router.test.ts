@@ -314,6 +314,16 @@ test('a signed-out visitor at the acceptance screen is sent to the login', async
   expect(router.state.location.pathname).toBe(loginRoute.to)
 })
 
+test('each configured channel has a page and an unknown channel has none', () => {
+  const router = newRouter()
+  const base = '/workspaces/AcmeWs01/settings/channels'
+  for (const channel of ['email', 'sms', 'telegram']) {
+    const matches = router.matchRoutes(`${base}/${channel}`)
+    expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/channels/${channel}`)
+  }
+  expect(router.matchRoutes(`${base}/fax`).some(({ _notFound: missing }) => missing)).toBe(true)
+})
+
 // The route tree is typed: a path no route has, or a route without its params, fails to compile.
 // A tree whose imports do not resolve (the generator writing them without their extension, which
 // module nodenext refuses and the tree's @ts-nocheck hides) types every route as any; then the

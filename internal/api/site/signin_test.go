@@ -320,13 +320,13 @@ func TestSigninANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) {
 // samIdentity is Sam, whose account has a Linked identity and an enrolled Second factor.
 var samIdentity = testhelper.SigninIdentity{Subject: fixtures.SamGoogleIdentitySubject}
 
-// challengeOf is the login challenge the callback put on the login page's address.
+// challengeOf is the login challenge the callback put on the second-factor page's address.
 func challengeOf(t *testing.T, resp testhelper.Reply) string {
 	t.Helper()
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
-	require.Equal(t, loginErrorPath, u.Path)
+	require.Equal(t, "/login/second-factor", u.Path)
 	require.Empty(t, u.Query().Get("error"))
 	challenge := u.Query().Get("challenge")
 	require.NotEmpty(t, challenge)

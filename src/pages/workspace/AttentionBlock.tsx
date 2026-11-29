@@ -17,8 +17,10 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { holdExplanation } from '../../utils/hold.ts'
@@ -154,12 +156,7 @@ interface ActionProps {
 function EmailsAction({ workspaceId }: ActionProps) {
   const { t } = useTranslation()
   return (
-    <AnchorLink
-      to={channelsRoute.to}
-      params={{ workspaceId }}
-      search={{ channel: 'email' }}
-      size="sm"
-    >
+    <AnchorLink to={emailRoute.to} params={{ workspaceId }} size="sm">
       {t(($) => $.overview.attention.actions.emails)}
     </AnchorLink>
   )
@@ -178,12 +175,7 @@ function ChannelsAction({ workspaceId }: ActionProps) {
 function CredentialsAction({ workspaceId, id, label }: ActionProps) {
   const { t } = useTranslation()
   return (
-    <AnchorLink
-      to={channelsRoute.to}
-      params={{ workspaceId }}
-      search={{ integration: id }}
-      size="sm"
-    >
+    <AnchorLink to={credentialsRoute.to} params={{ workspaceId, integrationId: id }} size="sm">
       {label ?? t(($) => $.overview.attention.actions.credentials)}
     </AnchorLink>
   )

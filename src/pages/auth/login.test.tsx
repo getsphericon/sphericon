@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
@@ -18,6 +19,7 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LoginPage } from './login.tsx'
+import { SecondFactorPage } from './second-factor.tsx'
 
 // The authenticator is the browser's: tests stand in for it, with the ceremony options and the
 // answer it would give.
@@ -59,15 +61,18 @@ async function signInWithPassword(
   await screen.getByRole('button', { name: 'Sign in' }).click()
 }
 
-const LOGIN = routeMount(loginRoute)
+const LOGIN = {
+  ...routeMount(loginRoute),
+  destinations: [{ route: secondFactorRoute, ui: <SecondFactorPage /> }],
+}
 
 // A guard sent the person here to sign in, so a signed-in page moves the browser on to `NEXT`:
 // where its (real, in-memory) history went is what a test reads.
 const NEXT = '/oauth/consent'
-async function renderLogin(search = '') {
+async function renderLogin() {
   return renderWithRouter(<LoginPage />, {
-    initialPath: `/login?redirect=${encodeURIComponent(NEXT)}${search}`,
-    path: '/login',
+    ...LOGIN,
+    initialPath: `/login?redirect=${encodeURIComponent(NEXT)}`,
   })
 }
 
@@ -173,7 +178,8 @@ test('asks for the second step only when the login answers with a challenge', as
   await signInWithPassword(screen)
 
   await screen.getByLabelText(/^Authentication code/).fill('123456')
-  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
+  expect(router.state.location.pathname).toBe(secondFactorRoute.to)
+  expect(router.state.location.search).not.toHaveProperty('challenge')
   await screen.getByRole('button', { name: 'Verify' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
@@ -220,7 +226,7 @@ test('shows an error and stays on the second step when the code is wrong', async
 
   await expect.element(screen.getByText('the code is not valid')).toBeInTheDocument()
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
+  expect(router.state.location.pathname).toBe(secondFactorRoute.to)
 })
 
 test('a code step abandoned by Start over fails late without touching the password view', async () => {
@@ -339,7 +345,7 @@ test('a challenge cancels the Passkey ceremony the browser offers in the email f
   ceremony.choose()
 
   await idle()
-  expect(router.history.location.pathname).toBe('/login')
+  expect(router.history.location.pathname).toBe(secondFactorRoute.to)
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
 })
 
@@ -365,7 +371,7 @@ test('a challenge that lands while the autofill ceremony is still being prepared
   begun.resolve(HttpResponse.json({ options: OPTIONS }))
 
   await idle()
-  expect(router.history.location.pathname).toBe('/login')
+  expect(router.history.location.pathname).toBe(secondFactorRoute.to)
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
 })
 
@@ -398,11 +404,14 @@ test('the code step a provider sent the person back to offers no Passkey in auto
     handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
     handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
   )
-  const { screen, router } = await renderLogin('&challenge=signed-challenge')
+  const { screen, router } = await renderWithRouter(<SecondFactorPage />, {
+    ...routeMount(secondFactorRoute),
+    initialPath: '/login/second-factor?challenge=signed-challenge',
+  })
 
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
   await idle()
-  expect(router.history.location.pathname).toBe('/login')
+  expect(router.history.location.pathname).toBe(secondFactorRoute.to)
 })
 
 test('the Passkey button waits while a password login is pending', async () => {

@@ -99,7 +99,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 			next.Set("redirect", flow.ReturnTo)
 		}
 		return &siteapi.SiteAuthSigninCallbackFound{
-			Location:  pagelinks.Login().With(next).String(),
+			Location:  pagelinks.LoginSecondFactor().With(next).String(),
 			SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
 		}, nil
 	case signup.IdentityLinked:
