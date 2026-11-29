@@ -156,7 +156,8 @@ export default defineConfig({
     // A UI test waits on what the page shows or did (expect.element, expect.poll), never on a
     // delay. A real Chromium on a busy CI runner can take more than a second to render, debounce
     // and answer, so a wait gives up after 5s (within the test's 15s), not the default 1s.
-    expect: { poll: { timeout: 5_000 } },
+    // A test checks what came out (review rule 12): one that asserts nothing fails.
+    expect: { poll: { timeout: 5_000 }, requireAssertions: true },
     // .cache holds the Go module cache, whose dependencies ship their own *.test.* files.
     // typespec/lib's tests compile TypeSpec, which needs node: `mise run test:typespec` runs them.
     exclude: [...configDefaults.exclude, '.cache/**', '.claude/**', '.worktrees/**', 'typespec/**'],
@@ -202,6 +203,9 @@ export default defineConfig({
             // its own.
             provider: playwright({ actionTimeout: 7_000 }),
             instances: [{ browser: 'chromium' }],
+            // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
+            // HTML too: Mantine's markup buries the tree in a CI log.
+            locators: { errorFormat: 'aria' },
             headless: true, // the dev/CI container has no display
           },
         },
