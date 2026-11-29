@@ -43,7 +43,7 @@ test('a tracked link counts as the short link it goes out as, and as written onc
 
   await expect.element(screen.getByText('35 characters · GSM-7 · 1 segment')).toBeVisible()
 
-  await screen.getByText('Track links').click({ force: true })
+  await screen.getByRole('switch', { name: /^Track links/ }).click()
 
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
 })

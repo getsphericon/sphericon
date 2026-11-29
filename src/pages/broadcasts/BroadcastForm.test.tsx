@@ -287,8 +287,8 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/b')
-  await screen.getByText('Show a preview of links in the text').click({ force: true })
-  await screen.getByText('Unsubscribe button', { exact: true }).click({ force: true })
+  await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
+  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -413,7 +413,7 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
   await expect
     .element(screen.getByText(`${5 + workspace.shortLinkLength} characters · GSM-7 · 1 segment`))
     .toBeVisible()
-  await screen.getByText('Track links').click({ force: true })
+  await screen.getByRole('switch', { name: /^Track links/ }).click()
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
   await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
