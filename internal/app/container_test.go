@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -30,7 +30,7 @@ func TestQueueingWorkNeedsNoJobClient(t *testing.T) {
 
 	_, err = do.Invoke[*integrations.Module](injector)
 	require.NoError(t, err)
-	_, err = do.Invoke[*bindings.Module](injector)
+	_, err = do.Invoke[*bindings.Chats](injector)
 	require.NoError(t, err)
 	_, err = do.Invoke[*outboundmessages.Module](injector)
 	require.NoError(t, err)

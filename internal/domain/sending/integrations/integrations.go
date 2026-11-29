@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -107,6 +108,7 @@ type Module struct {
 	presets *preset.Registry
 	appURL  origin.Origin
 	confirm Confirmer
+	chats   *bindings.Chats
 	limits  *providerlimit.Module
 	now     func() time.Time
 }
@@ -136,12 +138,12 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 
 // New builds the module. presets is the Instance's Preset registry, appURL the public origin the
 // hook URLs are built from, confirm performs a Preset's confirm action (WebConfirmer; a test's
-// stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, and now
-// the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, now func() time.Time) *Module {
+// stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
+// stores Start tokens, and now is the Instance clock a quota lookup is read against.
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, presets: presets, appURL: appURL, confirm: confirm,
-		limits: limits, now: now,
+		limits: limits, chats: chats, now: now,
 	}
 }
 

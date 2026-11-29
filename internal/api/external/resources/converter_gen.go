@@ -36,7 +36,6 @@ import (
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -2427,7 +2426,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 	}
 	return externalapiSplitStep, nil
 }
-func (c *ConverterImpl) StartLinkToResource(source bindings.StartLink) external.TelegramStartLinkResource {
+func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) external.TelegramStartLinkResource {
 	var externalapiTelegramStartLinkResource external.TelegramStartLinkResource
 	externalapiTelegramStartLinkResource.URL = source.URL
 	externalapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)

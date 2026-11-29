@@ -14,8 +14,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -273,7 +273,7 @@ func classifyTelegram(err error) error {
 // the chat is no Destination any more.
 func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ events.Publisher, integ *ent.Integration, _ Request, to target, messageID int64) (skipreason.Reason, error) {
 	gone := bindings.Removal{Destination: to.dest, DedupKey: fmt.Sprintf("%s:gone:%d:%s", systemevent.TelegramUnbound, messageID, to.dest)}
-	if err := c.m.chats.Remove(ctx, s, integ, gone); err != nil {
+	if err := c.m.chats.Remove(ctx, s, integ.ID, gone); err != nil {
 		return "", err
 	}
 	return skipreason.NoDestination, nil
