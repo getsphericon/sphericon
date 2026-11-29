@@ -1,7 +1,6 @@
-import { EmptyState, Box, Badge, Group, Stack, Select, Switch, Title, Tooltip } from '@mantine/core'
+import { EmptyState, Badge, Group, Stack, Select, Switch, Title, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +11,7 @@ import { EventActionOption } from '../../components/EventActionName.tsx'
 import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteEventsActionsOptions,
@@ -146,18 +146,17 @@ export function ActivityPage() {
               render: (record) =>
                 record.contactId ? (
                   <Tooltip label={t(($) => $.activity.openContact)}>
-                    <Link
+                    <AnchorLink
                       to={contactRoute.to}
                       params={{ workspaceId, contactId: record.contactId }}
                       search={{ tab: 'events' }}
-                      preload="intent"
+                      display="inline-flex"
+                      p={4}
                       onClick={(event) => event.stopPropagation()}
                       aria-label={t(($) => $.activity.openContact)}
                     >
-                      <Box component="span" display="inline-flex" c="anchor" p={4}>
-                        <IconUser size={18} />
-                      </Box>
-                    </Link>
+                      <IconUser size={18} />
+                    </AnchorLink>
                   </Tooltip>
                 ) : null,
             },
