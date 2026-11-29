@@ -56,7 +56,7 @@ export function SigninPendingPage() {
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.signinPending.errorTitle),
         message: apiErrorMessage(
           error,

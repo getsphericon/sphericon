@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Route as consoleLoginRoute } from '../login.tsx'
 
 export const Route = createFileRoute('/console/_authed')({
+  staticData: { providesMain: true },
   // Guarded by the Staff member session: anything but a signed-in Staff member (no cookie, an
   // expired one, or an Instance without the Staff sign-in, where the whole surface answers 404)
   // goes to the login. The console's Enterprise sections show only when the server serves them:

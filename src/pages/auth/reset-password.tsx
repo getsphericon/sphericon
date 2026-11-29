@@ -30,7 +30,7 @@ export function ResetPasswordPage() {
     ...siteAuthResetPasswordMutation(),
     onSuccess: () => {
       notify({
-        color: 'teal',
+        outcome: 'success',
         title: t(($) => $.notifications.successTitle),
         message: t(($) => $.resetPassword.successMessage),
       })
@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
     onError: (error) => {
       form.setValues({ password: '', confirm: '' })
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.resetPassword.errorTitle),
         message: getApiErrorMessage(
           error,

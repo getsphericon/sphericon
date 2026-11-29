@@ -104,7 +104,7 @@ export function LoginPage() {
 
   const showError = (error: unknown) =>
     notify({
-      color: 'red',
+      outcome: 'error',
       title: t(($) => $.login.errorTitle),
       message: apiErrorMessage(
         error,

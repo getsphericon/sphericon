@@ -78,7 +78,7 @@ export function DashboardShell({
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>
+      <AppShell.Main id="main-content" tabIndex={-1}>
         {/* The main area's free height (the viewport less the header and the shell's padding), as
             a column: a page whose root takes flex={1} fills it, so an empty list or report centers
             its CenteredEmptyState on the page. A page that does not stays at the top as before. */}

@@ -17,7 +17,7 @@ export function useIntegrationGone(workspaceId: string, onClose: () => void) {
     if (!hasErrorStatus(error, [404])) {
       return false
     }
-    notify({ color: 'red', title: errorTitle, message: t(($) => $.settings.integrations.gone) })
+    notify({ outcome: 'error', title: errorTitle, message: t(($) => $.settings.integrations.gone) })
     onClose()
     await queryClient.invalidateQueries({
       queryKey: siteIntegrationsListQueryKey({ path: { workspaceId } }),
