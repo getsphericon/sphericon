@@ -1335,7 +1335,7 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 		EventRecording: do.MustInvoke[*eventrecording.Module](i),
 		Reputation:     do.MustInvoke[*reputation.Module](i),
 		Tokens:         do.MustInvoke[*apitokens.Module](i),
-		Export:         exportstream.New(edition.Export, do.MustInvoke[*auditlog.Log](i), do.MustInvoke[*secrets.Cipher](i)),
+		Export:         exportstream.New(edition.Export, edition.Audit, edition.Erasures),
 		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
 	}, nil
 }

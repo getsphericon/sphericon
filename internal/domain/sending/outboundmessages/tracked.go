@@ -1,4 +1,4 @@
-package engagementtracking
+package outboundmessages
 
 import (
 	"github.com/getsphericon/sphericon/ent"
@@ -7,12 +7,7 @@ import (
 )
 
 // IsTracked is whether an Outbound message is tracked (ADR 0120): its render decided it goes out
-// tracked and its tracking was not withdrawn since. It is the one definition every reader uses (the
-// send path's retry, the recorder, an Order's credit, the rates, a Broadcast's figures, the export,
-// the Winner, the Link identity token, a Branch's open test); TrackedMessages and
-// UntrackedMessages are the same in SQL. A message no render decided (skipped before it, or not
-// rendered yet) reads tracked false, so it is not tracked. It lives with the consent, in the contacts context, so that the
-// readers below Outbound send (an Order's credit) share it with the ones above.
+// tracked and its tracking was not withdrawn since. A message no render decided is untracked.
 func IsTracked(msg *ent.OutboundMessage) bool {
 	return msg.Tracked && msg.TrackingWithdrawnAt == nil
 }
@@ -26,7 +21,5 @@ func TrackedMessages() predicate.OutboundMessage {
 // UntrackedMessages is TrackedMessages' complement: the messages no render decided, that went out
 // untracked, or whose tracking was withdrawn since.
 func UntrackedMessages() predicate.OutboundMessage {
-	return outboundmessage.Or(
-		outboundmessage.Tracked(false), outboundmessage.TrackingWithdrawnAtNotNil(),
-	)
+	return outboundmessage.Not(TrackedMessages())
 }
