@@ -12,17 +12,15 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
-	"unicode/utf16"
 	"unicode/utf8"
 
 	"code.dny.dev/ssrf"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // MaxText is the longest text Telegram accepts in a message, in characters.
@@ -54,7 +52,7 @@ func (e *TooLongError) Error() string {
 // long, in the units an editor counts. What it renders to may still be longer or shorter; a message
 // over the limit once rendered fails its own send. The error is a *TooLongError.
 func CheckWritten(text string, hasImage bool) error {
-	if n, limit := WrittenLength(text), Limit(hasImage); n > limit {
+	if n, limit := editorlength.Of(text), Limit(hasImage); n > limit {
 		return &TooLongError{Length: n, Limit: limit}
 	}
 	return nil
@@ -164,8 +162,7 @@ func CheckButtons(buttons []Button) error {
 		if strings.TrimSpace(b.Label) == "" {
 			return fmt.Errorf("%w: button %d needs a label", ErrContent, i+1)
 		}
-		u, err := url.Parse(strings.TrimSpace(b.URL))
-		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		if _, ok := webURL(b.URL); !ok {
 			return fmt.Errorf("%w: button %d needs an absolute http or https URL", ErrContent, i+1)
 		}
 	}
@@ -186,7 +183,7 @@ var dropped = map[string]bool{"script": true, "style": true, "template": true, "
 // a merge tag never adds markup), then the sanitizer. An error is a Liquid error: the message must
 // not be sent as written.
 func Render(text string, bindings map[string]any) (string, error) {
-	rendered, err := emailrender.RenderBody(text, bindings)
+	rendered, err := liquid.RenderHTML(text, bindings)
 	if err != nil {
 		return "", fmt.Errorf("render text: %w", err)
 	}
@@ -272,22 +269,24 @@ func children(b *strings.Builder, n *html.Node, state renderState) {
 	}
 }
 
-// safeHref is the href of an `a` when it is an absolute http or https URL.
+// safeHref is the href of an `a` when it is an absolute http or https URL (webURL).
 func safeHref(n *html.Node) (string, bool) {
 	for _, a := range n.Attr {
-		if a.Key != "href" {
-			continue
+		if a.Key == "href" {
+			return webURL(a.Val)
 		}
-		u, err := url.Parse(strings.TrimSpace(a.Val))
-		if err != nil || u.Host == "" {
-			return "", false
-		}
-		if s := strings.ToLower(u.Scheme); s != "http" && s != "https" {
-			return "", false
-		}
-		return u.String(), true
 	}
 	return "", false
+}
+
+// webURL is raw, trimmed and normalized, when it is an absolute http or https URL: a scheme in any
+// case and a host. A button's URL and a link's href are held to it alike.
+func webURL(raw string) (string, bool) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" || (!strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https")) {
+		return "", false
+	}
+	return u.String(), true
 }
 
 // VisibleLength is the length of the text of markup as Telegram counts it against the limit: the
@@ -300,15 +299,11 @@ func VisibleLength(markup string) int {
 		case html.ErrorToken:
 			return n
 		case html.TextToken:
-			n += WrittenLength(html.UnescapeString(string(z.Text())))
+			n += editorlength.Of(html.UnescapeString(string(z.Text())))
 		case html.StartTagToken, html.EndTagToken, html.SelfClosingTagToken, html.CommentToken, html.DoctypeToken:
 		}
 	}
 }
-
-// WrittenLength is the length of text as written, in UTF-16 code units, the way an editor counts
-// it. A text longer than MaxText is refused where a send is armed.
-func WrittenLength(text string) int { return lo.SumBy([]rune(text), utf16.RuneLen) }
 
 // RewriteLinks returns the sanitized markup with the href of every `a` replaced by what rewrite
 // returns for it, and the rest untouched: the Outbound send turns the links into short tracked ones

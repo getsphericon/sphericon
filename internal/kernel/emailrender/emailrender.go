@@ -1,8 +1,9 @@
 // Package emailrender renders broadcast/template email content. Bodies are
-// email-ready HTML with Liquid merge tags (ADR 0040); the pipeline is: Liquid
-// merge tags → derived plain-text part. Each step is a maintained library
-// (osteele/liquid, k3a/html2text, x/net/html) — we don't hand-roll templating or
-// HTML stripping. A render is bounded (budget.go, ADR 0174): what it may loop and build is counted.
+// email-ready HTML with Liquid merge tags (ADR 0040), rendered by the bounded engine of package
+// liquid (ADR 0174): the subject as plain text, the body with every value HTML-escaped. The
+// plain-text part is derived from the HTML by the caller, which knows which HTML it sends
+// (HTMLToText, FinalHTMLToText). Each step is a maintained library (osteele/liquid,
+// k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping.
 //
 // Tracking (open pixel, click rewriting, unsubscribe footer) is deliberately NOT
 // done here: the caller layers it on AFTER this pipeline so re-parsing can never
@@ -10,18 +11,17 @@
 package emailrender
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"maps"
 	"slices"
 	"strings"
 
 	"github.com/k3a/html2text"
-	"github.com/osteele/liquid/render"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
+
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // ErrInvalidContent is what Lint fails with: the subject or body cannot render, so
@@ -29,96 +29,27 @@ import (
 // reason shown to the author.
 var ErrInvalidContent = errors.New("message content cannot be rendered")
 
-// engine renders the subject and any other plain-text template: no escaping. bodyEngine
-// renders the HTML body: the value of every {{ }} is HTML-escaped as it is written, and
-// {{ value | safe }} is the explicit raw output (for a Transactional variable that carries
-// HTML on purpose). jsonEngine renders a JSON body (an HTTP call's, ADR 0039): the value of every
-// {{ }} is written as the inside of a JSON string, so a value holding quotes cannot change the
-// structure, and {{ value | safe }} is the explicit raw output (a {% capture %} block, whose
-// values were escaped when it was captured). All are safe for concurrent renders.
-var (
-	engine     = newEngine(nil)
-	bodyEngine = newEngine(render.HtmlEscaper)
-	jsonEngine = newEngine(jsonStringEscaper{})
-)
-
-// jsonStringEscaper writes a value as encoding/json writes it inside a JSON string.
-type jsonStringEscaper struct{}
-
-func (jsonStringEscaper) WriteString(w io.Writer, s string) (int, error) {
-	quoted, err := json.Marshal(s)
-	if err != nil {
-		return 0, err
-	}
-	return w.Write(quoted[1 : len(quoted)-1])
-}
-
-// errFileTags is what {% include %} and {% render %} fail with: template authors
-// are workspace members and API clients, never trusted with the server's files.
-var errFileTags = errors.New("include and render tags are not supported")
-
-// noFiles is the template store behind those tags. The library default reads
-// from the process working directory, so an author could print any file the
-// server can read (/proc/self/environ among them).
-type noFiles struct{}
-
-func (noFiles) ReadTemplate(string) ([]byte, error) { return nil, errFileTags }
-
-// Email is a fully-rendered message ready for tracking + delivery.
+// Email is a message rendered for one recipient, ready for tracking and delivery. Its text part is
+// the caller's to derive, from this HTML or from the HTML it finally sends.
 type Email struct {
 	Subject string
 	HTML    string
-	Text    string
 }
 
-// RenderEmail renders subject + HTML body for one recipient: Liquid merge tags
-// first (so a {% if %} can change the markup per recipient; the subject is plain text
-// and unescaped, body values are HTML-escaped), then the text part is derived from that
-// HTML (before any tracking is layered on). A non-nil error means
-// the Liquid merge tags failed to render — the caller must not send that message
-// (sending the raw template to a recipient is worse than not sending).
+// RenderEmail renders subject + HTML body for one recipient: Liquid merge tags (so a {% if %} can
+// change the markup per recipient; the subject is plain text and unescaped, body values are
+// HTML-escaped). A non-nil error means the Liquid merge tags failed to render — the caller must
+// not send that message (sending the raw template to a recipient is worse than not sending).
 func RenderEmail(subject, body string, bindings map[string]any) (Email, error) {
-	renderedSubject, rendered, err := renderBoth(subject, body, bindings)
+	renderedSubject, err := liquid.Render(subject, bindings)
 	if err != nil {
-		return Email{}, err
+		return Email{}, fmt.Errorf("render subject: %w", err)
 	}
-	return Email{Subject: renderedSubject, HTML: rendered, Text: HTMLToText(rendered)}, nil
-}
-
-// renderBoth runs Liquid over the subject (plain text) and the body (HTML-escaped values).
-func renderBoth(subject, body string, bindings map[string]any) (renderedSubject, renderedBody string, err error) {
-	renderedSubject, err = Render(subject, bindings)
+	renderedBody, err := liquid.RenderHTML(body, bindings)
 	if err != nil {
-		return "", "", fmt.Errorf("render subject: %w", err)
+		return Email{}, fmt.Errorf("render body: %w", err)
 	}
-	rendered, err := bodyEngine.render(body, bindings)
-	if err != nil {
-		return "", "", fmt.Errorf("render body: %w", err)
-	}
-	return renderedSubject, rendered, nil
-}
-
-// RenderBody renders a Liquid template as markup: the value of every {{ }} is HTML-escaped as it
-// is written, as in an email body. Another Channel's markup text (Telegram's) renders through it.
-func RenderBody(tmpl string, bindings map[string]any) (string, error) {
-	return bodyEngine.render(tmpl, bindings)
-}
-
-// RenderJSON renders a Liquid template as JSON text: the value of every {{ }} is written as the
-// inside of a JSON string, so the template places it between quotes (or bare, for a number).
-func RenderJSON(tmpl string, bindings map[string]any) (string, error) {
-	return jsonEngine.render(tmpl, bindings)
-}
-
-// Render renders a Liquid template with the given bindings. On a template error
-// it returns the original template unchanged together with the error (useful for
-// previews); RenderEmail treats that error as fatal.
-func Render(tmpl string, bindings map[string]any) (string, error) {
-	out, err := engine.render(tmpl, bindings)
-	if err != nil {
-		return tmpl, err
-	}
-	return out, nil
+	return Email{Subject: renderedSubject, HTML: renderedBody}, nil
 }
 
 // HTMLToText derives a plain-text representation of an HTML body for the
@@ -217,29 +148,37 @@ var hidingOrder = slices.Sorted(maps.Keys(hidingDeclarations))
 // zeroLengths are the values of a zero max-height.
 var zeroLengths = []string{"0", "0px", "0pt", "0em"}
 
-// hidesElement reports whether an inline style hides its element (hidingProperties).
-func hidesElement(style string) bool {
-	return len(hidingProperties(style)) > 0
+// hidesElement reports whether a parsed inline style (parseStyle) hides its element: any of the
+// properties hidingProperties lists, the first one found.
+func hidesElement(style map[string]string) bool {
+	for prop, values := range hidingDeclarations {
+		if slices.Contains(values, strings.ToLower(style[prop])) {
+			return true
+		}
+	}
+	return clipsToNothing(style)
 }
 
-// hidingProperties are the properties by which an inline style hides its element, in name order:
-// each of the hiding declarations it holds, and max-height for a zero max-height that clips its
-// content (overflow:hidden), the shape of a preheader. A zero max-height alone clips nothing. The
-// values are compared lower-case.
-func hidingProperties(style string) []string {
-	parsed := parseStyle(style)
+// hidingProperties are the properties by which a parsed inline style (parseStyle) hides its
+// element, in name order: each of the hiding declarations it holds, and max-height for a zero
+// max-height that clips its content (clipsToNothing). The values are compared lower-case.
+func hidingProperties(style map[string]string) []string {
 	var out []string
 	for _, prop := range hidingOrder {
-		value := strings.ToLower(parsed[prop])
-		if slices.Contains(hidingDeclarations[prop], value) {
+		if slices.Contains(hidingDeclarations[prop], strings.ToLower(style[prop])) {
 			out = append(out, prop)
 		}
 	}
-	maxHeight, overflow := strings.ToLower(parsed["max-height"]), strings.ToLower(parsed["overflow"])
-	if slices.Contains(zeroLengths, maxHeight) && overflow == "hidden" {
+	if clipsToNothing(style) {
 		out = append(out, "max-height")
 	}
 	return out
+}
+
+// clipsToNothing reports whether a parsed inline style has a zero max-height that clips its
+// content (overflow:hidden), the shape of a preheader. A zero max-height alone clips nothing.
+func clipsToNothing(style map[string]string) bool {
+	return slices.Contains(zeroLengths, strings.ToLower(style["max-height"])) && strings.EqualFold(style["overflow"], "hidden")
 }
 
 // hiddenByStyle reports whether n is an element whose inline style hides it (hidesElement).
@@ -248,7 +187,7 @@ func hiddenByStyle(n *html.Node) bool {
 		return false
 	}
 	style := attr(n, "style")
-	return style != "" && hidesElement(style)
+	return style != "" && hidesElement(parseStyle(style))
 }
 
 // dropHidden removes, in place, every element whose inline style hides it.

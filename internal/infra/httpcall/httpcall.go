@@ -20,8 +20,8 @@ import (
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
@@ -57,10 +57,10 @@ var reservedHeaders = map[string]bool{
 }
 
 // RenderBody renders a Liquid JSON body against bindings and checks the result is valid JSON
-// within the size limit. Every value it writes is JSON-escaped (emailrender.RenderJSON), so a value
+// within the size limit. Every value it writes is JSON-escaped (liquid.RenderJSON), so a value
 // holding quotes cannot change the structure.
 func RenderBody(body string, bindings map[string]any) (string, error) {
-	out, err := emailrender.RenderJSON(body, bindings)
+	out, err := liquid.RenderJSON(body, bindings)
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", ErrInvalidBody, err)
 	}

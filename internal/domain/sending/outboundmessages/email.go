@@ -166,9 +166,11 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 	if err != nil {
 		return messaging.EmailMessage{}, contentError{err}
 	}
-	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML, Text: email.Text}
+	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
 	if req.source() == "" && !tracked {
-		return out, nil // Transactional, untracked: no unsubscribe, no tracking
+		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered HTML's.
+		out.Text = emailrender.HTMLToText(out.HTML)
+		return out, nil
 	}
 	out, err = m.layerTracking(ctx, s, req, messageID, dest, ws, out, tracked)
 	if err != nil {

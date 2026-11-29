@@ -1,4 +1,4 @@
-package emailrender_test
+package liquid_test
 
 import (
 	"strings"
@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // ADR 0174: what a render may loop and build is bounded, so a template written to exhaust the
-// process every Workspace shares fails as its own content instead. Each of these would run for
+// process every Workspace shares fails as its own template instead. Each of these would run for
 // minutes or take gigabytes unbounded; each ends at once.
 func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 	for name, tmpl := range map[string]string{
@@ -29,13 +29,13 @@ func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 		"a range with a bound it reads":      `{% for i in (1..n) %}x{% endfor %}`,
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := emailrender.RenderBody(tmpl, map[string]any{"n": 3})
-			require.ErrorIs(t, err, emailrender.ErrTooMuchWork)
+			_, err := liquid.RenderHTML(tmpl, map[string]any{"n": 3})
+			require.ErrorIs(t, err, liquid.ErrTooMuchWork)
 		})
 	}
 }
 
-// The bounds leave an ordinary message alone: loops over a contact's data, assigns, captures,
+// The bounds leave an ordinary template alone: loops over a contact's data, assigns, captures,
 // filters, break and continue, the else of an empty loop, tablerow and cycle render as before.
 func TestABoundedRenderRendersOrdinaryTemplatesAsBefore(t *testing.T) {
 	bindings := map[string]any{
@@ -58,7 +58,7 @@ func TestABoundedRenderRendersOrdinaryTemplatesAsBefore(t *testing.T) {
 		`{{ "<b>" }}{{ "<b>" | safe }}`:                                                                  "&lt;b&gt;<b>",
 		`{{ product.title | truncate: 8, "..." }}`:                                                       "",
 	} {
-		got, err := emailrender.RenderBody(tmpl, bindings)
+		got, err := liquid.RenderHTML(tmpl, bindings)
 		require.NoError(t, err, tmpl)
 		assert.Equal(t, want, got, tmpl)
 	}
@@ -69,12 +69,12 @@ func TestEachRenderHasItsOwnBudget(t *testing.T) {
 	tmpl := `{% for i in (1..1000) %}{% for j in (1..4) %}{% endfor %}{% endfor %}done`
 
 	for range 3 {
-		got, err := emailrender.RenderBody(tmpl, nil)
+		got, err := liquid.RenderHTML(tmpl, nil)
 		require.NoError(t, err)
 		assert.Equal(t, "done", got)
 	}
-	_, err := emailrender.RenderBody(strings.Replace(tmpl, "(1..4)", "(1..5)", 1), nil)
-	require.ErrorIs(t, err, emailrender.ErrTooMuchWork)
+	_, err := liquid.RenderHTML(strings.Replace(tmpl, "(1..4)", "(1..5)", 1), nil)
+	require.ErrorIs(t, err, liquid.ErrTooMuchWork)
 }
 
 // Whatever an author writes, a render returns text or an error, never panics (the library's own
@@ -89,8 +89,8 @@ func FuzzABoundedRender(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, tmpl string) {
-		out, err := emailrender.RenderBody(tmpl, map[string]any{"n": 1, "contact": map[string]any{"tags": []any{"a"}}})
-		assert.LessOrEqual(t, len(out), emailrender.MaxOutputBytes)
+		out, err := liquid.RenderHTML(tmpl, map[string]any{"n": 1, "contact": map[string]any{"tags": []any{"a"}}})
+		assert.LessOrEqual(t, len(out), liquid.MaxOutputBytes)
 		assert.False(t, out != "" && err != nil, "text or an error, never both")
 	})
 }

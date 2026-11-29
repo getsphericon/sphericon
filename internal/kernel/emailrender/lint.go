@@ -124,10 +124,10 @@ func Lint(msg Message) Report {
 	if err != nil {
 		return Report{Error: err}
 	}
-	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}}
+	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}, styles: map[*html.Node]map[string]string{}}
 	l.sender()
 	l.walk(root)
-	seen := view{pre: preheader(root), shown: shownClasses(root)}
+	seen := view{pre: l.preheader(root), shown: shownClasses(root)}
 	l.hiddenContent(renderedSubject, root, seen)
 	l.imagesOnly(root, seen)
 	return Report{Warnings: l.found}
@@ -143,17 +143,17 @@ func Check(subject, body string) error {
 // renderChecked renders the message with no recipient data, checks its HTML and parses it,
 // refusing it (ErrInvalidContent wrapped) when it cannot render.
 func renderChecked(subject, body string) (renderedSubject string, root *html.Node, err error) {
-	renderedSubject, rendered, err := renderBoth(subject, body, map[string]any{})
+	rendered, err := RenderEmail(subject, body, map[string]any{})
 	if err == nil {
-		err = checkHTML(rendered)
+		err = checkHTML(rendered.HTML)
 	}
 	if err == nil {
-		root, err = html.Parse(strings.NewReader(rendered))
+		root, err = html.Parse(strings.NewReader(rendered.HTML))
 	}
 	if err != nil {
 		return "", nil, fmt.Errorf("%w: %w", ErrInvalidContent, err)
 	}
-	return renderedSubject, root, nil
+	return rendered.Subject, root, nil
 }
 
 type linter struct {
@@ -162,6 +162,20 @@ type linter struct {
 	brand *Brand
 	found []Finding
 	seen  map[Finding]bool
+	// styles are the inline styles of the elements read so far, parsed (style): a check reads an
+	// element's style, and an ancestor's for what it inherits, many times over.
+	styles map[*html.Node]map[string]string
+}
+
+// style is the element's inline style as property -> value (see parseStyle), parsed once per
+// element. The map is shared: no caller writes to it.
+func (l *linter) style(n *html.Node) map[string]string {
+	if parsed, ok := l.styles[n]; ok {
+		return parsed
+	}
+	parsed := parseStyle(attr(n, "style"))
+	l.styles[n] = parsed
+	return parsed
 }
 
 // noReplyWords are the local parts of a From that refuses replies, lower-case (ADR 0188).
@@ -213,21 +227,21 @@ func (l *linter) element(n *html.Node) {
 
 func (l *linter) brandCheck(n *html.Node, el string) {
 	text := hasOwnText(n)
-	for _, c := range colorsOf(n, text) {
+	for _, c := range l.colorsOf(n, text) {
 		if !slices.Contains(l.brand.Colors, c) && !neutral[c] {
 			l.add(Finding{Code: CodeOffBrandColor, Message: "this color is not one of the Brand kit's colors", Element: el, Detail: c})
 		}
 	}
-	if font := fontOf(n); text && font != "" && !slices.Contains(l.brand.Fonts, firstFamily(font)) {
+	if font := l.fontOf(n); text && font != "" && !slices.Contains(l.brand.Fonts, firstFamily(font)) {
 		l.add(Finding{Code: CodeOffBrandFont, Message: "this font is not one of the Brand kit's fonts", Element: el, Detail: font})
 	}
 }
 
 func (l *linter) contrast(n *html.Node, el string) {
-	fg, fgOK := inherited(n, "color", func(m *html.Node) string { return attr(m, "color") })
-	bg, bgOK := inherited(n, "background-color", func(m *html.Node) string { return attr(m, "bgcolor") })
+	fg, fgOK := l.inherited(n, "color", func(m *html.Node) string { return attr(m, "color") })
+	bg, bgOK := l.inherited(n, "background-color", func(m *html.Node) string { return attr(m, "bgcolor") })
 	if bg == "" && bgOK {
-		bg, bgOK = inherited(n, "background", nil)
+		bg, bgOK = l.inherited(n, "background", nil)
 	}
 	switch {
 	case fg == "" && l.brand != nil:
@@ -250,7 +264,7 @@ func (l *linter) contrast(n *html.Node, el string) {
 		return
 	}
 	need, label := 4.5, "4.5:1"
-	if isLarge(n) {
+	if l.isLarge(n) {
 		need, label = 3, "3:1"
 	}
 	if ratio := contrastRatio(f, b); ratio < need {
@@ -264,12 +278,12 @@ func (l *linter) contrast(n *html.Node, el string) {
 // inherited returns the value of the CSS property on n or its nearest ancestor that sets it
 // (falling back to the legacy HTML attribute when legacy is not nil), normalized. A transparent
 // value is skipped. ok is false when the nearest value is not a plain color the check can use.
-func inherited(n *html.Node, prop string, legacy func(*html.Node) string) (string, bool) {
+func (l *linter) inherited(n *html.Node, prop string, legacy func(*html.Node) string) (string, bool) {
 	for m := n; m != nil; m = m.Parent {
 		if m.Type != html.ElementNode {
 			continue
 		}
-		v := declared(m)[prop]
+		v := l.style(m)[prop]
 		if v == "" && legacy != nil {
 			v = legacy(m)
 		}
@@ -289,18 +303,13 @@ func inherited(n *html.Node, prop string, legacy func(*html.Node) string) (strin
 	return "", true
 }
 
-// declared is the element's inline style as property -> value (see parseStyle).
-func declared(n *html.Node) map[string]string {
-	return parseStyle(attr(n, "style"))
-}
-
 // neutral colors are allowed in any message: white and black belong to no brand.
 var neutral = map[string]bool{"#ffffff": true, "#000000": true}
 
 // colorsOf lists the normalized colors an element sets: its text color when it has text of its
 // own (a wrapper's color is only inherited by what it holds), its background declarations and
 // bgcolor. Border colors are decoration and are not checked.
-func colorsOf(n *html.Node, text bool) []string {
+func (l *linter) colorsOf(n *html.Node, text bool) []string {
 	var out []string
 	add := func(value string) {
 		for _, c := range colorsIn(value) {
@@ -309,7 +318,7 @@ func colorsOf(n *html.Node, text bool) []string {
 			}
 		}
 	}
-	decl := declared(n)
+	decl := l.style(n)
 	for _, prop := range slices.Sorted(maps.Keys(decl)) {
 		if (prop == "color" && text) || strings.HasPrefix(prop, "background") {
 			add(decl[prop])
@@ -364,8 +373,8 @@ func colorsIn(value string) []string {
 }
 
 // fontOf is the element's own font-family list (style, or <font face>).
-func fontOf(n *html.Node) string {
-	if v := declared(n)["font-family"]; v != "" {
+func (l *linter) fontOf(n *html.Node) string {
+	if v := l.style(n)["font-family"]; v != "" {
 		return v
 	}
 	if n.Data == "font" {
@@ -382,14 +391,14 @@ func firstFamily(list string) string {
 
 // isLarge is WCAG's large text: at least 18 pt (24 px), or 14 pt (18.66 px) and bold, from the
 // element's own or an ancestor's font-size in px or pt.
-func isLarge(n *html.Node) bool {
+func (l *linter) isLarge(n *html.Node) bool {
 	size := 0.0
 	bold := false
 	for m := n; m != nil && (size == 0 || !bold); m = m.Parent {
 		if m.Type != html.ElementNode {
 			continue
 		}
-		d := declared(m)
+		d := l.style(m)
 		if size == 0 {
 			size = pixels(d["font-size"])
 		}

@@ -60,8 +60,6 @@ func TestRenderRefusesATemplateThatDoesNotRender(t *testing.T) {
 
 func TestLengths(t *testing.T) {
 	assert.Equal(t, 5, telegramrender.VisibleLength("<b>a&lt;b</b>cd"), "tags are no text and an entity is one character")
-	assert.Equal(t, 2, telegramrender.WrittenLength("😀"), "UTF-16 code units, as the editor counts")
-	assert.Equal(t, 4, telegramrender.WrittenLength("<b>x"))
 }
 
 var allowedTags = map[string]bool{

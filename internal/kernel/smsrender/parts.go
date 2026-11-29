@@ -2,9 +2,8 @@ package smsrender
 
 import (
 	"fmt"
-	"unicode/utf16"
 
-	"github.com/samber/lo"
+	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
 )
 
 // Encoding is the alphabet a text goes out in, which sets how many characters a part holds.
@@ -63,7 +62,7 @@ func Measure(text string) Size {
 	if gsm {
 		return Size{Encoding: GSM7, Characters: septets, Parts: parts(septets, 160, 153)}
 	}
-	units := lo.SumBy([]rune(text), utf16.RuneLen)
+	units := editorlength.Of(text)
 	return Size{Encoding: UCS2, Characters: units, Parts: parts(units, 70, 67)}
 }
 

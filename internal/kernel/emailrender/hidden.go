@@ -46,7 +46,7 @@ func (l *linter) visibleTree(n *html.Node, seen view) {
 		case c.Type == html.TextNode && n.Type == html.ElementNode:
 			l.characters(c.Data, describe(n))
 		case seen.skipped(c):
-		case hiddenFromReader(c, seen.shown):
+		case l.hiddenFromReader(c, seen.shown):
 			if text := textOf(c); text != "" {
 				l.add(Finding{
 					Code: CodeHiddenText, Message: "this element is hidden from the reader but holds text",
@@ -62,8 +62,8 @@ func (l *linter) visibleTree(n *html.Node, seen view) {
 // hiddenFromReader reports whether the element n is hidden by inline style and the @media rules of
 // its classes do not show it: to show it they set each property that hides it to a value that does
 // not, but mso-hide, which only Outlook reads, and Outlook reads no @media.
-func hiddenFromReader(n *html.Node, shown shownProperties) bool {
-	hiding := hidingProperties(attr(n, "style"))
+func (l *linter) hiddenFromReader(n *html.Node, shown shownProperties) bool {
+	hiding := hidingProperties(l.style(n))
 	if len(hiding) == 0 {
 		return false
 	}
@@ -168,26 +168,26 @@ func textOf(n *html.Node) string {
 // it (the padding of invisible characters that follows the text). Visible content is a text node
 // with a character other than filler, or an image, outside the head, <title>, <style>, <script>
 // and <template>. It is nil when visible content comes first or nothing is hidden.
-func preheader(root *html.Node) *html.Node {
-	found, _ := firstHidden(root)
+func (l *linter) preheader(root *html.Node) *html.Node {
+	found, _ := l.firstHidden(root)
 	return found
 }
 
 // firstHidden looks under n, in document order, for a hidden element before visible content;
 // done is true once either is met.
-func firstHidden(n *html.Node) (found *html.Node, done bool) {
+func (l *linter) firstHidden(n *html.Node) (found *html.Node, done bool) {
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		switch {
 		case c.Type == html.TextNode && strings.IndexFunc(c.Data, isNotFiller) >= 0:
 			return nil, true
 		case c.Type != html.ElementNode || notRendered[c.DataAtom]:
 			continue
-		case hiddenByStyle(c):
+		case hidesElement(l.style(c)):
 			return c, true
 		case c.DataAtom == atom.Img:
 			return nil, true
 		}
-		if found, done := firstHidden(c); done {
+		if found, done := l.firstHidden(c); done {
 			return found, true
 		}
 	}
