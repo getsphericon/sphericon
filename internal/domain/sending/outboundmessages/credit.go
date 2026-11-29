@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -63,7 +62,7 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, contactID int64, 
 	}
 }
 
-// isWithdrawn reads whether the Outbound message id is no longer tracked (engagementtracking.IsTracked,
+// isWithdrawn reads whether the Outbound message id is no longer tracked (IsTracked,
 // the one definition): a click recorded of it was of a tracked message, so its tracking was
 // withdrawn since. Its row is held FOR SHARE until the Order's transaction ends; a message that is
 // gone was not withdrawn.
@@ -76,5 +75,5 @@ func isWithdrawn(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("read the clicked message: %w", err)
 	}
-	return len(msgs) == 1 && !engagementtracking.IsTracked(msgs[0]), nil
+	return len(msgs) == 1 && !IsTracked(msgs[0]), nil
 }

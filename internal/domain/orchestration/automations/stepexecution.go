@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -427,12 +426,12 @@ func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationste
 
 // sentMessageOf is what a Step reads of the message msg a send Step sent to the Enrollment (ADR
 // 0122): tracked only when it went out (sent) tracked and its tracking was not withdrawn since
-// (engagementtracking.IsTracked, ADR 0120), and its stamps of the first human open and click, which
+// (outboundmessages.IsTracked, ADR 0120), and its stamps of the first human open and click, which
 // no machine sets (ADR 0053). A Branch's test of the message and a Wait for event on its open or
 // click read it alike.
 func sentMessageOf(msg *ent.OutboundMessage) condition.SentMessage {
 	return condition.SentMessage{
-		Tracked: msg.Status == outboundmessage.StatusSent && engagementtracking.IsTracked(msg),
+		Tracked: msg.Status == outboundmessage.StatusSent && outboundmessages.IsTracked(msg),
 		Opened:  msg.OpenedAt != nil,
 		Clicked: msg.ClickedAt != nil,
 	}
