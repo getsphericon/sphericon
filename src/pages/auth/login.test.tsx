@@ -9,6 +9,7 @@ import {
   handleSitePasskeyLoginBegin,
   handleSitePasskeyLoginFinish,
 } from '../../generated/site/msw.gen.ts'
+import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
@@ -61,8 +62,7 @@ async function signInWithPassword(
 const LOGIN = routeMount(loginRoute)
 
 // A guard sent the person here to sign in, so a signed-in page moves the browser on to `NEXT`:
-// where its (real, in-memory) history went is what a test reads, rather than the calls of the
-// `navigate` the harness stubs.
+// where its (real, in-memory) history went is what a test reads.
 const NEXT = '/oauth/consent'
 async function renderLogin(search = '') {
   return renderWithRouter(<LoginPage />, {
@@ -100,21 +100,21 @@ beforeEach(() => {
 
 test('navigates home after a successful login', async () => {
   worker.use(handleSiteAuthLogin({ body: { outcome: 'session' } }))
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('shows an error notification when login fails', async () => {
   worker.use(handleSiteAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com', 'wrong')
 
   await expect.element(screen.getByText('Invalid credentials')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
 test('tells an unverified user to verify their email', async () => {
@@ -123,12 +123,12 @@ test('tells an unverified user to verify their email', async () => {
       problem(403, { code: 'email_verification_required', detail: 'server detail' }),
     ),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
 
   await expect.element(screen.getByText('Verify your email first')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
 test('the verify-required refusal offers to send the link again to the typed address', async () => {
@@ -168,15 +168,15 @@ test('asks for the second step only when the login answers with a challenge', as
     handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
     handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen)
 
   await screen.getByLabelText(/^Authentication code/).fill('123456')
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: '123456' }])
 })
 
@@ -186,25 +186,25 @@ test('the second step takes a recovery code instead of the app code', async () =
     handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
     handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen)
   await screen.getByRole('button', { name: 'Use a recovery code' }).click()
   await screen.getByLabelText(/^Recovery code/).fill('abcde-fghij')
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: 'abcde-fghij' }])
 })
 
 test('a session outcome skips the second step', async () => {
   worker.use(handleSiteAuthLogin({ body: { outcome: 'session' } }))
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
-  expect(screen.getByLabelText(/^Authentication code/).query()).toBeNull()
+  // Home is reached with no code asked for: the page left without a second step.
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('shows an error and stays on the second step when the code is wrong', async () => {
@@ -212,7 +212,7 @@ test('shows an error and stays on the second step when the code is wrong', async
     handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
     handleSiteAuthSecondFactor(() => problem(401, { detail: 'the code is not valid' })),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen)
   await screen.getByLabelText(/^Authentication code/).fill('000000')
@@ -220,7 +220,7 @@ test('shows an error and stays on the second step when the code is wrong', async
 
   await expect.element(screen.getByText('the code is not valid')).toBeInTheDocument()
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
 test('a code step abandoned by Start over fails late without touching the password view', async () => {
@@ -437,11 +437,11 @@ test('the Passkey button logs in without an email or a password', async () => {
     handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
     handleSitePasskeyLoginFinish(recording(finished, { outcome: 'session' })),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Use a passkey' }).click()
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
   expect(webauthn.authenticate).toHaveBeenCalledWith({
     optionsJSON: OPTIONS,
     useBrowserAutofill: false,
@@ -451,14 +451,15 @@ test('the Passkey button logs in without an email or a password', async () => {
 
 test('the browser offers the Passkeys in the email field and the login finishes on a choice', async () => {
   webauthn.autofill.mockResolvedValue(true)
-  webauthn.authenticate.mockResolvedValue(ASSERTION)
+  const ceremony = passkeyCeremony()
   worker.use(
     handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
     handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  // The field is read while the browser offers the Passkeys: the login that follows leaves the page.
+  await ceremony.started
   expect(webauthn.authenticate).toHaveBeenCalledWith({
     optionsJSON: OPTIONS,
     useBrowserAutofill: true,
@@ -466,6 +467,9 @@ test('the browser offers the Passkeys in the email field and the login finishes 
   await expect
     .element(screen.getByLabelText(/^Email/))
     .toHaveAttribute('autocomplete', 'username webauthn')
+  ceremony.choose()
+
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('a refused Passkey login says so and stays on the page', async () => {
@@ -474,12 +478,12 @@ test('a refused Passkey login says so and stays on the page', async () => {
     handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
     handleSitePasskeyLoginFinish(() => problem(401, { detail: 'the passkey sign-in failed' })),
   )
-  const { screen, navigate } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Use a passkey' }).click()
 
   await expect.element(screen.getByText('the passkey sign-in failed')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
 test('a browser without WebAuthn offers no Passkey button', async () => {

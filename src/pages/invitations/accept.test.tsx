@@ -30,7 +30,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
     .element(screen.getByText("You've been invited to join Acme on Sphericon."))
@@ -42,7 +42,8 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
 
   await expect.element(screen.getByText('Invitation accepted')).toBeInTheDocument()
   expect(bodies).toEqual([{ name: 'Ada', password: 's3cret' }])
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: loginRoute.to }])
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
+  expect(router.state.location.search).toEqual({})
 })
 
 test('a signed-in invitee can join with an empty body', async () => {
@@ -65,21 +66,15 @@ test('a signed-out invitee with an account is sent to sign in and back to the ac
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteWorkspacesList(() => problem(401)),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
     .element(screen.getByRole('button', { name: 'Join workspace' }))
     .not.toBeInTheDocument()
   await screen.getByRole('link', { name: 'Sign in' }).click()
 
-  await expect
-    .poll(() => navigate.mock.calls)
-    .toContainEqual([
-      expect.objectContaining({
-        to: loginRoute.to,
-        search: { redirect: expect.stringContaining('inv-1') },
-      }),
-    ])
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
+  expect(router.state.location.search).toEqual({ redirect: MOUNT.initialPath })
 })
 
 test('an accept failure shows the API error and stays on the page', async () => {
@@ -88,12 +83,13 @@ test('an accept failure shows the API error and stays on the page', async () => 
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSitePublicInvitationsAccept(() => problem(410, { detail: 'Invitation revoked' })),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await screen.getByRole('button', { name: 'Join workspace' }).click()
 
   await expect.element(screen.getByText('Invitation revoked')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(MOUNT.initialPath)
+  expect(router.history.length).toBe(1)
 })
 
 test('shows a refused password under it, with no toast, and focuses it', async () => {
@@ -264,9 +260,8 @@ test('a signed-in invitee with an acceptance pending is sent to the acceptance s
     handleSiteWorkspacesList(() => problem(403, { code: 'acceptance_pending' })),
     handleSitePublicInvitationsLookup({ body: invite }),
   )
-  const { navigate } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+  const { router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
-  await expect
-    .poll(() => navigate.mock.calls)
-    .toContainEqual([{ to: acceptanceRoute.to, search: { redirect: MOUNT.initialPath } }])
+  await expect.poll(() => router.state.location.pathname).toBe(acceptanceRoute.to)
+  expect(router.state.location.search).toEqual({ redirect: MOUNT.initialPath })
 })

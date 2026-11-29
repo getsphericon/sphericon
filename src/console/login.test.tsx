@@ -1,14 +1,20 @@
 import { expect, test } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
+import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleLoginPage } from './login.tsx'
 
 const staff = { id: testId(1), email: 'ops@example.com' }
+
+// The entry the test router starts on, and the console home a sign-in opens.
+const START = '/workspaces/TestWs01'
+const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 
 test('a TOTP challenge asks for a code and opens the console', async () => {
   const bodies: unknown[] = []
@@ -16,16 +22,16 @@ test('a TOTP challenge asks for a code and opens the console', async () => {
     handleStaffAuthLogin({ body: { outcome: 'challenge', challenge: 'signed' } }),
     handleStaffAuthSecondFactor(recording(bodies, staff)),
   )
-  const { screen, navigate } = await renderWithRouter(<ConsoleLoginPage />)
+  const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   await screen.getByLabelText(/^Password/).fill('secret')
   await screen.getByRole('button', { name: 'Sign in' }).click()
   await screen.getByLabelText(/^Authentication code/).fill('123456')
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(START)
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
+  await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
   expect(bodies).toEqual([{ challenge: 'signed', code: '123456' }])
 })
 
@@ -44,7 +50,7 @@ test('first login shows the enrolment secret and confirms it with the first code
     }),
     handleStaffAuthSecondFactor({ body: staff }),
   )
-  const { screen, navigate } = await renderWithRouter(<ConsoleLoginPage />)
+  const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   await screen.getByLabelText(/^Password/).fill('secret')
@@ -54,19 +60,19 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByLabelText(/^Authentication code/).fill('654321')
   await screen.getByRole('button', { name: 'Confirm and sign in' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalledOnce()
+  await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
 })
 
 test('a wrong password shows the error and stays on the password step', async () => {
   worker.use(handleStaffAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
-  const { screen, navigate } = await renderWithRouter(<ConsoleLoginPage />)
+  const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   await screen.getByLabelText(/^Password/).fill('wrong')
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
   await expect.element(screen.getByText('Invalid credentials')).toBeInTheDocument()
-  expect(navigate).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(START)
 })
 
 test('a rate-limited attempt says how long to wait', async () => {

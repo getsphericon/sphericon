@@ -74,7 +74,7 @@ test('the screen shows the new text and accepting sends the versions shown', asy
   serveScreen()
   const bodies: unknown[] = []
   worker.use(handleSiteUserAcceptPending(recording(bodies, { ...gated, acceptancesPending: [] })))
-  const { screen, navigate } = await renderWithRouter(<AcceptancePage />, mount)
+  const { screen, router } = await renderWithRouter(<AcceptancePage />, mount)
 
   await expect
     .element(screen.getByRole('heading', { name: 'Terms of service' }))
@@ -85,21 +85,22 @@ test('the screen shows the new text and accepting sends the versions shown', asy
   await expect
     .poll(() => bodies)
     .toEqual([{ items: [{ key: 'service-terms', version: '2026-02' }] }])
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: indexRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('accepting resumes the page the gate stopped the user on', async () => {
   serveScreen()
   worker.use(handleSiteUserAcceptPending({ body: { ...gated, acceptancesPending: [] } }))
   const consent = '/oauth/consent?client_id=c&state=s'
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <AcceptancePage />,
     withSearch(mount, { redirect: consent }),
   )
 
   await screen.getByRole('button', { name: 'Accept and continue' }).click()
 
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ href: consent })
+  await expect.poll(() => router.state.location.pathname).toBe('/oauth/consent')
+  expect(router.state.location.search).toEqual({ client_id: 'c', state: 's' })
 })
 
 test('signing out from the screen lands on the login', async () => {
@@ -111,12 +112,12 @@ test('signing out from the screen lands on the login', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptancePage />, mount)
+  const { screen, router } = await renderWithRouter(<AcceptancePage />, mount)
 
   await screen.getByRole('button', { name: 'Sign out' }).click()
 
   await expect.poll(() => signedOut).toBe(true)
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('a gated user deletes their account from the screen', async () => {
@@ -128,7 +129,7 @@ test('a gated user deletes their account from the screen', async () => {
       return new Response(null, { status: 204 })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptancePage />, mount)
+  const { screen, router } = await renderWithRouter(<AcceptancePage />, mount)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
@@ -138,7 +139,7 @@ test('a gated user deletes their account from the screen', async () => {
   await expect
     .poll(() => bodies)
     .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass' }])
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
 test('a gated sole owner deletes the workspace the refused deletion names, then their account', async () => {
@@ -162,7 +163,7 @@ test('a gated sole owner deletes the workspace the refused deletion names, then 
       })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<AcceptancePage />, mount)
+  const { screen, router } = await renderWithRouter(<AcceptancePage />, mount)
   // The modal opens with an empty form each time: a refusal closes it so the page offers the
   // Workspaces it names.
   const deleteAccount = async () => {
@@ -183,5 +184,5 @@ test('a gated sole owner deletes the workspace the refused deletion names, then 
     .not.toBeInTheDocument()
   worker.use(handleSiteUserDeleteUser(() => new Response(null, { status: 204 })))
   await deleteAccount()
-  await expect.poll(() => navigate).toHaveBeenCalledWith({ to: loginRoute.to })
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })

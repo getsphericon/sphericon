@@ -33,13 +33,6 @@ const ENTRIES = [
   },
 ]
 
-// Every search the page navigated to, each worked out from the search it was on.
-type Navigate = Awaited<ReturnType<typeof renderWithRouter>>['navigate']
-const searches = (navigate: Navigate, from: Record<string, unknown>) =>
-  navigate.mock.calls.map(([options]) =>
-    typeof options.search === 'function' ? options.search(from) : options.search,
-  )
-
 function serveEntries() {
   worker.use(
     handleSiteSkippedEntriesList(({ request }) => {
@@ -79,27 +72,25 @@ test('the contact in the URL search filters the list', async () => {
 test('typing a contact id puts it in the URL search, from the first page', async () => {
   serveEntries()
 
-  const { screen, navigate } = await renderWithRouter(<SkippedEntriesPage />, ROUTE)
+  const { screen, router } = await renderWithRouter(
+    <SkippedEntriesPage />,
+    withSearch(ROUTE, { page: '2' }),
+  )
   await expect.element(screen.getByText('Enrolled before')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Contact ID' }).fill(` ${testId(8)} `)
 
-  await expect
-    .poll(() => searches(navigate, { page: 2 }))
-    .toContainEqual({ contactId: testId(8), page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ contactId: testId(8) })
 })
 
 test('Clear filter empties the field and drops the contact from the URL search', async () => {
   serveEntries()
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <SkippedEntriesPage />,
-    withSearch(ROUTE, { contactId: testId(9) }),
+    withSearch(ROUTE, { contactId: testId(9), page: '2' }),
   )
   await screen.getByRole('button', { name: 'Clear filter' }).click()
 
   await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue('')
-  expect(searches(navigate, { contactId: testId(9) })).toContainEqual({
-    contactId: undefined,
-    page: undefined,
-  })
+  await expect.poll(() => router.state.location.search).toEqual({})
 })

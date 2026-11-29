@@ -64,7 +64,7 @@ test('with no provider enabled the login page has no provider button', async () 
 test('a provider sign-in that needs a second factor opens the code step', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })))
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <LoginPage />,
     withSearch(LOGIN, { challenge: 'signed-challenge' }),
   )
@@ -72,7 +72,8 @@ test('a provider sign-in that needs a second factor opens the code step', async 
   await screen.getByLabelText(/^Authentication code/).fill('123456')
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => navigate.mock.calls).toContainEqual([{ to: '/' }])
+  await expect.poll(() => router.state.location.pathname).toBe('/')
+  expect(router.state.location.search).toEqual({})
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: '123456' }])
 })
 

@@ -57,7 +57,7 @@ test('an event without an email shows its subject id', async () => {
 
 test('picking a System event by its name puts its action in the URL, on the first page, in the same window', async () => {
   serveEvents([], 60)
-  const { screen, navigate, router } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <ActivityPage />,
     withSearch(mount, { range: '30d', page: '2' }),
   )
@@ -65,9 +65,11 @@ test('picking a System event by its name puts its action in the URL, on the firs
   await screen.getByPlaceholder('Filter by action').click()
   await screen.getByRole('option', { name: /Opened an email/ }).click()
 
-  await expect.poll(() => navigate.mock.calls.at(-1)?.[0]).toMatchObject({ replace: true })
-  const target = router.buildLocation(navigate.mock.calls.at(-1)?.[0] ?? {})
-  expect(target.search).toEqual({ range: '30d', action: 'email.opened' })
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ range: '30d', action: 'email.opened' })
+  expect(router.state.location.pathname).toBe(mount.initialPath)
+  expect(router.history.length).toBe(1)
 })
 
 test('the page in the URL is the page of the feed requested', async () => {

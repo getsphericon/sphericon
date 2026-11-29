@@ -36,14 +36,6 @@ type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
 const openFilter = async (screen: Screen, label: string) =>
   screen.getByRole('button', { name: label }).click()
 
-// Every search the page navigated to, each worked out from the search it was on: a filter updates
-// its own key of the search and leaves the others.
-type Navigate = Awaited<ReturnType<typeof renderWithRouter>>['navigate']
-const searches = (navigate: Navigate, from: Record<string, unknown>) =>
-  navigate.mock.calls.map(([options]) =>
-    typeof options.search === 'function' ? options.search(from) : options.search,
-  )
-
 const ALICE = {
   id: testId(1),
   email: 'alice@example.com',
@@ -114,27 +106,29 @@ test('the page in the URL is the page of the contacts requested', async () => {
 test('choosing a page of the contacts puts it in the URL', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE], 25) }))
 
-  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await screen.getByRole('button', { name: '2', exact: true }).click()
 
-  expect(searches(navigate, {})).toContainEqual({ page: 2 })
+  await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
 })
 
 test('typing in the search field puts the email in the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE, BOB], 2) }))
 
-  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { tag: 'vip', page: '3' }),
+  )
   // Typing waits for the page to settle: on a busy CI runner a search typed the moment the test
   // router rendered was lost twice, for a reason not found. Typing while the list itself is still
   // loading reaches the URL (the next test), which is what a person can do.
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Search by email' }).fill('bob')
 
-  await expect.poll(() => navigate).toHaveBeenCalledWith(expect.objectContaining({ replace: true }))
-  await expect
-    .poll(() => searches(navigate, { tag: 'vip', page: 3 }))
-    .toContainEqual({ email: 'bob', tag: 'vip', page: undefined })
+  // The email joins the tag, back to the first page, in place of the entry it was typed on.
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'bob', tag: 'vip' })
+  expect(router.history.length).toBe(1)
 })
 
 test('a search typed while the list is still loading reaches the URL search', async () => {
@@ -146,10 +140,10 @@ test('a search typed while the list is still loading reaches the URL search', as
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await screen.getByRole('textbox', { name: 'Search by email' }).fill('bob')
 
-  await expect.poll(() => searches(navigate, {})).toContainEqual({ email: 'bob', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'bob' })
   answer(undefined)
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
 })
@@ -157,16 +151,14 @@ test('a search typed while the list is still loading reaches the URL search', as
 test('clearing the search field takes the email out of the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([BOB], 1) }))
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
     withSearch(LIST_ROUTE, { email: 'bob' }),
   )
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Search by email' }).fill('   ')
 
-  await expect
-    .poll(() => searches(navigate, { email: 'bob' }))
-    .toContainEqual({ email: undefined, page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 test('the search field follows the URL search when back or forward changes it', async () => {
@@ -273,15 +265,16 @@ test('picking a tag puts it in the URL search and keeps the email search', async
     }),
   )
 
-  const { screen, navigate } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { email: 'ali', page: '2' }),
+  )
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await openFilter(screen, 'Filter by tag')
   await screen.getByRole('combobox', { name: 'Tag' }).click()
   await screen.getByRole('option', { name: 'vip' }).click()
 
-  await expect
-    .poll(() => searches(navigate, { email: 'ali', page: 2 }))
-    .toContainEqual({ email: 'ali', tag: 'vip', page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'ali', tag: 'vip' })
 })
 
 test('a filter that matches nothing offers to clear it, not to create the first contact', async () => {
@@ -301,15 +294,13 @@ test('a filter that matches nothing offers to clear it, not to create the first 
 test('Clear filter in the zero-results state takes every filter out of the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([], 0) }))
 
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
-    withSearch(LIST_ROUTE, { tag: 'vip', country: 'DE' }),
+    withSearch(LIST_ROUTE, { tag: 'vip', country: 'DE', page: '2' }),
   )
   await screen.getByRole('button', { name: 'Clear filter' }).click()
 
-  await expect
-    .poll(() => searches(navigate, { tag: 'vip', country: 'DE', page: 2 }))
-    .toContainEqual({ email: undefined, tag: undefined, country: undefined, page: undefined })
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 // The CSV export of every contact is offered with contacts:export, and opens the column choice.

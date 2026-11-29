@@ -94,12 +94,11 @@ test('an archive the server refuses names what uses the segment and keeps it', a
 test('the archived control opens the archived view through the URL', async () => {
   worker.use(handleSiteSegmentsList({ body: page([]) }))
 
-  const { screen, navigate } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await screen.getByText('Archived', { exact: true }).click()
 
-  expect(navigate).toHaveBeenCalledWith(
-    expect.objectContaining({ search: { archived: true }, replace: true }),
-  )
+  await expect.poll(() => router.state.location.search).toEqual({ archived: true })
+  expect(router.history.length).toBe(1)
 })
 
 // An archived segment is read-only until it is restored: its menu offers no Edit.

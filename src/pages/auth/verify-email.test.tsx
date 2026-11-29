@@ -16,6 +16,7 @@ import { VerifyEmailPage } from './verify-email.tsx'
 const LANDING = 'JoinedWs'
 const mount = routeMount(verifyEmailRoute)
 const MOUNT = withSearch(mount, { token: 'tok-v' })
+const LANDING_PATH = routeMount(overviewRoute, { workspaceId: LANDING }).initialPath
 
 async function fillAndSubmit(
   screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
@@ -29,20 +30,15 @@ async function fillAndSubmit(
 test('sends the token alone, once under StrictMode too, and opens the workspace the answer names', async () => {
   const bodies: unknown[] = []
   worker.use(handleSiteAuthVerifyEmail(recording(bodies, { landingWorkspaceId: LANDING })))
-  const { screen, navigate } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <StrictMode>
       <VerifyEmailPage />
     </StrictMode>,
     MOUNT,
   )
 
-  await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: overviewRoute.to,
-      params: { workspaceId: LANDING },
-      replace: true,
-    })
+  await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
+  expect(router.history.length).toBe(1)
   expect(bodies).toEqual([{ token: 'tok-v' }])
   await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
 })
@@ -59,17 +55,12 @@ test('asks for a password when the link is not in the Sign-up browser and resend
       return HttpResponse.json({ landingWorkspaceId: LANDING })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
   await fillAndSubmit(screen, 's3cret-pass')
 
-  await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: overviewRoute.to,
-      params: { workspaceId: LANDING },
-      replace: true,
-    })
+  await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
+  expect(router.history.length).toBe(1)
   expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v', password: 's3cret-pass' }])
 })
 
@@ -128,16 +119,11 @@ test('offers a retry that sends the token again after a server failure', async (
         : HttpResponse.json({ landingWorkspaceId: LANDING })
     }),
   )
-  const { screen, navigate } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
   await screen.getByRole('button', { name: 'Try again' }).click()
 
-  await expect
-    .poll(() => navigate)
-    .toHaveBeenCalledWith({
-      to: overviewRoute.to,
-      params: { workspaceId: LANDING },
-      replace: true,
-    })
+  await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
+  expect(router.history.length).toBe(1)
   expect(calls).toBe(2)
 })

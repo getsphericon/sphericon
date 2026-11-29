@@ -51,12 +51,14 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
 
 test('the last switcher option opens the create screen', async () => {
   worker.use(list([workspace({})]))
-  const { screen, navigate } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await screen.getByRole('combobox').click()
   await screen.getByRole('option', { name: 'Create workspace' }).click()
 
-  expect(navigate).toHaveBeenCalledWith({ to: newWorkspaceRoute.to })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(newWorkspaceRoute).initialPath)
 })
 
 test('the settings pages replace the workspace sidebar with the settings one', async () => {
@@ -166,15 +168,14 @@ test('a hold without an action URL shows no link and no contact line, even to a 
 
 test('the switcher navigates to the chosen workspace overview', async () => {
   worker.use(list([workspace({}), workspace({ name: 'Beta', id: 'BetaWs02' })]))
-  const { screen, navigate } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await screen.getByRole('combobox').click()
   await screen.getByRole('option', { name: 'Beta BetaWs02' }).click()
 
-  expect(navigate).toHaveBeenCalledWith({
-    to: overviewRoute.to,
-    params: { workspaceId: 'BetaWs02' },
-  })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(overviewRoute, { workspaceId: 'BetaWs02' }).initialPath)
 })
 
 // TagsProbe stands in for a workspace page whose query the server refuses.
