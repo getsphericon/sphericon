@@ -162,6 +162,46 @@ test('the audit log names a system actor and an API token by its name or its id'
   await expect.element(screen.getByText('tag vip')).toBeInTheDocument()
 })
 
+// What the actor acted with shows as on the workspace's own Audit log (ADR 0132): a Connection by
+// its client's self-declared name and host, a Personal token by its name.
+test('the audit log names the Connection or Personal token a User acted with', async () => {
+  worker.use(
+    handleStaffWorkspacesGet({ body: HOOLI }),
+    handleStaffWorkspaceAuditList({
+      body: {
+        items: [
+          {
+            id: testId(6),
+            occurredAt: '2026-02-01T00:00:00Z',
+            actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
+            credential: {
+              kind: 'connection',
+              tokenId: testId(10),
+              tokenName: 'Example Agent',
+              clientName: 'Example Agent',
+              clientHost: 'agent.example',
+            },
+            action: 'tag.create',
+            target: { type: 'tag', name: 'vip' },
+          },
+          {
+            id: testId(5),
+            occurredAt: '2026-02-01T00:00:00Z',
+            actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
+            credential: { kind: 'personal_token', tokenId: testId(11), tokenName: 'deploy script' },
+            action: 'tag.delete',
+            target: { type: 'tag', name: 'vip' },
+          },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+
+  await expect.element(screen.getByText('via Example Agent (agent.example)')).toBeInTheDocument()
+  await expect.element(screen.getByText('via Personal token deploy script')).toBeInTheDocument()
+})
+
 test('an empty audit log says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)

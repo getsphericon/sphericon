@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
+import { CredentialNote } from '../../components/CredentialNote.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -48,7 +49,6 @@ import {
 import type {
   AuditActor,
   AuditActorKind,
-  AuditCredential,
   AuditEntryResource,
 } from '../../generated/site/types.gen.ts'
 import { zAuditActorKind } from '../../generated/site/zod.gen.ts'
@@ -97,35 +97,6 @@ function useActorLabel() {
     }
     return name ?? id ?? ''
   }
-}
-
-// CredentialNote names what the actor acted with when it was not their own session: a Connection
-// by its client's self-declared name and host (or that it declared none), a Personal token by its
-// name. The Workspace's API token is the actor itself and needs no note.
-function CredentialNote({ credential }: { credential: AuditCredential }) {
-  const { t } = useTranslation()
-  let note: string | null = null
-  switch (credential.kind) {
-    case 'session':
-    case 'api_token':
-      break
-    case 'personal_token':
-      note = t(($) => $.settings.auditLog.viaPersonalToken, { name: credential.tokenName ?? '' })
-      break
-    case 'connection':
-      note = credential.clientHost
-        ? t(($) => $.settings.auditLog.viaConnection, {
-            client: credential.clientName ?? '',
-            host: credential.clientHost,
-          })
-        : t(($) => $.settings.auditLog.viaConnectionNoHost, { client: credential.clientName ?? '' })
-      break
-  }
-  return note ? (
-    <Text size="xs" c="dimmed">
-      {note}
-    </Text>
-  ) : null
 }
 
 interface FilterProps {
