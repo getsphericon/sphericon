@@ -140,7 +140,7 @@ func (m *Module) sendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *e
 	case Refused:
 		return Result{}, ErrTestRefused.With(RefuseDetail(res.Refusal))
 	case Failed: // the content did not render
-		return Result{}, fmt.Errorf("%w: %s", emailrender.ErrInvalidContent, res.Failure)
+		return Result{}, emailrender.InvalidContent("", res.Failure)
 	case Sent, Skipped, Deferral, Withdrawn:
 	}
 	return res, nil

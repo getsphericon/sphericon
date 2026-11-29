@@ -200,8 +200,8 @@ func Shown(err error) (string, bool) {
 }
 
 // Message is the text to show a user for a domain error: the message of the refusal in its
-// chain, otherwise the error's own text, which is already written for the user where the
-// error is not a refusal (emailrender's ErrInvalidContent carries its reason).
+// chain, otherwise the error's own text, which is all there is to show of an error that is not a
+// refusal.
 func Message(err error) string {
 	if m, ok := errors.AsType[messaged](err); ok {
 		return m.Message()

@@ -233,7 +233,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	rendered, err := smsChannel{m}.render(ctx, s, Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, 0, to, ws, !content.NoLinkTracking)
 	if err != nil {
 		if isContentError(err) {
-			return Result{}, fmt.Errorf("%w: %s", emailrender.ErrInvalidContent, err.Error())
+			return Result{}, emailrender.InvalidContent("", err.Error())
 		}
 		return Result{}, err
 	}

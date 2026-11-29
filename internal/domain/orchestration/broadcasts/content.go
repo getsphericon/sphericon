@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/samber/lo"
@@ -13,9 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // ContentInput is what a new Broadcast says, in the shape of its Channel (ADR 0078). Its Channel
@@ -243,10 +245,7 @@ func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, track
 			return err
 		}
 	}
-	if err := errors.Join(smsrender.Check(text), smsrender.CheckLength(text, twilio.MaxLength, linkLength)); err != nil {
-		return fmt.Errorf("%w: %w", emailrender.ErrInvalidContent, err)
-	}
-	return nil
+	return invalidContent(fieldname.Text, errors.Join(smsrender.Check(text), smsrender.CheckLength(text, twilio.MaxLength, linkLength)))
 }
 
 // blankToClear turns a write of a blank text into a clear: an optional text column holds no blank.
@@ -258,24 +257,46 @@ func blankToClear(f patch.Field[string]) patch.Field[string] {
 }
 
 // checkTelegram refuses the parts of a Telegram message that are given and that sphericon or
-// Telegram would refuse, as email's content is refused: a text whose Liquid does not render, an
-// image that is no https URL, too many or malformed buttons, a label too long.
+// Telegram would refuse, every refused part against its field in one form (validation.Fields): a
+// text whose Liquid does not render, an image that is no https URL, too many or malformed buttons,
+// a label too long. A bound of the contract is the kernel's refusal as it is; any other reason is
+// content that cannot render (invalidContent).
 func checkTelegram(text, image *string, buttons *[]telegramrender.Button, unsubscribe *string) error {
-	var errs []error
+	var refusals []error
 	if text != nil {
-		errs = append(errs, telegramrender.Check(*text))
+		refusals = append(refusals, invalidContent(fieldname.Text, telegramrender.Check(*text)))
 	}
 	if image != nil {
-		errs = append(errs, telegramrender.CheckImage(*image))
+		refusals = append(refusals, invalidContent(fieldname.ImageURL, telegramrender.CheckImage(*image)))
 	}
 	if buttons != nil {
-		errs = append(errs, telegramrender.CheckButtons(*buttons))
+		refusals = append(refusals, invalidContent(fieldname.Buttons, telegramrender.CheckButtons(*buttons)))
 	}
 	if unsubscribe != nil {
-		errs = append(errs, telegramrender.CheckUnsubscribeButton(*unsubscribe))
+		refusals = append(refusals, invalidContent(fieldname.UnsubscribeButton, telegramrender.CheckUnsubscribeButton(*unsubscribe)))
 	}
-	if err := errors.Join(errs...); err != nil {
-		return fmt.Errorf("%w: %w", emailrender.ErrInvalidContent, err)
+	return telegramLabels.Fields(refusals...)
+}
+
+// telegramLabels word the fields of a Telegram message's content, a refusal of several of which
+// names them.
+var telegramLabels = validation.Labels{
+	validation.Nested(fieldname.Content, fieldname.Text):              i18n.FieldsMessageText,
+	validation.Nested(fieldname.Content, fieldname.ImageURL):          i18n.FieldsImage,
+	validation.Nested(fieldname.Content, fieldname.Buttons):           i18n.FieldsButtons,
+	validation.Nested(fieldname.Content, fieldname.UnsubscribeButton): i18n.FieldsUnsubscribeButton,
+}
+
+// invalidContent is err, a reason the field of the content named field cannot be stored, as a
+// refusal of that field within the request's `content`: a bound of the contract the kernel refused
+// against the field it checked, and any other reason as emailrender.ErrInvalidContent with it. Nil
+// for nil.
+func invalidContent(field string, err error) error {
+	if err == nil {
+		return nil
 	}
-	return nil
+	if bound, ok := errors.AsType[*validation.RefusalError](err); ok && bound.Field() != "" {
+		return bound.On(validation.Nested(fieldname.Content, bound.Field()))
+	}
+	return emailrender.InvalidContent(validation.Nested(fieldname.Content, field), err.Error())
 }

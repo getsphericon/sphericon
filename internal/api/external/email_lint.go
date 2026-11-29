@@ -5,7 +5,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
 // EmailLintLint lints a message without saving it (ADR 0040): the one lint of the save paths
@@ -16,18 +15,5 @@ func (h *Handlers) EmailLintLint(ctx context.Context, req *externalapi.LintEmail
 	if err != nil {
 		return nil, err
 	}
-	res := externalapi.LintEmailResult{Errors: []externalapi.LintFinding{}, Warnings: mapper.LintFindingsToResource(report.Warnings)}
-	if report.Error != nil {
-		res.Errors = append(res.Errors, invalidContent(report.Error))
-	}
-	return &res, nil
-}
-
-// invalidContent is the error finding of a message that cannot render.
-func invalidContent(err error) externalapi.LintFinding {
-	return mapper.LintFindingToResource(emailrender.Finding{
-		Code:    emailrender.CodeInvalidContent,
-		Message: "the message cannot be rendered",
-		Detail:  err.Error(),
-	})
+	return &externalapi.LintEmailResult{Errors: mapper.LintFindingsToResource(report.Errors()), Warnings: mapper.LintFindingsToResource(report.Warnings)}, nil
 }

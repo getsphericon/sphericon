@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -50,10 +49,6 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok {
 		status, p := refusalBody(refused, validation.Message(err))
 		return status, p, true
-	}
-	// Content that cannot render is the author's to fix; the error carries the reason.
-	if errors.Is(err, emailrender.ErrInvalidContent) {
-		return http.StatusUnprocessableEntity, Body(http.StatusUnprocessableEntity, err.Error()), true
 	}
 	return 0, nil, false
 }

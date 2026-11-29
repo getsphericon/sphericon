@@ -40,7 +40,7 @@ func FromDocument(ctx context.Context, r *emaildoc.Renderer, subject *string, do
 	if err != nil {
 		switch {
 		case isDocumentRefusal(err):
-			return Authored{}, fmt.Errorf("%w: %w", ErrInvalidContent, err)
+			return Authored{}, ErrInvalidContent.With(err.Error())
 		case isRenderUnavailable(err):
 			return Authored{}, fmt.Errorf("%w: %w", ErrRenderUnavailable, err)
 		}
