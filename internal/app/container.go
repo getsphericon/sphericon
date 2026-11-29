@@ -129,6 +129,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -819,14 +820,14 @@ var contactsPackage = do.Package(
 // contentPackage provides the content context: Templates and Brand kits.
 var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*emailtemplates.Module, error) {
-		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i), brandkits.NewBrands()), nil
+		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*brandkits.Module](i)), nil
 	}),
 	// The views answer a save with its lint, for the surfaces whose contract shows it.
 	do.Lazy(func(i do.Injector) (*emailtemplates.Views, error) {
 		return emailtemplates.NewViews(do.MustInvoke[*emailtemplates.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*brandkits.Module, error) {
-		return brandkits.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
+	do.Lazy(func(do.Injector) (*brandkits.Module, error) {
+		return brandkits.New(), nil
 	}),
 )
 
@@ -1125,6 +1126,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*brandkitsaving.UseCase, error) {
+		return brandkitsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*brandkits.Module](i), do.MustInvoke[*emailtemplates.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1317,6 +1321,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Tracking:              do.MustInvoke[*engagementtracking.Module](i),
 		Templates:             do.MustInvoke[*emailtemplates.Module](i),
 		BrandKit:              do.MustInvoke[*brandkits.Module](i),
+		BrandKitSaving:        do.MustInvoke[*brandkitsaving.UseCase](i),
 		Webhooks:              do.MustInvoke[*webhookendpoints.Module](i),
 		Outbound:              do.MustInvoke[*outboundmessages.Module](i),
 		Bindings:              do.MustInvoke[*bindings.Module](i),

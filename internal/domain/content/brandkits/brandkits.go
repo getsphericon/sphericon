@@ -9,38 +9,29 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/brandkit"
-	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// ErrNotSaved means the Workspace has no saved Brand kit, so there is nothing to make starter
-// Templates from.
-var ErrNotSaved = validation.Refuse("brandkit: the Brand kit is not saved yet", i18n.ErrorsBrandkitNotSaved)
-
 // ErrRevisionChanged means the save was made on a revision the Brand kit has moved past (ADR 0119):
 // someone saved it since the client read it, a first save included. Nothing is written.
 var ErrRevisionChanged = validation.Conflict("brandkit: the Brand kit changed since it was read", i18n.ErrorsBrandkitRevisionChanged).Coded(validation.CodeRevisionChanged)
 
-// Module reads and saves the Brand kit and makes the starter Templates from it. It holds no
-// Workspace: every call receives the Workspace-scoped client (ADR 0017).
+// Module reads and saves the Brand kit. It holds no Workspace: every call receives the
+// Workspace-scoped client (ADR 0017). The starter Templates of a first save are written above it,
+// by the Brand kit's save (internal/usecase/brandkitsaving): the templates module reads the brand
+// from this one.
 //
 // Anything a caller shows to an agent from a Kit (an MCP tool, a prompt) is untrusted data: the
 // texts come from people of the Workspace.
-type Module struct {
-	bus       *events.Bus
-	templates *emailtemplates.Module
-}
+type Module struct{}
 
-// New builds the Brand kit module. The starter Templates are written through the templates module
-// so they are ordinary Templates in every respect.
-func New(bus *events.Bus, tpl *emailtemplates.Module) *Module {
-	return &Module{bus: bus, templates: tpl}
+// New builds the Brand kit module.
+func New() *Module {
+	return &Module{}
 }
 
 // Input is the whole of a save: every value of the kit, and the revision it was made on (ADR 0119).
@@ -58,12 +49,11 @@ type Input struct {
 	FooterText      string
 }
 
-// Get returns the Workspace's Brand kit: the saved one, or the defaults with Saved false.
+// Get returns the Workspace's Brand kit as it is now: the saved one, or the defaults with Saved
+// false. A page or a message that is in the Workspace's brand as it stands (the confirmation email
+// and its page, ADR 0013) reads it live, unlike a message authored under it; the lint of ADR 0040
+// compares a message to its Brand.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
-	return get(ctx, s)
-}
-
-func get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	row, err := s.BrandKit().Query().Only(ctx)
 	if ent.IsNotFound(err) {
 		return Defaults(), nil
@@ -74,50 +64,23 @@ func get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	return kitOf(row), nil
 }
 
-// Brands reads the brand the lint of ADR 0040 compares a message to (emailtemplates.Brands). It
-// holds nothing, so the templates module, which the starters are written through, takes it without
-// taking the Module.
-type Brands struct{}
-
-// NewBrands builds the reader of the brand.
-func NewBrands() *Brands { return &Brands{} }
-
-// Brand is the Workspace's Brand kit as the lint compares a message to it: nil while none is saved,
-// so there are no brand warnings.
-func (*Brands) Brand(ctx context.Context, s *ent.Scoped) (*emailrender.Brand, error) {
-	kit, err := get(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	return kit.Brand(), nil
-}
-
-// Save stores the Brand kit. The first save creates it and, in the same transaction, the starter
-// Templates in its brand; a later save replaces the values and creates nothing. No message
-// already written is read or written: the values were copied into each when it was authored.
-// An invalid value is a validation refusal of its field: the kit's values are inlined into the CSS and HTML of the
-// starter documents, so they are checked strictly.
-func (m *Module) Save(ctx context.Context, s *ent.Scoped, in Input) (Kit, error) {
+// KitOf checks every value of a save and returns the Brand kit it saves, as the starter Templates
+// of a first save are made from it before the save's transaction. An invalid value is a validation
+// refusal of its field.
+func KitOf(in Input) (Kit, error) {
 	in, err := validate(in)
 	if err != nil {
 		return Kit{}, err
 	}
-	// The starters of a first save are rendered here, before the transaction that writes them.
-	current, err := m.Get(ctx, s)
-	if err != nil {
-		return Kit{}, err
-	}
-	var starters []renderedStarter
-	if !current.Saved {
-		if starters, err = m.renderStarters(ctx, kitOfInput(in)); err != nil {
-			return Kit{}, err
-		}
-	}
-	saved, err := m.save(ctx, s, in, starters)
-	if err != nil {
-		return Kit{}, err
-	}
-	return kitOf(saved), nil
+	return kitOfInput(in), nil
+}
+
+// SaveResult is what a save stored: the Brand kit, and whether this save created it (its first).
+type SaveResult struct {
+	Kit Kit
+	// First is true when this save created the Brand kit; a later save, and a first save a
+	// concurrent one beat to the row, replaced values or was refused.
+	First bool
 }
 
 // The unique constraint of the Brand kit's table (ADR 0106): a Workspace has one Brand kit.
@@ -125,54 +88,23 @@ var _ = db.Declare(
 	db.Fault("brandkit_workspace_id", "save inserts the Brand kit ON CONFLICT (workspace_id) DO NOTHING, then updates the one there"),
 )
 
-// save writes the values on the revision in names (ADR 0119). A kit not saved yet reports revision
-// 1 (Defaults), so a save on revision 1 may be its first: it inserts the values ON CONFLICT DO
-// NOTHING at revision 2, the revision one save after the defaults, with the starters. Any other save,
-// and a first save a concurrent one beat to the row, updates the row conditional on its revision:
-// the loser of two first saves made on revision 1 finds revision 2 and is ErrRevisionChanged, not a
-// silent overwrite, and the starters are made once.
-func (m *Module) save(ctx context.Context, s *ent.Scoped, in Input, starters []renderedStarter) (*ent.BrandKit, error) {
-	var saved *ent.BrandKit
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if in.Revision == Defaults().Revision {
-			id, err := ts.BrandKit().Create().
-				SetAccentColor(in.AccentColor).
-				SetTextColor(in.TextColor).
-				SetBackgroundColor(in.BackgroundColor).
-				SetHeadingFont(in.HeadingFont).
-				SetBodyFont(in.BodyFont).
-				SetLogoURL(in.LogoURL).
-				SetWebsiteURL(in.WebsiteURL).
-				SetButtonTextColor(in.ButtonTextColor).
-				SetButtonRadius(in.ButtonRadius).
-				SetFooterText(in.FooterText).
-				SetRevision(Defaults().Revision + 1).
-				OnConflictColumns(brandkit.FieldWorkspaceID).
-				DoNothing().
-				ID(ctx)
-			inserted, err := db.Inserted(err)
-			if err != nil {
-				return err
-			}
-			if inserted {
-				if _, err := m.createStarters(ctx, ts, starters); err != nil {
-					return err
-				}
-				saved, err = ts.BrandKit().Get(ctx, id)
-				return err
-			}
-		}
-		// The Brand kit is there, or the save names a revision of a saved one.
-		row, err := ts.BrandKit().Query().Only(ctx)
-		if ent.IsNotFound(err) {
-			return ErrRevisionChanged
-		}
-		if err != nil {
-			return err
-		}
-		// A Brand kit is never deleted but with its Workspace: one gone since it was read is a change
-		// too, as a first save the loser read as not saved is.
-		saved, err = ts.BrandKit().EditAt(row.ID, in.Revision).Refusing(ErrRevisionChanged, ErrRevisionChanged).
+// SaveIn stores the Brand kit inside the caller's transaction, on the revision in names (ADR 0119).
+// No message already written is read or written: the values were copied into each when it was
+// authored. An invalid value is a validation refusal of its field: the kit's values are inlined
+// into the CSS and HTML of the starter documents, so they are checked strictly.
+//
+// A kit not saved yet reports revision 1 (Defaults), so a save on revision 1 may be its first: it
+// inserts the values ON CONFLICT DO NOTHING at revision 2, the revision one save after the
+// defaults, and reports First. Any other save, and a first save a concurrent one beat to the row,
+// updates the row conditional on its revision: the loser of two first saves made on revision 1
+// finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First.
+func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, in Input) (SaveResult, error) {
+	in, err := validate(in)
+	if err != nil {
+		return SaveResult{}, err
+	}
+	if in.Revision == Defaults().Revision {
+		id, err := ts.BrandKit().Create().
 			SetAccentColor(in.AccentColor).
 			SetTextColor(in.TextColor).
 			SetBackgroundColor(in.BackgroundColor).
@@ -183,70 +115,48 @@ func (m *Module) save(ctx context.Context, s *ent.Scoped, in Input, starters []r
 			SetButtonTextColor(in.ButtonTextColor).
 			SetButtonRadius(in.ButtonRadius).
 			SetFooterText(in.FooterText).
-			Save(ctx)
-		return err
-	})
-	return saved, err
-}
-
-// RecreateStarterTemplates makes the four starter Templates again from the saved Brand kit and
-// returns them. It only adds Templates: an existing Template, Broadcast or Automation step is
-// not touched. ErrNotSaved until the Brand kit has been saved.
-func (m *Module) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) ([]*ent.EmailTemplate, error) {
-	kit, err := m.Get(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	if !kit.Saved {
-		return nil, ErrNotSaved
-	}
-	starters, err := m.renderStarters(ctx, kit)
-	if err != nil {
-		return nil, err
-	}
-	var made []*ent.EmailTemplate
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		var err error
-		made, err = m.createStarters(ctx, ts, starters)
-		return err
-	})
-	return made, err
-}
-
-// renderedStarter is a starter with its document already rendered to the body to store.
-type renderedStarter struct {
-	starter  Starter
-	authored emailrender.Authored
-}
-
-// renderStarters renders the four starter documents. The first render of a process starts the
-// document runtime, which takes seconds, so it runs before a transaction opens: a transaction
-// never holds its database connection through a render.
-func (m *Module) renderStarters(ctx context.Context, kit Kit) ([]renderedStarter, error) {
-	var out []renderedStarter
-	for _, starter := range Starters(kit) {
-		authored, err := m.templates.Prepare(ctx, &starter.Subject, starter.Doc)
+			SetRevision(Defaults().Revision + 1).
+			OnConflictColumns(brandkit.FieldWorkspaceID).
+			DoNothing().
+			ID(ctx)
+		inserted, err := db.Inserted(err)
 		if err != nil {
-			return nil, err
+			return SaveResult{}, err
 		}
-		out = append(out, renderedStarter{starter: starter, authored: authored})
-	}
-	return out, nil
-}
-
-// createStarters writes rendered starters as Templates, inside the caller's transaction.
-func (m *Module) createStarters(ctx context.Context, s *ent.Scoped, starters []renderedStarter) ([]*ent.EmailTemplate, error) {
-	var made []*ent.EmailTemplate
-	for _, r := range starters {
-		tpl, err := m.templates.CreatePrepared(ctx, s, emailtemplates.CreatePreparedInput{
-			Name: r.starter.Name, Subject: r.starter.Subject, Doc: r.starter.Doc, Authored: r.authored,
-		})
-		if err != nil {
-			return nil, err
+		if inserted {
+			row, err := ts.BrandKit().Get(ctx, id)
+			if err != nil {
+				return SaveResult{}, err
+			}
+			return SaveResult{Kit: kitOf(row), First: true}, nil
 		}
-		made = append(made, tpl)
 	}
-	return made, nil
+	// The Brand kit is there, or the save names a revision of a saved one.
+	row, err := ts.BrandKit().Query().Only(ctx)
+	if ent.IsNotFound(err) {
+		return SaveResult{}, ErrRevisionChanged
+	}
+	if err != nil {
+		return SaveResult{}, err
+	}
+	// A Brand kit is never deleted but with its Workspace: one gone since it was read is a change
+	// too, as a first save the loser read as not saved is.
+	row, err = ts.BrandKit().EditAt(row.ID, in.Revision).Refusing(ErrRevisionChanged, ErrRevisionChanged).
+		SetAccentColor(in.AccentColor).
+		SetTextColor(in.TextColor).
+		SetBackgroundColor(in.BackgroundColor).
+		SetHeadingFont(in.HeadingFont).
+		SetBodyFont(in.BodyFont).
+		SetLogoURL(in.LogoURL).
+		SetWebsiteURL(in.WebsiteURL).
+		SetButtonTextColor(in.ButtonTextColor).
+		SetButtonRadius(in.ButtonRadius).
+		SetFooterText(in.FooterText).
+		Save(ctx)
+	if err != nil {
+		return SaveResult{}, err
+	}
+	return SaveResult{Kit: kitOf(row)}, nil
 }
 
 func kitOfInput(in Input) Kit {
@@ -389,11 +299,4 @@ func validFooter(text string) bool {
 		return false
 	}
 	return !strings.ContainsFunc(text, unicode.IsControl)
-}
-
-// Kit is the Workspace's Brand kit, read now: a page or a message that is in the Workspace's brand
-// as it stands (the confirmation email and its page, ADR 0013) reads it live, unlike a message
-// authored under it.
-func (*Brands) Kit(ctx context.Context, s *ent.Scoped) (Kit, error) {
-	return get(ctx, s)
 }

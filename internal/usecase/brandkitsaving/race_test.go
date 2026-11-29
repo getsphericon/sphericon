@@ -1,4 +1,4 @@
-package brandkits_test
+package brandkitsaving_test
 
 import (
 	"testing"
@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 )
 
 var kit = brandkits.Input{
@@ -45,10 +46,10 @@ func TestAFirstSaveThatLosesTheRaceIsRefusedAndMakesNoStarters(t *testing.T) {
 			Exec(ctx)
 	})
 
-	module := testhelper.Module[*brandkits.Module](env)
+	saving := testhelper.Module[*brandkitsaving.UseCase](env)
 	errs := env.QueueBehind(t, release,
 		testhelper.Writer{Name: "second first save", Run: func() error {
-			_, err := module.Save(ctx, events.Ingest(scope), kit)
+			_, err := saving.Save(ctx, events.Ingest(scope), kit)
 			return err
 		}})
 

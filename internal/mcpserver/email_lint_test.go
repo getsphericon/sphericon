@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 )
 
 type lintResult struct {
@@ -155,7 +156,7 @@ func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string)
 	s := env.DB.Scoped(fixtures.VandelayID)
 	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
 	kit := brandkits.Defaults()
-	_, err := testhelper.Module[*brandkits.Module](env).Save(ctx, s, brandkits.Input{
+	_, err := testhelper.Module[*brandkitsaving.UseCase](env).Save(ctx, s, brandkits.Input{
 		Revision: kit.Revision, AccentColor: kit.AccentColor, TextColor: kit.TextColor, BackgroundColor: kit.BackgroundColor,
 		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, WebsiteURL: website,
 		ButtonTextColor: kit.ButtonTextColor, ButtonRadius: kit.ButtonRadius, FooterText: "Vandelay Industries",
