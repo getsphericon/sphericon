@@ -146,8 +146,9 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 	return err
 }
 
-// BroadcastsReview reads what scheduling the Broadcast would approve (ADR 0132): its authors since it
-// was last scheduled or sent. An authoring read, never send-class.
+// BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
+// authors since it was last scheduled or sent, its Segment's last author and the hosts its message
+// reaches. An authoring read, never send-class.
 func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	r, err := h.broadcasts.Review(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
