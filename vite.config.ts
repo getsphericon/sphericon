@@ -134,10 +134,12 @@ export default defineConfig({
         },
       },
   test: {
-    testTimeout: 10_000,
+    // Vitest's own default in Browser Mode: a test bounds its clicks (actionTimeout below) and
+    // its waits (expect.poll), and still has room for a few of each on a busy machine.
+    testTimeout: 15_000,
     // A UI test waits on what the page shows or did (expect.element, expect.poll), never on a
     // delay. A real Chromium on a busy CI runner can take more than a second to render, debounce
-    // and answer, so a wait gives up after 5s (within the test's 10s), not the default 1s.
+    // and answer, so a wait gives up after 5s (within the test's 15s), not the default 1s.
     expect: { poll: { timeout: 5_000 } },
     // .cache holds the Go module cache, whose dependencies ship their own *.test.* files.
     // typespec/lib's tests compile TypeSpec, which needs node: `mise run test:typespec` runs them.
@@ -170,7 +172,9 @@ export default defineConfig({
     },
     browser: {
       enabled: true,
-      provider: playwright(),
+      // An action that cannot happen (no element, or one covered) fails at 7s with Playwright's
+      // reason, not at the test's timeout with none; Playwright has no bound of its own.
+      provider: playwright({ actionTimeout: 7_000 }),
       instances: [{ browser: 'chromium' }],
       headless: true, // the dev/CI container has no display
     },

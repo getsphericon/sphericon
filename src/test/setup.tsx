@@ -41,6 +41,14 @@ staffeeClient.setConfig({ baseUrl: '/staff' })
 // tree (the app builds one in src/main.tsx); tests read them off the routes they import.
 createAppRouter(new QueryClient())
 
+// A native dialog blocks the page, so Vitest answers it with a default (confirm is false) and only
+// warns. The app asks through Mantine modals; one that does not fails the test that opened it.
+for (const name of ['alert', 'confirm', 'prompt', 'print'] as const) {
+  window[name] = () => {
+    throw new Error(`window.${name}() blocks the page: the app asks through a Mantine modal`)
+  }
+}
+
 // MSW answers a request without a handler with a 500 and only logs it, which the app may
 // swallow. Record each one and fail the test that made it; handlers are dropped after every test.
 const unhandled: string[] = []
@@ -131,7 +139,8 @@ afterEach(async () => {
   await cleanup()
   // Playwright's pointer stays where the last test left it. A hover (a tooltip's) would then
   // open on whatever the next test renders under it, so the pointer goes back to the corner.
-  await userEvent.unhover(document.body)
+  // Forced: the body needs no actionability checks, which cost a round trip each.
+  await userEvent.unhover(document.body, { force: true })
   await settled()
   worker.use(http.get(FLUSH_PATH, () => new HttpResponse(null)))
   await fetch(FLUSH_PATH)
