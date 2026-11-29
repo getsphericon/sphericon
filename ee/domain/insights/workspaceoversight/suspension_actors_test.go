@@ -62,7 +62,7 @@ func TestTheConsoleShowsSystemAndCLISuspensionsWithoutAnActorId(t *testing.T) {
 			require.NoError(t, err)
 			require.False(t, ws.Suspension.Null)
 			assert.Equal(t, tc.kind, ws.Suspension.Value.Actor.Kind)
-			assert.True(t, ws.Suspension.Value.Actor.ID.IsNull() && !ws.Suspension.Value.Actor.ID.IsNull(), "no actor id")
+			assert.True(t, ws.Suspension.Value.Actor.ID.IsNull(), "no actor id")
 			assert.Equal(t, "complaint rate", ws.Suspension.Value.Reason.Value)
 		})
 	}

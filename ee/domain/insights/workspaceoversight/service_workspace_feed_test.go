@@ -220,7 +220,7 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 	at, verified := vera.EmailVerifiedAt.Get()
 	require.True(t, verified)
 	assert.WithinDuration(t, verifiedAt, time.Time(at), time.Second)
-	assert.True(t, vic.EmailVerifiedAt.IsNull() && !vic.EmailVerifiedAt.IsNull(), "the co-owner stays unverified")
+	assert.True(t, vic.EmailVerifiedAt.IsNull(), "the co-owner stays unverified")
 
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("john@acme.test").Exec(t.Context())

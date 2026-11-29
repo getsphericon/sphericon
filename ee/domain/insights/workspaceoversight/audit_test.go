@@ -36,7 +36,7 @@ func TestTheWorkspaceAuditLogListsThatWorkspacesEntriesNewestFirst(t *testing.T)
 		ids = append(ids, int64(e.ID))
 	}
 	assert.Equal(t, []int64{6, 5, 4, 3, 1}, ids, "only Globex's entries, newest first")
-	assert.True(t, page.NextCursor.IsNull() && !page.NextCursor.IsNull())
+	assert.True(t, page.NextCursor.IsNull())
 	assert.Equal(t, staffeeapi.AuditActionTagCreate, page.Items[0].Action)
 }
 
@@ -68,7 +68,7 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 	assert.Equal(t, staffeeapi.EntityId(int64(fixtures.InitechAuditStaffSuspendID)), staff.ID)
 	assert.Equal(t, staffeeapi.StaffAuditActorKindStaff, staff.Actor.Kind)
 	assert.Equal(t, "Sphericon staff", staff.Actor.Name.Value)
-	assert.True(t, staff.Actor.ID.IsNull() && !staff.Actor.ID.IsNull(), "no StaffMember id")
+	assert.True(t, staff.Actor.ID.IsNull(), "no StaffMember id")
 
 	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.InitechPublicID+"/audit-entries", cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
