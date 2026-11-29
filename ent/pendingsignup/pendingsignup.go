@@ -144,3 +144,11 @@ func newInvitationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, InvitationTable, InvitationColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasInvitation     = ""
+	ReadsOf_HasInvitationWith = "Invitation"
+	ReadsOf_ByInvitationField = "Invitation"
+)

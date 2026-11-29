@@ -127,3 +127,14 @@ func newTemplateStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, true, TemplateTable, TemplateColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasTemplate      = ""
+	ReadsOf_HasTemplateWith  = "EmailTemplate"
+	ReadsOf_ByTemplateField  = "EmailTemplate"
+)

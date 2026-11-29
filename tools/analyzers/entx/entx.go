@@ -11,6 +11,7 @@ import (
 	"go/constant"
 	"go/types"
 	"iter"
+	"strings"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 )
@@ -170,6 +171,13 @@ func RoleOf(named *types.Named, method string) Role {
 func EntityOf(named *types.Named) string {
 	e, _ := value(named.Obj().Pkg(), "EntityOf_"+named.Obj().Name())
 	return e
+}
+
+// EdgeReads yields the additional entities an entity package's generated edge helper reads.
+// The predicate or ordering can use a join table, the target table, or both.
+func EdgeReads(fn *types.Func) iter.Seq[string] {
+	names, _ := value(fn.Pkg(), "ReadsOf_"+fn.Name())
+	return strings.FieldsFuncSeq(names, func(r rune) bool { return r == ',' })
 }
 
 // StateForm is the form the schema declares for the entity's state field (StateForm<Entity><Field>:

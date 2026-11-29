@@ -407,3 +407,33 @@ func newEnvelopesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, EnvelopesTable, EnvelopesColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasProviderLimiter      = "ProviderLimiter"
+	ReadsOf_HasProviderLimiterWith  = "ProviderLimiter"
+	ReadsOf_ByProviderLimiterField  = "ProviderLimiter"
+	ReadsOf_HasProviderState        = "IntegrationProviderState"
+	ReadsOf_HasProviderStateWith    = "IntegrationProviderState"
+	ReadsOf_ByProviderStateField    = "IntegrationProviderState"
+	ReadsOf_HasCapturedMessages     = "CapturedMessage"
+	ReadsOf_HasCapturedMessagesWith = "CapturedMessage"
+	ReadsOf_ByCapturedMessagesCount = "CapturedMessage"
+	ReadsOf_ByCapturedMessages      = "CapturedMessage"
+	ReadsOf_HasBindings             = "Binding"
+	ReadsOf_HasBindingsWith         = "Binding"
+	ReadsOf_ByBindingsCount         = "Binding"
+	ReadsOf_ByBindings              = "Binding"
+	ReadsOf_HasStartTokens          = "StartToken"
+	ReadsOf_HasStartTokensWith      = "StartToken"
+	ReadsOf_ByStartTokensCount      = "StartToken"
+	ReadsOf_ByStartTokens           = "StartToken"
+	ReadsOf_HasEnvelopes            = "SendingDomainEnvelope"
+	ReadsOf_HasEnvelopesWith        = "SendingDomainEnvelope"
+	ReadsOf_ByEnvelopesCount        = "SendingDomainEnvelope"
+	ReadsOf_ByEnvelopes             = "SendingDomainEnvelope"
+)

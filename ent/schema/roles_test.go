@@ -18,6 +18,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/tools/go/packages"
+
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
 
 // The manifest of roles (ent/template/roles.tmpl) is what the analyzers of tools/analyzers know of
@@ -375,6 +379,20 @@ func TestTheManifestOfRolesCoversTheGeneratedPackage(t *testing.T) {
 	assert.Empty(t, found)
 	assert.Empty(t, unlisted)
 	assert.Empty(t, unstarted)
+}
+
+// Edge reads follow the SQL the helpers generate: a foreign key can reside on either side
+// of the edge, and a many-to-many presence or count reads only its join table.
+func TestGeneratedEdgeReadsFollowTheForeignKey(t *testing.T) {
+	assert.Empty(t, workspacestanding.ReadsOf_HasWorkspace)
+	assert.Equal(t, "Workspace", workspacestanding.ReadsOf_HasWorkspaceWith)
+	assert.Equal(t, "Workspace", workspacestanding.ReadsOf_ByWorkspaceField)
+	assert.Equal(t, "AuditEntry", workspace.ReadsOf_HasAuditEntries)
+	assert.Equal(t, "AuditEntry", workspace.ReadsOf_ByAuditEntriesCount)
+	assert.Equal(t, "ContactTag", contact.ReadsOf_HasTags)
+	assert.Equal(t, "ContactTag", contact.ReadsOf_ByTagsCount)
+	assert.Equal(t, "ContactTag,Tag", contact.ReadsOf_HasTagsWith)
+	assert.Equal(t, "ContactTag,Tag", contact.ReadsOf_ByTags)
 }
 
 // The entity Update rule (tools/analyzers/entityupdate) reads the entities from the manifest; they

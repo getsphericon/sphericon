@@ -183,3 +183,18 @@ func newConsentRecordsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConsentRecordsTable, ConsentRecordsColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasItem               = ""
+	ReadsOf_HasItemWith           = "SignupItem"
+	ReadsOf_ByItemField           = "SignupItem"
+	ReadsOf_HasPublishedBy        = ""
+	ReadsOf_HasPublishedByWith    = "StaffMember"
+	ReadsOf_ByPublishedByField    = "StaffMember"
+	ReadsOf_HasConsentRecords     = "ConsentRecord"
+	ReadsOf_HasConsentRecordsWith = "ConsentRecord"
+	ReadsOf_ByConsentRecordsCount = "ConsentRecord"
+	ReadsOf_ByConsentRecords      = "ConsentRecord"
+)

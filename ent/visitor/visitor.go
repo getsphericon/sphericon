@@ -207,3 +207,22 @@ func newContactStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ContactTable, ContactColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasBindings        = "Binding"
+	ReadsOf_HasBindingsWith    = "Binding"
+	ReadsOf_ByBindingsCount    = "Binding"
+	ReadsOf_ByBindings         = "Binding"
+	ReadsOf_HasStartTokens     = "StartToken"
+	ReadsOf_HasStartTokensWith = "StartToken"
+	ReadsOf_ByStartTokensCount = "StartToken"
+	ReadsOf_ByStartTokens      = "StartToken"
+	ReadsOf_HasContact         = ""
+	ReadsOf_HasContactWith     = "Contact"
+	ReadsOf_ByContactField     = "Contact"
+)

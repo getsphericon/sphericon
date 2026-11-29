@@ -191,6 +191,14 @@ func newWorkspaceStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+)
+
 // Values is every value of the State enum, in the schema's order.
 func (State) Values() []string {
 	return []string{"granted", "denied"}

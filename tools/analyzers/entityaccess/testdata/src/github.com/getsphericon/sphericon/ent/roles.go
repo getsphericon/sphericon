@@ -70,19 +70,22 @@ const (
 )
 
 const (
-	TypeOf_AuditEntryScoped         = TypeWrapper
-	EntityOf_AuditEntryScoped       = "AuditEntry"
-	TypeOf_AuditEntryQuery          = TypeQuery
-	EntityOf_AuditEntryQuery        = "AuditEntry"
-	TypeOf_AuditEntryScopedDelete   = TypeScopedDelete
-	EntityOf_AuditEntryScopedDelete = "AuditEntry"
-	TypeOf_TagSelect                = TypeQuery
-	EntityOf_TagSelect              = "Tag"
-	TypeOf_TagGroupBy               = TypeQuery
-	EntityOf_TagGroupBy             = "Tag"
-	TypeOf_WorkspaceQuery           = TypeQuery
-	EntityOf_WorkspaceQuery         = "Workspace"
-	RoleOf_WorkspaceQuery_QueryTags = RoleRead
-	RoleOf_AuditEntryScoped_Query   = RoleRead
-	RoleOf_AuditEntryScoped_Delete  = RoleStart
+	TypeOf_AuditEntry                   = TypeEntity
+	EntityOf_AuditEntry                 = "AuditEntry"
+	TypeOf_AuditEntryScoped             = TypeWrapper
+	EntityOf_AuditEntryScoped           = "AuditEntry"
+	TypeOf_AuditEntryQuery              = TypeQuery
+	EntityOf_AuditEntryQuery            = "AuditEntry"
+	RoleOf_AuditEntryScopedDelete_Where = RoleStep
+	TypeOf_AuditEntryScopedDelete       = TypeScopedDelete
+	EntityOf_AuditEntryScopedDelete     = "AuditEntry"
+	TypeOf_TagSelect                    = TypeQuery
+	EntityOf_TagSelect                  = "Tag"
+	TypeOf_TagGroupBy                   = TypeQuery
+	EntityOf_TagGroupBy                 = "Tag"
+	TypeOf_WorkspaceQuery               = TypeQuery
+	EntityOf_WorkspaceQuery             = "Workspace"
+	RoleOf_WorkspaceQuery_QueryTags     = RoleRead
+	RoleOf_AuditEntryScoped_Query       = RoleRead
+	RoleOf_AuditEntryScoped_Delete      = RoleStart
 )

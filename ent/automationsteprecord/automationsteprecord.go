@@ -301,6 +301,17 @@ func newRunStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasRun           = ""
+	ReadsOf_HasRunWith       = "AutomationRun"
+	ReadsOf_ByRunField       = "AutomationRun"
+)
+
 // Values is every value of the Outcome enum, in the schema's order.
 func (Outcome) Values() []string {
 	return []string{"done", "skipped", "path"}

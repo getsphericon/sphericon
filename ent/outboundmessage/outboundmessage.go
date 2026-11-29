@@ -773,6 +773,46 @@ func newTemplateStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace              = ""
+	ReadsOf_HasWorkspaceWith          = "Workspace"
+	ReadsOf_ByWorkspaceField          = "Workspace"
+	ReadsOf_HasTrackedLinks           = "TrackedLink"
+	ReadsOf_HasTrackedLinksWith       = "TrackedLink"
+	ReadsOf_ByTrackedLinksCount       = "TrackedLink"
+	ReadsOf_ByTrackedLinks            = "TrackedLink"
+	ReadsOf_HasFrequencyCounts        = "FrequencyCount"
+	ReadsOf_HasFrequencyCountsWith    = "FrequencyCount"
+	ReadsOf_ByFrequencyCountsCount    = "FrequencyCount"
+	ReadsOf_ByFrequencyCounts         = "FrequencyCount"
+	ReadsOf_HasBroadcast              = ""
+	ReadsOf_HasBroadcastWith          = "Broadcast"
+	ReadsOf_ByBroadcastField          = "Broadcast"
+	ReadsOf_HasAutomation             = ""
+	ReadsOf_HasAutomationWith         = "Automation"
+	ReadsOf_ByAutomationField         = "Automation"
+	ReadsOf_HasAutomationVersion      = ""
+	ReadsOf_HasAutomationVersionWith  = "AutomationVersion"
+	ReadsOf_ByAutomationVersionField  = "AutomationVersion"
+	ReadsOf_HasIntegration            = ""
+	ReadsOf_HasIntegrationWith        = "Integration"
+	ReadsOf_ByIntegrationField        = "Integration"
+	ReadsOf_HasBroadcastRecipient     = ""
+	ReadsOf_HasBroadcastRecipientWith = "BroadcastRecipient"
+	ReadsOf_ByBroadcastRecipientField = "BroadcastRecipient"
+	ReadsOf_HasAutomationRun          = ""
+	ReadsOf_HasAutomationRunWith      = "AutomationRun"
+	ReadsOf_ByAutomationRunField      = "AutomationRun"
+	ReadsOf_HasContact                = ""
+	ReadsOf_HasContactWith            = "Contact"
+	ReadsOf_ByContactField            = "Contact"
+	ReadsOf_HasTemplate               = ""
+	ReadsOf_HasTemplateWith           = "EmailTemplate"
+	ReadsOf_ByTemplateField           = "EmailTemplate"
+)
+
 // Values is every value of the Kind enum, in the schema's order.
 func (Kind) Values() []string {
 	return []string{"broadcast", "automation", "transactional", "confirmation"}

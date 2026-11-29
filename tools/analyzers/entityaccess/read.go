@@ -37,6 +37,11 @@ func (c checker) readIdent(cur inspector.Cursor, id *ast.Ident) {
 			return
 		}
 		c.read(cur, entity)
+		if fn, ok := obj.(*types.Func); ok {
+			for target := range entx.EdgeReads(fn) {
+				c.read(cur, target)
+			}
+		}
 		return
 	}
 	if fn, ok := obj.(*types.Func); ok && fn.Pkg().Path() == entx.Path {
@@ -117,7 +122,7 @@ func (c checker) read(cur inspector.Cursor, entity string) {
 	// Report each forbidden table once per statement or declaration.
 	site := readSite{cur.Node().Pos(), entity}
 	for parent := range cur.Enclosing() {
-		if call, ok := parent.Node().(*ast.CallExpr); ok && c.erase && c.removes(call, entity) {
+		if call, ok := parent.Node().(*ast.CallExpr); ok && c.erase && c.removes(call, entity, cur.Node()) {
 			return
 		}
 		switch parent.Node().(type) {
@@ -146,7 +151,7 @@ func (c checker) mayRead(entity string) bool {
 	if tier.IsEdition(fullOwner) && !tier.IsEdition(c.path) {
 		return false
 	}
-	if tier.In(c.path, "internal/kernel", "internal/infra", "config") {
+	if tier.In(c.path, "internal/kernel", "internal/infra", "config", "ee/licensekey") {
 		return false
 	}
 	if tier.IsDomain(c.path) && tier.IsDomain(fullOwner) {
@@ -155,28 +160,60 @@ func (c checker) mayRead(entity string) bool {
 	return true
 }
 
-// removes recognizes a scoped delete or an erase step instantiated with that table's scoped
-// delete builder. Only its removal may refer to an Edition table from the Workspace erase.
-func (c checker) removes(call *ast.CallExpr, entity string) bool {
-	isDelete := func(t types.Type) bool {
-		n, ok := entx.Named(t)
-		return ok && entx.KindOf(n) == entx.ScopedDelete && entx.EntityOf(n) == entity
-	}
-	if isDelete(c.pass.TypesInfo.TypeOf(call)) {
-		return true
-	}
-	id, ok := call.Fun.(*ast.Ident)
-	if !ok {
-		return false
-	}
-	inst, ok := c.pass.TypesInfo.Instances[id]
-	if !ok {
-		return false
-	}
-	for t := range inst.TypeArgs.Types() {
-		if isDelete(t) {
+// removes admits a scoped delete and the two generated symbols registering one table
+// for the Workspace erase. Reads nested in a registration's arguments remain ordinary reads.
+func (c checker) removes(call *ast.CallExpr, entity string, read ast.Node) bool {
+	if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+		fn, recv, method := entx.Method(c.pass.TypesInfo, sel)
+		if !method || entx.EntityOf(recv) != entity {
+			return false
+		}
+		if entx.KindOf(recv) == entx.ScopedDelete && fn.Name() == "Where" {
+			for _, arg := range call.Args {
+				if predicate, ok := arg.(*ast.CallExpr); ok && read == c.eraseIDs(predicate.Fun, entity) {
+					return true
+				}
+			}
+			return false
+		}
+		if entx.KindOf(recv) != entx.Wrapper || entx.ResultKind(fn) != entx.ScopedDelete {
+			return false
+		}
+		if read == sel.Sel || read == sel.X {
 			return true
 		}
+		table, ok := sel.X.(*ast.CallExpr)
+		if !ok {
+			return false
+		}
+		accessor, ok := table.Fun.(*ast.SelectorExpr)
+		return ok && read == accessor.Sel && accessor.Sel.Name == entity
 	}
-	return false
+	id, ok := call.Fun.(*ast.Ident)
+	if !ok || id.Name != "stepOf" || c.pass.TypesInfo.Uses[id] != c.pass.Pkg.Scope().Lookup("stepOf") || len(call.Args) != 2 {
+		return false
+	}
+	table, ok := call.Args[0].(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	selection := c.pass.TypesInfo.Selections[table]
+	recv, scoped := entx.Named(c.pass.TypesInfo.TypeOf(table.X))
+	if selection == nil || selection.Kind() != types.MethodExpr || !scoped || recv.Obj().Name() != "Scoped" || table.Sel.Name != entity {
+		return false
+	}
+	ids := c.eraseIDs(call.Args[1], entity)
+	return ids != nil && (read == table.Sel || read == ids)
+}
+
+func (c checker) eraseIDs(expr ast.Expr, entity string) *ast.Ident {
+	pred, ok := expr.(*ast.SelectorExpr)
+	if !ok || pred.Sel.Name != "IDIn" {
+		return nil
+	}
+	fn, ok := c.pass.TypesInfo.Uses[pred.Sel].(*types.Func)
+	if ok && packages[fn.Pkg().Path()] == entity {
+		return pred.Sel
+	}
+	return nil
 }

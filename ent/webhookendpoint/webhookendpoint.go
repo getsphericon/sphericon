@@ -204,6 +204,17 @@ func newHealthStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasHealth        = "WebhookEndpointHealth"
+	ReadsOf_HasHealthWith    = "WebhookEndpointHealth"
+	ReadsOf_ByHealthField    = "WebhookEndpointHealth"
+)
+
 // Values is every value of the DisabledReason enum, in the schema's order.
 func (DisabledReason) Values() []string {
 	return []string{"owner", "gone", "persistent_failure"}

@@ -217,3 +217,17 @@ func newOauthClientStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, OauthClientTable, OauthClientColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasMembership      = ""
+	ReadsOf_HasMembershipWith  = "Membership"
+	ReadsOf_ByMembershipField  = "Membership"
+	ReadsOf_HasOauthClient     = ""
+	ReadsOf_HasOauthClientWith = "OAuthClient"
+	ReadsOf_ByOauthClientField = "OAuthClient"
+)

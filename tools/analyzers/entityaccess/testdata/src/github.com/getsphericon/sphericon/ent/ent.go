@@ -72,6 +72,8 @@ func (*Scoped) AuditEntry() *AuditEntryScoped             { return nil }
 func (*AuditEntryScoped) Query() *AuditEntryQuery         { return nil }
 func (*AuditEntryScoped) Delete() *AuditEntryScopedDelete { return nil }
 
+func (d *AuditEntryScopedDelete) Where(...bool) *AuditEntryScopedDelete { return d }
+
 type TagSelect struct{}
 type TagGroupBy struct{}
 

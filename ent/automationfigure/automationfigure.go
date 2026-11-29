@@ -358,3 +358,17 @@ func newVersionStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, VersionTable, VersionColumn),
 	)
 }
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasAutomation     = ""
+	ReadsOf_HasAutomationWith = "Automation"
+	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasVersion        = ""
+	ReadsOf_HasVersionWith    = "AutomationVersion"
+	ReadsOf_ByVersionField    = "AutomationVersion"
+)

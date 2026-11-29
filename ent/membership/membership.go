@@ -291,6 +291,29 @@ func newContactImportsStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace          = ""
+	ReadsOf_HasWorkspaceWith      = "Workspace"
+	ReadsOf_ByWorkspaceField      = "Workspace"
+	ReadsOf_HasUser               = ""
+	ReadsOf_HasUserWith           = "User"
+	ReadsOf_ByUserField           = "User"
+	ReadsOf_HasConnections        = "ApiToken"
+	ReadsOf_HasConnectionsWith    = "ApiToken"
+	ReadsOf_ByConnectionsCount    = "ApiToken"
+	ReadsOf_ByConnections         = "ApiToken"
+	ReadsOf_HasOauthCodes         = "OAuthCode"
+	ReadsOf_HasOauthCodesWith     = "OAuthCode"
+	ReadsOf_ByOauthCodesCount     = "OAuthCode"
+	ReadsOf_ByOauthCodes          = "OAuthCode"
+	ReadsOf_HasContactImports     = "ContactImport"
+	ReadsOf_HasContactImportsWith = "ContactImport"
+	ReadsOf_ByContactImportsCount = "ContactImport"
+	ReadsOf_ByContactImports      = "ContactImport"
+)
+
 // Values is every value of the Role enum, in the schema's order.
 func (Role) Values() []string {
 	return []string{"owner", "admin", "member"}

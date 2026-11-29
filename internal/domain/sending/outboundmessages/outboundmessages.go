@@ -1189,8 +1189,11 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		if current.ContactID == nil && current.Destination == "" {
 			dest, subject = "", ""
 			req.Contact = nil
-			if req.Channel() == channels.SMS {
+			switch req.Channel() {
+			case channels.SMS:
 				receipt.MessageID = ""
+			case channels.Email, channels.Telegram:
+				// Only the SMS delivery report resolves its erased number through the provider ID.
 			}
 		}
 		// A lost fence: our claim was taken over while the provider call ran (we outlived

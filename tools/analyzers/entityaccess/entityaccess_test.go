@@ -11,6 +11,8 @@ import (
 func TestEntityAccess(t *testing.T) {
 	analysistest.Run(t, analysistest.TestData(), entityaccess.Analyzer,
 		"github.com/getsphericon/sphericon/internal/kernel/example",
+		"github.com/getsphericon/sphericon/ee/licensekey",
+		"github.com/getsphericon/sphericon/tools/example",
 		"github.com/getsphericon/sphericon/internal/domain/identity/example",
 		"github.com/getsphericon/sphericon/ee/domain/insights/view",
 		"github.com/getsphericon/sphericon/internal/infra/events",

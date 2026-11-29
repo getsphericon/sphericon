@@ -1,0 +1,32 @@
+{{/* Each entity package carries what its generated edge predicates and orderings read besides
+its own table. Consumers need only import the predicate package to see this metadata. */}}
+{{ define "meta/additional/edge-reads" }}
+{{- if $.Edges }}
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+{{- range $e := $.Edges }}
+	{{- $target := $e.Type.Name }}
+	{{- $presence := $target }}
+	{{- $neighbors := $target }}
+	{{- if $e.M2M }}
+		{{- $presence = "" }}
+		{{- with $e.Through }}
+			{{- $presence = .Name }}
+			{{- $neighbors = printf "%s,%s" .Name $target }}
+		{{- end }}
+	{{- else if or $e.M2O (and $e.O2O $e.IsInverse) }}
+		{{- $presence = "" }}
+	{{- end }}
+	ReadsOf_Has{{ $e.StructField }} = "{{ $presence }}"
+	ReadsOf_Has{{ $e.StructField }}With = "{{ $neighbors }}"
+	{{- if $e.Unique }}
+	ReadsOf_{{ $e.OrderFieldName }} = "{{ $neighbors }}"
+	{{- else }}
+	ReadsOf_{{ $e.OrderCountName }} = "{{ $presence }}"
+	ReadsOf_{{ $e.OrderTermsName }} = "{{ $neighbors }}"
+	{{- end }}
+{{- end }}
+)
+{{ end }}
+{{ end }}

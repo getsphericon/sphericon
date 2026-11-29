@@ -459,6 +459,28 @@ func newIntegrationStep() *sqlgraph.Step {
 	)
 }
 
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasRecipients      = "BroadcastRecipient"
+	ReadsOf_HasRecipientsWith  = "BroadcastRecipient"
+	ReadsOf_ByRecipientsCount  = "BroadcastRecipient"
+	ReadsOf_ByRecipients       = "BroadcastRecipient"
+	ReadsOf_HasFigures         = "BroadcastFigure"
+	ReadsOf_HasFiguresWith     = "BroadcastFigure"
+	ReadsOf_ByFiguresCount     = "BroadcastFigure"
+	ReadsOf_ByFigures          = "BroadcastFigure"
+	ReadsOf_HasSegment         = ""
+	ReadsOf_HasSegmentWith     = "Segment"
+	ReadsOf_BySegmentField     = "Segment"
+	ReadsOf_HasIntegration     = ""
+	ReadsOf_HasIntegrationWith = "Integration"
+	ReadsOf_ByIntegrationField = "Integration"
+)
+
 // Values is every value of the Status enum, in the schema's order.
 func (Status) Values() []string {
 	return []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}
