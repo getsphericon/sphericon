@@ -1,7 +1,16 @@
-import { Stack, Table } from '@mantine/core'
+import { Group, Stack, Table } from '@mantine/core'
+import {
+  IconBrandTelegram,
+  IconBrandWhatsapp,
+  IconBrowser,
+  IconDeviceMobile,
+  IconMail,
+  IconMessage,
+} from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -14,6 +23,24 @@ import { SendCapSection } from './SendCapSection.tsx'
 import { SendingDomainsSection } from './SendingDomainsSection.tsx'
 import { ConfirmedOptInSection } from './settings/ConfirmedOptInSection.tsx'
 import { SettingsFrame } from './settings/SettingsFrame.tsx'
+
+const channelIcons = { email: IconMail, sms: IconMessage, telegram: IconBrandTelegram }
+const statusColors = { empty: 'gray', disabled: 'yellow', enabled: 'green', planned: 'blue' }
+
+function ChannelStatus({ status }: { status: keyof typeof statusColors }) {
+  const { t } = useTranslation()
+  const labels = {
+    empty: t(($) => $.channelDirectory.empty),
+    disabled: t(($) => $.channelDirectory.disabled),
+    enabled: t(($) => $.channelDirectory.enabled),
+    planned: t(($) => $.channelDirectory.planned),
+  }
+  return (
+    <DetailsBadge color={statusColors[status]} variant="light">
+      {labels[status]}
+    </DetailsBadge>
+  )
+}
 
 function ChannelSettings({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
@@ -55,20 +82,13 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
       {(workspace) => (
         <Stack>
           <Table striped withTableBorder verticalSpacing="sm" aria-label={t(($) => $.nav.channels)}>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{t(($) => $.channelDirectory.channel)}</Table.Th>
-                <Table.Th>{t(($) => $.channelDirectory.status)}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
             <Table.Tbody>
               {zIntegrationChannel.options.map((channel) => {
                 const providers = data.filter((provider) => provider.channel === channel)
-                let status: string = t(($) => $.channelDirectory.empty)
+                const Icon = channelIcons[channel]
+                let status: keyof typeof statusColors = 'empty'
                 if (providers.length > 0) {
-                  status = providers.some((provider) => provider.enabled)
-                    ? t(($) => $.channelDirectory.enabled)
-                    : t(($) => $.channelDirectory.disabled)
+                  status = providers.some((provider) => provider.enabled) ? 'enabled' : 'disabled'
                 }
                 return (
                   <Table.Tr
@@ -78,30 +98,42 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
                     onClick={() => void navigate({ search: { channel } })}
                   >
                     <Table.Td>
-                      <AnchorLink
-                        c="inherit"
-                        fw={500}
-                        underline="never"
-                        onClick={(event) => event.stopPropagation()}
-                        to={Route.to}
-                        params={{ workspaceId }}
-                        search={{ channel }}
-                      >
-                        {t(($) => $.settings.integrations.channels[channel])}
-                      </AnchorLink>
+                      <Group gap="xs" wrap="nowrap">
+                        <Icon size={18} aria-hidden />
+                        <AnchorLink
+                          c="inherit"
+                          fw={500}
+                          underline="never"
+                          onClick={(event) => event.stopPropagation()}
+                          to={Route.to}
+                          params={{ workspaceId }}
+                          search={{ channel }}
+                        >
+                          {t(($) => $.settings.integrations.channels[channel])}
+                        </AnchorLink>
+                      </Group>
                     </Table.Td>
-                    <Table.Td>{status}</Table.Td>
+                    <Table.Td>
+                      <ChannelStatus status={status} />
+                    </Table.Td>
                   </Table.Tr>
                 )
               })}
               {[
-                t(($) => $.channelDirectory.webPush),
-                t(($) => $.channelDirectory.whatsApp),
-                t(($) => $.channelDirectory.mobilePush),
-              ].map((label) => (
+                { label: t(($) => $.channelDirectory.webPush), icon: IconBrowser },
+                { label: t(($) => $.channelDirectory.whatsApp), icon: IconBrandWhatsapp },
+                { label: t(($) => $.channelDirectory.mobilePush), icon: IconDeviceMobile },
+              ].map(({ label, icon: Icon }) => (
                 <Table.Tr key={label}>
-                  <Table.Td>{label}</Table.Td>
-                  <Table.Td>{t(($) => $.channelDirectory.planned)}</Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      <Icon size={18} aria-hidden />
+                      {label}
+                    </Group>
+                  </Table.Td>
+                  <Table.Td>
+                    <ChannelStatus status="planned" />
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
