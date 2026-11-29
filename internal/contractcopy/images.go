@@ -18,8 +18,9 @@ import (
 // Member clicks. Its names are a copy of what the contract says, so CheckImages holds them to it.
 const ImageRule = "ast-grep/rules/remote-image-loads-on-click.yml"
 
-// consoleSpecs are the contracts whose resources the console renders.
-var consoleSpecs = []string{"site.openapi.json", "staffee.openapi.json"}
+// consoleSpecs are the contracts whose resources the frontend renders: the app's and the Staff
+// console's.
+var consoleSpecs = []string{"site.openapi.json", "staff.openapi.json", "staffee.openapi.json"}
 
 // imageName is a field name that says it holds an image's URL.
 var imageName = regexp.MustCompile(`(?i)image|avatar|logo|photo|icon`)
