@@ -48,9 +48,12 @@ func treeWeight(_ treeKey, t versionTree) uint32 {
 // version's id, its updated_at and its Enrollment key, and the steps when its tree is not kept.
 //
 // A tree is shared by the steps that run concurrently on its version, so it is only read: the
-// Steps the Index hands out are the tree's own, and nothing on the step path writes into a Step,
-// its payload or what the payload holds (httpcall.Open builds the opened call apart from the
-// stored one). TestATreeServesConcurrentSteps runs it under the race detector.
+// Steps the Index hands out are the tree's own. The step path reads them and writes into none:
+// httpcall.Open builds the opened call apart from the stored one, Outbound send copies a Telegram
+// step's buttons into its own message, and the Conditions of a Branch or a Wait for event are only
+// read. TestAKeptTreeServesConcurrentSteps runs concurrent HTTP steps on one tree under the race
+// detector. The Event paths (wake, a Wait for message, endOnEvent) still read their versions with
+// the Enrollments.
 type versionTrees struct {
 	cache *otter.Cache[treeKey, versionTree]
 }
