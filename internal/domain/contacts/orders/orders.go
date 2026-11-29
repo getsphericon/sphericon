@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -19,17 +20,12 @@ import (
 // the message last clicked (ADR 0064). Its functions take the Workspace-scoped client; the one
 // place that scopes it is the event subscriber (docs/architecture/events-and-jobs.md).
 type Module struct {
-	currency CurrencyAdopter
+	workspaces *workspaces.Module
 }
 
-// CurrencyAdopter makes a currency the Workspace's Reporting currency when it has none yet and
-// records that in the Audit log (the Workspace's own writes live in internal/domain/identity/workspaces).
-type CurrencyAdopter interface {
-	AdoptReportingCurrency(ctx context.Context, s *ent.Scoped, code string) error
-}
-
-// New is the Orders module; currency is offered the currency of every Order Completed it reads.
-func New(currency CurrencyAdopter) *Module { return &Module{currency: currency} }
+// New is the Orders module; the Workspaces module adopts the currency of the first Order
+// Completed it reads as the Workspace's Reporting currency.
+func New(ws *workspaces.Module) *Module { return &Module{workspaces: ws} }
 
 var _ events.OrderRecorder = (*Module)(nil)
 
@@ -65,7 +61,7 @@ func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEven
 	if w.ReportingCurrency != nil {
 		return nil // set already: no transaction for every Order
 	}
-	if err := m.currency.AdoptReportingCurrency(ctx, s, parsed.Currency); err != nil {
+	if err := m.workspaces.AdoptReportingCurrency(ctx, s, parsed.Currency); err != nil {
 		return fmt.Errorf("adopt the currency of order %q: %w", parsed.OrderID, err)
 	}
 	return nil
