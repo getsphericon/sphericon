@@ -1,6 +1,7 @@
 package automations_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -11,9 +12,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -124,7 +127,6 @@ func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 		"a blank label": func(st *automationstep.Telegram) {
 			st.Buttons = []telegramrender.Button{{Label: "", URL: "https://x.test"}}
 		},
-		"nine buttons":    func(st *automationstep.Telegram) { st.Buttons = make([]telegramrender.Button, 9) },
 		"a relative link": func(st *automationstep.Telegram) { st.Buttons = []telegramrender.Button{{Label: "a", URL: "/x"}} },
 	}
 	for name, edit := range cases {
@@ -133,6 +135,43 @@ func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 			edit(&step)
 			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID), Steps: steps(step)})
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
+		})
+	}
+}
+
+// Buttons over the contract's bound and an unsubscribe label over its own are the kernel's bound
+// refusals, reported against the field of the Step that holds them.
+func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	cases := map[string]struct {
+		edit  func(*automationstep.Telegram)
+		bound error
+		field string
+	}{
+		"nine buttons": {
+			func(st *automationstep.Telegram) {
+				st.Buttons = make([]telegramrender.Button, bounds.TelegramButtonsMaxItems+1)
+			},
+			validation.ErrTooMany, "steps.steps.0.buttons",
+		},
+		"a long unsubscribe label": {
+			func(st *automationstep.Telegram) {
+				st.UnsubscribeButton = strings.Repeat("x", bounds.TelegramUnsubscribeButtonMaxLength+1)
+			},
+			validation.ErrTooLong, "steps.steps.0.unsubscribeButton",
+		},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			step := telegramVia(nil, "Hi")
+			c.edit(&step)
+			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID), Steps: steps(step)})
+			require.ErrorIs(t, err, c.bound)
+			refused, ok := errors.AsType[*validation.RefusalError](err)
+			require.True(t, ok)
+			assert.Equal(t, c.field, refused.Field())
 		})
 	}
 }

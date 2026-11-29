@@ -11,7 +11,6 @@
 package emailrender
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -21,13 +20,25 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// ErrInvalidContent is what Lint fails with: the subject or body cannot render, so
-// it is refused where it is saved and where a send is planned. The wrapped text is the
-// reason shown to the author.
-var ErrInvalidContent = errors.New("message content cannot be rendered")
+// ErrInvalidContent is what Lint fails with: the subject or body cannot render, so it is refused
+// where it is saved and where a send is planned. It is an ordinary refusal, which a caller matches
+// with errors.Is; another module refuses content with InvalidContent.
+var ErrInvalidContent = validation.Refuse("emailrender: message content cannot be rendered", i18n.ErrorsContentInvalid)
+
+// InvalidContent is ErrInvalidContent for reason, what the author is shown after its message,
+// reported against the request field named field ("" for none): the refusal of content that
+// cannot render, whichever renderer found the reason.
+func InvalidContent(field, reason string) error {
+	if field == "" {
+		return ErrInvalidContent.With(reason)
+	}
+	return ErrInvalidContent.On(field).With(reason)
+}
 
 // Email is a message rendered for one recipient, ready for tracking and delivery. Its text part is
 // the caller's to derive, from this HTML or from the HTML it finally sends.

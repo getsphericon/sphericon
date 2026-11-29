@@ -12,6 +12,8 @@ import (
 	"github.com/tdewolff/parse/v2"
 	"github.com/tdewolff/parse/v2/css"
 	"golang.org/x/net/html"
+
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Code is what a lint finding is about.
@@ -99,6 +101,16 @@ type Report struct {
 	Warnings []Finding
 }
 
+// Errors is the report's Error as the findings that block, what a lint answer lists beside its
+// warnings: none for a message that renders, else the one CodeInvalidContent with the reason the
+// author is shown.
+func (r Report) Errors() []Finding {
+	if r.Error == nil {
+		return []Finding{}
+	}
+	return []Finding{{Code: CodeInvalidContent, Message: "the message cannot be rendered", Detail: validation.Message(r.Error)}}
+}
+
 // maxWarnings caps a report: a pathological message must not return thousands of findings.
 const maxWarnings = 50
 
@@ -151,7 +163,7 @@ func renderChecked(subject, body string) (renderedSubject string, root *html.Nod
 		root, err = html.Parse(strings.NewReader(rendered.HTML))
 	}
 	if err != nil {
-		return "", nil, fmt.Errorf("%w: %w", ErrInvalidContent, err)
+		return "", nil, ErrInvalidContent.With(err.Error())
 	}
 	return rendered.Subject, root, nil
 }

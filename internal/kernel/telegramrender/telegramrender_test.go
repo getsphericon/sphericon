@@ -1,6 +1,7 @@
 package telegramrender_test
 
 import (
+	"errors"
 	"net/netip"
 	"strings"
 	"testing"
@@ -11,7 +12,9 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 func TestRenderTable(t *testing.T) {
@@ -213,10 +216,26 @@ func TestCheckButtonsRefusesTooManyBlankLabelsAndBadURLs(t *testing.T) {
 	good := telegramrender.Button{Label: "Go", URL: "https://example.com"}
 	require.NoError(t, telegramrender.CheckButtons([]telegramrender.Button{good}))
 	require.NoError(t, telegramrender.CheckButtons(make8(good)))
-	require.ErrorIs(t, telegramrender.CheckButtons(append(make8(good), good)), telegramrender.ErrContent)
+	tooMany := telegramrender.CheckButtons(append(make8(good), good))
+	require.ErrorIs(t, tooMany, validation.ErrTooMany)
+	refused, ok := errors.AsType[*validation.RefusalError](tooMany)
+	require.True(t, ok)
+	assert.Equal(t, fieldname.Buttons, refused.Field(), "the count is the bound of the message's buttons")
 	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: " ", URL: good.URL}}), telegramrender.ErrContent)
 	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: "x", URL: "ftp://x.test"}}), telegramrender.ErrContent)
 	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: "x", URL: "nope"}}), telegramrender.ErrContent)
+}
+
+func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
+	longest := strings.Repeat("я", bounds.TelegramUnsubscribeButtonMaxLength)
+	require.NoError(t, telegramrender.CheckUnsubscribeButton(""))
+	require.NoError(t, telegramrender.CheckUnsubscribeButton(" "+longest+" "), "the label is measured trimmed")
+
+	err := telegramrender.CheckUnsubscribeButton(longest + "я")
+	require.ErrorIs(t, err, validation.ErrTooLong)
+	refused, ok := errors.AsType[*validation.RefusalError](err)
+	require.True(t, ok)
+	assert.Equal(t, fieldname.UnsubscribeButton, refused.Field())
 }
 
 func make8(b telegramrender.Button) []telegramrender.Button {

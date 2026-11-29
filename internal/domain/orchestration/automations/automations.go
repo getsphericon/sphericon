@@ -162,13 +162,19 @@ func boundRefusal(err error) (*validation.RefusalError, bool) {
 	return refused, ok && refused.Field() != ""
 }
 
-// refuseUntil refuses a Wait until's moment for err: a bound of the contract in the kernel's form,
-// under the Step's `until`, or else ErrInvalidStep naming the Step and why.
-func refuseUntil(st *automationstep.Step, err error) error {
-	if bound, ok := boundRefusal(err); ok {
-		return &stepRefusalError{step: st.ID, bound: bound, boundAt: fieldname.Until + "." + bound.Field()}
+// refusePart refuses a part of the Step st for err: a bound of the contract in the kernel's form,
+// under the field of the Step that holds the part (within, "" for the Step's own fields), or else
+// ErrInvalidStep naming the Step and why.
+func refusePart(st *automationstep.Step, within string, err error) error {
+	bound, ok := boundRefusal(err)
+	if !ok {
+		return refuse(st, validation.Message(err))
 	}
-	return refuse(st, err.Error())
+	at := bound.Field()
+	if within != "" {
+		at = within + "." + at
+	}
+	return &stepRefusalError{step: st.ID, bound: bound, boundAt: at}
 }
 
 // placeStep places a refusal of one of the steps a save writes at the Step's location in the
@@ -212,7 +218,7 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 	switch s := st.Payload.(type) {
 	case automationstep.Email:
 		if err := emailrender.Check(s.Subject, s.Body); err != nil {
-			return refuse(st, err.Error())
+			return refuse(st, validation.Message(err))
 		}
 	case automationstep.Telegram:
 		if strings.TrimSpace(s.Text) == "" {
@@ -225,7 +231,7 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 			telegramrender.CheckButtons(s.Buttons),
 		} {
 			if err != nil {
-				return refuse(st, err.Error())
+				return refusePart(st, "", err)
 			}
 		}
 	case automationstep.SMS:
@@ -250,7 +256,7 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
-			return refuseUntil(st, err)
+			return refusePart(st, fieldname.Until, err)
 		}
 	case automationstep.Tagging:
 		if strings.TrimSpace(s.TagName()) == "" {
@@ -595,7 +601,7 @@ func (m *Module) build(ctx context.Context, written automationstep.Path) (automa
 		case errors.Is(err, errBodyAndDoc):
 			return automationstep.Step{}, refuse(st, "write a body or a doc, not both")
 		case errors.Is(err, emailrender.ErrInvalidContent):
-			return automationstep.Step{}, refuse(st, err.Error())
+			return automationstep.Step{}, refuse(st, validation.Message(err))
 		case err != nil:
 			return automationstep.Step{}, err
 		}

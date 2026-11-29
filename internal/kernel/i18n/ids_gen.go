@@ -199,6 +199,7 @@ var (
 	ErrorsContactNotFound                                 = ID{key: "errors.contact_not_found"}
 	ErrorsContactPhoneMissing                             = ID{key: "errors.contact_phone_missing"}
 	ErrorsContactRevisionChanged                          = ID{key: "errors.contact_revision_changed"}
+	ErrorsContentInvalid                                  = ID{key: "errors.content_invalid"}
 	ErrorsControlGroupOff                                 = ID{key: "errors.control_group_off"}
 	ErrorsControlGroupTurnedOff                           = ID{key: "errors.control_group_turned_off"}
 	ErrorsCurrencyUnknown                                 = ID{key: "errors.currency_unknown"}
@@ -469,14 +470,18 @@ var (
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}
 	ErrorsWorkspaceRevisionChanged                        = ID{key: "errors.workspace_revision_changed"}
+	FieldsButtons                                         = ID{key: "fields.buttons"}
 	FieldsEmail                                           = ID{key: "fields.email"}
+	FieldsImage                                           = ID{key: "fields.image"}
 	FieldsMaxPerDay                                       = ID{key: "fields.max_per_day"}
 	FieldsMaxPerSecond                                    = ID{key: "fields.max_per_second"}
+	FieldsMessageText                                     = ID{key: "fields.message_text"}
 	FieldsName                                            = ID{key: "fields.name"}
 	FieldsNewEmail                                        = ID{key: "fields.new_email"}
 	FieldsNewPassword                                     = ID{key: "fields.new_password"}
 	FieldsPassword                                        = ID{key: "fields.password"}
 	FieldsSignupItems                                     = ID{key: "fields.signup_items"}
+	FieldsUnsubscribeButton                               = ID{key: "fields.unsubscribe_button"}
 	MetricBounce                                          = ID{key: "metric.bounce"}
 	MetricComplaint                                       = ID{key: "metric.complaint"}
 )

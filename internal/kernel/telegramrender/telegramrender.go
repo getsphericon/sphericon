@@ -12,7 +12,6 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
-	"unicode/utf8"
 
 	"code.dny.dev/ssrf"
 	"golang.org/x/net/html"
@@ -20,7 +19,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // MaxText is the longest text Telegram accepts in a message, in characters.
@@ -141,22 +142,18 @@ func blockedAddr(addr netip.Addr) bool {
 }
 
 // CheckUnsubscribeButton refuses a label of an unsubscribe button longer than the contract allows
-// (bounds.TelegramUnsubscribeButtonMaxLength)
-// characters. Blank means no button.
+// (bounds.TelegramUnsubscribeButtonMaxLength), trimmed, in the bound's form (validation.MaxLength)
+// against the message's `unsubscribeButton`. Blank means no button.
 func CheckUnsubscribeButton(label string) error {
-	if n := utf8.RuneCountInString(strings.TrimSpace(label)); n > bounds.TelegramUnsubscribeButtonMaxLength {
-		return fmt.Errorf("%w: the unsubscribe button's label is %d characters long, up to %d", ErrContent, n,
-			bounds.TelegramUnsubscribeButtonMaxLength)
-	}
-	return nil
+	return validation.MaxLength(fieldname.UnsubscribeButton, strings.TrimSpace(label), bounds.TelegramUnsubscribeButtonMaxLength)
 }
 
-// CheckButtons refuses more buttons than the contract allows (bounds.TelegramButtonsMaxItems), a
-// button with no label and one whose URL is
-// not an absolute http or https URL.
+// CheckButtons refuses more buttons than the contract allows (bounds.TelegramButtonsMaxItems), in
+// the bound's form (validation.Items) against the message's `buttons`, then a button with no label
+// and one whose URL is not an absolute http or https URL (ErrContent).
 func CheckButtons(buttons []Button) error {
-	if len(buttons) > bounds.TelegramButtonsMaxItems {
-		return fmt.Errorf("%w: at most %d buttons, got %d", ErrContent, bounds.TelegramButtonsMaxItems, len(buttons))
+	if err := validation.Items(fieldname.Buttons, len(buttons), 0, bounds.TelegramButtonsMaxItems); err != nil {
+		return err
 	}
 	for i, b := range buttons {
 		if strings.TrimSpace(b.Label) == "" {

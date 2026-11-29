@@ -3,6 +3,8 @@ package broadcasts_test
 import (
 	"context"
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,9 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -280,4 +284,34 @@ func TestCreateAndUpdateRefuseABlankName(t *testing.T) {
 		require.ErrorIs(t, err, validation.ErrNameBlank)
 		assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 	}
+}
+
+// Telegram content that cannot be stored is refused field by field under `content`, in one form: a
+// text whose Liquid does not render, an image that is no https URL and an unsubscribe label over the
+// contract's bound each name their own field; too many buttons are the kernel's bound refusal.
+func TestCreateRefusesTelegramContentByField(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*broadcasts.Module](env)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	name := "Refused"
+	button := telegramrender.Button{Label: "Go", URL: "https://example.com"}
+
+	_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
+		Text:              new("{% if %}"),
+		ImageURL:          new("http://example.com/a.png"),
+		UnsubscribeButton: new(strings.Repeat("x", bounds.TelegramUnsubscribeButtonMaxLength+1)),
+	}})
+	form, ok := errors.AsType[*validation.FieldsError](err)
+	require.True(t, ok, "%v", err)
+	assert.Equal(t, []string{"content.text", "content.imageUrl", "content.unsubscribeButton"},
+		lo.Map(form.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name }))
+	assert.Contains(t, form.Detail(), "text, image and unsubscribe button")
+
+	_, err = m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
+		Buttons: new(slices.Repeat([]telegramrender.Button{button}, bounds.TelegramButtonsMaxItems+1)),
+	}})
+	form, ok = errors.AsType[*validation.FieldsError](err)
+	require.True(t, ok, "%v", err)
+	assert.Equal(t, map[string][]string{"content.buttons": {validation.Message(validation.ErrTooMany.Args(map[string]any{"Field": "buttons", "Max": bounds.TelegramButtonsMaxItems}))}}, form.Messages())
 }
