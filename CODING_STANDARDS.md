@@ -190,6 +190,17 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   a function type, and a struct field that holds one. The fix is a value or an iterator (`iter.Seq2`) the
   module or the use case returns: the command line prints a report (`internal/commandline`), and an HTTP
   handler streams an export.
+- **Rule 5, `coreport`.** A port of the core has an outside party, the Edition or several
+  implementations behind it (ADR 0195). In every package of the module, the wiring and the Edition
+  included (test and generated files are not read), the analyzer refuses a conversion of a type of the
+  domain or the use case tier to a named interface of those tiers declared in another package: a call
+  argument, a return, an assignment, a value spec (`var _ I = (*T)(nil)`), a struct field, an element,
+  key or value of a composite literal, a channel send and an explicit conversion `I(v)`. It allows an
+  interface of the core filled by a type of `ee/`, a sealed interface (one with an unexported method),
+  and the interfaces several modules implement, which `shared` in `tools/analyzers/coreport` lists, each
+  with its reason; a new entry there is a decision, not a fix. The fix is one of ADR 0102's moves: the
+  module imports the one it asked through the port, a shared piece moves below both, or a use case
+  composes the two above.
 - **The tiers are stated once.** Which packages are the wiring, the drivers, the use cases and the
   domain is `tools/analyzers/tier`, which every analyzer above reads; its test checks it against the
   rows of `layers` in `easement.yml`, so a new driver or a moved tier changes both.
