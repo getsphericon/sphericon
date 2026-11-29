@@ -1,6 +1,6 @@
 // Package analyzers is the golangci-lint module plugin that carries the project's own
 // go/analysis checks (docs/standards/review-rules.md). `golangci-lint custom` builds it into
-// .bin/custom-gcl through .custom-gcl.yml; .golangci.yml enables it as the linter "sphericon".
+// .bin/custom-gcl through .custom-gcl.yml. The coreport run also checks generated files.
 package analyzers
 
 import (
@@ -24,19 +24,24 @@ import (
 
 func init() {
 	register.Plugin("sphericon", New)
+	register.Plugin("coreport", func(any) (register.LinterPlugin, error) {
+		return Plugin{analyzers: []*analysis.Analyzer{coreport.Analyzer}}, nil
+	})
 }
 
-// Plugin is the linter "sphericon": every analyzer of this module.
-type Plugin struct{}
+// Plugin supplies the analyzers for one golangci-lint run.
+type Plugin struct {
+	analyzers []*analysis.Analyzer
+}
 
 // New builds the plugin; it takes no settings.
 func New(any) (register.LinterPlugin, error) {
-	return Plugin{}, nil
+	return Plugin{analyzers: []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer}}, nil
 }
 
-// BuildAnalyzers lists the analyzers; add a new one here.
-func (Plugin) BuildAnalyzers() ([]*analysis.Analyzer, error) {
-	return []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, coreport.Analyzer}, nil
+// BuildAnalyzers returns the checks registered for this linter.
+func (p Plugin) BuildAnalyzers() ([]*analysis.Analyzer, error) {
+	return p.analyzers, nil
 }
 
 // GetLoadMode asks for types, which every analyzer here needs.
