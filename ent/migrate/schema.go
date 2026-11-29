@@ -2356,6 +2356,47 @@ var (
 			},
 		},
 	}
+	// KnownHostsColumns holds the columns for the "known_hosts" table.
+	KnownHostsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "host", Type: field.TypeString},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// KnownHostsTable holds the schema information for the "known_hosts" table.
+	KnownHostsTable = &schema.Table{
+		Name:       "known_hosts",
+		Columns:    KnownHostsColumns,
+		PrimaryKey: []*schema.Column{KnownHostsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "known_hosts_users_user",
+				Columns:    []*schema.Column{KnownHostsColumns[4]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "known_hosts_workspaces_known_hosts",
+				Columns:    []*schema.Column{KnownHostsColumns[5]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knownhost_workspace_id_host",
+				Unique:  true,
+				Columns: []*schema.Column{KnownHostsColumns[5], KnownHostsColumns[3]},
+			},
+			{
+				Name:    "knownhost_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{KnownHostsColumns[4]},
+			},
+		},
+	}
 	// LegalDocumentDraftsColumns holds the columns for the "legal_document_drafts" table.
 	LegalDocumentDraftsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4278,6 +4319,7 @@ var (
 		IntegrationProviderStateTable,
 		InvitationsTable,
 		JoinDomainsTable,
+		KnownHostsTable,
 		LegalDocumentDraftsTable,
 		LegalDocumentVersionsTable,
 		MembershipsTable,
@@ -4734,6 +4776,14 @@ func init() {
 	}
 	JoinDomainsTable.Annotation.Checks = map[string]string{
 		"join_domains_domain_format": "domain ~ '^[a-z0-9-]+(\\.[a-z0-9-]+)+$'",
+	}
+	KnownHostsTable.ForeignKeys[0].RefTable = UsersTable
+	KnownHostsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	KnownHostsTable.Annotation = &entsql.Annotation{
+		Table: "known_hosts",
+	}
+	KnownHostsTable.Annotation.Checks = map[string]string{
+		"known_hosts_host_lower": "host = lower(host)",
 	}
 	LegalDocumentDraftsTable.ForeignKeys[0].RefTable = SignupItemsTable
 	LegalDocumentDraftsTable.Annotation = &entsql.Annotation{

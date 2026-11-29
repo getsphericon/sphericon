@@ -1238,6 +1238,11 @@ export const zHoldReason = z.enum([
 ]);
 
 /**
+ * What a message uses a host for
+ */
+export const zHostUse = z.enum(['link', 'image']);
+
+/**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
  * character, which cannot be stored), it was JSON but not an object, or it weighed more than an
  * Event's properties may (32 KiB).
@@ -1868,6 +1873,16 @@ export const zRegionalFormat = z.string().max(35);
  * A number of days an Audit log is kept: 1 to 3650
  */
 export const zRetentionDays = z.int().gte(1).lte(3650);
+
+/**
+ * A host the message reaches, or a link whose host is decided per recipient (ADR 0132)
+ */
+export const zReviewHost = z.object({
+  host: z.string().exactOptional(),
+  new: z.boolean(),
+  uses: z.array(zHostUse),
+  url: z.string().exactOptional()
+});
 
 /**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
@@ -4458,7 +4473,8 @@ export const zBrandKitResource = z.object({
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,
-  authors: z.array(zAuthor)
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost)
 });
 
 /**

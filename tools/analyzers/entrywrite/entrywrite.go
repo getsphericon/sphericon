@@ -117,6 +117,7 @@ var owners = map[string]string{
 	"IntegrationProviderState":      "internal/domain/sending/integrations",
 	"Invitation":                    "internal/domain/identity/invitations",
 	"JoinDomain":                    "internal/domain/identity/joindomains",
+	"KnownHost":                     "internal/domain/sending/knownhosts",
 	"LegalDocumentDraft":            "internal/domain/identity/signupitems",
 	"LegalDocumentVersion":          "internal/domain/identity/signupitems",
 	"Membership":                    "internal/domain/identity/memberships",

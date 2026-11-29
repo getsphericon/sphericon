@@ -38,6 +38,7 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -50,6 +51,7 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	emaildoc "github.com/getsphericon/sphericon/internal/kernel/emaildoc"
@@ -525,6 +527,10 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	externalapiBroadcastReview.Authors = make([]external.Author, len(source.Authors))
 	for i := 0; i < len(source.Authors); i++ {
 		externalapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	externalapiBroadcastReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
+	for j := 0; j < len(source.Hosts); j++ {
+		externalapiBroadcastReview.Hosts[j] = c.ReviewHostToResource(source.Hosts[j])
 	}
 	return externalapiBroadcastReview
 }
@@ -1320,6 +1326,18 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 	}
 	return externalapiHoldReason
 }
+func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) external.HostUse {
+	var externalapiHostUse external.HostUse
+	switch source {
+	case contenthosts.Image:
+		externalapiHostUse = external.HostUseImage
+	case contenthosts.Link:
+		externalapiHostUse = external.HostUseLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiHostUse
+}
 func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external.HttpStep {
 	var externalapiHttpStep external.HttpStep
 	externalapiHttpStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
@@ -1744,6 +1762,19 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Type = removeTagStepType(source.Type)
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
+}
+func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) external.ReviewHost {
+	var externalapiReviewHost external.ReviewHost
+	externalapiReviewHost.Host = optNonEmpty(source.Host.Host)
+	externalapiReviewHost.New = source.New
+	if source.Host.Uses != nil {
+		externalapiReviewHost.Uses = make([]external.HostUse, len(source.Host.Uses))
+		for i := 0; i < len(source.Host.Uses); i++ {
+			externalapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
+		}
+	}
+	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
+	return externalapiReviewHost
 }
 func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) external.RuleActionStatus {
 	var externalapiRuleActionStatus external.RuleActionStatus

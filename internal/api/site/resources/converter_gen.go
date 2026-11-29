@@ -51,6 +51,7 @@ import (
 	bindings "github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -63,6 +64,7 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -845,6 +847,10 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	siteapiBroadcastReview.Authors = make([]site.Author, len(source.Authors))
 	for i := 0; i < len(source.Authors); i++ {
 		siteapiBroadcastReview.Authors[i] = c.AuthorToResource(source.Authors[i])
+	}
+	siteapiBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+	for j := 0; j < len(source.Hosts); j++ {
+		siteapiBroadcastReview.Hosts[j] = c.ReviewHostToResource(source.Hosts[j])
 	}
 	return siteapiBroadcastReview
 }
@@ -2033,6 +2039,18 @@ func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspac
 	}
 	return siteapiSiteWorkspaceHoldList
 }
+func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) site.HostUse {
+	var siteapiHostUse site.HostUse
+	switch source {
+	case contenthosts.Image:
+		siteapiHostUse = site.HostUseImage
+	case contenthosts.Link:
+		siteapiHostUse = site.HostUseLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiHostUse
+}
 func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) site.HttpStep {
 	var siteapiHttpStep site.HttpStep
 	siteapiHttpStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -2921,6 +2939,19 @@ func (c *ConverterImpl) RevenueToResource(source *orders.WorkspaceRevenue) site.
 		}
 	}
 	return siteapiSiteAnalyticsRevenue
+}
+func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) site.ReviewHost {
+	var siteapiReviewHost site.ReviewHost
+	siteapiReviewHost.Host = optNonEmpty(source.Host.Host)
+	siteapiReviewHost.New = source.New
+	if source.Host.Uses != nil {
+		siteapiReviewHost.Uses = make([]site.HostUse, len(source.Host.Uses))
+		for i := 0; i < len(source.Host.Uses); i++ {
+			siteapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
+		}
+	}
+	siteapiReviewHost.URL = optNonEmpty(source.Host.URL)
+	return siteapiReviewHost
 }
 func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) site.RuleActionStatus {
 	var siteapiRuleActionStatus site.RuleActionStatus

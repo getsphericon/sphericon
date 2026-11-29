@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -781,6 +782,21 @@ func (_c *WorkspaceCreate) AddTrackingDomains(v ...*TrackingDomain) *WorkspaceCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddTrackingDomainIDs(ids...)
+}
+
+// AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
+func (_c *WorkspaceCreate) AddKnownHostIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddKnownHostIDs(ids...)
+	return _c
+}
+
+// AddKnownHosts adds the "known_hosts" edges to the KnownHost entity.
+func (_c *WorkspaceCreate) AddKnownHosts(v ...*KnownHost) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddKnownHostIDs(ids...)
 }
 
 // AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
@@ -2150,6 +2166,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.KnownHostsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.KnownHostsTable,
+			Columns: []string{workspace.KnownHostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

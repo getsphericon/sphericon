@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -68,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
@@ -848,6 +850,13 @@ type Converter interface {
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
+	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
+	// goverter:map Host.Host Host | optNonEmpty
+	// goverter:map Host.URL URL | optNonEmpty
+	// goverter:map Host.Uses Uses
+	ReviewHostToResource(source knownhosts.Reviewed) siteapi.ReviewHost
+	// goverter:enum:transform value
+	HostUseToResource(source contenthosts.Use) siteapi.HostUse
 	// goverter:map TargetType Type
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name

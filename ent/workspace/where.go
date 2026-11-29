@@ -2143,6 +2143,29 @@ func HasTrackingDomainsWith(preds ...predicate.TrackingDomain) predicate.Workspa
 	})
 }
 
+// HasKnownHosts applies the HasEdge predicate on the "known_hosts" edge.
+func HasKnownHosts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, KnownHostsTable, KnownHostsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasKnownHostsWith applies the HasEdge predicate on the "known_hosts" edge with a given conditions (other predicates).
+func HasKnownHostsWith(preds ...predicate.KnownHost) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newKnownHostsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasProviderLimiters applies the HasEdge predicate on the "provider_limiters" edge.
 func HasProviderLimiters() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

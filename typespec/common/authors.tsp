@@ -74,4 +74,7 @@ model BroadcastReview {
 
   /** Every author of a change to the broadcast since it was last scheduled or sent, earliest first */
   authors: Author[];
+
+  /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
+  hosts: ReviewHost[];
 }

@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -214,6 +215,8 @@ type Client struct {
 	Invitation *InvitationClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
+	// KnownHost is the client for interacting with the KnownHost builders.
+	KnownHost *KnownHostClient
 	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
 	LegalDocumentDraft *LegalDocumentDraftClient
 	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
@@ -365,6 +368,7 @@ func (c *Client) init() {
 	c.IntegrationProviderState = NewIntegrationProviderStateClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
 	c.JoinDomain = NewJoinDomainClient(c.config)
+	c.KnownHost = NewKnownHostClient(c.config)
 	c.LegalDocumentDraft = NewLegalDocumentDraftClient(c.config)
 	c.LegalDocumentVersion = NewLegalDocumentVersionClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
@@ -551,6 +555,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
+		KnownHost:                     NewKnownHostClient(cfg),
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
@@ -664,6 +669,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
+		KnownHost:                     NewKnownHostClient(cfg),
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
@@ -750,17 +756,18 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
 		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
 		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
+		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
+		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -781,17 +788,18 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
 		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
 		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TrackedLink, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage,
-		c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
+		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse, c.StaffMember,
+		c.StartToken, c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -896,6 +904,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Invitation.mutate(ctx, m)
 	case *JoinDomainMutation:
 		return c.JoinDomain.mutate(ctx, m)
+	case *KnownHostMutation:
+		return c.KnownHost.mutate(ctx, m)
 	case *LegalDocumentDraftMutation:
 		return c.LegalDocumentDraft.mutate(ctx, m)
 	case *LegalDocumentVersionMutation:
@@ -9127,6 +9137,171 @@ func (c *JoinDomainClient) mutate(ctx context.Context, m *JoinDomainMutation) (V
 	}
 }
 
+// KnownHostClient is a client for the KnownHost schema.
+type KnownHostClient struct {
+	config
+}
+
+// NewKnownHostClient returns a client for the KnownHost from the given config.
+func NewKnownHostClient(c config) *KnownHostClient {
+	return &KnownHostClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knownhost.Hooks(f(g(h())))`.
+func (c *KnownHostClient) Use(hooks ...Hook) {
+	c.hooks.KnownHost = append(c.hooks.KnownHost, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knownhost.Intercept(f(g(h())))`.
+func (c *KnownHostClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnownHost = append(c.inters.KnownHost, interceptors...)
+}
+
+// Create returns a builder for creating a KnownHost entity.
+func (c *KnownHostClient) Create() *KnownHostCreate {
+	mutation := newKnownHostMutation(c.config, OpCreate)
+	return &KnownHostCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnownHost entities.
+func (c *KnownHostClient) CreateBulk(builders ...*KnownHostCreate) *KnownHostCreateBulk {
+	return &KnownHostCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnownHostClient) MapCreateBulk(slice any, setFunc func(*KnownHostCreate, int)) *KnownHostCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnownHostCreateBulk{err: fmt.Errorf("calling to KnownHostClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnownHostCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnownHostCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnownHost.
+func (c *KnownHostClient) Update() *KnownHostUpdate {
+	mutation := newKnownHostMutation(c.config, OpUpdate)
+	return &KnownHostUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnownHostClient) UpdateOne(_m *KnownHost) *KnownHostUpdateOne {
+	mutation := newKnownHostMutation(c.config, OpUpdateOne, withKnownHost(_m))
+	return &KnownHostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnownHostClient) UpdateOneID(id int64) *KnownHostUpdateOne {
+	mutation := newKnownHostMutation(c.config, OpUpdateOne, withKnownHostID(id))
+	return &KnownHostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnownHost.
+func (c *KnownHostClient) Delete() *KnownHostDelete {
+	mutation := newKnownHostMutation(c.config, OpDelete)
+	return &KnownHostDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnownHostClient) DeleteOne(_m *KnownHost) *KnownHostDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnownHostClient) DeleteOneID(id int64) *KnownHostDeleteOne {
+	builder := c.Delete().Where(knownhost.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnownHostDeleteOne{builder}
+}
+
+// Query returns a query builder for KnownHost.
+func (c *KnownHostClient) Query() *KnownHostQuery {
+	return &KnownHostQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnownHost},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnownHost entity by its id.
+func (c *KnownHostClient) Get(ctx context.Context, id int64) (*KnownHost, error) {
+	return c.Query().Where(knownhost.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnownHostClient) GetX(ctx context.Context, id int64) *KnownHost {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a KnownHost.
+func (c *KnownHostClient) QueryWorkspace(_m *KnownHost) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(knownhost.Table, knownhost.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, knownhost.WorkspaceTable, knownhost.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a KnownHost.
+func (c *KnownHostClient) QueryUser(_m *KnownHost) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(knownhost.Table, knownhost.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, knownhost.UserTable, knownhost.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *KnownHostClient) Hooks() []Hook {
+	return c.hooks.KnownHost
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnownHostClient) Interceptors() []Interceptor {
+	return c.inters.KnownHost
+}
+
+func (c *KnownHostClient) mutate(ctx context.Context, m *KnownHostMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnownHostCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnownHostUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnownHostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnownHostDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnownHost mutation op: %q", m.Op())
+	}
+}
+
 // LegalDocumentDraftClient is a client for the LegalDocumentDraft schema.
 type LegalDocumentDraftClient struct {
 	config
@@ -17007,6 +17182,22 @@ func (c *WorkspaceClient) QueryTrackingDomains(_m *Workspace) *TrackingDomainQue
 	return query
 }
 
+// QueryKnownHosts queries the known_hosts edge of a Workspace.
+func (c *WorkspaceClient) QueryKnownHosts(_m *Workspace) *KnownHostQuery {
+	query := (&KnownHostClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(knownhost.Table, knownhost.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.KnownHostsTable, workspace.KnownHostsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryProviderLimiters queries the provider_limiters edge of a Workspace.
 func (c *WorkspaceClient) QueryProviderLimiters(_m *Workspace) *ProviderLimiterQuery {
 	query := (&ProviderLimiterClient{config: c.config}).Query()
@@ -17946,16 +18137,17 @@ type (
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
 		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
-		IntegrationProviderState, Invitation, JoinDomain, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, OAuthClient, OAuthCode, OAuthRefreshToken,
-		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
-		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
+		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecoveryCode, Rule, RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState,
+		SecondFactor, Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationFigure,
@@ -17968,16 +18160,17 @@ type (
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
 		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
-		IntegrationProviderState, Invitation, JoinDomain, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, OAuthClient, OAuthCode, OAuthRefreshToken,
-		Order, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
-		PendingSignup, PrivateRelayRange, ProviderLimiter, RecoveryCode, Rule,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
+		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecoveryCode, Rule, RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState,
+		SecondFactor, Segment, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TrackedLink, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

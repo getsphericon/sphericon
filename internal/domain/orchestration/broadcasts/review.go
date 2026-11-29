@@ -8,16 +8,19 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
 // Review is what a Schedule or a Send of a Broadcast would approve (ADR 0132): every author of a
-// change to it since it was last scheduled or sent, earliest first, and the revision that was read
-// on. It warns and never blocks: neither Schedule nor Send needs it read.
+// change to it since it was last scheduled or sent, earliest first, the hosts its messages reach
+// with the new ones marked, and the revision that was read on. It warns and never blocks: neither
+// Schedule nor Send needs it read.
 type Review struct {
 	Revision int64
 	Authors  []ent.AuthorRecord
+	Hosts    []knownhosts.Reviewed
 }
 
 // Review reads the review of the Broadcast id; ErrNotFound for an unknown id. The Broadcast is read
@@ -36,7 +39,11 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 		return Review{}, err
 	}
 	authors := lo.Map(rows, func(r *ent.BroadcastAuthor, _ int) ent.AuthorRecord { return r.Record() })
-	return Review{Revision: b.Revision, Authors: authors}, nil
+	hosts, err := m.hosts.Review(ctx, s, hostsOf(b))
+	if err != nil {
+		return Review{}, err
+	}
+	return Review{Revision: b.Revision, Authors: authors, Hosts: hosts}, nil
 }
 
 // approve stamps the Broadcast's unapproved authors approved, in the transaction of the Schedule or

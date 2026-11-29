@@ -14366,7 +14366,7 @@
       },
       "BroadcastReview": {
         "type": "object",
-        "required": ["revision", "authors"],
+        "required": ["revision", "authors", "hosts"],
         "properties": {
           "revision": {
             "allOf": [
@@ -14382,6 +14382,13 @@
               "$ref": "#/components/schemas/Author"
             },
             "description": "Every author of a change to the broadcast since it was last scheduled or sent, earliest first"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
           }
         },
         "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks."
@@ -18658,6 +18665,11 @@
         ],
         "description": "Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation's email steps wait."
       },
+      "HostUse": {
+        "type": "string",
+        "enum": ["link", "image"],
+        "description": "What a message uses a host for"
+      },
       "HttpBodyDropped": {
         "type": "string",
         "enum": ["not_json", "not_object", "too_large"],
@@ -19852,6 +19864,34 @@
         "minimum": 1,
         "maximum": 3650,
         "description": "A number of days an Audit log is kept: 1 to 3650"
+      },
+      "ReviewHost": {
+        "type": "object",
+        "required": ["new", "uses"],
+        "properties": {
+          "host": {
+            "type": "string",
+            "description": "The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per recipient",
+            "x-untrusted": true
+          },
+          "new": {
+            "type": "boolean",
+            "description": "Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its Sending or Tracking domains; false for a link whose host is decided per recipient"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostUse"
+            },
+            "description": "What the message uses the host for: a link, an image or both"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host",
+            "x-untrusted": true
+          }
+        },
+        "description": "A host the message reaches, or a link whose host is decided per recipient (ADR 0132)"
       },
       "Revision": {
         "type": "integer",
