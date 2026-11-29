@@ -3,6 +3,7 @@ package integrations
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 
 	"github.com/go-faster/jx"
@@ -321,16 +322,17 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 }
 
 // paramsRefusal refuses params the Preset's schema does not accept, each failure on the field of
-// its param (params.<name>) so a form shows it there; a failure of the params as a whole is on
-// params.
+// its param (params.<name>) so a form shows it there, the params in the order of their names; a
+// failure of the params as a whole is on params.
 func paramsRefusal(err error) error {
 	var refusals []error
-	for name, messages := range preset.ParamErrors(err) {
+	params := preset.ParamErrors(err)
+	for _, name := range slices.Sorted(maps.Keys(params)) {
 		field, id := "params", i18n.ErrorsPresetParamsInvalid
 		if name != "" {
 			field, id = "params."+name, i18n.ErrorsPresetParamInvalid
 		}
-		for _, m := range messages {
+		for _, m := range params[name] {
 			refusals = append(refusals, refuse(field, id, map[string]any{detailKey: m}))
 		}
 	}

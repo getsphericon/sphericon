@@ -65,7 +65,7 @@ func refusedFields(t *testing.T, err error) []string {
 	t.Helper()
 	fields, ok := errors.AsType[*validation.FieldsError](err)
 	require.Truef(t, ok, "refused, got %v", err)
-	return slices.Sorted(maps.Keys(fields.Fields))
+	return slices.Sorted(maps.Keys(fields.Messages()))
 }
 
 // ADR 0062: the server refuses a Sign-up without a required acceptance, whatever the browser

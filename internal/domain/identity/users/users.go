@@ -174,6 +174,16 @@ type Form struct {
 	Name, Email, Password string
 }
 
+// formLabels words the fields of a User's forms (sign-up, an Invitation's acceptance, the
+// profile, a link that sets a password) for a person: a refusal of several names them so.
+var formLabels = validation.Labels{
+	fieldname.Name:        i18n.FieldsName,
+	fieldname.Email:       i18n.FieldsEmail,
+	fieldname.NewEmail:    i18n.FieldsNewEmail,
+	fieldname.Password:    i18n.FieldsPassword,
+	fieldname.NewPassword: i18n.FieldsNewPassword,
+}
+
 // CheckForm checks the name, the address and the password a person gives for a new User by the
 // rules of a User's (validation.UserName, validation.AccountEmail, validation.Password), and
 // returns them normalised, or a *validation.FieldsError naming every refused field. A Sign-up
@@ -182,7 +192,7 @@ type Form struct {
 func CheckForm(name, email, password string) (Form, error) {
 	name, nameErr := validation.UserName(name)
 	email, emailErr := validation.AccountEmail(fieldname.Email, email)
-	err := validation.Fields(nameErr, emailErr, validation.Password(fieldname.Password, password))
+	err := formLabels.Fields(nameErr, emailErr, validation.Password(fieldname.Password, password))
 	return Form{Name: name, Email: email, Password: password}, err
 }
 

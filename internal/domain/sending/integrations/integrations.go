@@ -606,12 +606,18 @@ func requireProviderLimit(endpoint string, perSecond, perDay *int) error {
 	if perDay == nil {
 		missing = append(missing, ErrProviderLimitRequired.On(fieldname.MaxPerDay))
 	}
-	return validation.Fields(missing...)
+	return limitLabels.Fields(missing...)
 }
 
 // ErrProviderLimitRequired is a Provider limit an SES Integration with a custom endpoint leaves out.
 var ErrProviderLimitRequired = validation.Refuse("integrations: the provider limit is required",
 	i18n.ErrorsIntegrationProviderLimitRequired)
+
+// limitLabels words the Provider limit fields for a person: a refusal of both names them so.
+var limitLabels = validation.Labels{
+	fieldname.MaxPerSecond: i18n.FieldsMaxPerSecond,
+	fieldname.MaxPerDay:    i18n.FieldsMaxPerDay,
+}
 
 // checkProviderLimit refuses a Provider limit outside the contract's bounds; nil leaves it unset.
 func checkProviderLimit(perSecond, perDay *int) error {
@@ -624,7 +630,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 		refusals = append(refusals, validation.Range(fieldname.MaxPerDay, *perDay,
 			bounds.MaxPerDayMin, bounds.MaxPerDayMax))
 	}
-	return validation.Fields(refusals...)
+	return limitLabels.Fields(refusals...)
 }
 
 // refuse is the refusal of the request field named field, worded by key with args.

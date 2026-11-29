@@ -38,6 +38,9 @@ const Field = fieldname.SignupItems
 // ItemField is the field a refusal of the item with key is reported under.
 func ItemField(key string) string { return validation.Nested(Field, key) }
 
+// itemLabels words the answers for a person: a refusal of several items names them once.
+var itemLabels = validation.Labels{Field: i18n.FieldsSignupItems}
+
 // latestFirst orders Consent records the latest first: records are only added, so the first of an
 // item (or of a User) in that order is the current answer, which lo.UniqBy keeps.
 var latestFirst = ent.Desc(consentrecord.FieldID)
@@ -79,7 +82,7 @@ func Decide(inEffect []signupitems.Document, answers []Answer) ([]Entry, error) 
 		d, known := byKey[a.Key]
 		_, twice := given[a.Key]
 		if !known || twice || d.Label != a.Version {
-			return nil, validation.Fields(ErrItemsStale)
+			return nil, itemLabels.Fields(ErrItemsStale)
 		}
 		given[a.Key] = a
 	}
@@ -97,7 +100,7 @@ func Decide(inEffect []signupitems.Document, answers []Answer) ([]Entry, error) 
 			entries = append(entries, Entry{VersionID: d.VersionID, Decision: decision(a.Accepted)})
 		}
 	}
-	if err := validation.Fields(refusals...); err != nil {
+	if err := itemLabels.Fields(refusals...); err != nil {
 		return nil, err
 	}
 	return entries, nil

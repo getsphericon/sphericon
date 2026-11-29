@@ -41,7 +41,7 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 	}
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
 		p := Body(http.StatusUnprocessableEntity, form.Detail())
-		p.Errors = siteapi.NewOptProblemDetailsErrors(siteapi.ProblemDetailsErrors(form.Fields))
+		p.Errors = siteapi.NewOptProblemDetailsErrors(siteapi.ProblemDetailsErrors(form.Messages()))
 		return http.StatusUnprocessableEntity, p, true
 	}
 

@@ -239,7 +239,7 @@ func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {
 
 	fields, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "got %v", err)
-	refused := slices.Sorted(maps.Keys(fields.Fields))
+	refused := slices.Sorted(maps.Keys(fields.Messages()))
 	assert.Equal(t, []string{"email", "name", "password"}, refused)
 	assert.Empty(t, r.queue.published(t))
 	assert.False(t, r.budgetTaken(t, "not-an-address"))
