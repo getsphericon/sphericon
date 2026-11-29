@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -61,7 +62,11 @@ func (smsChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, 
 // unreachable suppresses a number the provider reports reaches no handset, like a hard bounce: no
 // send on the Channel goes to it again, and the message is Skipped as suppressed.
 func (smsChannel) unreachable(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ *ent.Integration, req Request, to target, messageID int64) (skipreason.Reason, error) {
-	err := pub.Publish(ctx, &events.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: req.contactID(), DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
+	contactID, err := contactlock.New().Referenced(ctx, s, req.contactID())
+	if err != nil {
+		return "", err
+	}
+	err = pub.Publish(ctx, &events.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: contactID, DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
 	return skipreason.Suppressed, err
 }
 
@@ -177,7 +182,7 @@ func classifySMS(err error) error {
 func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
 	e := &events.SmsSent{
 		WorkspaceID:       f.workspaceID,
-		ContactID:         f.req.contactID(),
+		ContactID:         f.contactID,
 		Destination:       f.dest,
 		IntegrationID:     f.integrationID,
 		BroadcastID:       f.req.broadcastID(),

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
@@ -100,7 +101,11 @@ func (telegram) stop(ctx context.Context, tx Tx, m preset.InboundMessage, via st
 		Sequence: seq, Via: via, ObservedAt: occurred(tx, m.OccurredAt), DedupID: tx.DedupKey(m.ID),
 	}
 	if msg != nil {
-		e.OutboundMessageID, e.ContactID = msg.ID, lo.FromPtr(msg.ContactID)
+		e.ContactID, err = contactlock.New().Referenced(ctx, tx.Scoped, lo.FromPtr(msg.ContactID))
+		if err != nil {
+			return err
+		}
+		e.OutboundMessageID = msg.ID
 		e.BroadcastID, e.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
 	}
 	return tx.Pub.Publish(ctx, e)

@@ -1176,13 +1176,32 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		integrationID = g.route.Integration.ID
 	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
+			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
+		if ent.IsNotFound(err) {
+			return ErrInProgress
+		}
+		if err != nil {
+			return err
+		}
+		// Erasure can anonymize a pending message while the provider is accepting it.
+		// A live claim has a Destination, or a Contact whose Bindings supply it.
+		if current.ContactID == nil && current.Destination == "" {
+			dest, subject = "", ""
+			req.Contact = nil
+			if req.Channel() == channels.SMS {
+				receipt.MessageID = ""
+			}
+		}
 		// A lost fence: our claim was taken over while the provider call ran (we outlived
 		// the lease). The taker owns the record; rolling back keeps it, and its
 		// sent Event, the only ones.
 		if err := moveOrStale(ctx, ts, msg, outboundmessage.StatusSent, func(upd *ent.OutboundMessageScopedUpdate) {
 			upd.SetSentAt(now)
 			// A Channel of Bindings had no Destination at the claim: it is the first that accepted.
-			upd.SetDestination(dest)
+			if dest != "" {
+				upd.SetDestination(dest)
+			}
 			if subject != "" {
 				upd.SetSubject(subject)
 			}
@@ -1203,6 +1222,7 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			workspaceID:   s.WorkspaceID(),
 			req:           req,
 			messageID:     msg.ID,
+			contactID:     lo.FromPtr(current.ContactID),
 			dest:          dest,
 			as:            g.as,
 			receipt:       receipt,

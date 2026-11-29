@@ -311,7 +311,7 @@ func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f s
 	if err := pub.Publish(ctx, &events.EmailEngagement{
 		Action:            systemevent.EmailSent,
 		WorkspaceID:       f.workspaceID,
-		ContactID:         f.req.contactID(),
+		ContactID:         f.contactID,
 		Email:             f.dest,
 		BroadcastID:       f.req.broadcastID(),
 		DedupID:           fmt.Sprintf("email.sent:%d", f.messageID),
@@ -332,7 +332,7 @@ func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f s
 		ObservedAt:        f.observedAt,
 		Action:            systemevent.EmailDelivered,
 		WorkspaceID:       f.workspaceID,
-		ContactID:         f.req.contactID(),
+		ContactID:         f.contactID,
 		Email:             f.dest,
 		ProviderMessageID: f.receipt.MessageID,
 		SendingDomain:     f.as.sendingDomain,

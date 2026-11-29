@@ -10,9 +10,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -554,4 +557,31 @@ func TestSendRefusesAForeignContactReference(t *testing.T) {
 	_, err := newModule(env, time.Now).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
 	assert.Zero(t, env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:foreign-contact")).CountX(t.Context()))
+}
+
+func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsErase))
+	sender := &reentrantSender{EmailSender: env.CustomerMail, onSend: func() {
+		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: fixtures.ContactAliceID}))
+	}}
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	req := transactional("tx:erased", fixtures.ContactAliceEmail)
+	req.ContactID = fixtures.ContactAliceID
+
+	res, err := m.Send(ctx, acme(env), req)
+
+	require.NoError(t, err)
+	require.Equal(t, outboundmessages.Sent, res.Outcome)
+	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	assert.Nil(t, row.ContactID)
+	assert.Empty(t, row.Destination)
+	assert.Nil(t, row.Subject)
+	envelopes := env.QueuedMessages(t, systemevent.EmailSent)
+	require.Len(t, envelopes, 1)
+	sent := env.DB.Event.Query().Where(event.SourceID(envelopes[0].Envelope.SourceID())).OnlyX(ctx)
+	assert.Nil(t, sent.ContactID)
+	assert.Empty(t, sent.Email)
+	assert.Equal(t, 1, sentEvents(t, env, row.ID))
 }

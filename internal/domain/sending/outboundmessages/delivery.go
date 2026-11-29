@@ -85,6 +85,7 @@ func (m *Module) FindSMSMessage(ctx context.Context, s *ent.Scoped, integrationI
 			outboundmessage.ProviderMessageID(providerMessageID),
 		).
 		Order(outboundmessage.ByID(sql.OrderDesc())).
+		ForUpdate().
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil

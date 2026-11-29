@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -69,6 +70,9 @@ type StartToken struct {
 
 // StoreStartToken issues a single-use token on integrationID for owner. Only its hash is stored.
 func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, owner Owner) (StartToken, error) {
+	if (owner.ContactID == nil) == (owner.VisitorID == nil) {
+		return StartToken{}, errors.New("start token requires exactly one contact or visitor")
+	}
 	token := credentials.GenerateTokenSecret()
 	expires := c.now().Add(TokenTTL)
 	err := s.StartToken().Create().
@@ -287,7 +291,10 @@ func (c *Chats) announce(ctx context.Context, s *ent.Scoped, integrationID int64
 	if contactID == nil {
 		return nil
 	}
-	person, err := s.Contact().Get(ctx, *contactID)
+	person, err := c.locks.Reference(ctx, s, contact.ID(*contactID))
+	if ent.IsNotFound(err) {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("read contact: %w", err)
 	}
@@ -329,7 +336,10 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64,
 	if b.ContactID == nil {
 		return nil
 	}
-	person, err := s.Contact().Get(ctx, *b.ContactID)
+	person, err := c.locks.Reference(ctx, s, contact.ID(*b.ContactID))
+	if ent.IsNotFound(err) {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("read contact: %w", err)
 	}

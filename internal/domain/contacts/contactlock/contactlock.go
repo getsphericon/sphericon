@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
 // Locked stands for the Contact's row locked by Lock to the end of the transaction (ADR 0108): a
@@ -59,11 +60,21 @@ func (m *Module) Referenced(ctx context.Context, s *ent.Scoped, contactID int64)
 	if contactID == 0 {
 		return 0, nil
 	}
-	q := s.Contact().Query().Where(contact.ID(contactID))
-	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockKeyShare) })
-	ids, err := q.IDs(ctx)
+	ids, err := referenced(s, contact.ID(contactID)).IDs(ctx)
 	if err != nil || len(ids) == 0 {
 		return 0, err
 	}
 	return contactID, nil
+}
+
+// Reference reads the Contact matching by under FOR KEY SHARE for a fact about to reference it.
+// An ent not-found means the Contact was erased or the destination has no owner.
+func (m *Module) Reference(ctx context.Context, s *ent.Scoped, by predicate.Contact) (*ent.Contact, error) {
+	return referenced(s, by).Only(ctx)
+}
+
+func referenced(s *ent.Scoped, by predicate.Contact) *ent.ContactQuery {
+	q := s.Contact().Query().Where(by)
+	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockKeyShare) })
+	return q
 }

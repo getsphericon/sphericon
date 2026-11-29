@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,7 +53,7 @@ func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via 
 // since records that Contact's opt-out, naming none. A STOP, a refused send or an opt-out by hand
 // names none either.
 func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop *events.SmsStopObserved, number string, optOutID int64) error {
-	c, err := s.Contact().Query().Where(contact.Phone(number)).Only(ctx)
+	c, err := contactlock.New().Reference(ctx, s, contact.Phone(number))
 	if ent.IsNotFound(err) {
 		return nil
 	}

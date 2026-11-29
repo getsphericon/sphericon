@@ -1,0 +1,63 @@
+package callbackinterpretation_test
+
+import (
+	"context"
+	"sync"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsErase))
+	email := env.DB.Integration.GetX(ctx, fixtures.IntegrationAcmeDefaultID)
+	sms := env.DB.Integration.GetX(ctx, fixtures.IntegrationAcmeSmsID)
+	u := testhelper.Module[*callbackinterpretation.Module](env)
+	entered, release := make(chan struct{}), make(chan struct{})
+	unblock := sync.OnceFunc(func() { close(release) })
+	t.Cleanup(unblock)
+	env.Bus.UseSubscribers(events.Subscriber{
+		Wants: func(_ events.Envelope, e events.DomainEvent) bool { _, ok := e.(*events.ContactErased); return ok },
+		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+			close(entered)
+			<-release
+			return nil
+		},
+	})
+	done := make(chan error, 1)
+	go func() {
+		done <- client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: fixtures.ContactTexterID})
+	}()
+	testhelper.Receive(t, entered, "the Contact has been erased in the open transaction")
+
+	results := env.QueueBehind(t, unblock, testhelper.Writer{Name: "delivery", Run: func() error {
+		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: email, Result: preset.Result{
+			Notices: []preset.DeliveryNotice{{Channel: "email", Kind: preset.Delivery, Destination: fixtures.ContactTexterEmail, ID: "delivery"}},
+		}})
+	}}, testhelper.Writer{Name: "reply", Run: func() error {
+		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: sms, Result: preset.Result{
+			InboundMessages: []preset.InboundMessage{{Channel: "sms", Destination: fixtures.ContactTexterPhone, ID: "reply", Text: "Hello"}},
+		}})
+	}})
+	require.NoError(t, testhelper.Receive(t, done, "Erasure commits"))
+	require.NoError(t, results["delivery"])
+	require.NoError(t, results["reply"])
+	got := testhelper.Queued[*events.EmailDelivery](t, env, systemevent.EmailDelivered)
+	require.Len(t, got, 1)
+	assert.Zero(t, got[0].ContactID)
+	assert.Empty(t, env.QueuedEvents(t, systemevent.SmsReceived))
+}

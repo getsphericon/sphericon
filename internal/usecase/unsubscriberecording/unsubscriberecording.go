@@ -13,9 +13,11 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -142,6 +144,7 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 	if change.ID == 0 {
 		return nil
 	}
+	target.ContactID = change.ContactID
 	if err := u.exitAndAttribute(ctx, sc, pub, target, st.at); err != nil {
 		return err
 	}
@@ -191,7 +194,7 @@ func publishSuperseded(ctx context.Context, sc *ent.Scoped, pub events.Publisher
 	if target.ContactID == 0 {
 		return nil
 	}
-	c, err := sc.Contact().Get(ctx, target.ContactID)
+	c, err := contactlock.New().Reference(ctx, sc, contact.ID(target.ContactID))
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -209,9 +212,13 @@ func publishSuperseded(ctx context.Context, sc *ent.Scoped, pub events.Publisher
 // text's Broadcast but not its Automation, since an SMS link is for everything, so the Broadcast and
 // the Automation are read from the text.
 func (u *UseCase) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
+	contactID, err := contactlock.New().Referenced(ctx, sc, target.ContactID)
+	if err != nil {
+		return err
+	}
 	stop := &events.SmsStopObserved{
 		WorkspaceID: target.WorkspaceID, Phone: target.Destination, Via: events.UnsubscribedByLink,
-		OutboundMessageID: target.OutboundMessageID, ContactID: target.ContactID, ObservedAt: at,
+		OutboundMessageID: target.OutboundMessageID, ContactID: contactID, ObservedAt: at,
 	}
 	if target.OutboundMessageID != 0 {
 		origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)

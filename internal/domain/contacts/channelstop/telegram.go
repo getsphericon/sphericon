@@ -12,8 +12,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -86,7 +88,7 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return nil
 	}
 	for _, id := range contactIDs {
-		c, err := s.Contact().Get(ctx, id)
+		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
 		if ent.IsNotFound(err) {
 			continue
 		}

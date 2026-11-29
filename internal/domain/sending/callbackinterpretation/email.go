@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -34,7 +35,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		return nil
 	}
 	var contactID int64
-	c, err := tx.Scoped.Contact().Query().Where(contact.EmailEQ(address)).Only(ctx)
+	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.EmailEQ(address))
 	switch {
 	case err == nil:
 		contactID = c.ID
@@ -75,7 +76,10 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 			ev.SendingDomain = lo.FromPtr(msg.SendingDomain)
 		}
 		if ev.ContactID == 0 {
-			ev.ContactID = lo.FromPtr(msg.ContactID)
+			ev.ContactID, err = contactlock.New().Referenced(ctx, tx.Scoped, lo.FromPtr(msg.ContactID))
+			if err != nil {
+				return fmt.Errorf("reference the message's contact: %w", err)
+			}
 		}
 	}
 	return tx.Pub.Publish(ctx, ev)
