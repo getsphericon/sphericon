@@ -96,8 +96,9 @@ func TestTheAutomationDraftReviewListsTheConnectionAndTheUserWhoEditedAStep(t *t
 	require.NoError(t, err)
 
 	got := automationReview(t, env, id)
+	revision := env.AutomationRevision(ctx, t, id)
 	assert.Equal(t, []shown{agentAuthor, userAuthor(fixtures.OwnerJohnID, fixtures.OwnerJohnName)}, shownOf(got.Authors))
-	assert.Equal(t, siteapi.Revision(env.AutomationRevision(ctx, t, id)), got.Revision)
+	assert.Equal(t, siteapi.Revision(revision), got.Revision)
 }
 
 // Publish approves the draft's authors, and neither Publish nor Deactivate is an author's write:
@@ -120,6 +121,21 @@ func TestPublishApprovesTheAutomationDraftsAuthors(t *testing.T) {
 	got := automationReview(t, env, id)
 	assert.Empty(t, afterPublish.Authors)
 	assert.Equal(t, []shown{userAuthor(fixtures.AdminAliceID, fixtures.AdminAliceName)}, shownOf(got.Authors))
+}
+
+// A rename is no author's write: the name is the Automation's own, not its draft's, and Publish does
+// not approve it.
+func TestARenameIsNoAuthorOfTheAutomationDraft(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.AutomationWelcomeSeriesID)
+	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
+		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Name: siteapi.NewOptName("Welcome, renamed"),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+
+	got := automationReview(t, env, id)
+	assert.Empty(t, got.Authors)
 }
 
 // Revert drops the draft and its authors: the live version shows no one.
@@ -153,8 +169,9 @@ func TestTheRuleDraftReviewListsTheConnectionAndTheUserWhoChangedTheTriggers(t *
 	editRuleTriggers(t, env, fixtures.OwnerJohnEmail, "rule_click", "rule_tap")
 
 	got := ruleReview(t, env, id)
+	revision := env.RuleRevision(ctx, t, id)
 	assert.Equal(t, []shown{agentAuthor, userAuthor(fixtures.OwnerJohnID, fixtures.OwnerJohnName)}, shownOf(got.Authors))
-	assert.Equal(t, siteapi.Revision(env.RuleRevision(ctx, t, id)), got.Revision)
+	assert.Equal(t, siteapi.Revision(revision), got.Revision)
 }
 
 // Publish approves a Rule's draft authors, and Revert drops the next draft's: the review after each
