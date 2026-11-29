@@ -114,7 +114,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.oauthConsent.errorTitle),
         message: getApiErrorMessage(
           error,

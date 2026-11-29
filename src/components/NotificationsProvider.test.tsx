@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { useNotify } from '../hooks/useNotify.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
@@ -22,4 +22,27 @@ test('a toast shown in one render is gone in the next one', async () => {
 
   await expect.element(second.getByTestId('next')).toBeInTheDocument()
   await expect.element(second.getByText('Saved')).not.toBeInTheDocument()
+})
+
+function ShowsActionResults() {
+  const notify = useNotify()
+  useEffect(() => {
+    // Both timers can run: a notification behind another in a collapsed stack is paused.
+    notify({ outcome: 'error', position: 'bottom-right', message: 'Save failed' })
+    notify({ outcome: 'success', message: 'Saved' })
+  }, [notify])
+  return null
+}
+
+test('an error remains available after a success toast closes', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const screen = await renderWithProviders(<ShowsActionResults />)
+    await expect.element(screen.getByText('Saved')).toBeVisible()
+    await vi.advanceTimersByTimeAsync(5000)
+    await expect.element(screen.getByText('Saved')).not.toBeInTheDocument()
+    await expect.element(screen.getByText('Save failed')).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
 })

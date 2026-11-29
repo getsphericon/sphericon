@@ -20,6 +20,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
   return (
     <Flex mih="100dvh">
       <Stack
+        component="aside"
         visibleFrom="md"
         w="45%"
         maw={560}
@@ -51,9 +52,9 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
           {t(($) => $.authLayout.websiteLabel)}
         </Anchor>
       </Stack>
-      <Box flex={1}>
+      <Box component="main" id="main-content" tabIndex={-1} flex={1}>
         <CenteredLayout maw={maw}>
-          <Stack hiddenFrom="md" gap="xs">
+          <Stack component="header" hiddenFrom="md" gap="xs">
             <Group gap="sm" wrap="nowrap">
               <Image src="/favicon.svg" alt="" w={32} h={32} />
               <Title order={3}>{t(($) => $.authLayout.name)}</Title>

@@ -11,12 +11,12 @@ export function useChangeNotice(changedMessage: string, unchangedMessage: string
     notify(
       change.changed
         ? {
-            color: 'teal',
+            outcome: 'success',
             title: t(($) => $.notifications.successTitle),
             message: changedMessage,
           }
         : {
-            color: 'blue',
+            outcome: 'info',
             title: t(($) => $.console.unchangedTitle),
             message: unchangedMessage,
           },

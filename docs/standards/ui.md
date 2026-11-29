@@ -9,6 +9,16 @@ Each rule names its Cloudscape page and the component that already follows it. *
 rule the code does not follow yet: a new screen follows it, an existing one is brought in line by
 the ticket the marker names. A screen that departs from a rule says so in its pull request.
 
+## Accessibility
+
+Every destination supplies a router title that names the page, its Workspace when applicable, and
+the app. The first Tab reaches **Skip to main content**. Each page exposes a focusable main landmark
+after its navigation. On a page change, focus its heading or main landmark without scrolling the
+restored position. Keep focus in place on initial load and when only a filter or page number changes.
+
+Honor the system's reduced-motion preference in component and route transitions. Keep an action's
+error toast available until dismissed. A success toast closes after the usual delay.
+
 ## Deleting
 
 [Delete patterns](https://cloudscape.design/patterns/resource-management/delete/). Pick the lowest

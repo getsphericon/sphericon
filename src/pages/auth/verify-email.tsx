@@ -97,7 +97,7 @@ function PasswordForm({ token }: { token: string }) {
         return
       }
       notify({
-        color: 'red',
+        outcome: 'error',
         title: t(($) => $.verifyEmail.errorTitle),
         message: getApiErrorMessage(
           error,

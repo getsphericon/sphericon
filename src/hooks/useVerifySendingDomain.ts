@@ -16,12 +16,12 @@ export function useVerifySendingDomain() {
       notify(
         domain.verified
           ? {
-              color: 'teal',
+              outcome: 'success',
               title: t(($) => $.notifications.successTitle),
               message: t(($) => $.settings.sendingDomains.verifiedNow),
             }
           : {
-              color: 'yellow',
+              outcome: 'warning',
               title: t(($) => $.settings.sendingDomains.notVerifiedTitle),
               message: t(($) => $.settings.sendingDomains.notVerifiedYet),
             },

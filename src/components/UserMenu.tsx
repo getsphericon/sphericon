@@ -47,7 +47,7 @@ export function UserMenu({
       window.open(target.toString(), '_blank', 'noopener')
     },
     onError: () => {
-      notify({ color: 'red', message: t(($) => $.userMenu.accountErrorTitle) })
+      notify({ outcome: 'error', message: t(($) => $.userMenu.accountErrorTitle) })
     },
   })
 

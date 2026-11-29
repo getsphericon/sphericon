@@ -1,0 +1,119 @@
+import { i18n } from '../i18n.ts'
+import type { FileRoutesByTo } from '../routeTree.gen.ts'
+
+// The generated route union makes every new destination choose a human-readable title.
+const titles: Readonly<Record<string, string | undefined>> = {
+  '/': i18n.t(($) => $.nav.overview),
+  '/acceptance': i18n.t(($) => $.acceptance.title),
+  '/account': i18n.t(($) => $.profile.title),
+  '/account/security': i18n.t(($) => $.security.title),
+  '/confirm': i18n.t(($) => $.confirmSubscription.title),
+  '/confirm-email-change': i18n.t(($) => $.pageTitles.confirmEmail),
+  '/console': i18n.t(($) => $.console.home.title),
+  '/console/instance': i18n.t(($) => $.console.instance.title),
+  '/console/login': i18n.t(($) => $.console.login.title),
+  '/console/signup-items': i18n.t(($) => $.console.signupItems.title),
+  '/console/signup-items/$itemId': i18n.t(($) => $.pageTitles.signupItem),
+  '/console/workspaces': i18n.t(($) => $.console.nav.workspaces),
+  '/console/workspaces/$workspaceId': i18n.t(($) => $.pageTitles.workspace),
+  '/delete-account': i18n.t(($) => $.pageTitles.deleteAccount),
+  '/forgot-password': i18n.t(($) => $.forgotPassword.title),
+  '/invitations/$token': i18n.t(($) => $.acceptInvitation.title),
+  '/legal/$key': i18n.t(($) => $.pageTitles.legal),
+  '/link-expired': i18n.t(($) => $.linkExpired.title),
+  '/login': i18n.t(($) => $.login.title),
+  '/oauth/consent': i18n.t(($) => $.pageTitles.oauth),
+  '/reset-password': i18n.t(($) => $.resetPassword.title),
+  '/sign-up': i18n.t(($) => $.signUp.title),
+  '/signin-not-me': i18n.t(($) => $.pageTitles.unlinkProvider),
+  '/signin-pending': i18n.t(($) => $.signinPending.title),
+  '/signup-survey': i18n.t(($) => $.pageTitles.signupSurvey),
+  '/unsubscribe': i18n.t(($) => $.unsubscribe.title),
+  '/unsubscribed': i18n.t(($) => $.unsubscribed.title),
+  '/verify-email': i18n.t(($) => $.pageTitles.verifyEmail),
+  '/workspaces/$workspaceId': i18n.t(($) => $.nav.overview),
+  '/workspaces/$workspaceId/activity': i18n.t(($) => $.nav.activity),
+  '/workspaces/$workspaceId/analytics': i18n.t(($) => $.nav.analytics),
+  '/workspaces/$workspaceId/analytics/clicks-by-link': i18n.t(($) => $.analytics.nav.clicksByLink),
+  '/workspaces/$workspaceId/analytics/deliverability': i18n.t(
+    ($) => $.analytics.nav.deliverability,
+  ),
+  '/workspaces/$workspaceId/analytics/email-metrics': i18n.t(($) => $.analytics.nav.emailMetrics),
+  '/workspaces/$workspaceId/analytics/events': i18n.t(($) => $.analytics.nav.events),
+  '/workspaces/$workspaceId/analytics/new-people': i18n.t(($) => $.analytics.nav.newPeople),
+  '/workspaces/$workspaceId/analytics/opens-by-hour': i18n.t(($) => $.analytics.nav.opensByHour),
+  '/workspaces/$workspaceId/analytics/subscribed-people': i18n.t(
+    ($) => $.analytics.nav.subscribedPeople,
+  ),
+  '/workspaces/$workspaceId/automations': i18n.t(($) => $.nav.automations),
+  '/workspaces/$workspaceId/automations/$automationId': i18n.t(($) => $.pageTitles.automation),
+  '/workspaces/$workspaceId/automations/$automationId/edit': i18n.t(
+    ($) => $.pageTitles.editAutomations,
+  ),
+  '/workspaces/$workspaceId/automations/$automationId/skipped-entries': i18n.t(
+    ($) => $.automations.skippedEntriesTitle,
+  ),
+  '/workspaces/$workspaceId/brand-kit': i18n.t(($) => $.nav.brandKit),
+  '/workspaces/$workspaceId/broadcasts': i18n.t(($) => $.nav.broadcasts),
+  '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': i18n.t(($) => $.broadcasts.editTitle),
+  '/workspaces/$workspaceId/broadcasts/$broadcastId/report': i18n.t(
+    ($) => $.pageTitles.broadcastReport,
+  ),
+  '/workspaces/$workspaceId/broadcasts/new': i18n.t(($) => $.broadcasts.createTitle),
+  '/workspaces/$workspaceId/captured-messages': i18n.t(($) => $.nav.capturedMessages),
+  '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
+    ($) => $.pageTitles.capturedMessage,
+  ),
+  '/workspaces/$workspaceId/contacts': i18n.t(($) => $.nav.contacts),
+  '/workspaces/$workspaceId/contacts/$contactId': i18n.t(($) => $.pageTitles.contact),
+  '/workspaces/$workspaceId/contacts/$contactId/edit': i18n.t(($) => $.pageTitles.editContacts),
+  '/workspaces/$workspaceId/contacts/import': i18n.t(($) => $.contactImports.title),
+  '/workspaces/$workspaceId/contacts/imports/$importId': i18n.t(
+    ($) => $.pageTitles.contactImportDetails,
+  ),
+  '/workspaces/$workspaceId/custom-fields': i18n.t(($) => $.nav.customFields),
+  '/workspaces/$workspaceId/rules': i18n.t(($) => $.nav.rules),
+  '/workspaces/$workspaceId/rules/$ruleId': i18n.t(($) => $.pageTitles.rule),
+  '/workspaces/$workspaceId/rules/$ruleId/edit': i18n.t(($) => $.rules.editTitle),
+  '/workspaces/$workspaceId/rules/new': i18n.t(($) => $.rules.createTitle),
+  '/workspaces/$workspaceId/segments': i18n.t(($) => $.nav.segments),
+  '/workspaces/$workspaceId/segments/$segmentId': i18n.t(($) => $.pageTitles.segment),
+  '/workspaces/$workspaceId/segments/$segmentId/edit': i18n.t(($) => $.segments.editTitle),
+  '/workspaces/$workspaceId/segments/new': i18n.t(($) => $.segments.createTitle),
+  '/workspaces/$workspaceId/settings': i18n.t(($) => $.nav.settings),
+  '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
+  '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
+  '/workspaces/$workspaceId/settings/emails': i18n.t(($) => $.settings.nav.emails),
+  '/workspaces/$workspaceId/settings/mcp': i18n.t(($) => $.settings.nav.mcp),
+  '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
+  '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),
+  '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.tracking),
+  '/workspaces/$workspaceId/settings/webhooks': i18n.t(($) => $.settings.nav.webhooks),
+  '/workspaces/$workspaceId/suppressions': i18n.t(($) => $.nav.suppressions),
+  '/workspaces/$workspaceId/tags': i18n.t(($) => $.nav.tags),
+  '/workspaces/$workspaceId/templates': i18n.t(($) => $.nav.templates),
+  '/workspaces/$workspaceId/templates/$templateId/edit': i18n.t(($) => $.templates.editTitle),
+  '/workspaces/$workspaceId/templates/new': i18n.t(($) => $.templates.createTitle),
+  '/workspaces/$workspaceId/transactional-emails': i18n.t(($) => $.nav.transactionalEmails),
+  '/workspaces/new': i18n.t(($) => $.createWorkspace.title),
+} satisfies Record<keyof FileRoutesByTo, string>
+
+export function pageHead(
+  matches: readonly { fullPath: string; _notFound?: boolean }[],
+  workspace?: string,
+) {
+  const leaf = matches.at(-1)
+  const title =
+    leaf && !matches.some(({ _notFound: notFound }) => notFound)
+      ? titles[leaf.fullPath.replace(/\/$/, '') || '/']
+      : undefined
+  return {
+    meta: [
+      {
+        title: [title ?? i18n.t(($) => $.notFound.title), workspace, 'sphericon']
+          .filter(Boolean)
+          .join(' · '),
+      },
+    ],
+  }
+}

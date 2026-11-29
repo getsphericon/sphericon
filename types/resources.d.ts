@@ -27,6 +27,9 @@ export default interface Resources {
       "soleOwned": "You are the only owner of these workspaces. Delete them first, then delete your account.",
       "title": "Before you go on"
     },
+    "accessibility": {
+      "skipToMain": "Skip to main content"
+    },
     "account": {
       "backToDashboard": "Dashboard",
       "profile": "Profile",
@@ -2028,6 +2031,26 @@ export default interface Resources {
         "upcomingEmpty": "Nothing is sending or scheduled.",
         "upcomingTitle": "Sending and scheduled"
       }
+    },
+    "pageTitles": {
+      "automation": "Automation",
+      "broadcastReport": "Broadcast report",
+      "capturedMessage": "Captured message",
+      "confirmEmail": "Confirm email change",
+      "contact": "Contact",
+      "contactImportDetails": "Contact import details",
+      "deleteAccount": "Delete account",
+      "editAutomations": "Edit automation",
+      "editContacts": "Edit contact",
+      "legal": "Legal document",
+      "oauth": "Authorize application",
+      "rule": "Rule",
+      "segment": "Segment",
+      "signupItem": "Sign-up item",
+      "signupSurvey": "Sign-up survey",
+      "unlinkProvider": "Unlink sign-in provider",
+      "verifyEmail": "Verify email",
+      "workspace": "Workspace details"
     },
     "postalAddressNotice": {
       "link": "Set the postal address",
