@@ -29,6 +29,9 @@ model TemplateResource {
   /** Version of the editor that rendered the document; null with it */
   editorVersion?: string | null;
 
+  /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
+  authors: Author[];
+
   /** The revision of the state this answer shows (ADR 0119): an update names it */
   revision: Revision;
 

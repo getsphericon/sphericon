@@ -11,7 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
@@ -48,7 +50,9 @@ const (
 )
 
 // WithAuthor returns the scope with the Author its writes record in place of the one its actor
-// gives: the paths that set an Author of their own (ADR 0139's assistant) and nothing else.
+// gives: the paths that set an Author of their own (ADR 0139's assistant), and the zero Author (no
+// author) for a write the app makes in a person's request (a Brand kit's starter Templates), and
+// nothing else.
 func (s *Scoped) WithAuthor(a Author) *Scoped {
 	c := *s
 	c.author = &a
@@ -179,6 +183,117 @@ func (s *Scoped) recordAuthorBroadcast(ctx context.Context, a Author, id int64) 
 			broadcastauthor.FieldWorkspaceID, broadcastauthor.FieldBroadcastID, broadcastauthor.FieldKind,
 			broadcastauthor.FieldUserID, broadcastauthor.FieldTokenID).
 		Update(func(u *BroadcastAuthorScopedUpsert) {
+			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
+		}).
+		Exec(ctx)
+}
+
+// Record is the EmailTemplateAuthor as an AuthorRecord: its first write is the row's creation, its last write
+// the row's last update.
+func (e *EmailTemplateAuthor) Record() AuthorRecord {
+	return AuthorRecord{
+		Author: Author{
+			Kind:       e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.UpdatedAt,
+	}
+}
+
+const RoleOf_EmailTemplateAuthor_Record = RoleNone
+
+// authoredEmailTemplate reports whether a write of a EmailTemplate records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authoredEmailTemplate(before, after *EmailTemplate) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return !reflect.DeepEqual(before.Name, after.Name) ||
+		!reflect.DeepEqual(before.Subject, after.Subject) ||
+		!reflect.DeepEqual(before.Body, after.Body) ||
+		!reflect.DeepEqual(before.Doc, after.Doc) ||
+		!reflect.DeepEqual(before.EditorVersion, after.EditorVersion)
+}
+
+// recordAuthorEmailTemplate upserts a into the unapproved EmailTemplateAuthor rows of the EmailTemplate id: a new row for
+// an author the EmailTemplate has no unapproved row of, or that row's last write and snapshots moved.
+func (s *Scoped) recordAuthorEmailTemplate(ctx context.Context, a Author, id int64) error {
+	return s.EmailTemplateAuthor().Create().
+		SetEmailTemplateID(id).
+		SetKind(a.Kind).
+		SetNillableUserID(a.UserID).
+		SetNillableUserName(snapshot(a.UserName)).
+		SetNillableTokenID(a.TokenID).
+		SetNillableTokenName(snapshot(a.TokenName)).
+		SetNillableClientName(snapshot(a.ClientName)).
+		SetNillableClientHost(snapshot(a.ClientHost)).
+		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+			emailtemplateauthor.FieldWorkspaceID, emailtemplateauthor.FieldEmailTemplateID, emailtemplateauthor.FieldKind,
+			emailtemplateauthor.FieldUserID, emailtemplateauthor.FieldTokenID).
+		Update(func(u *EmailTemplateAuthorScopedUpsert) {
+			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
+		}).
+		Exec(ctx)
+}
+
+// Record is the SegmentAuthor as an AuthorRecord: its first write is the row's creation, its last write
+// the row's last update.
+func (e *SegmentAuthor) Record() AuthorRecord {
+	return AuthorRecord{
+		Author: Author{
+			Kind:       e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.UpdatedAt,
+	}
+}
+
+const RoleOf_SegmentAuthor_Record = RoleNone
+
+// authoredSegment reports whether a write of a Segment records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authoredSegment(before, after *Segment) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return !reflect.DeepEqual(before.Name, after.Name) ||
+		!reflect.DeepEqual(before.Condition, after.Condition)
+}
+
+// recordAuthorSegment upserts a into the unapproved SegmentAuthor rows of the Segment id: a new row for
+// an author the Segment has no unapproved row of, or that row's last write and snapshots moved.
+func (s *Scoped) recordAuthorSegment(ctx context.Context, a Author, id int64) error {
+	return s.SegmentAuthor().Create().
+		SetSegmentID(id).
+		SetKind(a.Kind).
+		SetNillableUserID(a.UserID).
+		SetNillableUserName(snapshot(a.UserName)).
+		SetNillableTokenID(a.TokenID).
+		SetNillableTokenName(snapshot(a.TokenName)).
+		SetNillableClientName(snapshot(a.ClientName)).
+		SetNillableClientHost(snapshot(a.ClientHost)).
+		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+			segmentauthor.FieldWorkspaceID, segmentauthor.FieldSegmentID, segmentauthor.FieldKind,
+			segmentauthor.FieldUserID, segmentauthor.FieldTokenID).
+		Update(func(u *SegmentAuthorScopedUpsert) {
 			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
 		}).
 		Exec(ctx)

@@ -31,6 +31,9 @@ model SiteEmailTemplateResource {
   /** Version of the editor that rendered the document; null with it */
   editorVersion?: string | null;
 
+  /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
+  authors: Author[];
+
   /** Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it */
   warnings?: LintFinding[];
 

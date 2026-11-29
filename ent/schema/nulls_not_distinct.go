@@ -9,6 +9,6 @@ func NullsNotDistinctIndexes() []string {
 		ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex,
 		// One unapproved row per author of an object: a User's own has no token, a Workspace's API
 		// token no User (AuthorMixin).
-		AuthorsUnapprovedIndex("Broadcast"),
+		AuthorsUnapprovedIndex("Broadcast"), AuthorsUnapprovedIndex("Segment"), AuthorsUnapprovedIndex("EmailTemplate"),
 	}
 }

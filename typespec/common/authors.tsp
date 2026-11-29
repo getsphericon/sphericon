@@ -60,18 +60,21 @@ model Author {
   /** The client of a Connection; absent for any other kind */
   client?: AuthorClient;
 
-  /** The author's first write since the object was last approved */
+  /** The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template) */
   firstWriteAt: Timestamp;
 
   /** The author's last write */
   lastWriteAt: Timestamp;
 }
 
-/** What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent. It warns and never blocks. */
+/** What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks. */
 model BroadcastReview {
   /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
   revision: Revision;
 
   /** Every author of a change to the broadcast since it was last scheduled or sent, earliest first */
   authors: Author[];
+
+  /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment */
+  segmentAuthor?: Author;
 }

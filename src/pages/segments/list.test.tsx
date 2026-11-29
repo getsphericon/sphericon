@@ -22,6 +22,7 @@ const VIPS = {
   id: testId(1),
   name: 'VIP customers',
   condition: EMPTY_CONDITION,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }
@@ -29,6 +30,7 @@ const TRIAL = {
   id: testId(2),
   name: 'Trial users',
   condition: EMPTY_CONDITION,
+  authors: [],
   revision: 1,
   ...TIMESTAMPS,
 }

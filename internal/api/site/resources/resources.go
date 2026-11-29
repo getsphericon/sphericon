@@ -217,6 +217,8 @@ type Converter interface {
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
+	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
+	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
@@ -438,7 +440,10 @@ type Converter interface {
 	// goverter:enum:map FrequencyCap @panic
 	BroadcastLimitToResource(source deferralcause.Cause) siteapi.SiteBroadcastLimit
 
+	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132); a starter the Brand
+	// kit made has none.
 	// goverter:ignore Warnings
+	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
@@ -829,6 +834,7 @@ type Converter interface {
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
 	// goverter:useEmptyOnNil:slice
+	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -837,6 +843,8 @@ type Converter interface {
 	// goverter:map . Token | authorToken
 	// goverter:map . Client | authorClient
 	AuthorToResource(source ent.AuthorRecord) siteapi.Author
+	// goverter:useEmptyOnNil:slice
+	AuthorsToResources(source []ent.AuthorRecord) []siteapi.Author
 	// goverter:map UserID ID | optEntityID
 	// goverter:map UserName Name
 	AuthorUserToResource(source ent.Author) siteapi.AuthorUser
@@ -2058,4 +2066,19 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 // nilNonEmpty renders a text that may be empty: null for none.
 func nilNonEmpty(s string) siteapi.NilString {
 	return convert.Nil[siteapi.NilString](lo.EmptyableToPtr(s))
+}
+
+// optAuthor is an author that may be absent: the review's Segment author.
+func optAuthor(c Converter, a *ent.AuthorRecord) siteapi.OptAuthor {
+	return convert.OptVia[siteapi.OptAuthor](a, c.AuthorToResource)
+}
+
+// segmentAuthors are the loaded authors of a Segment, earliest first.
+func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []siteapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.SegmentAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+// templateAuthors are the loaded authors of a Template, earliest first.
+func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Author {
+	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }

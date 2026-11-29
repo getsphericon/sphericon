@@ -87,6 +87,8 @@ const (
 	EdgeContactDates = "contact_dates"
 	// EdgeSegments holds the string denoting the segments edge name in mutations.
 	EdgeSegments = "segments"
+	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
+	EdgeSegmentAuthors = "segment_authors"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// EdgeEventJournalEntries holds the string denoting the event_journal_entries edge name in mutations.
@@ -153,6 +155,8 @@ const (
 	EdgeAutomationOccurrenceCursors = "automation_occurrence_cursors"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
 	EdgeEmailTemplates = "email_templates"
+	// EdgeEmailTemplateAuthors holds the string denoting the email_template_authors edge name in mutations.
+	EdgeEmailTemplateAuthors = "email_template_authors"
 	// EdgeEmailTemplateTransactionalUses holds the string denoting the email_template_transactional_uses edge name in mutations.
 	EdgeEmailTemplateTransactionalUses = "email_template_transactional_uses"
 	// EdgeBrandKits holds the string denoting the brand_kits edge name in mutations.
@@ -255,6 +259,13 @@ const (
 	SegmentsInverseTable = "segments"
 	// SegmentsColumn is the table column denoting the segments relation/edge.
 	SegmentsColumn = "workspace_id"
+	// SegmentAuthorsTable is the table that holds the segment_authors relation/edge.
+	SegmentAuthorsTable = "segment_authors"
+	// SegmentAuthorsInverseTable is the table name for the SegmentAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "segmentauthor" package.
+	SegmentAuthorsInverseTable = "segment_authors"
+	// SegmentAuthorsColumn is the table column denoting the segment_authors relation/edge.
+	SegmentAuthorsColumn = "workspace_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "events"
 	// EventsInverseTable is the table name for the Event entity.
@@ -486,6 +497,13 @@ const (
 	EmailTemplatesInverseTable = "email_templates"
 	// EmailTemplatesColumn is the table column denoting the email_templates relation/edge.
 	EmailTemplatesColumn = "workspace_id"
+	// EmailTemplateAuthorsTable is the table that holds the email_template_authors relation/edge.
+	EmailTemplateAuthorsTable = "email_template_authors"
+	// EmailTemplateAuthorsInverseTable is the table name for the EmailTemplateAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "emailtemplateauthor" package.
+	EmailTemplateAuthorsInverseTable = "email_template_authors"
+	// EmailTemplateAuthorsColumn is the table column denoting the email_template_authors relation/edge.
+	EmailTemplateAuthorsColumn = "workspace_id"
 	// EmailTemplateTransactionalUsesTable is the table that holds the email_template_transactional_uses relation/edge.
 	EmailTemplateTransactionalUsesTable = "email_template_transactional_uses"
 	// EmailTemplateTransactionalUsesInverseTable is the table name for the EmailTemplateTransactionalUse entity.
@@ -1072,6 +1090,20 @@ func BySegments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// BySegmentAuthorsCount orders the results by segment_authors count.
+func BySegmentAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSegmentAuthorsStep(), opts...)
+	}
+}
+
+// BySegmentAuthors orders the results by segment_authors terms.
+func BySegmentAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEventsCount orders the results by events count.
 func ByEventsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1534,6 +1566,20 @@ func ByEmailTemplates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByEmailTemplateAuthorsCount orders the results by email_template_authors count.
+func ByEmailTemplateAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEmailTemplateAuthorsStep(), opts...)
+	}
+}
+
+// ByEmailTemplateAuthors orders the results by email_template_authors terms.
+func ByEmailTemplateAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailTemplateAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEmailTemplateTransactionalUsesCount orders the results by email_template_transactional_uses count.
 func ByEmailTemplateTransactionalUsesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1974,6 +2020,13 @@ func newSegmentsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SegmentsTable, SegmentsColumn),
 	)
 }
+func newSegmentAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
+	)
+}
 func newEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2203,6 +2256,13 @@ func newEmailTemplatesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EmailTemplatesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplatesTable, EmailTemplatesColumn),
+	)
+}
+func newEmailTemplateAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailTemplateAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateAuthorsTable, EmailTemplateAuthorsColumn),
 	)
 }
 func newEmailTemplateTransactionalUsesStep() *sqlgraph.Step {

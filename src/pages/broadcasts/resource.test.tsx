@@ -739,6 +739,7 @@ const VIP_SEGMENT: SiteSegmentResource = {
   id: testId(9),
   name: 'VIPs',
   condition: VIPS,
+  authors: [],
   revision: 3,
   ...TIMESTAMPS,
 }

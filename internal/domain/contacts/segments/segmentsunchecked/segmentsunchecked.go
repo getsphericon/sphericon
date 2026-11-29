@@ -35,7 +35,8 @@ func New(bus *events.Bus, segs *segments.Module) *Module {
 // Broadcasts and Automations its event tests name are the Workspace's: that is the use case's. It
 // holds the Workspace's lock (ADR 0099): the Condition may name a Tag or test a Custom field, and
 // the delete of that Tag and the retype of that field check for it under the same lock. A nil
-// Condition is the empty group.
+// Condition is the empty group. It returns the Segment as segments.Module.Get reads it, with its
+// authors.
 func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateInput) (*ent.Segment, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
@@ -53,7 +54,10 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 		seg, err = wl.Segment().Create().SetName(name).SetCondition(cond).Save(ctx)
 		return err
 	})
-	return seg, err
+	if err != nil {
+		return nil, err
+	}
+	return m.segments.Get(ctx, ws, seg.ID)
 }
 
 // Update validates a changed name and condition exactly as Create does, then applies the change,
@@ -61,7 +65,7 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 // read-only until it is unarchived (ADR 0100), so the change is an update conditioned on its not
 // being archived (ADR 0109) and on the revision it was made on (ADR 0119):
 // segments.ErrRevisionChanged when the Segment has moved past it; a missing one is
-// segments.ErrNotFound.
+// segments.ErrNotFound. It returns the Segment as segments.Module.Get reads it, with its authors.
 func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
@@ -85,5 +89,8 @@ func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segmen
 	if ent.IsNotFound(err) {
 		return nil, segments.ErrNotFound
 	}
-	return seg, err
+	if err != nil {
+		return nil, err
+	}
+	return m.segments.Get(ctx, ws, seg.ID)
 }
