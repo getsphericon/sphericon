@@ -41,8 +41,7 @@ import (
 
 // ExportStreams is the Enterprise side of the Export streams (ADR 0045): the `export` license
 // gate core asks before it serves a stream. The paging, the cursor and the row encoding are core
-// (internal/domain/insights/exportstream); the stream that needs Enterprise state, the Erasures,
-// is ee/domain/insights/erasures.
+// (internal/domain/insights/exportstream); the Audit entries and Erasures modules fetch their own rows.
 type ExportStreams struct {
 	lic *licensekey.License
 }

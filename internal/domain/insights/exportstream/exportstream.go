@@ -21,11 +21,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -45,22 +42,18 @@ type License interface {
 
 // Streams serves the Export streams of a Workspace behind their licenses.
 type Streams struct {
-	export License
-	audit  *auditlog.Log
-	cipher *secrets.Cipher
+	export   License
+	audit    AuditReader
+	erasures ErasureReader
 }
 
-// New builds the streams over the `export` license, the Audit log, whose own license gates the
-// Audit stream, and the cipher that opens the Erasures' sealed hashes.
-func New(export License, audit *auditlog.Log, cipher *secrets.Cipher) *Streams {
-	return &Streams{export: export, audit: audit, cipher: cipher}
+// New builds the streams over the export license and the Edition's readers.
+func New(export License, audit AuditReader, erasures ErasureReader) *Streams {
+	return &Streams{export: export, audit: audit, erasures: erasures}
 }
 
 // offered reports whether the Instance offers the Export streams.
 func (st *Streams) offered() bool { return st != nil && st.export != nil && st.export.Licensed() }
-
-// auditOffered reports whether it offers the Audit stream: the `audit` license besides `export`.
-func (st *Streams) auditOffered() bool { return st.offered() && st.audit.Licensed() }
 
 // Cursor is a position in a stream: every row at or after (At, ID) in (updated_at, id)
 // order. The zero Cursor is the beginning of the stream. It is inclusive, and the cursor a
