@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 )
 
 // publishEvent publishes ev in a bus transaction of its own.
@@ -196,7 +197,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, listed.Jobs, 2)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
-		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orders.Module](env))))
+		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))))
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 
 	"github.com/samber/do/v2"
 
@@ -39,7 +40,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
@@ -517,7 +517,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, ws, jobs.NewSuppressEventWorker(client, do.MustInvoke[*suppressions.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orders.Module](injector)))
+		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, ws, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))

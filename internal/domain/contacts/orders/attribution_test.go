@@ -10,10 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 )
 
 // Attribution (ADR 0064): an Order is credited, once, to the Broadcast or Automation whose email
@@ -39,8 +41,8 @@ func completed(id string, contactID int64, at time.Time) events.OrderEvent {
 func record(t *testing.T, env *testhelper.TestEnv, ev events.OrderEvent) *ent.Order {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.EmporiumID)
-	require.NoError(t, testhelper.Module[*orders.Module](env).Prepare(t.Context(), s, ev))
-	require.NoError(t, testhelper.Module[*orders.Module](env).Record(t.Context(), s, ev))
+	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Prepare(t.Context(), s, ev))
+	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Record(t.Context(), s, ev))
 	return orderOf(t, env, ev.Properties["order_id"].(string))
 }
 
@@ -96,6 +98,25 @@ func TestAnOrderIsCreditedToTheAutomationTheContactClicked(t *testing.T) {
 	assert.Zero(t, b)
 	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
 	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o))
+}
+
+// The first batch of the default change withdraws the later Broadcast message. Its click
+// stays in the Event log, but the earlier click of the still-tracked Automation now wins.
+func TestAnOrderSkipsAClickWithdrawnByTheDefault(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.EmporiumID)
+	messages := testhelper.Module[*outboundmessages.Module](env)
+	progress, err := messages.WithdrawUngranted(t.Context(), s, outboundmessages.UngrantedWithdrawal{
+		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
+	})
+	require.NoError(t, err)
+	require.EqualValues(t, fixtures.OutboundEmporiumLaterWinsID, progress.Last)
+
+	o := placeOrder(t, env, fixtures.ContactClickerLaterWinsID, "withdrawn-by-default")
+
+	b, a := creditedTo(o)
+	assert.Zero(t, b)
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
 }
 
 // Clicks: the Automation 3 and 4 days ago, the Broadcast 2 days ago.
@@ -229,7 +250,7 @@ func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing
 		Properties: map[string]any{"order_id": "C-1", "total": 5.0, "currency": "USD"},
 		ContactID:  fixtures.ContactClickerBroadcastID, OccurredAt: ago(time.Hour), EventID: "refunded-C-1",
 	}
-	require.NoError(t, testhelper.Module[*orders.Module](env).Record(t.Context(), s, refund))
+	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Record(t.Context(), s, refund))
 
 	placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
 
