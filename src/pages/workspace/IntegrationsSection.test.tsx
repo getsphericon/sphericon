@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import type { Locator } from 'vitest/browser'
 import * as z from 'zod'
 
 import {
@@ -39,6 +40,29 @@ const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
   })
 const manager = workspaceWith(['integrations:manage'])
 
+async function render(workspace = manager) {
+  const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspace} />)
+  return screen
+}
+type Screen = Awaited<ReturnType<typeof render>>
+
+// Connects a `kind` of provider: opens the Connect provider dialog on it, lets `fill` type into
+// it, and sends it. The dialog is returned for what the test checks after.
+async function connect(screen: Screen, kind: string, fill?: (dialog: Locator) => Promise<void>) {
+  await screen.getByRole('button', { name: 'Connect provider' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: kind }).click()
+  await fill?.(dialog)
+  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  return dialog
+}
+
+// The two fields an SMTP server needs.
+async function smtpServer(dialog: Locator) {
+  await dialog.getByLabelText(/^SMTP host/).fill('smtp.acme.com')
+  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
+}
+
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
   handleSiteIntegrationsList({ body: items }),
@@ -57,7 +81,7 @@ beforeEach(() => {
 
 test('lists connected providers', async () => {
   worker.use(...list([smtp]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
 })
@@ -65,14 +89,9 @@ test('lists connected providers', async () => {
 test('connects an SMTP provider and names it after its host', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByLabelText(/^SMTP host/).fill('smtp.acme.com')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'SMTP', smtpServer)
 
   await expect
     .poll(() => bodies)
@@ -98,36 +117,32 @@ test('connects an SMTP provider and names it after its host', async () => {
 test('a second provider is the default only when asked, and may be named', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByLabelText(/^SMTP host/).fill('smtp.acme.com')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  await dialog.getByRole('button', { name: 'Advanced settings' }).click()
-  await dialog.getByLabelText(/^Name/).fill(' Mailer ')
-  await dialog.getByLabelText('Set as default').click()
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'SMTP', async (dialog) => {
+    await smtpServer(dialog)
+    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
+    await dialog.getByLabelText(/^Name/).fill(' Mailer ')
+    await dialog.getByLabelText('Set as default').click()
+  })
 
   await expect.poll(() => bodies).toMatchObject([{ name: 'Mailer', isDefault: true }])
 })
 
-test('connects an Amazon SES provider', async () => {
+test('connects an Amazon SES provider, which asks for no endpoint', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Amazon SES' }).click()
-  await dialog.getByLabelText(/^AWS region/).fill('eu-west-1')
-  await dialog.getByLabelText(/^Access key ID/).fill('AKIA')
-  await dialog.getByLabelText(/^Secret access key/).fill('shh')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  await dialog.getByRole('button', { name: 'Advanced settings' }).click()
-  await dialog.getByLabelText(/^From name/).fill('Acme')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Amazon SES', async (dialog) => {
+    await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
+    await dialog.getByLabelText(/^AWS region/).fill('eu-west-1')
+    await dialog.getByLabelText(/^Access key ID/).fill('AKIA')
+    await dialog.getByLabelText(/^Secret access key/).fill('shh')
+    await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
+    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
+    await dialog.getByLabelText(/^From name/).fill('Acme')
+  })
 
   await expect
     .poll(() => bodies)
@@ -156,24 +171,20 @@ test('connects an Amazon SES provider', async () => {
 test('checks an SES configuration set name when its field loses focus', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Amazon SES' }).click()
-  await dialog.getByLabelText(/^AWS region/).fill('eu-west-1')
-  await dialog.getByLabelText(/^Access key ID/).fill('AKIA')
-  await dialog.getByLabelText(/^Secret access key/).fill('shh')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  const set = dialog.getByLabelText(/^Configuration set/)
-  await set.fill('my set')
-  await dialog.getByLabelText(/^From address/).click()
-
-  await expect.element(set).toBeInvalid()
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  const dialog = await connect(screen, 'Amazon SES', async (form) => {
+    await form.getByLabelText(/^AWS region/).fill('eu-west-1')
+    await form.getByLabelText(/^Access key ID/).fill('AKIA')
+    await form.getByLabelText(/^Secret access key/).fill('shh')
+    await form.getByLabelText(/^From address/).fill('hi@acme.com')
+    await form.getByLabelText(/^Configuration set/).fill('my set')
+    await form.getByLabelText(/^From address/).click()
+    await expect.element(form.getByLabelText(/^Configuration set/)).toBeInvalid()
+  })
   expect(bodies).toEqual([])
 
-  await set.fill('marketing')
+  await dialog.getByLabelText(/^Configuration set/).fill('marketing')
   await dialog.getByRole('button', { name: 'Connect provider' }).click()
 
   await expect
@@ -184,19 +195,17 @@ test('checks an SES configuration set name when its field loses focus', async ()
 test('connects an SES-compatible service at its own endpoint, with its Provider limit', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'SES-compatible service' }).click()
-  await dialog.getByLabelText(/^Custom endpoint/).fill('https://postbox.cloud.yandex.net')
-  await dialog.getByLabelText(/^AWS region/).fill('ru-central1')
-  await dialog.getByLabelText(/^Access key ID/).fill('YC')
-  await dialog.getByLabelText(/^Secret access key/).fill('shh')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  await dialog.getByLabelText(/^Max per second/).fill('1')
-  await dialog.getByLabelText(/^Max per 24 hours/).fill('200')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'SES-compatible service', async (dialog) => {
+    await dialog.getByLabelText(/^Custom endpoint/).fill('https://postbox.cloud.yandex.net')
+    await dialog.getByLabelText(/^AWS region/).fill('ru-central1')
+    await dialog.getByLabelText(/^Access key ID/).fill('YC')
+    await dialog.getByLabelText(/^Secret access key/).fill('shh')
+    await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
+    await dialog.getByLabelText(/^Max per second/).fill('1')
+    await dialog.getByLabelText(/^Max per 24 hours/).fill('200')
+  })
 
   await expect
     .poll(() => bodies)
@@ -214,32 +223,18 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
     ])
 })
 
-test('Amazon SES asks for no endpoint', async () => {
-  worker.use(...list([]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
-
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Amazon SES' }).click()
-
-  await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
-})
-
 test('connects the Test inbox with no credentials form', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Test inbox' }).click()
-
-  await expect
-    .element(dialog.getByText(/keeps every message it is given and delivers none/))
-    .toBeInTheDocument()
-  await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
-  await expect.element(dialog.getByLabelText(/^From address/)).not.toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Test inbox', async (dialog) => {
+    await expect
+      .element(dialog.getByText(/keeps every message it is given and delivers none/))
+      .toBeInTheDocument()
+    await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
+    await expect.element(dialog.getByLabelText(/^From address/)).not.toBeInTheDocument()
+  })
 
   await expect
     .poll(() => bodies)
@@ -253,12 +248,9 @@ test('says why a second Test inbox is refused', async () => {
       problem(409, { detail: 'The workspace already has a Test inbox' }),
     ),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Test inbox' }).click()
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Test inbox')
 
   await expect
     .element(screen.getByText('The workspace already has a Test inbox'))
@@ -266,7 +258,7 @@ test('says why a second Test inbox is refused', async () => {
 })
 
 // Deleting is for good, so the person types the provider's name before the button enables.
-async function confirmDelete(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function confirmDelete(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
@@ -284,7 +276,7 @@ test('deletes a provider once its name is typed', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await confirmDelete(screen)
 
@@ -299,7 +291,7 @@ test('a provider that live work uses is not deleted and the work is named', asyn
       problem(409, { usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }] }),
     ),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await confirmDelete(screen)
 
@@ -311,14 +303,9 @@ test('reports a create failure', async () => {
     ...list([]),
     handleSiteIntegrationsCreate(() => problem(422, { detail: 'bad host' })),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByLabelText(/^SMTP host/).fill('h')
-  await dialog.getByLabelText(/^From address/).fill('a@b.co')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'SMTP', smtpServer)
 
   await expect.element(screen.getByText('Failed to save provider')).toBeInTheDocument()
 })
@@ -339,7 +326,7 @@ const update = (bodies: unknown[]) => handleSiteIntegrationsUpdate(recording(bod
 
 test('warns when an Integration has no Provider limit', async () => {
   worker.use(...list([smtp]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect.element(screen.getByText('Primary SMTP has no Provider limit')).toBeInTheDocument()
   await expect.element(screen.getByText('Per second: Unlimited')).toBeInTheDocument()
@@ -353,7 +340,7 @@ test('warns once about all the Integrations that share a warning', async () => {
     isDefault: false,
   }
   worker.use(...list([smtp, backup]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect
     .element(screen.getByText('Primary SMTP and Backup SMTP have no Provider limit'))
@@ -375,7 +362,7 @@ test('puts a stopped account above the other warnings', async () => {
     providerLimit: { ...limited.providerLimit, warnings: ['providerStopped'] },
   }
   worker.use(...list([smtp, stopped]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const titles = screen.getByText(/the provider has stopped this account|has no Provider limit/)
   await expect
@@ -391,7 +378,7 @@ test('warns when the provider send quota could not be read', async () => {
     providerLimit: { ...limited.providerLimit, warnings: ['providerQuotaUnavailable'] },
   }
   worker.use(...list([ses]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect
     .element(screen.getByText("Amazon SES: the provider's send quota could not be read"))
@@ -404,17 +391,14 @@ test('warns when the provider send quota could not be read', async () => {
 test('connects a provider with a Provider limit', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByLabelText(/^SMTP host/).fill('smtp.acme.com')
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-  await dialog.getByRole('button', { name: 'Advanced settings' }).click()
-  await dialog.getByLabelText('Max per second').fill('5')
-  await dialog.getByLabelText('Max per 24 hours').fill('1000')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'SMTP', async (dialog) => {
+    await smtpServer(dialog)
+    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
+    await dialog.getByLabelText('Max per second').fill('5')
+    await dialog.getByLabelText('Max per 24 hours').fill('1000')
+  })
 
   await expect
     .poll(() => bodies)
@@ -424,7 +408,7 @@ test('connects a provider with a Provider limit', async () => {
 test('edits only the limits of an existing provider, and a blank clears one', async () => {
   const bodies: unknown[] = []
   worker.use(...list([limited]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
@@ -454,7 +438,7 @@ test('an SES-compatible service keeps both values: a blank is not saved', async 
   }
   const bodies: unknown[] = []
   worker.use(...list([postbox]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
@@ -483,7 +467,7 @@ test('saves an SMTP server again as read back, its password kept when left blank
     },
   }
   worker.use(...list([withLogin]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   await expect.element(dialog.getByLabelText(/^SMTP host/)).toHaveValue('smtp.test')
@@ -524,7 +508,7 @@ test('an SES account is saved again only with its access key ID typed in full', 
     },
   }
   worker.use(...list([ses]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   const keyId = dialog.getByLabelText(/^Access key ID/)
@@ -561,7 +545,7 @@ test('an SES account is saved again only with its access key ID typed in full', 
 test('the Test inbox has no credentials to save', async () => {
   const inbox: SiteIntegrationResource = { ...smtp, provider: 'inbox', config: { kind: 'inbox' } }
   worker.use(...list([inbox]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
@@ -595,7 +579,7 @@ const GONE =
 test('a Provider limit window whose provider was deleted closes and the list drops it', async () => {
   const deleted = deletedMeanwhile(limited)
   worker.use(...deleted.list, handleSiteIntegrationsUpdate(deleted.gone))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
@@ -615,7 +599,7 @@ test('makes another provider the default, and the default offers no such action'
   }
   const bodies: unknown[] = []
   worker.use(...list([smtp, backup]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
@@ -631,7 +615,7 @@ test('makes another provider the default, and the default offers no such action'
 
 test('a member without integrations:manage reads the providers but does not change them', async () => {
   worker.use(...list([smtp]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspaceWith([])} />)
+  const screen = await render(workspaceWith([]))
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
   await expect
@@ -643,7 +627,7 @@ test('a member without integrations:manage reads the providers but does not chan
 
 test("a provider's history opens the Audit log filtered to it", async () => {
   worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   const history = screen.getByRole('menuitem', { name: 'View history' })
@@ -655,7 +639,7 @@ test("a provider's history opens the Audit log filtered to it", async () => {
 
 test('a member who reads the Audit log but cannot manage providers gets only the history', async () => {
   worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspaceWith([])} />)
+  const screen = await render(workspaceWith([]))
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'View history' })).toBeInTheDocument()
@@ -746,15 +730,12 @@ const withPreset: SiteIntegrationResource = {
 }
 
 // Opens the inbound settings of the only provider listed.
-async function openInbound(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function openInbound(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
 }
 
-async function choosePreset(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  name: string,
-) {
+async function choosePreset(screen: Screen, name: string) {
   await screen.getByRole('combobox', { name: 'Preset' }).click()
   await screen.getByRole('option', { name }).click()
 }
@@ -765,7 +746,7 @@ const updates = (bodies: unknown[], answer = withPreset) =>
 test('shows the hook URL and chooses a Preset, its params as fields', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await openInbound(screen)
   await expect.element(screen.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
@@ -782,7 +763,7 @@ test('shows the hook URL and chooses a Preset, its params as fields', async () =
 test('a value off its format is shown on its field and nothing is sent', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
   await openInbound(screen)
 
   await choosePreset(screen, 'acme-relay')
@@ -802,7 +783,7 @@ test("the server's refusal of a param lands on its field", async () => {
       problem(422, { errors: { 'params.user': ['the user name is taken'] } }),
     ),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
   await openInbound(screen)
 
   await choosePreset(screen, 'postmark')
@@ -820,7 +801,7 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
     handleSitePresetsList({ body: PRESETS }),
     updates(bodies),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
   await openInbound(screen)
 
   const secret = screen.getByLabelText(/^Signing secret/)
@@ -847,7 +828,7 @@ test('retires the old secrets of a rotating Preset', async () => {
     handleSitePresetsList({ body: [generic] }),
     handleSiteIntegrationsUpdate(recording(bodies, { ...withPreset, secretsRetiring: [] })),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
@@ -866,7 +847,7 @@ test('regenerates the hook URL after a confirmation', async () => {
       return HttpResponse.json({ ...smtp, hookUrl: 'https://app.test/hooks/omik_two' })
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
@@ -912,7 +893,7 @@ test('one Inbound window saves, retires, regenerates and saves again, never refu
       return HttpResponse.json(stored)
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
   await openInbound(screen)
   const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
 
@@ -961,16 +942,14 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
       return HttpResponse.json(telegramBot, { status: 201 })
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Telegram bot' }).click()
-  await expect
-    .element(dialog.getByText("Connecting replaces the bot's webhook"))
-    .toBeInTheDocument()
-  await dialog.getByLabelText(/^Bot token/).fill(' 7000000001:AAtoken ')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Telegram bot', async (dialog) => {
+    await expect
+      .element(dialog.getByText("Connecting replaces the bot's webhook"))
+      .toBeInTheDocument()
+    await dialog.getByLabelText(/^Bot token/).fill(' 7000000001:AAtoken ')
+  })
 
   await expect
     .poll(() => bodies)
@@ -989,7 +968,7 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
 
 test("a Telegram bot's inbound settings offer no Preset", async () => {
   worker.use(...list([telegramBot]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await openInbound(screen)
 
@@ -997,7 +976,7 @@ test("a Telegram bot's inbound settings offer no Preset", async () => {
   await expect.element(screen.getByRole('combobox', { name: 'Preset' })).not.toBeInTheDocument()
 })
 
-async function openCredentials(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function openCredentials(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit credentials' }).click()
   return screen.getByRole('dialog')
@@ -1006,7 +985,7 @@ async function openCredentials(screen: Awaited<ReturnType<typeof renderWithRoute
 test("saves a Telegram bot's stored token again when the token is left blank", async () => {
   const bodies: unknown[] = []
   worker.use(...list([telegramBot]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   const token = dialog.getByLabelText(/^Bot token/)
@@ -1032,7 +1011,7 @@ test("a provider's refusal of the credentials shows in the form, which stays ope
       }),
     ),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
@@ -1044,7 +1023,7 @@ test("a provider's refusal of the credentials shows in the form, which stays ope
 test("saves a Telegram bot's new token", async () => {
   const bodies: unknown[] = []
   worker.use(...list([telegramBot]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   await dialog.getByLabelText(/^Bot token/).fill(' 7000000001:AAnew ')
@@ -1086,18 +1065,16 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
       return HttpResponse.json(twilioAccount, { status: 201 })
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect.element(screen.getByText(/10DLC/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Twilio' }).click()
-  await dialog.getByLabelText(/^Account SID/).fill(' AC-test-account ')
-  await dialog.getByLabelText(/^API key SID/).fill('SK-test-key')
-  await dialog.getByLabelText(/^API key secret/).fill('keysecret')
-  await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
-  await dialog.getByLabelText(/^Send from/).fill('+15017250604')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Twilio', async (dialog) => {
+    await dialog.getByLabelText(/^Account SID/).fill(' AC-test-account ')
+    await dialog.getByLabelText(/^API key SID/).fill('SK-test-key')
+    await dialog.getByLabelText(/^API key secret/).fill('keysecret')
+    await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
+    await dialog.getByLabelText(/^Send from/).fill('+15017250604')
+  })
 
   await expect
     .poll(() => bodies)
@@ -1124,17 +1101,15 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
 test('a Twilio account sending with its Auth Token sends and signs with the one token', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Twilio' }).click()
-  await dialog.getByText('The Auth Token').click()
-  await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
-  await dialog.getByLabelText(/^Account SID/).fill('AC-test-account')
-  await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
-  await dialog.getByLabelText(/^Send from/).fill('Acme Shop')
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
+  await connect(screen, 'Twilio', async (dialog) => {
+    await dialog.getByText('The Auth Token').click()
+    await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
+    await dialog.getByLabelText(/^Account SID/).fill('AC-test-account')
+    await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
+    await dialog.getByLabelText(/^Send from/).fill('Acme Shop')
+  })
 
   await expect.poll(() => bodies).toHaveLength(1)
   expect(bodies[0]).toMatchObject({
@@ -1152,7 +1127,7 @@ test('a Twilio account sending with its Auth Token sends and signs with the one 
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {
   const bodies: unknown[] = []
   worker.use(...list([twilioAccount]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   await expect.element(dialog.getByLabelText(/^Account SID/)).toHaveValue('AC-test-account')
@@ -1181,7 +1156,7 @@ test('saves a Twilio account again with its stored secret and Auth Token left bl
 test('a Twilio account saved again needs its Account SID', async () => {
   const bodies: unknown[] = []
   worker.use(...list([twilioAccount]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   const accountSid = dialog.getByLabelText(/^Account SID/)
@@ -1207,7 +1182,7 @@ test('a Twilio account that sends with its Auth Token saves a new one as both', 
     },
   }
   worker.use(...list([tokenOnly]), update(bodies))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   const dialog = await openCredentials(screen)
   await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
@@ -1248,7 +1223,7 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
     },
   }
   worker.use(...list([twilioAccount, alphanumeric]))
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await expect
     .element(screen.getByText('Give Twilio the address of Alphanumeric'))
@@ -1274,7 +1249,7 @@ test("a Twilio account's inbound settings rotate its Auth Token with no Preset t
       ],
     }),
   )
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={manager} />)
+  const screen = await render()
 
   await openInbound(screen)
 
