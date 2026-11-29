@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 )
 
 // upgradeCommand is `sphericon upgrade [--from <dir>] [--version vX.Y.Z] [--yes] [--restart]`: it
@@ -32,7 +33,7 @@ func upgradeCommand() *cli.Command {
 		}}},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			from, restart, service := cmd.String(flagFrom), cmd.Bool(flagRestart), cmd.String(flagService)
-			endpoint, err := upgrade.NewGitHubEndpoint("")
+			endpoint, err := releasehost.NewGitHubEndpoint("")
 			if err != nil {
 				return err
 			}
@@ -44,7 +45,7 @@ func upgradeCommand() *cli.Command {
 				sd := upgrade.NewSystemd(service)
 				seams.Run, seams.PostSwap = sd.Run, sd.PostSwap
 			}
-			progress := upgrade.New(upgrade.NewGitHub(endpoint), seams).Run(ctx, upgrade.Request{
+			progress := upgrade.New(releasehost.NewGitHub(endpoint), seams).Run(ctx, upgrade.Request{
 				Version: cmd.String(flagVersion),
 				Yes:     cmd.Bool(flagYes),
 				Check:   cmd.Bool(flagCheck),
