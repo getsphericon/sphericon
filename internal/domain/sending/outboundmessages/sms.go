@@ -35,25 +35,19 @@ type SMSSenders interface {
 	SMSSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.SMSSender, error)
 }
 
-// HookURLs names the Ingest hook of an Integration: where its provider posts the delivery reports
-// of the messages sent through it.
-type HookURLs interface {
-	HookURL(row *ent.Integration) string
-}
-
 // smsChannel is SMS's part of the Outbound send: the renderer of the text and the adapter over the
 // Integration's account. The Contact's phone, in E.164, is its Destination.
 type smsChannel struct{ m *Module }
 
 func (c smsChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error) {
-	if c.m.sms == nil || c.m.hooks == nil || integ == nil {
+	if c.m.sms == nil || integ == nil {
 		return nil, messaging.ErrNoProvider
 	}
 	sender, err := c.m.sms.SMSSender(ctx, s, integ)
 	if err != nil {
 		return nil, err
 	}
-	return smsAdapter{sender: sender, statusCallback: c.m.hooks.HookURL(integ)}, nil
+	return smsAdapter{sender: sender, statusCallback: c.m.integrations.HookURL(integ)}, nil
 }
 
 // targets is the Contact's phone: one number, which the Request carries as its Destination.

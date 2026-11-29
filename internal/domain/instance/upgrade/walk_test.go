@@ -18,6 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 )
 
 // boundaries is what a fake release's `migrate --status --json` prints: the database at
@@ -186,10 +187,10 @@ type onceSource struct {
 	used   bool
 }
 
-func (o *onceSource) Fetch(ctx context.Context, version string, p upgrade.Platform) (upgrade.Release, error) {
+func (o *onceSource) Fetch(ctx context.Context, version string, p releasehost.Platform) (releasehost.Release, error) {
 	if version == o.target {
 		if o.used {
-			return upgrade.Release{}, errors.New("the target was fetched twice")
+			return releasehost.Release{}, errors.New("the target was fetched twice")
 		}
 		o.used = true
 	}

@@ -84,7 +84,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -113,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -928,12 +928,7 @@ var sendingPackage = do.Package(
 		deps := outboundmessages.Deps{
 			Bots:       do.MustInvoke[*messaging.Resolver](i),
 			SMS:        do.MustInvoke[*messaging.Resolver](i),
-			Hooks:      do.MustInvoke[*integrations.Module](i),
 			TestBudget: do.MustInvoke[*throttle.Attempts](i),
-			Users:      do.MustInvoke[*users.Module](i),
-			StartLinks: do.MustInvoke[*bindings.Module](i),
-			// An Instance that offers no Tracking domains serves none (ServingHost is "").
-			TrackingHosts: do.MustInvoke[*trackingdomains.Module](i),
 			// Nil on an Instance with no outbound mail.
 			System: do.MustInvoke[SystemSender](i).EmailSender,
 		}
@@ -944,6 +939,11 @@ var sendingPackage = do.Package(
 			Standing: do.MustInvoke[*integrations.Standing](i),
 			Consents: do.MustInvoke[*engagementtracking.Module](i),
 			Caps:     do.MustInvoke[*frequencycap.Module](i),
+			Users:    do.MustInvoke[*users.Module](i),
+			// An Instance that offers no Tracking domains serves none (ServingHost is "").
+			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
+			Integrations:    do.MustInvoke[*integrations.Module](i),
+			Bindings:        do.MustInvoke[*bindings.Module](i),
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
@@ -1076,11 +1076,11 @@ var instancePackage = do.Package(
 		lic := do.MustInvoke[*licensekey.License](i)
 		lapsedAt, _ := lic.LapsedAt()
 		version := string(do.MustInvoke[Version](i))
-		endpoint, err := upgrade.NewGitHubEndpoint(cfg.GitHubAPIURL)
+		endpoint, err := releasehost.NewGitHubEndpoint(cfg.GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
-		source := upgrade.NewGitHub(endpoint)
+		source := releasehost.NewGitHub(endpoint)
 		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err

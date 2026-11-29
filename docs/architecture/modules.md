@@ -51,7 +51,8 @@ included; a package that needs one is not kernel. The infrastructure (`internal/
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
 migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, with
 `dkimstate`, the one definition of a verified Sending domain that the DKIM signer reads), the
-outbound HTTP calls (`httpcall`, `webhook`), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
+outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releasehost`, which the
+Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
 which stays at the root). Every component may import it, and easement fails its import of
 anything of ours but the kernel and the generated ent client: the bus knows no consumer (the
