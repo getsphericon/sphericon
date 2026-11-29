@@ -150,7 +150,8 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, req *externalapi.Revis
 }
 
 // AutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors of
-// its draft since it was last published. An authoring read, never send-class.
+// its draft since it was last published and the hosts the version would reach. An authoring read,
+// never send-class.
 func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (*externalapi.AutomationDraftReview, error) {
 	r, err := h.automations.Review(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {

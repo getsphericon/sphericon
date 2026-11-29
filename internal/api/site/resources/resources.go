@@ -834,7 +834,8 @@ type Converter interface {
 	AuditActorToResource(source auditlog.View) siteapi.AuditActor
 	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
 
-	// The review of a Broadcast (ADR 0132): the revision it was read on and its unapproved authors.
+	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
+	// Segment's last author and the hosts its message reaches.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
@@ -858,8 +859,8 @@ type Converter interface {
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
-	// The review of an Automation's draft (ADR 0132): the revision it was read on and its unapproved
-	// authors.
+	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
+	// authors and the hosts the version would reach.
 	// goverter:useEmptyOnNil:slice
 	AutomationDraftReviewToResource(source automations.Review) siteapi.AutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
