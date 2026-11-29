@@ -1238,9 +1238,13 @@ export const zHoldReason = z.enum([
 ]);
 
 /**
- * What a message uses a host for
+ * What uses a host: a message's link or image, or an HTTP call
  */
-export const zHostUse = z.enum(['link', 'image']);
+export const zHostUse = z.enum([
+  'link',
+  'image',
+  'http'
+]);
 
 /**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
@@ -1875,7 +1879,7 @@ export const zRegionalFormat = z.string().max(35);
 export const zRetentionDays = z.int().gte(1).lte(3650);
 
 /**
- * A host the message reaches, or a link whose host is decided per recipient (ADR 0132)
+ * A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)
  */
 export const zReviewHost = z.object({
   host: z.string().exactOptional(),
@@ -4446,11 +4450,12 @@ export const zAuthor = z.object({
 });
 
 /**
- * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
  */
 export const zAutomationDraftReview = z.object({
   revision: zRevision,
-  authors: z.array(zAuthor)
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost)
 });
 
 /**
@@ -4729,11 +4734,12 @@ export const zMomentTestInput = z.strictObject({
 });
 
 /**
- * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published. It warns and never blocks.
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
  */
 export const zRuleDraftReview = z.object({
   revision: zRevision,
-  authors: z.array(zAuthor)
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost)
 });
 
 /**

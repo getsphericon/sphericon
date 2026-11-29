@@ -205,3 +205,47 @@ func FuzzOfText(f *testing.F) {
 		assert.Empty(t, malformed, "every host has a use, and either a normalized host or its URL as written")
 	})
 }
+
+// The calls a version adds list only their hosts, as HTTP: a URL the live version calls too is
+// left out, while another URL on a host the live version calls is listed. No path, query or
+// credentials of a URL leave it.
+func TestTheCallsAVersionAddsListOnlyTheirHosts(t *testing.T) {
+	live := []string{"https://hooks.example.com/notify", "https://api.acme.com/v1/a"}
+	calls := []string{
+		"https://hooks.example.com/notify",
+		"https://api.acme.com/v1/b?token=s3cret",
+		"https://user:pass@API.Shop.io:8443/x#frag",
+		"https://api.shop.io/again",
+	}
+
+	got := contenthosts.List(contenthosts.Called(calls, live))
+
+	assert.Equal(t, []contenthosts.Host{
+		host("api.acme.com", contenthosts.HTTP),
+		host("api.shop.io", contenthosts.HTTP),
+	}, got)
+}
+
+// A host a message links to and an HTTP call reaches is listed once, its uses links first, then
+// images, then HTTP.
+func TestAHostOfALinkAndACallIsListedOnceAsBoth(t *testing.T) {
+	refs := contenthosts.Of(contenthosts.Message{Channel: channels.Email, HTML: `<img src="https://acme.com/i.png"><a href="https://acme.com/">x</a>`})
+	refs = append(contenthosts.Called([]string{"https://acme.com/hook"}, nil), refs...)
+
+	got := contenthosts.List(refs)
+
+	assert.Equal(t, []contenthosts.Host{host("acme.com", contenthosts.Link, contenthosts.Image, contenthosts.HTTP)}, got)
+}
+
+// Whatever its URLs, a call is listed by a host alone: never per recipient, never with a URL.
+func TestACallCarriesNoURL(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		urls := rapid.SliceOf(rapid.String()).Draw(t, "urls")
+
+		got := contenthosts.Called(urls, nil)
+
+		assert.True(t, lo.EveryBy(got, func(r contenthosts.Ref) bool {
+			return r.Use == contenthosts.HTTP && !r.PerRecipient && r.URL == "" && r.Host != ""
+		}))
+	})
+}

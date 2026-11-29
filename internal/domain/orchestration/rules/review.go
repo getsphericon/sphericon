@@ -8,16 +8,20 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
-// Review is what a Publish of a Rule would approve (ADR 0132): every author of a change to
-// its draft since it was last published, earliest first, and the revision that was read on. It
-// warns and never blocks: Publish does not need it read.
+// Review is what a Publish of a Rule would approve (ADR 0132): every author of a change to its
+// draft since it was last published, earliest first, the host of every HTTP Action URL its draft
+// adds, and the revision that was read on. It warns and never blocks: Publish does not need it read.
 type Review struct {
 	Revision int64
 	Authors  []ent.AuthorRecord
+	// Hosts are the hosts a Publish would confirm, each marked new unless the Workspace knows it
+	// (hostsOf).
+	Hosts []knownhosts.Reviewed
 }
 
 // Review reads the review of the Rule id's draft; ErrNotFound for an unknown id. A
@@ -37,14 +41,32 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 		return Review{}, err
 	}
 	authors := lo.Map(rows, func(r *ent.RuleAuthor, _ int) ent.AuthorRecord { return r.Record() })
-	return Review{Revision: r.Revision, Authors: authors}, nil
+	live, draft := LiveAndDraft(r)
+	found, err := m.hostsOf(live, lo.CoalesceOrEmpty(draft, live))
+	if err != nil {
+		return Review{}, err
+	}
+	hosts, err := m.hosts.Review(ctx, s, found)
+	if err != nil {
+		return Review{}, err
+	}
+	return Review{Revision: r.Revision, Authors: authors, Hosts: hosts}, nil
 }
 
-// Approve stamps the Rule's unapproved authors approved, in the transaction of the Publish
-// that approves them (ADR 0132), so the review of its next draft lists only who writes after it.
+// Approve confirms the hosts version reaches against live (hostsOf), which makes them known when a
+// User in the app publishes (knownhosts.Confirm), and stamps the Rule's unapproved authors approved,
+// in the transaction of the Publish that approves them (ADR 0132), so the review of its next draft
+// lists only who writes after it.
 // A Rule nobody wrote since its last Publish has no row to stamp, which is no lost race: the
 // latch holds for every row the approval sees.
-func (v versioned) Approve(ctx context.Context, ts *ent.Scoped, id int64) error {
+func (v versioned) Approve(ctx context.Context, ts *ent.Scoped, id int64, live, version *ent.RuleVersion) error {
+	hosts, err := v.m.hostsOf(live, version)
+	if err != nil {
+		return err
+	}
+	if err := v.m.hosts.Confirm(ctx, ts, hosts); err != nil {
+		return err
+	}
 	at := v.m.now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		_, err := ts.RuleAuthor().Update().

@@ -2121,6 +2121,7 @@ export default interface Resources {
       "segmentAuthor": "Segment last changed by",
       "user": "{{name}} in the app",
       "uses": {
+        "http": "HTTP",
         "image": "Image",
         "link": "Link"
       }

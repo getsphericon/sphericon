@@ -2167,8 +2167,9 @@ export const siteAutomationsReviewQueryKey = (options: Options<SiteAutomationsRe
 
 /**
  * What publishing the automation would approve (ADR 0132): every author of a change to its draft
- * since it was last published, and the revision that was read on. It warns and never blocks:
- * Publish does not need it read.
+ * since it was last published, every host its messages reach and the host of every HTTP step URL
+ * the draft adds, and the revision that was read on. It warns and never blocks: Publish does not
+ * need it read.
  */
 export const siteAutomationsReviewOptions = (options: Options<SiteAutomationsReviewData>) => queryOptions<SiteAutomationsReviewResponse, SiteAutomationsReviewError, SiteAutomationsReviewResponse, ReturnType<typeof siteAutomationsReviewQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {
@@ -4506,8 +4507,8 @@ export const siteRulesReviewQueryKey = (options: Options<SiteRulesReviewData>) =
 
 /**
  * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
- * was last published, and the revision that was read on. It warns and never blocks: Publish does
- * not need it read.
+ * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+ * read on. It warns and never blocks: Publish does not need it read.
  */
 export const siteRulesReviewOptions = (options: Options<SiteRulesReviewData>) => queryOptions<SiteRulesReviewResponse, SiteRulesReviewError, SiteRulesReviewResponse, ReturnType<typeof siteRulesReviewQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {

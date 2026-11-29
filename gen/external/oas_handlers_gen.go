@@ -3060,8 +3060,9 @@ func (s *Server) handleAutomationsRevertRequest(args [1]string, argsEscaped bool
 // handleAutomationsReviewRequest handles Automations_review operation.
 //
 // Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
-// since it was last published, and the revision that was read on. It warns and never blocks: Publish
-// does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+// since it was last published, every host its messages reach and the host of every HTTP step URL the
+// draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it
+// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
 //
 // GET /automations/{id}/review
 func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -16145,8 +16146,9 @@ func (s *Server) handleRulesRevertRequest(args [1]string, argsEscaped bool, w ht
 // handleRulesReviewRequest handles Rules_review operation.
 //
 // Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
-// it was last published, and the revision that was read on. It warns and never blocks: Publish does
-// not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+// it was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+// read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no
+// mcp:send. Needs the automations:read scope.
 //
 // GET /rules/{id}/review
 func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

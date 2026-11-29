@@ -53,10 +53,12 @@ type Definition[O, V, E, B any] interface {
 	// Archivable refuses to archive the object while live work still needs it, read under the
 	// Workspace lock (ADR 0108).
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
-	// Approve stamps the object's unapproved Authors approved (ADR 0132), in the transaction of a
-	// Publish that made a version live and active, after the move: the review of its next draft
-	// lists only who writes after it.
-	Approve(ctx context.Context, ts *ent.Scoped, id int64) error
+	// Approve approves what a Publish made live and active (ADR 0132), in its transaction, after the
+	// move: it stamps the object's unapproved Authors approved, so the review of its next draft lists
+	// only who writes after it, and confirms the hosts version reaches, against live, the version
+	// that was live before it (nil for a first Publish; version itself when the Publish resumed it),
+	// as the review lists them.
+	Approve(ctx context.Context, ts *ent.Scoped, id int64, live, version *V) error
 	// Disown deletes the object's unapproved Authors (ADR 0132), in the transaction of a Revert,
 	// after its draft went: the live version is again the latest, and it shows no one.
 	Disown(ctx context.Context, ts *ent.Scoped, id int64) error
@@ -310,14 +312,15 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 	return l.Get(ctx, s, id)
 }
 
-// publish makes the version st stands on live and the object active, and approves its Authors: the
-// write that makes it Live use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live, which
-// an Activating kind is told of once it is.
+// publish makes the version st stands on live and the object active, and approves its Authors and
+// the hosts it reaches against st's live version, read before the move: the write that makes it
+// Live use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live,
+// which an Activating kind is told of once it is.
 func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLocked, st ent.VersionState[O, V], version *V) error {
 	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Publish, 0, ""); err != nil {
 		return err
 	}
-	if err := l.def.Approve(ctx, wl.Scope(), st.ID); err != nil {
+	if err := l.def.Approve(ctx, wl.Scope(), st.ID, st.Live, version); err != nil {
 		return err
 	}
 	if l.published == nil {
