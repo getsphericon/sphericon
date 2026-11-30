@@ -51,6 +51,8 @@ const (
 	FieldMaxPerDay = "max_per_day"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
+	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeProviderLimiter holds the string denoting the provider_limiter edge name in mutations.
 	EdgeProviderLimiter = "provider_limiter"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
@@ -72,6 +74,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// TestSendReceiptsTable is the table that holds the test_send_receipts relation/edge.
+	TestSendReceiptsTable = "test_send_receipts"
+	// TestSendReceiptsInverseTable is the table name for the TestSendReceipt entity.
+	// It exists in this package in order to avoid circular dependency with the "testsendreceipt" package.
+	TestSendReceiptsInverseTable = "test_send_receipts"
+	// TestSendReceiptsColumn is the table column denoting the test_send_receipts relation/edge.
+	TestSendReceiptsColumn = "integration_id"
 	// ProviderLimiterTable is the table that holds the provider_limiter relation/edge.
 	ProviderLimiterTable = "provider_limiters"
 	// ProviderLimiterInverseTable is the table name for the ProviderLimiter entity.
@@ -289,6 +298,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByTestSendReceiptsCount orders the results by test_send_receipts count.
+func ByTestSendReceiptsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTestSendReceiptsStep(), opts...)
+	}
+}
+
+// ByTestSendReceipts orders the results by test_send_receipts terms.
+func ByTestSendReceipts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTestSendReceiptsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByProviderLimiterField orders the results by provider_limiter field.
 func ByProviderLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -365,6 +388,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newTestSendReceiptsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TestSendReceiptsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TestSendReceiptsTable, TestSendReceiptsColumn),
+	)
+}
 func newProviderLimiterStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -414,6 +444,10 @@ const (
 	ReadsOf_HasWorkspace            = ""
 	ReadsOf_HasWorkspaceWith        = "Workspace"
 	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasTestSendReceipts     = "TestSendReceipt"
+	ReadsOf_HasTestSendReceiptsWith = "TestSendReceipt"
+	ReadsOf_ByTestSendReceiptsCount = "TestSendReceipt"
+	ReadsOf_ByTestSendReceipts      = "TestSendReceipt"
 	ReadsOf_HasProviderLimiter      = "ProviderLimiter"
 	ReadsOf_HasProviderLimiterWith  = "ProviderLimiter"
 	ReadsOf_ByProviderLimiterField  = "ProviderLimiter"

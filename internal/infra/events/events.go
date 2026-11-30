@@ -137,6 +137,7 @@ func (e Envelope) SourceID() string {
 // its own via Project(), so the projection logic lives with the type rather than
 // being flattened by producers.
 type Projection struct {
+	EmailRunAt time.Time      // order of a delivery or a counting soft bounce (ADR 0186)
 	Subject    string         // → events.subject_id snapshot; "" ⇒ anonymous
 	Action     string         // → events.action; also the automation trigger key
 	Email      string         // "" ⇒ unset
@@ -282,6 +283,7 @@ var registry = map[string]func() DomainEvent{
 	NameSmsStartObserved:                          func() DomainEvent { return &SmsStartObserved{} },
 	NameSmsDestinationUnreachable:                 func() DomainEvent { return &SmsDestinationUnreachable{} },
 	NameSmsOptOutRecorded:                         func() DomainEvent { return &SmsOptOutRecorded{} },
+	NameEmailSuppressionRecorded:                  func() DomainEvent { return &EmailSuppressionRecorded{} },
 	NameSmsSuppressionRecorded:                    func() DomainEvent { return &SmsSuppressionRecorded{} },
 	NameMessageUnsubscribed:                       func() DomainEvent { return &MessageUnsubscribed{} },
 	systemevent.ContactCreated:                    func() DomainEvent { return &ContactCreated{} },
@@ -486,15 +488,17 @@ func (e *EmailEngagement) Project() Projection {
 // EmailDelivery is emitted when a provider reports what became of one of our sends: a
 // Delivery notice (ADR 0053) ingested from a provider callback, e.g. SES via SNS. Action is
 // the specific name. BounceKind distinguishes a hard bounce from a soft one and is empty for
-// the other kinds; only hard bounces and complaints suppress the address. ContactID is 0 when
+// the other kinds. EmailRunAt orders the evidence of a Soft bounce run (ADR 0186). ContactID is 0 when
 // the address has no contact in the workspace; OutboundMessageID is 0 when the notice named no
 // message or none matched, and the Event then stays at the level of the address.
 type EmailDelivery struct {
+	EmailRunAt  time.Time `json:"emailRunAt,omitzero"`
 	ObservedAt  time.Time `json:"observedAt,omitzero"`
 	Action      string    `json:"action"` // email.delivered|email.delayed|email.dropped|email.bounced|email.complained
 	WorkspaceID int64     `json:"workspaceId"`
 	ContactID   int64     `json:"contactId,omitempty"`
 	Email       string    `json:"email"`
+	StatusCode  string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
 	BounceKind  string    `json:"bounceKind,omitempty"` // hard|soft (bounces only)
 	Provider    string    `json:"provider,omitempty"`   // ses, ...
 	// SendingDomain is the domain the failed message was sent from (ADR 0011), so the
@@ -526,6 +530,7 @@ func (e *EmailDelivery) EventID() string   { return e.DedupID }
 func (e *EmailDelivery) Project() Projection {
 	props := map[string]any{}
 	setNonZero(props, systemevent.BounceKindProperty, e.BounceKind)
+	setNonZero(props, systemevent.StatusCodeProperty, e.StatusCode)
 	setNonZero(props, "provider", e.Provider)
 	setNonZero(props, "sendingDomain", e.SendingDomain)
 	setNonZero(props, "reason", e.Reason)
@@ -539,6 +544,7 @@ func (e *EmailDelivery) Project() Projection {
 	// A notice of delivery is never a trigger nor an end of an Automation (ADR 0053), so its
 	// AutomationID only marks whose email it was.
 	return Projection{
+		EmailRunAt: e.EmailRunAt,
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Captured: e.Captured,

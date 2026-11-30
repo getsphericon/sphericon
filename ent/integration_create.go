@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -216,6 +217,21 @@ func (_c *IntegrationCreate) SetID(v int64) *IntegrationCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *IntegrationCreate) SetWorkspace(v *Workspace) *IntegrationCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_c *IntegrationCreate) AddTestSendReceiptIDs(ids ...int64) *IntegrationCreate {
+	_c.mutation.AddTestSendReceiptIDs(ids...)
+	return _c
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_c *IntegrationCreate) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTestSendReceiptIDs(ids...)
 }
 
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
@@ -559,6 +575,22 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ProviderLimiterIDs(); len(nodes) > 0 {

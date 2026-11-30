@@ -2,6 +2,7 @@
 version: 1
 name: twilio
 description: Twilio's inbound message and message status callbacks of a Workspace's SMS sender, signed with the account's Auth Token.
+reports: [delivery, undelivered]
 params:
   type: object
   required: [auth_token]

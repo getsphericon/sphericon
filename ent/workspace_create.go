@@ -75,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -756,6 +757,21 @@ func (_c *WorkspaceCreate) AddIntegrations(v ...*Integration) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddIntegrationIDs(ids...)
+}
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_c *WorkspaceCreate) AddTestSendReceiptIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddTestSendReceiptIDs(ids...)
+	return _c
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_c *WorkspaceCreate) AddTestSendReceipts(v ...*TestSendReceipt) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTestSendReceiptIDs(ids...)
 }
 
 // AddSendingDomainIDs adds the "sending_domains" edge to the SendingDomain entity by IDs.
@@ -2198,6 +2214,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

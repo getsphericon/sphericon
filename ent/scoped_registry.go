@@ -69,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -2218,6 +2219,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetProperties(src.Properties)
 				}
 				b.SetOccurredAt(src.OccurredAt)
+				if src.EmailRunAt != nil {
+					b.SetEmailRunAt(*src.EmailRunAt)
+				}
 				b.SetMachine(src.Machine)
 				b.SetCaptured(src.Captured)
 				if src.BroadcastID != nil {
@@ -2530,6 +2534,12 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{
+				{
+					Name: "test_send_receipts", Target: "TestSendReceipt",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).AddTestSendReceiptIDs(target).Exec(ctx)
+					},
+				},
 				{
 					Name: "provider_limiter", Target: "ProviderLimiter",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
@@ -4054,6 +4064,48 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.Tag().Create()
 				b.SetName(src.Name)
 				b.SetNameKey(src.NameKey)
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["TestSendReceipt"],
+			Name:         "TestSendReceipt",
+			Wrapper:      reflect.TypeFor[*TestSendReceiptScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.TestSendReceipt.Query().Where(testsendreceipt.WorkspaceID(ws)).Order(Asc(testsendreceipt.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.TestSendReceipt().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TestSendReceipt().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TestSendReceipt().Update().Where(testsendreceipt.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TestSendReceipt().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TestSendReceipt().Delete().Where(testsendreceipt.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.TestSendReceipt.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.TestSendReceipt().Create()
+				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetDestinationDigest(src.DestinationDigest)
+				if src.ProviderIDDigest != nil {
+					b.SetProviderIDDigest(*src.ProviderIDDigest)
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

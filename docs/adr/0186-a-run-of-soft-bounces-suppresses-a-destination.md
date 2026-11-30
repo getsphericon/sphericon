@@ -47,7 +47,10 @@ the account's shared quota: the practice is to wait a week or two before giving 
   Contact too, in the order of the messages' sending where a notice names its Outbound message, else
   in the order of reporting. A delivery reported late for an earlier message ends no run already
   ended by a Suppression: a Suppression is never lifted by a notice. A Test send's notices do not
-  count.
+  count. When an unmarked notice has no matching Outbound message, a retained Test send to the same
+  address through the same Integration makes the origin uncertain. The Event keeps its observed outcome
+  and contributes no run evidence. This can exclude a genuine unlinked notice for that address until
+  the receipt expires. Linked ordinary messages still contribute, and immediate suppressions still apply.
 - **Email only**; the other Channels have their own unreachable verdicts.
 - **A soft bounce still counts in no rate** (ADR 0011).
 

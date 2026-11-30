@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
@@ -226,6 +227,7 @@ const (
 	TypeStartToken                    = "StartToken"
 	TypeSuppression                   = "Suppression"
 	TypeTag                           = "Tag"
+	TypeTestSendReceipt               = "TestSendReceipt"
 	TypeTrackedLink                   = "TrackedLink"
 	TypeTrackingDomain                = "TrackingDomain"
 	TypeTrackingHostChange            = "TrackingHostChange"
@@ -46169,6 +46171,7 @@ type EventMutation struct {
 	action            *string
 	properties        *map[string]interface{}
 	occurred_at       *time.Time
+	email_run_at      *time.Time
 	machine           *bool
 	captured          *bool
 	url               *string
@@ -46815,6 +46818,55 @@ func (m *EventMutation) ResetOccurredAt() {
 	m.occurred_at = nil
 }
 
+// SetEmailRunAt sets the "email_run_at" field.
+func (m *EventMutation) SetEmailRunAt(t time.Time) {
+	m.email_run_at = &t
+}
+
+// EmailRunAt returns the value of the "email_run_at" field in the mutation.
+func (m *EventMutation) EmailRunAt() (r time.Time, exists bool) {
+	v := m.email_run_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailRunAt returns the old "email_run_at" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldEmailRunAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailRunAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailRunAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailRunAt: %w", err)
+	}
+	return oldValue.EmailRunAt, nil
+}
+
+// ClearEmailRunAt clears the value of the "email_run_at" field.
+func (m *EventMutation) ClearEmailRunAt() {
+	m.email_run_at = nil
+	m.clearedFields[event.FieldEmailRunAt] = struct{}{}
+}
+
+// EmailRunAtCleared returns if the "email_run_at" field was cleared in this mutation.
+func (m *EventMutation) EmailRunAtCleared() bool {
+	_, ok := m.clearedFields[event.FieldEmailRunAt]
+	return ok
+}
+
+// ResetEmailRunAt resets all changes to the "email_run_at" field.
+func (m *EventMutation) ResetEmailRunAt() {
+	m.email_run_at = nil
+	delete(m.clearedFields, event.FieldEmailRunAt)
+}
+
 // SetMachine sets the "machine" field.
 func (m *EventMutation) SetMachine(b bool) {
 	m.machine = &b
@@ -47248,7 +47300,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -47284,6 +47336,9 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.occurred_at != nil {
 		fields = append(fields, event.FieldOccurredAt)
+	}
+	if m.email_run_at != nil {
+		fields = append(fields, event.FieldEmailRunAt)
 	}
 	if m.machine != nil {
 		fields = append(fields, event.FieldMachine)
@@ -47338,6 +47393,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.Properties()
 	case event.FieldOccurredAt:
 		return m.OccurredAt()
+	case event.FieldEmailRunAt:
+		return m.EmailRunAt()
 	case event.FieldMachine:
 		return m.Machine()
 	case event.FieldCaptured:
@@ -47385,6 +47442,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldProperties(ctx)
 	case event.FieldOccurredAt:
 		return m.OldOccurredAt(ctx)
+	case event.FieldEmailRunAt:
+		return m.OldEmailRunAt(ctx)
 	case event.FieldMachine:
 		return m.OldMachine(ctx)
 	case event.FieldCaptured:
@@ -47492,6 +47551,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOccurredAt(v)
 		return nil
+	case event.FieldEmailRunAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailRunAt(v)
+		return nil
 	case event.FieldMachine:
 		v, ok := value.(bool)
 		if !ok {
@@ -47595,6 +47661,9 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldProperties) {
 		fields = append(fields, event.FieldProperties)
 	}
+	if m.FieldCleared(event.FieldEmailRunAt) {
+		fields = append(fields, event.FieldEmailRunAt)
+	}
 	if m.FieldCleared(event.FieldBroadcastID) {
 		fields = append(fields, event.FieldBroadcastID)
 	}
@@ -47638,6 +47707,9 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldProperties:
 		m.ClearProperties()
+		return nil
+	case event.FieldEmailRunAt:
+		m.ClearEmailRunAt()
 		return nil
 	case event.FieldBroadcastID:
 		m.ClearBroadcastID()
@@ -47691,6 +47763,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldOccurredAt:
 		m.ResetOccurredAt()
+		return nil
+	case event.FieldEmailRunAt:
+		m.ResetEmailRunAt()
 		return nil
 	case event.FieldMachine:
 		m.ResetMachine()
@@ -54409,49 +54484,52 @@ func (m *InstanceStateMutation) ResetEdge(name string) error {
 // IntegrationMutation represents an operation that mutates the Integration nodes in the graph.
 type IntegrationMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *int64
-	created_at               *time.Time
-	updated_at               *time.Time
-	discarded_at             *time.Time
-	revision                 *int64
-	addrevision              *int64
-	name                     *string
-	channel                  *channels.Channel
-	provider                 *providers.Provider
-	config_encrypted         *string
-	preset                   *string
-	params_encrypted         *string
-	ingest_key               *string
-	enabled                  *bool
-	is_default               *bool
-	max_per_second           *int
-	addmax_per_second        *int
-	max_per_day              *int
-	addmax_per_day           *int
-	clearedFields            map[string]struct{}
-	workspace                *int64
-	clearedworkspace         bool
-	provider_limiter         *int64
-	clearedprovider_limiter  bool
-	provider_state           *int64
-	clearedprovider_state    bool
-	captured_messages        map[int64]struct{}
-	removedcaptured_messages map[int64]struct{}
-	clearedcaptured_messages bool
-	bindings                 map[int64]struct{}
-	removedbindings          map[int64]struct{}
-	clearedbindings          bool
-	start_tokens             map[int64]struct{}
-	removedstart_tokens      map[int64]struct{}
-	clearedstart_tokens      bool
-	envelopes                map[int64]struct{}
-	removedenvelopes         map[int64]struct{}
-	clearedenvelopes         bool
-	done                     bool
-	oldValue                 func(context.Context) (*Integration, error)
-	predicates               []predicate.Integration
+	op                        Op
+	typ                       string
+	id                        *int64
+	created_at                *time.Time
+	updated_at                *time.Time
+	discarded_at              *time.Time
+	revision                  *int64
+	addrevision               *int64
+	name                      *string
+	channel                   *channels.Channel
+	provider                  *providers.Provider
+	config_encrypted          *string
+	preset                    *string
+	params_encrypted          *string
+	ingest_key                *string
+	enabled                   *bool
+	is_default                *bool
+	max_per_second            *int
+	addmax_per_second         *int
+	max_per_day               *int
+	addmax_per_day            *int
+	clearedFields             map[string]struct{}
+	workspace                 *int64
+	clearedworkspace          bool
+	test_send_receipts        map[int64]struct{}
+	removedtest_send_receipts map[int64]struct{}
+	clearedtest_send_receipts bool
+	provider_limiter          *int64
+	clearedprovider_limiter   bool
+	provider_state            *int64
+	clearedprovider_state     bool
+	captured_messages         map[int64]struct{}
+	removedcaptured_messages  map[int64]struct{}
+	clearedcaptured_messages  bool
+	bindings                  map[int64]struct{}
+	removedbindings           map[int64]struct{}
+	clearedbindings           bool
+	start_tokens              map[int64]struct{}
+	removedstart_tokens       map[int64]struct{}
+	clearedstart_tokens       bool
+	envelopes                 map[int64]struct{}
+	removedenvelopes          map[int64]struct{}
+	clearedenvelopes          bool
+	done                      bool
+	oldValue                  func(context.Context) (*Integration, error)
+	predicates                []predicate.Integration
 }
 
 var _ ent.Mutation = (*IntegrationMutation)(nil)
@@ -55288,6 +55366,60 @@ func (m *IntegrationMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by ids.
+func (m *IntegrationMutation) AddTestSendReceiptIDs(ids ...int64) {
+	if m.test_send_receipts == nil {
+		m.test_send_receipts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.test_send_receipts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTestSendReceipts clears the "test_send_receipts" edge to the TestSendReceipt entity.
+func (m *IntegrationMutation) ClearTestSendReceipts() {
+	m.clearedtest_send_receipts = true
+}
+
+// TestSendReceiptsCleared reports if the "test_send_receipts" edge to the TestSendReceipt entity was cleared.
+func (m *IntegrationMutation) TestSendReceiptsCleared() bool {
+	return m.clearedtest_send_receipts
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (m *IntegrationMutation) RemoveTestSendReceiptIDs(ids ...int64) {
+	if m.removedtest_send_receipts == nil {
+		m.removedtest_send_receipts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.test_send_receipts, ids[i])
+		m.removedtest_send_receipts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTestSendReceipts returns the removed IDs of the "test_send_receipts" edge to the TestSendReceipt entity.
+func (m *IntegrationMutation) RemovedTestSendReceiptsIDs() (ids []int64) {
+	for id := range m.removedtest_send_receipts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TestSendReceiptsIDs returns the "test_send_receipts" edge IDs in the mutation.
+func (m *IntegrationMutation) TestSendReceiptsIDs() (ids []int64) {
+	for id := range m.test_send_receipts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTestSendReceipts resets all changes to the "test_send_receipts" edge.
+func (m *IntegrationMutation) ResetTestSendReceipts() {
+	m.test_send_receipts = nil
+	m.clearedtest_send_receipts = false
+	m.removedtest_send_receipts = nil
+}
+
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by id.
 func (m *IntegrationMutation) SetProviderLimiterID(id int64) {
 	m.provider_limiter = &id
@@ -56042,9 +56174,12 @@ func (m *IntegrationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *IntegrationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.workspace != nil {
 		edges = append(edges, integration.EdgeWorkspace)
+	}
+	if m.test_send_receipts != nil {
+		edges = append(edges, integration.EdgeTestSendReceipts)
 	}
 	if m.provider_limiter != nil {
 		edges = append(edges, integration.EdgeProviderLimiter)
@@ -56075,6 +56210,12 @@ func (m *IntegrationMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case integration.EdgeTestSendReceipts:
+		ids := make([]ent.Value, 0, len(m.test_send_receipts))
+		for id := range m.test_send_receipts {
+			ids = append(ids, id)
+		}
+		return ids
 	case integration.EdgeProviderLimiter:
 		if id := m.provider_limiter; id != nil {
 			return []ent.Value{*id}
@@ -56113,7 +56254,10 @@ func (m *IntegrationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *IntegrationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
+	if m.removedtest_send_receipts != nil {
+		edges = append(edges, integration.EdgeTestSendReceipts)
+	}
 	if m.removedcaptured_messages != nil {
 		edges = append(edges, integration.EdgeCapturedMessages)
 	}
@@ -56133,6 +56277,12 @@ func (m *IntegrationMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *IntegrationMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case integration.EdgeTestSendReceipts:
+		ids := make([]ent.Value, 0, len(m.removedtest_send_receipts))
+		for id := range m.removedtest_send_receipts {
+			ids = append(ids, id)
+		}
+		return ids
 	case integration.EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.removedcaptured_messages))
 		for id := range m.removedcaptured_messages {
@@ -56163,9 +56313,12 @@ func (m *IntegrationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *IntegrationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.clearedworkspace {
 		edges = append(edges, integration.EdgeWorkspace)
+	}
+	if m.clearedtest_send_receipts {
+		edges = append(edges, integration.EdgeTestSendReceipts)
 	}
 	if m.clearedprovider_limiter {
 		edges = append(edges, integration.EdgeProviderLimiter)
@@ -56194,6 +56347,8 @@ func (m *IntegrationMutation) EdgeCleared(name string) bool {
 	switch name {
 	case integration.EdgeWorkspace:
 		return m.clearedworkspace
+	case integration.EdgeTestSendReceipts:
+		return m.clearedtest_send_receipts
 	case integration.EdgeProviderLimiter:
 		return m.clearedprovider_limiter
 	case integration.EdgeProviderState:
@@ -56233,6 +56388,9 @@ func (m *IntegrationMutation) ResetEdge(name string) error {
 	switch name {
 	case integration.EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case integration.EdgeTestSendReceipts:
+		m.ResetTestSendReceipts()
 		return nil
 	case integration.EdgeProviderLimiter:
 		m.ResetProviderLimiter()
@@ -95204,6 +95362,733 @@ func (m *TagMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Tag edge %s", name)
 }
 
+// TestSendReceiptMutation represents an operation that mutates the TestSendReceipt nodes in the graph.
+type TestSendReceiptMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *int64
+	created_at         *time.Time
+	updated_at         *time.Time
+	destination_digest *string
+	provider_id_digest *string
+	clearedFields      map[string]struct{}
+	workspace          *int64
+	clearedworkspace   bool
+	integration        *int64
+	clearedintegration bool
+	done               bool
+	oldValue           func(context.Context) (*TestSendReceipt, error)
+	predicates         []predicate.TestSendReceipt
+}
+
+var _ ent.Mutation = (*TestSendReceiptMutation)(nil)
+
+// testsendreceiptOption allows management of the mutation configuration using functional options.
+type testsendreceiptOption func(*TestSendReceiptMutation)
+
+// newTestSendReceiptMutation creates new mutation for the TestSendReceipt entity.
+func newTestSendReceiptMutation(c config, op Op, opts ...testsendreceiptOption) *TestSendReceiptMutation {
+	m := &TestSendReceiptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTestSendReceipt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTestSendReceiptID sets the ID field of the mutation.
+func withTestSendReceiptID(id int64) testsendreceiptOption {
+	return func(m *TestSendReceiptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TestSendReceipt
+		)
+		m.oldValue = func(ctx context.Context) (*TestSendReceipt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TestSendReceipt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTestSendReceipt sets the old TestSendReceipt of the mutation.
+func withTestSendReceipt(node *TestSendReceipt) testsendreceiptOption {
+	return func(m *TestSendReceiptMutation) {
+		m.oldValue = func(context.Context) (*TestSendReceipt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TestSendReceiptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TestSendReceiptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TestSendReceipt entities.
+func (m *TestSendReceiptMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TestSendReceiptMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TestSendReceiptMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TestSendReceipt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *TestSendReceiptMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *TestSendReceiptMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *TestSendReceiptMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TestSendReceiptMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TestSendReceiptMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TestSendReceiptMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *TestSendReceiptMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *TestSendReceiptMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *TestSendReceiptMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetIntegrationID sets the "integration_id" field.
+func (m *TestSendReceiptMutation) SetIntegrationID(i int64) {
+	m.integration = &i
+}
+
+// IntegrationID returns the value of the "integration_id" field in the mutation.
+func (m *TestSendReceiptMutation) IntegrationID() (r int64, exists bool) {
+	v := m.integration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldIntegrationID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// ResetIntegrationID resets all changes to the "integration_id" field.
+func (m *TestSendReceiptMutation) ResetIntegrationID() {
+	m.integration = nil
+}
+
+// SetDestinationDigest sets the "destination_digest" field.
+func (m *TestSendReceiptMutation) SetDestinationDigest(s string) {
+	m.destination_digest = &s
+}
+
+// DestinationDigest returns the value of the "destination_digest" field in the mutation.
+func (m *TestSendReceiptMutation) DestinationDigest() (r string, exists bool) {
+	v := m.destination_digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDestinationDigest returns the old "destination_digest" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldDestinationDigest(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDestinationDigest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDestinationDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDestinationDigest: %w", err)
+	}
+	return oldValue.DestinationDigest, nil
+}
+
+// ResetDestinationDigest resets all changes to the "destination_digest" field.
+func (m *TestSendReceiptMutation) ResetDestinationDigest() {
+	m.destination_digest = nil
+}
+
+// SetProviderIDDigest sets the "provider_id_digest" field.
+func (m *TestSendReceiptMutation) SetProviderIDDigest(s string) {
+	m.provider_id_digest = &s
+}
+
+// ProviderIDDigest returns the value of the "provider_id_digest" field in the mutation.
+func (m *TestSendReceiptMutation) ProviderIDDigest() (r string, exists bool) {
+	v := m.provider_id_digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderIDDigest returns the old "provider_id_digest" field's value of the TestSendReceipt entity.
+// If the TestSendReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TestSendReceiptMutation) OldProviderIDDigest(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderIDDigest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderIDDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderIDDigest: %w", err)
+	}
+	return oldValue.ProviderIDDigest, nil
+}
+
+// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
+func (m *TestSendReceiptMutation) ClearProviderIDDigest() {
+	m.provider_id_digest = nil
+	m.clearedFields[testsendreceipt.FieldProviderIDDigest] = struct{}{}
+}
+
+// ProviderIDDigestCleared returns if the "provider_id_digest" field was cleared in this mutation.
+func (m *TestSendReceiptMutation) ProviderIDDigestCleared() bool {
+	_, ok := m.clearedFields[testsendreceipt.FieldProviderIDDigest]
+	return ok
+}
+
+// ResetProviderIDDigest resets all changes to the "provider_id_digest" field.
+func (m *TestSendReceiptMutation) ResetProviderIDDigest() {
+	m.provider_id_digest = nil
+	delete(m.clearedFields, testsendreceipt.FieldProviderIDDigest)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *TestSendReceiptMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[testsendreceipt.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *TestSendReceiptMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *TestSendReceiptMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *TestSendReceiptMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (m *TestSendReceiptMutation) ClearIntegration() {
+	m.clearedintegration = true
+	m.clearedFields[testsendreceipt.FieldIntegrationID] = struct{}{}
+}
+
+// IntegrationCleared reports if the "integration" edge to the Integration entity was cleared.
+func (m *TestSendReceiptMutation) IntegrationCleared() bool {
+	return m.clearedintegration
+}
+
+// IntegrationIDs returns the "integration" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// IntegrationID instead. It exists only for internal usage by the builders.
+func (m *TestSendReceiptMutation) IntegrationIDs() (ids []int64) {
+	if id := m.integration; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetIntegration resets all changes to the "integration" edge.
+func (m *TestSendReceiptMutation) ResetIntegration() {
+	m.integration = nil
+	m.clearedintegration = false
+}
+
+// Where appends a list predicates to the TestSendReceiptMutation builder.
+func (m *TestSendReceiptMutation) Where(ps ...predicate.TestSendReceipt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TestSendReceiptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TestSendReceiptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TestSendReceipt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TestSendReceiptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TestSendReceiptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TestSendReceipt).
+func (m *TestSendReceiptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TestSendReceiptMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, testsendreceipt.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, testsendreceipt.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, testsendreceipt.FieldWorkspaceID)
+	}
+	if m.integration != nil {
+		fields = append(fields, testsendreceipt.FieldIntegrationID)
+	}
+	if m.destination_digest != nil {
+		fields = append(fields, testsendreceipt.FieldDestinationDigest)
+	}
+	if m.provider_id_digest != nil {
+		fields = append(fields, testsendreceipt.FieldProviderIDDigest)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TestSendReceiptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case testsendreceipt.FieldCreatedAt:
+		return m.CreatedAt()
+	case testsendreceipt.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case testsendreceipt.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case testsendreceipt.FieldIntegrationID:
+		return m.IntegrationID()
+	case testsendreceipt.FieldDestinationDigest:
+		return m.DestinationDigest()
+	case testsendreceipt.FieldProviderIDDigest:
+		return m.ProviderIDDigest()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TestSendReceiptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case testsendreceipt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case testsendreceipt.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case testsendreceipt.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case testsendreceipt.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	case testsendreceipt.FieldDestinationDigest:
+		return m.OldDestinationDigest(ctx)
+	case testsendreceipt.FieldProviderIDDigest:
+		return m.OldProviderIDDigest(ctx)
+	}
+	return nil, fmt.Errorf("unknown TestSendReceipt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TestSendReceiptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case testsendreceipt.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case testsendreceipt.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case testsendreceipt.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case testsendreceipt.FieldIntegrationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationID(v)
+		return nil
+	case testsendreceipt.FieldDestinationDigest:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDestinationDigest(v)
+		return nil
+	case testsendreceipt.FieldProviderIDDigest:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderIDDigest(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TestSendReceipt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TestSendReceiptMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TestSendReceiptMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TestSendReceiptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown TestSendReceipt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TestSendReceiptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(testsendreceipt.FieldProviderIDDigest) {
+		fields = append(fields, testsendreceipt.FieldProviderIDDigest)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TestSendReceiptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TestSendReceiptMutation) ClearField(name string) error {
+	switch name {
+	case testsendreceipt.FieldProviderIDDigest:
+		m.ClearProviderIDDigest()
+		return nil
+	}
+	return fmt.Errorf("unknown TestSendReceipt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TestSendReceiptMutation) ResetField(name string) error {
+	switch name {
+	case testsendreceipt.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case testsendreceipt.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case testsendreceipt.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case testsendreceipt.FieldIntegrationID:
+		m.ResetIntegrationID()
+		return nil
+	case testsendreceipt.FieldDestinationDigest:
+		m.ResetDestinationDigest()
+		return nil
+	case testsendreceipt.FieldProviderIDDigest:
+		m.ResetProviderIDDigest()
+		return nil
+	}
+	return fmt.Errorf("unknown TestSendReceipt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TestSendReceiptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, testsendreceipt.EdgeWorkspace)
+	}
+	if m.integration != nil {
+		edges = append(edges, testsendreceipt.EdgeIntegration)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TestSendReceiptMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case testsendreceipt.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case testsendreceipt.EdgeIntegration:
+		if id := m.integration; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TestSendReceiptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TestSendReceiptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TestSendReceiptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, testsendreceipt.EdgeWorkspace)
+	}
+	if m.clearedintegration {
+		edges = append(edges, testsendreceipt.EdgeIntegration)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TestSendReceiptMutation) EdgeCleared(name string) bool {
+	switch name {
+	case testsendreceipt.EdgeWorkspace:
+		return m.clearedworkspace
+	case testsendreceipt.EdgeIntegration:
+		return m.clearedintegration
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TestSendReceiptMutation) ClearEdge(name string) error {
+	switch name {
+	case testsendreceipt.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case testsendreceipt.EdgeIntegration:
+		m.ClearIntegration()
+		return nil
+	}
+	return fmt.Errorf("unknown TestSendReceipt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TestSendReceiptMutation) ResetEdge(name string) error {
+	switch name {
+	case testsendreceipt.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case testsendreceipt.EdgeIntegration:
+		m.ResetIntegration()
+		return nil
+	}
+	return fmt.Errorf("unknown TestSendReceipt edge %s", name)
+}
+
 // TrackedLinkMutation represents an operation that mutates the TrackedLink nodes in the graph.
 type TrackedLinkMutation struct {
 	config
@@ -105309,6 +106194,9 @@ type WorkspaceMutation struct {
 	integrations                             map[int64]struct{}
 	removedintegrations                      map[int64]struct{}
 	clearedintegrations                      bool
+	test_send_receipts                       map[int64]struct{}
+	removedtest_send_receipts                map[int64]struct{}
+	clearedtest_send_receipts                bool
 	sending_domains                          map[int64]struct{}
 	removedsending_domains                   map[int64]struct{}
 	clearedsending_domains                   bool
@@ -107947,6 +108835,60 @@ func (m *WorkspaceMutation) ResetIntegrations() {
 	m.integrations = nil
 	m.clearedintegrations = false
 	m.removedintegrations = nil
+}
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by ids.
+func (m *WorkspaceMutation) AddTestSendReceiptIDs(ids ...int64) {
+	if m.test_send_receipts == nil {
+		m.test_send_receipts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.test_send_receipts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTestSendReceipts clears the "test_send_receipts" edge to the TestSendReceipt entity.
+func (m *WorkspaceMutation) ClearTestSendReceipts() {
+	m.clearedtest_send_receipts = true
+}
+
+// TestSendReceiptsCleared reports if the "test_send_receipts" edge to the TestSendReceipt entity was cleared.
+func (m *WorkspaceMutation) TestSendReceiptsCleared() bool {
+	return m.clearedtest_send_receipts
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (m *WorkspaceMutation) RemoveTestSendReceiptIDs(ids ...int64) {
+	if m.removedtest_send_receipts == nil {
+		m.removedtest_send_receipts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.test_send_receipts, ids[i])
+		m.removedtest_send_receipts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTestSendReceipts returns the removed IDs of the "test_send_receipts" edge to the TestSendReceipt entity.
+func (m *WorkspaceMutation) RemovedTestSendReceiptsIDs() (ids []int64) {
+	for id := range m.removedtest_send_receipts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TestSendReceiptsIDs returns the "test_send_receipts" edge IDs in the mutation.
+func (m *WorkspaceMutation) TestSendReceiptsIDs() (ids []int64) {
+	for id := range m.test_send_receipts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTestSendReceipts resets all changes to the "test_send_receipts" edge.
+func (m *WorkspaceMutation) ResetTestSendReceipts() {
+	m.test_send_receipts = nil
+	m.clearedtest_send_receipts = false
+	m.removedtest_send_receipts = nil
 }
 
 // AddSendingDomainIDs adds the "sending_domains" edge to the SendingDomain entity by ids.
@@ -111632,7 +112574,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 72)
+	edges := make([]string, 0, 73)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -111686,6 +112628,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.integrations != nil {
 		edges = append(edges, workspace.EdgeIntegrations)
+	}
+	if m.test_send_receipts != nil {
+		edges = append(edges, workspace.EdgeTestSendReceipts)
 	}
 	if m.sending_domains != nil {
 		edges = append(edges, workspace.EdgeSendingDomains)
@@ -111961,6 +112906,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 	case workspace.EdgeIntegrations:
 		ids := make([]ent.Value, 0, len(m.integrations))
 		for id := range m.integrations {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeTestSendReceipts:
+		ids := make([]ent.Value, 0, len(m.test_send_receipts))
+		for id := range m.test_send_receipts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -112292,7 +113243,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 72)
+	edges := make([]string, 0, 73)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -112346,6 +113297,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedintegrations != nil {
 		edges = append(edges, workspace.EdgeIntegrations)
+	}
+	if m.removedtest_send_receipts != nil {
+		edges = append(edges, workspace.EdgeTestSendReceipts)
 	}
 	if m.removedsending_domains != nil {
 		edges = append(edges, workspace.EdgeSendingDomains)
@@ -112618,6 +113572,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 	case workspace.EdgeIntegrations:
 		ids := make([]ent.Value, 0, len(m.removedintegrations))
 		for id := range m.removedintegrations {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeTestSendReceipts:
+		ids := make([]ent.Value, 0, len(m.removedtest_send_receipts))
+		for id := range m.removedtest_send_receipts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -112945,7 +113905,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 72)
+	edges := make([]string, 0, 73)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -112999,6 +113959,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedintegrations {
 		edges = append(edges, workspace.EdgeIntegrations)
+	}
+	if m.clearedtest_send_receipts {
+		edges = append(edges, workspace.EdgeTestSendReceipts)
 	}
 	if m.clearedsending_domains {
 		edges = append(edges, workspace.EdgeSendingDomains)
@@ -113205,6 +114168,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedoauth_codes
 	case workspace.EdgeIntegrations:
 		return m.clearedintegrations
+	case workspace.EdgeTestSendReceipts:
+		return m.clearedtest_send_receipts
 	case workspace.EdgeSendingDomains:
 		return m.clearedsending_domains
 	case workspace.EdgeJoinDomains:
@@ -113385,6 +114350,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeIntegrations:
 		m.ResetIntegrations()
+		return nil
+	case workspace.EdgeTestSendReceipts:
+		m.ResetTestSendReceipts()
 		return nil
 	case workspace.EdgeSendingDomains:
 		m.ResetSendingDomains()

@@ -23,10 +23,10 @@ func hardBounce(workspaceID, contactID int64, email, dedupID string) *events.Ema
 	}
 }
 
-// suppressJob is the suppression consumer's job for a hard bounce of email, as Publish inserts it.
-func suppressJob(t *testing.T, workspaceID, contactID int64, email, id string) jobs.SuppressEventArgs {
+// webhookJob is the webhooks consumer's job for a hard bounce of email, as Publish inserts it.
+func webhookJob(t *testing.T, workspaceID, contactID int64, email, id string) jobs.WebhookEventArgs {
 	t.Helper()
-	return jobs.SuppressEventArgs{
+	return jobs.WebhookEventArgs{
 		ID: id, Name: systemevent.EmailBounced, Version: 1, WorkspaceID: workspaceID,
 		Data: dataFor(t, hardBounce(workspaceID, contactID, email, id)),
 	}
@@ -37,10 +37,10 @@ func suppressJob(t *testing.T, workspaceID, contactID int64, email, id string) j
 func TestPurgeEventJobsRemovesTheJobsThatNameTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	kind := jobs.SuppressEventArgs{}.Kind()
+	kind := jobs.WebhookEventArgs{}.Kind()
 	publishAlone(t, env, hardBounce(fixtures.InitechID, fixtures.ContactErasableID, "queued@example.com", "queued"))
-	env.EnqueueDiscardedJob(t, suppressJob(t, fixtures.InitechID, 0, "ERASABLE@example.com", "discarded"))
-	env.EnqueueRunningJob(t, suppressJob(t, fixtures.InitechID, fixtures.ContactErasableID, "running@example.com", "running"))
+	env.EnqueueDiscardedJob(t, webhookJob(t, fixtures.InitechID, 0, "ERASABLE@example.com", "discarded"))
+	env.EnqueueRunningJob(t, webhookJob(t, fixtures.InitechID, fixtures.ContactErasableID, "running@example.com", "running"))
 	publishAlone(t, env, hardBounce(fixtures.InitechID, 0, "someone-else@example.com", "other-contact"))
 	publishAlone(t, env, hardBounce(fixtures.AcmeID, 0, "erasable@example.com", "other-workspace"))
 	before := env.EventJobs(t, kind)
@@ -53,8 +53,6 @@ func TestPurgeEventJobsRemovesTheJobsThatNameTheContact(t *testing.T) {
 
 	left := lo.Map(env.EventJobs(t, kind), func(e events.Envelope, _ int) string { return e.SourceID() })
 	assert.ElementsMatch(t, []string{"running", "email.bounced:other-contact", "email.bounced:other-workspace"}, left)
-	fanOuts := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.SourceID() })
-	assert.ElementsMatch(t, []string{"email.bounced:other-contact", "email.bounced:other-workspace"}, fanOuts, "every event kind is purged, the webhooks fan-out included")
 }
 
 // Only an event that names a Contact is purged: an Invitation names a person the Workspace invites

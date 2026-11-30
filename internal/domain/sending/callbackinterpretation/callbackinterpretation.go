@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
@@ -58,8 +59,9 @@ type Tx struct {
 	Integration *ent.Integration
 	// Preset is the name of the Preset that parsed the request: the provider an email delivery
 	// Event names.
-	Preset string
-	Now    time.Time
+	Preset               string
+	reportsEmailDelivery bool
+	Now                  time.Time
 
 	after *[]func(context.Context)
 	// queue queues a job in the transaction: a notice deferred until its message is committed.
@@ -156,9 +158,22 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	}
 	interp := m.interpreterFor(row.Channel)
 	var after []func(context.Context)
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer) error {
+	var keys []int64
+	switch row.Channel {
+	case channels.Email:
+		for i := range res.Notices {
+			n := &res.Notices[i]
+			if n.Channel == preset.Channel(channels.Email) {
+				keys = append(keys, suppressions.EmailLockKey(s, n.Destination))
+			}
+		}
+	case channels.SMS, channels.Telegram: // Neither channel tracks email bounce runs.
+	}
+	p, known := m.integ.Presets().Get(presetName)
+	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
+		ts := l.Scope()
 		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: known && p.ReportsEmailDelivery(), Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {

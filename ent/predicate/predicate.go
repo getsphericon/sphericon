@@ -267,6 +267,9 @@ type Suppression func(*sql.Selector)
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)
 
+// TestSendReceipt is the predicate function for testsendreceipt builders.
+type TestSendReceipt func(*sql.Selector)
+
 // TrackedLink is the predicate function for trackedlink builders.
 type TrackedLink func(*sql.Selector)
 

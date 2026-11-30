@@ -64,6 +64,8 @@ type Integration struct {
 type IntegrationEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// TestSendReceipts holds the value of the test_send_receipts edge.
+	TestSendReceipts []*TestSendReceipt `json:"test_send_receipts,omitempty"`
 	// ProviderLimiter holds the value of the provider_limiter edge.
 	ProviderLimiter *ProviderLimiter `json:"provider_limiter,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
@@ -78,7 +80,7 @@ type IntegrationEdges struct {
 	Envelopes []*SendingDomainEnvelope `json:"envelopes,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -92,12 +94,21 @@ func (e IntegrationEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// TestSendReceiptsOrErr returns the TestSendReceipts value or an error if the edge
+// was not loaded in eager-loading.
+func (e IntegrationEdges) TestSendReceiptsOrErr() ([]*TestSendReceipt, error) {
+	if e.loadedTypes[1] {
+		return e.TestSendReceipts, nil
+	}
+	return nil, &NotLoadedError{edge: "test_send_receipts"}
+}
+
 // ProviderLimiterOrErr returns the ProviderLimiter value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e IntegrationEdges) ProviderLimiterOrErr() (*ProviderLimiter, error) {
 	if e.ProviderLimiter != nil {
 		return e.ProviderLimiter, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: providerlimiter.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_limiter"}
@@ -108,7 +119,7 @@ func (e IntegrationEdges) ProviderLimiterOrErr() (*ProviderLimiter, error) {
 func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: integrationproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -117,7 +128,7 @@ func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -126,7 +137,7 @@ func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // BindingsOrErr returns the Bindings value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.Bindings, nil
 	}
 	return nil, &NotLoadedError{edge: "bindings"}
@@ -135,7 +146,7 @@ func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
 // StartTokensOrErr returns the StartTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.StartTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "start_tokens"}
@@ -144,7 +155,7 @@ func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
 // EnvelopesOrErr returns the Envelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) EnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.Envelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "envelopes"}
@@ -300,6 +311,11 @@ func (_m *Integration) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the Integration entity.
 func (_m *Integration) QueryWorkspace() *WorkspaceQuery {
 	return NewIntegrationClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryTestSendReceipts queries the "test_send_receipts" edge of the Integration entity.
+func (_m *Integration) QueryTestSendReceipts() *TestSendReceiptQuery {
+	return NewIntegrationClient(_m.config).QueryTestSendReceipts(_m)
 }
 
 // QueryProviderLimiter queries the "provider_limiter" edge of the Integration entity.

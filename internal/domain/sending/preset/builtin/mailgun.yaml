@@ -2,6 +2,7 @@
 version: 1
 name: mailgun
 description: Mailgun delivered, failed, rejected and complained event webhooks, signed with the account's webhook signing key.
+reports: [bounce, complaint, delivery, delay, drop]
 params:
   type: object
   required: [signing_key]
@@ -48,7 +49,7 @@ transform: |
   | ($e["delivery-status"].description // $e["delivery-status"].message // $e.reason) as $why
   | def notice($kind; $reason):
       if $to | contains("@")
-      then [{id: $e.id, destination: $to, kind: $kind, sending_domain: $domain, message_id: $mid, reason: $reason} | keep]
+      then [{id: $e.id, destination: $to, kind: $kind, test_send: (try ($e["user-variables"]["sphericon-origin"] == "test") catch false), sending_domain: $domain, message_id: $mid, reason: $reason} | keep]
       else [] end;
   def bounce($hard): notice("bounce"; $why) | map(. + {hard: $hard});
   if $e.event == "complained" then notice("complaint"; null)

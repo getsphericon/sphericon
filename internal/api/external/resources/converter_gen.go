@@ -2456,6 +2456,8 @@ func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) e
 	case suppression.ReasonComplaint:
 		externalapiSuppressionReason = external.SuppressionReasonComplaint
 	// Skipped ReasonManual(manual) -> SuppressionReasonManual(manual) because it duplicates DefaultReason(manual) -> SuppressionReasonManual(manual)
+	case suppression.ReasonSoftBounceRun:
+		externalapiSuppressionReason = external.SuppressionReasonSoftBounceRun
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

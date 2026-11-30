@@ -2,6 +2,7 @@
 version: 1
 name: telegram
 description: The updates of a Workspace's Telegram bot, authenticated with the webhook's secret token. Fixed to every Telegram integration, which sets it up itself.
+reports: []
 params:
   type: object
   required: [secret]

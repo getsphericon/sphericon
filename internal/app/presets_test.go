@@ -16,6 +16,7 @@ import (
 
 const customPreset = `version: 1
 name: acme-relay
+reports: []
 params: {type: object}
 verify: {kind: standard_webhooks, secret: secret}
 transform: "[]"

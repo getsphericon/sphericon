@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../preset.schema.json
 version: 1
 name: header-hmac
+reports: []
 params:
   type: object
   required: [secret]

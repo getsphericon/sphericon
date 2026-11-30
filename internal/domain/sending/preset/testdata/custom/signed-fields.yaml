@@ -2,6 +2,7 @@
 # The signature kinds that sign over a header and over body fields.
 version: 1
 name: signed-fields
+reports: [complaint]
 params:
   type: object
   properties:

@@ -29049,7 +29049,7 @@
       },
       "SuppressionReason": {
         "type": "string",
-        "enum": ["bounce", "complaint", "manual"],
+        "enum": ["bounce", "soft_bounce_run", "complaint", "manual"],
         "description": "Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a\nsuppression: it is a separate, per-source opt-out."
       },
       "SystemEventAction": {

@@ -58,7 +58,7 @@ type Module struct {
 // download link; stops records the opt-outs its rows bring on every Channel, each with its effects
 // as any opt-out has them; now is the Instance clock, which also stamps its Suppressions' module.
 func New(bus *events.Bus, people *contacts.Module, members *memberships.Module, links *downloadlinks.Module, stops *channelstop.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, contacts: people, members: members, links: links, stops: stops, suppressions: suppressions.New(now), now: now}
+	return &Module{bus: bus, contacts: people, members: members, links: links, stops: stops, suppressions: suppressions.New(bus, now), now: now}
 }
 
 // View is an import as a Member sees it: its row, the mapping it reads its file by (the saved one,

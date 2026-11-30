@@ -1,6 +1,6 @@
 // Package suppressions is the one place Suppression rows are written, listed and removed
 // (ADR 0015, GLOSSARY "Suppression"): the hard, global do-not-send registry keyed by
-// (channel, destination). The suppression job, the manual add and the site handlers all
+// (channel, destination). Delivery notice subscribers and manual additions both
 // go through it, so the "insert, ignore on conflict" statement exists once. Unsubscribe
 // and confirm stay in consent; eligibility reads Suppression with its own SQL.
 package suppressions
@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
@@ -39,10 +41,8 @@ var (
 	ErrNotFound = validation.NotFound("suppression: not found", i18n.ErrorsSuppressionNotFound)
 )
 
-// ForEvent is the rule that decides whether a delivery event suppresses its address, and
-// why: a complaint (systemevent.EmailComplained) always does, a bounce (systemevent.EmailBounced)
-// only when hard (bounceKind systemevent.BounceKindHard; a soft one, such as a full mailbox, is
-// temporary), anything else never. Unsubscribe is not a Suppression (ADR 0001).
+// ForEvent identifies the notices that immediately suppress their destination. A soft
+// bounce instead contributes to a run when its code concerns the recipient (ADR 0186).
 func ForEvent(name, bounceKind string) (entsuppression.Reason, bool) {
 	switch name {
 	case systemevent.EmailComplained:
@@ -60,10 +60,16 @@ func ForEvent(name, bounceKind string) (entsuppression.Reason, bool) {
 // Module adds, lists and lifts the Suppressions of a Workspace.
 type Module struct {
 	now func() time.Time
+	bus *events.Bus
 }
 
 // New builds the Suppressions module over the Instance clock, which stamps a lift.
-func New(now func() time.Time) *Module { return &Module{now: now} }
+func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
+
+// EmailLockKey serializes a recipient's delivery facts and lifts in their Workspace.
+func EmailLockKey(s *ent.Scoped, address string) int64 {
+	return postgres.DestinationKey("suppression", s.WorkspaceID(), string(channels.Email), emailcase.Of(address))
+}
 
 // Entry is one Suppression to add. ContactID is the Contact the destination belongs
 // to, when known (display only); zero means none. Channel is email when empty.
@@ -148,8 +154,7 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	if channel == "" {
 		channel = channels.Email
 	}
-	// Someone typed it: the address must be one (the suppression job's addresses come from
-	// providers), and a number is stored in E.164, read with the country code it must carry.
+	// Someone typed it: validate the address, or normalize the phone number with its country code.
 	switch channel {
 	case channels.Email:
 		address, err := validation.Email(fieldname.Destination, destination)
@@ -205,6 +210,17 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
+	switch row.Channel {
+	case channels.Email:
+		return m.bus.WithinDestinationLockTx(ctx, s, []int64{EmailLockKey(s, row.Destination)}, func(l *ent.DestinationLocked) error {
+			return m.lift(ctx, l.Scope(), row)
+		})
+	case channels.SMS, channels.Telegram: // These lifts need no email destination lock.
+	}
+	return m.lift(ctx, s, row)
+}
+
+func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) error {
 	lifted := entsuppression.ID(row.ID)
 	switch row.Channel {
 	case channels.SMS:
@@ -215,7 +231,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	case channels.Email, channels.Telegram: // Lift only the selected row.
 	}
 	at := m.now()
-	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.Suppression().Update().
 			Where(lifted, entsuppression.LiftedAtIsNil()).
 			SetLiftedAt(at).

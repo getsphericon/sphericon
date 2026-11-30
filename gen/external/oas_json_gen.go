@@ -58765,6 +58765,8 @@ func (s *SuppressionReason) Decode(d *jx.Decoder) error {
 	switch SuppressionReason(v) {
 	case SuppressionReasonBounce:
 		*s = SuppressionReasonBounce
+	case SuppressionReasonSoftBounceRun:
+		*s = SuppressionReasonSoftBounceRun
 	case SuppressionReasonComplaint:
 		*s = SuppressionReasonComplaint
 	case SuppressionReasonManual:

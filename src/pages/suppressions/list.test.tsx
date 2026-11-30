@@ -58,6 +58,7 @@ test('lists suppressed addresses with their reason', async () => {
       suppression({ contactId: testId(7) }),
       suppression({ id: testId(2), destination: 'angry@example.com', reason: 'complaint' }),
       suppression({ id: testId(3), destination: 'manual@example.com', reason: 'manual' }),
+      suppression({ id: testId(4), destination: 'full@example.com', reason: 'soft_bounce_run' }),
     ]),
   )
   const { screen, router } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
@@ -68,6 +69,9 @@ test('lists suppressed addresses with their reason', async () => {
   expect(screen.getByRole('link', { name: 'manual@example.com' }).query()).toBeNull()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Complaint', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Repeated soft bounces', { exact: true }))
+    .toBeInTheDocument()
   await screen.getByText('Manual', { exact: true }).click()
   expect(router.state.location.pathname).toBe('/workspaces/TestWs01/suppressions')
   await screen.getByText('Bounced', { exact: true }).click()

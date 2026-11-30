@@ -36,7 +36,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	ctx := t.Context()
 	later := time.Now().Add(7 * 24 * time.Hour)
 	for _, ws := range []int64{fixtures.InitechID, fixtures.AcmeID} {
-		env.EnqueueJob(t, suppressJob(t, ws, 0, "bounced@example.com", "bounce"))
+		env.EnqueueJob(t, webhookJob(t, ws, 0, "bounced@example.com", "bounce"))
 		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, EventName: "x", DeliveryID: "d", Body: []byte(`{"data":{"email":"bounced@example.com"}}`)})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
@@ -47,12 +47,12 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
 	}))
 
-	suppress := workspacesOfJobs(t, env, jobs.SuppressEventArgs{}.Kind())
+	webhooks := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
 	prunes := env.JobsOf(t, jobs.PruneEventsArgs{}.Kind())
-	assert.Equal(t, []int64{fixtures.AcmeID}, suppress, "a waiting event job goes")
+	assert.Equal(t, []int64{fixtures.AcmeID}, webhooks, "a waiting event job goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")
 	assert.Equal(t, []int64{fixtures.InitechID}, steps, "a running job is left to finish")

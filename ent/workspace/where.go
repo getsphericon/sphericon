@@ -2097,6 +2097,29 @@ func HasIntegrationsWith(preds ...predicate.Integration) predicate.Workspace {
 	})
 }
 
+// HasTestSendReceipts applies the HasEdge predicate on the "test_send_receipts" edge.
+func HasTestSendReceipts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TestSendReceiptsTable, TestSendReceiptsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTestSendReceiptsWith applies the HasEdge predicate on the "test_send_receipts" edge with a given conditions (other predicates).
+func HasTestSendReceiptsWith(preds ...predicate.TestSendReceipt) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newTestSendReceiptsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSendingDomains applies the HasEdge predicate on the "sending_domains" edge.
 func HasSendingDomains() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

@@ -49,6 +49,7 @@ func FuzzParseAnswersWithAPresetOrAnError(f *testing.F) {
 const passThrough = `
 version: 1
 name: pass-through
+reports: []
 params: {type: object, properties: {token: {type: string, writeOnly: true}}}
 verify: {kind: token, secret: token, header: X-Token}
 transform: .body

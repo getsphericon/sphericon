@@ -102,6 +102,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
@@ -298,6 +299,8 @@ type Client struct {
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
+	TestSendReceipt *TestSendReceiptClient
 	// TrackedLink is the client for interacting with the TrackedLink builders.
 	TrackedLink *TrackedLinkClient
 	// TrackingDomain is the client for interacting with the TrackingDomain builders.
@@ -422,6 +425,7 @@ func (c *Client) init() {
 	c.StartToken = NewStartTokenClient(c.config)
 	c.Suppression = NewSuppressionClient(c.config)
 	c.Tag = NewTagClient(c.config)
+	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
 	c.TrackedLink = NewTrackedLinkClient(c.config)
 	c.TrackingDomain = NewTrackingDomainClient(c.config)
 	c.TrackingHostChange = NewTrackingHostChangeClient(c.config)
@@ -614,6 +618,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
+		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
 		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
@@ -733,6 +738,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
+		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
 		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
@@ -796,9 +802,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -829,9 +836,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1014,6 +1022,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Suppression.mutate(ctx, m)
 	case *TagMutation:
 		return c.Tag.mutate(ctx, m)
+	case *TestSendReceiptMutation:
+		return c.TestSendReceipt.mutate(ctx, m)
 	case *TrackedLinkMutation:
 		return c.TrackedLink.mutate(ctx, m)
 	case *TrackingDomainMutation:
@@ -9122,6 +9132,22 @@ func (c *IntegrationClient) QueryWorkspace(_m *Integration) *WorkspaceQuery {
 	return query
 }
 
+// QueryTestSendReceipts queries the test_send_receipts edge of a Integration.
+func (c *IntegrationClient) QueryTestSendReceipts(_m *Integration) *TestSendReceiptQuery {
+	query := (&TestSendReceiptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(testsendreceipt.Table, testsendreceipt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, integration.TestSendReceiptsTable, integration.TestSendReceiptsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryProviderLimiter queries the provider_limiter edge of a Integration.
 func (c *IntegrationClient) QueryProviderLimiter(_m *Integration) *ProviderLimiterQuery {
 	query := (&ProviderLimiterClient{config: c.config}).Query()
@@ -15918,6 +15944,171 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 	}
 }
 
+// TestSendReceiptClient is a client for the TestSendReceipt schema.
+type TestSendReceiptClient struct {
+	config
+}
+
+// NewTestSendReceiptClient returns a client for the TestSendReceipt from the given config.
+func NewTestSendReceiptClient(c config) *TestSendReceiptClient {
+	return &TestSendReceiptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `testsendreceipt.Hooks(f(g(h())))`.
+func (c *TestSendReceiptClient) Use(hooks ...Hook) {
+	c.hooks.TestSendReceipt = append(c.hooks.TestSendReceipt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `testsendreceipt.Intercept(f(g(h())))`.
+func (c *TestSendReceiptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TestSendReceipt = append(c.inters.TestSendReceipt, interceptors...)
+}
+
+// Create returns a builder for creating a TestSendReceipt entity.
+func (c *TestSendReceiptClient) Create() *TestSendReceiptCreate {
+	mutation := newTestSendReceiptMutation(c.config, OpCreate)
+	return &TestSendReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TestSendReceipt entities.
+func (c *TestSendReceiptClient) CreateBulk(builders ...*TestSendReceiptCreate) *TestSendReceiptCreateBulk {
+	return &TestSendReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TestSendReceiptClient) MapCreateBulk(slice any, setFunc func(*TestSendReceiptCreate, int)) *TestSendReceiptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TestSendReceiptCreateBulk{err: fmt.Errorf("calling to TestSendReceiptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TestSendReceiptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TestSendReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TestSendReceipt.
+func (c *TestSendReceiptClient) Update() *TestSendReceiptUpdate {
+	mutation := newTestSendReceiptMutation(c.config, OpUpdate)
+	return &TestSendReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TestSendReceiptClient) UpdateOne(_m *TestSendReceipt) *TestSendReceiptUpdateOne {
+	mutation := newTestSendReceiptMutation(c.config, OpUpdateOne, withTestSendReceipt(_m))
+	return &TestSendReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TestSendReceiptClient) UpdateOneID(id int64) *TestSendReceiptUpdateOne {
+	mutation := newTestSendReceiptMutation(c.config, OpUpdateOne, withTestSendReceiptID(id))
+	return &TestSendReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TestSendReceipt.
+func (c *TestSendReceiptClient) Delete() *TestSendReceiptDelete {
+	mutation := newTestSendReceiptMutation(c.config, OpDelete)
+	return &TestSendReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TestSendReceiptClient) DeleteOne(_m *TestSendReceipt) *TestSendReceiptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TestSendReceiptClient) DeleteOneID(id int64) *TestSendReceiptDeleteOne {
+	builder := c.Delete().Where(testsendreceipt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TestSendReceiptDeleteOne{builder}
+}
+
+// Query returns a query builder for TestSendReceipt.
+func (c *TestSendReceiptClient) Query() *TestSendReceiptQuery {
+	return &TestSendReceiptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTestSendReceipt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TestSendReceipt entity by its id.
+func (c *TestSendReceiptClient) Get(ctx context.Context, id int64) (*TestSendReceipt, error) {
+	return c.Query().Where(testsendreceipt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TestSendReceiptClient) GetX(ctx context.Context, id int64) *TestSendReceipt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a TestSendReceipt.
+func (c *TestSendReceiptClient) QueryWorkspace(_m *TestSendReceipt) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(testsendreceipt.Table, testsendreceipt.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, testsendreceipt.WorkspaceTable, testsendreceipt.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegration queries the integration edge of a TestSendReceipt.
+func (c *TestSendReceiptClient) QueryIntegration(_m *TestSendReceipt) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(testsendreceipt.Table, testsendreceipt.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, testsendreceipt.IntegrationTable, testsendreceipt.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TestSendReceiptClient) Hooks() []Hook {
+	return c.hooks.TestSendReceipt
+}
+
+// Interceptors returns the client interceptors.
+func (c *TestSendReceiptClient) Interceptors() []Interceptor {
+	return c.inters.TestSendReceipt
+}
+
+func (c *TestSendReceiptClient) mutate(ctx context.Context, m *TestSendReceiptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TestSendReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TestSendReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TestSendReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TestSendReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TestSendReceipt mutation op: %q", m.Op())
+	}
+}
+
 // TrackedLinkClient is a client for the TrackedLink schema.
 type TrackedLinkClient struct {
 	config
@@ -18177,6 +18368,22 @@ func (c *WorkspaceClient) QueryIntegrations(_m *Workspace) *IntegrationQuery {
 	return query
 }
 
+// QueryTestSendReceipts queries the test_send_receipts edge of a Workspace.
+func (c *WorkspaceClient) QueryTestSendReceipts(_m *Workspace) *TestSendReceiptQuery {
+	query := (&TestSendReceiptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(testsendreceipt.Table, testsendreceipt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TestSendReceiptsTable, workspace.TestSendReceiptsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendingDomains queries the sending_domains edge of a Workspace.
 func (c *WorkspaceClient) QuerySendingDomains(_m *Workspace) *SendingDomainQuery {
 	query := (&SendingDomainClient{config: c.config}).Query()
@@ -19237,9 +19444,9 @@ type (
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Hook
+		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationAuthor,
@@ -19261,9 +19468,9 @@ type (
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Interceptor
+		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

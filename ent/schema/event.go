@@ -87,6 +87,13 @@ func (Event) Fields() []ent.Field {
 		// the same projection as the keys of the same name in properties, which segment
 		// conditions read. Typed columns, so a query states them with ent's predicates.
 		//
+		// The time of a delivery or qualifying soft bounce used to order a Destination's run:
+		// the message's sending time when known, otherwise the time of the notice (ADR 0186).
+		field.Time("email_run_at").
+			Annotations(Attribute(reasonHistory)).
+			Optional().
+			Nillable().
+			Immutable(),
 		// An open or click made by software (ADR 0053, GLOSSARY: Machine engagement): in the log,
 		// in no count.
 		field.Bool("machine").
@@ -163,6 +170,9 @@ func (Event) Indexes() []ent.Index {
 		// subscriptions by day): a Workspace's Events of an action in [since, until), so a report
 		// reads its window, not the Workspace's whole history.
 		index.Fields("workspace_id", "action", "occurred_at"),
+		// Counts a Destination's qualifying soft bounces after its latest delivery or lift.
+		index.Fields("workspace_id", "email", "action", "email_run_at").
+			Annotations(entsql.IndexWhere("email_run_at IS NOT NULL")),
 		// Backs stitching anonymous events onto a Contact at Identify time.
 		index.Fields("workspace_id", "visitor_id"),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by

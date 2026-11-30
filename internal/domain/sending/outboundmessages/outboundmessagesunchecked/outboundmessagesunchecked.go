@@ -16,7 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
@@ -64,6 +66,12 @@ func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID 
 func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, destinations []string) error {
 	if len(destinations) == 0 {
 		return nil
+	}
+	digests := lo.Map(destinations, func(addr string, _ int) string {
+		return testsendreceipts.Destination(s.WorkspaceID(), addr)
+	})
+	if _, err := s.TestSendReceipt().Delete().Where(testsendreceipt.DestinationDigestIn(digests...)).Exec(ctx); err != nil {
+		return err
 	}
 	_, err := s.OutboundMessage().Update().Where(outboundmessage.DestinationIn(destinations...)).
 		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().ClearRequestDigest().Save(ctx)

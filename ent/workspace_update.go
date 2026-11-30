@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -882,6 +883,21 @@ func (_u *WorkspaceUpdate) AddIntegrations(v ...*Integration) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationIDs(ids...)
+}
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_u *WorkspaceUpdate) AddTestSendReceiptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *WorkspaceUpdate) AddTestSendReceipts(v ...*TestSendReceipt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTestSendReceiptIDs(ids...)
 }
 
 // AddSendingDomainIDs adds the "sending_domains" edge to the SendingDomain entity by IDs.
@@ -2079,6 +2095,27 @@ func (_u *WorkspaceUpdate) RemoveIntegrations(v ...*Integration) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationIDs(ids...)
+}
+
+// ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *WorkspaceUpdate) ClearTestSendReceipts() *WorkspaceUpdate {
+	_u.mutation.ClearTestSendReceipts()
+	return _u
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (_u *WorkspaceUpdate) RemoveTestSendReceiptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (_u *WorkspaceUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTestSendReceiptIDs(ids...)
 }
 
 // ClearSendingDomains clears all "sending_domains" edges to the SendingDomain entity.
@@ -4279,6 +4316,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTestSendReceiptsIDs(); len(nodes) > 0 && !_u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -7504,6 +7586,21 @@ func (_u *WorkspaceUpdateOne) AddIntegrations(v ...*Integration) *WorkspaceUpdat
 	return _u.AddIntegrationIDs(ids...)
 }
 
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_u *WorkspaceUpdateOne) AddTestSendReceiptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *WorkspaceUpdateOne) AddTestSendReceipts(v ...*TestSendReceipt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTestSendReceiptIDs(ids...)
+}
+
 // AddSendingDomainIDs adds the "sending_domains" edge to the SendingDomain entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendingDomainIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendingDomainIDs(ids...)
@@ -8699,6 +8796,27 @@ func (_u *WorkspaceUpdateOne) RemoveIntegrations(v ...*Integration) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationIDs(ids...)
+}
+
+// ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *WorkspaceUpdateOne) ClearTestSendReceipts() *WorkspaceUpdateOne {
+	_u.mutation.ClearTestSendReceipts()
+	return _u
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveTestSendReceiptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (_u *WorkspaceUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTestSendReceiptIDs(ids...)
 }
 
 // ClearSendingDomains clears all "sending_domains" edges to the SendingDomain entity.
@@ -10929,6 +11047,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTestSendReceiptsIDs(); len(nodes) > 0 && !_u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TestSendReceiptsTable,
+			Columns: []string{workspace.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -55,16 +55,29 @@ func (*SNSCertificates) Certificate(ctx context.Context, certURL string) (*x509.
 //go:embed snstest.pem
 var testSNSCertPEM []byte
 
-// TestCertificates serves the test certificate for any URL. A Preset runs its `tests` with it,
-// never in production.
+//go:embed snstest-bounces.pem
+var testSNSBounceCertPEM []byte
+
+//go:embed snstest-run.pem
+var testSNSRunCertPEM []byte
+
+// TestCertificates serves the offline certificates for the signed fixture notifications.
+// A Preset runs its `tests` with it.
 type TestCertificates struct{}
 
 // NewTestCertificates builds the Certificates of a Preset's own tests and of the test suite.
 func NewTestCertificates() *TestCertificates { return &TestCertificates{} }
 
-// Certificate is the test certificate, whatever the URL.
-func (*TestCertificates) Certificate(context.Context, string) (*x509.Certificate, error) {
-	return parseCertificate(testSNSCertPEM)
+// Certificate selects the fixture certificate used to sign the notification.
+func (*TestCertificates) Certificate(_ context.Context, certURL string) (*x509.Certificate, error) {
+	switch certURL {
+	case "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem":
+		return parseCertificate(testSNSBounceCertPEM)
+	case "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-run.pem":
+		return parseCertificate(testSNSRunCertPEM)
+	default:
+		return parseCertificate(testSNSCertPEM)
+	}
 }
 
 func parseCertificate(data []byte) (*x509.Certificate, error) {

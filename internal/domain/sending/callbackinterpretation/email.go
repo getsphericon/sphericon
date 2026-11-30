@@ -3,6 +3,7 @@ package callbackinterpretation
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/samber/lo"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -27,8 +29,7 @@ type email struct {
 // the address and to the Outbound message the provider's message id names, and stamps that
 // message's delivery result. A redelivery of the same provider event dedupes downstream on its
 // DedupID (the provider's event id plus the Destination), and a stamp is set only while it is
-// empty, so it never changes. Every kind is published; only a hard bounce and a complaint enter
-// Suppression, which is the suppression consumer's rule.
+// empty, so it never changes. The Suppressions subscriber decides whether the notice suppresses.
 func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice) error {
 	address := emailcase.Of(n.Destination)
 	if address == "" {
@@ -54,17 +55,35 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		SendingDomain:     n.SendingDomain,
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,
-		DedupID:           n.ID + "/" + address,
+		DedupID:           tx.DedupKey(n.ID) + "/" + address,
 	}
 	if n.Kind == preset.Bounce {
+		ev.StatusCode = n.BounceStatusCode()
 		ev.BounceKind = systemevent.BounceKindSoft
 		if n.Hard {
 			ev.BounceKind = systemevent.BounceKindHard
 		}
 	}
-	msg, err := e.out.FindByProviderMessageID(ctx, tx.Scoped, n.MessageID)
+	if n.TestSend {
+		ev.Surface = string(messaging.SurfaceTest)
+		return tx.Pub.Publish(ctx, ev)
+	}
+	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: address, MessageID: n.MessageID}
+	msg, err := e.out.FindEmailMessage(ctx, tx.Scoped, ref)
 	if err != nil {
 		return err
+	}
+	runEligible := true
+	if msg == nil {
+		match, err := e.out.MatchTestSend(ctx, tx.Scoped, ref)
+		if err != nil {
+			return err
+		}
+		runEligible = match == outboundmessages.NoTestSend
+		if match == outboundmessages.ConfirmedTestSend {
+			ev.Surface = string(messaging.SurfaceTest)
+			return tx.Pub.Publish(ctx, ev)
+		}
 	}
 	if msg != nil {
 		ev.OutboundMessageID = msg.ID
@@ -82,7 +101,23 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 			}
 		}
 	}
+	// A delivery wins a timestamp tie with a bounce. A notice without a linked sent
+	// timestamp is ordered by the hook's clock.
+	if runEligible && (n.Kind == preset.Delivery ||
+		(n.Kind == preset.Bounce && !n.Hard && tx.reportsEmailDelivery && recipientStatus(ev.StatusCode))) {
+		ev.EmailRunAt = tx.Now
+		if msg != nil && msg.SentAt != nil {
+			ev.EmailRunAt = *msg.SentAt
+		}
+	}
 	return tx.Pub.Publish(ctx, ev)
+}
+
+// recipientStatus recognizes the address and mailbox subjects of an RFC 3463 code.
+func recipientStatus(code string) bool {
+	_, rest, _ := strings.Cut(code, ".")
+	subject, _, ok := strings.Cut(rest, ".")
+	return ok && (subject == "1" || subject == "2")
 }
 
 // actionOf is the Event action a Delivery notice kind becomes.

@@ -1,0 +1,15 @@
+# Accepted Test sends in two Workspaces exercise scoped reads and the Workspace erase.
+- id: 1 # fixture: TestSendReceiptAcme
+  integration_id: 2
+  workspace_id: 1
+  destination_digest: 9b3cdc3572be9c096b7ab4211ef3599cf0a08ebc9072e5533fb6e7480f6b1be6
+  provider_id_digest: dcb92364d930d03ba6a9bd32dcb09bb6c375a53dbd55f8b452116af318dc86c0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 2 # fixture: TestSendReceiptGlobex
+  integration_id: 900
+  workspace_id: 2
+  destination_digest: 390611c23ea0ef511b07c1541e1024a85c28c3cd89bacb2f9ee31bd41f0e0e5a
+  provider_id_digest: 10b85278860713e6a62bc4586e1e2f99ee43ae6c9b15e50483f20f0b2d6118f3
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

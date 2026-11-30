@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations/confirmationsunchecked"
@@ -60,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
@@ -436,6 +438,9 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 		known, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(id.Email)).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(id.Email)).Exist(ctx)
+		}
+		if !known && err == nil {
+			known, err = s.TestSendReceipt().Query().Where(testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), id.Email))).Exist(ctx)
 		}
 	case id.VisitorID != "":
 		t = &Target{VisitorIDs: []string{id.VisitorID}, SubjectID: id.VisitorID}

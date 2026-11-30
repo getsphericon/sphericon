@@ -160,6 +160,7 @@ var owners = map[string]string{
 	"StartToken":                    "internal/domain/contacts/bindings",
 	"Suppression":                   "internal/domain/contacts/suppressions",
 	"Tag":                           "internal/domain/contacts/tags",
+	"TestSendReceipt":               "internal/domain/sending/outboundmessages",
 	"TrackedLink":                   "internal/domain/sending/outboundmessages",
 	"TrackingDomain":                "internal/domain/sending/trackingdomains",
 	"TrackingHostChange":            "internal/domain/sending/trackinghostchanges",

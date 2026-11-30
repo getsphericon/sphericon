@@ -64,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -248,6 +249,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OrderMovement, ordermovement.IDIn),
 		stepOf((*ent.Scoped).Order, order.IDIn),
 		stepOf((*ent.Scoped).CapturedMessage, capturedmessage.IDIn),
+		stepOf((*ent.Scoped).TestSendReceipt, testsendreceipt.IDIn),
 		stepOf((*ent.Scoped).TrackedLink, trackedlink.IDIn),
 		stepOf((*ent.Scoped).FrequencyCount, frequencycount.IDIn),
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),

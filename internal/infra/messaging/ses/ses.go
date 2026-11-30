@@ -141,7 +141,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	}
 
 	client := s.client()
-	out, err := client.SendEmail(ctx, &sesv2.SendEmailInput{
+	input := &sesv2.SendEmailInput{
 		// FromEmailAddress is the envelope sender; the MIME From header carries the
 		// display name. It must match a verified SES identity.
 		FromEmailAddress: aws.String(msg.From),
@@ -149,7 +149,11 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		Content:          &types.EmailContent{Raw: &types.RawMessage{Data: wire.Bytes}},
 		// A nil name sends through the account's default pool.
 		ConfigurationSetName: lo.EmptyableToPtr(s.cfg.ConfigurationSet),
-	})
+	}
+	if msg.Origin != nil && msg.Origin.Surface == messaging.SurfaceTest {
+		input.EmailTags = []types.MessageTag{{Name: new("sphericon-origin"), Value: new("test")}}
+	}
+	out, err := client.SendEmail(ctx, input)
 	if err != nil {
 		// Only the daily quota needs wording: SES uses the same code for it and
 		// the per-second rate. Other capacity replies are identified by code.

@@ -167,7 +167,6 @@ func TestDeletingAContactKeepsItsEvents(t *testing.T) {
 // error, and it is neither stored nor published again.
 func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := publishedCount(t, env)
 	bounce := &events.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, Email: "repeat@example.com",
 		BounceKind: systemevent.BounceKindHard, DedupID: "sns-1/repeat@example.com",
@@ -179,7 +178,10 @@ func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	n, err := env.DB.Event.Query().Where(event.SourceID(systemevent.EmailBounced + ":sns-1/repeat@example.com")).Count(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, 1, n, "one row")
-	assert.Equal(t, before+1, publishedCount(t, env), "published once")
+	published := env.QueuedEnvelopes(t, systemevent.EmailBounced)
+	assert.Len(t, published, 1, "the notice was published once")
+	recorded := env.QueuedEnvelopes(t, events.NameEmailSuppressionRecorded)
+	assert.Len(t, recorded, 1, "the notice announced one new suppression")
 }
 
 // An event of the Instance (a password reset asked for) belongs to no Workspace: its envelope names

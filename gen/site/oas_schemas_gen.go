@@ -49041,15 +49041,17 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 type SuppressionReason string
 
 const (
-	SuppressionReasonBounce    SuppressionReason = "bounce"
-	SuppressionReasonComplaint SuppressionReason = "complaint"
-	SuppressionReasonManual    SuppressionReason = "manual"
+	SuppressionReasonBounce        SuppressionReason = "bounce"
+	SuppressionReasonSoftBounceRun SuppressionReason = "soft_bounce_run"
+	SuppressionReasonComplaint     SuppressionReason = "complaint"
+	SuppressionReasonManual        SuppressionReason = "manual"
 )
 
 // AllValues returns all SuppressionReason values.
 func (SuppressionReason) AllValues() []SuppressionReason {
 	return []SuppressionReason{
 		SuppressionReasonBounce,
+		SuppressionReasonSoftBounceRun,
 		SuppressionReasonComplaint,
 		SuppressionReasonManual,
 	}
@@ -49059,6 +49061,8 @@ func (SuppressionReason) AllValues() []SuppressionReason {
 func (s SuppressionReason) MarshalText() ([]byte, error) {
 	switch s {
 	case SuppressionReasonBounce:
+		return []byte(s), nil
+	case SuppressionReasonSoftBounceRun:
 		return []byte(s), nil
 	case SuppressionReasonComplaint:
 		return []byte(s), nil
@@ -49074,6 +49078,9 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 	switch SuppressionReason(data) {
 	case SuppressionReasonBounce:
 		*s = SuppressionReasonBounce
+		return nil
+	case SuppressionReasonSoftBounceRun:
+		*s = SuppressionReasonSoftBounceRun
 		return nil
 	case SuppressionReasonComplaint:
 		*s = SuppressionReasonComplaint

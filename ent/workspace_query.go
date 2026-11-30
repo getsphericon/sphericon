@@ -79,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -116,6 +117,7 @@ type WorkspaceQuery struct {
 	withAPITokens                      *ApiTokenQuery
 	withOauthCodes                     *OAuthCodeQuery
 	withIntegrations                   *IntegrationQuery
+	withTestSendReceipts               *TestSendReceiptQuery
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
 	withTrackingDomains                *TrackingDomainQuery
@@ -618,6 +620,28 @@ func (_q *WorkspaceQuery) QueryIntegrations() *IntegrationQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(integration.Table, integration.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IntegrationsTable, workspace.IntegrationsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTestSendReceipts chains the current query on the "test_send_receipts" edge.
+func (_q *WorkspaceQuery) QueryTestSendReceipts() *TestSendReceiptQuery {
+	query := (&TestSendReceiptClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(testsendreceipt.Table, testsendreceipt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TestSendReceiptsTable, workspace.TestSendReceiptsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2024,6 +2048,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAPITokens:                      _q.withAPITokens.Clone(),
 		withOauthCodes:                     _q.withOauthCodes.Clone(),
 		withIntegrations:                   _q.withIntegrations.Clone(),
+		withTestSendReceipts:               _q.withTestSendReceipts.Clone(),
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
@@ -2291,6 +2316,17 @@ func (_q *WorkspaceQuery) WithIntegrations(opts ...func(*IntegrationQuery)) *Wor
 		opt(query)
 	}
 	_q.withIntegrations = query
+	return _q
+}
+
+// WithTestSendReceipts tells the query-builder to eager-load the nodes that are connected to
+// the "test_send_receipts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithTestSendReceipts(opts ...func(*TestSendReceiptQuery)) *WorkspaceQuery {
+	query := (&TestSendReceiptClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTestSendReceipts = query
 	return _q
 }
 
@@ -2966,7 +3002,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [73]bool{
+		loadedTypes = [74]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -2986,6 +3022,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAPITokens != nil,
 			_q.withOauthCodes != nil,
 			_q.withIntegrations != nil,
+			_q.withTestSendReceipts != nil,
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
 			_q.withTrackingDomains != nil,
@@ -3195,6 +3232,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadIntegrations(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Integrations = []*Integration{} },
 			func(n *Workspace, e *Integration) { n.Edges.Integrations = append(n.Edges.Integrations, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTestSendReceipts; query != nil {
+		if err := _q.loadTestSendReceipts(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.TestSendReceipts = []*TestSendReceipt{} },
+			func(n *Workspace, e *TestSendReceipt) { n.Edges.TestSendReceipts = append(n.Edges.TestSendReceipts, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4170,6 +4214,36 @@ func (_q *WorkspaceQuery) loadIntegrations(ctx context.Context, query *Integrati
 	}
 	query.Where(predicate.Integration(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.IntegrationsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadTestSendReceipts(ctx context.Context, query *TestSendReceiptQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *TestSendReceipt)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(testsendreceipt.FieldWorkspaceID)
+	}
+	query.Where(predicate.TestSendReceipt(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.TestSendReceiptsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

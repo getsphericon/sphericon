@@ -26,3 +26,16 @@ func TestEveryNamedBuiltinIsLoaded(t *testing.T) {
 func engineAt(at time.Time) *preset.Engine {
 	return preset.New(preset.NewTestCertificates(), func() time.Time { return at })
 }
+
+func TestBuiltinDeliveryReporting(t *testing.T) {
+	registry, err := preset.Load(nil)
+	require.NoError(t, err)
+	for name, reports := range map[string]bool{
+		preset.BuiltinSES: true, "postmark": true, "mailgun": true, "generic": false,
+		preset.BuiltinTelegram: false, preset.BuiltinTwilio: true,
+	} {
+		p, ok := registry.Get(name)
+		require.True(t, ok, name)
+		assert.Equal(t, reports, p.Reports(preset.Delivery), name)
+	}
+}

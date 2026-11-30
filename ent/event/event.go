@@ -38,6 +38,8 @@ const (
 	FieldProperties = "properties"
 	// FieldOccurredAt holds the string denoting the occurred_at field in the database.
 	FieldOccurredAt = "occurred_at"
+	// FieldEmailRunAt holds the string denoting the email_run_at field in the database.
+	FieldEmailRunAt = "email_run_at"
 	// FieldMachine holds the string denoting the machine field in the database.
 	FieldMachine = "machine"
 	// FieldCaptured holds the string denoting the captured field in the database.
@@ -107,6 +109,7 @@ var Columns = []string{
 	FieldAction,
 	FieldProperties,
 	FieldOccurredAt,
+	FieldEmailRunAt,
 	FieldMachine,
 	FieldCaptured,
 	FieldBroadcastID,
@@ -208,6 +211,11 @@ func ByAction(opts ...sql.OrderTermOption) OrderOption {
 // ByOccurredAt orders the results by the occurred_at field.
 func ByOccurredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOccurredAt, opts...).ToFunc()
+}
+
+// ByEmailRunAt orders the results by the email_run_at field.
+func ByEmailRunAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailRunAt, opts...).ToFunc()
 }
 
 // ByMachine orders the results by the machine field.

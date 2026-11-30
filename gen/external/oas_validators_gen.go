@@ -14349,6 +14349,8 @@ func (s SuppressionReason) Validate() error {
 	switch s {
 	case "bounce":
 		return nil
+	case "soft_bounce_run":
+		return nil
 	case "complaint":
 		return nil
 	case "manual":

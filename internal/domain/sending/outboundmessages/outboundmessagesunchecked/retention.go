@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 )
 
 // The deletes of message retention (ADR 0143), which the use case internal/usecase/messageretention
@@ -64,4 +65,9 @@ func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredI
 		return nil, err
 	}
 	return msgs, nil
+}
+
+// DeleteTestReceipts removes a batch of Test send references past the retention window.
+func (m *Module) DeleteTestReceipts(ctx context.Context, s *ent.Scoped, ids []int64) (int, error) {
+	return s.TestSendReceipt().Delete().Where(testsendreceipt.IDIn(ids...)).Exec(ctx)
 }

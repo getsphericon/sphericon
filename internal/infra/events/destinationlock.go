@@ -22,6 +22,12 @@ import (
 // ent.Scoped.LockDestinations (forbidigo). The transaction holds no call to a provider: the locks are
 // held from the count to the claim's commit only.
 func (b *Bus) WithinDestinationLockTx(ctx context.Context, s *ent.Scoped, keys []int64, fn func(l *ent.DestinationLocked) error) error {
+	return b.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, _ Publisher, _ Enqueuer) error { return fn(l) })
+}
+
+// WithinDestinationLockEnqueueTx locks every destination before the batch's first write and
+// supplies the publisher and job queue of that transaction.
+func (b *Bus) WithinDestinationLockEnqueueTx(ctx context.Context, s *ent.Scoped, keys []int64, fn func(*ent.DestinationLocked, Publisher, Enqueuer) error) error {
 	ordered := slices.Compact(slices.Sorted(slices.Values(keys)))
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
 		l, err := s.InTx(tx, auditPublisher{pub: pub}).LockDestinations(ctx, func(ctx context.Context, tx *ent.Client, _ int64) error {
@@ -30,7 +36,7 @@ func (b *Bus) WithinDestinationLockTx(ctx context.Context, s *ent.Scoped, keys [
 		if err != nil {
 			return err
 		}
-		return fn(l)
+		return fn(l, pub, pub)
 	})
 }
 

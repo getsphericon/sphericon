@@ -3,7 +3,6 @@ package suppressions_test
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,11 +21,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// registry is the Suppressions module the tests write through, on the wall clock.
-var registry = suppressions.New(time.Now)
-
 func TestAddNormalizesAndSuppressesInEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -43,6 +40,7 @@ func TestAddNormalizesAndSuppressesInEligibility(t *testing.T) {
 
 func TestAddIsIdempotentAndKeepsTheFirstReason(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -54,6 +52,7 @@ func TestAddIsIdempotentAndKeepsTheFirstReason(t *testing.T) {
 
 func TestAddRefusesABlankDestination(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{Destination: "   ", Reason: entsuppression.ReasonManual})
 	assert.ErrorIs(t, err, suppressions.ErrDestinationEmpty)
 }
@@ -62,6 +61,7 @@ func TestAddRefusesABlankDestination(t *testing.T) {
 // one an Owner types into.
 func TestAddRefusesADestinationLongerThanTheContract(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	long := strings.Repeat("a", 321)
 
 	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{
@@ -73,6 +73,7 @@ func TestAddRefusesADestinationLongerThanTheContract(t *testing.T) {
 
 func TestAddIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 
 	got, err := registry.AddManual(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, fixtures.ContactAliceEmail)
@@ -87,6 +88,7 @@ func TestAddIsWorkspaceScoped(t *testing.T) {
 
 func TestListPagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -102,6 +104,7 @@ func TestListPagesNewestFirst(t *testing.T) {
 
 func TestRemoveLiftsAndReportsAMissingOrLiftedRow(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -151,6 +154,7 @@ func TestForEventSuppressesAComplaintAndAHardBounceOnly(t *testing.T) {
 // no phone number with its country code is refused on the destination.
 func TestAManualSMSSuppressionStoresTheNumberInE164(t *testing.T) {
 	env := testhelper.Setup(t)
+	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 

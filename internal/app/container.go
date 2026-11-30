@@ -476,7 +476,6 @@ var infraPackage = do.Package(
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
-			Suppressions:         do.MustInvoke[*suppressions.Module](i),
 			Contacts:             do.MustInvoke[*contacts.Module](i),
 			ContactImports:       do.MustInvoke[*contactimports.Module](i),
 			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
@@ -804,7 +803,7 @@ var contactsPackage = do.Package(
 		return do.MustInvoke[*consentBus](i).unsubscribes, nil
 	}),
 	do.Lazy(func(i do.Injector) (*suppressions.Module, error) {
-		return suppressions.New(do.MustInvoke[Clock](i)), nil
+		return suppressions.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmations.Module, error) {
 		return do.MustInvoke[*consentBus](i).confirmations, nil
@@ -954,7 +953,10 @@ var sendingPackage = do.Package(
 			Integrations:    do.MustInvoke[*integrations.Module](i),
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
-			mods, deps, outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)}, do.MustInvoke[Clock](i)), nil
+			mods, deps, outboundmessages.Config{
+				SendCaps:         do.MustInvoke[providerlimit.SendCaps](i),
+				ReceiptRetention: do.MustInvoke[*config.Config](i).MessagesRetention,
+			}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
 	// Outbound send's.

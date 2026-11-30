@@ -3,6 +3,7 @@
 # reached: the Preset maps them to Inbound messages and Reachability changes (ADR 0076).
 version: 1
 name: chat
+reports: []
 params:
   type: object
   required: [token]

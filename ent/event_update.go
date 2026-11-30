@@ -395,6 +395,9 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.PropertiesCleared() {
 		_spec.ClearField(event.FieldProperties, field.TypeJSON)
 	}
+	if _u.mutation.EmailRunAtCleared() {
+		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
 	}
@@ -930,6 +933,9 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if _u.mutation.PropertiesCleared() {
 		_spec.ClearField(event.FieldProperties, field.TypeJSON)
+	}
+	if _u.mutation.EmailRunAtCleared() {
+		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)

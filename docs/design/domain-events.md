@@ -71,7 +71,9 @@ password reset, a verification link sent again) publishes in a transaction of it
   `telegram.unsubscribed`.
 - **The subscribers** (`events.Subscriber`) run synchronously on the publishing transaction's
   scoped client. The composition root registers them; the bus imports no domain module. SMS stop
-  and unreachable observations trigger their owners' consent and suppression writes. Only an
+  and unreachable observations trigger their owners' consent and suppression writes. The email
+  subscriber records a Suppression for a hard bounce, a complaint or a qualifying Soft bounce run
+  on the transaction that stores the notice (ADR 0186). Only an
   actual change publishes the corresponding state-transition fact (ADR 0114). A consent
   observation applies in the order it occurred, not the order it arrived (ADR 0154): its
   envelope's `OccurredAt` is the provider's time where it gives one, and a Telegram observation also
@@ -103,11 +105,14 @@ without a personal envelope. Their owner keeps the earliest observation, regardl
 order (ADR 0113). There is no ordering promise between jobs: a consumer that writes shared rows takes
 its own lock (orders takes one per Workspace).
 
+On a database carried forward from the asynchronous suppression consumer, finish pending
+`event_suppress` jobs with the previous worker before switching versions. New publications
+record the Suppression synchronously.
+
 ## The consumers
 
 | Consumer    | Job kind                      | Wants                                                                                       | Does                                                                                             |
 | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| suppression | `event_suppress`              | a hard bounce or a complaint                                                                | suppresses the address, once, keeping the first reason                                           |
 | orders      | `event_order`                 | a collected order Event, loaded history included                                            | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
 | automations | `automation_evaluate_trigger` | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)  | evaluates the Event against the Automations                                                      |
 | rules       | `rule_evaluate_event`         | what automations wants, except an event a Rule's Action published (`CausedBy`)              | evaluates the Event against the Rules; a Firing is unique on the source id                       |

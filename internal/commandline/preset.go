@@ -8,7 +8,7 @@ import (
 )
 
 // WritePresetTests reports `sphericon preset test` without a sample: PASS or FAIL for each case
-// the Preset named name carries (preset.Preset.RunTests), with how a failed case disagreed. It
+// the Preset named name carries (preset.Engine.RunTests), with how a failed case disagreed. It
 // fails when any case did.
 func WritePresetTests(w io.Writer, name string, results []preset.CaseResult) error {
 	failed := 0

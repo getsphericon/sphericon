@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -44117,6 +44118,24 @@ func (x *EventScopedCreate) SetNillableOccurredAt(v *time.Time) *EventScopedCrea
 
 const RoleOf_EventScopedCreate_SetNillableOccurredAt = RoleStep
 
+// SetEmailRunAt sets the "email_run_at" field.
+func (x *EventScopedCreate) SetEmailRunAt(v time.Time) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetEmailRunAt(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetEmailRunAt = RoleStep
+
+// SetNillableEmailRunAt sets the "email_run_at" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableEmailRunAt(v *time.Time) *EventScopedCreate {
+	if v != nil {
+		x.SetEmailRunAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableEmailRunAt = RoleStep
+
 // SetMachine sets the "machine" field.
 func (x *EventScopedCreate) SetMachine(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetMachine(v) })
@@ -49741,6 +49760,7 @@ func (s *Scoped) writeIntegration(ctx context.Context, verb string, where []pred
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkIntegration(ctx context.Context, ms ...*IntegrationMutation) error {
 	return s.verifyRefs(ctx,
+		scopedRef{name: "test_send_receipts", entity: "TestSendReceipt", table: "test_send_receipts", ids: refIDs(ms, (*IntegrationMutation).TestSendReceiptsIDs)},
 		scopedRef{name: "provider_limiter", entity: "ProviderLimiter", table: "provider_limiters", ids: refIDs(ms, (*IntegrationMutation).ProviderLimiterIDs)},
 		scopedRef{name: "provider_state", entity: "IntegrationProviderState", table: "integration_provider_state", ids: refIDs(ms, (*IntegrationMutation).ProviderStateIDs)},
 		scopedRef{name: "captured_messages", entity: "CapturedMessage", table: "captured_messages", ids: refIDs(ms, (*IntegrationMutation).CapturedMessagesIDs)},
@@ -50083,6 +50103,22 @@ func (x *IntegrationScopedCreate) SetNillableMaxPerDay(v *int) *IntegrationScope
 }
 
 const RoleOf_IntegrationScopedCreate_SetNillableMaxPerDay = RoleStep
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (x *IntegrationScopedCreate) AddTestSendReceiptIDs(ids ...int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTestSendReceiptIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTestSendReceiptIDs = RoleStep
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (x *IntegrationScopedCreate) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTestSendReceipts(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTestSendReceipts = RoleStep
 
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
 func (x *IntegrationScopedCreate) SetProviderLimiterID(id int64) *IntegrationScopedCreate {
@@ -51183,6 +51219,46 @@ func (x *IntegrationScopedUpdateOne) ClearMaxPerDay() *IntegrationScopedUpdateOn
 
 const RoleOf_IntegrationScopedUpdateOne_ClearMaxPerDay = RoleStep
 
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (x *IntegrationScopedUpdateOne) AddTestSendReceiptIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTestSendReceiptIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTestSendReceiptIDs = RoleStep
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (x *IntegrationScopedUpdateOne) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTestSendReceipts(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTestSendReceipts = RoleStep
+
+// ClearTestSendReceipts clears the "test_send_receipts" edges to the TestSendReceipt entity.
+func (x *IntegrationScopedUpdateOne) ClearTestSendReceipts() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearTestSendReceipts() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearTestSendReceipts = RoleStep
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (x *IntegrationScopedUpdateOne) RemoveTestSendReceiptIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTestSendReceiptIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTestSendReceiptIDs = RoleStep
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (x *IntegrationScopedUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTestSendReceipts(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTestSendReceipts = RoleStep
+
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
 func (x *IntegrationScopedUpdateOne) SetProviderLimiterID(id int64) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetProviderLimiterID(id) })
@@ -51788,6 +51864,46 @@ func (x *IntegrationScopedUpdate) ClearMaxPerDay() *IntegrationScopedUpdate {
 }
 
 const RoleOf_IntegrationScopedUpdate_ClearMaxPerDay = RoleStep
+
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (x *IntegrationScopedUpdate) AddTestSendReceiptIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTestSendReceiptIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTestSendReceiptIDs = RoleStep
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (x *IntegrationScopedUpdate) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTestSendReceipts(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTestSendReceipts = RoleStep
+
+// ClearTestSendReceipts clears the "test_send_receipts" edges to the TestSendReceipt entity.
+func (x *IntegrationScopedUpdate) ClearTestSendReceipts() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearTestSendReceipts() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearTestSendReceipts = RoleStep
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (x *IntegrationScopedUpdate) RemoveTestSendReceiptIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTestSendReceiptIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTestSendReceiptIDs = RoleStep
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (x *IntegrationScopedUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTestSendReceipts(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTestSendReceipts = RoleStep
 
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
 func (x *IntegrationScopedUpdate) SetProviderLimiterID(id int64) *IntegrationScopedUpdate {
@@ -83799,6 +83915,767 @@ const (
 	RoleOf_TagScopedUpdate_Modify = RoleStep
 	RoleOf_TagScopedUpdate_Save   = RoleStep
 	RoleOf_TagScopedUpdate_Exec   = RoleStep
+)
+
+// TestSendReceiptScoped reaches TestSendReceipt entities of one Workspace.
+type TestSendReceiptScoped struct{ s *Scoped }
+
+// TestSendReceipt returns the TestSendReceipt entities of the Workspace.
+func (s *Scoped) TestSendReceipt() *TestSendReceiptScoped { return &TestSendReceiptScoped{s: s} }
+
+const (
+	TypeOf_TestSendReceiptScoped             = TypeWrapper
+	EntityOf_TestSendReceiptScoped           = "TestSendReceipt"
+	RoleOf_Scoped_TestSendReceipt            = RoleNone
+	RoleOf_TestSendReceiptScoped_Query       = RoleRead
+	RoleOf_TestSendReceiptScoped_Get         = RoleRead
+	RoleOf_TestSendReceiptScoped_DeleteOneID = RoleStart
+	RoleOf_TestSendReceiptScoped_UpdateOneID = RoleStart
+	RoleOf_TestSendReceiptScoped_Delete      = RoleStart
+	RoleOf_TestSendReceiptScoped_Create      = RoleStart
+	RoleOf_TestSendReceiptScoped_CreateBulk  = RoleStart
+	RoleOf_TestSendReceiptScoped_Update      = RoleStart
+)
+
+// inTestSendReceipt confines predicates of TestSendReceipt rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inTestSendReceipt(ps ...predicate.TestSendReceipt) []predicate.TestSendReceipt {
+	return append([]predicate.TestSendReceipt{testsendreceipt.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a TestSendReceipt query already confined to the Workspace.
+func (t *TestSendReceiptScoped) Query() *TestSendReceiptQuery {
+	return t.s.c.TestSendReceipt.Query().Where(t.s.inTestSendReceipt()...)
+}
+
+// Get returns the TestSendReceipt with the id; a row of another Workspace is not found.
+func (t *TestSendReceiptScoped) Get(ctx context.Context, id int64) (*TestSendReceipt, error) {
+	return t.Query().Where(testsendreceipt.ID(id)).Only(ctx)
+}
+
+// writeTestSendReceipt runs a write of TestSendReceipt rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeTestSendReceipt(ctx context.Context, verb string, where []predicate.TestSendReceipt, unchanged unchangedRows, run func(s *Scoped) (wrote[TestSendReceipt], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkTestSendReceipt verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkTestSendReceipt(ctx context.Context, ms ...*TestSendReceiptMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*TestSendReceiptMutation).IntegrationIDs)},
+	)
+}
+
+// TestSendReceiptScopedDeleteOne deletes one TestSendReceipt: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type TestSendReceiptScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TestSendReceipt
+}
+
+// DeleteOneID deletes the TestSendReceipt with the id; a row of another Workspace is not found.
+func (t *TestSendReceiptScoped) DeleteOneID(id int64) *TestSendReceiptScopedDeleteOne {
+	return &TestSendReceiptScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TestSendReceiptScopedDeleteOne) Where(ps ...predicate.TestSendReceipt) *TestSendReceiptScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TestSendReceiptScopedDeleteOne       = TypeScopedDelete
+	EntityOf_TestSendReceiptScopedDeleteOne     = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedDeleteOne_Where = RoleStep
+	RoleOf_TestSendReceiptScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *TestSendReceiptScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inTestSendReceipt(x.where...)
+	return x.s.writeTestSendReceipt(ctx, "delete", append([]predicate.TestSendReceipt{testsendreceipt.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		return wrote[TestSendReceipt]{gone: true}, s.c.TestSendReceipt.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// TestSendReceiptScopedDelete deletes the TestSendReceipt rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type TestSendReceiptScopedDelete struct {
+	s     *Scoped
+	where []predicate.TestSendReceipt
+}
+
+// Delete deletes the TestSendReceipt entities of the Workspace that match the predicates.
+func (t *TestSendReceiptScoped) Delete() *TestSendReceiptScopedDelete {
+	return &TestSendReceiptScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TestSendReceiptScopedDelete) Where(ps ...predicate.TestSendReceipt) *TestSendReceiptScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TestSendReceiptScopedDelete       = TypeScopedDelete
+	EntityOf_TestSendReceiptScopedDelete     = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedDelete_Where = RoleStep
+	RoleOf_TestSendReceiptScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *TestSendReceiptScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inTestSendReceipt(x.where...)
+	var n int
+	err := x.s.writeTestSendReceipt(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		var err error
+		n, err = s.c.TestSendReceipt.Delete().Where(where...).Exec(ctx)
+		return wrote[TestSendReceipt]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// TestSendReceiptScopedCreate creates a TestSendReceipt of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type TestSendReceiptScopedCreate struct {
+	s   *Scoped
+	set []func(*TestSendReceiptCreate)
+}
+
+// Create starts a TestSendReceipt in the Workspace.
+func (t *TestSendReceiptScoped) Create() *TestSendReceiptScopedCreate {
+	return &TestSendReceiptScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *TestSendReceiptScopedCreate) raw(s *Scoped) *TestSendReceiptCreate {
+	b := s.c.TestSendReceipt.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *TestSendReceiptScopedCreate) build(ctx context.Context, s *Scoped) (*TestSendReceiptCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkTestSendReceipt(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *TestSendReceiptScopedCreate) SetCreatedAt(v time.Time) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *TestSendReceiptScopedCreate) SetNillableCreatedAt(v *time.Time) *TestSendReceiptScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TestSendReceiptScopedCreate) SetUpdatedAt(v time.Time) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *TestSendReceiptScopedCreate) SetNillableUpdatedAt(v *time.Time) *TestSendReceiptScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TestSendReceiptScopedCreate) SetIntegrationID(v int64) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetIntegrationID = RoleStep
+
+// SetDestinationDigest sets the "destination_digest" field.
+func (x *TestSendReceiptScopedCreate) SetDestinationDigest(v string) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetDestinationDigest(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetDestinationDigest = RoleStep
+
+// SetProviderIDDigest sets the "provider_id_digest" field.
+func (x *TestSendReceiptScopedCreate) SetProviderIDDigest(v string) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetProviderIDDigest(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetProviderIDDigest = RoleStep
+
+// SetNillableProviderIDDigest sets the "provider_id_digest" field if the given value is not nil.
+func (x *TestSendReceiptScopedCreate) SetNillableProviderIDDigest(v *string) *TestSendReceiptScopedCreate {
+	if v != nil {
+		x.SetProviderIDDigest(*v)
+	}
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetNillableProviderIDDigest = RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TestSendReceiptScopedCreate) SetIntegration(v *Integration) *TestSendReceiptScopedCreate {
+	x.set = append(x.set, func(b *TestSendReceiptCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedCreate_SetIntegration = RoleStep
+
+const (
+	TypeOf_TestSendReceiptScopedCreate                        = TypeScopedCreate
+	EntityOf_TestSendReceiptScopedCreate                      = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedCreate_Save                   = RoleStep
+	RoleOf_TestSendReceiptScopedCreate_Exec                   = RoleStep
+	RoleOf_TestSendReceiptScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_TestSendReceiptScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the TestSendReceipt.
+func (x *TestSendReceiptScopedCreate) Save(ctx context.Context) (*TestSendReceipt, error) {
+	var created *TestSendReceipt
+	err := x.s.writeTestSendReceipt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		return wrote[TestSendReceipt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TestSendReceiptScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// TestSendReceiptScopedCreateBulk creates several TestSendReceipt entities of one Workspace at once.
+type TestSendReceiptScopedCreateBulk struct {
+	s  *Scoped
+	xs []*TestSendReceiptScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *TestSendReceiptScoped) CreateBulk(xs ...*TestSendReceiptScopedCreate) *TestSendReceiptScopedCreateBulk {
+	return &TestSendReceiptScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *TestSendReceiptScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("TestSendReceipt: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *TestSendReceiptScopedCreateBulk) build(ctx context.Context, s *Scoped) (*TestSendReceiptCreateBulk, error) {
+	builders := make([]*TestSendReceiptCreate, len(b.xs))
+	ms := make([]*TestSendReceiptMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkTestSendReceipt(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.TestSendReceipt.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the TestSendReceipt entities.
+func (b *TestSendReceiptScopedCreateBulk) Save(ctx context.Context) ([]*TestSendReceipt, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*TestSendReceipt
+	err := b.s.writeTestSendReceipt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		return wrote[TestSendReceipt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *TestSendReceiptScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TestSendReceiptScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_TestSendReceiptScopedCreateBulk                 = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedCreateBulk_Save              = RoleStep
+	RoleOf_TestSendReceiptScopedCreateBulk_Exec              = RoleStep
+	RoleOf_TestSendReceiptScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// TestSendReceiptScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type TestSendReceiptScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_TestSendReceiptScopedUpsert   = TypeScopedUpsert
+	EntityOf_TestSendReceiptScopedUpsert = "TestSendReceipt"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TestSendReceiptScopedUpsert) SetUpdatedAt(v time.Time) *TestSendReceiptScopedUpsert {
+	u.u.Set(testsendreceipt.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_TestSendReceiptScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TestSendReceiptScopedUpsert) UpdateUpdatedAt() *TestSendReceiptScopedUpsert {
+	u.u.SetExcluded(testsendreceipt.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_TestSendReceiptScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetProviderIDDigest sets the "provider_id_digest" field.
+func (u *TestSendReceiptScopedUpsert) SetProviderIDDigest(v string) *TestSendReceiptScopedUpsert {
+	u.u.Set(testsendreceipt.FieldProviderIDDigest, v)
+	return u
+}
+
+const RoleOf_TestSendReceiptScopedUpsert_SetProviderIDDigest = RoleStep
+
+// UpdateProviderIDDigest sets the "provider_id_digest" field to the value that was provided on create.
+func (u *TestSendReceiptScopedUpsert) UpdateProviderIDDigest() *TestSendReceiptScopedUpsert {
+	u.u.SetExcluded(testsendreceipt.FieldProviderIDDigest)
+	return u
+}
+
+const RoleOf_TestSendReceiptScopedUpsert_UpdateProviderIDDigest = RoleStep
+
+// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
+func (u *TestSendReceiptScopedUpsert) ClearProviderIDDigest() *TestSendReceiptScopedUpsert {
+	u.u.SetNull(testsendreceipt.FieldProviderIDDigest)
+	return u
+}
+
+const RoleOf_TestSendReceiptScopedUpsert_ClearProviderIDDigest = RoleStep
+
+// TestSendReceiptScopedUpsertOne is the "upsert" of one TestSendReceipt: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type TestSendReceiptScopedUpsertOne struct {
+	x        *TestSendReceiptScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*TestSendReceiptUpsertOne)
+}
+
+const (
+	TypeOf_TestSendReceiptScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_TestSendReceiptScopedUpsertOne               = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertOne_Update          = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertOne_Exec            = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *TestSendReceiptScopedCreate) OnConflictColumns(columns ...string) *TestSendReceiptScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *TestSendReceiptScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TestSendReceiptScopedUpsertOne {
+	return &TestSendReceiptScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TestSendReceiptScopedUpsertOne) UpdateNewValues() *TestSendReceiptScopedUpsertOne {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TestSendReceiptScopedUpsertOne) Ignore() *TestSendReceiptScopedUpsertOne {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TestSendReceiptScopedUpsertOne) DoNothing() *TestSendReceiptScopedUpsertOne {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TestSendReceiptScopedUpsertOne) Update(set func(*TestSendReceiptScopedUpsert)) *TestSendReceiptScopedUpsertOne {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertOne) {
+		r.Update(func(s *TestSendReceiptUpsert) { set(&TestSendReceiptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *TestSendReceiptScopedUpsertOne) build(ctx context.Context, s *Scoped) (*TestSendReceiptUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *TestSendReceiptScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *TestSendReceiptScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeTestSendReceipt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		return wrote[TestSendReceipt]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// TestSendReceiptScopedUpsertBulk is the "upsert" of several TestSendReceipt entities.
+type TestSendReceiptScopedUpsertBulk struct {
+	b        *TestSendReceiptScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TestSendReceiptUpsertBulk)
+}
+
+const (
+	TypeOf_TestSendReceiptScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_TestSendReceiptScopedUpsertBulk               = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertBulk_Update          = RoleStep
+	RoleOf_TestSendReceiptScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *TestSendReceiptScopedCreateBulk) OnConflictColumns(columns ...string) *TestSendReceiptScopedUpsertBulk {
+	return &TestSendReceiptScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TestSendReceiptScopedUpsertBulk) UpdateNewValues() *TestSendReceiptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TestSendReceiptScopedUpsertBulk) Ignore() *TestSendReceiptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TestSendReceiptScopedUpsertBulk) DoNothing() *TestSendReceiptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TestSendReceiptScopedUpsertBulk) Update(set func(*TestSendReceiptScopedUpsert)) *TestSendReceiptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TestSendReceiptUpsertBulk) {
+		r.Update(func(s *TestSendReceiptUpsert) { set(&TestSendReceiptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *TestSendReceiptScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeTestSendReceipt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[TestSendReceipt]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// TestSendReceiptScopedUpdateOne updates one TestSendReceipt. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type TestSendReceiptScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TestSendReceipt
+	set   []func(*TestSendReceiptUpdateOne)
+}
+
+// UpdateOneID updates the TestSendReceipt with the id; a row of another Workspace is not found.
+func (t *TestSendReceiptScoped) UpdateOneID(id int64) *TestSendReceiptScopedUpdateOne {
+	return &TestSendReceiptScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TestSendReceiptScopedUpdateOne) Where(ps ...predicate.TestSendReceipt) *TestSendReceiptScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TestSendReceiptScopedUpdateOne) SetUpdatedAt(v time.Time) *TestSendReceiptScopedUpdateOne {
+	x.set = append(x.set, func(b *TestSendReceiptUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetProviderIDDigest sets the "provider_id_digest" field.
+func (x *TestSendReceiptScopedUpdateOne) SetProviderIDDigest(v string) *TestSendReceiptScopedUpdateOne {
+	x.set = append(x.set, func(b *TestSendReceiptUpdateOne) { b.SetProviderIDDigest(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdateOne_SetProviderIDDigest = RoleStep
+
+// SetNillableProviderIDDigest sets the "provider_id_digest" field if the given value is not nil.
+func (x *TestSendReceiptScopedUpdateOne) SetNillableProviderIDDigest(v *string) *TestSendReceiptScopedUpdateOne {
+	if v != nil {
+		x.SetProviderIDDigest(*v)
+	}
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdateOne_SetNillableProviderIDDigest = RoleStep
+
+// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
+func (x *TestSendReceiptScopedUpdateOne) ClearProviderIDDigest() *TestSendReceiptScopedUpdateOne {
+	x.set = append(x.set, func(b *TestSendReceiptUpdateOne) { b.ClearProviderIDDigest() })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdateOne_ClearProviderIDDigest = RoleStep
+
+// Save verifies the references against the Workspace, then updates the TestSendReceipt.
+func (x *TestSendReceiptScopedUpdateOne) Save(ctx context.Context) (*TestSendReceipt, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *TestSendReceiptScopedUpdateOne) build(ctx context.Context, s *Scoped) (*TestSendReceiptUpdateOne, error) {
+	b := s.c.TestSendReceipt.UpdateOneID(x.id).Where(s.inTestSendReceipt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkTestSendReceipt(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *TestSendReceiptScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TestSendReceipt, error) {
+	where := x.s.inTestSendReceipt(x.where...)
+	var updated *TestSendReceipt
+	err := x.s.writeTestSendReceipt(ctx, verb, append([]predicate.TestSendReceipt{testsendreceipt.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[TestSendReceipt]{rows: []*TestSendReceipt{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TestSendReceiptScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TestSendReceiptScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_TestSendReceiptScopedUpdateOne     = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedUpdateOne_Where = RoleStep
+	RoleOf_TestSendReceiptScopedUpdateOne_Save  = RoleStep
+	RoleOf_TestSendReceiptScopedUpdateOne_Exec  = RoleStep
+)
+
+// TestSendReceiptScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type TestSendReceiptScopedUpdate struct {
+	s     *Scoped
+	where []predicate.TestSendReceipt
+	set   []func(*TestSendReceiptUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the TestSendReceipt entities of the Workspace that match the predicates.
+func (t *TestSendReceiptScoped) Update() *TestSendReceiptScopedUpdate {
+	return &TestSendReceiptScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TestSendReceiptScopedUpdate) Where(ps ...predicate.TestSendReceipt) *TestSendReceiptScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *TestSendReceiptScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *TestSendReceiptScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(testsendreceipt.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *TestSendReceiptUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TestSendReceiptScopedUpdate) SetUpdatedAt(v time.Time) *TestSendReceiptScopedUpdate {
+	x.set = append(x.set, func(b *TestSendReceiptUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetProviderIDDigest sets the "provider_id_digest" field.
+func (x *TestSendReceiptScopedUpdate) SetProviderIDDigest(v string) *TestSendReceiptScopedUpdate {
+	x.set = append(x.set, func(b *TestSendReceiptUpdate) { b.SetProviderIDDigest(v) })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdate_SetProviderIDDigest = RoleStep
+
+// SetNillableProviderIDDigest sets the "provider_id_digest" field if the given value is not nil.
+func (x *TestSendReceiptScopedUpdate) SetNillableProviderIDDigest(v *string) *TestSendReceiptScopedUpdate {
+	if v != nil {
+		x.SetProviderIDDigest(*v)
+	}
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdate_SetNillableProviderIDDigest = RoleStep
+
+// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
+func (x *TestSendReceiptScopedUpdate) ClearProviderIDDigest() *TestSendReceiptScopedUpdate {
+	x.set = append(x.set, func(b *TestSendReceiptUpdate) { b.ClearProviderIDDigest() })
+	return x
+}
+
+const RoleOf_TestSendReceiptScopedUpdate_ClearProviderIDDigest = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *TestSendReceiptScopedUpdate) build(ctx context.Context, s *Scoped) (*TestSendReceiptUpdate, error) {
+	b := s.c.TestSendReceipt.Update().Where(s.inTestSendReceipt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkTestSendReceipt(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *TestSendReceiptScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inTestSendReceipt(x.where...)
+	var n int
+	err := x.s.writeTestSendReceipt(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TestSendReceipt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TestSendReceipt]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[TestSendReceipt]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *TestSendReceiptScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TestSendReceiptScopedUpdate        = TypeScopedUpdate
+	EntityOf_TestSendReceiptScopedUpdate      = "TestSendReceipt"
+	RoleOf_TestSendReceiptScopedUpdate_Where  = RoleStep
+	RoleOf_TestSendReceiptScopedUpdate_Modify = RoleStep
+	RoleOf_TestSendReceiptScopedUpdate_Save   = RoleStep
+	RoleOf_TestSendReceiptScopedUpdate_Exec   = RoleStep
 )
 
 // TrackedLinkScoped reaches TrackedLink entities of one Workspace.

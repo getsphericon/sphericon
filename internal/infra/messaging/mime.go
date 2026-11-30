@@ -40,6 +40,17 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	}
 	m.Subject(msg.Subject)
 	m.SetMessageID()
+	if msg.Origin != nil && msg.Origin.Surface == SurfaceTest {
+		m.SetGenHeader("X-Sphericon-Origin", string(SurfaceTest))
+		switch msg.TestSendPreset {
+		case "postmark":
+			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(SurfaceTest))
+		case "mailgun":
+			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
+		case "ses":
+			m.SetGenHeader("X-SES-MESSAGE-TAGS", "sphericon-origin=test")
+		}
+	}
 
 	switch {
 	case msg.HTML != "" && msg.Text != "":
