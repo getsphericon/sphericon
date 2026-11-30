@@ -83,7 +83,9 @@ func migrateFS(ctx context.Context, sqlDB *sql.DB, files fs.FS, gos []*goose.Mig
 		return 0, err
 	}
 	reporting := reportingLocker{SessionLocker: locker, sqlDB: sqlDB}
-	provider, err := goose.NewProvider(goose.DialectPostgres, sqlDB, lockBoundedFS{files}, goose.WithSessionLocker(reporting), goose.WithGoMigrations(gos...))
+	// Independently developed migrations can reach a database after a newer version.
+	provider, err := goose.NewProvider(goose.DialectPostgres, sqlDB, lockBoundedFS{files},
+		goose.WithAllowOutofOrder(true), goose.WithSessionLocker(reporting), goose.WithGoMigrations(gos...))
 	if err != nil {
 		return 0, err
 	}
