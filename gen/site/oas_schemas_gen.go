@@ -34691,6 +34691,7 @@ type SiteAttentionKind string
 
 const (
 	SiteAttentionKindSendingDomainVerificationLost SiteAttentionKind = "sendingDomainVerificationLost"
+	SiteAttentionKindSendingDomainEnvelopeBroken   SiteAttentionKind = "sendingDomainEnvelopeBroken"
 	SiteAttentionKindIntegrationProviderStopped    SiteAttentionKind = "integrationProviderStopped"
 	SiteAttentionKindIntegrationProviderRefused    SiteAttentionKind = "integrationProviderRefused"
 	SiteAttentionKindBroadcastHeld                 SiteAttentionKind = "broadcastHeld"
@@ -34712,6 +34713,7 @@ const (
 func (SiteAttentionKind) AllValues() []SiteAttentionKind {
 	return []SiteAttentionKind{
 		SiteAttentionKindSendingDomainVerificationLost,
+		SiteAttentionKindSendingDomainEnvelopeBroken,
 		SiteAttentionKindIntegrationProviderStopped,
 		SiteAttentionKindIntegrationProviderRefused,
 		SiteAttentionKindBroadcastHeld,
@@ -34734,6 +34736,8 @@ func (SiteAttentionKind) AllValues() []SiteAttentionKind {
 func (s SiteAttentionKind) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteAttentionKindSendingDomainVerificationLost:
+		return []byte(s), nil
+	case SiteAttentionKindSendingDomainEnvelopeBroken:
 		return []byte(s), nil
 	case SiteAttentionKindIntegrationProviderStopped:
 		return []byte(s), nil
@@ -34775,6 +34779,9 @@ func (s *SiteAttentionKind) UnmarshalText(data []byte) error {
 	switch SiteAttentionKind(data) {
 	case SiteAttentionKindSendingDomainVerificationLost:
 		*s = SiteAttentionKindSendingDomainVerificationLost
+		return nil
+	case SiteAttentionKindSendingDomainEnvelopeBroken:
+		*s = SiteAttentionKindSendingDomainEnvelopeBroken
 		return nil
 	case SiteAttentionKindIntegrationProviderStopped:
 		*s = SiteAttentionKindIntegrationProviderStopped
@@ -34897,8 +34904,8 @@ func (s *SiteAttentionSeverity) UnmarshalText(data []byte) error {
 // The object a Needs attention item is about.
 // Ref: #/components/schemas/SiteAttentionSubject
 type SiteAttentionSubject struct {
-	// Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by
-	// `kind`.
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a
+	// Webhook endpoint, by `kind`.
 	ID EntityId `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`

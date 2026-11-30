@@ -38,6 +38,10 @@ type Format = ReturnType<typeof useFormat>
 // MESSAGE is each kind of item as a sentence about its object; an instant it names is shown in the
 // User time zone.
 const MESSAGE = {
+  sendingDomainEnvelopeBroken: (t, item) =>
+    item.severity === 'blocked'
+      ? t(($) => $.overview.attention.kinds.envelopeReject, { name: nameOf(item) })
+      : t(($) => $.overview.attention.kinds.envelopeFallback, { name: nameOf(item) }),
   sendingDomainVerificationLost: (t, item) =>
     t(($) => $.overview.attention.kinds.sendingDomainVerificationLost, { name: nameOf(item) }),
   integrationProviderStopped: (t, item) =>
@@ -228,6 +232,7 @@ function SuppressionsAction({ workspaceId }: ActionProps) {
 
 // ACTION is where each kind of item is fixed; the Send cap refills by itself and has none.
 const ACTION = {
+  sendingDomainEnvelopeBroken: EmailsAction,
   sendingDomainVerificationLost: EmailsAction,
   integrationProviderStopped: ChannelsAction,
   integrationProviderRefused: CredentialsAction,

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
+	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
@@ -33,6 +34,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -44,6 +47,8 @@ const (
 	// KindSendingDomainVerificationLost: a re-check found a verified Sending domain's DKIM record
 	// gone, and its mail is held.
 	KindSendingDomainVerificationLost Kind = "sendingDomainVerificationLost"
+	// KindSendingDomainEnvelopeBroken: an SES custom MAIL FROM failed its last check.
+	KindSendingDomainEnvelopeBroken Kind = "sendingDomainEnvelopeBroken"
 	// KindIntegrationProviderStopped: the provider has stopped the Integration's account, and
 	// every send through it is held (ADR 0067).
 	KindIntegrationProviderStopped Kind = "integrationProviderStopped"
@@ -97,22 +102,6 @@ const (
 // severities is the order of the list, most urgent first.
 var severities = []Severity{SeverityBlocked, SeverityDegraded, SeverityNotice}
 
-// severity is how urgent an item of the Kind is: its Kind alone decides it.
-func (k Kind) severity() Severity {
-	switch k {
-	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
-		KindBroadcastHeld, KindAutomationCannotSend:
-		return SeverityBlocked
-	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
-		KindIntegrationProviderProbation, KindIntegrationProviderSandbox:
-		return SeverityDegraded
-	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindSendingDomainNotBulkReady,
-		KindPostalAddressMissing:
-		return SeverityNotice
-	}
-	panic("needsattentionreport: no severity for kind " + string(k))
-}
-
 // recent is how far back a failure that is not retried stays an item.
 const recent = 7 * 24 * time.Hour
 
@@ -143,6 +132,24 @@ type Item struct {
 	EstimatedCompletionAt *time.Time
 }
 
+// severity orders an item by its kind, except for a broken envelope whose urgency comes from SES's MX failure policy.
+func (i Item) severity() Severity {
+	switch i.Kind {
+	case KindSendingDomainEnvelopeBroken:
+		return i.Severity
+	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
+		KindBroadcastHeld, KindAutomationCannotSend:
+		return SeverityBlocked
+	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
+		KindIntegrationProviderProbation, KindIntegrationProviderSandbox:
+		return SeverityDegraded
+	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindSendingDomainNotBulkReady,
+		KindPostalAddressMissing:
+		return SeverityNotice
+	}
+	panic("needsattentionreport: no severity for kind " + string(i.Kind))
+}
+
 // UseCase reads the items.
 type UseCase struct {
 	now         func() time.Time
@@ -168,6 +175,7 @@ func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
 	now := m.now()
 	readers := []func(context.Context, *ent.Scoped, time.Time) ([]Item, error){
 		domainsLost,
+		brokenEnvelopes,
 		m.integrations,
 		heldBroadcasts,
 		m.automationsCannotSend,
@@ -188,7 +196,7 @@ func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
 		items = append(items, got...)
 	}
 	for i := range items {
-		items[i].Severity = items[i].Kind.severity()
+		items[i].Severity = items[i].severity()
 	}
 	slices.SortStableFunc(items, func(a, b Item) int {
 		return cmp.Or(
@@ -224,6 +232,35 @@ func domainsLost(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error
 		items = append(items, Item{
 			Kind: KindSendingDomainVerificationLost, Count: 1,
 			Subject: &Subject{ID: d.ID, Name: d.Domain}, Since: d.VerificationLostAt,
+		})
+	}
+	return items, nil
+}
+
+// brokenEnvelopes reads the last check of each kept SES envelope. A timeout reading a record
+// leaves its presence unknown, so only a confirmed absence or a provider failure makes an item.
+func brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
+	envelopes, err := s.SendingDomainEnvelope().Query().
+		Where(sendingdomainenvelope.StateEQ(sendingdomainenvelope.StateCustom),
+			sendingdomainenvelope.HasSendingDomainWith(sendingdomain.DiscardedAtIsNil()),
+			sendingdomainenvelope.HasIntegrationWith(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()),
+			sendingdomainenvelope.Or(
+				sendingdomainenvelope.MailFromStatusIn(providers.MailFromFailed, providers.MailFromTemporaryFailure),
+				sendingdomainenvelope.MailFromMxStatusEQ(domainname.RecordMissing),
+				sendingdomainenvelope.MailFromSpfStatusEQ(domainname.RecordMissing),
+			)).
+		WithIntegration().Order(ent.Asc(sendingdomainenvelope.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]Item, 0, len(envelopes))
+	for _, envelope := range envelopes {
+		severity := SeverityDegraded
+		if *envelope.MailFromOnMxFailure == providers.MXFailureReject {
+			severity = SeverityBlocked
+		}
+		items = append(items, Item{Kind: KindSendingDomainEnvelopeBroken, Severity: severity, Count: 1,
+			Subject: &Subject{ID: envelope.ID, Name: *envelope.MailFromDomain + " (" + envelope.Edges.Integration.Name + ")"},
 		})
 	}
 	return items, nil

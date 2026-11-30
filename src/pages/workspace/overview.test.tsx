@@ -149,6 +149,33 @@ test('nothing that needs attention shows no block', async () => {
   await expect.element(screen.getByText('Needs attention')).not.toBeInTheDocument()
 })
 
+test('broken envelopes explain whether SES rejects mail or falls back', async () => {
+  const baseItem = {
+    kind: 'sendingDomainEnvelopeBroken',
+    since: null,
+    holdReason: null,
+    abuse: null,
+    estimatedCompletionAt: null,
+  } as const
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          {
+            ...baseItem,
+            severity: 'blocked',
+            ...about(testId(1), 'bounce.news.test (Production)'),
+          },
+          { ...baseItem, severity: 'degraded', ...about(testId(2), 'bounce.news.test (Backup)') },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  await expect.element(screen.getByText(/bounce.news.test \(Production\).*reject/i)).toBeVisible()
+  await expect.element(screen.getByText(/bounce.news.test \(Backup\).*fall back/i)).toBeVisible()
+})
+
 test('each item says what is wrong and links to where it is fixed', async () => {
   worker.use(
     handleSiteAttentionGet({

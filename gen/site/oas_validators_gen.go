@@ -14376,6 +14376,8 @@ func (s SiteAttentionKind) Validate() error {
 	switch s {
 	case "sendingDomainVerificationLost":
 		return nil
+	case "sendingDomainEnvelopeBroken":
+		return nil
 	case "integrationProviderStopped":
 		return nil
 	case "integrationProviderRefused":

@@ -2388,6 +2388,7 @@ export const zSiteAnalyticsSubscribedPeople = z.object({
  */
 export const zSiteAttentionKind = z.enum([
   'sendingDomainVerificationLost',
+  'sendingDomainEnvelopeBroken',
   'integrationProviderStopped',
   'integrationProviderRefused',
   'broadcastHeld',

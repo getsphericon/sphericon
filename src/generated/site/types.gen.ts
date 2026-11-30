@@ -7442,6 +7442,7 @@ export type SiteAttentionItem = {
  */
 export const SiteAttentionKind = {
   SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
+  SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
   INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
   INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
   BROADCAST_HELD: 'broadcastHeld',
@@ -7492,7 +7493,7 @@ export type SiteAttentionSeverity = typeof SiteAttentionSeverity[keyof typeof Si
  */
 export type SiteAttentionSubject = {
   /**
-   * Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`
    */
   id: EntityId;
   /**

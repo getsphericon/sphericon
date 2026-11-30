@@ -1972,6 +1972,8 @@ export default interface Resources {
           "broadcastHeld": "{{name}} is on hold. {{reason}}",
           "deliverabilityWarning": "The {{metric}} rate on {{domain}} is {{rate}} over the last 24 hours, over the warning limit. Clean your list: if it keeps rising, sending for this workspace is suspended automatically.",
           "enrollmentsFailed": "{{count, number}} run of {{name}} failed this week." | "{{count, number}} runs of {{name}} failed this week.",
+          "envelopeFallback": "The custom MAIL FROM for {{name}} failed its check. SES can fall back to its own domain.",
+          "envelopeReject": "The custom MAIL FROM for {{name}} failed its check. SES can reject sends when the MX record fails.",
           "integrationProviderProbation": "Your provider has put the account behind {{name}} under review. It still sends: keep bounces and complaints low.",
           "integrationProviderRefused": "{{name}}'s credentials or account were refused by its provider: nothing sends through it until it is saved again with working ones.",
           "integrationProviderSandbox": "{{name}} is in the provider's sandbox: it sends only to addresses verified with the provider.",
