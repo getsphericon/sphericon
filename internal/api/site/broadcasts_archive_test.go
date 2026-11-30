@@ -44,6 +44,10 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	id := int64(fixtures.BroadcastSentID)
 	before := lo.FindOrElse(listBroadcasts(t, c, false), siteapi.SiteBroadcastResource{}, func(b siteapi.SiteBroadcastResource) bool { return int64(b.ID) == id })
 
+	getParams := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)}
+	detailBefore, err := c.SiteBroadcastsGet(ctx, getParams)
+	require.NoError(t, err)
+
 	out, err := c.SiteBroadcastsArchive(ctx, archiveParams(id))
 	require.NoError(t, err)
 	archived := out
@@ -57,10 +61,9 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	assert.Contains(t, shown, int64(fixtures.BroadcastArchivedID))
 	assert.NotContains(t, shown, int64(fixtures.BroadcastDraftID))
 
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	detailAfter, err := c.SiteBroadcastsGet(ctx, getParams)
 	require.NoError(t, err)
-	opened := got
-	assert.Equal(t, before.Stats, opened.Stats)
+	assert.Equal(t, detailBefore.Stats, detailAfter.Stats)
 
 	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
