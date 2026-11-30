@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest'
 
+import { handleSiteAnalyticsEvents } from '../generated/site/msw.gen.ts'
+import { EventsReportPage } from '../pages/workspace/analytics/eventsReport.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
+import { worker } from '../test/worker.ts'
 import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 
 // The layout is mounted on a report other than the section's first (Email metrics), where a
@@ -11,7 +14,14 @@ const mount = (range: string) =>
   withSearch(routeMount(eventsRoute, { workspaceId: 'AcmeWs01' }), { range })
 
 test('choosing a window keeps the report and puts the window in the URL', async () => {
-  const { screen, router } = await renderWithRouter(<AnalyticsLayout />, mount('30d'))
+  worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
+  const { screen, router } = await renderWithRouter(
+    <>
+      <AnalyticsLayout />
+      <EventsReportPage />
+    </>,
+    mount('30d'),
+  )
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible()
 

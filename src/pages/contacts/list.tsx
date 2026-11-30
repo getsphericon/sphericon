@@ -1,18 +1,6 @@
-import {
-  ActionIcon,
-  Button,
-  CloseButton,
-  Group,
-  Pill,
-  Scroller,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core'
+import { Button, CloseButton, Group, Menu, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconFilterOff, IconSearch } from '@tabler/icons-react'
+import { IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -26,6 +14,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteContactsListOptions,
   siteTagsListOptions,
@@ -68,7 +57,9 @@ function TagFilter({
   const data = value && !names.includes(value) ? [value, ...names] : names
   return (
     <Select
-      w={{ base: '48%', sm: 200 }}
+      size="xs"
+      w={140}
+      miw={0}
       searchable
       clearable
       data={data}
@@ -106,35 +97,6 @@ function CountryFilter({
   )
 }
 
-function ActiveContactFilters({ country, onClear }: { country: string; onClear: () => void }) {
-  const { t } = useTranslation()
-  const clearLabel = t(($) => $.contacts.clearFilters)
-  const label = t(($) => $.contacts.countryFilter)
-  const value = countryOptions.find((option) => option.value === country)?.label ?? country
-  return (
-    <Group gap="xs" wrap="nowrap" flex="1 1 8rem" miw={0}>
-      <Scroller flex={1} miw={0} controlSize={20}>
-        <Pill
-          withRemoveButton
-          onRemove={onClear}
-          removeButtonProps={{
-            tabIndex: 0,
-            'aria-hidden': false,
-            'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
-          }}
-        >
-          {t(($) => $.contacts.activeFilter, { label, value })}
-        </Pill>
-      </Scroller>
-      <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
-        <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
-          <IconFilterOff size={16} />
-        </ActionIcon>
-      </Tooltip>
-    </Group>
-  )
-}
-
 export function ContactsListPage() {
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
@@ -165,10 +127,13 @@ export function ContactsListPage() {
     setFilter({ email: value.trim() || undefined })
   }, 300)
   const filtered = Boolean(email || tag || country)
-  const clearFilters = () => {
+  const clearDraft = () => {
     applySearch.cancel()
     setSearch('')
-    setFilter({ email: undefined, tag: undefined, country: undefined })
+  }
+  const clearFilters = () => {
+    clearDraft()
+    void pageNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
   return (
@@ -200,12 +165,6 @@ export function ContactsListPage() {
         pageHeader={{
           actions: (
             <Group gap="xs">
-              {/* The bulk export is offered only with contacts:export, which the server checks too. */}
-              {can(workspace, 'contacts:export') ? (
-                <Button variant="default" onClick={openExport}>
-                  {t(($) => $.contactCsvExport.action)}
-                </Button>
-              ) : null}
               {can(workspace, 'contacts:import') ? (
                 <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
                   {t(($) => $.contacts.importContacts)}
@@ -214,10 +173,16 @@ export function ContactsListPage() {
               <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
             </Group>
           ),
+          tableActions: can(workspace, 'contacts:export') && (
+            <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>
+              {t(($) => $.contactCsvExport.action)}
+            </Menu.Item>
+          ),
           search: (
             <Group gap="xs" wrap="nowrap">
               <TextInput
-                flex="1 1 auto"
+                size="xs"
+                w={168}
                 miw={0}
                 value={search}
                 onChange={(event) => {
@@ -226,7 +191,7 @@ export function ContactsListPage() {
                 }}
                 placeholder={t(($) => $.contacts.searchPlaceholder)}
                 aria-label={t(($) => $.contacts.searchPlaceholder)}
-                leftSection={<IconSearch size={16} />}
+                leftSection={<IconSearch size={14} />}
                 rightSection={
                   search && (
                     <CloseButton
@@ -248,10 +213,21 @@ export function ContactsListPage() {
               />
             </Group>
           ),
+          draft: search,
+          onClearDraft: clearDraft,
           toolbar: country && (
-            <ActiveContactFilters
-              country={country}
-              onClear={() => setFilter({ country: undefined })}
+            <ActiveTableFilters
+              filters={[
+                {
+                  key: 'country',
+                  label: t(($) => $.table.activeFilter, {
+                    label: t(($) => $.contacts.countryFilter),
+                    value:
+                      countryOptions.find((option) => option.value === country)?.label ?? country,
+                  }),
+                  onRemove: () => setFilter({ country: undefined }),
+                },
+              ]}
             />
           ),
         }}

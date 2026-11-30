@@ -24,6 +24,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteTokensCreateMutation,
   siteTokensDeleteMutation,
@@ -181,6 +182,7 @@ export function ApiKeysSection({
         ) : null}
       </Group>
 
+      <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.tokens.loadError)}

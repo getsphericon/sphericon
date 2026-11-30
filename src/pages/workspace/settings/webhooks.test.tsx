@@ -30,9 +30,7 @@ test('shows the webhooks of the workspace', async () => {
     routeMount(webhooksRoute, { workspaceId: 'TestWs01' }),
   )
 
-  await expect
-    .element(screen.getByRole('heading', { name: 'Webhooks', level: 4 }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add endpoint' })).toBeInTheDocument()
 })
 
 test('does not offer the webhooks, whose secrets are read with webhooks:manage, to anyone without it', async () => {
@@ -48,7 +46,5 @@ test('does not offer the webhooks, whose secrets are read with webhooks:manage, 
   await expect
     .element(screen.getByRole('heading', { name: 'Webhooks', level: 1 }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('heading', { name: 'Webhooks', level: 4 }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add endpoint' })).not.toBeInTheDocument()
 })

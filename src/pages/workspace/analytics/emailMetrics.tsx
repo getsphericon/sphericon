@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
-import { siteAnalyticsOverviewOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsOverviewOptions,
+  siteAnalyticsOverviewQueryKey,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -15,7 +18,7 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 // EmailMetricsPage is the Email metrics report: KPI cards and charts for the section's window.
 export function EmailMetricsPage() {
   return (
-    <ReportBoundary>
+    <ReportBoundary queryKeyFor={siteAnalyticsOverviewQueryKey}>
       <EmailMetricsReport />
     </ReportBoundary>
   )

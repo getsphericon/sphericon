@@ -2,7 +2,7 @@ import { Button } from '@mantine/core'
 import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
 
-import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 import { PagedTable } from './PagedTable.tsx'
 
@@ -47,7 +47,7 @@ async function renderTable(
   list: Source,
   empty: ComponentProps<typeof PagedTable>['empty'] = { title: 'No rows' },
 ) {
-  return await renderWithProviders(
+  const { screen } = await renderWithRouter(
     <PagedTable
       page={1}
       onPageChange={() => undefined}
@@ -58,6 +58,7 @@ async function renderTable(
       empty={empty}
     />,
   )
+  return screen
 }
 
 test('the refresh button fetches the current page again and the rows stay on screen', async () => {
@@ -66,7 +67,8 @@ test('the refresh button fetches the current page again and the rows stay on scr
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
-  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
 
   await expect.element(screen.getByText('row-2')).toBeInTheDocument()
   expect(list.calls()).toBe(2)
@@ -100,7 +102,8 @@ test('a failed refresh leaves the previous time in place', async () => {
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
   list.fail(true)
-  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
   await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
 
   expect(screen.getByRole('time').element().getAttribute('datetime')).toBe(before)
@@ -140,7 +143,7 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
   const createLabel = ['Create', 'row'].join(' ')
   const toolbarLabel = ['Tool', 'bar'].join('')
   const list = source(3)
-  const screen = await renderWithProviders(
+  const { screen } = await renderWithRouter(
     <PagedTable
       page={1}
       onPageChange={() => undefined}

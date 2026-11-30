@@ -7,6 +7,7 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationReport,
@@ -353,11 +354,12 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
+  const reportOptions = siteAutomationReportsGetOptions({
+    path: { workspaceId, automationId },
+    ...(picked === undefined ? {} : { query: { period: picked } }),
+  })
   const reportQuery = useQuery({
-    ...siteAutomationReportsGetOptions({
-      path: { workspaceId, automationId },
-      ...(picked === undefined ? {} : { query: { period: picked } }),
-    }),
+    ...reportOptions,
     placeholderData: keepPreviousData,
   })
   const report = reportQuery.data
@@ -379,6 +381,7 @@ export function AutomationReport({
                 label: t(($) => $.automations.results.periods[p]),
               }))}
             />
+            <TableActions queryKey={reportOptions.queryKey} />
           </Group>
         </Group>
         {reportQuery.isError && (

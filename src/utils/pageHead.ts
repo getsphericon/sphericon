@@ -104,6 +104,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),
   '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.tracking),
+  '/workspaces/$workspaceId/settings/webhooks/$webhookId': i18n.t(
+    ($) => $.settings.webhooks.recentDeliveries,
+  ),
   '/workspaces/$workspaceId/settings/webhooks': i18n.t(($) => $.settings.nav.webhooks),
   '/workspaces/$workspaceId/suppressions': i18n.t(($) => $.nav.suppressions),
   '/workspaces/$workspaceId/tags': i18n.t(($) => $.nav.tags),

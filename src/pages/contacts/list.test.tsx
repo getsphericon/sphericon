@@ -294,10 +294,10 @@ test('removing one active filter keeps the other filters and resets the page, ev
   await expect.element(screen.getByRole('combobox', { name: 'Filter by tag' })).toHaveValue('vip')
   await expect
     .element(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-    .not.toBeInTheDocument()
+    .toBeEnabled()
 })
 
-test('the contact search moves above the filter and refresh on narrow screens', async () => {
+test('the contact search moves above the filter and Actions menu on narrow screens', async () => {
   const { innerWidth, innerHeight } = window
   worker.use(handleSiteContactsList({ body: page([BOB]) }))
   const { screen } = await renderWithRouter(
@@ -307,13 +307,14 @@ test('the contact search moves above the filter and refresh on narrow screens', 
   await expect.element(screen.getByText('bob@example.com')).toBeVisible()
   const search = screen.getByRole('textbox', { name: 'Search by email' }).element()
   const filter = screen.getByRole('button', { name: 'Clear filters' }).element()
-  const refresh = screen.getByRole('button', { name: 'Refresh' }).element()
+  const actions = screen.getByRole('button', { name: 'Actions', exact: true }).element()
   try {
     await browserPage.viewport(390, 800)
     await expect
       .poll(() => search.getBoundingClientRect().bottom <= filter.getBoundingClientRect().top)
       .toBe(true)
-    expect(filter.getBoundingClientRect().top).toEqual(refresh.getBoundingClientRect().top)
+    expect(filter.getBoundingClientRect().top).toBeLessThan(actions.getBoundingClientRect().bottom)
+    expect(actions.getBoundingClientRect().top).toBeLessThan(filter.getBoundingClientRect().bottom)
     await browserPage.viewport(1280, 800)
     await expect
       .poll(() => search.getBoundingClientRect().bottom > filter.getBoundingClientRect().top)
@@ -339,7 +340,8 @@ test('overflowing active filters scroll while the clear action stays available',
     .toHaveAttribute('tabindex', '0')
   expect(clear.element().getBoundingClientRect().left).toBe(before)
   await clear.click()
-  await expect.poll(() => router.state.location.search).toEqual({ tag: 'vip' })
+  await expect.poll(() => router.state.location.searchStr).toBe('')
+  await expect.element(clear).toHaveAttribute('aria-disabled', 'true')
 })
 
 test('the country filter on the Country column shows the country of the URL search', async () => {
@@ -409,7 +411,8 @@ test('Export CSV opens the choice of columns', async () => {
   worker.use(handleSiteContactsList({ body: page([BOB]) }))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
 
   await expect
     .element(screen.getByRole('dialog', { name: 'Export contacts as CSV' }))
@@ -427,5 +430,24 @@ test('Export CSV is not offered without contacts:export', async () => {
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Refresh' })).toBeVisible()
+  await expect.element(screen.getByRole('menuitem', { name: 'Export CSV' })).not.toBeInTheDocument()
+})
+
+test('the reset clears an email that is still being typed', async () => {
+  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  await expect.element(screen.getByText('bob@example.com')).toBeVisible()
+  const input = screen.getByRole('textbox', { name: 'Search by email' })
+  const reset = screen.getByRole('button', { name: 'Clear filters', exact: true })
+  await expect.element(reset).toHaveAttribute('aria-disabled', 'true')
+  await input.fill('bob')
+  await reset.click()
+  await expect.element(input).toHaveValue('')
+  await expect.element(reset).toHaveAttribute('aria-disabled', 'true')
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 350)
+  })
+  expect(router.state.location.searchStr).toBe('')
 })

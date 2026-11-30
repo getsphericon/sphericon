@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { siteSetupChecklistGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteAnalyticsRange } from '../../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -56,6 +57,7 @@ export function OverviewPage() {
               onChange={(next) => void navigate({ search: { range: next } })}
               data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
             />
+            <RouteFilterReset />
           </Group>
         }
       />

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -191,6 +192,21 @@ func (_u *WebhookEndpointUpdate) SetWorkspace(v *Workspace) *WebhookEndpointUpda
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (_u *WebhookEndpointUpdate) AddAttemptIDs(ids ...int64) *WebhookEndpointUpdate {
+	_u.mutation.AddAttemptIDs(ids...)
+	return _u
+}
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (_u *WebhookEndpointUpdate) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttemptIDs(ids...)
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdate) SetHealthID(id int64) *WebhookEndpointUpdate {
 	_u.mutation.SetHealthID(id)
@@ -219,6 +235,27 @@ func (_u *WebhookEndpointUpdate) Mutation() *WebhookEndpointMutation {
 func (_u *WebhookEndpointUpdate) ClearWorkspace() *WebhookEndpointUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearAttempts clears all "attempts" edges to the WebhookAttempt entity.
+func (_u *WebhookEndpointUpdate) ClearAttempts() *WebhookEndpointUpdate {
+	_u.mutation.ClearAttempts()
+	return _u
+}
+
+// RemoveAttemptIDs removes the "attempts" edge to WebhookAttempt entities by IDs.
+func (_u *WebhookEndpointUpdate) RemoveAttemptIDs(ids ...int64) *WebhookEndpointUpdate {
+	_u.mutation.RemoveAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveAttempts removes "attempts" edges to WebhookAttempt entities.
+func (_u *WebhookEndpointUpdate) RemoveAttempts(v ...*WebhookAttempt) *WebhookEndpointUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttemptIDs(ids...)
 }
 
 // ClearHealth clears the "health" edge to the WebhookEndpointHealth entity.
@@ -378,6 +415,51 @@ func (_u *WebhookEndpointUpdate) sqlSave(ctx context.Context) (_node int, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttemptsIDs(); len(nodes) > 0 && !_u.mutation.AttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -595,6 +677,21 @@ func (_u *WebhookEndpointUpdateOne) SetWorkspace(v *Workspace) *WebhookEndpointU
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (_u *WebhookEndpointUpdateOne) AddAttemptIDs(ids ...int64) *WebhookEndpointUpdateOne {
+	_u.mutation.AddAttemptIDs(ids...)
+	return _u
+}
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (_u *WebhookEndpointUpdateOne) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttemptIDs(ids...)
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdateOne) SetHealthID(id int64) *WebhookEndpointUpdateOne {
 	_u.mutation.SetHealthID(id)
@@ -623,6 +720,27 @@ func (_u *WebhookEndpointUpdateOne) Mutation() *WebhookEndpointMutation {
 func (_u *WebhookEndpointUpdateOne) ClearWorkspace() *WebhookEndpointUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearAttempts clears all "attempts" edges to the WebhookAttempt entity.
+func (_u *WebhookEndpointUpdateOne) ClearAttempts() *WebhookEndpointUpdateOne {
+	_u.mutation.ClearAttempts()
+	return _u
+}
+
+// RemoveAttemptIDs removes the "attempts" edge to WebhookAttempt entities by IDs.
+func (_u *WebhookEndpointUpdateOne) RemoveAttemptIDs(ids ...int64) *WebhookEndpointUpdateOne {
+	_u.mutation.RemoveAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveAttempts removes "attempts" edges to WebhookAttempt entities.
+func (_u *WebhookEndpointUpdateOne) RemoveAttempts(v ...*WebhookAttempt) *WebhookEndpointUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttemptIDs(ids...)
 }
 
 // ClearHealth clears the "health" edge to the WebhookEndpointHealth entity.
@@ -812,6 +930,51 @@ func (_u *WebhookEndpointUpdateOne) sqlSave(ctx context.Context) (_node *Webhook
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttemptsIDs(); len(nodes) > 0 && !_u.mutation.AttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

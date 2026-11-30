@@ -6463,6 +6463,71 @@ const (
 	RoleOf_VisitorCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for WebhookAttempt.
+const (
+	TypeOf_WebhookAttempt             = TypeEntity
+	TypeOf_WebhookAttempts            = TypeOther
+	TypeOf_WebhookAttemptEdges        = TypeOther
+	EntityOf_WebhookAttemptEdges      = "WebhookAttempt"
+	TypeOf_WebhookAttemptMutation     = TypeOther
+	TypeOf_WebhookAttemptClient       = TypeClient
+	TypeOf_WebhookAttemptQuery        = TypeQuery
+	TypeOf_WebhookAttemptSelect       = TypeQuery
+	TypeOf_WebhookAttemptGroupBy      = TypeQuery
+	TypeOf_WebhookAttemptCreate       = TypeCreate
+	TypeOf_WebhookAttemptCreateBulk   = TypeCreate
+	TypeOf_WebhookAttemptUpdate       = TypeUpdate
+	TypeOf_WebhookAttemptUpdateOne    = TypeUpdate
+	TypeOf_WebhookAttemptDelete       = TypeDelete
+	TypeOf_WebhookAttemptDeleteOne    = TypeDelete
+	TypeOf_WebhookAttemptUpsert       = TypeUpsert
+	TypeOf_WebhookAttemptUpsertOne    = TypeUpsert
+	TypeOf_WebhookAttemptUpsertBulk   = TypeUpsert
+	EntityOf_WebhookAttempts          = "WebhookAttempt"
+	EntityOf_WebhookAttempt           = "WebhookAttempt"
+	EntityOf_WebhookAttemptMutation   = "WebhookAttempt"
+	EntityOf_WebhookAttemptClient     = "WebhookAttempt"
+	EntityOf_WebhookAttemptQuery      = "WebhookAttempt"
+	EntityOf_WebhookAttemptSelect     = "WebhookAttempt"
+	EntityOf_WebhookAttemptGroupBy    = "WebhookAttempt"
+	EntityOf_WebhookAttemptCreate     = "WebhookAttempt"
+	EntityOf_WebhookAttemptCreateBulk = "WebhookAttempt"
+	EntityOf_WebhookAttemptUpdate     = "WebhookAttempt"
+	EntityOf_WebhookAttemptUpdateOne  = "WebhookAttempt"
+	EntityOf_WebhookAttemptDelete     = "WebhookAttempt"
+	EntityOf_WebhookAttemptDeleteOne  = "WebhookAttempt"
+	EntityOf_WebhookAttemptUpsert     = "WebhookAttempt"
+	EntityOf_WebhookAttemptUpsertOne  = "WebhookAttempt"
+	EntityOf_WebhookAttemptUpsertBulk = "WebhookAttempt"
+)
+
+// The reads and the writes ent's methods for WebhookAttempt start.
+const (
+	RoleOf_WebhookAttemptClient_Create                = RoleStart
+	RoleOf_WebhookAttemptClient_CreateBulk            = RoleStart
+	RoleOf_WebhookAttemptClient_MapCreateBulk         = RoleStart
+	RoleOf_WebhookAttemptClient_Update                = RoleStart
+	RoleOf_WebhookAttemptClient_UpdateOne             = RoleStart
+	RoleOf_WebhookAttemptClient_Delete                = RoleStart
+	RoleOf_WebhookAttemptClient_Query                 = RoleRead
+	RoleOf_WebhookAttemptClient_UpdateOneID           = RoleStart
+	RoleOf_WebhookAttemptClient_DeleteOne             = RoleStart
+	RoleOf_WebhookAttemptClient_DeleteOneID           = RoleStart
+	RoleOf_WebhookAttemptClient_Get                   = RoleRead
+	RoleOf_WebhookAttemptClient_GetX                  = RoleRead
+	RoleOf_WebhookAttemptClient_QueryWorkspace        = RoleRead
+	RoleOf_WebhookAttempt_QueryWorkspace              = RoleRead
+	RoleOf_WebhookAttemptQuery_QueryWorkspace         = RoleRead
+	RoleOf_WebhookAttemptClient_QueryWebhookEndpoint  = RoleRead
+	RoleOf_WebhookAttempt_QueryWebhookEndpoint        = RoleRead
+	RoleOf_WebhookAttemptQuery_QueryWebhookEndpoint   = RoleRead
+	RoleOf_WebhookAttempt_Update                      = RoleStart
+	RoleOf_WebhookAttemptCreate_OnConflict            = RoleStart
+	RoleOf_WebhookAttemptCreate_OnConflictColumns     = RoleStart
+	RoleOf_WebhookAttemptCreateBulk_OnConflict        = RoleStart
+	RoleOf_WebhookAttemptCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for WebhookEndpoint.
 const (
 	TypeOf_WebhookEndpoint             = TypeEntity
@@ -6518,6 +6583,9 @@ const (
 	RoleOf_WebhookEndpointClient_QueryWorkspace        = RoleRead
 	RoleOf_WebhookEndpoint_QueryWorkspace              = RoleRead
 	RoleOf_WebhookEndpointQuery_QueryWorkspace         = RoleRead
+	RoleOf_WebhookEndpointClient_QueryAttempts         = RoleRead
+	RoleOf_WebhookEndpoint_QueryAttempts               = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryAttempts          = RoleRead
 	RoleOf_WebhookEndpointClient_QueryHealth           = RoleRead
 	RoleOf_WebhookEndpoint_QueryHealth                 = RoleRead
 	RoleOf_WebhookEndpointQuery_QueryHealth            = RoleRead
@@ -6861,6 +6929,9 @@ const (
 	RoleOf_WorkspaceClient_QuerySendingDomainEnvelopes         = RoleRead
 	RoleOf_Workspace_QuerySendingDomainEnvelopes               = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomainEnvelopes          = RoleRead
+	RoleOf_WorkspaceClient_QueryWebhookAttempts                = RoleRead
+	RoleOf_Workspace_QueryWebhookAttempts                      = RoleRead
+	RoleOf_WorkspaceQuery_QueryWebhookAttempts                 = RoleRead
 	RoleOf_WorkspaceClient_QueryWebhookEndpointHealths         = RoleRead
 	RoleOf_Workspace_QueryWebhookEndpointHealths               = RoleRead
 	RoleOf_WorkspaceQuery_QueryWebhookEndpointHealths          = RoleRead

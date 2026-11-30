@@ -245,13 +245,15 @@ type WorkspaceEdges struct {
 	IntegrationProviderStates []*IntegrationProviderState `json:"integration_provider_states,omitempty"`
 	// SendingDomainEnvelopes holds the value of the sending_domain_envelopes edge.
 	SendingDomainEnvelopes []*SendingDomainEnvelope `json:"sending_domain_envelopes,omitempty"`
+	// WebhookAttempts holds the value of the webhook_attempts edge.
+	WebhookAttempts []*WebhookAttempt `json:"webhook_attempts,omitempty"`
 	// WebhookEndpointHealths holds the value of the webhook_endpoint_healths edge.
 	WebhookEndpointHealths []*WebhookEndpointHealth `json:"webhook_endpoint_healths,omitempty"`
 	// Standing holds the value of the standing edge.
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [74]bool
+	loadedTypes [75]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -902,10 +904,19 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
 }
 
+// WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
+	if e.loadedTypes[72] {
+		return e.WebhookAttempts, nil
+	}
+	return nil, &NotLoadedError{edge: "webhook_attempts"}
+}
+
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[72] {
+	if e.loadedTypes[73] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -916,7 +927,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[73] {
+	} else if e.loadedTypes[74] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1577,6 +1588,11 @@ func (_m *Workspace) QueryIntegrationProviderStates() *IntegrationProviderStateQ
 // QuerySendingDomainEnvelopes queries the "sending_domain_envelopes" edge of the Workspace entity.
 func (_m *Workspace) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 	return NewWorkspaceClient(_m.config).QuerySendingDomainEnvelopes(_m)
+}
+
+// QueryWebhookAttempts queries the "webhook_attempts" edge of the Workspace entity.
+func (_m *Workspace) QueryWebhookAttempts() *WebhookAttemptQuery {
+	return NewWorkspaceClient(_m.config).QueryWebhookAttempts(_m)
 }
 
 // QueryWebhookEndpointHealths queries the "webhook_endpoint_healths" edge of the Workspace entity.

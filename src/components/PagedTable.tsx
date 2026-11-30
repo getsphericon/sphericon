@@ -1,15 +1,4 @@
-import {
-  ActionIcon,
-  Box,
-  EmptyState,
-  Group,
-  Stack,
-  Text,
-  Title,
-  Tooltip,
-  VisuallyHidden,
-} from '@mantine/core'
-import { IconRefresh } from '@tabler/icons-react'
+import { Box, EmptyState, Group, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -25,6 +14,8 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
+import { TableActions } from './TableActions.tsx'
+import { RouteFilterReset } from './TableFilters.tsx'
 
 interface Page {
   items: object[]
@@ -58,7 +49,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `actions` (the create button) at its right, so the
-  // table does not repeat the title. The view and search share the refresh toolbar.
+  // table does not repeat the title. The view and search share the table toolbar.
   pageHeader?: PageHeader
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
@@ -74,6 +65,9 @@ interface Sort {
 
 interface PageHeader {
   actions?: ReactNode
+  tableActions?: ReactNode
+  draft?: string
+  onClearDraft?: () => void
   search?: ReactNode
   toolbar?: ReactNode
 }
@@ -96,7 +90,8 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
   sort,
 }: PagedTableProps<TPage, TError, TKey>) {
   const paginationText = usePaginationText()
-  const list = useQuery({ ...options({ page, pageSize }), placeholderData: keepPreviousData })
+  const listOptions = options({ page, pageSize })
+  const list = useQuery({ ...listOptions, placeholderData: keepPreviousData })
   // A deferred render is a React transition, which is what lets the ViewTransition below
   // cross-fade the old rows into the new ones when they arrive.
   const data = useDeferredValue(list.data)
@@ -122,8 +117,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
         collection={collection}
         pageHeader={pageHeader}
         refreshedAt={refreshedAt}
-        fetching={list.isFetching}
-        onRefresh={() => void list.refetch()}
+        queryKey={listOptions.queryKey}
       />
 
       {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
@@ -171,23 +165,20 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows above the table. A full-page list puts its page header first, the collection's name as
-// the title and the actions at its right, then its toolbar beside the refresh. Embedded lists
+// the title and the actions at its right, then its toolbar beside the Actions menu. Embedded lists
 // name the collection where the toolbar goes.
 function PagedTableHeader({
   collection,
   pageHeader,
   refreshedAt,
-  fetching,
-  onRefresh,
+  queryKey,
 }: {
   collection: string
   pageHeader: PageHeader | undefined
   refreshedAt: string | null
-  fetching: boolean
-  onRefresh: () => void
+  queryKey: QueryKey
 }) {
   const { t } = useTranslation()
-  const refreshLabel = t(($) => $.table.refresh)
   return (
     <>
       {pageHeader ? (
@@ -199,7 +190,7 @@ function PagedTableHeader({
       ) : null}
       <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
         {pageHeader?.search && <Box w={{ base: '100%', sm: 'auto' }}>{pageHeader.search}</Box>}
-        <Group gap="md" flex={1} miw={0}>
+        <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>
         <Group gap="xs">
@@ -212,17 +203,8 @@ function PagedTableHeader({
               </>
             ) : null}
           </VisuallyHidden>
-          <Tooltip label={refreshLabel} withArrow>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label={refreshLabel}
-              loading={fetching}
-              onClick={onRefresh}
-            >
-              <IconRefresh size={16} />
-            </ActionIcon>
-          </Tooltip>
+          <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
+          <TableActions queryKey={queryKey}>{pageHeader?.tableActions}</TableActions>
         </Group>
       </Group>
     </>

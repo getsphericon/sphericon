@@ -1,0 +1,55 @@
+package schema
+
+import (
+	"entgo.io/ent"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
+)
+
+// WebhookAttempt records the outcome of one outbound request, including retries and test sends.
+type WebhookAttempt struct {
+	ent.Schema
+}
+
+func (WebhookAttempt) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		TableWithEnumChecks("webhook_attempt", WebhookAttempt{}.Fields()),
+	}
+}
+
+func (WebhookAttempt) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "webhook_attempts"}}
+}
+
+func (WebhookAttempt) Fields() []ent.Field {
+	return []ent.Field{
+		field.Int64("id").Immutable(),
+		field.Int64("webhook_endpoint_id").Immutable(),
+		field.String("delivery_id").Immutable(),
+		field.String("event_type").Immutable(),
+		field.Int("http_status").Optional().Nillable().Immutable(),
+		field.Enum("error_kind").GoType(webhook.ErrorKind("")).Optional().Nillable().Immutable(),
+	}
+}
+
+func (WebhookAttempt) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("webhook_endpoint", WebhookEndpoint.Type).
+			Ref("attempts").
+			Field("webhook_endpoint_id").
+			Unique().
+			Required().
+			Immutable(),
+	}
+}
+
+func (WebhookAttempt) Indexes() []ent.Index {
+	return []ent.Index{
+		// Serves both foreign keys: the Workspace's and the endpoint's composite one.
+		index.Fields("workspace_id", "webhook_endpoint_id", "id"),
+	}
+}

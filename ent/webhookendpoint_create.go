@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -141,6 +142,21 @@ func (_c *WebhookEndpointCreate) SetID(v int64) *WebhookEndpointCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *WebhookEndpointCreate) SetWorkspace(v *Workspace) *WebhookEndpointCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (_c *WebhookEndpointCreate) AddAttemptIDs(ids ...int64) *WebhookEndpointCreate {
+	_c.mutation.AddAttemptIDs(ids...)
+	return _c
+}
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (_c *WebhookEndpointCreate) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAttemptIDs(ids...)
 }
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
@@ -338,6 +354,22 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.AttemptsTable,
+			Columns: []string{webhookendpoint.AttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.HealthIDs(); len(nodes) > 0 {

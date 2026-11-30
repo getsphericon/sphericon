@@ -13,6 +13,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,
@@ -138,9 +139,13 @@ export function AutomationsListPage() {
     changeSearch({ name: value.trim() || undefined })
   }, 300)
   const filtered = Boolean(name || state)
-  const clearFilters = () => {
+  const clearDraft = () => {
+    applySearch.cancel()
     setSearch('')
-    changeSearch({ name: undefined, state: undefined })
+  }
+  const clearFilters = () => {
+    clearDraft()
+    void routeNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
   // The order on screen: the newest first unless the URL says otherwise, and by name A to Z
@@ -266,18 +271,37 @@ export function AutomationsListPage() {
                 archived={archived}
                 onChange={(next) => changeSearch({ archived: next || undefined })}
               />
-              <TextInput
-                w={240}
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.currentTarget.value)
-                  applySearch(event.currentTarget.value)
-                }}
-                placeholder={t(($) => $.automations.searchPlaceholder)}
-                aria-label={t(($) => $.automations.searchPlaceholder)}
-                leftSection={<IconSearch size={16} />}
-              />
+              {state && (
+                <ActiveTableFilters
+                  filters={[
+                    {
+                      key: 'state',
+                      label: t(($) => $.table.activeFilter, {
+                        label: t(($) => $.automations.statusLabel),
+                        value: t(($) => $.automations.state[state]),
+                      }),
+                      onRemove: () => changeSearch({ state: undefined }),
+                    },
+                  ]}
+                />
+              )}
             </>
+          ),
+          draft: search,
+          onClearDraft: clearDraft,
+          search: (
+            <TextInput
+              size="xs"
+              w={168}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value)
+                applySearch(event.currentTarget.value)
+              }}
+              placeholder={t(($) => $.automations.searchPlaceholder)}
+              aria-label={t(($) => $.automations.searchPlaceholder)}
+              leftSection={<IconSearch size={16} />}
+            />
           ),
         }}
         sort={{

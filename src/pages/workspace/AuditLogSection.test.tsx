@@ -15,7 +15,7 @@ import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import type { AuditFilter } from '../../utils/auditFilter.ts'
-import { AuditExportButton, AuditLogSection } from './AuditLogSection.tsx'
+import { AuditLogSection } from './AuditLogSection.tsx'
 
 const WORKSPACE_ID = 'TestWs01'
 
@@ -221,15 +221,12 @@ test('sends the applied filter to the list and to the export', async () => {
   )
   const filter = { targetType: 'integration', targetId: testId(5), ip: '10.0.0.1' }
   const { screen } = await renderWithRouter(
-    <>
-      <AuditExportButton workspaceId={WORKSPACE_ID} filter={filter} />
-      <AuditLogSection
-        workspaceId={WORKSPACE_ID}
-        filter={filter}
-        onFilterChange={vi.fn<() => void>()}
-        canConfigureRetention
-      />
-    </>,
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      filter={filter}
+      onFilterChange={vi.fn<() => void>()}
+      canConfigureRetention
+    />,
   )
 
   await expect
@@ -244,7 +241,8 @@ test('sends the applied filter to the list and to the export', async () => {
     .element(screen.getByRole('combobox', { name: 'Target type' }))
     .toHaveValue('integration')
 
-  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
   await expect.poll(() => exported).toContain('targetType=integration')
   expect(exported).toContain(`targetId=${testId(5)}`)
 })
@@ -342,10 +340,10 @@ test('a chip removes its filter, and reset clears every filter', async () => {
     />,
   )
 
-  await screen.getByRole('button', { name: `Remove the filter Target #${testId(5)}` }).click()
+  await screen.getByRole('button', { name: `Remove Target #${testId(5)}` }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ targetType: 'integration' })
 
-  await screen.getByRole('button', { name: 'Reset filters' }).click()
+  await screen.getByRole('button', { name: 'Clear filters' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({})
 })
 
@@ -441,18 +439,17 @@ test('loading more appends the next page below the first', async () => {
 test.each([402, 403])('renders nothing when the API answers %i', async (status) => {
   worker.use(handleSiteAuditList(() => problem(status, { detail: 'refused' })))
   const { screen } = await renderWithRouter(
-    <>
-      <AuditExportButton workspaceId={WORKSPACE_ID} filter={{}} />
-      <AuditLogSection
-        workspaceId={WORKSPACE_ID}
-        onFilterChange={vi.fn<() => void>()}
-        canConfigureRetention
-      />
-    </>,
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      onFilterChange={vi.fn<() => void>()}
+      canConfigureRetention
+    />,
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Actions', exact: true }))
+    .not.toBeInTheDocument()
 })
 
 test('exports the log as CSV through the generated client', async () => {
@@ -467,10 +464,15 @@ test('exports the log as CSV through the generated client', async () => {
     }),
   )
   const { screen } = await renderWithRouter(
-    <AuditExportButton workspaceId={WORKSPACE_ID} filter={{}} />,
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      onFilterChange={vi.fn<() => void>()}
+      canConfigureRetention={false}
+    />,
   )
 
-  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
   await expect.poll(() => exported).toBe(1)
 })
 

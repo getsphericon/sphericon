@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Stack, Text } from '@mantine/core'
+import { Badge, Menu, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -39,10 +39,9 @@ export function CapturedMessagesListPage() {
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}
         pageHeader={{
-          actions: (
-            <Button
+          tableActions: (
+            <Menu.Item
               color="red"
-              variant="light"
               onClick={() => {
                 confirm({
                   title: t(($) => $.capturedMessages.deleteAllTitle),
@@ -53,7 +52,7 @@ export function CapturedMessagesListPage() {
               }}
             >
               {t(($) => $.capturedMessages.deleteAll)}
-            </Button>
+            </Menu.Item>
           ),
           toolbar: (
             <Text c="dimmed" size="sm">
