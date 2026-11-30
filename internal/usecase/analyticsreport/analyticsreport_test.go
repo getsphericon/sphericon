@@ -254,13 +254,13 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 	assert.Equal(t, analyticsreport.Period{
 		From: "2026-03-08", To: "2026-03-14",
 		Sending:     analyticsreport.Sending{Broadcast: 3},
-		Email:       analyticsreport.Email{Sent: 3, Opened: 1, Clicked: 1, OpenRate: 1.0 / 3, ClickRate: 1.0 / 3, ClickToOpenRate: 1},
+		Email:       analyticsreport.Email{MachineOpened: new(int), Sent: 3, Opened: 1, Clicked: 1, OpenRate: 1.0 / 3, ClickRate: 1.0 / 3, ClickToOpenRate: 1},
 		NewContacts: 5,
 	}, ov.Current)
 	assert.Equal(t, analyticsreport.Period{
 		From: "2026-03-01", To: "2026-03-07",
 		Sending:     analyticsreport.Sending{Broadcast: 1},
-		Email:       analyticsreport.Email{Sent: 1},
+		Email:       analyticsreport.Email{MachineOpened: new(int), Sent: 1},
 		NewContacts: 1,
 	}, ov.Previous)
 	assert.Len(t, ov.Series, 7, "the series is the current period's")
@@ -297,7 +297,7 @@ func TestEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing
 	ov := overview(t, fixtures.UmbrellaID, analyticsreport.Window7Days)
 
 	assert.Equal(t, analyticsreport.Email{
-		Sent: 1, Opened: 1, Clicked: 1, Untracked: 2,
+		Sent: 1, Opened: 1, Clicked: 1, Untracked: 2, MachineOpened: new(int),
 		OpenRate: 1, ClickRate: 1, ClickToOpenRate: 1,
 	}, ov.Current.Email)
 	assert.Equal(t, 3, ov.Current.Sending.Broadcast, "every message sent counts as a send")

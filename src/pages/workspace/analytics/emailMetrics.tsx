@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { MachineOpensLine } from '../../../components/MachineOpensLine.tsx'
 import { EmailEngagementChart } from '../../../components/OpenFigureChart.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import {
@@ -46,7 +47,12 @@ function EmailMetricsReport() {
           <SimpleGrid cols={{ base: 2, sm: 4, lg: 7 }}>
             <StatCard label={t(($) => $.analytics.email.sent)} value={email.sentCount} />
             <StatCard label={t(($) => $.analytics.email.untracked)} value={email.untrackedCount} />
-            <StatCard label={t(($) => $.analytics.email.opened)} value={email.openedCount} />
+            <StatCard label={t(($) => $.analytics.email.opened)} value={email.openedCount}>
+              <MachineOpensLine
+                figure={email.machineOpenedCount}
+                eventsRetentionDays={email.eventsRetentionDays}
+              />
+            </StatCard>
             <StatCard label={t(($) => $.analytics.email.clicked)} value={email.clickedCount} />
             <StatCard label={t(($) => $.analytics.email.openRate)} value={email.openRate} percent />
             <StatCard

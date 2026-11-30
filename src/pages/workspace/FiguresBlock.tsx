@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MachineOpensLine } from '../../components/MachineOpensLine.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -150,13 +151,28 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
                 {t(($) => $.overview.audience.report)}
               </AnchorLink>
             </Group>
-            <SimpleGrid cols={{ base: 2, sm: 4 }}>
+            <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
               <StatCard label={t(($) => $.overview.audience.subscribed)} value={contacts.active} />
               <StatCard
                 label={t(($) => $.overview.audience.new)}
                 value={current.newContacts}
                 comparison={compared(current.newContacts, previous.newContacts)}
               />
+              <StatCard
+                label={t(($) => $.analytics.email.opened)}
+                value={current.email.openedCount}
+                comparison={{
+                  label,
+                  value: previous.email.openedCount,
+                  change: null,
+                  changeTo: current.email.openedCount,
+                }}
+              >
+                <MachineOpensLine
+                  figure={current.email.machineOpenedCount}
+                  eventsRetentionDays={current.email.eventsRetentionDays}
+                />
+              </StatCard>
               <StatCard
                 label={t(($) => $.overview.audience.openRate)}
                 value={current.email.openRate}

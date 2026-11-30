@@ -145,6 +145,8 @@ func (c *ConverterImpl) AnalyticsEmailToResource(source analyticsreport.Email) s
 	var siteapiSiteAnalyticsEmail site.SiteAnalyticsEmail
 	siteapiSiteAnalyticsEmail.SentCount = count(source.Sent)
 	siteapiSiteAnalyticsEmail.OpenedCount = openCount(source.Opened)
+	siteapiSiteAnalyticsEmail.MachineOpenedCount = nilOpenCount(source.MachineOpened)
+	siteapiSiteAnalyticsEmail.EventsRetentionDays = count(source.EventsRetentionDays)
 	siteapiSiteAnalyticsEmail.ClickedCount = count(source.Clicked)
 	siteapiSiteAnalyticsEmail.UntrackedCount = count(source.Untracked)
 	siteapiSiteAnalyticsEmail.OpenRate = openRate(source.OpenRate)

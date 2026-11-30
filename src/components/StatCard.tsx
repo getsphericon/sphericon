@@ -28,11 +28,11 @@ export function StatCard({
     label: string
     value: Figure
     change: string | null
-    changeTo?: OpenRate | undefined
+    changeTo?: OpenCount | OpenRate | undefined
   }
 }) {
   const { formatNumber, formatPercent } = useFormat()
-  function figure(metric: Figure, changeTo?: OpenRate) {
+  function figure(metric: Figure, changeTo?: OpenCount | OpenRate) {
     if (typeof metric === 'object') {
       return <OpenFigure figure={metric} percent={percent} changeTo={changeTo} />
     }
