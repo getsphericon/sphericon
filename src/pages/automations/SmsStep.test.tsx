@@ -30,7 +30,7 @@ const STEP: AutomationStep = {
 // The editor's counter reads the Workspace's short-link length.
 const WORKSPACE = workspacePayload({
   name: 'Test',
-  postalAddress: '',
+  postalAddress: null,
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 

@@ -154,6 +154,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SitePersonalTokensDeleteOperation:                   {workspace: true},
 	siteapi.SitePersonalTokensGrantableScopesOperation:          {workspace: true},
 	siteapi.SitePersonalTokensListOperation:                     {workspace: true},
+	siteapi.SitePostalAddressFormatsGetOperation:                {},
+	siteapi.SitePostalAddressFormatsListCountriesOperation:      {},
 	siteapi.SitePresetsListOperation:                            {},
 	siteapi.SitePublicConfirmationsPerformOperation:             {},
 	siteapi.SitePublicConfirmationsReadOperation:                {},

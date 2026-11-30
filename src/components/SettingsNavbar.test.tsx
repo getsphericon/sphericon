@@ -12,7 +12,7 @@ import { SettingsNavbar } from './SettingsNavbar.tsx'
 const workspace = (permissions: Permission[]) =>
   workspacePayload({
     id: 'AcmeWs01',
-    postalAddress: '',
+    postalAddress: null,
     permissions,
     mcpUrl: 'https://mcp.sphericon.test/',
     role: 'member' as const,

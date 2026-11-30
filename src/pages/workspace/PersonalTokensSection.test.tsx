@@ -17,7 +17,7 @@ import { worker } from '../../test/worker.ts'
 import { PersonalTokensSection } from './PersonalTokensSection.tsx'
 
 const workspace: SiteWorkspaceResource = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
   role: 'member',
 })
 

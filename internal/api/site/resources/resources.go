@@ -87,6 +87,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
@@ -206,6 +207,8 @@ import (
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 type Converter interface {
+	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry
+	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
@@ -278,7 +281,16 @@ type Converter interface {
 	// goverter:ignore SmsMaxLength
 	// The numeric key stays internal: the contract's id is the Workspace id.
 	// goverter:map PublicID ID
+	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
+	// goverter:map Line2 Line2 | optNonEmpty
+	// goverter:map Line3 Line3 | optNonEmpty
+	// goverter:map Sublocality Sublocality | optNonEmpty
+	// goverter:map Locality Locality | optNonEmpty
+	// goverter:map Region Region | optNonEmpty
+	// goverter:map PostalCode PostalCode | optNonEmpty
+	AddressToResource(source postaladdress.Address) siteapi.PostalAddress
+
 	// The revenue settings are two columns of the Workspace (ADR 0064).
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
 	// The Workspace's Control group (ADR 0163) with the revision it was read at.
@@ -2094,4 +2106,8 @@ func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []siteapi.Author {
 // templateAuthors are the loaded authors of a Template, earliest first.
 func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Author {
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilPostalAddress {
+	return convert.NilVia[siteapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }

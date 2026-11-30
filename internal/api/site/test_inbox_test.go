@@ -213,9 +213,18 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 
 	after := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).CountX(t.Context())
 	assert.Equal(t, before+1, after, "the one Contact of Globex that can be mailed received it in the inbox")
-	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(t.Context())
-	assert.Equal(t, capturedmessage.SurfaceBroadcast, kept.Surface)
-	assert.NotNil(t, kept.SendingSource, "a marketing send carries its Sending source")
+	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.GlobexPublicID})
+	require.NoError(t, err)
+	require.NotEmpty(t, page.Items)
+	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
+		WorkspaceId: fixtures.GlobexPublicID, ID: page.Items[0].ID,
+	})
+	require.NoError(t, err)
+	assert.Regexp(t, "(?s)unsubscribe</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
+	assert.Contains(t, captured.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
+	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)
+	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
+	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
 	unsubscribed := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexEmail)).CountX(t.Context())
 	assert.Zero(t, unsubscribed, "a Contact unsubscribed from Broadcasts is skipped as for any Integration")
 	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status

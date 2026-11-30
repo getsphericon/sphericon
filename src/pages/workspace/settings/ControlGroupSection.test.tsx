@@ -23,7 +23,7 @@ import { ControlGroupSection } from './ControlGroupSection.tsx'
 const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
     collectKey: 'ck',
-    postalAddress: '',
+    postalAddress: null,
     permissions,
     role: 'admin',
   })

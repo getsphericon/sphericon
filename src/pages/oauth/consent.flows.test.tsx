@@ -25,7 +25,7 @@ const workspace = (id: string, name: string) =>
     id,
     name,
     collectKey: 'omck',
-    postalAddress: '',
+    postalAddress: null,
   })
 
 function serve(

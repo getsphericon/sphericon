@@ -136,6 +136,15 @@ func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 	assert.True(t, before.DiscardedAt.Equal(*ws.DiscardedAt))
 	assert.True(t, now.Equal(*ws.ErasedAt))
 	assert.Empty(t, ws.Name)
+	assert.Nil(t, ws.PostalCountry)
+	assert.Nil(t, ws.PostalLine1)
+	assert.Nil(t, ws.PostalLine2)
+	assert.Nil(t, ws.PostalLine3)
+	assert.Nil(t, ws.PostalSublocality)
+	assert.Nil(t, ws.PostalLocality)
+	assert.Nil(t, ws.PostalRegion)
+	assert.Nil(t, ws.PostalPostalCode)
+
 	assert.NotEqual(t, before.CollectKey, ws.CollectKey, "the collect key no longer opens anything")
 }
 

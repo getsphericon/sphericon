@@ -3,6 +3,7 @@ import "@typespec/rest";
 import "@typespec/openapi";
 
 import "../common/scalars.tsp";
+import "../common/postal-address.tsp";
 import "../common/audit.tsp";
 import "../common/system-events.tsp";
 import "../common/money.tsp";
@@ -61,6 +62,7 @@ import "./resources/tags.tsp";
 import "./resources/telegram.tsp";
 import "./resources/auth.tsp";
 import "./resources/workspaces.tsp";
+import "./resources/postal-address-formats.tsp";
 import "./resources/memberships.tsp";
 import "./resources/invitations.tsp";
 import "./resources/me.tsp";

@@ -2171,6 +2171,32 @@ func encodeSitePersonalTokensListResponse(response []SitePersonalTokenResource, 
 	return nil
 }
 
+func encodeSitePostalAddressFormatsGetResponse(response *PostalAddressFormat, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSitePostalAddressFormatsListCountriesResponse(response *PostalAddressCountries, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSitePresetsListResponse(response []PresetResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -3473,7 +3499,7 @@ func encodeSiteWorkspacesSetTimezoneResponse(response *SiteWorkspaceResource, w 
 	return nil
 }
 
-func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceUpdateResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

@@ -43,8 +43,22 @@ type Workspace struct {
 	ConfirmationSubject *string `json:"confirmation_subject,omitempty"`
 	// ConfirmationIntro holds the value of the "confirmation_intro" field.
 	ConfirmationIntro *string `json:"confirmation_intro,omitempty"`
-	// PostalAddress holds the value of the "postal_address" field.
-	PostalAddress string `json:"postal_address,omitempty"`
+	// PostalCountry holds the value of the "postal_country" field.
+	PostalCountry *string `json:"postal_country,omitempty"`
+	// PostalLine1 holds the value of the "postal_line1" field.
+	PostalLine1 *string `json:"postal_line1,omitempty"`
+	// PostalLine2 holds the value of the "postal_line2" field.
+	PostalLine2 *string `json:"postal_line2,omitempty"`
+	// PostalLine3 holds the value of the "postal_line3" field.
+	PostalLine3 *string `json:"postal_line3,omitempty"`
+	// PostalSublocality holds the value of the "postal_sublocality" field.
+	PostalSublocality *string `json:"postal_sublocality,omitempty"`
+	// PostalLocality holds the value of the "postal_locality" field.
+	PostalLocality *string `json:"postal_locality,omitempty"`
+	// PostalRegion holds the value of the "postal_region" field.
+	PostalRegion *string `json:"postal_region,omitempty"`
+	// PostalPostalCode holds the value of the "postal_postal_code" field.
+	PostalPostalCode *string `json:"postal_postal_code,omitempty"`
 	// RetentionDays holds the value of the "retention_days" field.
 	RetentionDays *int `json:"retention_days,omitempty"`
 	// Timezone holds the value of the "timezone" field.
@@ -941,7 +955,7 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case workspace.FieldID, workspace.FieldRevision, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldSendCap:
 			values[i] = new(sql.NullInt64)
-		case workspace.FieldName, workspace.FieldPublicID, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldPostalAddress, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
+		case workspace.FieldName, workspace.FieldPublicID, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
 			values[i] = new(sql.NullString)
 		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
 			values[i] = new(sql.NullTime)
@@ -1043,11 +1057,61 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 				_m.ConfirmationIntro = new(string)
 				*_m.ConfirmationIntro = value.String
 			}
-		case workspace.FieldPostalAddress:
+		case workspace.FieldPostalCountry:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field postal_address", values[i])
+				return fmt.Errorf("unexpected type %T for field postal_country", values[i])
 			} else if value.Valid {
-				_m.PostalAddress = value.String
+				_m.PostalCountry = new(string)
+				*_m.PostalCountry = value.String
+			}
+		case workspace.FieldPostalLine1:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_line1", values[i])
+			} else if value.Valid {
+				_m.PostalLine1 = new(string)
+				*_m.PostalLine1 = value.String
+			}
+		case workspace.FieldPostalLine2:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_line2", values[i])
+			} else if value.Valid {
+				_m.PostalLine2 = new(string)
+				*_m.PostalLine2 = value.String
+			}
+		case workspace.FieldPostalLine3:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_line3", values[i])
+			} else if value.Valid {
+				_m.PostalLine3 = new(string)
+				*_m.PostalLine3 = value.String
+			}
+		case workspace.FieldPostalSublocality:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_sublocality", values[i])
+			} else if value.Valid {
+				_m.PostalSublocality = new(string)
+				*_m.PostalSublocality = value.String
+			}
+		case workspace.FieldPostalLocality:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_locality", values[i])
+			} else if value.Valid {
+				_m.PostalLocality = new(string)
+				*_m.PostalLocality = value.String
+			}
+		case workspace.FieldPostalRegion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_region", values[i])
+			} else if value.Valid {
+				_m.PostalRegion = new(string)
+				*_m.PostalRegion = value.String
+			}
+		case workspace.FieldPostalPostalCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field postal_postal_code", values[i])
+			} else if value.Valid {
+				_m.PostalPostalCode = new(string)
+				*_m.PostalPostalCode = value.String
 			}
 		case workspace.FieldRetentionDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -1625,8 +1689,45 @@ func (_m *Workspace) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("postal_address=")
-	builder.WriteString(_m.PostalAddress)
+	if v := _m.PostalCountry; v != nil {
+		builder.WriteString("postal_country=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalLine1; v != nil {
+		builder.WriteString("postal_line1=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalLine2; v != nil {
+		builder.WriteString("postal_line2=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalLine3; v != nil {
+		builder.WriteString("postal_line3=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalSublocality; v != nil {
+		builder.WriteString("postal_sublocality=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalLocality; v != nil {
+		builder.WriteString("postal_locality=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalRegion; v != nil {
+		builder.WriteString("postal_region=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PostalPostalCode; v != nil {
+		builder.WriteString("postal_postal_code=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	if v := _m.RetentionDays; v != nil {
 		builder.WriteString("retention_days=")

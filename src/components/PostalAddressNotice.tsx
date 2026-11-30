@@ -27,7 +27,7 @@ export function PostalAddressNotice(props: PostalAddressNoticeProps) {
 function Notice({ workspaceId }: PostalAddressNoticeProps) {
   const { t } = useTranslation()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  if (workspace?.postalAddress.trim() !== '') {
+  if (workspace?.postalAddress !== null) {
     return null
   }
   return (

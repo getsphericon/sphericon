@@ -108841,7 +108841,14 @@ type WorkspaceMutation struct {
 	confirmation_from_name                   *string
 	confirmation_subject                     *string
 	confirmation_intro                       *string
-	postal_address                           *string
+	postal_country                           *string
+	postal_line1                             *string
+	postal_line2                             *string
+	postal_line3                             *string
+	postal_sublocality                       *string
+	postal_locality                          *string
+	postal_region                            *string
+	postal_postal_code                       *string
 	retention_days                           *int
 	addretention_days                        *int
 	timezone                                 *string
@@ -109714,53 +109721,396 @@ func (m *WorkspaceMutation) ResetConfirmationIntro() {
 	delete(m.clearedFields, workspace.FieldConfirmationIntro)
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (m *WorkspaceMutation) SetPostalAddress(s string) {
-	m.postal_address = &s
+// SetPostalCountry sets the "postal_country" field.
+func (m *WorkspaceMutation) SetPostalCountry(s string) {
+	m.postal_country = &s
 }
 
-// PostalAddress returns the value of the "postal_address" field in the mutation.
-func (m *WorkspaceMutation) PostalAddress() (r string, exists bool) {
-	v := m.postal_address
+// PostalCountry returns the value of the "postal_country" field in the mutation.
+func (m *WorkspaceMutation) PostalCountry() (r string, exists bool) {
+	v := m.postal_country
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldPostalAddress returns the old "postal_address" field's value of the Workspace entity.
+// OldPostalCountry returns the old "postal_country" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkspaceMutation) OldPostalAddress(ctx context.Context) (v string, err error) {
+func (m *WorkspaceMutation) OldPostalCountry(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPostalAddress is only allowed on UpdateOne operations")
+		return v, errors.New("OldPostalCountry is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPostalAddress requires an ID field in the mutation")
+		return v, errors.New("OldPostalCountry requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPostalAddress: %w", err)
+		return v, fmt.Errorf("querying old value for OldPostalCountry: %w", err)
 	}
-	return oldValue.PostalAddress, nil
+	return oldValue.PostalCountry, nil
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (m *WorkspaceMutation) ClearPostalAddress() {
-	m.postal_address = nil
-	m.clearedFields[workspace.FieldPostalAddress] = struct{}{}
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (m *WorkspaceMutation) ClearPostalCountry() {
+	m.postal_country = nil
+	m.clearedFields[workspace.FieldPostalCountry] = struct{}{}
 }
 
-// PostalAddressCleared returns if the "postal_address" field was cleared in this mutation.
-func (m *WorkspaceMutation) PostalAddressCleared() bool {
-	_, ok := m.clearedFields[workspace.FieldPostalAddress]
+// PostalCountryCleared returns if the "postal_country" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalCountryCleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalCountry]
 	return ok
 }
 
-// ResetPostalAddress resets all changes to the "postal_address" field.
-func (m *WorkspaceMutation) ResetPostalAddress() {
-	m.postal_address = nil
-	delete(m.clearedFields, workspace.FieldPostalAddress)
+// ResetPostalCountry resets all changes to the "postal_country" field.
+func (m *WorkspaceMutation) ResetPostalCountry() {
+	m.postal_country = nil
+	delete(m.clearedFields, workspace.FieldPostalCountry)
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (m *WorkspaceMutation) SetPostalLine1(s string) {
+	m.postal_line1 = &s
+}
+
+// PostalLine1 returns the value of the "postal_line1" field in the mutation.
+func (m *WorkspaceMutation) PostalLine1() (r string, exists bool) {
+	v := m.postal_line1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalLine1 returns the old "postal_line1" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalLine1(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalLine1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalLine1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalLine1: %w", err)
+	}
+	return oldValue.PostalLine1, nil
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (m *WorkspaceMutation) ClearPostalLine1() {
+	m.postal_line1 = nil
+	m.clearedFields[workspace.FieldPostalLine1] = struct{}{}
+}
+
+// PostalLine1Cleared returns if the "postal_line1" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalLine1Cleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalLine1]
+	return ok
+}
+
+// ResetPostalLine1 resets all changes to the "postal_line1" field.
+func (m *WorkspaceMutation) ResetPostalLine1() {
+	m.postal_line1 = nil
+	delete(m.clearedFields, workspace.FieldPostalLine1)
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (m *WorkspaceMutation) SetPostalLine2(s string) {
+	m.postal_line2 = &s
+}
+
+// PostalLine2 returns the value of the "postal_line2" field in the mutation.
+func (m *WorkspaceMutation) PostalLine2() (r string, exists bool) {
+	v := m.postal_line2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalLine2 returns the old "postal_line2" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalLine2(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalLine2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalLine2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalLine2: %w", err)
+	}
+	return oldValue.PostalLine2, nil
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (m *WorkspaceMutation) ClearPostalLine2() {
+	m.postal_line2 = nil
+	m.clearedFields[workspace.FieldPostalLine2] = struct{}{}
+}
+
+// PostalLine2Cleared returns if the "postal_line2" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalLine2Cleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalLine2]
+	return ok
+}
+
+// ResetPostalLine2 resets all changes to the "postal_line2" field.
+func (m *WorkspaceMutation) ResetPostalLine2() {
+	m.postal_line2 = nil
+	delete(m.clearedFields, workspace.FieldPostalLine2)
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (m *WorkspaceMutation) SetPostalLine3(s string) {
+	m.postal_line3 = &s
+}
+
+// PostalLine3 returns the value of the "postal_line3" field in the mutation.
+func (m *WorkspaceMutation) PostalLine3() (r string, exists bool) {
+	v := m.postal_line3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalLine3 returns the old "postal_line3" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalLine3(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalLine3 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalLine3 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalLine3: %w", err)
+	}
+	return oldValue.PostalLine3, nil
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (m *WorkspaceMutation) ClearPostalLine3() {
+	m.postal_line3 = nil
+	m.clearedFields[workspace.FieldPostalLine3] = struct{}{}
+}
+
+// PostalLine3Cleared returns if the "postal_line3" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalLine3Cleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalLine3]
+	return ok
+}
+
+// ResetPostalLine3 resets all changes to the "postal_line3" field.
+func (m *WorkspaceMutation) ResetPostalLine3() {
+	m.postal_line3 = nil
+	delete(m.clearedFields, workspace.FieldPostalLine3)
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (m *WorkspaceMutation) SetPostalSublocality(s string) {
+	m.postal_sublocality = &s
+}
+
+// PostalSublocality returns the value of the "postal_sublocality" field in the mutation.
+func (m *WorkspaceMutation) PostalSublocality() (r string, exists bool) {
+	v := m.postal_sublocality
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalSublocality returns the old "postal_sublocality" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalSublocality(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalSublocality is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalSublocality requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalSublocality: %w", err)
+	}
+	return oldValue.PostalSublocality, nil
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (m *WorkspaceMutation) ClearPostalSublocality() {
+	m.postal_sublocality = nil
+	m.clearedFields[workspace.FieldPostalSublocality] = struct{}{}
+}
+
+// PostalSublocalityCleared returns if the "postal_sublocality" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalSublocalityCleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalSublocality]
+	return ok
+}
+
+// ResetPostalSublocality resets all changes to the "postal_sublocality" field.
+func (m *WorkspaceMutation) ResetPostalSublocality() {
+	m.postal_sublocality = nil
+	delete(m.clearedFields, workspace.FieldPostalSublocality)
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (m *WorkspaceMutation) SetPostalLocality(s string) {
+	m.postal_locality = &s
+}
+
+// PostalLocality returns the value of the "postal_locality" field in the mutation.
+func (m *WorkspaceMutation) PostalLocality() (r string, exists bool) {
+	v := m.postal_locality
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalLocality returns the old "postal_locality" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalLocality(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalLocality is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalLocality requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalLocality: %w", err)
+	}
+	return oldValue.PostalLocality, nil
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (m *WorkspaceMutation) ClearPostalLocality() {
+	m.postal_locality = nil
+	m.clearedFields[workspace.FieldPostalLocality] = struct{}{}
+}
+
+// PostalLocalityCleared returns if the "postal_locality" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalLocalityCleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalLocality]
+	return ok
+}
+
+// ResetPostalLocality resets all changes to the "postal_locality" field.
+func (m *WorkspaceMutation) ResetPostalLocality() {
+	m.postal_locality = nil
+	delete(m.clearedFields, workspace.FieldPostalLocality)
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (m *WorkspaceMutation) SetPostalRegion(s string) {
+	m.postal_region = &s
+}
+
+// PostalRegion returns the value of the "postal_region" field in the mutation.
+func (m *WorkspaceMutation) PostalRegion() (r string, exists bool) {
+	v := m.postal_region
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalRegion returns the old "postal_region" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalRegion(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalRegion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalRegion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalRegion: %w", err)
+	}
+	return oldValue.PostalRegion, nil
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (m *WorkspaceMutation) ClearPostalRegion() {
+	m.postal_region = nil
+	m.clearedFields[workspace.FieldPostalRegion] = struct{}{}
+}
+
+// PostalRegionCleared returns if the "postal_region" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalRegionCleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalRegion]
+	return ok
+}
+
+// ResetPostalRegion resets all changes to the "postal_region" field.
+func (m *WorkspaceMutation) ResetPostalRegion() {
+	m.postal_region = nil
+	delete(m.clearedFields, workspace.FieldPostalRegion)
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (m *WorkspaceMutation) SetPostalPostalCode(s string) {
+	m.postal_postal_code = &s
+}
+
+// PostalPostalCode returns the value of the "postal_postal_code" field in the mutation.
+func (m *WorkspaceMutation) PostalPostalCode() (r string, exists bool) {
+	v := m.postal_postal_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPostalPostalCode returns the old "postal_postal_code" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldPostalPostalCode(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPostalPostalCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPostalPostalCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPostalPostalCode: %w", err)
+	}
+	return oldValue.PostalPostalCode, nil
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (m *WorkspaceMutation) ClearPostalPostalCode() {
+	m.postal_postal_code = nil
+	m.clearedFields[workspace.FieldPostalPostalCode] = struct{}{}
+}
+
+// PostalPostalCodeCleared returns if the "postal_postal_code" field was cleared in this mutation.
+func (m *WorkspaceMutation) PostalPostalCodeCleared() bool {
+	_, ok := m.clearedFields[workspace.FieldPostalPostalCode]
+	return ok
+}
+
+// ResetPostalPostalCode resets all changes to the "postal_postal_code" field.
+func (m *WorkspaceMutation) ResetPostalPostalCode() {
+	m.postal_postal_code = nil
+	delete(m.clearedFields, workspace.FieldPostalPostalCode)
 }
 
 // SetRetentionDays sets the "retention_days" field.
@@ -114664,7 +115014,7 @@ func (m *WorkspaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkspaceMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 37)
 	if m.created_at != nil {
 		fields = append(fields, workspace.FieldCreatedAt)
 	}
@@ -114701,8 +115051,29 @@ func (m *WorkspaceMutation) Fields() []string {
 	if m.confirmation_intro != nil {
 		fields = append(fields, workspace.FieldConfirmationIntro)
 	}
-	if m.postal_address != nil {
-		fields = append(fields, workspace.FieldPostalAddress)
+	if m.postal_country != nil {
+		fields = append(fields, workspace.FieldPostalCountry)
+	}
+	if m.postal_line1 != nil {
+		fields = append(fields, workspace.FieldPostalLine1)
+	}
+	if m.postal_line2 != nil {
+		fields = append(fields, workspace.FieldPostalLine2)
+	}
+	if m.postal_line3 != nil {
+		fields = append(fields, workspace.FieldPostalLine3)
+	}
+	if m.postal_sublocality != nil {
+		fields = append(fields, workspace.FieldPostalSublocality)
+	}
+	if m.postal_locality != nil {
+		fields = append(fields, workspace.FieldPostalLocality)
+	}
+	if m.postal_region != nil {
+		fields = append(fields, workspace.FieldPostalRegion)
+	}
+	if m.postal_postal_code != nil {
+		fields = append(fields, workspace.FieldPostalPostalCode)
 	}
 	if m.retention_days != nil {
 		fields = append(fields, workspace.FieldRetentionDays)
@@ -114787,8 +115158,22 @@ func (m *WorkspaceMutation) Field(name string) (ent.Value, bool) {
 		return m.ConfirmationSubject()
 	case workspace.FieldConfirmationIntro:
 		return m.ConfirmationIntro()
-	case workspace.FieldPostalAddress:
-		return m.PostalAddress()
+	case workspace.FieldPostalCountry:
+		return m.PostalCountry()
+	case workspace.FieldPostalLine1:
+		return m.PostalLine1()
+	case workspace.FieldPostalLine2:
+		return m.PostalLine2()
+	case workspace.FieldPostalLine3:
+		return m.PostalLine3()
+	case workspace.FieldPostalSublocality:
+		return m.PostalSublocality()
+	case workspace.FieldPostalLocality:
+		return m.PostalLocality()
+	case workspace.FieldPostalRegion:
+		return m.PostalRegion()
+	case workspace.FieldPostalPostalCode:
+		return m.PostalPostalCode()
 	case workspace.FieldRetentionDays:
 		return m.RetentionDays()
 	case workspace.FieldTimezone:
@@ -114856,8 +115241,22 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldConfirmationSubject(ctx)
 	case workspace.FieldConfirmationIntro:
 		return m.OldConfirmationIntro(ctx)
-	case workspace.FieldPostalAddress:
-		return m.OldPostalAddress(ctx)
+	case workspace.FieldPostalCountry:
+		return m.OldPostalCountry(ctx)
+	case workspace.FieldPostalLine1:
+		return m.OldPostalLine1(ctx)
+	case workspace.FieldPostalLine2:
+		return m.OldPostalLine2(ctx)
+	case workspace.FieldPostalLine3:
+		return m.OldPostalLine3(ctx)
+	case workspace.FieldPostalSublocality:
+		return m.OldPostalSublocality(ctx)
+	case workspace.FieldPostalLocality:
+		return m.OldPostalLocality(ctx)
+	case workspace.FieldPostalRegion:
+		return m.OldPostalRegion(ctx)
+	case workspace.FieldPostalPostalCode:
+		return m.OldPostalPostalCode(ctx)
 	case workspace.FieldRetentionDays:
 		return m.OldRetentionDays(ctx)
 	case workspace.FieldTimezone:
@@ -114985,12 +115384,61 @@ func (m *WorkspaceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetConfirmationIntro(v)
 		return nil
-	case workspace.FieldPostalAddress:
+	case workspace.FieldPostalCountry:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetPostalAddress(v)
+		m.SetPostalCountry(v)
+		return nil
+	case workspace.FieldPostalLine1:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalLine1(v)
+		return nil
+	case workspace.FieldPostalLine2:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalLine2(v)
+		return nil
+	case workspace.FieldPostalLine3:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalLine3(v)
+		return nil
+	case workspace.FieldPostalSublocality:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalSublocality(v)
+		return nil
+	case workspace.FieldPostalLocality:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalLocality(v)
+		return nil
+	case workspace.FieldPostalRegion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalRegion(v)
+		return nil
+	case workspace.FieldPostalPostalCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPostalPostalCode(v)
 		return nil
 	case workspace.FieldRetentionDays:
 		v, ok := value.(int)
@@ -115207,8 +115655,29 @@ func (m *WorkspaceMutation) ClearedFields() []string {
 	if m.FieldCleared(workspace.FieldConfirmationIntro) {
 		fields = append(fields, workspace.FieldConfirmationIntro)
 	}
-	if m.FieldCleared(workspace.FieldPostalAddress) {
-		fields = append(fields, workspace.FieldPostalAddress)
+	if m.FieldCleared(workspace.FieldPostalCountry) {
+		fields = append(fields, workspace.FieldPostalCountry)
+	}
+	if m.FieldCleared(workspace.FieldPostalLine1) {
+		fields = append(fields, workspace.FieldPostalLine1)
+	}
+	if m.FieldCleared(workspace.FieldPostalLine2) {
+		fields = append(fields, workspace.FieldPostalLine2)
+	}
+	if m.FieldCleared(workspace.FieldPostalLine3) {
+		fields = append(fields, workspace.FieldPostalLine3)
+	}
+	if m.FieldCleared(workspace.FieldPostalSublocality) {
+		fields = append(fields, workspace.FieldPostalSublocality)
+	}
+	if m.FieldCleared(workspace.FieldPostalLocality) {
+		fields = append(fields, workspace.FieldPostalLocality)
+	}
+	if m.FieldCleared(workspace.FieldPostalRegion) {
+		fields = append(fields, workspace.FieldPostalRegion)
+	}
+	if m.FieldCleared(workspace.FieldPostalPostalCode) {
+		fields = append(fields, workspace.FieldPostalPostalCode)
 	}
 	if m.FieldCleared(workspace.FieldRetentionDays) {
 		fields = append(fields, workspace.FieldRetentionDays)
@@ -115272,8 +115741,29 @@ func (m *WorkspaceMutation) ClearField(name string) error {
 	case workspace.FieldConfirmationIntro:
 		m.ClearConfirmationIntro()
 		return nil
-	case workspace.FieldPostalAddress:
-		m.ClearPostalAddress()
+	case workspace.FieldPostalCountry:
+		m.ClearPostalCountry()
+		return nil
+	case workspace.FieldPostalLine1:
+		m.ClearPostalLine1()
+		return nil
+	case workspace.FieldPostalLine2:
+		m.ClearPostalLine2()
+		return nil
+	case workspace.FieldPostalLine3:
+		m.ClearPostalLine3()
+		return nil
+	case workspace.FieldPostalSublocality:
+		m.ClearPostalSublocality()
+		return nil
+	case workspace.FieldPostalLocality:
+		m.ClearPostalLocality()
+		return nil
+	case workspace.FieldPostalRegion:
+		m.ClearPostalRegion()
+		return nil
+	case workspace.FieldPostalPostalCode:
+		m.ClearPostalPostalCode()
 		return nil
 	case workspace.FieldRetentionDays:
 		m.ClearRetentionDays()
@@ -115352,8 +115842,29 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 	case workspace.FieldConfirmationIntro:
 		m.ResetConfirmationIntro()
 		return nil
-	case workspace.FieldPostalAddress:
-		m.ResetPostalAddress()
+	case workspace.FieldPostalCountry:
+		m.ResetPostalCountry()
+		return nil
+	case workspace.FieldPostalLine1:
+		m.ResetPostalLine1()
+		return nil
+	case workspace.FieldPostalLine2:
+		m.ResetPostalLine2()
+		return nil
+	case workspace.FieldPostalLine3:
+		m.ResetPostalLine3()
+		return nil
+	case workspace.FieldPostalSublocality:
+		m.ResetPostalSublocality()
+		return nil
+	case workspace.FieldPostalLocality:
+		m.ResetPostalLocality()
+		return nil
+	case workspace.FieldPostalRegion:
+		m.ResetPostalRegion()
+		return nil
+	case workspace.FieldPostalPostalCode:
+		m.ResetPostalPostalCode()
 		return nil
 	case workspace.FieldRetentionDays:
 		m.ResetRetentionDays()

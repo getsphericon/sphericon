@@ -241,16 +241,114 @@ func (_c *WorkspaceCreate) SetNillableConfirmationIntro(v *string) *WorkspaceCre
 	return _c
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (_c *WorkspaceCreate) SetPostalAddress(v string) *WorkspaceCreate {
-	_c.mutation.SetPostalAddress(v)
+// SetPostalCountry sets the "postal_country" field.
+func (_c *WorkspaceCreate) SetPostalCountry(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalCountry(v)
 	return _c
 }
 
-// SetNillablePostalAddress sets the "postal_address" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillablePostalAddress(v *string) *WorkspaceCreate {
+// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalCountry(v *string) *WorkspaceCreate {
 	if v != nil {
-		_c.SetPostalAddress(*v)
+		_c.SetPostalCountry(*v)
+	}
+	return _c
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (_c *WorkspaceCreate) SetPostalLine1(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalLine1(v)
+	return _c
+}
+
+// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalLine1(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalLine1(*v)
+	}
+	return _c
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (_c *WorkspaceCreate) SetPostalLine2(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalLine2(v)
+	return _c
+}
+
+// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalLine2(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalLine2(*v)
+	}
+	return _c
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (_c *WorkspaceCreate) SetPostalLine3(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalLine3(v)
+	return _c
+}
+
+// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalLine3(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalLine3(*v)
+	}
+	return _c
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (_c *WorkspaceCreate) SetPostalSublocality(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalSublocality(v)
+	return _c
+}
+
+// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalSublocality(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalSublocality(*v)
+	}
+	return _c
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (_c *WorkspaceCreate) SetPostalLocality(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalLocality(v)
+	return _c
+}
+
+// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalLocality(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalLocality(*v)
+	}
+	return _c
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (_c *WorkspaceCreate) SetPostalRegion(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalRegion(v)
+	return _c
+}
+
+// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalRegion(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalRegion(*v)
+	}
+	return _c
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (_c *WorkspaceCreate) SetPostalPostalCode(v string) *WorkspaceCreate {
+	_c.mutation.SetPostalPostalCode(v)
+	return _c
+}
+
+// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePostalPostalCode(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPostalPostalCode(*v)
 	}
 	return _c
 }
@@ -1671,10 +1769,6 @@ func (_c *WorkspaceCreate) defaults() {
 		v := workspace.DefaultRequireConfirmedOptIn
 		_c.mutation.SetRequireConfirmedOptIn(v)
 	}
-	if _, ok := _c.mutation.PostalAddress(); !ok {
-		v := workspace.DefaultPostalAddress
-		_c.mutation.SetPostalAddress(v)
-	}
 	if _, ok := _c.mutation.EngagementTrackingDefault(); !ok {
 		v := workspace.DefaultEngagementTrackingDefault
 		_c.mutation.SetEngagementTrackingDefault(v)
@@ -1757,6 +1851,46 @@ func (_c *WorkspaceCreate) check() error {
 	if v, ok := _c.mutation.ConfirmationIntro(); ok {
 		if err := workspace.ConfirmationIntroValidator(v); err != nil {
 			return &ValidationError{Name: "confirmation_intro", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_intro": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalCountry(); ok {
+		if err := workspace.PostalCountryValidator(v); err != nil {
+			return &ValidationError{Name: "postal_country", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_country": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalLine1(); ok {
+		if err := workspace.PostalLine1Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line1", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line1": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalLine2(); ok {
+		if err := workspace.PostalLine2Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line2", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line2": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalLine3(); ok {
+		if err := workspace.PostalLine3Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line3", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line3": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalSublocality(); ok {
+		if err := workspace.PostalSublocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_sublocality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_sublocality": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalLocality(); ok {
+		if err := workspace.PostalLocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_locality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_locality": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalRegion(); ok {
+		if err := workspace.PostalRegionValidator(v); err != nil {
+			return &ValidationError{Name: "postal_region", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_region": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.PostalPostalCode(); ok {
+		if err := workspace.PostalPostalCodeValidator(v); err != nil {
+			return &ValidationError{Name: "postal_postal_code", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_postal_code": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.RetentionDays(); ok {
@@ -1893,9 +2027,37 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		_spec.SetField(workspace.FieldConfirmationIntro, field.TypeString, value)
 		_node.ConfirmationIntro = &value
 	}
-	if value, ok := _c.mutation.PostalAddress(); ok {
-		_spec.SetField(workspace.FieldPostalAddress, field.TypeString, value)
-		_node.PostalAddress = value
+	if value, ok := _c.mutation.PostalCountry(); ok {
+		_spec.SetField(workspace.FieldPostalCountry, field.TypeString, value)
+		_node.PostalCountry = &value
+	}
+	if value, ok := _c.mutation.PostalLine1(); ok {
+		_spec.SetField(workspace.FieldPostalLine1, field.TypeString, value)
+		_node.PostalLine1 = &value
+	}
+	if value, ok := _c.mutation.PostalLine2(); ok {
+		_spec.SetField(workspace.FieldPostalLine2, field.TypeString, value)
+		_node.PostalLine2 = &value
+	}
+	if value, ok := _c.mutation.PostalLine3(); ok {
+		_spec.SetField(workspace.FieldPostalLine3, field.TypeString, value)
+		_node.PostalLine3 = &value
+	}
+	if value, ok := _c.mutation.PostalSublocality(); ok {
+		_spec.SetField(workspace.FieldPostalSublocality, field.TypeString, value)
+		_node.PostalSublocality = &value
+	}
+	if value, ok := _c.mutation.PostalLocality(); ok {
+		_spec.SetField(workspace.FieldPostalLocality, field.TypeString, value)
+		_node.PostalLocality = &value
+	}
+	if value, ok := _c.mutation.PostalRegion(); ok {
+		_spec.SetField(workspace.FieldPostalRegion, field.TypeString, value)
+		_node.PostalRegion = &value
+	}
+	if value, ok := _c.mutation.PostalPostalCode(); ok {
+		_spec.SetField(workspace.FieldPostalPostalCode, field.TypeString, value)
+		_node.PostalPostalCode = &value
 	}
 	if value, ok := _c.mutation.RetentionDays(); ok {
 		_spec.SetField(workspace.FieldRetentionDays, field.TypeInt, value)
@@ -3373,21 +3535,147 @@ func (u *WorkspaceUpsert) ClearConfirmationIntro() *WorkspaceUpsert {
 	return u
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (u *WorkspaceUpsert) SetPostalAddress(v string) *WorkspaceUpsert {
-	u.Set(workspace.FieldPostalAddress, v)
+// SetPostalCountry sets the "postal_country" field.
+func (u *WorkspaceUpsert) SetPostalCountry(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalCountry, v)
 	return u
 }
 
-// UpdatePostalAddress sets the "postal_address" field to the value that was provided on create.
-func (u *WorkspaceUpsert) UpdatePostalAddress() *WorkspaceUpsert {
-	u.SetExcluded(workspace.FieldPostalAddress)
+// UpdatePostalCountry sets the "postal_country" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalCountry() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalCountry)
 	return u
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (u *WorkspaceUpsert) ClearPostalAddress() *WorkspaceUpsert {
-	u.SetNull(workspace.FieldPostalAddress)
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (u *WorkspaceUpsert) ClearPostalCountry() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalCountry)
+	return u
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (u *WorkspaceUpsert) SetPostalLine1(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalLine1, v)
+	return u
+}
+
+// UpdatePostalLine1 sets the "postal_line1" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalLine1() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalLine1)
+	return u
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (u *WorkspaceUpsert) ClearPostalLine1() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalLine1)
+	return u
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (u *WorkspaceUpsert) SetPostalLine2(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalLine2, v)
+	return u
+}
+
+// UpdatePostalLine2 sets the "postal_line2" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalLine2() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalLine2)
+	return u
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (u *WorkspaceUpsert) ClearPostalLine2() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalLine2)
+	return u
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (u *WorkspaceUpsert) SetPostalLine3(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalLine3, v)
+	return u
+}
+
+// UpdatePostalLine3 sets the "postal_line3" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalLine3() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalLine3)
+	return u
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (u *WorkspaceUpsert) ClearPostalLine3() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalLine3)
+	return u
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (u *WorkspaceUpsert) SetPostalSublocality(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalSublocality, v)
+	return u
+}
+
+// UpdatePostalSublocality sets the "postal_sublocality" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalSublocality() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalSublocality)
+	return u
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (u *WorkspaceUpsert) ClearPostalSublocality() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalSublocality)
+	return u
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (u *WorkspaceUpsert) SetPostalLocality(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalLocality, v)
+	return u
+}
+
+// UpdatePostalLocality sets the "postal_locality" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalLocality() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalLocality)
+	return u
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (u *WorkspaceUpsert) ClearPostalLocality() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalLocality)
+	return u
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (u *WorkspaceUpsert) SetPostalRegion(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalRegion, v)
+	return u
+}
+
+// UpdatePostalRegion sets the "postal_region" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalRegion() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalRegion)
+	return u
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (u *WorkspaceUpsert) ClearPostalRegion() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalRegion)
+	return u
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (u *WorkspaceUpsert) SetPostalPostalCode(v string) *WorkspaceUpsert {
+	u.Set(workspace.FieldPostalPostalCode, v)
+	return u
+}
+
+// UpdatePostalPostalCode sets the "postal_postal_code" field to the value that was provided on create.
+func (u *WorkspaceUpsert) UpdatePostalPostalCode() *WorkspaceUpsert {
+	u.SetExcluded(workspace.FieldPostalPostalCode)
+	return u
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (u *WorkspaceUpsert) ClearPostalPostalCode() *WorkspaceUpsert {
+	u.SetNull(workspace.FieldPostalPostalCode)
 	return u
 }
 
@@ -3915,24 +4203,171 @@ func (u *WorkspaceUpsertOne) ClearConfirmationIntro() *WorkspaceUpsertOne {
 	})
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (u *WorkspaceUpsertOne) SetPostalAddress(v string) *WorkspaceUpsertOne {
+// SetPostalCountry sets the "postal_country" field.
+func (u *WorkspaceUpsertOne) SetPostalCountry(v string) *WorkspaceUpsertOne {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.SetPostalAddress(v)
+		s.SetPostalCountry(v)
 	})
 }
 
-// UpdatePostalAddress sets the "postal_address" field to the value that was provided on create.
-func (u *WorkspaceUpsertOne) UpdatePostalAddress() *WorkspaceUpsertOne {
+// UpdatePostalCountry sets the "postal_country" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalCountry() *WorkspaceUpsertOne {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.UpdatePostalAddress()
+		s.UpdatePostalCountry()
 	})
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (u *WorkspaceUpsertOne) ClearPostalAddress() *WorkspaceUpsertOne {
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (u *WorkspaceUpsertOne) ClearPostalCountry() *WorkspaceUpsertOne {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.ClearPostalAddress()
+		s.ClearPostalCountry()
+	})
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (u *WorkspaceUpsertOne) SetPostalLine1(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine1(v)
+	})
+}
+
+// UpdatePostalLine1 sets the "postal_line1" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalLine1() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine1()
+	})
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (u *WorkspaceUpsertOne) ClearPostalLine1() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine1()
+	})
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (u *WorkspaceUpsertOne) SetPostalLine2(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine2(v)
+	})
+}
+
+// UpdatePostalLine2 sets the "postal_line2" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalLine2() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine2()
+	})
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (u *WorkspaceUpsertOne) ClearPostalLine2() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine2()
+	})
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (u *WorkspaceUpsertOne) SetPostalLine3(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine3(v)
+	})
+}
+
+// UpdatePostalLine3 sets the "postal_line3" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalLine3() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine3()
+	})
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (u *WorkspaceUpsertOne) ClearPostalLine3() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine3()
+	})
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (u *WorkspaceUpsertOne) SetPostalSublocality(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalSublocality(v)
+	})
+}
+
+// UpdatePostalSublocality sets the "postal_sublocality" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalSublocality() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalSublocality()
+	})
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (u *WorkspaceUpsertOne) ClearPostalSublocality() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalSublocality()
+	})
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (u *WorkspaceUpsertOne) SetPostalLocality(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLocality(v)
+	})
+}
+
+// UpdatePostalLocality sets the "postal_locality" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalLocality() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLocality()
+	})
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (u *WorkspaceUpsertOne) ClearPostalLocality() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLocality()
+	})
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (u *WorkspaceUpsertOne) SetPostalRegion(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalRegion(v)
+	})
+}
+
+// UpdatePostalRegion sets the "postal_region" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalRegion() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalRegion()
+	})
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (u *WorkspaceUpsertOne) ClearPostalRegion() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalRegion()
+	})
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (u *WorkspaceUpsertOne) SetPostalPostalCode(v string) *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalPostalCode(v)
+	})
+}
+
+// UpdatePostalPostalCode sets the "postal_postal_code" field to the value that was provided on create.
+func (u *WorkspaceUpsertOne) UpdatePostalPostalCode() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalPostalCode()
+	})
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (u *WorkspaceUpsertOne) ClearPostalPostalCode() *WorkspaceUpsertOne {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalPostalCode()
 	})
 }
 
@@ -4674,24 +5109,171 @@ func (u *WorkspaceUpsertBulk) ClearConfirmationIntro() *WorkspaceUpsertBulk {
 	})
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (u *WorkspaceUpsertBulk) SetPostalAddress(v string) *WorkspaceUpsertBulk {
+// SetPostalCountry sets the "postal_country" field.
+func (u *WorkspaceUpsertBulk) SetPostalCountry(v string) *WorkspaceUpsertBulk {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.SetPostalAddress(v)
+		s.SetPostalCountry(v)
 	})
 }
 
-// UpdatePostalAddress sets the "postal_address" field to the value that was provided on create.
-func (u *WorkspaceUpsertBulk) UpdatePostalAddress() *WorkspaceUpsertBulk {
+// UpdatePostalCountry sets the "postal_country" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalCountry() *WorkspaceUpsertBulk {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.UpdatePostalAddress()
+		s.UpdatePostalCountry()
 	})
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (u *WorkspaceUpsertBulk) ClearPostalAddress() *WorkspaceUpsertBulk {
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (u *WorkspaceUpsertBulk) ClearPostalCountry() *WorkspaceUpsertBulk {
 	return u.Update(func(s *WorkspaceUpsert) {
-		s.ClearPostalAddress()
+		s.ClearPostalCountry()
+	})
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (u *WorkspaceUpsertBulk) SetPostalLine1(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine1(v)
+	})
+}
+
+// UpdatePostalLine1 sets the "postal_line1" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalLine1() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine1()
+	})
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (u *WorkspaceUpsertBulk) ClearPostalLine1() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine1()
+	})
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (u *WorkspaceUpsertBulk) SetPostalLine2(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine2(v)
+	})
+}
+
+// UpdatePostalLine2 sets the "postal_line2" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalLine2() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine2()
+	})
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (u *WorkspaceUpsertBulk) ClearPostalLine2() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine2()
+	})
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (u *WorkspaceUpsertBulk) SetPostalLine3(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLine3(v)
+	})
+}
+
+// UpdatePostalLine3 sets the "postal_line3" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalLine3() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLine3()
+	})
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (u *WorkspaceUpsertBulk) ClearPostalLine3() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLine3()
+	})
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (u *WorkspaceUpsertBulk) SetPostalSublocality(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalSublocality(v)
+	})
+}
+
+// UpdatePostalSublocality sets the "postal_sublocality" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalSublocality() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalSublocality()
+	})
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (u *WorkspaceUpsertBulk) ClearPostalSublocality() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalSublocality()
+	})
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (u *WorkspaceUpsertBulk) SetPostalLocality(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalLocality(v)
+	})
+}
+
+// UpdatePostalLocality sets the "postal_locality" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalLocality() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalLocality()
+	})
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (u *WorkspaceUpsertBulk) ClearPostalLocality() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalLocality()
+	})
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (u *WorkspaceUpsertBulk) SetPostalRegion(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalRegion(v)
+	})
+}
+
+// UpdatePostalRegion sets the "postal_region" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalRegion() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalRegion()
+	})
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (u *WorkspaceUpsertBulk) ClearPostalRegion() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalRegion()
+	})
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (u *WorkspaceUpsertBulk) SetPostalPostalCode(v string) *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.SetPostalPostalCode(v)
+	})
+}
+
+// UpdatePostalPostalCode sets the "postal_postal_code" field to the value that was provided on create.
+func (u *WorkspaceUpsertBulk) UpdatePostalPostalCode() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.UpdatePostalPostalCode()
+	})
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (u *WorkspaceUpsertBulk) ClearPostalPostalCode() *WorkspaceUpsertBulk {
+	return u.Update(func(s *WorkspaceUpsert) {
+		s.ClearPostalPostalCode()
 	})
 }
 

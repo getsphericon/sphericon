@@ -5921,6 +5921,44 @@ export const Permission = {
 export type Permission = typeof Permission[keyof typeof Permission];
 
 /**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ */
+export type PostalAddress = {
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: string;
+  /**
+   * First address line
+   */
+  line1: string;
+  /**
+   * Second address line
+   */
+  line2?: string;
+  /**
+   * Third address line
+   */
+  line3?: string;
+  /**
+   * District or neighborhood
+   */
+  sublocality?: string;
+  /**
+   * City or town
+   */
+  locality?: string;
+  /**
+   * Region code where the country lists regions, otherwise its name
+   */
+  region?: string;
+  /**
+   * Postal code
+   */
+  postalCode?: string;
+};
+
+/**
  * Whether a value is set
  */
 export const PresenceOperator = { SET: 'set', NOT_SET: 'notSet' } as const;
@@ -9740,12 +9778,12 @@ export type WorkspaceResource = {
    */
   name: string;
   /**
-   * The physical postal address printed in the footer of every marketing email (ADR 0156); empty
+   * The physical postal address printed in the footer of every marketing email (ADR 0156); null
    * while the Workspace has none, and then Schedule of an email Broadcast and Publish of an
    * Automation with an email send step are a 409 postal_address_required. Read-only: only a person
    * sets it, in the console's Workspace settings.
    */
-  postalAddress: string;
+  postalAddress: PostalAddress | null;
   /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it

@@ -12,11 +12,15 @@ import {
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteConfirmationEmailResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteConfirmationEmailResource,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
 import { zAttributionWindowDays, zRetentionDays } from '../../../generated/site/zod.gen.ts'
 import type { ResourceFormProps } from '../../../resources/defineResource.tsx'
 import { boundsOf, maxItemsOf } from '../../../utils/bounds.ts'
 import { TIME_ZONES } from '../../../utils/datetime.ts'
+import { PostalAddressFields } from './PostalAddressFields.tsx'
 import { CanEdit, linkIdentityBody } from './workspaceSettingsForm.ts'
 import type {
   ConfirmationEmailPayload,
@@ -57,23 +61,22 @@ export function GeneralFields({
   form,
   isPending,
   onSubmit,
-}: ResourceFormProps<GeneralPayload, GeneralValues>) {
+  saveWarnings,
+  clearWarnings,
+}: ResourceFormProps<GeneralPayload, GeneralValues, SiteWorkspaceResource>) {
   const { t } = useTranslation()
   return (
-    <form onSubmit={form.onSubmit(onSubmit)}>
+    <form noValidate onSubmit={form.onSubmit(onSubmit)}>
       <Stack maw={420}>
         <TextInput
           label={t(($) => $.settings.nameLabel)}
           required
           {...form.getInputProps('name')}
         />
-        <Textarea
-          label={t(($) => $.settings.postalAddressLabel)}
-          description={t(($) => $.settings.postalAddressDescription)}
-          placeholder={t(($) => $.settings.postalAddressPlaceholder)}
-          autosize
-          minRows={2}
-          {...form.getInputProps('postalAddress')}
+        <PostalAddressFields
+          form={form}
+          saveWarnings={saveWarnings}
+          clearWarnings={clearWarnings}
         />
         <SaveButton isPending={isPending} />
       </Stack>

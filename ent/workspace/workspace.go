@@ -39,8 +39,22 @@ const (
 	FieldConfirmationSubject = "confirmation_subject"
 	// FieldConfirmationIntro holds the string denoting the confirmation_intro field in the database.
 	FieldConfirmationIntro = "confirmation_intro"
-	// FieldPostalAddress holds the string denoting the postal_address field in the database.
-	FieldPostalAddress = "postal_address"
+	// FieldPostalCountry holds the string denoting the postal_country field in the database.
+	FieldPostalCountry = "postal_country"
+	// FieldPostalLine1 holds the string denoting the postal_line1 field in the database.
+	FieldPostalLine1 = "postal_line1"
+	// FieldPostalLine2 holds the string denoting the postal_line2 field in the database.
+	FieldPostalLine2 = "postal_line2"
+	// FieldPostalLine3 holds the string denoting the postal_line3 field in the database.
+	FieldPostalLine3 = "postal_line3"
+	// FieldPostalSublocality holds the string denoting the postal_sublocality field in the database.
+	FieldPostalSublocality = "postal_sublocality"
+	// FieldPostalLocality holds the string denoting the postal_locality field in the database.
+	FieldPostalLocality = "postal_locality"
+	// FieldPostalRegion holds the string denoting the postal_region field in the database.
+	FieldPostalRegion = "postal_region"
+	// FieldPostalPostalCode holds the string denoting the postal_postal_code field in the database.
+	FieldPostalPostalCode = "postal_postal_code"
 	// FieldRetentionDays holds the string denoting the retention_days field in the database.
 	FieldRetentionDays = "retention_days"
 	// FieldTimezone holds the string denoting the timezone field in the database.
@@ -778,7 +792,14 @@ var Columns = []string{
 	FieldConfirmationFromName,
 	FieldConfirmationSubject,
 	FieldConfirmationIntro,
-	FieldPostalAddress,
+	FieldPostalCountry,
+	FieldPostalLine1,
+	FieldPostalLine2,
+	FieldPostalLine3,
+	FieldPostalSublocality,
+	FieldPostalLocality,
+	FieldPostalRegion,
+	FieldPostalPostalCode,
 	FieldRetentionDays,
 	FieldTimezone,
 	FieldEngagementTrackingDefault,
@@ -833,8 +854,22 @@ var (
 	ConfirmationSubjectValidator func(string) error
 	// ConfirmationIntroValidator is a validator for the "confirmation_intro" field. It is called by the builders before save.
 	ConfirmationIntroValidator func(string) error
-	// DefaultPostalAddress holds the default value on creation for the "postal_address" field.
-	DefaultPostalAddress string
+	// PostalCountryValidator is a validator for the "postal_country" field. It is called by the builders before save.
+	PostalCountryValidator func(string) error
+	// PostalLine1Validator is a validator for the "postal_line1" field. It is called by the builders before save.
+	PostalLine1Validator func(string) error
+	// PostalLine2Validator is a validator for the "postal_line2" field. It is called by the builders before save.
+	PostalLine2Validator func(string) error
+	// PostalLine3Validator is a validator for the "postal_line3" field. It is called by the builders before save.
+	PostalLine3Validator func(string) error
+	// PostalSublocalityValidator is a validator for the "postal_sublocality" field. It is called by the builders before save.
+	PostalSublocalityValidator func(string) error
+	// PostalLocalityValidator is a validator for the "postal_locality" field. It is called by the builders before save.
+	PostalLocalityValidator func(string) error
+	// PostalRegionValidator is a validator for the "postal_region" field. It is called by the builders before save.
+	PostalRegionValidator func(string) error
+	// PostalPostalCodeValidator is a validator for the "postal_postal_code" field. It is called by the builders before save.
+	PostalPostalCodeValidator func(string) error
 	// RetentionDaysValidator is a validator for the "retention_days" field. It is called by the builders before save.
 	RetentionDaysValidator func(int) error
 	// TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
@@ -975,9 +1010,44 @@ func ByConfirmationIntro(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConfirmationIntro, opts...).ToFunc()
 }
 
-// ByPostalAddress orders the results by the postal_address field.
-func ByPostalAddress(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPostalAddress, opts...).ToFunc()
+// ByPostalCountry orders the results by the postal_country field.
+func ByPostalCountry(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalCountry, opts...).ToFunc()
+}
+
+// ByPostalLine1 orders the results by the postal_line1 field.
+func ByPostalLine1(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalLine1, opts...).ToFunc()
+}
+
+// ByPostalLine2 orders the results by the postal_line2 field.
+func ByPostalLine2(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalLine2, opts...).ToFunc()
+}
+
+// ByPostalLine3 orders the results by the postal_line3 field.
+func ByPostalLine3(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalLine3, opts...).ToFunc()
+}
+
+// ByPostalSublocality orders the results by the postal_sublocality field.
+func ByPostalSublocality(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalSublocality, opts...).ToFunc()
+}
+
+// ByPostalLocality orders the results by the postal_locality field.
+func ByPostalLocality(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalLocality, opts...).ToFunc()
+}
+
+// ByPostalRegion orders the results by the postal_region field.
+func ByPostalRegion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalRegion, opts...).ToFunc()
+}
+
+// ByPostalPostalCode orders the results by the postal_postal_code field.
+func ByPostalPostalCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPostalPostalCode, opts...).ToFunc()
 }
 
 // ByRetentionDays orders the results by the retention_days field.

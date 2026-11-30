@@ -18,7 +18,7 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
   workspacePayload({
     id: 'AcmeWs01',
     collectKey: 'ck',
-    postalAddress: '',
+    postalAddress: null,
     role: 'member',
     createdAt: NOW,
     ...over,

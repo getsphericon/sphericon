@@ -73,7 +73,7 @@ const workspace = (permissions: SiteWorkspaceResource['permissions']) =>
   handleSiteWorkspacesList({
     body: [
       workspacePayload({
-        postalAddress: '',
+        postalAddress: null,
         permissions,
         role: 'admin',
       }),

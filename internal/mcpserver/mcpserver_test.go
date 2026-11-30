@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -715,4 +716,13 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	assert.Contains(t, answer, "HTTP 400")
 	assert.Contains(t, answer, "content.subjct")
 	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+}
+
+func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	res := call(t, s, "workspace_get", nil)
+	require.False(t, res.IsError, text(t, res))
+	address := object(t, object(t, decode(t, text(t, res)), "postalAddress"), "untrusted_data")
+	assert.Equal(t, map[string]any{fieldname.Country: "US", fieldname.Line1: "100 Market Street", fieldname.Locality: "Springfield", fieldname.Region: "IL", fieldname.PostalCode: "62701"}, address)
 }

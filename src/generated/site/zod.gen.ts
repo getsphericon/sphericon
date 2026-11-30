@@ -1777,6 +1777,80 @@ export const zPersonalScope = z.enum([
 ]);
 
 /**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ */
+export const zPostalAddress = z.object({
+  country: z.string(),
+  line1: z.string(),
+  line2: z.string().exactOptional(),
+  line3: z.string().exactOptional(),
+  sublocality: z.string().exactOptional(),
+  locality: z.string().exactOptional(),
+  region: z.string().exactOptional(),
+  postalCode: z.string().exactOptional()
+});
+
+/**
+ * A country known to the address formats, named in the console's language.
+ */
+export const zPostalAddressCountry = z.object({
+  code: zCountryCode,
+  name: z.string()
+});
+
+/**
+ * The countries a sender may choose from.
+ */
+export const zPostalAddressCountries = z.object({
+  items: z.array(zPostalAddressCountry)
+});
+
+/**
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ */
+export const zPostalAddressField = z.enum([
+  'line1',
+  'line2',
+  'line3',
+  'sublocality',
+  'locality',
+  'region',
+  'postalCode'
+]);
+
+/**
+ * A replacement postal address. Its country determines the required fields.
+ */
+export const zPostalAddressInput = z.strictObject({
+  country: z.string().exactOptional(),
+  line1: z.string().exactOptional(),
+  line2: z.string().exactOptional(),
+  line3: z.string().exactOptional(),
+  sublocality: z.string().exactOptional(),
+  locality: z.string().exactOptional(),
+  region: z.string().exactOptional(),
+  postalCode: z.string().exactOptional()
+});
+
+/**
+ * A region in the country's list. The code is the value saved in the address.
+ */
+export const zPostalAddressRegion = z.object({
+  code: z.string(),
+  name: z.string()
+});
+
+/**
+ * The country's Postal address format, or the default layout for a country without its own.
+ */
+export const zPostalAddressFormat = z.object({
+  fields: z.array(zPostalAddressField),
+  required: z.array(zPostalAddressField),
+  regions: z.array(zPostalAddressRegion),
+  postalCodePattern: z.string().exactOptional()
+});
+
+/**
  * Whether a value is set
  */
 export const zPresenceOperator = z.enum(['set', 'notSet']);
@@ -3454,7 +3528,7 @@ export const zSiteUpdateTokenInput = z.strictObject({
 export const zSiteUpdateWorkspaceInput = z.strictObject({
   revision: zRevision,
   name: zName,
-  postalAddress: z.string().exactOptional()
+  postalAddress: zPostalAddressInput.nullable().exactOptional()
 });
 
 /**
@@ -6314,7 +6388,7 @@ export const zSiteWorkspaceResource = z.object({
   id: zWorkspaceId,
   name: z.string(),
   collectKey: z.string(),
-  postalAddress: z.string(),
+  postalAddress: zPostalAddress.nullable(),
   timezone: zTimeZoneName,
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,
@@ -6338,6 +6412,14 @@ export const zSiteWorkspaceResource = z.object({
   accountLinkAvailable: z.boolean(),
   createdAt: zTimestamp,
   revision: zRevision
+});
+
+/**
+ * The saved Workspace and any advice about the submitted settings.
+ */
+export const zSiteWorkspaceUpdateResult = z.object({
+  workspace: zSiteWorkspaceResource,
+  warnings: z.record(z.string(), z.string())
 });
 
 /**
@@ -8189,6 +8271,20 @@ export const zSiteOAuthDecideResponse = zSiteOAuthDecisionResult;
 /**
  * The request has succeeded.
  */
+export const zSitePostalAddressFormatsListCountriesResponse = zPostalAddressCountries;
+
+export const zSitePostalAddressFormatsGetPath = z.object({
+  country: zCountryCode
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePostalAddressFormatsGetResponse = zPostalAddressFormat;
+
+/**
+ * The request has succeeded.
+ */
 export const zSitePresetsListResponse = z.array(zPresetResource);
 
 /**
@@ -8254,7 +8350,7 @@ export const zSiteWorkspacesUpdatePath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesUpdateResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesUpdateResponse = zSiteWorkspaceUpdateResult;
 
 export const zSiteWorkspacesAccountLinkPath = z.object({
   workspaceId: zWorkspaceId

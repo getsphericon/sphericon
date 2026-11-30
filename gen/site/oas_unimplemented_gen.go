@@ -1505,6 +1505,24 @@ func (UnimplementedHandler) SitePersonalTokensList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SitePostalAddressFormatsGet implements SitePostalAddressFormats_get operation.
+//
+// The chosen country's Postal address format. An unknown country answers 404.
+//
+// GET /postal-address-formats/{country}
+func (UnimplementedHandler) SitePostalAddressFormatsGet(ctx context.Context, params SitePostalAddressFormatsGetParams) (r *PostalAddressFormat, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePostalAddressFormatsListCountries implements SitePostalAddressFormats_listCountries operation.
+//
+// The countries available for a Postal address.
+//
+// GET /postal-address-formats
+func (UnimplementedHandler) SitePostalAddressFormatsListCountries(ctx context.Context) (r *PostalAddressCountries, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SitePresetsList implements SitePresets_list operation.
 //
 // List the Presets the Instance offers, with the params schema of each.
@@ -2544,7 +2562,7 @@ func (UnimplementedHandler) SiteWorkspacesSetTimezone(ctx context.Context, req *
 // Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 //
 // PUT /workspaces/{workspaceId}
-func (UnimplementedHandler) SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (r *SiteWorkspaceResource, _ error) {
+func (UnimplementedHandler) SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (r *SiteWorkspaceUpdateResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

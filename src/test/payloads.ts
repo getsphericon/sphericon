@@ -98,7 +98,12 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     name: 'Acme',
     collectKey: 'omck_test_key',
     revision: 1,
-    postalAddress: '1 Test Street\nTestville',
+    postalAddress: {
+      country: 'DE',
+      line1: '1 Test Street',
+      locality: 'Berlin',
+      postalCode: '10115',
+    },
     requireConfirmedOptIn: false,
     engagementTrackingDefault: 'track',
     linkIdentityEnabled: false,

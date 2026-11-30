@@ -14,7 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -144,13 +147,16 @@ func (h *Handlers) SiteWorkspacesGet(ctx context.Context, _ siteapi.SiteWorkspac
 }
 
 // SiteWorkspacesUpdate renames a workspace (Owner and Admin only). The id never changes.
-func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUpdateWorkspaceInput, _ siteapi.SiteWorkspacesUpdateParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUpdateWorkspaceInput, _ siteapi.SiteWorkspacesUpdateParams) (*siteapi.SiteWorkspaceUpdateResult, error) {
 	v, err := h.workspaceView.Update(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.WorkspaceUpdate(req))
 	if err != nil {
 		return nil, err
 	}
-	resource := h.workspaceResource(v)
-	return &resource, nil
+	result := &siteapi.SiteWorkspaceUpdateResult{Workspace: h.workspaceResource(v.View), Warnings: map[string]string{}}
+	if v.PostalCodeWarning {
+		result.Warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
+	}
+	return result, nil
 }
 
 // SiteWorkspacesSetTimezone sets the Workspace time zone (Permission workspace:timezone, ADR 0057).

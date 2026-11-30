@@ -1381,6 +1381,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Attention:       do.MustInvoke[*needsattentionreport.UseCase](i),
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,
+		Locale:          cfg.Locale,
 		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),

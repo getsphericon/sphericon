@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -175,8 +176,9 @@ type Inputs interface {
 	// handler assigns.
 	// goverter:ignore UserID StrongSession
 	WorkspaceCreate(source *siteapi.SiteCreateWorkspaceInput) workspaceview.CreateInput
-	// An absent postal address leaves it unchanged; a present one, empty included, sets it.
+	// goverter:map PostalAddress PostalAddress | postalAddressPatch
 	WorkspaceUpdate(source *siteapi.SiteUpdateWorkspaceInput) workspaceview.UpdateInput
+	PostalAddress(source siteapi.PostalAddressInput) postaladdress.Address
 	// goverter:map Timezone Zone
 	TimezoneSet(source *siteapi.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput
 	// goverter:map EngagementTrackingDefault Default
@@ -1112,3 +1114,7 @@ func revisionPtrIn(v siteapi.Revision) *int64 {
 
 // limitIn is a page's size, 0 when the request names none.
 func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }
+
+func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Field[postaladdress.Address] {
+	return convert.Patch(in).Map(c.PostalAddress)
+}

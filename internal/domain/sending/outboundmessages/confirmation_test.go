@@ -53,7 +53,8 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, msg.DKIMKey.Domain)
 	assert.Equal(t, fixtures.ContactAliceEmail, msg.To)
 	assert.Contains(t, msg.HTML, "Hi &lt;b&gt;there&lt;/b&gt;", "the intro is text")
-	assert.Contains(t, msg.HTML, "100 Market Street")
+	assert.Contains(t, msg.HTML, "United States")
+	assert.Contains(t, msg.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
 	assert.Contains(t, msg.HTML, "#1a73e8", "the Brand kit's accent")
 	assert.Empty(t, msg.ListUnsubscribeURL)
 	for _, link := range []string{trackingBase + "/e/o/", trackingBase + "/e/c/", trackingBase + "/e/u/"} {

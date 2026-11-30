@@ -8,9 +8,20 @@ interface ResourcePath {
   id: string
 }
 
+export interface SaveWarnings<TResource> {
+  data: TResource
+  warnings: Record<string, string>
+}
+
+interface UpdateResult<TResource> {
+  data: TResource
+  warnings?: Record<string, string>
+}
+
 export interface ResourceEditorSubject<TResource> {
   path: ResourcePath
   resource: TResource
+  onWarnings?: (warnings: SaveWarnings<TResource> | undefined) => void
 }
 
 // An operation of a resource's editor besides Save (Publish, Send now, …): it acts on the stored
@@ -30,7 +41,7 @@ export type ResourceUpdate<TPayload, TResource> = (options: {
   body: TPayload
   revision?: number
   throwOnError: true
-}) => Promise<{ data: TResource }>
+}) => Promise<UpdateResult<TResource>>
 
 // The update of a resource with a revision: its body names the revision the edit was made on.
 export function withRevision<TPayload, TResource>(
@@ -38,7 +49,7 @@ export function withRevision<TPayload, TResource>(
     path: ResourcePath
     body: TPayload & { revision: number }
     throwOnError: true
-  }) => Promise<{ data: TResource }>,
+  }) => Promise<UpdateResult<TResource>>,
 ): ResourceUpdate<TPayload, TResource> {
   return async ({ revision, body, ...options }) => {
     if (revision === undefined) {
@@ -79,6 +90,7 @@ export function resourceEditorAdapter<
 >({
   id,
   schema,
+  updateSchema,
   editedValues,
   valuesOf,
   update,
@@ -86,6 +98,9 @@ export function resourceEditorAdapter<
 }: {
   id: string
   schema: ResourceFormSchema<TPayload, TValues>
+  updateSchema?:
+    | ((stored: TResource) => ResourceFormSchema<TPayload, TValues>['update'])
+    | undefined
   // The edited values of a resource whose fields are not at its top level.
   editedValues?: ((resource: TResource) => ResourceValues<TPayload>) | undefined
   // The form's values of a resource whose form is not its payload's fields (an Integration's
@@ -110,18 +125,21 @@ export function resourceEditorAdapter<
     // Its content is the form's values, made from the resource alone.
     reopen: values,
     fingerprint: valuesFingerprint,
-    submit: (current) => {
-      const parsed = schema.update.safeParse(current)
+    submit: (current, stored) => {
+      const parsed = (updateSchema?.(stored) ?? schema.update).safeParse(current)
       return parsed.success ? { body: parsed.data, fingerprint: valuesFingerprint(current) } : null
     },
     revision: revisionOf,
     save: async ({ subject, submission, revision }) => {
-      const { data } = await update({
+      const { data, warnings } = await update({
         path: subject.path,
         body: submission.body,
         throwOnError: true,
         ...(revision !== undefined && { revision }),
       })
+      if (warnings) {
+        subject.onWarnings?.(Object.keys(warnings).length > 0 ? { data, warnings } : undefined)
+      }
       return data
     },
     acknowledge: (submission, resource) => ({ resource, fingerprint: submission.fingerprint }),

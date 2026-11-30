@@ -127,7 +127,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
         id: 'InitcWs3',
         name: 'Initech',
         collectKey: 'omck_test_key',
-        postalAddress: '',
+        postalAddress: null,
         timezone: 'UTC',
         accountLinkAvailable: false,
         permissions: [],

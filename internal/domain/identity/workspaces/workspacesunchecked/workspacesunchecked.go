@@ -11,6 +11,9 @@
 package workspacesunchecked
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+
 	"context"
 	"errors"
 	"fmt"
@@ -42,36 +45,39 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 type Edit struct {
 	revision      int64
 	name          string
-	postalAddress *string
+	postalAddress patch.Field[postaladdress.Address]
 	clears        bool
 }
 
-// EditInput is the edit made on Revision (ADR 0119): the Name, and the PostalAddress, which nil
-// leaves as it is and "" clears.
+// EditInput is the edit made on Revision (ADR 0119): the Name, and the PostalAddress, which is kept, set or cleared.
 type EditInput struct {
 	Revision      int64
 	Name          string
-	PostalAddress *string
+	PostalAddress patch.Field[postaladdress.Address]
 }
 
 // EditIn opens the edit under the Workspace lock l: in.Name is held to the name rule
-// (validation.Name), and in.PostalAddress, when non-nil, is trimmed, so whitespace alone clears it.
+// (validation.Name), and a supplied address is checked against its country.
 func (m *Module) EditIn(ctx context.Context, l *ent.WorkspaceLocked, in EditInput) (*Edit, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
-	e := &Edit{revision: in.Revision, name: name}
-	if in.PostalAddress == nil {
-		return e, nil
+	e := &Edit{revision: in.Revision, name: name, postalAddress: in.PostalAddress}
+	if a, ok := in.PostalAddress.Get(); ok {
+		normalized, err := postaladdress.Normalize(a)
+		if err != nil {
+			return nil, err
+		}
+		e.postalAddress = patch.Set(normalized)
 	}
-	stored, err := l.Scope().Workspace(ctx)
-	if err != nil {
-		return nil, err
+	if in.PostalAddress.IsClear() {
+		stored, err := l.Scope().Workspace(ctx)
+		if err != nil {
+			return nil, err
+		}
+		e.clears = workspaces.HasPostalAddress(stored)
 	}
-	trimmed := strings.TrimSpace(*in.PostalAddress)
-	e.postalAddress = &trimmed
-	e.clears = trimmed == "" && workspaces.HasPostalAddress(stored)
 	return e, nil
 }
 
@@ -85,8 +91,16 @@ func (e *Edit) ClearsPostalAddress() bool { return e.clears }
 // as a `workspace.update` Audit entry of the scope's actor (ADR 0022).
 func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit) (*ent.Workspace, error) {
 	upd := l.Scope().EditWorkspaceAt(e.revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetName(e.name)
-	if e.postalAddress != nil {
-		upd.SetPostalAddress(*e.postalAddress)
+	if e.postalAddress.Changes() {
+		address, _ := e.postalAddress.Get()
+		setOrClear(&address.Country, upd.SetPostalCountry, upd.ClearPostalCountry)
+		setOrClear(&address.Line1, upd.SetPostalLine1, upd.ClearPostalLine1)
+		setOrClear(&address.Line2, upd.SetPostalLine2, upd.ClearPostalLine2)
+		setOrClear(&address.Line3, upd.SetPostalLine3, upd.ClearPostalLine3)
+		setOrClear(&address.Sublocality, upd.SetPostalSublocality, upd.ClearPostalSublocality)
+		setOrClear(&address.Locality, upd.SetPostalLocality, upd.ClearPostalLocality)
+		setOrClear(&address.Region, upd.SetPostalRegion, upd.ClearPostalRegion)
+		setOrClear(&address.PostalCode, upd.SetPostalPostalCode, upd.ClearPostalPostalCode)
 	}
 	return upd.Save(ctx)
 }
@@ -141,7 +155,10 @@ func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[work
 				// The tombstone: the row stays, with nothing that identifies the Workspace
 				// and a fresh collect key.
 				key := credentials.GenerateCollectKey()
-				u.Where(workspaces.PastDeletionWindow(now)).SetName("").SetPostalAddress("").SetCollectKey(key).ClearRetentionDays().SetErasedAt(now)
+				u.Where(workspaces.PastDeletionWindow(now)).
+					SetName("").SetCollectKey(key).ClearRetentionDays().SetErasedAt(now).
+					ClearPostalCountry().ClearPostalLine1().ClearPostalLine2().ClearPostalLine3().
+					ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode()
 			default:
 				return false, fmt.Errorf("workspaces: no move from %s to %s", was, to)
 			}

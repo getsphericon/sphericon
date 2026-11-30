@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 )
 
 // ConfirmationAsker is who asked for a confirmation email (ADR 0013): it decides the email's mode of
@@ -91,7 +92,7 @@ type confirmationFrame struct {
 	intro             []string
 	url               string
 	confirm, notAsked string
-	address           []string
+	address           *postaladdress.Address
 }
 
 // html is the frame filled in.
@@ -112,12 +113,8 @@ func (f confirmationFrame) html() string {
 	fmt.Fprintf(&b, `<tr><td style="padding:8px 0 24px"><a href="%s" style="display:inline-block;padding:12px 24px;background-color:%s;color:%s;border-radius:%dpx;text-decoration:none;font-weight:bold">%s</a></td></tr>`,
 		e(f.url), e(f.kit.AccentColor), e(f.kit.ButtonTextColor), f.kit.ButtonRadius, e(f.confirm))
 	fmt.Fprintf(&b, `<tr><td style="font-size:13px;line-height:20px;opacity:0.8">%s</td></tr>`, e(f.notAsked))
-	if len(f.address) > 0 {
-		lines := make([]string, len(f.address))
-		for i, line := range f.address {
-			lines[i] = e(line)
-		}
-		fmt.Fprintf(&b, `<tr><td style="padding-top:24px;font-size:12px;line-height:18px;opacity:0.7">%s</td></tr>`, strings.Join(lines, "<br>"))
+	if address := f.address.FooterHTML(); address != "" {
+		fmt.Fprintf(&b, `<tr><td style="padding-top:24px;font-size:12px;line-height:18px;opacity:0.7">%s</td></tr>`, address)
 	}
 	b.WriteString(`</table></td></tr></table></body></html>`)
 	return b.String()
@@ -155,7 +152,7 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 		url:      url,
 		confirm:  i18n.T(i18n.EmailConfirmationRequestConfirm, nil),
 		notAsked: i18n.T(i18n.EmailConfirmationRequestNotAsked, named),
-		address:  paragraphs(ws.PostalAddress),
+		address:  workspaces.PostalAddress(ws),
 	}.html()
 	return messaging.EmailMessage{
 		Subject: content.Subject,

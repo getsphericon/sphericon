@@ -19,7 +19,7 @@ import { SendingRulesSection } from './SendingRulesSection.tsx'
 
 const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
-    postalAddress: '',
+    postalAddress: null,
     permissions,
   })
 

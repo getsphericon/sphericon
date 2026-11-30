@@ -274,23 +274,163 @@ func (_u *WorkspaceUpdate) ClearConfirmationIntro() *WorkspaceUpdate {
 	return _u
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (_u *WorkspaceUpdate) SetPostalAddress(v string) *WorkspaceUpdate {
-	_u.mutation.SetPostalAddress(v)
+// SetPostalCountry sets the "postal_country" field.
+func (_u *WorkspaceUpdate) SetPostalCountry(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalCountry(v)
 	return _u
 }
 
-// SetNillablePostalAddress sets the "postal_address" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalAddress(v *string) *WorkspaceUpdate {
+// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalCountry(v *string) *WorkspaceUpdate {
 	if v != nil {
-		_u.SetPostalAddress(*v)
+		_u.SetPostalCountry(*v)
 	}
 	return _u
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (_u *WorkspaceUpdate) ClearPostalAddress() *WorkspaceUpdate {
-	_u.mutation.ClearPostalAddress()
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (_u *WorkspaceUpdate) ClearPostalCountry() *WorkspaceUpdate {
+	_u.mutation.ClearPostalCountry()
+	return _u
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (_u *WorkspaceUpdate) SetPostalLine1(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalLine1(v)
+	return _u
+}
+
+// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalLine1(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalLine1(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (_u *WorkspaceUpdate) ClearPostalLine1() *WorkspaceUpdate {
+	_u.mutation.ClearPostalLine1()
+	return _u
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (_u *WorkspaceUpdate) SetPostalLine2(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalLine2(v)
+	return _u
+}
+
+// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalLine2(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalLine2(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (_u *WorkspaceUpdate) ClearPostalLine2() *WorkspaceUpdate {
+	_u.mutation.ClearPostalLine2()
+	return _u
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (_u *WorkspaceUpdate) SetPostalLine3(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalLine3(v)
+	return _u
+}
+
+// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalLine3(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalLine3(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (_u *WorkspaceUpdate) ClearPostalLine3() *WorkspaceUpdate {
+	_u.mutation.ClearPostalLine3()
+	return _u
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (_u *WorkspaceUpdate) SetPostalSublocality(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalSublocality(v)
+	return _u
+}
+
+// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalSublocality(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalSublocality(*v)
+	}
+	return _u
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (_u *WorkspaceUpdate) ClearPostalSublocality() *WorkspaceUpdate {
+	_u.mutation.ClearPostalSublocality()
+	return _u
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (_u *WorkspaceUpdate) SetPostalLocality(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalLocality(v)
+	return _u
+}
+
+// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalLocality(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalLocality(*v)
+	}
+	return _u
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (_u *WorkspaceUpdate) ClearPostalLocality() *WorkspaceUpdate {
+	_u.mutation.ClearPostalLocality()
+	return _u
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (_u *WorkspaceUpdate) SetPostalRegion(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalRegion(v)
+	return _u
+}
+
+// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalRegion(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalRegion(*v)
+	}
+	return _u
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (_u *WorkspaceUpdate) ClearPostalRegion() *WorkspaceUpdate {
+	_u.mutation.ClearPostalRegion()
+	return _u
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (_u *WorkspaceUpdate) SetPostalPostalCode(v string) *WorkspaceUpdate {
+	_u.mutation.SetPostalPostalCode(v)
+	return _u
+}
+
+// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePostalPostalCode(v *string) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPostalPostalCode(*v)
+	}
+	return _u
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (_u *WorkspaceUpdate) ClearPostalPostalCode() *WorkspaceUpdate {
+	_u.mutation.ClearPostalPostalCode()
 	return _u
 }
 
@@ -3379,6 +3519,46 @@ func (_u *WorkspaceUpdate) check() error {
 			return &ValidationError{Name: "confirmation_intro", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_intro": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.PostalCountry(); ok {
+		if err := workspace.PostalCountryValidator(v); err != nil {
+			return &ValidationError{Name: "postal_country", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_country": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine1(); ok {
+		if err := workspace.PostalLine1Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line1", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line1": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine2(); ok {
+		if err := workspace.PostalLine2Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line2", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line2": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine3(); ok {
+		if err := workspace.PostalLine3Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line3", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line3": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalSublocality(); ok {
+		if err := workspace.PostalSublocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_sublocality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_sublocality": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLocality(); ok {
+		if err := workspace.PostalLocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_locality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_locality": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalRegion(); ok {
+		if err := workspace.PostalRegionValidator(v); err != nil {
+			return &ValidationError{Name: "postal_region", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_region": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalPostalCode(); ok {
+		if err := workspace.PostalPostalCodeValidator(v); err != nil {
+			return &ValidationError{Name: "postal_postal_code", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_postal_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RetentionDays(); ok {
 		if err := workspace.RetentionDaysValidator(v); err != nil {
 			return &ValidationError{Name: "retention_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.retention_days": %w`, err)}
@@ -3483,11 +3663,53 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ConfirmationIntroCleared() {
 		_spec.ClearField(workspace.FieldConfirmationIntro, field.TypeString)
 	}
-	if value, ok := _u.mutation.PostalAddress(); ok {
-		_spec.SetField(workspace.FieldPostalAddress, field.TypeString, value)
+	if value, ok := _u.mutation.PostalCountry(); ok {
+		_spec.SetField(workspace.FieldPostalCountry, field.TypeString, value)
 	}
-	if _u.mutation.PostalAddressCleared() {
-		_spec.ClearField(workspace.FieldPostalAddress, field.TypeString)
+	if _u.mutation.PostalCountryCleared() {
+		_spec.ClearField(workspace.FieldPostalCountry, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine1(); ok {
+		_spec.SetField(workspace.FieldPostalLine1, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine1Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine1, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine2(); ok {
+		_spec.SetField(workspace.FieldPostalLine2, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine2Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine2, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine3(); ok {
+		_spec.SetField(workspace.FieldPostalLine3, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine3Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine3, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalSublocality(); ok {
+		_spec.SetField(workspace.FieldPostalSublocality, field.TypeString, value)
+	}
+	if _u.mutation.PostalSublocalityCleared() {
+		_spec.ClearField(workspace.FieldPostalSublocality, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLocality(); ok {
+		_spec.SetField(workspace.FieldPostalLocality, field.TypeString, value)
+	}
+	if _u.mutation.PostalLocalityCleared() {
+		_spec.ClearField(workspace.FieldPostalLocality, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalRegion(); ok {
+		_spec.SetField(workspace.FieldPostalRegion, field.TypeString, value)
+	}
+	if _u.mutation.PostalRegionCleared() {
+		_spec.ClearField(workspace.FieldPostalRegion, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalPostalCode(); ok {
+		_spec.SetField(workspace.FieldPostalPostalCode, field.TypeString, value)
+	}
+	if _u.mutation.PostalPostalCodeCleared() {
+		_spec.ClearField(workspace.FieldPostalPostalCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.RetentionDays(); ok {
 		_spec.SetField(workspace.FieldRetentionDays, field.TypeInt, value)
@@ -7137,23 +7359,163 @@ func (_u *WorkspaceUpdateOne) ClearConfirmationIntro() *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetPostalAddress sets the "postal_address" field.
-func (_u *WorkspaceUpdateOne) SetPostalAddress(v string) *WorkspaceUpdateOne {
-	_u.mutation.SetPostalAddress(v)
+// SetPostalCountry sets the "postal_country" field.
+func (_u *WorkspaceUpdateOne) SetPostalCountry(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalCountry(v)
 	return _u
 }
 
-// SetNillablePostalAddress sets the "postal_address" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalAddress(v *string) *WorkspaceUpdateOne {
+// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalCountry(v *string) *WorkspaceUpdateOne {
 	if v != nil {
-		_u.SetPostalAddress(*v)
+		_u.SetPostalCountry(*v)
 	}
 	return _u
 }
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (_u *WorkspaceUpdateOne) ClearPostalAddress() *WorkspaceUpdateOne {
-	_u.mutation.ClearPostalAddress()
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (_u *WorkspaceUpdateOne) ClearPostalCountry() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalCountry()
+	return _u
+}
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (_u *WorkspaceUpdateOne) SetPostalLine1(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalLine1(v)
+	return _u
+}
+
+// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalLine1(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalLine1(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (_u *WorkspaceUpdateOne) ClearPostalLine1() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalLine1()
+	return _u
+}
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (_u *WorkspaceUpdateOne) SetPostalLine2(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalLine2(v)
+	return _u
+}
+
+// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalLine2(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalLine2(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (_u *WorkspaceUpdateOne) ClearPostalLine2() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalLine2()
+	return _u
+}
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (_u *WorkspaceUpdateOne) SetPostalLine3(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalLine3(v)
+	return _u
+}
+
+// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalLine3(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalLine3(*v)
+	}
+	return _u
+}
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (_u *WorkspaceUpdateOne) ClearPostalLine3() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalLine3()
+	return _u
+}
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (_u *WorkspaceUpdateOne) SetPostalSublocality(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalSublocality(v)
+	return _u
+}
+
+// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalSublocality(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalSublocality(*v)
+	}
+	return _u
+}
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (_u *WorkspaceUpdateOne) ClearPostalSublocality() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalSublocality()
+	return _u
+}
+
+// SetPostalLocality sets the "postal_locality" field.
+func (_u *WorkspaceUpdateOne) SetPostalLocality(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalLocality(v)
+	return _u
+}
+
+// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalLocality(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalLocality(*v)
+	}
+	return _u
+}
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (_u *WorkspaceUpdateOne) ClearPostalLocality() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalLocality()
+	return _u
+}
+
+// SetPostalRegion sets the "postal_region" field.
+func (_u *WorkspaceUpdateOne) SetPostalRegion(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalRegion(v)
+	return _u
+}
+
+// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalRegion(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalRegion(*v)
+	}
+	return _u
+}
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (_u *WorkspaceUpdateOne) ClearPostalRegion() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalRegion()
+	return _u
+}
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (_u *WorkspaceUpdateOne) SetPostalPostalCode(v string) *WorkspaceUpdateOne {
+	_u.mutation.SetPostalPostalCode(v)
+	return _u
+}
+
+// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePostalPostalCode(v *string) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPostalPostalCode(*v)
+	}
+	return _u
+}
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (_u *WorkspaceUpdateOne) ClearPostalPostalCode() *WorkspaceUpdateOne {
+	_u.mutation.ClearPostalPostalCode()
 	return _u
 }
 
@@ -10255,6 +10617,46 @@ func (_u *WorkspaceUpdateOne) check() error {
 			return &ValidationError{Name: "confirmation_intro", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_intro": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.PostalCountry(); ok {
+		if err := workspace.PostalCountryValidator(v); err != nil {
+			return &ValidationError{Name: "postal_country", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_country": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine1(); ok {
+		if err := workspace.PostalLine1Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line1", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line1": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine2(); ok {
+		if err := workspace.PostalLine2Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line2", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line2": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLine3(); ok {
+		if err := workspace.PostalLine3Validator(v); err != nil {
+			return &ValidationError{Name: "postal_line3", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_line3": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalSublocality(); ok {
+		if err := workspace.PostalSublocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_sublocality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_sublocality": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalLocality(); ok {
+		if err := workspace.PostalLocalityValidator(v); err != nil {
+			return &ValidationError{Name: "postal_locality", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_locality": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalRegion(); ok {
+		if err := workspace.PostalRegionValidator(v); err != nil {
+			return &ValidationError{Name: "postal_region", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_region": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.PostalPostalCode(); ok {
+		if err := workspace.PostalPostalCodeValidator(v); err != nil {
+			return &ValidationError{Name: "postal_postal_code", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_postal_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RetentionDays(); ok {
 		if err := workspace.RetentionDaysValidator(v); err != nil {
 			return &ValidationError{Name: "retention_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.retention_days": %w`, err)}
@@ -10376,11 +10778,53 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	if _u.mutation.ConfirmationIntroCleared() {
 		_spec.ClearField(workspace.FieldConfirmationIntro, field.TypeString)
 	}
-	if value, ok := _u.mutation.PostalAddress(); ok {
-		_spec.SetField(workspace.FieldPostalAddress, field.TypeString, value)
+	if value, ok := _u.mutation.PostalCountry(); ok {
+		_spec.SetField(workspace.FieldPostalCountry, field.TypeString, value)
 	}
-	if _u.mutation.PostalAddressCleared() {
-		_spec.ClearField(workspace.FieldPostalAddress, field.TypeString)
+	if _u.mutation.PostalCountryCleared() {
+		_spec.ClearField(workspace.FieldPostalCountry, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine1(); ok {
+		_spec.SetField(workspace.FieldPostalLine1, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine1Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine1, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine2(); ok {
+		_spec.SetField(workspace.FieldPostalLine2, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine2Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine2, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLine3(); ok {
+		_spec.SetField(workspace.FieldPostalLine3, field.TypeString, value)
+	}
+	if _u.mutation.PostalLine3Cleared() {
+		_spec.ClearField(workspace.FieldPostalLine3, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalSublocality(); ok {
+		_spec.SetField(workspace.FieldPostalSublocality, field.TypeString, value)
+	}
+	if _u.mutation.PostalSublocalityCleared() {
+		_spec.ClearField(workspace.FieldPostalSublocality, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalLocality(); ok {
+		_spec.SetField(workspace.FieldPostalLocality, field.TypeString, value)
+	}
+	if _u.mutation.PostalLocalityCleared() {
+		_spec.ClearField(workspace.FieldPostalLocality, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalRegion(); ok {
+		_spec.SetField(workspace.FieldPostalRegion, field.TypeString, value)
+	}
+	if _u.mutation.PostalRegionCleared() {
+		_spec.ClearField(workspace.FieldPostalRegion, field.TypeString)
+	}
+	if value, ok := _u.mutation.PostalPostalCode(); ok {
+		_spec.SetField(workspace.FieldPostalPostalCode, field.TypeString, value)
+	}
+	if _u.mutation.PostalPostalCodeCleared() {
+		_spec.ClearField(workspace.FieldPostalPostalCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.RetentionDays(); ok {
 		_spec.SetField(workspace.FieldRetentionDays, field.TypeInt, value)
