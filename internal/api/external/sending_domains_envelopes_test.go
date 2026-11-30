@@ -40,5 +40,12 @@ func TestExternalSendingDomainsListShowsTheEnvelopes(t *testing.T) {
 	assert.Equal(t, "bounce.mail.acme.com", ses.MailFrom.Value.Domain)
 	assert.Equal(t, externalapi.MailFromStatusSuccess, ses.MailFrom.Value.Status)
 	assert.Equal(t, externalapi.MxFailureBehaviorFallBack, ses.MailFrom.Value.OnMxFailure)
+	require.Len(t, ses.Records, 2)
+	assert.Equal(t, "bounce.mail.acme.com", ses.Records[0].Host)
+	assert.Equal(t, "10 feedback-smtp.eu-west-1.amazonses.com", ses.Records[0].Value)
+	assert.True(t, ses.Records[0].Found.Value)
+	assert.Equal(t, "v=spf1 include:amazonses.com ~all", ses.Records[1].Value)
+	assert.True(t, ses.Records[1].Found.Value)
+	assert.Empty(t, smtp.Records)
 	assert.Equal(t, externalapi.SendingDomainEnvelopeStateSetAtProvider, smtp.State)
 }

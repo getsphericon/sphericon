@@ -296,6 +296,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiSiteAttentionKind = site.SiteAttentionKindScheduledBroadcastOverSendCap
 	case needsattentionreport.KindSendCapSpent:
 		siteapiSiteAttentionKind = site.SiteAttentionKindSendCapSpent
+	case needsattentionreport.KindSendingDomainEnvelopeBroken:
+		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainEnvelopeBroken
 	case needsattentionreport.KindSendingDomainNotBulkReady:
 		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
@@ -2368,6 +2370,22 @@ func (c *ConverterImpl) LintFindingsToResource(source []emailrender.Finding) []s
 	}
 	return siteapiLintFindingList
 }
+func (c *ConverterImpl) MailFromRecordToResource(source sendingdomains.MailFromRecord) site.MailFromRecord {
+	var siteapiMailFromRecord site.MailFromRecord
+	siteapiMailFromRecord.Type = site.MailFromRecordType(source.Type)
+	siteapiMailFromRecord.Host = source.Host
+	siteapiMailFromRecord.Value = source.Value
+	siteapiMailFromRecord.Found = envelopeRecordFound(source.Found)
+	return siteapiMailFromRecord
+}
+func (c *ConverterImpl) MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []site.MailFromRecord {
+	var siteapiMailFromRecordList []site.MailFromRecord
+	siteapiMailFromRecordList = make([]site.MailFromRecord, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiMailFromRecordList[i] = c.MailFromRecordToResource(source[i])
+	}
+	return siteapiMailFromRecordList
+}
 func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus) site.MailFromStatus {
 	var siteapiMailFromStatus site.MailFromStatus
 	switch source {
@@ -3301,6 +3319,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.En
 	siteapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
 	siteapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
 	siteapiSendingDomainEnvelope.MailFrom = envelopeMailFrom(c, source.MailFrom)
+	siteapiSendingDomainEnvelope.Records = c.MailFromRecordsToResource(source.Records)
 	siteapiSendingDomainEnvelope.PermissionNeeded = envelopePermission(source.PermissionNeeded)
 	siteapiSendingDomainEnvelope.CheckedAt = envelopeCheckedAt(source.CheckedAt)
 	return siteapiSendingDomainEnvelope

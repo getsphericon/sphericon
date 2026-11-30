@@ -537,6 +537,7 @@ func TestMailFrom(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, messaging.MailFrom{
+			Region:      "eu-west-1",
 			Domain:      "bounce.mail.acme.com",
 			Status:      providers.MailFromTemporaryFailure,
 			OnMXFailure: providers.MXFailureReject,
@@ -562,7 +563,7 @@ func TestMailFrom(t *testing.T) {
 		got, err := mailFromReader(t, api.srv.URL).MailFrom(t.Context(), "mail.acme.com")
 
 		require.NoError(t, err)
-		assert.Equal(t, messaging.MailFrom{}, got)
+		assert.Equal(t, messaging.MailFrom{Region: "eu-west-1"}, got)
 	})
 
 	t.Run("a denied read is no answer", func(t *testing.T) {

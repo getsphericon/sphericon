@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -103,7 +104,9 @@ func (f *FakeSES) SetMailFromErr(err error) {
 func (f *FakeSES) MailFrom(_ context.Context, domain string) (messaging.MailFrom, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.mailFrom[domain], f.mailFromErr
+	result := f.mailFrom[domain]
+	result.Region = cmp.Or(result.Region, "eu-west-1") // The fixture SES accounts are in eu-west-1.
+	return result, f.mailFromErr
 }
 
 // Catalog is a catalog whose "ses" provider builds the fake itself, so discovery

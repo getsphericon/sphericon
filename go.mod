@@ -46,6 +46,7 @@ require (
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/mazznoer/csscolorparser v0.2.0
 	github.com/miekg/dns v1.1.73
+	github.com/mjl-/mox v0.0.17
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
 	github.com/monperrus/crawler-user-agents v1.87.0
@@ -178,6 +179,8 @@ require (
 	github.com/mfridman/interpolate v0.2.0 // indirect
 	github.com/mitchellh/colorstring v0.0.0-20190213212951-d06e56a500db // indirect
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
+	github.com/mjl-/adns v0.0.0-20260809141028-22f885debe71 // indirect
+	github.com/mjl-/flate v0.0.0-20250221133712-6372d09eb978 // indirect
 	github.com/molecule-man/go-brrr v1.3.1 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/narqo/go-badge v0.0.0-20230821190521-c9a75c019a59 // indirect

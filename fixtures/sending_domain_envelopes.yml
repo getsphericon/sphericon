@@ -10,6 +10,10 @@
   mail_from_domain: bounce.mail.acme.com
   mail_from_status: success
   mail_from_on_mx_failure: fall_back
+  record_host: bounce.mail.acme.com
+  mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
+  mail_from_mx_status: found
+  mail_from_spf_status: found
   checked_at: '{{daysAgo 1}}'
   workspace_id: 1
   created_at: '{{daysAgo 30}}'

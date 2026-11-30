@@ -240,6 +240,7 @@ type setup struct {
 	// txt is the TXT resolver Sending domain and Join domain verification use; nil is the
 	// always-NXDOMAIN stub (WithTXTLookup).
 	txt domainname.TXTLookup
+	mx  domainname.MXLookup
 	// mail is the DNS the Contact intake reads an address's domain from; nil is allAccept
 	// (WithMailResolver).
 	mail addresscheck.Resolver
@@ -247,11 +248,26 @@ type setup struct {
 	signinEndpoints app.SigninEndpoints
 }
 
+// WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
+func WithMXLookup(lookup domainname.MXLookup) Option { return func(s *setup) { s.mx = lookup } }
+
 // WithTXTLookup replaces the TXT resolver of Sending domain, Join domain and Tracking domain
 // verification, so a
 // test publishes and withdraws records in a zone of its own (dnstest.NewZone). The default
 // answers NXDOMAIN to everything.
 func WithTXTLookup(lookup domainname.TXTLookup) Option { return func(s *setup) { s.txt = lookup } }
+
+// provideDNS installs the test zone or a definite negative answer for each record type.
+func (s *setup) provideDNS(injector do.Injector) {
+	if s.txt == nil {
+		s.txt = func(context.Context, string) ([]string, error) { return nil, &net.DNSError{IsNotFound: true} }
+	}
+	if s.mx == nil {
+		s.mx = func(context.Context, string) ([]*net.MX, error) { return nil, &net.DNSError{IsNotFound: true} }
+	}
+	do.OverrideValue(injector, s.txt)
+	do.OverrideValue(injector, s.mx)
+}
 
 // mailResolver is the DNS of the Contact intake's address check: the test's, or every domain
 // accepting mail.
@@ -440,14 +456,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	case st.noSystemFrom:
 		systemSender = struct{ messaging.EmailSender }{systemMail}
 	}
-	// stubTXT keeps sending-domain verification off real DNS: every lookup is
-	// NXDOMAIN, so an inline verify deterministically resolves to "not published".
-	var stubTXT domainname.TXTLookup = func(context.Context, string) ([]string, error) {
-		return nil, &net.DNSError{IsNotFound: true}
-	}
-	if st.txt != nil {
-		stubTXT = st.txt
-	}
 	// An `sns` Preset checks signatures against the test certificate, so a test posts a
 	// notification signed offline; confirmations are recorded, never fetched. A test with
 	// certificates of its own checks against them.
@@ -478,7 +486,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
 	// SES's quota lookup is answered by a fake instead of the AWS API.
 	do.OverrideValue(injector, catalogWith(fakeSES, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL))
-	do.OverrideValue(injector, stubTXT)
+	st.provideDNS(injector)
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.OverrideValue(injector, presets)

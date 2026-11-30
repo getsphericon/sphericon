@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -120,6 +121,62 @@ func (_c *SendingDomainEnvelopeCreate) SetNillableMailFromOnMxFailure(v *provide
 	return _c
 }
 
+// SetRecordHost sets the "record_host" field.
+func (_c *SendingDomainEnvelopeCreate) SetRecordHost(v string) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetRecordHost(v)
+	return _c
+}
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableRecordHost(v *string) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetRecordHost(*v)
+	}
+	return _c
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (_c *SendingDomainEnvelopeCreate) SetMxExchanger(v string) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetMxExchanger(v)
+	return _c
+}
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetMxExchanger(*v)
+	}
+	return _c
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (_c *SendingDomainEnvelopeCreate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetMailFromMxStatus(v)
+	return _c
+}
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetMailFromMxStatus(*v)
+	}
+	return _c
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (_c *SendingDomainEnvelopeCreate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetMailFromSpfStatus(v)
+	return _c
+}
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetMailFromSpfStatus(*v)
+	}
+	return _c
+}
+
 // SetCheckedAt sets the "checked_at" field.
 func (_c *SendingDomainEnvelopeCreate) SetCheckedAt(v time.Time) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetCheckedAt(v)
@@ -190,6 +247,14 @@ func (_c *SendingDomainEnvelopeCreate) defaults() {
 		v := sendingdomainenvelope.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.MailFromMxStatus(); !ok {
+		v := sendingdomainenvelope.DefaultMailFromMxStatus
+		_c.mutation.SetMailFromMxStatus(v)
+	}
+	if _, ok := _c.mutation.MailFromSpfStatus(); !ok {
+		v := sendingdomainenvelope.DefaultMailFromSpfStatus
+		_c.mutation.SetMailFromSpfStatus(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -225,6 +290,22 @@ func (_c *SendingDomainEnvelopeCreate) check() error {
 	if v, ok := _c.mutation.MailFromOnMxFailure(); ok {
 		if err := sendingdomainenvelope.MailFromOnMxFailureValidator(v); err != nil {
 			return &ValidationError{Name: "mail_from_on_mx_failure", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_on_mx_failure": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.MailFromMxStatus(); !ok {
+		return &ValidationError{Name: "mail_from_mx_status", err: errors.New(`ent: missing required field "SendingDomainEnvelope.mail_from_mx_status"`)}
+	}
+	if v, ok := _c.mutation.MailFromMxStatus(); ok {
+		if err := sendingdomainenvelope.MailFromMxStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_mx_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_mx_status": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.MailFromSpfStatus(); !ok {
+		return &ValidationError{Name: "mail_from_spf_status", err: errors.New(`ent: missing required field "SendingDomainEnvelope.mail_from_spf_status"`)}
+	}
+	if v, ok := _c.mutation.MailFromSpfStatus(); ok {
+		if err := sendingdomainenvelope.MailFromSpfStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_spf_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_spf_status": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.CheckedAt(); !ok {
@@ -295,6 +376,22 @@ func (_c *SendingDomainEnvelopeCreate) createSpec() (*SendingDomainEnvelope, *sq
 	if value, ok := _c.mutation.MailFromOnMxFailure(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldMailFromOnMxFailure, field.TypeEnum, value)
 		_node.MailFromOnMxFailure = &value
+	}
+	if value, ok := _c.mutation.RecordHost(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecordHost, field.TypeString, value)
+		_node.RecordHost = &value
+	}
+	if value, ok := _c.mutation.MxExchanger(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxExchanger, field.TypeString, value)
+		_node.MxExchanger = &value
+	}
+	if value, ok := _c.mutation.MailFromMxStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)
+		_node.MailFromMxStatus = value
+	}
+	if value, ok := _c.mutation.MailFromSpfStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromSpfStatus, field.TypeEnum, value)
+		_node.MailFromSpfStatus = value
 	}
 	if value, ok := _c.mutation.CheckedAt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldCheckedAt, field.TypeTime, value)
@@ -493,6 +590,66 @@ func (u *SendingDomainEnvelopeUpsert) ClearMailFromOnMxFailure() *SendingDomainE
 	return u
 }
 
+// SetRecordHost sets the "record_host" field.
+func (u *SendingDomainEnvelopeUpsert) SetRecordHost(v string) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldRecordHost, v)
+	return u
+}
+
+// UpdateRecordHost sets the "record_host" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateRecordHost() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldRecordHost)
+	return u
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (u *SendingDomainEnvelopeUpsert) ClearRecordHost() *SendingDomainEnvelopeUpsert {
+	u.SetNull(sendingdomainenvelope.FieldRecordHost)
+	return u
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsert) SetMxExchanger(v string) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldMxExchanger, v)
+	return u
+}
+
+// UpdateMxExchanger sets the "mx_exchanger" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateMxExchanger() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldMxExchanger)
+	return u
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsert) ClearMxExchanger() *SendingDomainEnvelopeUpsert {
+	u.SetNull(sendingdomainenvelope.FieldMxExchanger)
+	return u
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (u *SendingDomainEnvelopeUpsert) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldMailFromMxStatus, v)
+	return u
+}
+
+// UpdateMailFromMxStatus sets the "mail_from_mx_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateMailFromMxStatus() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldMailFromMxStatus)
+	return u
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (u *SendingDomainEnvelopeUpsert) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldMailFromSpfStatus, v)
+	return u
+}
+
+// UpdateMailFromSpfStatus sets the "mail_from_spf_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateMailFromSpfStatus() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldMailFromSpfStatus)
+	return u
+}
+
 // SetCheckedAt sets the "checked_at" field.
 func (u *SendingDomainEnvelopeUpsert) SetCheckedAt(v time.Time) *SendingDomainEnvelopeUpsert {
 	u.Set(sendingdomainenvelope.FieldCheckedAt, v)
@@ -664,6 +821,76 @@ func (u *SendingDomainEnvelopeUpsertOne) UpdateMailFromOnMxFailure() *SendingDom
 func (u *SendingDomainEnvelopeUpsertOne) ClearMailFromOnMxFailure() *SendingDomainEnvelopeUpsertOne {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMailFromOnMxFailure()
+	})
+}
+
+// SetRecordHost sets the "record_host" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetRecordHost(v string) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetRecordHost(v)
+	})
+}
+
+// UpdateRecordHost sets the "record_host" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateRecordHost() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateRecordHost()
+	})
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (u *SendingDomainEnvelopeUpsertOne) ClearRecordHost() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearRecordHost()
+	})
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetMxExchanger(v string) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMxExchanger(v)
+	})
+}
+
+// UpdateMxExchanger sets the "mx_exchanger" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateMxExchanger() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMxExchanger()
+	})
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsertOne) ClearMxExchanger() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearMxExchanger()
+	})
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMailFromMxStatus(v)
+	})
+}
+
+// UpdateMailFromMxStatus sets the "mail_from_mx_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateMailFromMxStatus() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMailFromMxStatus()
+	})
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMailFromSpfStatus(v)
+	})
+}
+
+// UpdateMailFromSpfStatus sets the "mail_from_spf_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateMailFromSpfStatus() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMailFromSpfStatus()
 	})
 }
 
@@ -1006,6 +1233,76 @@ func (u *SendingDomainEnvelopeUpsertBulk) UpdateMailFromOnMxFailure() *SendingDo
 func (u *SendingDomainEnvelopeUpsertBulk) ClearMailFromOnMxFailure() *SendingDomainEnvelopeUpsertBulk {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMailFromOnMxFailure()
+	})
+}
+
+// SetRecordHost sets the "record_host" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetRecordHost(v string) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetRecordHost(v)
+	})
+}
+
+// UpdateRecordHost sets the "record_host" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateRecordHost() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateRecordHost()
+	})
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (u *SendingDomainEnvelopeUpsertBulk) ClearRecordHost() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearRecordHost()
+	})
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetMxExchanger(v string) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMxExchanger(v)
+	})
+}
+
+// UpdateMxExchanger sets the "mx_exchanger" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateMxExchanger() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMxExchanger()
+	})
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeUpsertBulk) ClearMxExchanger() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearMxExchanger()
+	})
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMailFromMxStatus(v)
+	})
+}
+
+// UpdateMailFromMxStatus sets the "mail_from_mx_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateMailFromMxStatus() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMailFromMxStatus()
+	})
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMailFromSpfStatus(v)
+	})
+}
+
+// UpdateMailFromSpfStatus sets the "mail_from_spf_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateMailFromSpfStatus() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMailFromSpfStatus()
 	})
 }
 

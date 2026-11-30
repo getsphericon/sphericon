@@ -804,6 +804,10 @@ type Converter interface {
 	SendingDomainToResource(source *ent.SendingDomain) siteapi.SendingDomainResource
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
+	// goverter:useEmptyOnNil:slice
+	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []siteapi.MailFromRecord
+	// goverter:map Found | envelopeRecordFound
+	MailFromRecordToResource(source sendingdomains.MailFromRecord) siteapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
 	// goverter:map PermissionNeeded | envelopePermission
 	// goverter:map CheckedAt | envelopeCheckedAt
@@ -2023,6 +2027,9 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType 
 func contactCsvExportURL(l contactsexport.Link) string {
 	return sitelinks.ContactCsvExportsDownload(l.Workspace, l.Token).String()
 }
+
+// envelopeRecordFound is null when DNS could not answer the lookup.
+func envelopeRecordFound(v *bool) siteapi.NilBool { return convert.Nil[siteapi.NilBool](v) }
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) siteapi.NilSendingDomainMailFrom {

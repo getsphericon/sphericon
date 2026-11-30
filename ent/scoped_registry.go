@@ -3840,6 +3840,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.MailFromOnMxFailure != nil {
 					b.SetMailFromOnMxFailure(*src.MailFromOnMxFailure)
 				}
+				if src.RecordHost != nil {
+					b.SetRecordHost(*src.RecordHost)
+				}
+				if src.MxExchanger != nil {
+					b.SetMxExchanger(*src.MxExchanger)
+				}
+				b.SetMailFromMxStatus(src.MailFromMxStatus)
+				b.SetMailFromSpfStatus(src.MailFromSpfStatus)
 				b.SetCheckedAt(src.CheckedAt)
 				created, err := b.Save(ctx)
 				if err != nil {

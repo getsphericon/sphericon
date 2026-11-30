@@ -389,6 +389,9 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (domainname.TXTLookup, error) {
 		return dnsResolver(do.MustInvoke[*config.Config](i).DNSAddr).LookupTXT, nil
 	}),
+	do.Lazy(func(i do.Injector) (domainname.MXLookup, error) {
+		return dnsResolver(do.MustInvoke[*config.Config](i).DNSAddr).LookupMX, nil
+	}),
 	// The DNS the Contact intake reads an address's domain from (ADR 0117): the host's resolver,
 	// not SPHERICON_DNS_ADDR, whose server publishes only the Instance's own proof records.
 	do.Lazy(func(do.Injector) (addresscheck.Resolver, error) {
@@ -975,7 +978,7 @@ var sendingPackage = do.Package(
 		return integrations.NewStanding(do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
-		return sendingdomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
+		return sendingdomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[domainname.MXLookup](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Callback interpretation behind the Ingest hook, a sending module (ADR 0112): it resolves
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw

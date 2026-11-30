@@ -19762,6 +19762,101 @@ type LocalTime string
 
 type LocaleTag string
 
+// A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
+// Ref: #/components/schemas/MailFromRecord
+type MailFromRecord struct {
+	// The MX or SPF TXT record.
+	Type MailFromRecordType `json:"type"`
+	// The custom MAIL FROM subdomain, configured or recommended.
+	Host string `json:"host"`
+	// The value to publish, including the priority for an MX record.
+	Value string `json:"value"`
+	// Whether DNS has this record; null when the lookup could not answer.
+	Found NilBool `json:"found"`
+}
+
+// GetType returns the value of Type.
+func (s *MailFromRecord) GetType() MailFromRecordType {
+	return s.Type
+}
+
+// GetHost returns the value of Host.
+func (s *MailFromRecord) GetHost() string {
+	return s.Host
+}
+
+// GetValue returns the value of Value.
+func (s *MailFromRecord) GetValue() string {
+	return s.Value
+}
+
+// GetFound returns the value of Found.
+func (s *MailFromRecord) GetFound() NilBool {
+	return s.Found
+}
+
+// SetType sets the value of Type.
+func (s *MailFromRecord) SetType(val MailFromRecordType) {
+	s.Type = val
+}
+
+// SetHost sets the value of Host.
+func (s *MailFromRecord) SetHost(val string) {
+	s.Host = val
+}
+
+// SetValue sets the value of Value.
+func (s *MailFromRecord) SetValue(val string) {
+	s.Value = val
+}
+
+// SetFound sets the value of Found.
+func (s *MailFromRecord) SetFound(val NilBool) {
+	s.Found = val
+}
+
+// The MX or SPF TXT record.
+type MailFromRecordType string
+
+const (
+	MailFromRecordTypeMX  MailFromRecordType = "MX"
+	MailFromRecordTypeTXT MailFromRecordType = "TXT"
+)
+
+// AllValues returns all MailFromRecordType values.
+func (MailFromRecordType) AllValues() []MailFromRecordType {
+	return []MailFromRecordType{
+		MailFromRecordTypeMX,
+		MailFromRecordTypeTXT,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MailFromRecordType) MarshalText() ([]byte, error) {
+	switch s {
+	case MailFromRecordTypeMX:
+		return []byte(s), nil
+	case MailFromRecordTypeTXT:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MailFromRecordType) UnmarshalText(data []byte) error {
+	switch MailFromRecordType(data) {
+	case MailFromRecordTypeMX:
+		*s = MailFromRecordTypeMX
+		return nil
+	case MailFromRecordTypeTXT:
+		*s = MailFromRecordTypeTXT
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // SES's status of a custom MAIL FROM domain: whether it found the domain's MX record.
 // Ref: #/components/schemas/MailFromStatus
 type MailFromStatus string
@@ -20326,6 +20421,51 @@ func (o NilAutomationVersion) Get() (v AutomationVersion, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilAutomationVersion) Or(d AutomationVersion) AutomationVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBool returns new NilBool with value set to v.
+func NewNilBool(v bool) NilBool {
+	return NilBool{
+		Value: v,
+	}
+}
+
+// NilBool is nullable bool.
+type NilBool struct {
+	Value bool
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBool) SetTo(v bool) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBool) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBool) SetToNull() {
+	o.Null = true
+	var v bool
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBool) Get() (v bool, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBool) Or(d bool) bool {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -32140,6 +32280,9 @@ type SendingDomainEnvelope struct {
 	State SendingDomainEnvelopeState `json:"state"`
 	// The custom MAIL FROM; null unless `state` is `custom`.
 	MailFrom NilSendingDomainMailFrom `json:"mailFrom"`
+	// Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when
+	// the envelope is unknown or set at an SMTP provider.
+	Records []MailFromRecord `json:"records"`
 	// The permission the Integration's credentials need to read the identity at SES; null unless `state`
 	// is `unknown`.
 	PermissionNeeded NilString `json:"permissionNeeded"`
@@ -32170,6 +32313,11 @@ func (s *SendingDomainEnvelope) GetState() SendingDomainEnvelopeState {
 // GetMailFrom returns the value of MailFrom.
 func (s *SendingDomainEnvelope) GetMailFrom() NilSendingDomainMailFrom {
 	return s.MailFrom
+}
+
+// GetRecords returns the value of Records.
+func (s *SendingDomainEnvelope) GetRecords() []MailFromRecord {
+	return s.Records
 }
 
 // GetPermissionNeeded returns the value of PermissionNeeded.
@@ -32205,6 +32353,11 @@ func (s *SendingDomainEnvelope) SetState(val SendingDomainEnvelopeState) {
 // SetMailFrom sets the value of MailFrom.
 func (s *SendingDomainEnvelope) SetMailFrom(val NilSendingDomainMailFrom) {
 	s.MailFrom = val
+}
+
+// SetRecords sets the value of Records.
+func (s *SendingDomainEnvelope) SetRecords(val []MailFromRecord) {
+	s.Records = val
 }
 
 // SetPermissionNeeded sets the value of PermissionNeeded.
@@ -35054,6 +35207,7 @@ type SiteAttentionKind string
 
 const (
 	SiteAttentionKindSendingDomainVerificationLost SiteAttentionKind = "sendingDomainVerificationLost"
+	SiteAttentionKindSendingDomainEnvelopeBroken   SiteAttentionKind = "sendingDomainEnvelopeBroken"
 	SiteAttentionKindIntegrationProviderStopped    SiteAttentionKind = "integrationProviderStopped"
 	SiteAttentionKindIntegrationProviderRefused    SiteAttentionKind = "integrationProviderRefused"
 	SiteAttentionKindBroadcastHeld                 SiteAttentionKind = "broadcastHeld"
@@ -35075,6 +35229,7 @@ const (
 func (SiteAttentionKind) AllValues() []SiteAttentionKind {
 	return []SiteAttentionKind{
 		SiteAttentionKindSendingDomainVerificationLost,
+		SiteAttentionKindSendingDomainEnvelopeBroken,
 		SiteAttentionKindIntegrationProviderStopped,
 		SiteAttentionKindIntegrationProviderRefused,
 		SiteAttentionKindBroadcastHeld,
@@ -35097,6 +35252,8 @@ func (SiteAttentionKind) AllValues() []SiteAttentionKind {
 func (s SiteAttentionKind) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteAttentionKindSendingDomainVerificationLost:
+		return []byte(s), nil
+	case SiteAttentionKindSendingDomainEnvelopeBroken:
 		return []byte(s), nil
 	case SiteAttentionKindIntegrationProviderStopped:
 		return []byte(s), nil
@@ -35138,6 +35295,9 @@ func (s *SiteAttentionKind) UnmarshalText(data []byte) error {
 	switch SiteAttentionKind(data) {
 	case SiteAttentionKindSendingDomainVerificationLost:
 		*s = SiteAttentionKindSendingDomainVerificationLost
+		return nil
+	case SiteAttentionKindSendingDomainEnvelopeBroken:
+		*s = SiteAttentionKindSendingDomainEnvelopeBroken
 		return nil
 	case SiteAttentionKindIntegrationProviderStopped:
 		*s = SiteAttentionKindIntegrationProviderStopped
@@ -35260,8 +35420,8 @@ func (s *SiteAttentionSeverity) UnmarshalText(data []byte) error {
 // The object a Needs attention item is about.
 // Ref: #/components/schemas/SiteAttentionSubject
 type SiteAttentionSubject struct {
-	// Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by
-	// `kind`.
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a
+	// Webhook endpoint, by `kind`.
 	ID EntityId `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`

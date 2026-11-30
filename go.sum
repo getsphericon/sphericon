@@ -285,6 +285,12 @@ github.com/mitchellh/colorstring v0.0.0-20190213212951-d06e56a500db h1:62I3jR2Em
 github.com/mitchellh/colorstring v0.0.0-20190213212951-d06e56a500db/go.mod h1:l0dey0ia/Uv7NcFFVbCLtqEBQbrT4OCwCSKTEv6enCw=
 github.com/mitchellh/go-wordwrap v1.0.1 h1:TLuKupo69TCn6TQSyGxwI1EblZZEsQ0vMlAFQflz0v0=
 github.com/mitchellh/go-wordwrap v1.0.1/go.mod h1:R62XHJLzvMFRBbcrT7m7WgmE1eOyTSsCt+hzestvNj0=
+github.com/mjl-/adns v0.0.0-20260809141028-22f885debe71 h1:CgK2GBILUJZAEOKflC71XwVdWbUSIZ+stCdis4YWsuc=
+github.com/mjl-/adns v0.0.0-20260809141028-22f885debe71/go.mod h1:GLn2Mav4YZyQxJuIoLKUqC2HwZG0cpJ6O5R4L16aU0I=
+github.com/mjl-/flate v0.0.0-20250221133712-6372d09eb978 h1:Eg5DfI3/00URzGErujKus6a3O0kyXzF8vjoDZzH/gig=
+github.com/mjl-/flate v0.0.0-20250221133712-6372d09eb978/go.mod h1:QBkFtjai3AiQQuUu7pVh6PA06Vd3oa68E+vddf/UBOs=
+github.com/mjl-/mox v0.0.17 h1:mzB61AwbTPD2jShT+THCgAeMkoFAfWHOXE7IbMedK9I=
+github.com/mjl-/mox v0.0.17/go.mod h1:A15QxFcSVTJE9zTXhI0GbZzM5ao2kNd0EkX6nW1nyWo=
 github.com/modelcontextprotocol/go-sdk v1.8.0 h1:KIvahhYqwtbeniWVPs3TcXEA7b8jEtwfBpOTAI+Urx4=
 github.com/modelcontextprotocol/go-sdk v1.8.0/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/mokevnin/dbcleaner/v2 v2.0.0 h1:M3WuXESRvH++H4d/Q+FK7kGm7amCSJmt3T85Q/Tdzc8=
