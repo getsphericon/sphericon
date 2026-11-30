@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,6 +29,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	assert.Equal(t, "blocked@example.com", res.Destination)
+	assert.True(t, res.ContactId.Null)
 	assert.Equal(t, siteapi.SuppressionReasonManual, res.Reason)
 
 	// Suppressing the same destination again is idempotent (no duplicate).
@@ -89,6 +91,20 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: siteapi.EntityId(int64(fixtures.SuppressionLiftedID))})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already lifted row is not found")
+}
+
+func TestSiteSuppressionsListLinksTheAssociatedContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	page, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{
+		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), PageSize: siteapi.NewOptInt32(100),
+	})
+	require.NoError(t, err)
+	item, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool {
+		return item.Destination == fixtures.ContactExportSubjectEmail
+	})
+	require.True(t, found)
+	assert.Equal(t, siteapi.NewNilEntityId(siteapi.EntityId(fixtures.ContactExportSubjectID)), item.ContactId)
 }
 
 // Suppressions are workspace-scoped: an unowned workspaceID is a 404.

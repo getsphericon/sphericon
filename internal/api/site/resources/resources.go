@@ -570,6 +570,7 @@ type Converter interface {
 	IdentityToResource(source *ent.UserIdentity) siteapi.SiteLinkedIdentity
 	// goverter:useEmptyOnNil:slice
 	IdentitiesToResources(source []*ent.UserIdentity) []siteapi.SiteLinkedIdentity
+	// goverter:map ContactID ContactId | nilEntityID
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	// goverter:useEmptyOnNil:slice
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource

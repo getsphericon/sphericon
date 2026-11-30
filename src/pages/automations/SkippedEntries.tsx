@@ -1,12 +1,12 @@
 import { Button, Stack, TextInput } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { useNavigate } from '@tanstack/react-router'
-import type { MouseEvent } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { siteSkippedEntriesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
@@ -136,17 +136,9 @@ export function SkippedEntriesPage() {
             accessor: 'contactId',
             title: t(($) => $.automations.skippedEntryContact),
             render: (record) => (
-              <AnchorLink
-                inherit
-                c="inherit"
-                fw={500}
-                underline="never"
-                to={contactsDetailRoute.to}
-                params={{ workspaceId, contactId: record.contactId }}
-                onClick={(event: MouseEvent) => event.stopPropagation()}
-              >
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                 {record.contactId}
-              </AnchorLink>
+              </ContactProfileLink>
             ),
           },
           {

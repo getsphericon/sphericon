@@ -27288,6 +27288,7 @@
           "id",
           "channel",
           "destination",
+          "contactId",
           "reason",
           "liftedAt",
           "createdAt",
@@ -27313,6 +27314,16 @@
           "destination": {
             "type": "string",
             "description": "Normalized (lower-cased) channel-specific destination address"
+          },
+          "contactId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The linked Contact, or null when the destination has no associated Contact"
           },
           "reason": {
             "allOf": [

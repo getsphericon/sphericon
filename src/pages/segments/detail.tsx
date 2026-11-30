@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
@@ -134,7 +135,11 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
             render: (record) => (
               <Group gap="sm" wrap="nowrap">
                 <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
-                <Text size="sm">{record.email}</Text>
+                <Text size="sm">
+                  <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
+                    {record.email ?? record.id}
+                  </ContactProfileLink>
+                </Text>
               </Group>
             ),
           },

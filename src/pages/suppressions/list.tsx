@@ -21,6 +21,7 @@ import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -37,6 +38,7 @@ import type {
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
@@ -104,6 +106,7 @@ function SuppressionsTable({
   onCreate: () => void
 }) {
   const { t } = useTranslation()
+  const navigate = suppressionsRoute.useNavigate()
   const paginationText = usePaginationText()
   const { items: records, totalItems } = useSuspenseQuery(
     siteSuppressionsListOptions({
@@ -132,6 +135,17 @@ function SuppressionsTable({
         </CenteredEmptyState>
       ) : (
         <DataTable
+          striped
+          highlightOnHover
+          rowStyle={(record) => (record.contactId ? undefined : { cursor: 'default' })}
+          onRowClick={({ record }) => {
+            if (record.contactId) {
+              void navigate({
+                to: contactRoute.to,
+                params: { workspaceId, contactId: record.contactId },
+              })
+            }
+          }}
           withTableBorder
           records={records}
           idAccessor="id"
@@ -146,7 +160,9 @@ function SuppressionsTable({
                     {t(($) => $.suppressions.erasedNumber)}
                   </Text>
                 ) : (
-                  record.destination
+                  <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                    {record.destination}
+                  </ContactProfileLink>
                 ),
             },
             {

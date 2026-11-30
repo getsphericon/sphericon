@@ -79065,6 +79065,10 @@ func (s *SiteSuppressionResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Destination)
 	}
 	{
+		e.FieldStart("contactId")
+		s.ContactId.Encode(e)
+	}
+	{
 		e.FieldStart("reason")
 		s.Reason.Encode(e)
 	}
@@ -79082,14 +79086,15 @@ func (s *SiteSuppressionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSuppressionResource = [7]string{
+var jsonFieldsNameOfSiteSuppressionResource = [8]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
-	3: "reason",
-	4: "liftedAt",
-	5: "createdAt",
-	6: "updatedAt",
+	3: "contactId",
+	4: "reason",
+	5: "liftedAt",
+	6: "createdAt",
+	7: "updatedAt",
 }
 
 // Decode decodes SiteSuppressionResource from json.
@@ -79133,8 +79138,18 @@ func (s *SiteSuppressionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"destination\"")
 			}
-		case "reason":
+		case "contactId":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.ContactId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"contactId\"")
+			}
+		case "reason":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Reason.Decode(d); err != nil {
 					return err
@@ -79144,7 +79159,7 @@ func (s *SiteSuppressionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reason\"")
 			}
 		case "liftedAt":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.LiftedAt.Decode(d); err != nil {
 					return err
@@ -79154,7 +79169,7 @@ func (s *SiteSuppressionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"liftedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -79164,7 +79179,7 @@ func (s *SiteSuppressionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -79183,7 +79198,7 @@ func (s *SiteSuppressionResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

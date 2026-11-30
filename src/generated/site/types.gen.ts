@@ -10602,6 +10602,10 @@ export type SiteSuppressionResource = {
    */
   destination: string;
   /**
+   * The linked Contact, or null when the destination has no associated Contact
+   */
+  contactId: EntityId | null;
+  /**
    * Why the destination is suppressed
    */
   reason: SuppressionReason;

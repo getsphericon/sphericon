@@ -44409,6 +44409,8 @@ type SiteSuppressionResource struct {
 	Channel SuppressionChannel `json:"channel"`
 	// Normalized (lower-cased) channel-specific destination address.
 	Destination string `json:"destination"`
+	// The linked Contact, or null when the destination has no associated Contact.
+	ContactId NilEntityId `json:"contactId"`
 	// Why the destination is suppressed.
 	Reason SuppressionReason `json:"reason"`
 	// When the suppression was lifted; null while it is active. A lifted one no longer blocks sends.
@@ -44432,6 +44434,11 @@ func (s *SiteSuppressionResource) GetChannel() SuppressionChannel {
 // GetDestination returns the value of Destination.
 func (s *SiteSuppressionResource) GetDestination() string {
 	return s.Destination
+}
+
+// GetContactId returns the value of ContactId.
+func (s *SiteSuppressionResource) GetContactId() NilEntityId {
+	return s.ContactId
 }
 
 // GetReason returns the value of Reason.
@@ -44467,6 +44474,11 @@ func (s *SiteSuppressionResource) SetChannel(val SuppressionChannel) {
 // SetDestination sets the value of Destination.
 func (s *SiteSuppressionResource) SetDestination(val string) {
 	s.Destination = val
+}
+
+// SetContactId sets the value of ContactId.
+func (s *SiteSuppressionResource) SetContactId(val NilEntityId) {
+	s.ContactId = val
 }
 
 // SetReason sets the value of Reason.

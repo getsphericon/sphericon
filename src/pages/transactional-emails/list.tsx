@@ -2,16 +2,14 @@ import { Badge, Group, Stack, Title } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { siteTransactionalEmailsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  SiteTransactionalEmailResource,
-  SiteTransactionalEmailStatus,
-} from '../../generated/site/types.gen.ts'
+import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 const STATUS_COLORS: Record<SiteTransactionalEmailStatus, string> = {
   pending: 'yellow',
@@ -46,6 +44,14 @@ export function TransactionalEmailsListPage() {
         }
         pageSize={20}
         options={(query) => siteTransactionalEmailsListOptions({ path: { workspaceId }, query })}
+        onRowClick={(record) => {
+          if (record.contactId) {
+            void pageNavigate({
+              to: contactRoute.to,
+              params: { workspaceId, contactId: record.contactId },
+            })
+          }
+        }}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
         empty={{ title: t(($) => $.transactionalEmails.noRecords) }}
@@ -53,7 +59,12 @@ export function TransactionalEmailsListPage() {
           {
             accessor: 'destination',
             title: t(($) => $.transactionalEmails.destinationLabel),
-          } satisfies FieldColumn<SiteTransactionalEmailResource>,
+            render: (record) => (
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                {record.destination}
+              </ContactProfileLink>
+            ),
+          },
           {
             accessor: 'status',
             title: t(($) => $.transactionalEmails.statusLabel),

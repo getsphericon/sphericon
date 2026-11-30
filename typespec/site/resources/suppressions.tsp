@@ -20,6 +20,9 @@ model SiteSuppressionResource {
   /** Normalized (lower-cased) channel-specific destination address */
   destination: string;
 
+  /** The linked Contact, or null when the destination has no associated Contact */
+  contactId: EntityId | null;
+
   /** Why the destination is suppressed */
   reason: SuppressionReason;
 
