@@ -57,12 +57,9 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	recheck()
 	clock.Advance(time.Minute)
 	opened := tick()
-	require.Len(t, opened, 1)
-	d := opened[0]
-	require.Equal(t, events.NameAttentionOpened, d.Type)
-	require.Equal(t, "sendingDomainVerificationLost", d.Data.Kind)
+	objectID := testhelper.ID(fixtures.SendingDomainLostID)
+	d := deliveryFor(t, opened, events.NameAttentionOpened, "sendingDomainVerificationLost", objectID)
 	require.Equal(t, "sendingDomain", d.Data.Object.Type)
-	require.Equal(t, testhelper.ID(fixtures.SendingDomainLostID), d.Data.Object.ID)
 	require.Equal(t, sourceStart, d.Data.StartedAt)
 	require.Nil(t, d.Data.ResolvedAt)
 	require.Empty(t, tick())
@@ -70,12 +67,11 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	recheck()
 	clock.Advance(time.Minute)
 	resolved := tick()
-	require.Len(t, resolved, 1)
-	require.Equal(t, events.NameAttentionResolved, resolved[0].Type)
-	require.NotEqual(t, d.ID, resolved[0].ID)
-	require.Equal(t, d.Data.Object, resolved[0].Data.Object)
-	require.Equal(t, sourceStart, resolved[0].Data.StartedAt)
-	require.Equal(t, new(clock.Now()), resolved[0].Data.ResolvedAt)
+	resolution := deliveryFor(t, resolved, events.NameAttentionResolved, "sendingDomainVerificationLost", objectID)
+	require.NotEqual(t, d.ID, resolution.ID)
+	require.Equal(t, d.Data.Object, resolution.Data.Object)
+	require.Equal(t, sourceStart, resolution.Data.StartedAt)
+	require.Equal(t, new(clock.Now()), resolution.Data.ResolvedAt)
 }
 
 func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
@@ -101,7 +97,6 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 		t.Helper()
 		wanted := map[string]string{testhelper.ID(fixtures.BroadcastDraftID): "broadcastHeld", testhelper.ID(fixtures.AutomationJobsEmailsThenTagID): "automationCannotSend"}
 		changes := tick()
-		require.Len(t, changes, len(wanted))
 		for _, d := range changes {
 			require.Equal(t, name, d.Type)
 			require.Equal(t, wanted[d.Data.Object.ID], d.Data.Kind)
@@ -109,11 +104,13 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 			require.Equal(t, firstObservation, d.Data.StartedAt)
 			require.Equal(t, at, d.Data.ResolvedAt)
 		}
+		require.Empty(t, wanted, "every expected object was delivered")
 	}
 	check(events.NameAttentionOpened, nil)
 	require.Empty(t, tick())
 	setRelayEnabled(true)
-	require.NoError(t, env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(&fakeSender{}), clock.Now)))
+	err = env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(&fakeSender{}), clock.Now))
+	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	check(events.NameAttentionResolved, new(clock.Now()))
 }

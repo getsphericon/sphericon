@@ -83,7 +83,7 @@ func meStatus(t *testing.T, b *testhelper.RedirectBrowser) int {
 func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := env.NewRedirectBrowser(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	resp := signInWith(t, fake, b, newcomer, "")
 
@@ -99,7 +99,8 @@ func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
 	workspaces, err := u.QueryMemberships().Count(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, 1, workspaces, "the usual first Workspace is there to start from")
-	assert.Len(t, env.SystemMail.Messages(), before, "no mail is sent")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after, "no mail is sent")
 }
 
 func TestSigninWithoutANameUsesTheLocalPartOfTheEmail(t *testing.T) {

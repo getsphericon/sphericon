@@ -39,9 +39,10 @@ func TestPublishingOneClientEventIdConcurrentlyStoresAndPublishesItOnce(t *testi
 	for _, err := range errs {
 		require.NoError(t, err)
 	}
-	n, err := client.Event.Query().Where(event.Action(action)).Count(t.Context())
+	stored, err := client.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action(action)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "stored once")
-	published := env.QueuedEnvelopes(t, events.NameCollected)
-	assert.Len(t, published, 1, "published once")
+	require.NotNil(t, stored.SourceID)
+	assert.Equal(t, events.NameCollected+":collect:race:evt-1", *stored.SourceID)
+	published := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	assert.Equal(t, []*events.CollectedEvent{{WorkspaceID: fixtures.AcmeID, VisitorID: "v-race", Action: action, DedupID: "collect:race:evt-1"}}, published)
 }

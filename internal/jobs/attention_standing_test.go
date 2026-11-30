@@ -31,6 +31,18 @@ type attentionDelivery struct {
 	} `json:"data"`
 }
 
+// deliveryFor selects the receiver's event and checks that the entire tick belongs to that object.
+func deliveryFor(t *testing.T, deliveries []attentionDelivery, eventName, kind, objectID string) attentionDelivery {
+	t.Helper()
+	type identity struct{ eventName, kind, objectID string }
+	identities := make([]identity, 0, len(deliveries))
+	for _, delivery := range deliveries {
+		identities = append(identities, identity{delivery.Type, delivery.Data.Kind, delivery.Data.Object.ID})
+	}
+	require.Equal(t, []identity{{eventName, kind, objectID}}, identities)
+	return deliveries[0]
+}
+
 // Subscribe afresh and return the deliveries the receiver gets on each tick.
 func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []attentionDelivery {
 	t.Helper()
@@ -78,20 +90,14 @@ func TestSuspendedWorkspaceDeliversItsStanding(t *testing.T) {
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	env.SuspendWorkspace(t.Context(), fixtures.AcmeID, start)
 	deliveries := tick()
-	require.Len(t, deliveries, 1)
-	d := deliveries[0]
-	require.Equal(t, events.NameAttentionOpened, d.Type)
-	require.Equal(t, "workspaceSuspended", d.Data.Kind)
+	d := deliveryFor(t, deliveries, events.NameAttentionOpened, "workspaceSuspended", string(fixtures.AcmePublicID))
 	require.Equal(t, "workspace", d.Data.Object.Type)
 	require.Equal(t, string(fixtures.AcmePublicID), d.Data.Object.ID)
 	require.True(t, start.Equal(d.Data.StartedAt))
 	require.Nil(t, d.Data.ResolvedAt)
 	env.UnsuspendWorkspace(t.Context(), fixtures.AcmeID)
 	deliveries = tick()
-	require.Len(t, deliveries, 1)
-	d = deliveries[0]
-	require.Equal(t, events.NameAttentionResolved, d.Type)
-	require.Equal(t, "workspaceSuspended", d.Data.Kind)
+	d = deliveryFor(t, deliveries, events.NameAttentionResolved, "workspaceSuspended", string(fixtures.AcmePublicID))
 	require.True(t, start.Equal(d.Data.StartedAt))
 	require.NotNil(t, d.Data.ResolvedAt)
 }
@@ -108,10 +114,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 		env.ExtendHold(ctx, fixtures.AcmeID, id, now.Add(time.Hour))
 	}
 	deliveries := tick()
-	require.Len(t, deliveries, 1)
-	opened := deliveries[0]
-	require.Equal(t, events.NameAttentionOpened, opened.Type)
-	require.Equal(t, "staffHold", opened.Data.Kind)
+	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "staffHold", string(fixtures.AcmePublicID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Equal(t, string(fixtures.AcmePublicID), opened.Data.Object.ID)
 	require.True(t, now.UTC().Truncate(time.Second).AddDate(0, 0, -3).Equal(opened.Data.StartedAt), "the older hold began the episode")
@@ -124,10 +127,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	_, err = h.Clear(ctx, s, fixtures.HoldAcmeLapsedKey)
 	require.NoError(t, err)
 	deliveries = tick()
-	require.Len(t, deliveries, 1)
-	resolved := deliveries[0]
-	require.Equal(t, events.NameAttentionResolved, resolved.Type)
-	require.Equal(t, "staffHold", resolved.Data.Kind)
+	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "staffHold", string(fixtures.AcmePublicID))
 	require.True(t, opened.Data.StartedAt.Equal(resolved.Data.StartedAt))
 	require.NotNil(t, resolved.Data.ResolvedAt)
 }
@@ -147,17 +147,15 @@ func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	renew()
 	clock.Advance(20 * time.Minute)
 	renew() // Extending the active hold before the observation preserves its start.
-	first := tick()
-	require.Len(t, first, 1)
-	require.True(t, firstStart.Equal(first[0].Data.StartedAt))
+	firstTick := tick()
+	first := deliveryFor(t, firstTick, events.NameAttentionOpened, "staffHold", string(fixtures.AcmePublicID))
+	require.True(t, firstStart.Equal(first.Data.StartedAt))
 	clock.Advance(2 * time.Hour)
-	resolved := tick()
-	require.Len(t, resolved, 1)
-	require.Equal(t, events.NameAttentionResolved, resolved[0].Type)
+	resolutionTick := tick()
+	deliveryFor(t, resolutionTick, events.NameAttentionResolved, "staffHold", string(fixtures.AcmePublicID))
 	renew()
-	second := tick()
-	require.Len(t, second, 1)
-	require.Equal(t, events.NameAttentionOpened, second[0].Type)
-	require.NotEqual(t, first[0].ID, second[0].ID)
-	require.True(t, clock.Now().Truncate(time.Microsecond).Equal(second[0].Data.StartedAt))
+	secondTick := tick()
+	second := deliveryFor(t, secondTick, events.NameAttentionOpened, "staffHold", string(fixtures.AcmePublicID))
+	require.NotEqual(t, first.ID, second.ID)
+	require.True(t, clock.Now().Truncate(time.Microsecond).Equal(second.Data.StartedAt))
 }

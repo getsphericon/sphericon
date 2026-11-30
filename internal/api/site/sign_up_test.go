@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,14 +13,26 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entmembership "github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 const formPassword = "form-password-1"
+
+type noticeHeader struct{ to, subject string }
+
+func noticeHeaders(messages []messaging.EmailMessage) []noticeHeader {
+	return lo.Map(messages, func(mail messaging.EmailMessage, _ int) noticeHeader { return noticeHeader{mail.To, mail.Subject} })
+}
+
+func workspaceNames(spaces []siteapi.SiteWorkspaceResource) []string {
+	return lo.Map(spaces, func(space siteapi.SiteWorkspaceResource, _ int) string { return space.Name })
+}
 
 // signUpIn drives the Sign-up from one browser (a client with a cookie jar, see
 // testhelper.SiteBrowser) and returns the token carried by the verification email it sent.
@@ -94,7 +107,8 @@ func TestSigningUpCreatesAnUnverifiedUserWithNothingElse(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1, "only the verification email: the welcome waits for a proven address")
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}}, notices)
 	assert.Equal(t, "grace@example.com", msgs[0].To)
 	assert.Contains(t, msgs[0].Subject, "Verify")
 
@@ -183,7 +197,8 @@ func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testin
 	verify(t, env, token, "grace-password-1")
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 2, "the welcome email follows the proof")
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Welcome to Sphericon"}}, notices)
 	assert.Equal(t, "grace@example.com", msgs[1].To)
 	assert.Contains(t, msgs[1].Subject, "Welcome")
 
@@ -194,7 +209,8 @@ func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testin
 
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 }
@@ -213,7 +229,8 @@ func TestTheVerifyLinkStartsASessionIntoTheFirstWorkspace(t *testing.T) {
 
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
 }
 
@@ -260,7 +277,9 @@ func TestVerifyingIsRecordedInTheNewWorkspacesAuditLog(t *testing.T) {
 
 	got := entriesNamed(t, env, "grace@example.com", firstWorkspaceID(t, env, "grace@example.com"), events.ActionUserEmailVerify)
 
-	require.Len(t, got, 1)
+	verifiedUser := userByEmail(t, env, "grace@example.com")
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(verifiedUser.ID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
 	assert.Equal(t, "user", got[0].Target.Type)
@@ -274,7 +293,10 @@ func TestTheFirstWorkspaceCreationIsRecordedInItsAuditLog(t *testing.T) {
 
 	got := entriesNamed(t, env, "grace@example.com", first, events.ActionWorkspaceCreate)
 
-	require.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	id, err := env.DB.Workspace.Query().Where(workspace.PublicID(string(first))).OnlyID(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, []string{testhelper.ID(id)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
 	assert.Equal(t, "workspace", got[0].Target.Type)
@@ -315,7 +337,8 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	assert.NotEmpty(t, u.PasswordHash)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1, "no verification email: only the welcome")
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Welcome to Sphericon"}}, notices)
 	assert.Contains(t, msgs[0].Subject, "Welcome")
 
 	rec := postLogin(t, env, "grace@example.com", "grace-password-1")
@@ -324,12 +347,14 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	require.NotNil(t, cookie)
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 
 	got := entriesNamed(t, env, "grace@example.com", firstWorkspaceID(t, env, "grace@example.com"), events.ActionUserEmailVerify)
-	assert.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	assert.Equal(t, []string{testhelper.ID(u.ID)}, targets)
 }
 
 func TestWithTheGateOffSigningUpNeedsAPasswordAndRefusesATakenAddress(t *testing.T) {
@@ -372,14 +397,16 @@ func TestPasswordResetProvesTheAddressOfAnUnverifiedUser(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 3, "verification, reset, then the welcome that follows the proof")
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Reset your Sphericon password"}, {"grace@example.com", "Welcome to Sphericon"}}, notices)
 	assert.Contains(t, msgs[2].Subject, "Welcome")
 
 	rec := postLogin(t, env, "grace@example.com", "grace-password-2")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 }
@@ -392,18 +419,20 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	err = c.SiteAuthResetPassword(t.Context(),
 		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
 	require.NoError(t, err)
 
-	assert.Len(t, env.SystemMail.Messages(), before)
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after)
 	rec := postLogin(t, env, "grace@example.com", "grace-password-2")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	assert.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 }
 
 func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
@@ -419,7 +448,8 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 	require.NoError(t, resend(t, env, "grace@example.com"))
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 2, "the Sign-up mail and the resent one")
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
 	assert.Equal(t, "grace@example.com", msgs[1].To)
 	assert.Contains(t, msgs[1].Subject, "Verify")
 	fresh := tokenFromEmail(t, msgs[1].Text)
@@ -431,15 +461,13 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 func TestResendAnswersTheSameForUnknownAndVerifiedAddressesAndSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
-	before := len(env.SystemMail.Messages())
-
 	for _, email := range []string{"nobody@example.com", fixtures.OwnerJohnEmail, "grace@example.com"} {
 		require.NoError(t, resend(t, env, email), email)
 	}
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, before+1, "only the Unverified User gets a mail")
-	assert.Equal(t, "grace@example.com", msgs[before].To)
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
 }
 
 func TestSettingThePasswordEndsEveryEarlierVerifyLinkAfterAResend(t *testing.T) {
@@ -515,7 +543,8 @@ func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing
 	require.NoError(t, signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail), "a taken address is accepted like a new one")
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}}, notices)
 	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
 	assert.Contains(t, msgs[0].Subject, "Someone tried")
 	assert.NotContains(t, msgs[0].Text, "token=", "a notice must never carry a token")
@@ -534,7 +563,8 @@ func TestSigningUpAnUnverifiedAddressAgainMailsAFreshLinkAndKeepsTheName(t *test
 	require.NoError(t, signUpQuiet(t, env, "Mallory", "grace@example.com"), "an unverified address is accepted again")
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 2)
+	notices := noticeHeaders(msgs)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
 	assert.Equal(t, "grace@example.com", msgs[1].To)
 	assert.Contains(t, msgs[1].Subject, "Verify")
 	u := userByEmail(t, env, "grace@example.com")
@@ -549,7 +579,9 @@ func TestSigningUpStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 		require.NoError(t, signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail))
 	}
 
-	assert.Len(t, env.SystemMail.Messages(), limit, "the owner is not mail-bombed")
+	messages := env.SystemMail.Messages()
+	notices := noticeHeaders(messages)
+	require.Equal(t, []noticeHeader{{fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}, {fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}, {fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}}, notices)
 }
 
 // A resend mails the Sign-up's link again, so it takes a slot of the same budget: a stranger who
@@ -563,7 +595,9 @@ func TestResendingStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 		require.NoError(t, resend(t, env, "grace@example.com"))
 	}
 
-	assert.Len(t, env.SystemMail.Messages(), limit, "the Sign-up and its resends share one budget")
+	messages := env.SystemMail.Messages()
+	notices := noticeHeaders(messages)
+	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
 }
 
 // An unknown or a Verified address spends its budget as an Unverified one does, so the cost of a
@@ -591,11 +625,10 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 	for _, email := range []string{"grace@example.com", "ada@example.com"} {
 		u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
 		require.NoError(t, err)
-		ms, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().All(t.Context())
+		member, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
 		require.NoError(t, err)
-		require.Len(t, ms, 1)
-		assert.Equal(t, entmembership.RoleOwner, ms[0].Role)
-		assert.Equal(t, "Personal", ms[0].Edges.Workspace.Name)
+		assert.Equal(t, entmembership.RoleOwner, member.Role)
+		assert.Equal(t, "Personal", member.Edges.Workspace.Name)
 	}
 }
 
@@ -604,7 +637,8 @@ func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) sitea
 	t.Helper()
 	spaces, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	return spaces[0].ID
 }
 
@@ -619,7 +653,8 @@ func landsInFirstWorkspace(t *testing.T, env *testhelper.TestEnv, session *http.
 	t.Helper()
 	spaces, err := env.SiteWithToken(t, session.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
 }
 
@@ -669,7 +704,7 @@ func TestTheLinkInAnotherBrowserWithoutAPasswordNeedsOneAndChangesNothing(t *tes
 	env := testhelper.Setup(t)
 	token := signUpIn(t, env, env.SiteBrowser(t), "Grace Hopper", "grace@example.com", formPassword)
 	before := userByEmail(t, env, "grace@example.com")
-	mails := len(env.SystemMail.Messages())
+	mails := env.SystemMail.Messages()
 
 	err := tryVerifyIn(t, env.SiteBrowser(t), token, "")
 
@@ -678,10 +713,11 @@ func TestTheLinkInAnotherBrowserWithoutAPasswordNeedsOneAndChangesNothing(t *tes
 	assert.Nil(t, after.EmailVerifiedAt)
 	assert.Equal(t, before.PasswordHash, after.PasswordHash)
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch)
-	assert.Len(t, env.SystemMail.Messages(), mails, "no welcome yet")
-	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(after.ID)).Count(t.Context())
+	afterMail := env.SystemMail.Messages()
+	assert.Equal(t, mails, afterMail, "no welcome yet")
+	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(after.ID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, memberships)
+	assert.Empty(t, memberships)
 
 	again := tryVerifyIn(t, env.SiteBrowser(t), token, "grace-password-2")
 	assert.NoError(t, again, "the scanner-style request consumed nothing")

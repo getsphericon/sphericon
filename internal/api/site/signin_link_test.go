@@ -93,12 +93,13 @@ func TestSigninLinkingNoticesTheOwnerByMail(t *testing.T) {
 
 func TestSigninAKnownIdentityOrANewPersonSendsNoLinkNotice(t *testing.T) {
 	env, fake := signinEnv(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	assert.Len(t, env.SystemMail.Messages(), before)
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after)
 }
 
 func TestSigninTheNotMeLinkUnlinksTheIdentityAndEndsEverySession(t *testing.T) {
@@ -254,11 +255,12 @@ func TestSigninATakenOverSignUpKeepsThePendingInvitation(t *testing.T) {
 
 func TestSigninATakeoverOfAnUnverifiedAddressSendsNoNotice(t *testing.T) {
 	env, fake := signinEnv(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), testhelper.SigninIdentity{Subject: "google-subject-of-victim", Email: fixtures.VictimGmailSquatterEmail, EmailVerified: true, Name: "Victim"}, "")
 
-	assert.Len(t, env.SystemMail.Messages(), before, "the address's owner is the one signing in")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after, "the address's owner is the one signing in")
 }
 
 func TestSigninALinkedUserWithASecondFactorStillGetsTheChallenge(t *testing.T) {

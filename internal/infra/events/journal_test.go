@@ -34,7 +34,11 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 		require.NoError(t, bus.Publish(ctx, fact), "no consumer and no queue are needed to retain a publication")
 	}
 	rows := env.DB.EventJournalEntry.Query().Where(eventjournalentry.NameIn(events.NameInvitationCreated, events.NameUserPasswordResetRequested)).Order(eventjournalentry.ByID()).AllX(t.Context())
-	require.Len(t, rows, 2)
+	var names []string
+	for _, row := range rows {
+		names = append(names, row.Name)
+	}
+	require.Equal(t, []string{events.NameInvitationCreated, events.NameUserPasswordResetRequested}, names)
 	assert.Equal(t, int64(fixtures.AcmeID), *rows[0].WorkspaceID)
 	assert.Nil(t, rows[1].WorkspaceID, "an Instance fact is not assigned to an invented Workspace")
 	for _, row := range rows {

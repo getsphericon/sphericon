@@ -5,7 +5,6 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc/sustained"
@@ -41,8 +40,8 @@ func TestOnlyAnUnbrokenRunOfPollsOverTheLimitFires(t *testing.T) {
 
 	fired := observeAll(3, polls)
 
-	require.Len(t, fired, len(polls))
-	assert.Equal(t, append(make([]bool, len(polls)-1), true), fired,
+	expected := append(make([]bool, len(polls)-1), true)
+	assert.Equal(t, expected, fired,
 		"two polls over the limit are a burst; only the closing run of three fires")
 }
 

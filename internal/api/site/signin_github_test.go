@@ -35,7 +35,7 @@ func signInWithGitHub(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.R
 func TestSigninGitHubANewPersonIsSignedUpFromTheirPrimaryVerifiedEmail(t *testing.T) {
 	env, fake := githubEnv(t)
 	b := env.NewRedirectBrowser(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	resp := signInWithGitHub(t, fake, b, octo)
 
@@ -46,7 +46,8 @@ func TestSigninGitHubANewPersonIsSignedUpFromTheirPrimaryVerifiedEmail(t *testin
 	assert.NotNil(t, u.EmailVerifiedAt)
 	assert.Equal(t, "Octo Cat", u.Name)
 	assert.Empty(t, u.PasswordHash)
-	assert.Len(t, env.SystemMail.Messages(), before, "no mail is sent")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after, "no mail is sent")
 	identity, err := env.DB.UserIdentity.Query().Where(useridentity.Provider("github"), useridentity.Subject(octo.Subject)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, u.ID, identity.UserID)
