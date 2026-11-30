@@ -64,6 +64,9 @@ const automationsPath = "internal/domain/orchestration/automations"
 // rulesPath is the package of the rules module, which owns several tables.
 const rulesPath = "internal/domain/orchestration/rules"
 
+// webhookEndpointsPath owns webhook subscriptions, delivery and attention observations.
+const webhookEndpointsPath = "internal/domain/orchestration/webhookendpoints"
+
 // workspacesPath is the package of the workspaces module, which owns the Workspace and the settings
 // beside it.
 const workspacesPath = "internal/domain/identity/workspaces"
@@ -171,11 +174,11 @@ var owners = map[string]string{
 	"UserIdentity":                  "internal/domain/identity/users",
 	"UserTombstone":                 "internal/domain/identity/usertombstones",
 	"Visitor":                       "internal/domain/contacts/visitors",
-	"AttentionBaseline":             "internal/domain/orchestration/webhookendpoints",
-	"AttentionItem":                 "internal/domain/orchestration/webhookendpoints",
-	"WebhookEndpoint":               "internal/domain/orchestration/webhookendpoints",
-	"WebhookAttempt":                "internal/domain/orchestration/webhookendpoints",
-	"WebhookEndpointHealth":         "internal/domain/orchestration/webhookendpoints",
+	"AttentionBaseline":             webhookEndpointsPath,
+	"AttentionItem":                 webhookEndpointsPath,
+	"WebhookEndpoint":               webhookEndpointsPath,
+	"WebhookAttempt":                webhookEndpointsPath,
+	"WebhookEndpointHealth":         webhookEndpointsPath,
 	"Workspace":                     workspacesPath,
 	"WorkspaceStanding":             workspacesPath,
 }
