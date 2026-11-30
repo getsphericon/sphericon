@@ -325,6 +325,8 @@ test('one chip clears its column and the reset restores the current list with a 
   await expect.poll(() => router.state.location.searchStr).toBe('')
   expect(router.state.location.pathname).toBe(pathname)
   await expect.element(clear).toHaveAttribute('aria-disabled', 'true')
+  // Clicking the reset left the pointer on it. Leave first so hovering enters the button.
+  await screen.getByRole('heading', { level: 1 }).hover()
   await clear.hover()
   await expect.element(screen.getByRole('tooltip')).toHaveTextContent('No filters to clear')
 })
