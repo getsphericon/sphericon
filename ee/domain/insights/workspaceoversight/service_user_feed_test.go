@@ -141,7 +141,7 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 	require.Equal(t, []int64{created.ID}, userIDs(got))
 	assert.Equal(t, name, got[0].Name.Value)
 
-	_, err = acc.ChangeEmail(t.Context(), created.ID, "nora@moved.test")
+	_, err = acc.ChangeEmail(t.Context(), created, "nora@moved.test")
 	require.NoError(t, err)
 	got, _ = usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))

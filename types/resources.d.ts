@@ -3293,6 +3293,13 @@ export default interface Resources {
       "statusLabel": "Status",
       "title": "Transactional emails"
     },
+    "undoEmailChange": {
+      "actionLabel": "Reset your password",
+      "successBody": "Your previous email address was restored. Every session ended and your password was removed. Reset your password using the restored address.",
+      "successTitle": "Email address restored",
+      "title": "Restore email address",
+      "working": "Restoring your email address…"
+    },
     "unsubscribe": {
       "body": "Press the button below to stop receiving these emails.",
       "bodySms": "Press the button below to stop receiving text messages from us.",

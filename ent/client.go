@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
@@ -185,6 +186,8 @@ type Client struct {
 	DefaultSendCap *DefaultSendCapClient
 	// DownloadLink is the client for interacting with the DownloadLink builders.
 	DownloadLink *DownloadLinkClient
+	// EmailChangeRecovery is the client for interacting with the EmailChangeRecovery builders.
+	EmailChangeRecovery *EmailChangeRecoveryClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
 	// EmailTemplateAuthor is the client for interacting with the EmailTemplateAuthor builders.
@@ -363,6 +366,7 @@ func (c *Client) init() {
 	c.CustomField = NewCustomFieldClient(c.config)
 	c.DefaultSendCap = NewDefaultSendCapClient(c.config)
 	c.DownloadLink = NewDownloadLinkClient(c.config)
+	c.EmailChangeRecovery = NewEmailChangeRecoveryClient(c.config)
 	c.EmailTemplate = NewEmailTemplateClient(c.config)
 	c.EmailTemplateAuthor = NewEmailTemplateAuthorClient(c.config)
 	c.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(c.config)
@@ -554,6 +558,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		CustomField:                   NewCustomFieldClient(cfg),
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
+		EmailChangeRecovery:           NewEmailChangeRecoveryClient(cfg),
 		EmailTemplate:                 NewEmailTemplateClient(cfg),
 		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
@@ -672,6 +677,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		CustomField:                   NewCustomFieldClient(cfg),
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
+		EmailChangeRecovery:           NewEmailChangeRecoveryClient(cfg),
 		EmailTemplate:                 NewEmailTemplateClient(cfg),
 		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
@@ -777,22 +783,22 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailTemplate, c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
-		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TrackedLink,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
+		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
+		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -810,22 +816,22 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailTemplate, c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Erasure, c.Event, c.EventJournalEntry,
-		c.EventReceipt, c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold,
-		c.IdentitySecret, c.InstanceAuditEntry, c.InstanceState, c.Integration,
-		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
-		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TrackedLink,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
+		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
+		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
+		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
+		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TrackedLink, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -896,6 +902,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DefaultSendCap.mutate(ctx, m)
 	case *DownloadLinkMutation:
 		return c.DownloadLink.mutate(ctx, m)
+	case *EmailChangeRecoveryMutation:
+		return c.EmailChangeRecovery.mutate(ctx, m)
 	case *EmailTemplateMutation:
 		return c.EmailTemplate.mutate(ctx, m)
 	case *EmailTemplateAuthorMutation:
@@ -6475,6 +6483,155 @@ func (c *DownloadLinkClient) mutate(ctx context.Context, m *DownloadLinkMutation
 		return (&DownloadLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown DownloadLink mutation op: %q", m.Op())
+	}
+}
+
+// EmailChangeRecoveryClient is a client for the EmailChangeRecovery schema.
+type EmailChangeRecoveryClient struct {
+	config
+}
+
+// NewEmailChangeRecoveryClient returns a client for the EmailChangeRecovery from the given config.
+func NewEmailChangeRecoveryClient(c config) *EmailChangeRecoveryClient {
+	return &EmailChangeRecoveryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `emailchangerecovery.Hooks(f(g(h())))`.
+func (c *EmailChangeRecoveryClient) Use(hooks ...Hook) {
+	c.hooks.EmailChangeRecovery = append(c.hooks.EmailChangeRecovery, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `emailchangerecovery.Intercept(f(g(h())))`.
+func (c *EmailChangeRecoveryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EmailChangeRecovery = append(c.inters.EmailChangeRecovery, interceptors...)
+}
+
+// Create returns a builder for creating a EmailChangeRecovery entity.
+func (c *EmailChangeRecoveryClient) Create() *EmailChangeRecoveryCreate {
+	mutation := newEmailChangeRecoveryMutation(c.config, OpCreate)
+	return &EmailChangeRecoveryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EmailChangeRecovery entities.
+func (c *EmailChangeRecoveryClient) CreateBulk(builders ...*EmailChangeRecoveryCreate) *EmailChangeRecoveryCreateBulk {
+	return &EmailChangeRecoveryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EmailChangeRecoveryClient) MapCreateBulk(slice any, setFunc func(*EmailChangeRecoveryCreate, int)) *EmailChangeRecoveryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EmailChangeRecoveryCreateBulk{err: fmt.Errorf("calling to EmailChangeRecoveryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EmailChangeRecoveryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EmailChangeRecoveryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EmailChangeRecovery.
+func (c *EmailChangeRecoveryClient) Update() *EmailChangeRecoveryUpdate {
+	mutation := newEmailChangeRecoveryMutation(c.config, OpUpdate)
+	return &EmailChangeRecoveryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EmailChangeRecoveryClient) UpdateOne(_m *EmailChangeRecovery) *EmailChangeRecoveryUpdateOne {
+	mutation := newEmailChangeRecoveryMutation(c.config, OpUpdateOne, withEmailChangeRecovery(_m))
+	return &EmailChangeRecoveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EmailChangeRecoveryClient) UpdateOneID(id int64) *EmailChangeRecoveryUpdateOne {
+	mutation := newEmailChangeRecoveryMutation(c.config, OpUpdateOne, withEmailChangeRecoveryID(id))
+	return &EmailChangeRecoveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EmailChangeRecovery.
+func (c *EmailChangeRecoveryClient) Delete() *EmailChangeRecoveryDelete {
+	mutation := newEmailChangeRecoveryMutation(c.config, OpDelete)
+	return &EmailChangeRecoveryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EmailChangeRecoveryClient) DeleteOne(_m *EmailChangeRecovery) *EmailChangeRecoveryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EmailChangeRecoveryClient) DeleteOneID(id int64) *EmailChangeRecoveryDeleteOne {
+	builder := c.Delete().Where(emailchangerecovery.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EmailChangeRecoveryDeleteOne{builder}
+}
+
+// Query returns a query builder for EmailChangeRecovery.
+func (c *EmailChangeRecoveryClient) Query() *EmailChangeRecoveryQuery {
+	return &EmailChangeRecoveryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEmailChangeRecovery},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EmailChangeRecovery entity by its id.
+func (c *EmailChangeRecoveryClient) Get(ctx context.Context, id int64) (*EmailChangeRecovery, error) {
+	return c.Query().Where(emailchangerecovery.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EmailChangeRecoveryClient) GetX(ctx context.Context, id int64) *EmailChangeRecovery {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a EmailChangeRecovery.
+func (c *EmailChangeRecoveryClient) QueryUser(_m *EmailChangeRecovery) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(emailchangerecovery.Table, emailchangerecovery.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, emailchangerecovery.UserTable, emailchangerecovery.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *EmailChangeRecoveryClient) Hooks() []Hook {
+	return c.hooks.EmailChangeRecovery
+}
+
+// Interceptors returns the client interceptors.
+func (c *EmailChangeRecoveryClient) Interceptors() []Interceptor {
+	return c.inters.EmailChangeRecovery
+}
+
+func (c *EmailChangeRecoveryClient) mutate(ctx context.Context, m *EmailChangeRecoveryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EmailChangeRecoveryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EmailChangeRecoveryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EmailChangeRecoveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EmailChangeRecoveryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown EmailChangeRecovery mutation op: %q", m.Op())
 	}
 }
 
@@ -16678,6 +16835,22 @@ func (c *UserClient) QuerySecondFactor(_m *User) *SecondFactorQuery {
 	return query
 }
 
+// QueryEmailChangeRecoveries queries the email_change_recoveries edge of a User.
+func (c *UserClient) QueryEmailChangeRecoveries(_m *User) *EmailChangeRecoveryQuery {
+	query := (&EmailChangeRecoveryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(emailchangerecovery.Table, emailchangerecovery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.EmailChangeRecoveriesTable, user.EmailChangeRecoveriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryRecoveryCodes queries the recovery_codes edge of a User.
 func (c *UserClient) QueryRecoveryCodes(_m *User) *RecoveryCodeQuery {
 	query := (&RecoveryCodeClient{config: c.config}).Query()
@@ -19052,20 +19225,21 @@ type (
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
 		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
 		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
-		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
-		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
-		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
+		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
+		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
+		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
+		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationAuthor,
@@ -19075,20 +19249,21 @@ type (
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
 		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
 		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
-		EngagementTrackingConsent, Erasure, Event, EventJournalEntry, EventReceipt,
-		FrequencyCap, FrequencyCount, HeldOrderEvent, Hold, IdentitySecret,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
-		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
+		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdentitySecret, InstanceAuditEntry, InstanceState, Integration,
+		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
+		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
+		TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

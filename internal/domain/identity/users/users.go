@@ -28,6 +28,7 @@ import (
 	"golang.org/x/text/language"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
@@ -403,9 +404,8 @@ type profileWrite struct {
 
 // updateProfile writes w to the User and returns the stored User. A password change bumps the
 // session epoch, ending every session issued before it (ADR 0020), and is recorded as an Audit
-// entry in every Workspace the User belongs to, in the same transaction. proven also stamps the
-// address as proven (a reset link was followed, which was mailed to it).
-func (a *Module) updateProfile(ctx context.Context, id int64, w profileWrite, proven bool) (*ent.User, error) {
+// entry in every Workspace the User belongs to, in the same transaction.
+func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileWrite) (*ent.User, error) {
 	if w.Name != nil {
 		name, err := validation.UserName(*w.Name)
 		if err != nil {
@@ -414,10 +414,22 @@ func (a *Module) updateProfile(ctx context.Context, id int64, w profileWrite, pr
 		w.Name = &name
 	}
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		var err error
-		saved, _, err = a.updateProfileIn(ctx, tx, id, w, proven, a.now())
-		return err
+		if w.PasswordHash != nil {
+			held, err := a.LockIn(ctx, tx, before.ID)
+			if err != nil {
+				return err
+			}
+			if held.SessionEpoch != before.SessionEpoch || held.PasswordHash != before.PasswordHash {
+				return ErrIdentityProofRequired
+			}
+		}
+		saved, _, err = a.updateProfileIn(ctx, tx, before.ID, w, false, a.now())
+		if err != nil || w.PasswordHash == nil {
+			return err
+		}
+		return pub.Publish(ctx, &events.PasswordChanged{UserID: saved.ID, Email: saved.Email})
 	})
 	return saved, err
 }
@@ -476,8 +488,15 @@ type Reset struct {
 // Sign-up instead (internal/domain/identity/signup).
 // It runs on the transaction tx and publishes in it; FirstProof reports that the link was the
 // address's first proof, so the caller drops what was set up before it (ADR 0170).
-func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, id int64, passwordHash string) (Reset, error) {
-	saved, firstProof, err := a.updateProfileIn(ctx, tx, id, profileWrite{PasswordHash: &passwordHash}, true, a.now())
+func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, link ResetLinkRead) (Reset, error) {
+	held, err := a.LockIn(ctx, tx, link.UserID)
+	if err != nil {
+		return Reset{}, err
+	}
+	if resetBinding(held) != link.binding {
+		return Reset{}, ErrResetLinkInvalid
+	}
+	saved, firstProof, err := a.updateProfileIn(ctx, tx, held.ID, profileWrite{PasswordHash: &link.PasswordHash}, true, a.now())
 	if err != nil {
 		return Reset{}, err
 	}
@@ -605,15 +624,23 @@ func (a *Module) recordActionOnUserIn(ctx context.Context, tx events.InTx, in Ac
 // change ends (ADR 0020). The new address is proven now, so it is a domain-join step
 // (ADR 0051) in the same transaction. It returns the saved User; an address taken meanwhile is
 // ErrEmailTaken.
-func (a *Module) ChangeEmail(ctx context.Context, id int64, newEmail string) (*ent.User, error) {
-	newEmail, err := validation.AccountEmail(fieldname.NewEmail, newEmail)
+func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, newEmail string) (*ent.User, error) {
+	newEmail, err := NewEmailFor(before, newEmail)
 	if err != nil {
 		return nil, err
 	}
+	id := before.ID
 	var u *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+		held, err := a.LockIn(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if emailChangeBinding(held) != emailChangeBinding(before) {
+			return ErrConfirmLinkInvalid
+		}
 		now := a.now()
-		err := constraints.Write(ctx, tx, func() error {
+		err = constraints.Write(ctx, tx, func() error {
 			return tx.User.UpdateOneID(id).SetEmail(newEmail).AddSessionEpoch(1).Exec(ctx)
 		})
 		if err != nil {
@@ -634,8 +661,21 @@ func (a *Module) ChangeEmail(ctx context.Context, id int64, newEmail string) (*e
 		if u, err = tx.User.Get(ctx, id); err != nil {
 			return err
 		}
-		_, err = a.applyDomainJoinIn(ctx, tx, u)
-		return err
+		if _, err = a.applyDomainJoinIn(ctx, tx, u); err != nil {
+			return err
+		}
+		change := &events.EmailChanged{UserID: id, Email: held.Email, NewEmail: u.Email}
+		if held.EmailProvenAt != nil {
+			if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(id), emailchangerecovery.ExpiresAtLTE(now)).Exec(ctx); err != nil {
+				return err
+			}
+			recovery, err := tx.EmailChangeRecovery.Create().SetUserID(id).Save(ctx)
+			if err != nil {
+				return err
+			}
+			change.RecoveryID = recovery.ID
+		}
+		return pub.Publish(ctx, change)
 	})
 	if err != nil {
 		return nil, err

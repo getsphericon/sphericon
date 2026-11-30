@@ -192,7 +192,7 @@ func (a *Module) changeProfile(ctx context.Context, u *ent.User, c ProfileChange
 	if w == (profileWrite{}) {
 		return ProfileChanged{User: u}, nil
 	}
-	saved, err := a.updateProfile(ctx, u.ID, w, false)
+	saved, err := a.updateProfile(ctx, u, w)
 	if err != nil {
 		return ProfileChanged{}, err
 	}

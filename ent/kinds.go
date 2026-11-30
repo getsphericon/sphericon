@@ -51,6 +51,7 @@ var Kinds = map[string]Kind{
 	"CustomField":                   {Table: "custom_fields", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
 	"DefaultSendCap":                {Table: "default_send_cap", Kind: schema.Kind{}},
 	"DownloadLink":                  {Table: "download_links", Kind: schema.Kind{WorkspaceOwned: true}},
+	"EmailChangeRecovery":           {Table: "email_change_recoveries", Kind: schema.Kind{}},
 	"EmailTemplate":                 {Table: "email_templates", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
 	"EmailTemplateAuthor":           {Table: "email_template_authors", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EmailTemplateTransactionalUse": {Table: "email_template_transactional_uses", Kind: schema.Kind{WorkspaceOwned: true}},

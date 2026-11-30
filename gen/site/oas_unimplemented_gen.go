@@ -330,6 +330,15 @@ func (UnimplementedHandler) SiteAuthSigninStart(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAuthUndoEmailChange implements SiteAuth_undoEmailChange operation.
+//
+// Restore the former login address, end every session and remove the password.
+//
+// POST /auth/undo-email-change
+func (UnimplementedHandler) SiteAuthUndoEmailChange(ctx context.Context, req *SiteUndoEmailChangeInput) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteAuthVerifyEmail implements SiteAuth_verifyEmail operation.
 //
 // Complete a Sign-up from the verification link (the token is the credential): stamps the Verified

@@ -84,6 +84,11 @@ model SiteVerifyEmailResult {
   landingWorkspaceId: WorkspaceId;
 }
 
+/** Restore the login address using the recovery link mailed to the former address. */
+model SiteUndoEmailChangeInput {
+  token: string;
+}
+
 /** Confirm a requested email change using the token sent to the new address */
 model SiteConfirmEmailChangeInput {
   token: string;
@@ -464,6 +469,14 @@ namespace SiteAuth {
         /** The confirming session reissued, set when the request carried one */
         @header("Set-Cookie") setCookie?: string;
       }
+    | Problem;
+
+  /** Restore the former login address, end every session and remove the password. */
+  @useAuth(NoAuth)
+  @post
+  @route("/undo-email-change")
+  op undoEmailChange(@body body: SiteUndoEmailChangeInput):
+    | OkResponse
     | Problem;
 
   /** Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names

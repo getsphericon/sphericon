@@ -102,6 +102,7 @@ func (User) Edges() []ent.Edge {
 		edge.To("second_factor", SecondFactor.Type).
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("email_change_recoveries", EmailChangeRecovery.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("recovery_codes", RecoveryCode.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("passkeys", Passkey.Type).

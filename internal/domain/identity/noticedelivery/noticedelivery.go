@@ -25,7 +25,9 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -95,6 +97,10 @@ func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, er
 		return u.addressClaimed(e), nil
 	case *events.UserSignedUp:
 		return []Notice{welcome(e)}, nil
+	case *events.EmailChanged:
+		return u.emailChanged(ctx, e)
+	case *events.PasswordChanged:
+		return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: i18n.T(i18n.EmailPasswordChangedBody, nil)}}, nil
 	case *events.IdentityLinked:
 		return u.identityLinked(ctx, e)
 	case *events.UserDeleted:
@@ -147,6 +153,15 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	usr, found, err := u.user(ctx, e.UserID)
 	if err != nil || !found {
 		return nil, err
+	}
+	// A queued request cannot issue a fresh credential for a mailbox or session
+	// that lost its authority while delivery was pending.
+	if e.Action == events.NameUserEmailChangeRequested {
+		if e.SessionEpoch != usr.SessionEpoch {
+			return nil, nil
+		}
+	} else if e.Email != usr.Email {
+		return nil, nil
 	}
 	token, err := u.mint(usr, e)
 	if err != nil {
@@ -456,4 +471,30 @@ func (u *Module) toOwners(ctx context.Context, workspaceID int64, subject, body 
 		}
 	}
 	return notices, nil
+}
+
+// maskedEmail keeps the first character of each part and the top-level domain.
+func maskedEmail(email string) string {
+	local, domain, _ := strings.Cut(email, "@")
+	firstLocal, _ := utf8.DecodeRuneInString(local)
+	firstDomain, _ := utf8.DecodeRuneInString(domain)
+	masked := string(firstLocal) + "***@" + string(firstDomain) + "***"
+	if i := strings.LastIndexByte(domain, '.'); i >= 0 {
+		masked += domain[i:]
+	}
+	return masked
+}
+func (u *Module) emailChanged(ctx context.Context, e *events.EmailChanged) ([]Notice, error) {
+	body := i18n.T(i18n.EmailEmailChangedIntro, map[string]any{"Email": maskedEmail(e.NewEmail)})
+	action := i18n.T(i18n.EmailEmailChangedContact, nil)
+	if e.RecoveryID != 0 {
+		token, err := u.links.EmailRecoveryLink(ctx, e)
+		if err != nil {
+			return nil, err
+		}
+		if token != "" {
+			action = i18n.T(i18n.EmailEmailChangedUndo, nil) + "\n" + pagelinks.UndoEmailChange().With(url.Values{"token": {token}}).On(u.cfg.AppURL)
+		}
+	}
+	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailEmailChangedSubject, nil), Text: body + "\n\n" + action + "\n"}}, nil
 }

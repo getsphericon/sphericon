@@ -10722,6 +10722,13 @@ export const SiteTransactionalEmailStatus = {
 export type SiteTransactionalEmailStatus = typeof SiteTransactionalEmailStatus[keyof typeof SiteTransactionalEmailStatus];
 
 /**
+ * Restore the login address using the recovery link mailed to the former address.
+ */
+export type SiteUndoEmailChangeInput = {
+  token: string;
+};
+
+/**
  * Set up the confirmation email
  */
 export type SiteUpdateConfirmationEmailInput = {
@@ -14221,6 +14228,34 @@ export type SiteAuthSigninStartResponses = {
 };
 
 export type SiteAuthSigninStartResponse = SiteAuthSigninStartResponses[keyof SiteAuthSigninStartResponses];
+
+export type SiteAuthUndoEmailChangeData = {
+  body: SiteUndoEmailChangeInput;
+  path?: never;
+  query?: never;
+  url: '/auth/undo-email-change';
+};
+
+export type SiteAuthUndoEmailChangeErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAuthUndoEmailChangeError = SiteAuthUndoEmailChangeErrors[keyof SiteAuthUndoEmailChangeErrors];
+
+export type SiteAuthUndoEmailChangeResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: unknown;
+};
 
 export type SiteAuthVerifyEmailData = {
   body: SiteVerifyEmailInput;

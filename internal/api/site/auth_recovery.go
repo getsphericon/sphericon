@@ -76,3 +76,8 @@ func (h *Handlers) SiteAuthConfirmEmailChange(ctx context.Context, req *siteapi.
 	}
 	return res, nil
 }
+
+// SiteAuthUndoEmailChange restores the former login address using its mailed link.
+func (h *Handlers) SiteAuthUndoEmailChange(ctx context.Context, req *siteapi.SiteUndoEmailChangeInput) error {
+	return h.links.UndoEmailChange(ctx, req.Token)
+}

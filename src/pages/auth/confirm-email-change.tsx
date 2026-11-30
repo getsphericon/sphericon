@@ -18,7 +18,7 @@ export function ConfirmEmailChangePage() {
         working: t(($) => $.confirmEmailChange.verifying),
         successTitle: t(($) => $.confirmEmailChange.successTitle),
         successBody: t(($) => $.confirmEmailChange.successBody),
-        goToLogin: t(($) => $.confirmEmailChange.goToLogin),
+        actionLabel: t(($) => $.confirmEmailChange.goToLogin),
         errorTitle: t(($) => $.confirmEmailChange.errorTitle),
         errorBody: t(($) => $.confirmEmailChange.errorBody),
       }}

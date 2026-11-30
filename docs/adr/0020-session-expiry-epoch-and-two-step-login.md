@@ -4,6 +4,9 @@ status: accepted
 
 # Enforced session expiry, session epoch and two-step login on go-pkgz
 
+> Amended by [[0198-account-notices-for-email-and-password-changes]] for the Notices sent after
+> the login address or password changes.
+
 > **Amended by [[0147-sessions-are-golang-jwt-tokens-with-typed-claims]]:** a session is a golang-jwt
 > token with typed claims, whose parser enforces the expiry on the Instance clock; go-pkgz is no
 > longer a dependency. The session rules below stand.

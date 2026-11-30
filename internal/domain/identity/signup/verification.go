@@ -162,7 +162,7 @@ func (m *Module) ResetPasswordLink(ctx context.Context, token, password string) 
 	}
 	var reset *ent.User
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		done, err := m.users.ResetVerifiedPasswordIn(ctx, tx, id, passwordHash)
+		done, err := m.users.ResetVerifiedPasswordIn(ctx, tx, link)
 		if err != nil {
 			return err
 		}

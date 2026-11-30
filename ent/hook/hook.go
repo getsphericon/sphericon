@@ -381,6 +381,18 @@ func (f DownloadLinkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DownloadLinkMutation", m)
 }
 
+// The EmailChangeRecoveryFunc type is an adapter to allow the use of ordinary
+// function as EmailChangeRecovery mutator.
+type EmailChangeRecoveryFunc func(context.Context, *ent.EmailChangeRecoveryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EmailChangeRecoveryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.EmailChangeRecoveryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EmailChangeRecoveryMutation", m)
+}
+
 // The EmailTemplateFunc type is an adapter to allow the use of ordinary
 // function as EmailTemplate mutator.
 type EmailTemplateFunc func(context.Context, *ent.EmailTemplateMutation) (ent.Value, error)

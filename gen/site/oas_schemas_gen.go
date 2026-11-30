@@ -35040,6 +35040,9 @@ func (s *SiteAuthSigninStartFound) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
+// SiteAuthUndoEmailChangeOK is response for SiteAuthUndoEmailChange operation.
+type SiteAuthUndoEmailChangeOK struct{}
+
 // Merged schema.
 type SiteAutomationReportsGetPeriod string
 
@@ -45101,6 +45104,22 @@ func (s *SiteTransactionalEmailsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteTransactionalEmailsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// Restore the login address using the recovery link mailed to the former address.
+// Ref: #/components/schemas/SiteUndoEmailChangeInput
+type SiteUndoEmailChangeInput struct {
+	Token string `json:"token"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteUndoEmailChangeInput) GetToken() string {
+	return s.Token
+}
+
+// SetToken sets the value of Token.
+func (s *SiteUndoEmailChangeInput) SetToken(val string) {
+	s.Token = val
 }
 
 // Set up the confirmation email.

@@ -99,6 +99,9 @@ type DefaultSendCap func(*sql.Selector)
 // DownloadLink is the predicate function for downloadlink builders.
 type DownloadLink func(*sql.Selector)
 
+// EmailChangeRecovery is the predicate function for emailchangerecovery builders.
+type EmailChangeRecovery func(*sql.Selector)
+
 // EmailTemplate is the predicate function for emailtemplate builders.
 type EmailTemplate func(*sql.Selector)
 

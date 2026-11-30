@@ -2146,6 +2146,68 @@ const (
 	RoleOf_DownloadLinkCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for EmailChangeRecovery.
+const (
+	TypeOf_EmailChangeRecovery             = TypeEntity
+	TypeOf_EmailChangeRecoveries           = TypeOther
+	TypeOf_EmailChangeRecoveryEdges        = TypeOther
+	EntityOf_EmailChangeRecoveryEdges      = "EmailChangeRecovery"
+	TypeOf_EmailChangeRecoveryMutation     = TypeOther
+	TypeOf_EmailChangeRecoveryClient       = TypeClient
+	TypeOf_EmailChangeRecoveryQuery        = TypeQuery
+	TypeOf_EmailChangeRecoverySelect       = TypeQuery
+	TypeOf_EmailChangeRecoveryGroupBy      = TypeQuery
+	TypeOf_EmailChangeRecoveryCreate       = TypeCreate
+	TypeOf_EmailChangeRecoveryCreateBulk   = TypeCreate
+	TypeOf_EmailChangeRecoveryUpdate       = TypeUpdate
+	TypeOf_EmailChangeRecoveryUpdateOne    = TypeUpdate
+	TypeOf_EmailChangeRecoveryDelete       = TypeDelete
+	TypeOf_EmailChangeRecoveryDeleteOne    = TypeDelete
+	TypeOf_EmailChangeRecoveryUpsert       = TypeUpsert
+	TypeOf_EmailChangeRecoveryUpsertOne    = TypeUpsert
+	TypeOf_EmailChangeRecoveryUpsertBulk   = TypeUpsert
+	EntityOf_EmailChangeRecoveries         = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecovery           = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryMutation   = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryClient     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryQuery      = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoverySelect     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryGroupBy    = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryCreate     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryCreateBulk = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryUpdate     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryUpdateOne  = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryDelete     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryDeleteOne  = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryUpsert     = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryUpsertOne  = "EmailChangeRecovery"
+	EntityOf_EmailChangeRecoveryUpsertBulk = "EmailChangeRecovery"
+)
+
+// The reads and the writes ent's methods for EmailChangeRecovery start.
+const (
+	RoleOf_EmailChangeRecoveryClient_Create                = RoleStart
+	RoleOf_EmailChangeRecoveryClient_CreateBulk            = RoleStart
+	RoleOf_EmailChangeRecoveryClient_MapCreateBulk         = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Update                = RoleStart
+	RoleOf_EmailChangeRecoveryClient_UpdateOne             = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Delete                = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Query                 = RoleRead
+	RoleOf_EmailChangeRecoveryClient_UpdateOneID           = RoleStart
+	RoleOf_EmailChangeRecoveryClient_DeleteOne             = RoleStart
+	RoleOf_EmailChangeRecoveryClient_DeleteOneID           = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Get                   = RoleRead
+	RoleOf_EmailChangeRecoveryClient_GetX                  = RoleRead
+	RoleOf_EmailChangeRecoveryClient_QueryUser             = RoleRead
+	RoleOf_EmailChangeRecovery_QueryUser                   = RoleRead
+	RoleOf_EmailChangeRecoveryQuery_QueryUser              = RoleRead
+	RoleOf_EmailChangeRecovery_Update                      = RoleStart
+	RoleOf_EmailChangeRecoveryCreate_OnConflict            = RoleStart
+	RoleOf_EmailChangeRecoveryCreate_OnConflictColumns     = RoleStart
+	RoleOf_EmailChangeRecoveryCreateBulk_OnConflict        = RoleStart
+	RoleOf_EmailChangeRecoveryCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for EmailTemplate.
 const (
 	TypeOf_EmailTemplate             = TypeEntity
@@ -6097,47 +6159,50 @@ const (
 
 // The reads and the writes ent's methods for User start.
 const (
-	RoleOf_UserClient_Create                    = RoleStart
-	RoleOf_UserClient_CreateBulk                = RoleStart
-	RoleOf_UserClient_MapCreateBulk             = RoleStart
-	RoleOf_UserClient_Update                    = RoleStart
-	RoleOf_UserClient_UpdateOne                 = RoleStart
-	RoleOf_UserClient_Delete                    = RoleStart
-	RoleOf_UserClient_Query                     = RoleRead
-	RoleOf_UserClient_UpdateOneID               = RoleStart
-	RoleOf_UserClient_DeleteOne                 = RoleStart
-	RoleOf_UserClient_DeleteOneID               = RoleStart
-	RoleOf_UserClient_Get                       = RoleRead
-	RoleOf_UserClient_GetX                      = RoleRead
-	RoleOf_UserClient_QueryMemberships          = RoleRead
-	RoleOf_User_QueryMemberships                = RoleRead
-	RoleOf_UserQuery_QueryMemberships           = RoleRead
-	RoleOf_UserClient_QuerySentInvitations      = RoleRead
-	RoleOf_User_QuerySentInvitations            = RoleRead
-	RoleOf_UserQuery_QuerySentInvitations       = RoleRead
-	RoleOf_UserClient_QuerySecondFactor         = RoleRead
-	RoleOf_User_QuerySecondFactor               = RoleRead
-	RoleOf_UserQuery_QuerySecondFactor          = RoleRead
-	RoleOf_UserClient_QueryRecoveryCodes        = RoleRead
-	RoleOf_User_QueryRecoveryCodes              = RoleRead
-	RoleOf_UserQuery_QueryRecoveryCodes         = RoleRead
-	RoleOf_UserClient_QueryPasskeys             = RoleRead
-	RoleOf_User_QueryPasskeys                   = RoleRead
-	RoleOf_UserQuery_QueryPasskeys              = RoleRead
-	RoleOf_UserClient_QueryIdentities           = RoleRead
-	RoleOf_User_QueryIdentities                 = RoleRead
-	RoleOf_UserQuery_QueryIdentities            = RoleRead
-	RoleOf_UserClient_QuerySignupSurveyResponse = RoleRead
-	RoleOf_User_QuerySignupSurveyResponse       = RoleRead
-	RoleOf_UserQuery_QuerySignupSurveyResponse  = RoleRead
-	RoleOf_UserClient_QueryConsentRecords       = RoleRead
-	RoleOf_User_QueryConsentRecords             = RoleRead
-	RoleOf_UserQuery_QueryConsentRecords        = RoleRead
-	RoleOf_User_Update                          = RoleStart
-	RoleOf_UserCreate_OnConflict                = RoleStart
-	RoleOf_UserCreate_OnConflictColumns         = RoleStart
-	RoleOf_UserCreateBulk_OnConflict            = RoleStart
-	RoleOf_UserCreateBulk_OnConflictColumns     = RoleStart
+	RoleOf_UserClient_Create                     = RoleStart
+	RoleOf_UserClient_CreateBulk                 = RoleStart
+	RoleOf_UserClient_MapCreateBulk              = RoleStart
+	RoleOf_UserClient_Update                     = RoleStart
+	RoleOf_UserClient_UpdateOne                  = RoleStart
+	RoleOf_UserClient_Delete                     = RoleStart
+	RoleOf_UserClient_Query                      = RoleRead
+	RoleOf_UserClient_UpdateOneID                = RoleStart
+	RoleOf_UserClient_DeleteOne                  = RoleStart
+	RoleOf_UserClient_DeleteOneID                = RoleStart
+	RoleOf_UserClient_Get                        = RoleRead
+	RoleOf_UserClient_GetX                       = RoleRead
+	RoleOf_UserClient_QueryMemberships           = RoleRead
+	RoleOf_User_QueryMemberships                 = RoleRead
+	RoleOf_UserQuery_QueryMemberships            = RoleRead
+	RoleOf_UserClient_QuerySentInvitations       = RoleRead
+	RoleOf_User_QuerySentInvitations             = RoleRead
+	RoleOf_UserQuery_QuerySentInvitations        = RoleRead
+	RoleOf_UserClient_QuerySecondFactor          = RoleRead
+	RoleOf_User_QuerySecondFactor                = RoleRead
+	RoleOf_UserQuery_QuerySecondFactor           = RoleRead
+	RoleOf_UserClient_QueryEmailChangeRecoveries = RoleRead
+	RoleOf_User_QueryEmailChangeRecoveries       = RoleRead
+	RoleOf_UserQuery_QueryEmailChangeRecoveries  = RoleRead
+	RoleOf_UserClient_QueryRecoveryCodes         = RoleRead
+	RoleOf_User_QueryRecoveryCodes               = RoleRead
+	RoleOf_UserQuery_QueryRecoveryCodes          = RoleRead
+	RoleOf_UserClient_QueryPasskeys              = RoleRead
+	RoleOf_User_QueryPasskeys                    = RoleRead
+	RoleOf_UserQuery_QueryPasskeys               = RoleRead
+	RoleOf_UserClient_QueryIdentities            = RoleRead
+	RoleOf_User_QueryIdentities                  = RoleRead
+	RoleOf_UserQuery_QueryIdentities             = RoleRead
+	RoleOf_UserClient_QuerySignupSurveyResponse  = RoleRead
+	RoleOf_User_QuerySignupSurveyResponse        = RoleRead
+	RoleOf_UserQuery_QuerySignupSurveyResponse   = RoleRead
+	RoleOf_UserClient_QueryConsentRecords        = RoleRead
+	RoleOf_User_QueryConsentRecords              = RoleRead
+	RoleOf_UserQuery_QueryConsentRecords         = RoleRead
+	RoleOf_User_Update                           = RoleStart
+	RoleOf_UserCreate_OnConflict                 = RoleStart
+	RoleOf_UserCreate_OnConflictColumns          = RoleStart
+	RoleOf_UserCreateBulk_OnConflict             = RoleStart
+	RoleOf_UserCreateBulk_OnConflictColumns      = RoleStart
 )
 
 // The types ent generates for UserIdentity.

@@ -44,6 +44,8 @@ const (
 	EdgeSentInvitations = "sent_invitations"
 	// EdgeSecondFactor holds the string denoting the second_factor edge name in mutations.
 	EdgeSecondFactor = "second_factor"
+	// EdgeEmailChangeRecoveries holds the string denoting the email_change_recoveries edge name in mutations.
+	EdgeEmailChangeRecoveries = "email_change_recoveries"
 	// EdgeRecoveryCodes holds the string denoting the recovery_codes edge name in mutations.
 	EdgeRecoveryCodes = "recovery_codes"
 	// EdgePasskeys holds the string denoting the passkeys edge name in mutations.
@@ -77,6 +79,13 @@ const (
 	SecondFactorInverseTable = "second_factors"
 	// SecondFactorColumn is the table column denoting the second_factor relation/edge.
 	SecondFactorColumn = "user_id"
+	// EmailChangeRecoveriesTable is the table that holds the email_change_recoveries relation/edge.
+	EmailChangeRecoveriesTable = "email_change_recoveries"
+	// EmailChangeRecoveriesInverseTable is the table name for the EmailChangeRecovery entity.
+	// It exists in this package in order to avoid circular dependency with the "emailchangerecovery" package.
+	EmailChangeRecoveriesInverseTable = "email_change_recoveries"
+	// EmailChangeRecoveriesColumn is the table column denoting the email_change_recoveries relation/edge.
+	EmailChangeRecoveriesColumn = "user_id"
 	// RecoveryCodesTable is the table that holds the recovery_codes relation/edge.
 	RecoveryCodesTable = "recovery_codes"
 	// RecoveryCodesInverseTable is the table name for the RecoveryCode entity.
@@ -265,6 +274,20 @@ func BySecondFactorField(field string, opts ...sql.OrderTermOption) OrderOption 
 	}
 }
 
+// ByEmailChangeRecoveriesCount orders the results by email_change_recoveries count.
+func ByEmailChangeRecoveriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEmailChangeRecoveriesStep(), opts...)
+	}
+}
+
+// ByEmailChangeRecoveries orders the results by email_change_recoveries terms.
+func ByEmailChangeRecoveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailChangeRecoveriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByRecoveryCodesCount orders the results by recovery_codes count.
 func ByRecoveryCodesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -348,6 +371,13 @@ func newSecondFactorStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, SecondFactorTable, SecondFactorColumn),
 	)
 }
+func newEmailChangeRecoveriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailChangeRecoveriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EmailChangeRecoveriesTable, EmailChangeRecoveriesColumn),
+	)
+}
 func newRecoveryCodesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -387,34 +417,38 @@ func newConsentRecordsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasMemberships              = "Membership"
-	ReadsOf_HasMembershipsWith          = "Membership"
-	ReadsOf_ByMembershipsCount          = "Membership"
-	ReadsOf_ByMemberships               = "Membership"
-	ReadsOf_HasSentInvitations          = "Invitation"
-	ReadsOf_HasSentInvitationsWith      = "Invitation"
-	ReadsOf_BySentInvitationsCount      = "Invitation"
-	ReadsOf_BySentInvitations           = "Invitation"
-	ReadsOf_HasSecondFactor             = "SecondFactor"
-	ReadsOf_HasSecondFactorWith         = "SecondFactor"
-	ReadsOf_BySecondFactorField         = "SecondFactor"
-	ReadsOf_HasRecoveryCodes            = "RecoveryCode"
-	ReadsOf_HasRecoveryCodesWith        = "RecoveryCode"
-	ReadsOf_ByRecoveryCodesCount        = "RecoveryCode"
-	ReadsOf_ByRecoveryCodes             = "RecoveryCode"
-	ReadsOf_HasPasskeys                 = "Passkey"
-	ReadsOf_HasPasskeysWith             = "Passkey"
-	ReadsOf_ByPasskeysCount             = "Passkey"
-	ReadsOf_ByPasskeys                  = "Passkey"
-	ReadsOf_HasIdentities               = "UserIdentity"
-	ReadsOf_HasIdentitiesWith           = "UserIdentity"
-	ReadsOf_ByIdentitiesCount           = "UserIdentity"
-	ReadsOf_ByIdentities                = "UserIdentity"
-	ReadsOf_HasSignupSurveyResponse     = "SignupSurveyResponse"
-	ReadsOf_HasSignupSurveyResponseWith = "SignupSurveyResponse"
-	ReadsOf_BySignupSurveyResponseField = "SignupSurveyResponse"
-	ReadsOf_HasConsentRecords           = "ConsentRecord"
-	ReadsOf_HasConsentRecordsWith       = "ConsentRecord"
-	ReadsOf_ByConsentRecordsCount       = "ConsentRecord"
-	ReadsOf_ByConsentRecords            = "ConsentRecord"
+	ReadsOf_HasMemberships               = "Membership"
+	ReadsOf_HasMembershipsWith           = "Membership"
+	ReadsOf_ByMembershipsCount           = "Membership"
+	ReadsOf_ByMemberships                = "Membership"
+	ReadsOf_HasSentInvitations           = "Invitation"
+	ReadsOf_HasSentInvitationsWith       = "Invitation"
+	ReadsOf_BySentInvitationsCount       = "Invitation"
+	ReadsOf_BySentInvitations            = "Invitation"
+	ReadsOf_HasSecondFactor              = "SecondFactor"
+	ReadsOf_HasSecondFactorWith          = "SecondFactor"
+	ReadsOf_BySecondFactorField          = "SecondFactor"
+	ReadsOf_HasEmailChangeRecoveries     = "EmailChangeRecovery"
+	ReadsOf_HasEmailChangeRecoveriesWith = "EmailChangeRecovery"
+	ReadsOf_ByEmailChangeRecoveriesCount = "EmailChangeRecovery"
+	ReadsOf_ByEmailChangeRecoveries      = "EmailChangeRecovery"
+	ReadsOf_HasRecoveryCodes             = "RecoveryCode"
+	ReadsOf_HasRecoveryCodesWith         = "RecoveryCode"
+	ReadsOf_ByRecoveryCodesCount         = "RecoveryCode"
+	ReadsOf_ByRecoveryCodes              = "RecoveryCode"
+	ReadsOf_HasPasskeys                  = "Passkey"
+	ReadsOf_HasPasskeysWith              = "Passkey"
+	ReadsOf_ByPasskeysCount              = "Passkey"
+	ReadsOf_ByPasskeys                   = "Passkey"
+	ReadsOf_HasIdentities                = "UserIdentity"
+	ReadsOf_HasIdentitiesWith            = "UserIdentity"
+	ReadsOf_ByIdentitiesCount            = "UserIdentity"
+	ReadsOf_ByIdentities                 = "UserIdentity"
+	ReadsOf_HasSignupSurveyResponse      = "SignupSurveyResponse"
+	ReadsOf_HasSignupSurveyResponseWith  = "SignupSurveyResponse"
+	ReadsOf_BySignupSurveyResponseField  = "SignupSurveyResponse"
+	ReadsOf_HasConsentRecords            = "ConsentRecord"
+	ReadsOf_HasConsentRecordsWith        = "ConsentRecord"
+	ReadsOf_ByConsentRecordsCount        = "ConsentRecord"
+	ReadsOf_ByConsentRecords             = "ConsentRecord"
 )

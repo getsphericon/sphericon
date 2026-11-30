@@ -849,6 +849,29 @@ func HasSecondFactorWith(preds ...predicate.SecondFactor) predicate.User {
 	})
 }
 
+// HasEmailChangeRecoveries applies the HasEdge predicate on the "email_change_recoveries" edge.
+func HasEmailChangeRecoveries() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EmailChangeRecoveriesTable, EmailChangeRecoveriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEmailChangeRecoveriesWith applies the HasEdge predicate on the "email_change_recoveries" edge with a given conditions (other predicates).
+func HasEmailChangeRecoveriesWith(preds ...predicate.EmailChangeRecovery) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newEmailChangeRecoveriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasRecoveryCodes applies the HasEdge predicate on the "recovery_codes" edge.
 func HasRecoveryCodes() predicate.User {
 	return predicate.User(func(s *sql.Selector) {

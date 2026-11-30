@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -282,6 +283,21 @@ func (_u *UserUpdate) SetSecondFactor(v *SecondFactor) *UserUpdate {
 	return _u.SetSecondFactorID(v.ID)
 }
 
+// AddEmailChangeRecoveryIDs adds the "email_change_recoveries" edge to the EmailChangeRecovery entity by IDs.
+func (_u *UserUpdate) AddEmailChangeRecoveryIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddEmailChangeRecoveryIDs(ids...)
+	return _u
+}
+
+// AddEmailChangeRecoveries adds the "email_change_recoveries" edges to the EmailChangeRecovery entity.
+func (_u *UserUpdate) AddEmailChangeRecoveries(v ...*EmailChangeRecovery) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailChangeRecoveryIDs(ids...)
+}
+
 // AddRecoveryCodeIDs adds the "recovery_codes" edge to the RecoveryCode entity by IDs.
 func (_u *UserUpdate) AddRecoveryCodeIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddRecoveryCodeIDs(ids...)
@@ -412,6 +428,27 @@ func (_u *UserUpdate) RemoveSentInvitations(v ...*Invitation) *UserUpdate {
 func (_u *UserUpdate) ClearSecondFactor() *UserUpdate {
 	_u.mutation.ClearSecondFactor()
 	return _u
+}
+
+// ClearEmailChangeRecoveries clears all "email_change_recoveries" edges to the EmailChangeRecovery entity.
+func (_u *UserUpdate) ClearEmailChangeRecoveries() *UserUpdate {
+	_u.mutation.ClearEmailChangeRecoveries()
+	return _u
+}
+
+// RemoveEmailChangeRecoveryIDs removes the "email_change_recoveries" edge to EmailChangeRecovery entities by IDs.
+func (_u *UserUpdate) RemoveEmailChangeRecoveryIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveEmailChangeRecoveryIDs(ids...)
+	return _u
+}
+
+// RemoveEmailChangeRecoveries removes "email_change_recoveries" edges to EmailChangeRecovery entities.
+func (_u *UserUpdate) RemoveEmailChangeRecoveries(v ...*EmailChangeRecovery) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailChangeRecoveryIDs(ids...)
 }
 
 // ClearRecoveryCodes clears all "recovery_codes" edges to the RecoveryCode entity.
@@ -752,6 +789,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(secondfactor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EmailChangeRecoveriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailChangeRecoveriesIDs(); len(nodes) > 0 && !_u.mutation.EmailChangeRecoveriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailChangeRecoveriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1235,6 +1317,21 @@ func (_u *UserUpdateOne) SetSecondFactor(v *SecondFactor) *UserUpdateOne {
 	return _u.SetSecondFactorID(v.ID)
 }
 
+// AddEmailChangeRecoveryIDs adds the "email_change_recoveries" edge to the EmailChangeRecovery entity by IDs.
+func (_u *UserUpdateOne) AddEmailChangeRecoveryIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddEmailChangeRecoveryIDs(ids...)
+	return _u
+}
+
+// AddEmailChangeRecoveries adds the "email_change_recoveries" edges to the EmailChangeRecovery entity.
+func (_u *UserUpdateOne) AddEmailChangeRecoveries(v ...*EmailChangeRecovery) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEmailChangeRecoveryIDs(ids...)
+}
+
 // AddRecoveryCodeIDs adds the "recovery_codes" edge to the RecoveryCode entity by IDs.
 func (_u *UserUpdateOne) AddRecoveryCodeIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddRecoveryCodeIDs(ids...)
@@ -1365,6 +1462,27 @@ func (_u *UserUpdateOne) RemoveSentInvitations(v ...*Invitation) *UserUpdateOne 
 func (_u *UserUpdateOne) ClearSecondFactor() *UserUpdateOne {
 	_u.mutation.ClearSecondFactor()
 	return _u
+}
+
+// ClearEmailChangeRecoveries clears all "email_change_recoveries" edges to the EmailChangeRecovery entity.
+func (_u *UserUpdateOne) ClearEmailChangeRecoveries() *UserUpdateOne {
+	_u.mutation.ClearEmailChangeRecoveries()
+	return _u
+}
+
+// RemoveEmailChangeRecoveryIDs removes the "email_change_recoveries" edge to EmailChangeRecovery entities by IDs.
+func (_u *UserUpdateOne) RemoveEmailChangeRecoveryIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveEmailChangeRecoveryIDs(ids...)
+	return _u
+}
+
+// RemoveEmailChangeRecoveries removes "email_change_recoveries" edges to EmailChangeRecovery entities.
+func (_u *UserUpdateOne) RemoveEmailChangeRecoveries(v ...*EmailChangeRecovery) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEmailChangeRecoveryIDs(ids...)
 }
 
 // ClearRecoveryCodes clears all "recovery_codes" edges to the RecoveryCode entity.
@@ -1735,6 +1853,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(secondfactor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EmailChangeRecoveriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEmailChangeRecoveriesIDs(); len(nodes) > 0 && !_u.mutation.EmailChangeRecoveriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EmailChangeRecoveriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

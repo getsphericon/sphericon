@@ -18,7 +18,7 @@ export function SigninNotMePage() {
         working: t(($) => $.signinNotMe.working),
         successTitle: t(($) => $.signinNotMe.successTitle),
         successBody: t(($) => $.signinNotMe.successBody),
-        goToLogin: t(($) => $.signinNotMe.goToLogin),
+        actionLabel: t(($) => $.signinNotMe.goToLogin),
         errorTitle: t(($) => $.signinNotMe.errorTitle),
         errorBody: t(($) => $.signinNotMe.errorBody),
       }}

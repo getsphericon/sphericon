@@ -5,6 +5,8 @@ package events
 // so none has an Event row or reaches a Webhook endpoint; the consumers that ask for them (the
 // Notices) read them from their jobs.
 const (
+	NameUserEmailChanged    = "user.email_changed"
+	NameUserPasswordChanged = "user.password_changed"
 	// NameUserVerificationRequested: the verification link of an Unverified User is asked for, by
 	// a Sign-up or by a request to send it again (ADR 0030).
 	NameUserVerificationRequested = "user.verification_requested"
@@ -49,7 +51,9 @@ type LinkRequested struct {
 	// BrowserHash is the hash of the Sign-up browser a verification link trusts (ADR 0030), ""
 	// for none and for the other links.
 	BrowserHash string `json:"browserHash,omitempty"`
-	Deliver     bool   `json:"deliver"`
+	// SessionEpoch is the generation at which the password authorized an email change.
+	SessionEpoch int64 `json:"sessionEpoch,omitempty"`
+	Deliver      bool  `json:"deliver"`
 }
 
 func (e *LinkRequested) EventName() string { return e.Action }
@@ -119,3 +123,24 @@ type SecondFactorReset struct {
 
 func (*SecondFactorReset) EventName() string { return NameUserSecondFactorReset }
 func (*SecondFactorReset) EventVersion() int { return 1 }
+
+// PasswordChanged records a password change through the profile.
+type PasswordChanged struct {
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+}
+
+func (*PasswordChanged) EventName() string { return NameUserPasswordChanged }
+func (*PasswordChanged) EventVersion() int { return 1 }
+
+// EmailChanged names the previous mailbox and the confirmed replacement. A recovery id
+// is present only when the previous mailbox had proven ownership.
+type EmailChanged struct {
+	UserID     int64  `json:"userId"`
+	Email      string `json:"email"`
+	NewEmail   string `json:"newEmail"`
+	RecoveryID int64  `json:"recoveryId,omitempty"`
+}
+
+func (*EmailChanged) EventName() string { return NameUserEmailChanged }
+func (*EmailChanged) EventVersion() int { return 1 }

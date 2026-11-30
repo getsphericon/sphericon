@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -235,6 +236,21 @@ func (_c *UserCreate) SetNillableSecondFactorID(id *int64) *UserCreate {
 // SetSecondFactor sets the "second_factor" edge to the SecondFactor entity.
 func (_c *UserCreate) SetSecondFactor(v *SecondFactor) *UserCreate {
 	return _c.SetSecondFactorID(v.ID)
+}
+
+// AddEmailChangeRecoveryIDs adds the "email_change_recoveries" edge to the EmailChangeRecovery entity by IDs.
+func (_c *UserCreate) AddEmailChangeRecoveryIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddEmailChangeRecoveryIDs(ids...)
+	return _c
+}
+
+// AddEmailChangeRecoveries adds the "email_change_recoveries" edges to the EmailChangeRecovery entity.
+func (_c *UserCreate) AddEmailChangeRecoveries(v ...*EmailChangeRecovery) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEmailChangeRecoveryIDs(ids...)
 }
 
 // AddRecoveryCodeIDs adds the "recovery_codes" edge to the RecoveryCode entity by IDs.
@@ -531,6 +547,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(secondfactor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EmailChangeRecoveriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.EmailChangeRecoveriesTable,
+			Columns: []string{user.EmailChangeRecoveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

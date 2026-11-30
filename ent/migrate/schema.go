@@ -1718,6 +1718,35 @@ var (
 			},
 		},
 	}
+	// EmailChangeRecoveriesColumns holds the columns for the "email_change_recoveries" table.
+	EmailChangeRecoveriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt64},
+	}
+	// EmailChangeRecoveriesTable holds the schema information for the "email_change_recoveries" table.
+	EmailChangeRecoveriesTable = &schema.Table{
+		Name:       "email_change_recoveries",
+		Columns:    EmailChangeRecoveriesColumns,
+		PrimaryKey: []*schema.Column{EmailChangeRecoveriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "email_change_recoveries_users_email_change_recoveries",
+				Columns:    []*schema.Column{EmailChangeRecoveriesColumns[4]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailchangerecovery_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailChangeRecoveriesColumns[4], EmailChangeRecoveriesColumns[0]},
+			},
+		},
+	}
 	// EmailTemplatesColumns holds the columns for the "email_templates" table.
 	EmailTemplatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4614,6 +4643,7 @@ var (
 		CustomFieldsTable,
 		DefaultSendCapTable,
 		DownloadLinksTable,
+		EmailChangeRecoveriesTable,
 		EmailTemplatesTable,
 		EmailTemplateAuthorsTable,
 		EmailTemplateTransactionalUsesTable,
@@ -4987,6 +5017,10 @@ func init() {
 	DownloadLinksTable.Annotation.Checks = map[string]string{
 		"download_links_payload_check": "jsonb_typeof(payload) = 'object'",
 		"download_links_purpose_check": "purpose IN ('contacts_export', 'import_report')",
+	}
+	EmailChangeRecoveriesTable.ForeignKeys[0].RefTable = UsersTable
+	EmailChangeRecoveriesTable.Annotation = &entsql.Annotation{
+		Table: "email_change_recoveries",
 	}
 	EmailTemplatesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EmailTemplatesTable.Annotation = &entsql.Annotation{

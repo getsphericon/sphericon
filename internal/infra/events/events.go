@@ -334,6 +334,8 @@ var registry = map[string]func() DomainEvent{
 	NameUserDeletionRequested:      func() DomainEvent { return &LinkRequested{} },
 	NameUserAddressClaimed:         func() DomainEvent { return &AddressClaimed{} },
 	NameUserSignedUp:               func() DomainEvent { return &UserSignedUp{} },
+	NameUserEmailChanged:           func() DomainEvent { return &EmailChanged{} },
+	NameUserPasswordChanged:        func() DomainEvent { return &PasswordChanged{} },
 	NameUserIdentityLinked:         func() DomainEvent { return &IdentityLinked{} },
 	NameUserDeleted:                func() DomainEvent { return &UserDeleted{} },
 	NameUserPasskeyAdded:           func() DomainEvent { return &PasskeyChange{} },
