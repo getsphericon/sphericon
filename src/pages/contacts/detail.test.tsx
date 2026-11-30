@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteConfirmationRequestsCreate,
@@ -357,6 +358,7 @@ function holding(permissions: Permission[]) {
 }
 
 test('contacts:export without contacts:erase offers Export data but not Erase', async () => {
+  await browserPage.viewport(1280, 800)
   worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding(['contacts:export']))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -365,8 +367,27 @@ test('contacts:export without contacts:erase offers Export data but not Erase', 
   await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
 })
 
+test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
+  const { innerWidth, innerHeight } = window
+  worker.use(handleSiteContactsGet({ body: ADA }), holding(['contacts:erase']))
+  try {
+    await browserPage.viewport(390, 800)
+    const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+    await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
+    await screen.getByRole('button', { name: 'Actions' }).click()
+    await expect
+      .element(screen.getByRole('menuitem', { name: 'Export data' }))
+      .not.toBeInTheDocument()
+    await screen.getByRole('menuitem', { name: 'Erase' }).click()
+    await expect.element(screen.getByRole('dialog')).toBeVisible()
+  } finally {
+    await browserPage.viewport(innerWidth, innerHeight)
+  }
+})
+
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
   const erased: string[] = []
+  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
@@ -405,7 +426,14 @@ test('a member sends a confirmation request after confirming, and is told the em
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await screen.getByRole('button', { name: 'Send confirmation request' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Send confirmation request' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+  await screen
+    .getByRole('row', { name: /Email ada@example.com/ })
+    .getByRole('button', { name: 'Send confirmation request' })
+    .click()
   expect(asked).toEqual([])
   await screen
     .getByRole('dialog')
@@ -423,6 +451,7 @@ test('a contact with no email has no confirmation request', async () => {
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
+  await screen.getByRole('tab', { name: 'Channels' }).click()
   await expect.element(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Send confirmation request' }))
@@ -430,6 +459,7 @@ test('a contact with no email has no confirmation request', async () => {
 })
 
 test('exporting a contact saves the document under the filename the server suggested', async () => {
+  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
