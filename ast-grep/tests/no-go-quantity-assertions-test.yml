@@ -20,6 +20,13 @@ valid:
       _, err := contacts.Get(ctx, id)
       assert.True(t, ent.IsNotFound(err))
     }
+  - |
+    func FuzzRender(f *testing.F) {
+      f.Fuzz(func(t *testing.T, tmpl string) {
+        out, _ := Render(tmpl)
+        assert.LessOrEqual(t, len(out), MaxOutputBytes)
+      })
+    }
 invalid:
   - 'assert.Len(t, contacts, 1)'
   - 'require.Equal(t, 1, len(records))'

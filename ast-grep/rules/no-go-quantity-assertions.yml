@@ -25,6 +25,15 @@ utils:
           context: 'func f() { return $QUERY.Count($CTX) }'
           selector: call_expression
 rule:
+  # A fuzz target states properties of whatever the input produced: a bound on the size of the
+  # result is such a property, and there is no expected entity to select.
+  not:
+    inside:
+      stopBy: end
+      kind: call_expression
+      has:
+        field: function
+        regex: '\.Fuzz$'
   any:
     - kind: call_expression
       has:

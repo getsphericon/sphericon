@@ -16,8 +16,9 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   the calls and their arguments. A row count, collection length, call count or before/after delta
   cannot establish which entity changed. The same rule applies to a quantity saved in a variable
   or returned by a helper. A count returned as the operation's public result, such as a Segment's
-  audience size, may itself be asserted. The `no-go-quantity-assertions` and
-  `no-ts-quantity-assertions` rules enforce these checks.
+  audience size, may itself be asserted, against the figure the fixtures give. A fuzz target has no
+  expected entity, so a bound on the size of what the input produced is a property it may assert.
+  The `no-go-quantity-assertions` and `no-ts-quantity-assertions` rules enforce these checks.
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
   `check-blank`). Handle it; for the step after the work is done (closing a connection, shutting
   a server down, removing a temporary file) call `internal/kernel/cleanup`, which logs it. The functions
