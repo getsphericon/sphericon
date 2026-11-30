@@ -1539,7 +1539,6 @@ export default interface Resources {
       "smsTitle": "SMS",
       "smsWording": "Consent wording",
       "smsWordingHint": "The words the person agreed to.",
-      "tagFilter": "Tag",
       "tagsTitle": "Tags",
       "telegramBot": "Bot",
       "telegramBoundSince": "Bound since",

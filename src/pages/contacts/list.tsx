@@ -68,7 +68,7 @@ function TagFilter({
   const data = value && !names.includes(value) ? [value, ...names] : names
   return (
     <Select
-      w={240}
+      w={{ base: '48%', sm: 200 }}
       searchable
       clearable
       data={data}
@@ -106,49 +106,25 @@ function CountryFilter({
   )
 }
 
-function ActiveContactFilters({
-  country,
-  tag,
-  onRemove,
-  onClear,
-}: {
-  country: string | undefined
-  tag: string | undefined
-  onRemove: (field: 'country' | 'tag') => void
-  onClear: () => void
-}) {
+function ActiveContactFilters({ country, onClear }: { country: string; onClear: () => void }) {
   const { t } = useTranslation()
   const clearLabel = t(($) => $.contacts.clearFilters)
-  const filters = [
-    {
-      field: 'country',
-      label: t(($) => $.contacts.countryFilter),
-      value: countryOptions.find((option) => option.value === country)?.label ?? country,
-    },
-    { field: 'tag', label: t(($) => $.contacts.tagFilter), value: tag },
-  ] as const
+  const label = t(($) => $.contacts.countryFilter)
+  const value = countryOptions.find((option) => option.value === country)?.label ?? country
   return (
     <Group gap="xs" wrap="nowrap" flex="1 1 8rem" miw={0}>
       <Scroller flex={1} miw={0} controlSize={20}>
-        <Group gap="xs" wrap="nowrap">
-          {filters.map(
-            ({ field, label, value }) =>
-              value && (
-                <Pill
-                  key={field}
-                  withRemoveButton
-                  onRemove={() => onRemove(field)}
-                  removeButtonProps={{
-                    tabIndex: 0,
-                    'aria-hidden': false,
-                    'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
-                  }}
-                >
-                  {t(($) => $.contacts.activeFilter, { label, value })}
-                </Pill>
-              ),
-          )}
-        </Group>
+        <Pill
+          withRemoveButton
+          onRemove={onClear}
+          removeButtonProps={{
+            tabIndex: 0,
+            'aria-hidden': false,
+            'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
+          }}
+        >
+          {t(($) => $.contacts.activeFilter, { label, value })}
+        </Pill>
       </Scroller>
       <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
         <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
@@ -238,9 +214,11 @@ export function ContactsListPage() {
               <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
             </Group>
           ),
-          toolbar: (
-            <>
+          search: (
+            <Group gap="xs" wrap="nowrap">
               <TextInput
+                flex="1 1 auto"
+                miw={0}
                 value={search}
                 onChange={(event) => {
                   setSearch(event.currentTarget.value)
@@ -268,15 +246,13 @@ export function ContactsListPage() {
                 value={tag}
                 onChange={(next) => setFilter({ tag: next })}
               />
-              {(country || tag) && (
-                <ActiveContactFilters
-                  country={country}
-                  tag={tag}
-                  onRemove={(field) => setFilter({ [field]: undefined })}
-                  onClear={clearFilters}
-                />
-              )}
-            </>
+            </Group>
+          ),
+          toolbar: country && (
+            <ActiveContactFilters
+              country={country}
+              onClear={() => setFilter({ country: undefined })}
+            />
           ),
         }}
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
@@ -285,7 +261,7 @@ export function ContactsListPage() {
           filtered
             ? {
                 title: t(($) => $.contacts.noMatches),
-                action: !country && !tag && (
+                action: (
                   <Button variant="default" onClick={clearFilters}>
                     {t(($) => $.table.clearFilter)}
                   </Button>
