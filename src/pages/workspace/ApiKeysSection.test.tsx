@@ -52,7 +52,7 @@ test('creates a token and reveals the one-time secret', async () => {
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
 
-  await screen.getByRole('button', { name: 'Create token' }).click()
+  await screen.getByRole('button', { name: 'Add API key' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()
@@ -71,7 +71,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
 
-  await screen.getByRole('button', { name: 'Create token' }).click()
+  await screen.getByRole('button', { name: 'Add API key' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()
@@ -152,7 +152,7 @@ test('closing the modal drops the one-time secret', async () => {
   )
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
 
-  await screen.getByRole('button', { name: 'Create token' }).click()
+  await screen.getByRole('button', { name: 'Add API key' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()

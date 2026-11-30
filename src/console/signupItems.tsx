@@ -10,7 +10,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
@@ -21,6 +20,7 @@ import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { TableActions } from '../components/TableActions.tsx'
@@ -265,11 +265,11 @@ export function ConsoleSignupItemsPage() {
   const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={1}>{t(($) => $.console.signupItems.title)}</Title>
-        <Button onClick={open}>{t(($) => $.console.signupItems.add.submit)}</Button>
-      </Group>
-      <Text c="dimmed">{t(($) => $.console.signupItems.description)}</Text>
+      <PageHeader
+        title={t(($) => $.console.signupItems.title)}
+        add={<AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />}
+        description={t(($) => $.console.signupItems.description)}
+      />
       <TableActions queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}

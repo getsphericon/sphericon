@@ -2,6 +2,7 @@ import { Group, Menu, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -58,10 +59,12 @@ export function TemplatesListPage() {
         collection={t(($) => $.nav.templates)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.templates.addTemplate)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.templates.addTemplate)}
+              to={templatesCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
         }}
         empty={

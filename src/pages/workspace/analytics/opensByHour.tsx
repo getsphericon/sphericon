@@ -5,10 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
-import {
-  siteAnalyticsOpensByHourOptions,
-  siteAnalyticsOpensByHourQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsOpensByHourOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { zWeekday } from '../../../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
@@ -24,7 +21,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour))
 // Workspace time zone, for the section's window.
 export function OpensByHourPage() {
   return (
-    <ReportBoundary queryKeyFor={siteAnalyticsOpensByHourQueryKey}>
+    <ReportBoundary>
       <OpensByHourReport />
     </ReportBoundary>
   )

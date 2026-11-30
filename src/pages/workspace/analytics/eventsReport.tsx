@@ -22,7 +22,7 @@ export function EventsReportPage() {
   const { t } = useTranslation()
   return (
     <ReportBoundary
-      queryKeyFor={siteAnalyticsEventsQueryKey}
+      tableQueryKeyFor={siteAnalyticsEventsQueryKey}
       errorTitle={t(($) => $.analytics.events.loadError)}
     >
       <EventsReport />

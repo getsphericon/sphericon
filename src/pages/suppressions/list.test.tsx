@@ -103,7 +103,7 @@ test('adds a suppression', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Suppress' }).first().click()
+  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('blocked@example.com')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
@@ -126,7 +126,7 @@ test('adds a Telegram suppression by the user id', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Suppress' }).first().click()
+  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Channel').selectOptions('telegram')
   await dialog.getByLabelText(/^Telegram user id/).fill('123456789')
@@ -148,7 +148,7 @@ test('adds an SMS suppression by the phone number', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Suppress' }).first().click()
+  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Channel').selectOptions('sms')
   await dialog.getByLabelText(/^Phone number/).fill('+14155550132')
@@ -236,7 +236,7 @@ test('reports a create failure', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Suppress' }).first().click()
+  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('x@example.com')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
@@ -252,6 +252,8 @@ test('an empty list shows its heading, the count and the one action', async () =
     .element(screen.getByRole('heading', { name: 'Suppression list' }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
-  // The empty state's action has the label of the header's create button.
-  await expect.element(screen.getByRole('button', { name: 'Suppress' }).nth(1)).toBeInTheDocument()
+  // The empty state's action has the label of the header's add control.
+  await expect
+    .element(screen.getByRole('button', { name: 'Add suppression' }).nth(1))
+    .toBeInTheDocument()
 })

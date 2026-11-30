@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteCapturedMessagesDeleteMutation,
@@ -48,9 +47,6 @@ function CapturedMessage() {
       <Group justify="space-between" align="center">
         <Title order={1}>{message.subject}</Title>
         <Group>
-          <ButtonLink variant="default" to={capturedMessagesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.actions.back)}
-          </ButtonLink>
           <Button
             color="red"
             variant="light"

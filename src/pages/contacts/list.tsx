@@ -1,15 +1,6 @@
-import {
-  Button,
-  CloseButton,
-  Divider,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Text,
-} from '@mantine/core'
+import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -20,6 +11,7 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddMenu } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -194,33 +186,15 @@ export function ContactsListPage() {
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
-          inlineActions: true,
-          actions: (
-            <>
-              <Divider orientation="vertical" my={2} />
-              <Menu position="bottom-start">
-                <Menu.Target>
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    c="var(--mantine-color-text)"
-                    size="compact-sm"
-                    fw={500}
-                    rightSection={<IconPlus size={14} aria-hidden />}
-                  >
-                    {t(($) => $.actions.add)}
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
-                  {can(workspace, 'contacts:import') && (
-                    <Menu.Item onClick={() => showImport('new')}>
-                      {t(($) => $.contacts.importCsv)}
-                    </Menu.Item>
-                  )}
-                </Menu.Dropdown>
-              </Menu>
-            </>
+          add: (
+            <AddMenu label={t(($) => $.contacts.addContacts)}>
+              <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
+              {can(workspace, 'contacts:import') && (
+                <Menu.Item onClick={() => showImport('new')}>
+                  {t(($) => $.contacts.importCsv)}
+                </Menu.Item>
+              )}
+            </AddMenu>
           ),
           tableActions: can(workspace, 'contacts:export') && (
             <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>

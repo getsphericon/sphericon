@@ -23,7 +23,6 @@ import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { contactName } from '../../utils/contactName.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
@@ -74,9 +73,6 @@ function SegmentDetail() {
               {t(($) => $.actions.edit)}
             </ButtonLink>
           )}
-          <ButtonLink variant="subtle" to={segmentsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.actions.back)}
-          </ButtonLink>
         </Group>
       </Group>
 

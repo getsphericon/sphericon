@@ -11,6 +11,7 @@ import { draftState } from '../../components/draftState.ts'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -265,7 +266,7 @@ export function AutomationsListPage() {
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{
-          actions: <Button onClick={openCreate}>{t(($) => $.automations.addAutomation)}</Button>,
+          add: <AddButton label={t(($) => $.automations.addAutomation)} onClick={openCreate} />,
           view: (
             <ArchiveViewControl
               archived={archived}

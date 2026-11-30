@@ -21,7 +21,7 @@ export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (
     <ReportBoundary
-      queryKeyFor={siteAnalyticsDeliverabilityQueryKey}
+      tableQueryKeyFor={siteAnalyticsDeliverabilityQueryKey}
       errorTitle={t(($) => $.analytics.deliverability.loadError)}
     >
       <DeliverabilityReport />

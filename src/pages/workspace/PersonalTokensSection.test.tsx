@@ -64,7 +64,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Create personal token' }).click()
+  await screen.getByRole('button', { name: 'Add personal token' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('checkbox', { name: 'read' }).click()

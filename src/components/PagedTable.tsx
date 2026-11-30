@@ -1,4 +1,4 @@
-import { EmptyState, Group, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
+import { EmptyState, Group, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -12,6 +12,7 @@ import { usePaginationText } from '../hooks/usePaginationText.ts'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
+import { PageHeader } from './PageHeader.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
 import { TableActions } from './TableActions.tsx'
@@ -48,9 +49,9 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   // Opens the clicked row; the rows then highlight on hover.
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
-  // collection's name is the page title with `actions` (the create button) at its right, so the
-  // table does not repeat the title. The view and search share the table toolbar.
-  pageHeader?: PageHeader
+  // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddMenu) beside
+  // it, so the table does not repeat the title. The view and search share the table toolbar.
+  pageHeader?: PageHeaderSlots
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
   sort?: Sort
@@ -63,9 +64,8 @@ interface Sort {
   onChange: (column: string, direction: SortDirection) => void
 }
 
-interface PageHeader {
-  inlineActions?: boolean
-  actions?: ReactNode
+interface PageHeaderSlots {
+  add?: ReactNode
   tableActions?: ReactNode
   draft?: string
   onClearDraft?: () => void
@@ -167,7 +167,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows above the table. A full-page list puts its page header first, the collection's name as
-// the title and the actions at its right, then its toolbar beside the Actions menu. Embedded lists
+// the title and the add control beside it, then its toolbar beside the Actions menu. Embedded lists
 // name the collection where the toolbar goes.
 function PagedTableHeader({
   collection,
@@ -176,24 +176,14 @@ function PagedTableHeader({
   queryKey,
 }: {
   collection: string
-  pageHeader: PageHeader | undefined
+  pageHeader: PageHeaderSlots | undefined
   refreshedAt: string | null
   queryKey: QueryKey
 }) {
   const { t } = useTranslation()
   return (
     <>
-      {pageHeader ? (
-        // The page's title stands apart from the toolbar and the table under it.
-        <Group
-          justify={pageHeader.inlineActions ? 'flex-start' : 'space-between'}
-          align="center"
-          mb="md"
-        >
-          <Title order={1}>{collection}</Title>
-          {pageHeader.actions}
-        </Group>
-      ) : null}
+      {pageHeader ? <PageHeader title={collection} add={pageHeader.add} /> : null}
       <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
         {(pageHeader?.view || pageHeader?.search) && (
           <Group gap="xs" w={{ base: pageHeader.search ? '100%' : 'auto', sm: 'auto' }}>
