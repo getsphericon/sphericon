@@ -20,7 +20,6 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -36,7 +35,6 @@ import { zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as destinationRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
@@ -77,16 +75,13 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <AnchorLink to={destinationRoute.to} params={{ workspaceId }}>
-          {t(($) => $.settings.members.membersTitle)}
-        </AnchorLink>
-        {canManage ? (
+      {canManage ? (
+        <Group justify="flex-end" mb="sm">
           <Button size="xs" onClick={openInvite}>
             {t(($) => $.settings.members.invite)}
           </Button>
-        ) : null}
-      </Group>
+        </Group>
+      ) : null}
 
       <QueryBoundary
         fallback={<TableSkeleton />}

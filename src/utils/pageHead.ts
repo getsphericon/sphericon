@@ -15,9 +15,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': i18n.t(
     ($) => $.settings.integrations.credentials.open,
   ),
-  '/workspaces/$workspaceId/settings/team/invitations': i18n.t(
-    ($) => $.settings.members.invitationsTitle,
-  ),
   '/workspaces/$workspaceId/contacts/$contactId/events': i18n.t(($) => $.contacts.eventsTitle),
   '/workspaces/$workspaceId/contacts/$contactId/channels': i18n.t(($) => $.contacts.channelsTitle),
   '/login/second-factor': i18n.t(($) => $.login.secondStepTitle),

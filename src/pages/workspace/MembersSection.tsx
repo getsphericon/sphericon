@@ -1,10 +1,9 @@
-import { Box, Title, EmptyState, Group, Menu, Select } from '@mantine/core'
+import { EmptyState, Group, Menu, Select } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -19,7 +18,6 @@ import { zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as destinationRoute } from '../../routes/workspaces/$workspaceId/settings/team_/invitations.tsx'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
@@ -61,34 +59,23 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.members.title)}</Title>
-        <AnchorLink to={destinationRoute.to} params={{ workspaceId }}>
-          {t(($) => $.settings.members.invitationsTitle)}
-        </AnchorLink>
-      </Group>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.members.loadError)}
-      >
-        <MembersTable
-          workspaceId={workspaceId}
-          canManage={canManage}
-          canResetSecondFactor={canResetSecondFactor}
-          roleChange={
-            roleMutation.isPending
-              ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
-              : null
-          }
-          onChangeRole={(id, role) =>
-            roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
-          }
-          onResetSecondFactor={onResetSecondFactor}
-          onRemove={onRemove}
-        />
-      </QueryBoundary>
-    </Box>
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <MembersTable
+        workspaceId={workspaceId}
+        canManage={canManage}
+        canResetSecondFactor={canResetSecondFactor}
+        roleChange={
+          roleMutation.isPending
+            ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
+            : null
+        }
+        onChangeRole={(id, role) =>
+          roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
+        }
+        onResetSecondFactor={onResetSecondFactor}
+        onRemove={onRemove}
+      />
+    </QueryBoundary>
   )
 }
 function MembersTable({

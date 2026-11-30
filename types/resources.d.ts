@@ -2709,7 +2709,6 @@ export default interface Resources {
         "inviteUrlNotice": "Copy this invite link — you can also share it directly.",
         "loadError": "Failed to load members",
         "membersEmpty": "No members yet",
-        "membersTitle": "Members",
         "nameHeader": "Name",
         "remove": "Remove",
         "removeConfirmDescription": "They will immediately lose access to this workspace.",

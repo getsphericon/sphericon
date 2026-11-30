@@ -10,6 +10,7 @@ import {
   handleSiteMembershipsResetSecondFactor,
   handleSiteMembershipsUpdate,
   handleSiteUserGetMe,
+  handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   Permission,
@@ -17,12 +18,15 @@ import type {
   SiteMembershipResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
 import { MembersSection } from './MembersSection.tsx'
+import { TeamPage } from './settings/team.tsx'
 
 // The Workspace as the signed-in User sees it: managing the members needs members:manage and
 // resetting a Second factor second_factor:manage.
@@ -69,14 +73,19 @@ const me = () => handleSiteUserGetMe({ body: ME })
 const members = () => [me(), handleSiteMembershipsList({ body: [member] })]
 const invites = (items: SiteInvitationResource[]) => handleSiteInvitationsList({ body: items })
 
-test('lists members and pending invitations', async () => {
-  worker.use(...members(), invites([invitation]))
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+test('switches between members and pending invitations on the team page', async () => {
+  worker.use(handleSiteWorkspacesList({ body: [workspace] }), ...members(), invites([invitation]))
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
 
-  await expect.element(screen.getByText('ann@example.com')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: /Pending invitations/ }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/team/invitations')
+  await expect.element(screen.getByText(member.email)).toBeVisible()
+  await screen.getByRole('tab', { name: 'Pending invitations' }).click()
+  await expect.element(screen.getByText(invitation.email)).toBeVisible()
+  await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Members' }).click()
+  await expect.element(screen.getByText(member.email)).toBeVisible()
 })
 
 test('labels how a member got in', async () => {
