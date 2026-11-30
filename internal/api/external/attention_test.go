@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -65,4 +66,18 @@ func TestAttentionGetRequiresItsReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).AttentionGet(t.Context())
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
+
+func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	client := env.ExternalScoped(t, apitokens.ScopeAttentionRead)
+	before, err := client.AttentionGet(ctx)
+	require.NoError(t, err)
+	now := env.FixturesNow()
+	env.SuspendWorkspace(ctx, fixtures.AcmeID, now)
+	env.ExtendHold(ctx, fixtures.AcmeID, fixtures.HoldAcmeLapsedID, now.Add(time.Hour))
+	after, err := client.AttentionGet(ctx)
+	require.NoError(t, err)
+	require.ElementsMatch(t, before.Items, after.Items)
 }

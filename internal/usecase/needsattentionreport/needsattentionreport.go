@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -166,6 +167,7 @@ func (i Item) severity() Severity {
 
 // UseCase reads the items and observes changes for subscribed Webhook endpoints.
 type UseCase struct {
+	holds       *holds.Holds
 	endpoints   *webhookendpoints.Module
 	bus         *events.Bus
 	now         func() time.Time
@@ -180,10 +182,10 @@ type UseCase struct {
 // run, out is the send path, whose Preflight says whether an Automation's email step could send
 // now and whose SendCapStatus says which Send cap applies (ADR 0067), catalogue counts what the
 // Broadcasts draw from the Send cap, senders reads the active Automations that send, limits reads
-// the Provider limit's 24-hour usage, and now is the Instance clock. The endpoints record
-// observations in a transaction of the bus.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, limits *providerlimit.Module, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
-	return &UseCase{endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, limits: limits}
+// the Provider limit's 24-hour usage, and now is the Instance clock. The observer reads Workspace standing from holds and records observations
+// with endpoints in a transaction of the bus.
+func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, limits *providerlimit.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
+	return &UseCase{holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, limits: limits}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a

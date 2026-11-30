@@ -52868,6 +52868,7 @@ type HoldMutation struct {
 	reason_code      *string
 	message          *string
 	action_url       *string
+	reactivated_at   *time.Time
 	expires_at       *time.Time
 	set_by           *string
 	clearedFields    map[string]struct{}
@@ -53247,6 +53248,55 @@ func (m *HoldMutation) ResetActionURL() {
 	delete(m.clearedFields, hold.FieldActionURL)
 }
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (m *HoldMutation) SetReactivatedAt(t time.Time) {
+	m.reactivated_at = &t
+}
+
+// ReactivatedAt returns the value of the "reactivated_at" field in the mutation.
+func (m *HoldMutation) ReactivatedAt() (r time.Time, exists bool) {
+	v := m.reactivated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReactivatedAt returns the old "reactivated_at" field's value of the Hold entity.
+// If the Hold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HoldMutation) OldReactivatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReactivatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReactivatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReactivatedAt: %w", err)
+	}
+	return oldValue.ReactivatedAt, nil
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (m *HoldMutation) ClearReactivatedAt() {
+	m.reactivated_at = nil
+	m.clearedFields[hold.FieldReactivatedAt] = struct{}{}
+}
+
+// ReactivatedAtCleared returns if the "reactivated_at" field was cleared in this mutation.
+func (m *HoldMutation) ReactivatedAtCleared() bool {
+	_, ok := m.clearedFields[hold.FieldReactivatedAt]
+	return ok
+}
+
+// ResetReactivatedAt resets all changes to the "reactivated_at" field.
+func (m *HoldMutation) ResetReactivatedAt() {
+	m.reactivated_at = nil
+	delete(m.clearedFields, hold.FieldReactivatedAt)
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (m *HoldMutation) SetExpiresAt(t time.Time) {
 	m.expires_at = &t
@@ -53380,7 +53430,7 @@ func (m *HoldMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HoldMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, hold.FieldCreatedAt)
 	}
@@ -53401,6 +53451,9 @@ func (m *HoldMutation) Fields() []string {
 	}
 	if m.action_url != nil {
 		fields = append(fields, hold.FieldActionURL)
+	}
+	if m.reactivated_at != nil {
+		fields = append(fields, hold.FieldReactivatedAt)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, hold.FieldExpiresAt)
@@ -53430,6 +53483,8 @@ func (m *HoldMutation) Field(name string) (ent.Value, bool) {
 		return m.Message()
 	case hold.FieldActionURL:
 		return m.ActionURL()
+	case hold.FieldReactivatedAt:
+		return m.ReactivatedAt()
 	case hold.FieldExpiresAt:
 		return m.ExpiresAt()
 	case hold.FieldSetBy:
@@ -53457,6 +53512,8 @@ func (m *HoldMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldMessage(ctx)
 	case hold.FieldActionURL:
 		return m.OldActionURL(ctx)
+	case hold.FieldReactivatedAt:
+		return m.OldReactivatedAt(ctx)
 	case hold.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case hold.FieldSetBy:
@@ -53519,6 +53576,13 @@ func (m *HoldMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActionURL(v)
 		return nil
+	case hold.FieldReactivatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReactivatedAt(v)
+		return nil
 	case hold.FieldExpiresAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -53569,6 +53633,9 @@ func (m *HoldMutation) ClearedFields() []string {
 	if m.FieldCleared(hold.FieldActionURL) {
 		fields = append(fields, hold.FieldActionURL)
 	}
+	if m.FieldCleared(hold.FieldReactivatedAt) {
+		fields = append(fields, hold.FieldReactivatedAt)
+	}
 	return fields
 }
 
@@ -53585,6 +53652,9 @@ func (m *HoldMutation) ClearField(name string) error {
 	switch name {
 	case hold.FieldActionURL:
 		m.ClearActionURL()
+		return nil
+	case hold.FieldReactivatedAt:
+		m.ClearReactivatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Hold nullable field %s", name)
@@ -53614,6 +53684,9 @@ func (m *HoldMutation) ResetField(name string) error {
 		return nil
 	case hold.FieldActionURL:
 		m.ResetActionURL()
+		return nil
+	case hold.FieldReactivatedAt:
+		m.ResetReactivatedAt()
 		return nil
 	case hold.FieldExpiresAt:
 		m.ResetExpiresAt()

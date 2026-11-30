@@ -3,6 +3,7 @@ package needsattentionreport
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -43,6 +44,22 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]events.Attentio
 			change.StartedAt = *item.Since
 		}
 		blocked = append(blocked, change)
+	}
+	standing, err := m.holds.Standing(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	addStanding := func(kind string, start time.Time) {
+		blocked = append(blocked, events.AttentionChange{
+			WorkspaceID: s.WorkspaceID(), Kind: kind, ObjectType: "workspace",
+			ObjectID: standing.WorkspacePublicID, StartedAt: start,
+		})
+	}
+	if standing.SuspendedAt != nil {
+		addStanding("workspaceSuspended", *standing.SuspendedAt)
+	}
+	if start := standing.StaffSince(); !start.IsZero() {
+		addStanding("staffHold", start)
 	}
 	return blocked, nil
 }

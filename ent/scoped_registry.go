@@ -2508,6 +2508,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ActionURL != nil {
 					b.SetActionURL(*src.ActionURL)
 				}
+				if src.ReactivatedAt != nil {
+					b.SetReactivatedAt(*src.ReactivatedAt)
+				}
 				b.SetExpiresAt(src.ExpiresAt)
 				b.SetSetBy(src.SetBy)
 				created, err := b.Save(ctx)

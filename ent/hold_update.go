@@ -98,6 +98,26 @@ func (_u *HoldUpdate) ClearActionURL() *HoldUpdate {
 	return _u
 }
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (_u *HoldUpdate) SetReactivatedAt(v time.Time) *HoldUpdate {
+	_u.mutation.SetReactivatedAt(v)
+	return _u
+}
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (_u *HoldUpdate) SetNillableReactivatedAt(v *time.Time) *HoldUpdate {
+	if v != nil {
+		_u.SetReactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (_u *HoldUpdate) ClearReactivatedAt() *HoldUpdate {
+	_u.mutation.ClearReactivatedAt()
+	return _u
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_u *HoldUpdate) SetExpiresAt(v time.Time) *HoldUpdate {
 	_u.mutation.SetExpiresAt(v)
@@ -234,6 +254,12 @@ func (_u *HoldUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ActionURLCleared() {
 		_spec.ClearField(hold.FieldActionURL, field.TypeString)
 	}
+	if value, ok := _u.mutation.ReactivatedAt(); ok {
+		_spec.SetField(hold.FieldReactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReactivatedAtCleared() {
+		_spec.ClearField(hold.FieldReactivatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)
 	}
@@ -356,6 +382,26 @@ func (_u *HoldUpdateOne) SetNillableActionURL(v *string) *HoldUpdateOne {
 // ClearActionURL clears the value of the "action_url" field.
 func (_u *HoldUpdateOne) ClearActionURL() *HoldUpdateOne {
 	_u.mutation.ClearActionURL()
+	return _u
+}
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (_u *HoldUpdateOne) SetReactivatedAt(v time.Time) *HoldUpdateOne {
+	_u.mutation.SetReactivatedAt(v)
+	return _u
+}
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (_u *HoldUpdateOne) SetNillableReactivatedAt(v *time.Time) *HoldUpdateOne {
+	if v != nil {
+		_u.SetReactivatedAt(*v)
+	}
+	return _u
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (_u *HoldUpdateOne) ClearReactivatedAt() *HoldUpdateOne {
+	_u.mutation.ClearReactivatedAt()
 	return _u
 }
 
@@ -524,6 +570,12 @@ func (_u *HoldUpdateOne) sqlSave(ctx context.Context) (_node *Hold, err error) {
 	}
 	if _u.mutation.ActionURLCleared() {
 		_spec.ClearField(hold.FieldActionURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReactivatedAt(); ok {
+		_spec.SetField(hold.FieldReactivatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReactivatedAtCleared() {
+		_spec.ClearField(hold.FieldReactivatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)

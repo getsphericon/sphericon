@@ -89,6 +89,20 @@ func (_c *HoldCreate) SetNillableActionURL(v *string) *HoldCreate {
 	return _c
 }
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (_c *HoldCreate) SetReactivatedAt(v time.Time) *HoldCreate {
+	_c.mutation.SetReactivatedAt(v)
+	return _c
+}
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (_c *HoldCreate) SetNillableReactivatedAt(v *time.Time) *HoldCreate {
+	if v != nil {
+		_c.SetReactivatedAt(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *HoldCreate) SetExpiresAt(v time.Time) *HoldCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -263,6 +277,10 @@ func (_c *HoldCreate) createSpec() (*Hold, *sqlgraph.CreateSpec) {
 		_spec.SetField(hold.FieldActionURL, field.TypeString, value)
 		_node.ActionURL = &value
 	}
+	if value, ok := _c.mutation.ReactivatedAt(); ok {
+		_spec.SetField(hold.FieldReactivatedAt, field.TypeTime, value)
+		_node.ReactivatedAt = &value
+	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)
 		_node.ExpiresAt = value
@@ -403,6 +421,24 @@ func (u *HoldUpsert) UpdateActionURL() *HoldUpsert {
 // ClearActionURL clears the value of the "action_url" field.
 func (u *HoldUpsert) ClearActionURL() *HoldUpsert {
 	u.SetNull(hold.FieldActionURL)
+	return u
+}
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (u *HoldUpsert) SetReactivatedAt(v time.Time) *HoldUpsert {
+	u.Set(hold.FieldReactivatedAt, v)
+	return u
+}
+
+// UpdateReactivatedAt sets the "reactivated_at" field to the value that was provided on create.
+func (u *HoldUpsert) UpdateReactivatedAt() *HoldUpsert {
+	u.SetExcluded(hold.FieldReactivatedAt)
+	return u
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (u *HoldUpsert) ClearReactivatedAt() *HoldUpsert {
+	u.SetNull(hold.FieldReactivatedAt)
 	return u
 }
 
@@ -558,6 +594,27 @@ func (u *HoldUpsertOne) UpdateActionURL() *HoldUpsertOne {
 func (u *HoldUpsertOne) ClearActionURL() *HoldUpsertOne {
 	return u.Update(func(s *HoldUpsert) {
 		s.ClearActionURL()
+	})
+}
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (u *HoldUpsertOne) SetReactivatedAt(v time.Time) *HoldUpsertOne {
+	return u.Update(func(s *HoldUpsert) {
+		s.SetReactivatedAt(v)
+	})
+}
+
+// UpdateReactivatedAt sets the "reactivated_at" field to the value that was provided on create.
+func (u *HoldUpsertOne) UpdateReactivatedAt() *HoldUpsertOne {
+	return u.Update(func(s *HoldUpsert) {
+		s.UpdateReactivatedAt()
+	})
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (u *HoldUpsertOne) ClearReactivatedAt() *HoldUpsertOne {
+	return u.Update(func(s *HoldUpsert) {
+		s.ClearReactivatedAt()
 	})
 }
 
@@ -883,6 +940,27 @@ func (u *HoldUpsertBulk) UpdateActionURL() *HoldUpsertBulk {
 func (u *HoldUpsertBulk) ClearActionURL() *HoldUpsertBulk {
 	return u.Update(func(s *HoldUpsert) {
 		s.ClearActionURL()
+	})
+}
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (u *HoldUpsertBulk) SetReactivatedAt(v time.Time) *HoldUpsertBulk {
+	return u.Update(func(s *HoldUpsert) {
+		s.SetReactivatedAt(v)
+	})
+}
+
+// UpdateReactivatedAt sets the "reactivated_at" field to the value that was provided on create.
+func (u *HoldUpsertBulk) UpdateReactivatedAt() *HoldUpsertBulk {
+	return u.Update(func(s *HoldUpsert) {
+		s.UpdateReactivatedAt()
+	})
+}
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (u *HoldUpsertBulk) ClearReactivatedAt() *HoldUpsertBulk {
+	return u.Update(func(s *HoldUpsert) {
+		s.ClearReactivatedAt()
 	})
 }
 

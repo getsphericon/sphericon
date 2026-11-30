@@ -49422,6 +49422,24 @@ func (x *HoldScopedCreate) SetNillableActionURL(v *string) *HoldScopedCreate {
 
 const RoleOf_HoldScopedCreate_SetNillableActionURL = RoleStep
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedCreate) SetReactivatedAt(v time.Time) *HoldScopedCreate {
+	x.set = append(x.set, func(b *HoldCreate) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedCreate) SetNillableReactivatedAt(v *time.Time) *HoldScopedCreate {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetNillableReactivatedAt = RoleStep
+
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedCreate) SetExpiresAt(v time.Time) *HoldScopedCreate {
 	x.set = append(x.set, func(b *HoldCreate) { b.SetExpiresAt(v) })
@@ -49626,6 +49644,30 @@ func (u *HoldScopedUpsert) ClearActionURL() *HoldScopedUpsert {
 }
 
 const RoleOf_HoldScopedUpsert_ClearActionURL = RoleStep
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (u *HoldScopedUpsert) SetReactivatedAt(v time.Time) *HoldScopedUpsert {
+	u.u.Set(hold.FieldReactivatedAt, v)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_SetReactivatedAt = RoleStep
+
+// UpdateReactivatedAt sets the "reactivated_at" field to the value that was provided on create.
+func (u *HoldScopedUpsert) UpdateReactivatedAt() *HoldScopedUpsert {
+	u.u.SetExcluded(hold.FieldReactivatedAt)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_UpdateReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (u *HoldScopedUpsert) ClearReactivatedAt() *HoldScopedUpsert {
+	u.u.SetNull(hold.FieldReactivatedAt)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_ClearReactivatedAt = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
 func (u *HoldScopedUpsert) SetExpiresAt(v time.Time) *HoldScopedUpsert {
@@ -49922,6 +49964,32 @@ func (x *HoldScopedUpdateOne) ClearActionURL() *HoldScopedUpdateOne {
 
 const RoleOf_HoldScopedUpdateOne_ClearActionURL = RoleStep
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedUpdateOne) SetReactivatedAt(v time.Time) *HoldScopedUpdateOne {
+	x.set = append(x.set, func(b *HoldUpdateOne) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedUpdateOne) SetNillableReactivatedAt(v *time.Time) *HoldScopedUpdateOne {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_SetNillableReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (x *HoldScopedUpdateOne) ClearReactivatedAt() *HoldScopedUpdateOne {
+	x.set = append(x.set, func(b *HoldUpdateOne) { b.ClearReactivatedAt() })
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_ClearReactivatedAt = RoleStep
+
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedUpdateOne) SetExpiresAt(v time.Time) *HoldScopedUpdateOne {
 	x.set = append(x.set, func(b *HoldUpdateOne) { b.SetExpiresAt(v) })
@@ -50110,6 +50178,32 @@ func (x *HoldScopedUpdate) ClearActionURL() *HoldScopedUpdate {
 }
 
 const RoleOf_HoldScopedUpdate_ClearActionURL = RoleStep
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedUpdate) SetReactivatedAt(v time.Time) *HoldScopedUpdate {
+	x.set = append(x.set, func(b *HoldUpdate) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedUpdate) SetNillableReactivatedAt(v *time.Time) *HoldScopedUpdate {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_SetNillableReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (x *HoldScopedUpdate) ClearReactivatedAt() *HoldScopedUpdate {
+	x.set = append(x.set, func(b *HoldUpdate) { b.ClearReactivatedAt() })
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_ClearReactivatedAt = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedUpdate) SetExpiresAt(v time.Time) *HoldScopedUpdate {

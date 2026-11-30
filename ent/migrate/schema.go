@@ -2315,6 +2315,7 @@ var (
 		{Name: "reason_code", Type: field.TypeString},
 		{Name: "message", Type: field.TypeString},
 		{Name: "action_url", Type: field.TypeString, Nullable: true},
+		{Name: "reactivated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "set_by", Type: field.TypeString},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -2327,7 +2328,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "holds_workspaces_holds",
-				Columns:    []*schema.Column{HoldsColumns[9]},
+				Columns:    []*schema.Column{HoldsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2336,7 +2337,7 @@ var (
 			{
 				Name:    "holds_workspace_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{HoldsColumns[9], HoldsColumns[3]},
+				Columns: []*schema.Column{HoldsColumns[10], HoldsColumns[3]},
 			},
 		},
 	}

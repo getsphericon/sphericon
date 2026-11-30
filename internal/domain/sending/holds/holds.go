@@ -46,6 +46,8 @@ const KeyPendingDeletion = "pending_deletion"
 // (glossary: Workspace suspension and Staff hold are independent reasons). Reason names
 // the one a send reports, in priority order: deletion, suspension, Staff holds.
 type Standing struct {
+	// WorkspacePublicID identifies the Workspace whose standing was read.
+	WorkspacePublicID string
 	// Deletion is the pending-deletion Hold of a deleted Workspace, nil for a live one.
 	// It is not a row: Workspace deletion is its own source and lifts on restore. It
 	// lasts to the erase date, the end of the window.
@@ -54,6 +56,21 @@ type Standing struct {
 	SuspendedAt *time.Time
 	// Staff are the active Staff holds by key: none without the `staff` license.
 	Staff []*ent.Hold
+}
+
+// StaffSince is the earliest start among the current Staff holds, zero when none is active.
+func (st Standing) StaffSince() time.Time {
+	var earliest time.Time
+	for _, hold := range st.Staff {
+		start := hold.CreatedAt
+		if hold.ReactivatedAt != nil {
+			start = *hold.ReactivatedAt
+		}
+		if earliest.IsZero() || start.Before(earliest) {
+			earliest = start
+		}
+	}
+	return earliest
 }
 
 // Reason is the reason a send is Held, "" when the Workspace may send.
@@ -83,7 +100,7 @@ func (st Standing) Holds() []*ent.Hold {
 // ignored when staffHonoured is false (the `staff` license): deletion and suspension
 // still count.
 func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standing {
-	st := Standing{SuspendedAt: ws.SuspendedAt}
+	st := Standing{WorkspacePublicID: ws.PublicID, SuspendedAt: ws.SuspendedAt}
 	if ws.DiscardedAt != nil {
 		st.Deletion = &ent.Hold{
 			Key:        KeyPendingDeletion,

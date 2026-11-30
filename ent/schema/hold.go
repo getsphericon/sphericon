@@ -46,6 +46,9 @@ func (Hold) Fields() []ent.Field {
 		field.String("action_url").
 			Optional().
 			Nillable(),
+		// An expired hold renewed under the same key begins a new continuous hold.
+		field.Time("reactivated_at").Optional().Nillable().
+			Annotations(Attribute("dates the start of the current Staff hold after a lapse")),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)),
 		// The name of the Service credential that last set it.
