@@ -10,7 +10,6 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { siteSkippedEntriesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -90,15 +89,6 @@ export function SkippedEntriesPage() {
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
         collection={t(($) => $.automations.skippedEntriesTitle)}
         pageHeader={{
-          actions: (
-            <ButtonLink
-              variant="subtle"
-              to={automationsDetailRoute.to}
-              params={{ workspaceId, automationId }}
-            >
-              {t(($) => $.actions.back)}
-            </ButtonLink>
-          ),
           draft: search,
           onClearDraft: clearDraft,
           search: (

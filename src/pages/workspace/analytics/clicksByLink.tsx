@@ -44,7 +44,7 @@ function OwnerLink({ workspaceId, owner }: { workspaceId: string; owner: SiteAna
 // section's window, split by the Broadcast or Automation that carried it.
 export function ClicksByLinkPage() {
   return (
-    <ReportBoundary queryKeyFor={siteAnalyticsClicksByLinkQueryKey}>
+    <ReportBoundary tableQueryKeyFor={siteAnalyticsClicksByLinkQueryKey}>
       <ClicksByLinkReport />
     </ReportBoundary>
   )

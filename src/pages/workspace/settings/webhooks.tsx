@@ -1,7 +1,7 @@
-import { Button } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
+import { AddButton } from '../../../components/PageHeader.tsx'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { WebhooksSection } from '../WebhooksSection.tsx'
@@ -18,9 +18,9 @@ export function WebhooksPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.nav.webhooks)}
-      renderActions={(workspace) =>
+      renderAdd={(workspace) =>
         can(workspace, 'webhooks:manage') && (
-          <Button onClick={open}>{t(($) => $.settings.webhooks.create)}</Button>
+          <AddButton label={t(($) => $.settings.webhooks.create)} onClick={open} />
         )
       }
     >

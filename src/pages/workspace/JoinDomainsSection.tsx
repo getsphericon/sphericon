@@ -11,7 +11,6 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -19,6 +18,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -193,14 +193,13 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.joinDomains.title)}
-      </Title>
+      <PageHeader
+        order={4}
+        title={t(($) => $.joinDomains.title)}
+        add={<AddButton label={t(($) => $.joinDomains.add)} onClick={openAdd} />}
+        description={t(($) => $.joinDomains.description)}
+      />
       <Stack gap="sm">
-        <Text c="dimmed" size="sm">
-          {t(($) => $.joinDomains.description)}
-        </Text>
-
         <Switch
           label={t(($) => $.joinDomains.switchLabel)}
           description={t(($) => $.joinDomains.switchDescription)}
@@ -224,10 +223,6 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
             onRemove={onRemove}
           />
         </QueryBoundary>
-
-        <Group>
-          <Button onClick={openAdd}>{t(($) => $.joinDomains.add)}</Button>
-        </Group>
       </Stack>
 
       <Modal opened={addOpened} onClose={closeAdd} title={t(($) => $.joinDomains.add)}>

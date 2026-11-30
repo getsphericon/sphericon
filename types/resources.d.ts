@@ -344,7 +344,7 @@ export default interface Resources {
       "websiteUrl": "https://getsphericon.com"
     },
     "automations": {
-      "addAutomation": "Create automation",
+      "addAutomation": "Add automation",
       "addPath": "Add path",
       "applyTagNodeDescription": "Add a tag to the contact.",
       "awaitedWarning": {
@@ -687,7 +687,7 @@ export default interface Resources {
       "websiteUrlLabel": "Website"
     },
     "broadcasts": {
-      "addBroadcast": "New broadcast",
+      "addBroadcast": "Add broadcast",
       "audience": {
         "all": "Audience: all contacts",
         "copied": "Its audience is the segment's conditions as they were when it was scheduled or sent: editing the segment since changes nothing for it.",
@@ -1212,7 +1212,6 @@ export default interface Resources {
           "time": "Time",
           "title": "Audit log"
         },
-        "back": "All workspaces",
         "detailsTitle": "Details",
         "holds": {
           "empty": "No active holds.",
@@ -1484,6 +1483,7 @@ export default interface Resources {
     },
     "contacts": {
       "addContact": "Add contact",
+      "addContacts": "Add contacts",
       "addManually": "Add manually",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
@@ -2204,7 +2204,7 @@ export default interface Resources {
       "actionsHint": "Run in order each time the rule fires.",
       "actionsLabel": "Actions",
       "addAction": "Add action",
-      "addRule": "New rule",
+      "addRule": "Add rule",
       "conditionHint": "Leave empty to fire for every contact.",
       "conditionLabel": "Only for contacts who match",
       "createTitle": "New rule",
@@ -2547,6 +2547,7 @@ export default interface Resources {
       "installStatusTitle": "Installation status",
       "installStatusWaiting": "Waiting for the first event…",
       "integrations": {
+        "add": "Add integration",
         "advanced": "Advanced settings",
         "back": "Back",
         "carrierRegistration": "Registering your SMS sender with carriers is yours to do in Twilio: US 10DLC brand and campaign, toll-free verification, short codes, operator contracts in other countries. sphericon does not check it.",
@@ -2721,6 +2722,7 @@ export default interface Resources {
         "guideLink": "Other ways to connect"
       },
       "members": {
+        "add": "Add member",
         "emailLabel": "Email",
         "expires": "Expires",
         "invitationsEmpty": "No pending invitations",
@@ -2771,6 +2773,7 @@ export default interface Resources {
       },
       "nodeSdkLink": "Node SDK (@sphericon/node)",
       "personalTokens": {
+        "add": "Add personal token",
         "create": "Create personal token",
         "createError": "Failed to create the personal token",
         "created": "Created",
@@ -2955,6 +2958,7 @@ export default interface Resources {
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
       "timezoneLabel": "Time zone",
       "tokens": {
+        "add": "Add API key",
         "create": "Create token",
         "createError": "Failed to create token",
         "created": "Created",
@@ -3229,6 +3233,7 @@ export default interface Resources {
       "tooLong": "Too long: a text may take {{limit, number}} characters in {{encoding}}. Shorten it to save."
     },
     "suppressions": {
+      "addSuppression": "Add suppression",
       "channelEmail": "Email",
       "channelLabel": "Channel",
       "channelSms": "SMS",
@@ -3321,7 +3326,7 @@ export default interface Resources {
       "whatText": "a message"
     },
     "templates": {
-      "addTemplate": "New template",
+      "addTemplate": "Add template",
       "createTitle": "New template",
       "editTitle": "Edit template",
       "nameLabel": "Name",

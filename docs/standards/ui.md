@@ -31,6 +31,33 @@ restored position. Keep focus in place on initial load and when only a filter or
 Honor the system's reduced-motion preference in component and route transitions. Keep an action's
 error toast available until dismissed. A success toast closes after the usual delay.
 
+## Page header
+
+[Header](https://cloudscape.design/components/header/) and
+[creation](https://cloudscape.design/patterns/resource-management/create/).
+
+- A list page, an analytics section and a settings page open with `PageHeader`
+  (`src/components/PageHeader.tsx`): the page's name as `Title order={1}` at the theme's size, then
+  a gap of `md` before the toolbar or content. A section of a page that holds a collection of its
+  own (API keys, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line
+  that says what the page or section is for sits dimmed under the name, inside the header
+  (`description`), so the gap parts it from the content and not from its title.
+- The control that adds to the collection comes right after the name, behind a short vertical
+  divider, and never at the far right. It reads "Add" with a plus at its right: a subtle button in
+  the text color, `compact-sm`, weight 500. One way of adding is an `AddButton` (a modal) or an
+  `AddButtonLink` (the create page); several ways (by hand, from a file) are an `AddMenu`, whose
+  items name each way ("Add manually", "Import CSV"). Its accessible name says what it adds ("Add
+  automation"), and the empty state's button carries the same label; an `AddMenu` is named for the
+  whole choice ("Add contacts"), and the empty state offers its first way ("Add contact").
+- A departure from Cloudscape, which puts creation at the right of the header as the primary
+  button: a list page has no filled button, so the table takes the eye and not the header, and the
+  control stays beside the name it adds to at every width.
+- No Back button or link in a page header: the navigation shows where the page belongs, and the
+  browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
+  keeps its way out.
+- A page of one resource keeps its actions (Edit, the state actions, its overflow menu) at the
+  right of its title; this section is about collections.
+
 ## Deleting
 
 [Delete patterns](https://cloudscape.design/patterns/resource-management/delete/). Pick the lowest
@@ -104,15 +131,18 @@ falling back to the browser's zone (ADR 0068).
 - A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
   param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
-  title and the create button is at its right. The row under it holds view controls, search and the Actions menu. The grid pagination shows the range and total.
+  title, with the add control beside it ("Page header"). The row under it holds view controls,
+  search and the Actions menu. The grid pagination shows the range and total.
 - When a click on the row opens the resource, the first column names it and is a link to it
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
   is not singled out. Numbers are right-aligned. Rows are striped.
-- Page and section headers hold creation, import and navigation actions; a row's actions are in its
-  `RowActionsMenu`. One primary button per page. Order: view, edit, other, delete, create. A row
-  offers the same state actions as the resource's page (Publish where that page enables it). Only
-  an action that cannot be undone is red: Delete is, Archive (undone by Restore) is not.
+- A collection's header holds its add control, which covers creation and import ("Page header");
+  a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
+  other, delete, create. A list page has no primary button (above); any other page has one at
+  most. A row offers the same state actions as the resource's page (Publish where
+  that page enables it). Only an action that cannot be undone is red: Delete is, Archive (undone by
+  Restore) is not.
 - An archived view is a place of its own, not a filter: its empty state names it ("No archived
   automations") and offers no create action.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
@@ -128,9 +158,14 @@ falling back to the browser's zone (ADR 0068).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
 - Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside Actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
-- Server-backed grids use the shared `TableActions` menu in their toolbar, including embedded settings lists, reports and console grids. Refresh reloads the displayed query with its current filters and page. Export CSV and bulk deletion belong in this menu where available. Creation and import belong at the right of the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh.
+- An analytics report has no filter reset: its window is its one filter and shows its own value.
+  Only a report that is a table (Events, Deliverability, Clicks by link) has the Actions menu; a
+  chart is read, not managed (`ReportBoundary`).
+- Server-backed grids use the shared `TableActions` menu in their toolbar, including embedded settings lists and console grids. Refresh reloads the displayed query with its current filters and page. Export CSV and bulk deletion belong in this menu where available. Creation and import belong to the add control beside the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh.
 
-`automations/list.tsx` is the reference list: a new list, or one brought in line, follows it.
+`contacts/list.tsx` is the reference list (its header, toolbar, filters and rows), and
+`automations/list.tsx` the reference for sorting and an archived view: a new list, or one brought in
+line, follows them.
 
 ## Status and its details
 
@@ -168,8 +203,8 @@ unpublished changes above a live version are a detail of that status, not a seco
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, with end
   punctuation, never repeating the heading or the button.
-- One action, a default-variant button: for empty, the same label as the list's create button; for
-  zero results, "Clear filter".
+- One action, a default-variant button: for empty, the accessible name of the list's add control
+  ("Add automation"); for zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
   a `Button variant="default"` inside `EmptyState.Actions`.
 - A list with nothing in it (its total is 0, from either state) shows the empty state in place of
@@ -286,7 +321,7 @@ Every string in the app, a message, a button, a hint:
 
 - Sentence case; proper nouns keep their capitals. End punctuation on sentences, none on headings,
   buttons and labels. No exclamation points.
-- Present tense, active voice, an action verb on a button ("Create contact", not "Contact creation").
+- Present tense, active voice, an action verb on a button ("Add contact", not "Contact creation").
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".
 - English only, a string in the `en` catalog (`src/AGENTS.md`).

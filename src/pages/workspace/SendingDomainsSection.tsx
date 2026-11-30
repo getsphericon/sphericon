@@ -1,15 +1,4 @@
-import {
-  Box,
-  EmptyState,
-  Button,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Box, EmptyState, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -17,6 +6,7 @@ import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -157,15 +147,16 @@ export function SendingDomainsSection({
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.sendingDomains.title)}</Title>
-        {canEdit ? (
-          <Button onClick={openAdd}>{t(($) => $.settings.sendingDomains.create)}</Button>
-        ) : null}
-      </Group>
-      <Text c="dimmed" size="sm" mb="md">
-        {t(($) => $.settings.sendingDomains.description)}
-      </Text>
+      <PageHeader
+        order={4}
+        title={t(($) => $.settings.sendingDomains.title)}
+        add={
+          canEdit ? (
+            <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
+          ) : null
+        }
+        description={t(($) => $.settings.sendingDomains.description)}
+      />
 
       <Stack>
         <TableActions

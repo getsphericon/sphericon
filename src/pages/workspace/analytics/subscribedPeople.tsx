@@ -6,10 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
-import {
-  siteAnalyticsSubscribedPeopleOptions,
-  siteAnalyticsSubscribedPeopleQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsSubscribedPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
@@ -23,7 +20,7 @@ function signed(net: number) {
 // SubscribedPeoplePage is the Subscribed people report: the current number beside the daily flow.
 export function SubscribedPeoplePage() {
   return (
-    <ReportBoundary queryKeyFor={siteAnalyticsSubscribedPeopleQueryKey}>
+    <ReportBoundary>
       <SubscribedPeopleReport />
     </ReportBoundary>
   )

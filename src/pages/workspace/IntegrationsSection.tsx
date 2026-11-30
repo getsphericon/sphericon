@@ -33,6 +33,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -458,12 +459,15 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.integrations.title)}</Title>
-        {canManageIntegrations ? (
-          <Button onClick={openCreate}>{t(($) => $.settings.integrations.create)}</Button>
-        ) : null}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.settings.integrations.title)}
+        add={
+          canManageIntegrations ? (
+            <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
+          ) : null
+        }
+      />
       <ProviderInstructions channel={channelFilter} />
 
       <Stack>

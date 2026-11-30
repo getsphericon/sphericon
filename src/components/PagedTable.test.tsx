@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 import { PagedTable } from './PagedTable.tsx'
+import { AddButton } from './PageHeader.tsx'
 
 interface Row {
   id: string
@@ -139,8 +140,8 @@ test('the count follows the total of the collection', async () => {
   await expect.element(screen.getByText('1-1/1')).toBeInTheDocument()
 })
 
-test('a full-page list is its page header: the title, the actions, the toolbar and pagination', async () => {
-  const createLabel = ['Create', 'row'].join(' ')
+test('a full-page list is its page header: the title, the add control, the toolbar and pagination', async () => {
+  const addLabel = ['Add', 'row'].join(' ')
   const toolbarLabel = ['Tool', 'bar'].join('')
   const list = source(3)
   const { screen } = await renderWithRouter(
@@ -153,7 +154,7 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
       collection="Rows"
       empty={{ title: 'No rows' }}
       pageHeader={{
-        actions: <Button>{createLabel}</Button>,
+        add: <AddButton label={addLabel} onClick={() => undefined} />,
         toolbar: <span>{toolbarLabel}</span>,
       }}
     />,
@@ -161,7 +162,7 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
 
   await expect.element(screen.getByRole('heading', { name: 'Rows' })).toBeInTheDocument()
   await expect.element(screen.getByText('1-1/3')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Create row' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add row' })).toBeInTheDocument()
   await expect.element(screen.getByText('Toolbar')).toBeInTheDocument()
   // The table does not repeat the title above itself.
   await expect.element(screen.getByText('Rows (3)')).not.toBeInTheDocument()
