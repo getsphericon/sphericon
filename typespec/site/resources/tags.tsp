@@ -23,7 +23,7 @@ namespace SiteTags {
   @route("/tags")
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: WorkspaceId, ...PageQuery):
+  op list(@path workspaceId: WorkspaceId, ...PageQuery, ...SiteListSearch):
     | Page<SiteTagResource>
     | Problem;
 

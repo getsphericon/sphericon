@@ -59,6 +59,7 @@ import "./resources/contact-imports.tsp";
 import "./resources/custom-fields.tsp";
 import "./resources/segments.tsp";
 import "./resources/contact-csv-export.tsp";
+import "./list-search.tsp";
 import "./resources/tags.tsp";
 import "./resources/telegram.tsp";
 import "./resources/auth.tsp";

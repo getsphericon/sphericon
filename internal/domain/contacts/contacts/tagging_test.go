@@ -160,7 +160,7 @@ func TestApplyToAnotherWorkspacesContactCreatesNoTag(t *testing.T) {
 	_, err := c.ApplyTag(ctx, otherWsID, fixtures.ContactAliceID, "sneaky")
 	require.ErrorIs(t, err, contacts.ErrNotFound)
 
-	got, err := m.List(ctx, otherWsID)
+	got, err := m.List(ctx, otherWsID, "")
 	require.NoError(t, err)
 	for _, tg := range got {
 		assert.NotEqual(t, "sneaky", tg.Name)

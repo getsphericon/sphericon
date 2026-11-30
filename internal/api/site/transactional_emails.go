@@ -4,6 +4,8 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -12,7 +14,11 @@ import (
 func (h *Handlers) SiteTransactionalEmailsList(ctx context.Context, params siteapi.SiteTransactionalEmailsListParams) (*siteapi.SiteTransactionalEmailsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.outbound.ListTransactional(ctx, s, pagination.ParamsOf(params.Page, params.PageSize))
+	filter := outboundmessages.TransactionalListFilter{
+		Destination: params.Destination.Or(""),
+		Status:      convert.PtrVia(params.Status, inputs.TransactionalStatus),
+	}
+	page, err := h.outbound.ListTransactional(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), filter)
 	if err != nil {
 		return nil, err
 	}

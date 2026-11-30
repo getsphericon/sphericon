@@ -26490,6 +26490,52 @@ func (o OptSiteTrackingSource) Or(d SiteTrackingSource) SiteTrackingSource {
 	return d
 }
 
+// NewOptSiteTransactionalEmailStatus returns new OptSiteTransactionalEmailStatus with value set to v.
+func NewOptSiteTransactionalEmailStatus(v SiteTransactionalEmailStatus) OptSiteTransactionalEmailStatus {
+	return OptSiteTransactionalEmailStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteTransactionalEmailStatus is optional SiteTransactionalEmailStatus.
+type OptSiteTransactionalEmailStatus struct {
+	Value SiteTransactionalEmailStatus
+	Set   bool
+}
+
+// IsSet returns true if OptSiteTransactionalEmailStatus was set.
+func (o OptSiteTransactionalEmailStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteTransactionalEmailStatus) Reset() {
+	var v SiteTransactionalEmailStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteTransactionalEmailStatus) SetTo(v SiteTransactionalEmailStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteTransactionalEmailStatus) Get() (v SiteTransactionalEmailStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteTransactionalEmailStatus) Or(d SiteTransactionalEmailStatus) SiteTransactionalEmailStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSortDirection returns new OptSortDirection with value set to v.
 func NewOptSortDirection(v SortDirection) OptSortDirection {
 	return OptSortDirection{

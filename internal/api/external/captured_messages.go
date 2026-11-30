@@ -13,7 +13,7 @@ import (
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
 func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessagesListOK, error) {
-	page, err := h.captured.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.captured.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}

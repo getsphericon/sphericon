@@ -36,7 +36,8 @@ export function ReportBoundary({ errorTitle, children, queryKeyFor }: ReportBoun
     <>
       <Group gap="xs" justify="space-between">
         <SegmentedControl<SiteAnalyticsRange>
-          w={{ base: '100%', sm: 'fit-content' }}
+          size="xs"
+          w="fit-content"
           value={range}
           onChange={(next) =>
             // The report being viewed stays. Resolved against the section itself, the target would

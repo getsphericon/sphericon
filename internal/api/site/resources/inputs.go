@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -254,6 +255,11 @@ type Inputs interface {
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map ScheduledAt At
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
+	// goverter:enum:map SiteTransactionalEmailStatusSent StatusSent
+	// goverter:enum:map SiteTransactionalEmailStatusFailed StatusFailed
+	// goverter:enum:map SiteTransactionalEmailStatusPending StatusPending
+	// goverter:enum:map SiteTransactionalEmailStatusSuppressed StatusSkipped
+	TransactionalStatus(source siteapi.SiteTransactionalEmailStatus) outboundmessage.Status
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
 	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source siteapi.SiteEnrollmentsListParams) automations.EnrollmentsFilter

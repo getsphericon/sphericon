@@ -13,7 +13,7 @@ import (
 // publishing takes the send-class automations:publish (ADR 0016, ADR 0065).
 
 func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RulesListOK, error) {
-	page, err := h.rules.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.rules.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}

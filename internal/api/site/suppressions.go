@@ -4,13 +4,15 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) SiteSuppressionsList(ctx context.Context, params siteapi.SiteSuppressionsListParams) (*siteapi.SiteSuppressionsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Lifted.Or(false))
+	filter := suppressions.ListFilter{Lifted: params.Lifted.Or(false), Search: params.Search.Or("")}
+	page, err := h.suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), filter)
 	if err != nil {
 		return nil, err
 	}

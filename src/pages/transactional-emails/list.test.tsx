@@ -1,17 +1,19 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteTransactionalEmailsList } from '../../generated/site/msw.gen.ts'
+import type { SiteTransactionalEmailResource } from '../../generated/site/types.gen.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { TransactionalEmailsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(transactionalEmailsRoute, { workspaceId: 'TestWs01' })
 
-const SENT = {
+const SENT: SiteTransactionalEmailResource = {
   id: testId(1),
   channel: 'email' as const,
   templateId: testId(1),
@@ -22,7 +24,7 @@ const SENT = {
   error: null,
   createdAt: '2026-03-04T10:15:00Z',
 }
-const FAILED = {
+const FAILED: SiteTransactionalEmailResource = {
   id: testId(2),
   channel: 'email' as const,
   templateId: testId(1),
@@ -66,4 +68,28 @@ test('says a message sent through a Test inbox was captured, not delivered', asy
   const { screen } = await renderWithRouter(<TransactionalEmailsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
+})
+
+test('filters the collection by recipient and outcome and clears both from the URL', async () => {
+  worker.use(
+    handleSiteTransactionalEmailsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      return HttpResponse.json(
+        page(
+          query.get('destination') === 'bob' && query.get('status') === 'failed'
+            ? [FAILED]
+            : [SENT],
+        ),
+      )
+    }),
+  )
+  const { screen, router } = await renderWithRouter(
+    <TransactionalEmailsListPage />,
+    withSearch(LIST_ROUTE, { destination: 'bob', status: 'failed' }),
+  )
+  await expect.element(screen.getByText('mailbox full')).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Search by email' })).toHaveValue('bob')
+  await screen.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect.element(screen.getByRole('link', { name: 'alice@example.com' })).toBeVisible()
+  expect(router.state.location.search).toEqual({})
 })

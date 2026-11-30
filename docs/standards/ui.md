@@ -118,7 +118,7 @@ falling back to the browser's zone (ADR 0068).
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
   single-value filter per property for a few properties; a property filter (a query builder) when
   there are many.
-- Search sits beside the view selector. A single-property filter opens from its column header using the grid's filter control. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
+- Place the view selector first at the left edge of the toolbar, followed by search and active filters. Use the compact Mantine `xs` size for view and reporting-period selectors. A single-property filter opens from its column header using the grid's filter control. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.

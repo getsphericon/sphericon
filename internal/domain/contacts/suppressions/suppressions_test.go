@@ -92,9 +92,9 @@ func TestListPagesNewestFirst(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	all, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, false)
+	all, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, suppressions.ListFilter{})
 	require.NoError(t, err)
-	first, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, false)
+	first, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, suppressions.ListFilter{})
 	require.NoError(t, err)
 	assert.Len(t, first.Items, 2)
 	assert.Equal(t, all.TotalItems, first.TotalItems)

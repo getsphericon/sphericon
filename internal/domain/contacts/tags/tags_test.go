@@ -24,11 +24,11 @@ func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
 	m := tags.New()
 
-	got, err := m.List(t.Context(), acme)
+	got, err := m.List(t.Context(), acme, "")
 	require.NoError(t, err)
 	assert.Equal(t, []string{"newsletter", fixtures.TagRenewalDueName, "unused", fixtures.TagVipName}, names(got))
 
-	other, err := m.List(t.Context(), globex)
+	other, err := m.List(t.Context(), globex, "")
 	require.NoError(t, err)
 	assert.Equal(t, []string{fixtures.TagGlobexName}, names(other), "each workspace sees only its own tags")
 }

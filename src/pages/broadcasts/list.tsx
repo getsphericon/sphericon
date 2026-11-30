@@ -132,15 +132,13 @@ export function BroadcastsListPage() {
               {t(($) => $.broadcasts.addBroadcast)}
             </ButtonLink>
           ),
-          toolbar: (
-            <>
-              <ArchiveViewControl
-                archived={archived}
-                onChange={(next) => changeFilter({ archived: next || undefined })}
-              />
-              <ActiveTableFilters filters={activeFilters} />
-            </>
+          view: (
+            <ArchiveViewControl
+              archived={archived}
+              onChange={(next) => changeFilter({ archived: next || undefined })}
+            />
           ),
+          toolbar: <ActiveTableFilters filters={activeFilters} />,
         }}
         empty={empty}
         onRowClick={(record) =>

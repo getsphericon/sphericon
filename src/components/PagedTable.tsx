@@ -1,4 +1,4 @@
-import { Box, EmptyState, Group, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
+import { EmptyState, Group, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -68,6 +68,7 @@ interface PageHeader {
   tableActions?: ReactNode
   draft?: string
   onClearDraft?: () => void
+  view?: ReactNode
   search?: ReactNode
   toolbar?: ReactNode
 }
@@ -189,7 +190,12 @@ function PagedTableHeader({
         </Group>
       ) : null}
       <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
-        {pageHeader?.search && <Box w={{ base: '100%', sm: 'auto' }}>{pageHeader.search}</Box>}
+        {(pageHeader?.view || pageHeader?.search) && (
+          <Group gap="xs" w={{ base: pageHeader.search ? '100%' : 'auto', sm: 'auto' }}>
+            {pageHeader.view}
+            {pageHeader.search}
+          </Group>
+        )}
         <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>

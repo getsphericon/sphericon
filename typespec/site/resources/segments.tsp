@@ -87,7 +87,8 @@ interface SiteSegments
       CreateSegmentInput,
       UpdateSegmentInput,
       #[],
-      #[]
+      #[],
+      ArchivedFilter & SiteListSearch
     > {
   /** Preview how many active contacts match an unsaved Condition */
   @collectionAction(SiteSegmentResource, "preview")

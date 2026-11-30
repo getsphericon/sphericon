@@ -35,7 +35,7 @@ func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	ctx := t.Context()
 	wsID := client.Scoped(fixtures.AcmeID)
 
-	_, err := m.List(ctx, wsID)
+	_, err := m.List(ctx, wsID, "")
 	require.Error(t, err)
 
 	_, err = m.ForContact(ctx, wsID, fixtures.ContactAliceID)
