@@ -237,6 +237,11 @@ func domainsLost(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error
 	return items, nil
 }
 
+var severityOnMXFailure = map[providers.MXFailureBehavior]Severity{
+	providers.MXFailureFallBack: SeverityDegraded,
+	providers.MXFailureReject:   SeverityBlocked,
+}
+
 // brokenEnvelopes reads the last check of each kept SES envelope. A timeout reading a record
 // leaves its presence unknown, so only a confirmed absence or a provider failure makes an item.
 func brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
@@ -255,10 +260,7 @@ func brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, e
 	}
 	items := make([]Item, 0, len(envelopes))
 	for _, envelope := range envelopes {
-		severity := SeverityDegraded
-		if *envelope.MailFromOnMxFailure == providers.MXFailureReject {
-			severity = SeverityBlocked
-		}
+		severity := severityOnMXFailure[*envelope.MailFromOnMxFailure]
 		items = append(items, Item{Kind: KindSendingDomainEnvelopeBroken, Severity: severity, Count: 1,
 			Subject: &Subject{ID: envelope.ID, Name: *envelope.MailFromDomain + " (" + envelope.Edges.Integration.Name + ")"},
 		})

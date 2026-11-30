@@ -128,14 +128,15 @@ func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 		mx, spf bool
 	}{
 		{name: "both found", zone: mockdns.Zone{MX: []net.MX{{Pref: 20, Host: "Feedback-SMTP.eu-west-1.amazonses.com."}}, TXT: []string{"ownership=proof", "v=spf1 ip4:192.0.2.1 +include:AmazonSES.com ~all"}}, mx: true, spf: true},
-		{name: "wrong exchanger and unrelated include", zone: mockdns.Zone{MX: []net.MX{{Pref: 10, Host: "other.example."}}, TXT: []string{"v=spf1 include:amazonses.com.example -all"}}},
-		{name: "negative include", zone: mockdns.Zone{TXT: []string{"v=spf1 -include:amazonses.com -all"}}},
+		{name: "unreachable include", zone: mockdns.Zone{TXT: []string{"v=spf1 -all include:amazonses.com"}}},
+		{name: "malformed policy", zone: mockdns.Zone{TXT: []string{"v=spf1 include:amazonses.com ip4:oops -all"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := dnstest.Resolver(t, map[string]mockdns.Zone{"bounce.news.acme.com.": tc.zone, "news.acme.com.": {TXT: []string{"v=spf1 include:amazonses.com -all"}}})
 			env := testhelper.Setup(t, testhelper.WithTXTLookup(r.LookupTXT), testhelper.WithMXLookup(r.LookupMX))
 			env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureFallBack})
-			e := envelopeOf(t, verifyNews(t, env), fixtures.IntegrationAcmeSesID)
+			view := verifyNews(t, env)
+			e := envelopeOf(t, view, fixtures.IntegrationAcmeSesID)
 			require.Len(t, e.Records, 2)
 			assert.Equal(t, "bounce.news.acme.com", e.Records[0].Host)
 			assert.Equal(t, "bounce.news.acme.com", e.Records[1].Host)
@@ -145,14 +146,4 @@ func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 			assert.Equal(t, tc.spf, e.Records[1].Found.Value)
 		})
 	}
-}
-
-func TestSiteRecommendedEnvelopeAvoidsTrackingHost(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID, "mailfrom.news.acme.com")
-	require.NoError(t, err)
-	e := envelopeOf(t, verifyNews(t, env), fixtures.IntegrationAcmeSesID)
-	require.Len(t, e.Records, 2)
-	assert.Equal(t, "mailfrom2.news.acme.com", e.Records[0].Host)
-	assert.Equal(t, "mailfrom2.news.acme.com", e.Records[1].Host)
 }

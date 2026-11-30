@@ -2863,7 +2863,7 @@ export default interface Resources {
         "recordMissing": "Missing from DNS",
         "recordType": "Type",
         "recordValue": "Value",
-        "recordsHint": "Add these TXT records at your DNS provider, then click Verify.",
+        "recordsHint": "Publish the DNS records for your sending setup, then select Verify now.",
         "saved": "Domain added",
         "showRecords": "DNS records",
         "statusColumn": "Status",

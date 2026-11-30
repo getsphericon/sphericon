@@ -5,7 +5,8 @@
 #
 # Acme and Globex hold rows that never serve, so their mail keeps the Instance's host. Globex's
 # lowest row is a pending replacement: the generic scoped-client suites Replant it into Acme,
-# which has no replacement, and a pending host blocks no one.
+# which has no replacement, and a pending host blocks no one. Its name also exercises
+# the collision between a tracking host and the recommended MAIL FROM of mail.globex.test.
 - id: 1 # fixture: TrackingDomainAcme
   host: t.acme.com
   ownership_token: fixture-t.acme.com
@@ -15,8 +16,8 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 - id: 2 # fixture: TrackingDomainGlobexReplacement
-  host: go.globex.test
-  ownership_token: fixture-go.globex.test
+  host: mailfrom.mail.globex.test
+  ownership_token: fixture-mailfrom.mail.globex.test
   role: replacement
   state: pending
   workspace_id: 2

@@ -252,17 +252,35 @@ function SendingDomainRecords({ record }: { record: SendingDomainResource }) {
   )
 }
 
+function recordLine(r: { type: string; host: string; value: string }): string {
+  return `- ${r.type} ${r.host} -> ${r.value}`
+}
+
 // agentPrompt is the text a person pastes into an agent connected to this workspace: the domain,
 // the records to publish and the order of the steps. The record values are repeated so an agent
 // without an API token that may write Sending domains can still publish them.
 function agentPrompt(record: SendingDomainResource): string {
-  const records = [record.dkimRecord, record.dmarcRecord]
-  const lines = records.map((r) => `- ${r.type} ${r.host} -> ${r.value}`)
+  const envelopes = record.envelopes.flatMap((envelope) => {
+    const first = envelope.records[0]
+    if (!first) {
+      return []
+    }
+    const instruction =
+      envelope.state === 'provider_default'
+        ? `If the sender chooses a custom MAIL FROM, ask them to set ${first.host} on this identity in SES and publish these records for it.`
+        : 'Check the DNS records for the custom MAIL FROM configured in SES.'
+    return [
+      '',
+      `${envelope.integrationName}: ${instruction}`,
+      ...envelope.records.map((r) => recordLine(r)),
+    ]
+  })
   return [
     `Set up the Sending domain ${record.domain} (id ${record.id}) in sphericon.`,
     '',
     'Publish these DNS records at the DNS provider of the domain (create the ones that are missing, leave the others alone):',
-    ...lines,
+    ...[record.dkimRecord, record.dmarcRecord].map((r) => recordLine(r)),
+    ...envelopes,
     '',
     'The DKIM record is required; DMARC is recommended. Publish no SPF record for the domain: SPF is checked on the envelope of each email integration, which sending_domains_list returns as envelopes.',
     `Then call sending_domains_verify for id ${record.id}, wait a minute, and read the domain again with sending_domains_list: it is done when "verified" is true. DNS can take a while to propagate: if it is not, say what is still missing.`,

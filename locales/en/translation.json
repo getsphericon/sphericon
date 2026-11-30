@@ -2911,7 +2911,7 @@
       "recordHost": "Host",
       "recordLookupUnknown": "DNS lookup unavailable",
       "recordMissing": "Missing from DNS",
-      "recordsHint": "Add these TXT records at your DNS provider, then click Verify.",
+      "recordsHint": "Publish the DNS records for your sending setup, then select Verify now.",
       "recordType": "Type",
       "recordValue": "Value",
       "saved": "Domain added",
