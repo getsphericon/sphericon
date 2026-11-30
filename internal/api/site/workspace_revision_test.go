@@ -68,11 +68,11 @@ func TestSiteWorkspaceSaveThatChangesNothingKeepsTheRevision(t *testing.T) {
 	require.NoError(t, err)
 
 	saved, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: siteapi.Revision(before.Revision), Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
+		Revision: before.Revision, Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 
 	require.NoError(t, err)
-	assert.EqualValues(t, before.Revision, saved.Revision)
+	assert.Equal(t, before.Revision, saved.Workspace.Revision)
 }
 
 // What the service keeps about a Workspace for itself lives beside it (ADR 0168): a new Owner takes

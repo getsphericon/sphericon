@@ -8,9 +8,20 @@ interface ResourcePath {
   id: string
 }
 
+export interface SaveWarnings<TResource> {
+  data: TResource
+  warnings: Record<string, string>
+}
+
+interface UpdateResult<TResource> {
+  data: TResource
+  warnings?: Record<string, string>
+}
+
 export interface ResourceEditorSubject<TResource> {
   path: ResourcePath
   resource: TResource
+  onWarnings?: (warnings: SaveWarnings<TResource> | undefined) => void
 }
 
 // An operation of a resource's editor besides Save (Publish, Send now, …): it acts on the stored
@@ -30,7 +41,7 @@ export type ResourceUpdate<TPayload, TResource> = (options: {
   body: TPayload
   revision?: number
   throwOnError: true
-}) => Promise<{ data: TResource }>
+}) => Promise<UpdateResult<TResource>>
 
 // The update of a resource with a revision: its body names the revision the edit was made on.
 export function withRevision<TPayload, TResource>(
@@ -38,7 +49,7 @@ export function withRevision<TPayload, TResource>(
     path: ResourcePath
     body: TPayload & { revision: number }
     throwOnError: true
-  }) => Promise<{ data: TResource }>,
+  }) => Promise<UpdateResult<TResource>>,
 ): ResourceUpdate<TPayload, TResource> {
   return async ({ revision, body, ...options }) => {
     if (revision === undefined) {
@@ -116,12 +127,15 @@ export function resourceEditorAdapter<
     },
     revision: revisionOf,
     save: async ({ subject, submission, revision }) => {
-      const { data } = await update({
+      const { data, warnings } = await update({
         path: subject.path,
         body: submission.body,
         throwOnError: true,
         ...(revision !== undefined && { revision }),
       })
+      subject.onWarnings?.(
+        warnings && Object.keys(warnings).length > 0 ? { data, warnings } : undefined,
+      )
       return data
     },
     acknowledge: (submission, resource) => ({ resource, fingerprint: submission.fingerprint }),

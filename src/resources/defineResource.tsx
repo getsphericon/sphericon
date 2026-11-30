@@ -22,7 +22,7 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { resourceEditorAdapter } from './resourceEditor.ts'
-import type { ResourceOperation, ResourceUpdate } from './resourceEditor.ts'
+import type { ResourceOperation, ResourceUpdate, SaveWarnings } from './resourceEditor.ts'
 import type { ResourceFormSchema, ResourceValues } from './resourceFormSchema.ts'
 import { useSchemaForm } from './schemaForm.ts'
 import type { SchemaForm } from './schemaForm.ts'
@@ -47,6 +47,9 @@ export interface ResourceFormProps<TPayload, TValues extends object, TResource =
   // place on its fields; null once a write is accepted.
   stored?: TResource
   failure?: unknown
+  // The last successful update's field warnings, with the saved values they describe.
+  saveWarnings?: SaveWarnings<TResource> | undefined
+  clearWarnings?: (() => void) | undefined
 }
 
 // The strings of an edit: its title, the toast of a Save, and the titles of a failed load and Save.
@@ -347,6 +350,7 @@ export function defineEditForm<
   }) {
     const { t } = useTranslation()
     const texts = resource.texts(t)
+    const [saveWarnings, setSaveWarnings] = useState<SaveWarnings<TResource>>()
     const [failure, setFailure] = useState<unknown>(null)
 
     const path = { workspaceId, id }
@@ -391,7 +395,7 @@ export function defineEditForm<
       reload,
       overwrite,
     } = useEditorSession(adapter, editorSession, {
-      subject: { path, resource: loaded },
+      subject: { path, resource: loaded, onWarnings: setSaveWarnings },
       editor: {
         read: () => form.getValues(),
         // A changed field's error goes with its old value (clearInputErrorOnChange).
@@ -456,6 +460,7 @@ export function defineEditForm<
             }}
             stored={session.context.resource}
             failure={failure}
+            {...(saveWarnings && { saveWarnings, clearWarnings: () => setSaveWarnings(undefined) })}
             {...(onCancel && { onCancel })}
           />
         </Fieldset>

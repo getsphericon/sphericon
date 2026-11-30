@@ -99,7 +99,7 @@ test('renames the workspace', async () => {
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesUpdate(async ({ request }) => {
       puts.push(await request.text())
-      return HttpResponse.json({ ...workspace, name: 'Acme Inc' })
+      return HttpResponse.json({ workspace: { ...workspace, name: 'Acme Inc' }, warnings: {} })
     }),
   )
 
@@ -316,7 +316,7 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
         return problem(409, { title: 'Changed', code: 'revision_changed' })
       }
       stored = { ...stored, name, revision: stored.revision + 1 }
-      return HttpResponse.json(stored)
+      return HttpResponse.json({ workspace: stored, warnings: {} })
     }),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
       const revision = await revisionOf(request.clone())
@@ -422,7 +422,10 @@ test('changing country saves only fields used by the new country', async () => {
     handleSiteWorkspacesUpdate(async ({ request }) => {
       const body = await request.json()
       writes.push(body)
-      return HttpResponse.json({ ...california, postalAddress: body.postalAddress })
+      return HttpResponse.json({
+        workspace: { ...california, postalAddress: body.postalAddress },
+        warnings: {},
+      })
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -456,7 +459,7 @@ test('clearing the country saves a null postal address', async () => {
     handleSiteWorkspacesGet({ body: california }),
     handleSiteWorkspacesUpdate(async ({ request }) => {
       writes.push(await request.json())
-      return HttpResponse.json(workspace)
+      return HttpResponse.json({ workspace, warnings: {} })
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -485,4 +488,73 @@ test('shows a nested postal address refusal on its field', async () => {
   await street.fill('Oakland')
   await screen.getByRole('button', { name: 'Save' }).first().click()
   await expect.element(street).toHaveAccessibleDescription(/Enter a street address or PO box/)
+})
+
+test('shows a successful save warning on the postal code until it changes', async () => {
+  const warning = 'This postal code does not match the usual format for the selected country.'
+  let stored = california
+  worker.use(
+    revenueSettings,
+    sendingRules,
+    ...controlGroup,
+    handleSiteWorkspacesList(() => HttpResponse.json([stored])),
+    handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
+    handleSiteWorkspacesUpdate(async ({ request }) => {
+      const { postalAddress } = await request.json()
+      const postalCode = postalAddress?.postalCode ?? ''
+      stored = {
+        ...stored,
+        postalAddress: { ...stored.postalAddress, postalCode },
+        revision: stored.revision + 1,
+      }
+      return HttpResponse.json({
+        workspace: stored,
+        warnings: postalCode === '123' ? { 'postalAddress.postalCode': warning } : {},
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+  const code = screen.getByLabelText(/^Postal code/)
+  await code.fill('123')
+  const save = screen.getByRole('button', { name: 'Save' }).first()
+  await save.click()
+  await expect.element(screen.getByText('Workspace updated')).toBeInTheDocument()
+  await expect.element(code).toHaveAccessibleDescription(warning)
+  await expect.element(code).toHaveValue('123')
+  await code.fill('94612')
+  await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
+  await save.click()
+  await expect.poll(() => stored.postalAddress.postalCode).toBe('94612')
+  await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
+})
+
+test('a late save warning leaves a postal code edited during the request alone', async () => {
+  const submitted = Promise.withResolvers<undefined>()
+  const answer = Promise.withResolvers<undefined>()
+  worker.use(
+    revenueSettings,
+    sendingRules,
+    ...controlGroup,
+    handleSiteWorkspacesList({ body: [california] }),
+    handleSiteWorkspacesGet({ body: california }),
+    handleSiteWorkspacesUpdate(async ({ request }) => {
+      const { postalAddress } = await request.json()
+      submitted.resolve(undefined)
+      await answer.promise
+      return HttpResponse.json({
+        workspace: { ...california, postalAddress, revision: california.revision + 1 },
+        warnings: { 'postalAddress.postalCode': 'Check the submitted postal code.' },
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+  const code = screen.getByLabelText(/^Postal code/)
+  await code.fill('123')
+  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await submitted.promise
+  await code.fill('94612')
+  answer.resolve(undefined)
+  await expect.element(screen.getByText('Workspace updated')).toBeInTheDocument()
+  await expect.element(code).toHaveValue('94612')
+  await expect.element(screen.getByText('Check the submitted postal code.')).not.toBeInTheDocument()
 })

@@ -47055,6 +47055,47 @@ func (s *SiteWorkspaceTimezoneInput) SetTimezone(val TimeZoneName) {
 	s.Timezone = val
 }
 
+// The saved Workspace and any advice about the submitted settings.
+// Ref: #/components/schemas/SiteWorkspaceUpdateResult
+type SiteWorkspaceUpdateResult struct {
+	// The Workspace after the successful save.
+	Workspace SiteWorkspaceResource `json:"workspace"`
+	// Localized advisory messages keyed by the submitted field path.
+	Warnings SiteWorkspaceUpdateResultWarnings `json:"warnings"`
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *SiteWorkspaceUpdateResult) GetWorkspace() SiteWorkspaceResource {
+	return s.Workspace
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteWorkspaceUpdateResult) GetWarnings() SiteWorkspaceUpdateResultWarnings {
+	return s.Warnings
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *SiteWorkspaceUpdateResult) SetWorkspace(val SiteWorkspaceResource) {
+	s.Workspace = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteWorkspaceUpdateResult) SetWarnings(val SiteWorkspaceUpdateResultWarnings) {
+	s.Warnings = val
+}
+
+// Localized advisory messages keyed by the submitted field path.
+type SiteWorkspaceUpdateResultWarnings map[string]string
+
+func (s *SiteWorkspaceUpdateResultWarnings) init() SiteWorkspaceUpdateResultWarnings {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
 // SiteWorkspacesLeaveNoContent is response for SiteWorkspacesLeave operation.
 type SiteWorkspacesLeaveNoContent struct{}
 

@@ -495,4 +495,5 @@ var (
 	FieldsUnsubscribeButton                               = ID{key: "fields.unsubscribe_button"}
 	MetricBounce                                          = ID{key: "metric.bounce"}
 	MetricComplaint                                       = ID{key: "metric.complaint"}
+	WarningsPostalCodePattern                             = ID{key: "warnings.postal_code_pattern"}
 )

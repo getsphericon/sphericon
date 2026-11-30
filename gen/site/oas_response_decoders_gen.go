@@ -23882,7 +23882,7 @@ func decodeSiteWorkspacesSetTimezoneResponse(resp *http.Response) (res *SiteWork
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteWorkspacesUpdateResponse(resp *http.Response) (res *SiteWorkspaceResource, _ error) {
+func decodeSiteWorkspacesUpdateResponse(resp *http.Response) (res *SiteWorkspaceUpdateResult, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -23898,7 +23898,7 @@ func decodeSiteWorkspacesUpdateResponse(resp *http.Response) (res *SiteWorkspace
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteWorkspaceResource
+			var response SiteWorkspaceUpdateResult
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

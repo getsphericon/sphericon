@@ -6,12 +6,16 @@ import {
   sitePostalAddressFormatsGetOptions,
   sitePostalAddressFormatsListCountriesOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import type { ResourceFormProps } from '../../../resources/defineResource.tsx'
 import type { GeneralPayload, GeneralValues } from './workspaceSettingsForm.ts'
 
-type AddressFormProps = Pick<ResourceFormProps<GeneralPayload, GeneralValues>, 'form'>
+type AddressFormProps = Pick<
+  ResourceFormProps<GeneralPayload, GeneralValues, SiteWorkspaceResource>,
+  'form' | 'saveWarnings' | 'clearWarnings'
+>
 
-export function PostalAddressFields({ form }: AddressFormProps) {
+export function PostalAddressFields({ form, ...advice }: AddressFormProps) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(sitePostalAddressFormatsListCountriesOptions())
   const country = form.values.postalAddress?.country
@@ -33,16 +37,22 @@ export function PostalAddressFields({ form }: AddressFormProps) {
           {...form.getInputProps('postalAddress.country')}
           value={country ?? null}
           onChange={(value) => {
+            advice.clearWarnings?.()
             form.setFieldValue('postalAddress', value ? { country: value, line1: '' } : null)
           }}
         />
-        {country && <CountryFields country={country} form={form} />}
+        {country && <CountryFields country={country} form={form} {...advice} />}
       </Stack>
     </Fieldset>
   )
 }
 
-function CountryFields({ country, form }: AddressFormProps & { country: string }) {
+function CountryFields({
+  country,
+  form,
+  saveWarnings,
+  clearWarnings,
+}: AddressFormProps & { country: string }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(sitePostalAddressFormatsGetOptions({ path: { country } }))
 
@@ -65,6 +75,26 @@ function CountryFields({ country, form }: AddressFormProps & { country: string }
           searchable
           allowDeselect={!props.required}
           onChange={(region) => form.setFieldValue(path, region ?? '')}
+        />
+      )
+    }
+    if (field === 'postalCode') {
+      const saved = saveWarnings?.data.postalAddress
+      const warning =
+        saved?.country === country && saved.postalCode === value
+          ? saveWarnings?.warnings[path]
+          : undefined
+      return (
+        <TextInput
+          key={field}
+          {...props}
+          value={value ?? ''}
+          description={warning}
+          inputWrapperOrder={['label', 'input', 'description', 'error']}
+          onChange={(event) => {
+            clearWarnings?.()
+            form.setFieldValue(path, event.currentTarget.value)
+          }}
         />
       )
     }

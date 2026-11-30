@@ -50,9 +50,14 @@ export const GeneralEditForm = defineEditForm({
   refusalField: (path) => path,
   Form: GeneralFields,
   getOptions: ofWorkspace(siteWorkspacesGetOptions),
-  update: withRevision(async ({ path, body, throwOnError }) =>
-    siteWorkspacesUpdate({ path: { workspaceId: path.workspaceId }, body, throwOnError }),
-  ),
+  update: withRevision(async ({ path, body, throwOnError }) => {
+    const { data } = await siteWorkspacesUpdate({
+      path: { workspaceId: path.workspaceId },
+      body,
+      throwOnError,
+    })
+    return { data: data.workspace, warnings: data.warnings }
+  }),
   operations: {},
   texts: (t) => ({
     editTitle: t(($) => $.settings.nav.general),

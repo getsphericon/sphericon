@@ -49361,7 +49361,7 @@ func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped b
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteWorkspaceUpdateResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -49382,7 +49382,7 @@ func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped b
 		type (
 			Request  = *SiteUpdateWorkspaceInput
 			Params   = SiteWorkspacesUpdateParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteWorkspaceUpdateResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

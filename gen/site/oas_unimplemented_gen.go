@@ -2544,7 +2544,7 @@ func (UnimplementedHandler) SiteWorkspacesSetTimezone(ctx context.Context, req *
 // Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 //
 // PUT /workspaces/{workspaceId}
-func (UnimplementedHandler) SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (r *SiteWorkspaceResource, _ error) {
+func (UnimplementedHandler) SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (r *SiteWorkspaceUpdateResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

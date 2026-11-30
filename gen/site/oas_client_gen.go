@@ -1832,7 +1832,7 @@ type Invoker interface {
 	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 	//
 	// PUT /workspaces/{workspaceId}
-	SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
 	// SiteWorkspacesUpdateConfirmationEmail invokes SiteWorkspaces_updateConfirmationEmail operation.
 	//
 	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
@@ -37387,12 +37387,12 @@ func (c *Client) sendSiteWorkspacesSetTimezone(ctx context.Context, request *Sit
 // Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 //
 // PUT /workspaces/{workspaceId}
-func (c *Client) SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error) {
 	res, err := c.sendSiteWorkspacesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (res *SiteWorkspaceUpdateResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

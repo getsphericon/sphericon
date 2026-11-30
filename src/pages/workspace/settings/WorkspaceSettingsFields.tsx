@@ -12,7 +12,10 @@ import {
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteConfirmationEmailResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteConfirmationEmailResource,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
 import { zAttributionWindowDays, zRetentionDays } from '../../../generated/site/zod.gen.ts'
 import type { ResourceFormProps } from '../../../resources/defineResource.tsx'
 import { boundsOf, maxItemsOf } from '../../../utils/bounds.ts'
@@ -58,7 +61,9 @@ export function GeneralFields({
   form,
   isPending,
   onSubmit,
-}: ResourceFormProps<GeneralPayload, GeneralValues>) {
+  saveWarnings,
+  clearWarnings,
+}: ResourceFormProps<GeneralPayload, GeneralValues, SiteWorkspaceResource>) {
   const { t } = useTranslation()
   return (
     <form onSubmit={form.onSubmit(onSubmit)}>
@@ -68,7 +73,11 @@ export function GeneralFields({
           required
           {...form.getInputProps('name')}
         />
-        <PostalAddressFields form={form} />
+        <PostalAddressFields
+          form={form}
+          saveWarnings={saveWarnings}
+          clearWarnings={clearWarnings}
+        />
         <SaveButton isPending={isPending} />
       </Stack>
     </form>

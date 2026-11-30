@@ -2813,7 +2813,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                  "$ref": "#/components/schemas/SiteWorkspaceUpdateResult"
                 }
               }
             }
@@ -28523,6 +28523,28 @@
         },
         "description": "Set the Workspace time zone",
         "additionalProperties": false
+      },
+      "SiteWorkspaceUpdateResult": {
+        "type": "object",
+        "required": ["workspace", "warnings"],
+        "properties": {
+          "workspace": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteWorkspaceResource"
+              }
+            ],
+            "description": "The Workspace after the successful save."
+          },
+          "warnings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Localized advisory messages keyed by the submitted field path."
+          }
+        },
+        "description": "The saved Workspace and any advice about the submitted settings."
       },
       "SkippedEntryReason": {
         "type": "string",

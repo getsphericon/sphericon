@@ -6346,6 +6346,14 @@ export const zSiteWorkspaceResource = z.object({
 });
 
 /**
+ * The saved Workspace and any advice about the submitted settings.
+ */
+export const zSiteWorkspaceUpdateResult = z.object({
+  workspace: zSiteWorkspaceResource,
+  warnings: z.record(z.string(), z.string())
+});
+
+/**
  * A Workspace the User is the only Owner of, which blocks User deletion
  */
 export const zSoleOwnedWorkspace = z.object({
@@ -8273,7 +8281,7 @@ export const zSiteWorkspacesUpdatePath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteWorkspacesUpdateResponse = zSiteWorkspaceResource;
+export const zSiteWorkspacesUpdateResponse = zSiteWorkspaceUpdateResult;
 
 export const zSiteWorkspacesAccountLinkPath = z.object({
   workspaceId: zWorkspaceId

@@ -11385,6 +11385,22 @@ export type SiteWorkspaceTimezoneInput = {
 };
 
 /**
+ * The saved Workspace and any advice about the submitted settings.
+ */
+export type SiteWorkspaceUpdateResult = {
+  /**
+   * The Workspace after the successful save.
+   */
+  workspace: SiteWorkspaceResource;
+  /**
+   * Localized advisory messages keyed by the submitted field path.
+   */
+  warnings: {
+    [key: string]: string;
+  };
+};
+
+/**
  * Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127,
  * ADR 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the
  * triggering Event lacks its property), `cycle` (the chain of events that caused it already passed
@@ -15832,7 +15848,7 @@ export type SiteWorkspacesUpdateResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteWorkspaceUpdateResult;
 };
 
 export type SiteWorkspacesUpdateResponse = SiteWorkspacesUpdateResponses[keyof SiteWorkspacesUpdateResponses];

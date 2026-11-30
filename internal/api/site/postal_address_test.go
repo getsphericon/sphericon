@@ -18,7 +18,7 @@ import (
 // Marketing email is armed only with a postal address for its footer (ADR 0156).
 
 // setPostalAddress saves the Workspace's postal address as its member c does in the settings.
-func setPostalAddress(t *testing.T, c *siteapi.Client, publicID siteapi.WorkspaceId, address *siteapi.PostalAddressInput) (*siteapi.SiteWorkspaceResource, error) {
+func setPostalAddress(t *testing.T, c *siteapi.Client, publicID siteapi.WorkspaceId, address *siteapi.PostalAddressInput) (*siteapi.SiteWorkspaceUpdateResult, error) {
 	t.Helper()
 	ws, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: publicID})
 	require.NoError(t, err)
@@ -101,7 +101,7 @@ func TestSiteThePostalAddressIsClearedWithNothingArmed(t *testing.T) {
 	saved, err := setPostalAddress(t, c, fixtures.GlobexPublicID, nil)
 
 	require.NoError(t, err)
-	assert.True(t, saved.PostalAddress.Null)
+	assert.True(t, saved.Workspace.PostalAddress.Null)
 	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.GlobexPublicID})
 	require.NoError(t, err)
 	assert.True(t, read.PostalAddress.Null)
@@ -137,7 +137,7 @@ func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress
 	assert.Equal(t, "anyone@example.com", sent[0].To)
 }
 
-func savePostalAddressJSON(t *testing.T, c *siteapi.Client, address string) (*siteapi.SiteWorkspaceResource, error) {
+func savePostalAddressJSON(t *testing.T, c *siteapi.Client, address string) (*siteapi.SiteWorkspaceUpdateResult, error) {
 	t.Helper()
 	var in siteapi.PostalAddressInput
 	require.NoError(t, in.UnmarshalJSON([]byte(address)))
@@ -166,13 +166,15 @@ func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	for _, tt := range []struct{ name, address string }{
+		{"matching GB postal code", `{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"SW1A 1AA"}`},
 		{"US accepts a PO box", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"TX","postalCode":"78701"}`},
 		{"AO uses the default layout", `{"country":"AO","line1":"Rua 1","locality":"Luanda"}`},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			saved, err := savePostalAddressJSON(t, c, tt.address)
 			require.NoError(t, err)
-			assert.JSONEq(t, tt.address, testhelper.JSONOf(t, &saved.PostalAddress))
+			assert.JSONEq(t, tt.address, testhelper.JSONOf(t, &saved.Workspace.PostalAddress))
+			assert.Empty(t, saved.Warnings)
 		})
 	}
 }
@@ -184,8 +186,26 @@ func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), Name: "Acme Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.Equal(t, "XX", renamed.PostalAddress.Value.Region.Value)
+	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region.Value)
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+}
+
+func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const address = `{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"12345"}`
+	saved, err := savePostalAddressJSON(t, c, address)
+	require.NoError(t, err)
+	assert.NotEmpty(t, saved.Warnings["postalAddress.postalCode"])
+	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmePublicID})
+	require.NoError(t, err)
+	assert.JSONEq(t, address, testhelper.JSONOf(t, &read.PostalAddress))
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{
+		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))),
+		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
 }

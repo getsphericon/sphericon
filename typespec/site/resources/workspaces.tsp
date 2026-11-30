@@ -24,6 +24,15 @@ model SiteWorkspaceHold {
   actionUrl: string | null;
 }
 
+/** The saved Workspace and any advice about the submitted settings. */
+model SiteWorkspaceUpdateResult {
+  /** The Workspace after the successful save. */
+  workspace: SiteWorkspaceResource;
+
+  /** Localized advisory messages keyed by the submitted field path. */
+  warnings: Record<string>;
+}
+
 /** Workspace the current user belongs to */
 @resource("workspaces")
 @segment("workspaces")
@@ -533,7 +542,7 @@ namespace SiteWorkspaces {
   op update(
     @path workspaceId: WorkspaceId,
     @body body: SiteUpdateWorkspaceInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteWorkspaceUpdateResult | Problem;
 
   /** Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:
    * neither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for
