@@ -1522,6 +1522,22 @@ func (c *ConverterImpl) LintFindingsToResource(source []emailrender.Finding) []e
 	}
 	return externalapiLintFindingList
 }
+func (c *ConverterImpl) MailFromRecordToResource(source sendingdomains.MailFromRecord) external.MailFromRecord {
+	var externalapiMailFromRecord external.MailFromRecord
+	externalapiMailFromRecord.Type = external.MailFromRecordType(source.Type)
+	externalapiMailFromRecord.Host = source.Host
+	externalapiMailFromRecord.Value = source.Value
+	externalapiMailFromRecord.Found = envelopeRecordFound(source.Found)
+	return externalapiMailFromRecord
+}
+func (c *ConverterImpl) MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []external.MailFromRecord {
+	var externalapiMailFromRecordList []external.MailFromRecord
+	externalapiMailFromRecordList = make([]external.MailFromRecord, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiMailFromRecordList[i] = c.MailFromRecordToResource(source[i])
+	}
+	return externalapiMailFromRecordList
+}
 func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus) external.MailFromStatus {
 	var externalapiMailFromStatus external.MailFromStatus
 	switch source {
@@ -2061,6 +2077,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.En
 	externalapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
 	externalapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
 	externalapiSendingDomainEnvelope.MailFrom = envelopeMailFrom(c, source.MailFrom)
+	externalapiSendingDomainEnvelope.Records = c.MailFromRecordsToResource(source.Records)
 	externalapiSendingDomainEnvelope.PermissionNeeded = envelopePermission(source.PermissionNeeded)
 	externalapiSendingDomainEnvelope.CheckedAt = envelopeCheckedAt(source.CheckedAt)
 	return externalapiSendingDomainEnvelope

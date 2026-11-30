@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -125,6 +126,74 @@ func (_u *SendingDomainEnvelopeUpdate) ClearMailFromOnMxFailure() *SendingDomain
 	return _u
 }
 
+// SetRecordHost sets the "record_host" field.
+func (_u *SendingDomainEnvelopeUpdate) SetRecordHost(v string) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetRecordHost(v)
+	return _u
+}
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableRecordHost(v *string) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetRecordHost(*v)
+	}
+	return _u
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (_u *SendingDomainEnvelopeUpdate) ClearRecordHost() *SendingDomainEnvelopeUpdate {
+	_u.mutation.ClearRecordHost()
+	return _u
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (_u *SendingDomainEnvelopeUpdate) SetMxExchanger(v string) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetMxExchanger(v)
+	return _u
+}
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetMxExchanger(*v)
+	}
+	return _u
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (_u *SendingDomainEnvelopeUpdate) ClearMxExchanger() *SendingDomainEnvelopeUpdate {
+	_u.mutation.ClearMxExchanger()
+	return _u
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (_u *SendingDomainEnvelopeUpdate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetMailFromMxStatus(v)
+	return _u
+}
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetMailFromMxStatus(*v)
+	}
+	return _u
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (_u *SendingDomainEnvelopeUpdate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetMailFromSpfStatus(v)
+	return _u
+}
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetMailFromSpfStatus(*v)
+	}
+	return _u
+}
+
 // SetCheckedAt sets the "checked_at" field.
 func (_u *SendingDomainEnvelopeUpdate) SetCheckedAt(v time.Time) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetCheckedAt(v)
@@ -208,6 +277,16 @@ func (_u *SendingDomainEnvelopeUpdate) check() error {
 			return &ValidationError{Name: "mail_from_on_mx_failure", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_on_mx_failure": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MailFromMxStatus(); ok {
+		if err := sendingdomainenvelope.MailFromMxStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_mx_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_mx_status": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MailFromSpfStatus(); ok {
+		if err := sendingdomainenvelope.MailFromSpfStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_spf_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_spf_status": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SendingDomainEnvelope.workspace"`)
 	}
@@ -261,6 +340,24 @@ func (_u *SendingDomainEnvelopeUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.MailFromOnMxFailureCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMailFromOnMxFailure, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.RecordHost(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecordHost, field.TypeString, value)
+	}
+	if _u.mutation.RecordHostCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldRecordHost, field.TypeString)
+	}
+	if value, ok := _u.mutation.MxExchanger(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxExchanger, field.TypeString, value)
+	}
+	if _u.mutation.MxExchangerCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldMxExchanger, field.TypeString)
+	}
+	if value, ok := _u.mutation.MailFromMxStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.MailFromSpfStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromSpfStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CheckedAt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldCheckedAt, field.TypeTime, value)
@@ -410,6 +507,74 @@ func (_u *SendingDomainEnvelopeUpdateOne) ClearMailFromOnMxFailure() *SendingDom
 	return _u
 }
 
+// SetRecordHost sets the "record_host" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetRecordHost(v string) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetRecordHost(v)
+	return _u
+}
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableRecordHost(v *string) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetRecordHost(*v)
+	}
+	return _u
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (_u *SendingDomainEnvelopeUpdateOne) ClearRecordHost() *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ClearRecordHost()
+	return _u
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetMxExchanger(v string) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetMxExchanger(v)
+	return _u
+}
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetMxExchanger(*v)
+	}
+	return _u
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (_u *SendingDomainEnvelopeUpdateOne) ClearMxExchanger() *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ClearMxExchanger()
+	return _u
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetMailFromMxStatus(v)
+	return _u
+}
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetMailFromMxStatus(*v)
+	}
+	return _u
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetMailFromSpfStatus(v)
+	return _u
+}
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetMailFromSpfStatus(*v)
+	}
+	return _u
+}
+
 // SetCheckedAt sets the "checked_at" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetCheckedAt(v time.Time) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetCheckedAt(v)
@@ -506,6 +671,16 @@ func (_u *SendingDomainEnvelopeUpdateOne) check() error {
 			return &ValidationError{Name: "mail_from_on_mx_failure", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_on_mx_failure": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MailFromMxStatus(); ok {
+		if err := sendingdomainenvelope.MailFromMxStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_mx_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_mx_status": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MailFromSpfStatus(); ok {
+		if err := sendingdomainenvelope.MailFromSpfStatusValidator(v); err != nil {
+			return &ValidationError{Name: "mail_from_spf_status", err: fmt.Errorf(`ent: validator failed for field "SendingDomainEnvelope.mail_from_spf_status": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SendingDomainEnvelope.workspace"`)
 	}
@@ -576,6 +751,24 @@ func (_u *SendingDomainEnvelopeUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if _u.mutation.MailFromOnMxFailureCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMailFromOnMxFailure, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.RecordHost(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecordHost, field.TypeString, value)
+	}
+	if _u.mutation.RecordHostCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldRecordHost, field.TypeString)
+	}
+	if value, ok := _u.mutation.MxExchanger(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxExchanger, field.TypeString, value)
+	}
+	if _u.mutation.MxExchangerCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldMxExchanger, field.TypeString)
+	}
+	if value, ok := _u.mutation.MailFromMxStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.MailFromSpfStatus(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMailFromSpfStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CheckedAt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldCheckedAt, field.TypeTime, value)

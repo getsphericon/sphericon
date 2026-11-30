@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -64,6 +65,12 @@ func (SendingDomainEnvelope) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
+		// Host and regional exchanger of the records the check looked for. Rows from
+		// before DNS was checked have neither until their next check.
+		field.String("record_host").Optional().Nillable(),
+		field.String("mx_exchanger").Optional().Nillable(),
+		field.Enum("mail_from_mx_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),
+		field.Enum("mail_from_spf_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),
 		// When the envelope was read.
 		field.Time("checked_at").
 			Annotations(Attribute(reasonLatest)),

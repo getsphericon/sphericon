@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -34,6 +35,14 @@ const (
 	FieldMailFromStatus = "mail_from_status"
 	// FieldMailFromOnMxFailure holds the string denoting the mail_from_on_mx_failure field in the database.
 	FieldMailFromOnMxFailure = "mail_from_on_mx_failure"
+	// FieldRecordHost holds the string denoting the record_host field in the database.
+	FieldRecordHost = "record_host"
+	// FieldMxExchanger holds the string denoting the mx_exchanger field in the database.
+	FieldMxExchanger = "mx_exchanger"
+	// FieldMailFromMxStatus holds the string denoting the mail_from_mx_status field in the database.
+	FieldMailFromMxStatus = "mail_from_mx_status"
+	// FieldMailFromSpfStatus holds the string denoting the mail_from_spf_status field in the database.
+	FieldMailFromSpfStatus = "mail_from_spf_status"
 	// FieldCheckedAt holds the string denoting the checked_at field in the database.
 	FieldCheckedAt = "checked_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -79,6 +88,10 @@ var Columns = []string{
 	FieldMailFromDomain,
 	FieldMailFromStatus,
 	FieldMailFromOnMxFailure,
+	FieldRecordHost,
+	FieldMxExchanger,
+	FieldMailFromMxStatus,
+	FieldMailFromSpfStatus,
 	FieldCheckedAt,
 }
 
@@ -145,6 +158,30 @@ func MailFromOnMxFailureValidator(mfomf providers.MXFailureBehavior) error {
 	}
 }
 
+const DefaultMailFromMxStatus domainname.RecordStatus = "unknown"
+
+// MailFromMxStatusValidator is a validator for the "mail_from_mx_status" field enum values. It is called by the builders before save.
+func MailFromMxStatusValidator(mfms domainname.RecordStatus) error {
+	switch mfms {
+	case "unknown", "found", "missing":
+		return nil
+	default:
+		return fmt.Errorf("sendingdomainenvelope: invalid enum value for mail_from_mx_status field: %q", mfms)
+	}
+}
+
+const DefaultMailFromSpfStatus domainname.RecordStatus = "unknown"
+
+// MailFromSpfStatusValidator is a validator for the "mail_from_spf_status" field enum values. It is called by the builders before save.
+func MailFromSpfStatusValidator(mfss domainname.RecordStatus) error {
+	switch mfss {
+	case "unknown", "found", "missing":
+		return nil
+	default:
+		return fmt.Errorf("sendingdomainenvelope: invalid enum value for mail_from_spf_status field: %q", mfss)
+	}
+}
+
 // OrderOption defines the ordering options for the SendingDomainEnvelope queries.
 type OrderOption func(*sql.Selector)
 
@@ -196,6 +233,26 @@ func ByMailFromStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByMailFromOnMxFailure orders the results by the mail_from_on_mx_failure field.
 func ByMailFromOnMxFailure(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMailFromOnMxFailure, opts...).ToFunc()
+}
+
+// ByRecordHost orders the results by the record_host field.
+func ByRecordHost(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRecordHost, opts...).ToFunc()
+}
+
+// ByMxExchanger orders the results by the mx_exchanger field.
+func ByMxExchanger(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMxExchanger, opts...).ToFunc()
+}
+
+// ByMailFromMxStatus orders the results by the mail_from_mx_status field.
+func ByMailFromMxStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMailFromMxStatus, opts...).ToFunc()
+}
+
+// ByMailFromSpfStatus orders the results by the mail_from_spf_status field.
+func ByMailFromSpfStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMailFromSpfStatus, opts...).ToFunc()
 }
 
 // ByCheckedAt orders the results by the checked_at field.

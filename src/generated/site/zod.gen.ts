@@ -1447,6 +1447,16 @@ export const zDateTriggerInput = z.strictObject({
 export const zLocaleTag = z.string().max(35).regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
 /**
+ * A DNS record to publish for a custom MAIL FROM, and the result of its last lookup
+ */
+export const zMailFromRecord = z.object({
+  type: z.enum(['MX', 'TXT']),
+  host: z.string(),
+  value: z.string(),
+  found: z.boolean().nullable()
+});
+
+/**
  * SES's status of a custom MAIL FROM domain: whether it found the domain's MX record
  */
 export const zMailFromStatus = z.enum([
@@ -4797,6 +4807,7 @@ export const zSendingDomainEnvelope = z.object({
   provider: zIntegrationProvider,
   state: zSendingDomainEnvelopeState,
   mailFrom: zSendingDomainMailFrom.nullable(),
+  records: z.array(zMailFromRecord),
   permissionNeeded: z.string().nullable(),
   checkedAt: zTimestamp.nullable()
 });

@@ -141,7 +141,19 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
     )
   }
   if (envelope.state === 'provider_default') {
-    return <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeProviderDefault)}</Text>
+    const recommendation = envelope.records[0]
+    return (
+      <Stack gap={4}>
+        <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeProviderDefault)}</Text>
+        {recommendation && (
+          <Text size="sm">
+            {t(($) => $.settings.sendingDomains.envelopeRecommended, {
+              domain: recommendation.host,
+            })}
+          </Text>
+        )}
+      </Stack>
+    )
   }
   if (!mailFrom) {
     return null
@@ -177,6 +189,14 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
 // domain's mail: the domain has no SPF record of its own (ADR 0184).
 function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
   const { t } = useTranslation()
+  function recordStatus(found: boolean | null) {
+    if (found === null) {
+      return t(($) => $.settings.sendingDomains.recordLookupUnknown)
+    }
+    return found
+      ? t(($) => $.settings.sendingDomains.recordFound)
+      : t(($) => $.settings.sendingDomains.recordMissing)
+  }
   return (
     <Stack gap={6}>
       <div>
@@ -196,6 +216,14 @@ function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
               {envelope.integrationName}
             </Text>
             <EnvelopeDetail envelope={envelope} />
+            {envelope.records.map((record) => (
+              <DnsRecord
+                key={record.type}
+                label={record.type}
+                record={record}
+                status={<Text size="xs">{recordStatus(record.found)}</Text>}
+              />
+            ))}
           </Stack>
         ))
       )}
