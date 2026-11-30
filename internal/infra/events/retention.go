@@ -15,6 +15,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
+// RetentionDays describes the configured Event retention for reports. A partial day rounds
+// up so zero always means that Events are kept forever. Pruning uses the exact duration.
+func RetentionDays(retention time.Duration) int {
+	if retention <= 0 {
+		return 0
+	}
+	return 1 + int((retention-1)/(24*time.Hour))
+}
+
 // PruneEvents deletes analytical Events created more than retention ago, in
 // batches of batchSize, and returns how many it removed. Age is created_at (the
 // insert time), not occurred_at: created_at is never null and is what the table's

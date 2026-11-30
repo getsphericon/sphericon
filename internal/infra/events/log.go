@@ -106,6 +106,11 @@ func ClickedMessageID(e *ent.Event) (int64, bool) {
 	return messageIDOf(e)
 }
 
+// MessageIDExpr reads the bigint Outbound message ID from an email Event's properties column.
+func MessageIDExpr(column string) sql.Querier {
+	return sqljson.ValuePath(column, sqljson.Path(outboundMessageIDProperty), sqljson.Cast("bigint"))
+}
+
 // NamesMessage narrows a query of Events to the ones that carry the id of an Outbound message.
 func NamesMessage() predicate.Event {
 	return func(selector *sql.Selector) {
