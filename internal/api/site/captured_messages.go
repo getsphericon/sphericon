@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteCapturedMessagesList(ctx context.Context, params siteapi.SiteCapturedMessagesListParams) (*siteapi.SiteCapturedMessagesListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.captured.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.captured.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

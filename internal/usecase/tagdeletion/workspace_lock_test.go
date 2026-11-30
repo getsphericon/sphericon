@@ -48,7 +48,7 @@ func TestDeletingATagWaitsForASegmentSavedNamingIt(t *testing.T) {
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Segment, ID: saved, Name: "Unused tag holders"}}, used.Users)
-	kept, err := catalogue.List(ctx, s)
+	kept, err := catalogue.List(ctx, s, "")
 	require.NoError(t, err)
 	assert.Contains(t, names(kept), fixtures.TagUnusedName, "the Tag the Segment names is kept")
 }

@@ -284,12 +284,20 @@ func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput)
 	return pagination.ByID(rows, limit, func(c *ent.Contact) int64 { return c.ID }), nil
 }
 
+type ListFilter struct {
+	Archived bool
+	Search   string
+}
+
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
 // ones, or with archived the archived ones.
-func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, archived bool) (pagination.Page[*ent.Segment], error) {
+func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	q := ws.Segment().Query()
-	if archived {
+	if filter.Archived {
 		q = ws.Segment().QueryArchived()
+	}
+	if filter.Search != "" {
+		q.Where(segment.NameContainsFold(filter.Search))
 	}
 	return pagination.List(ctx, p, q.WithAuthors(ent.SegmentAuthorsEarliestFirst).Order(ent.Asc(segment.FieldID)))
 }

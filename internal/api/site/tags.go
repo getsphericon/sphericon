@@ -10,7 +10,7 @@ import (
 func (h *Handlers) SiteTagsList(ctx context.Context, params siteapi.SiteTagsListParams) (*siteapi.SiteTagsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	all, err := h.tags.List(ctx, scoped)
+	all, err := h.tags.List(ctx, scoped, params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

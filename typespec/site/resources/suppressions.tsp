@@ -47,6 +47,8 @@ model SiteCreateSuppressionInput {
 
 /** Query for the suppression list */
 model SiteSuppressionListQuery {
+  ...SiteListSearch;
+
   /** true lists the lifted suppressions instead of the active ones; the default hides them */
   @query lifted?: boolean;
 }

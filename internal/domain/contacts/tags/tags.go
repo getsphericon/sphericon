@@ -41,8 +41,12 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // List returns the Workspace's Tag catalogue ordered by name.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.Tag, error) {
-	return s.Tag().Query().Order(ent.Asc(tag.FieldName)).All(ctx)
+func (m *Module) List(ctx context.Context, s *ent.Scoped, search string) ([]*ent.Tag, error) {
+	q := s.Tag().Query()
+	if search != "" {
+		q.Where(tag.NameContainsFold(search))
+	}
+	return q.Order(ent.Asc(tag.FieldName)).All(ctx)
 }
 
 // ForContact returns the Tags a Contact has, ordered by name.

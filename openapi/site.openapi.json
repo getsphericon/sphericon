@@ -5279,6 +5279,9 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
           }
         ],
         "responses": {
@@ -9082,6 +9085,9 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
           }
         ],
         "responses": {
@@ -9707,6 +9713,9 @@
           },
           {
             "$ref": "#/components/parameters/ArchivedFilter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
           }
         ],
         "responses": {
@@ -10492,7 +10501,10 @@
             "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
-            "$ref": "#/components/parameters/SiteSuppressionListQuery"
+            "$ref": "#/components/parameters/SiteListSearch"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSuppressionListQuery.lifted"
           }
         ],
         "responses": {
@@ -10601,6 +10613,9 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
           }
         ],
         "responses": {
@@ -10714,6 +10729,9 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
           }
         ],
         "responses": {
@@ -11330,6 +11348,26 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "required": false,
+            "description": "Only sends whose normalized recipient address contains this text",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only sends with this outcome",
+            "schema": {
+              "$ref": "#/components/schemas/SiteTransactionalEmailStatus"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -12266,6 +12304,16 @@
           "$ref": "#/components/schemas/WorkspaceId"
         }
       },
+      "SiteListSearch": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "description": "Text contained in the name or identifying text of a record",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
       "SiteMembershipResourceKey.id": {
         "name": "id",
         "in": "path",
@@ -12374,7 +12422,7 @@
           "$ref": "#/components/schemas/WorkspaceId"
         }
       },
-      "SiteSuppressionListQuery": {
+      "SiteSuppressionListQuery.lifted": {
         "name": "lifted",
         "in": "query",
         "required": false,

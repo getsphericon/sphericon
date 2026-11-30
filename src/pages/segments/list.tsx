@@ -6,6 +6,7 @@ import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSegmentsArchiveMutation,
   siteSegmentsListOptions,
@@ -35,8 +36,29 @@ export function SegmentsListPage() {
     successMessage: t(($) => $.notifications.segmentRestored),
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
-  const { archived = false, page } = segmentsRoute.useSearch()
+  const { archived = false, page, search } = segmentsRoute.useSearch()
   const routeNavigate = segmentsRoute.useNavigate()
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchName),
+    (value) =>
+      void routeNavigate({
+        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        replace: true,
+        viewTransition: false,
+      }),
+  )
+
+  const empty = archived
+    ? { title: t(($) => $.segments.noArchived) }
+    : {
+        title: t(($) => $.segments.noRecords),
+        action: (
+          <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
+            {t(($) => $.segments.addSegment)}
+          </ButtonLink>
+        ),
+      }
 
   return (
     <Stack flex={1}>
@@ -46,22 +68,26 @@ export function SegmentsListPage() {
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
         options={(query) =>
-          siteSegmentsListOptions({ path: { workspaceId }, query: { ...query, archived } })
+          siteSegmentsListOptions({
+            path: { workspaceId },
+            query: { ...query, ...(search && { search }), archived },
+          })
         }
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
         pageHeader={{
+          ...textFilter.header,
           actions: (
             <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
               {t(($) => $.segments.addSegment)}
             </ButtonLink>
           ),
-          toolbar: (
+          view: (
             <ArchiveViewControl
               archived={archived}
               onChange={(next) =>
                 void routeNavigate({
-                  search: { archived: next || undefined },
+                  search: (prev) => ({ ...prev, archived: next || undefined, page: undefined }),
                   replace: true,
                   viewTransition: false,
                 })
@@ -69,22 +95,7 @@ export function SegmentsListPage() {
             />
           ),
         }}
-        empty={
-          archived
-            ? { title: t(($) => $.segments.noArchived) }
-            : {
-                title: t(($) => $.segments.noRecords),
-                action: (
-                  <ButtonLink
-                    variant="default"
-                    to={segmentsCreateRoute.to}
-                    params={{ workspaceId }}
-                  >
-                    {t(($) => $.segments.addSegment)}
-                  </ButtonLink>
-                ),
-              }
-        }
+        empty={search ? textFilter.empty : empty}
         onRowClick={(record) =>
           void navigate({
             to: segmentsDetailRoute.to,

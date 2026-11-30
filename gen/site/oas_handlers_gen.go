@@ -12820,6 +12820,10 @@ func (s *Server) handleSiteCapturedMessagesListRequest(args [1]string, argsEscap
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			Raw: r,
 		}
@@ -31589,6 +31593,10 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			Raw: r,
 		}
@@ -34641,6 +34649,10 @@ func (s *Server) handleSiteSegmentsListRequest(args [1]string, argsEscaped bool,
 					Name: "archived",
 					In:   "query",
 				}: params.Archived,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			Raw: r,
 		}
@@ -38199,6 +38211,10 @@ func (s *Server) handleSiteSuppressionsListRequest(args [1]string, argsEscaped b
 					In:   "query",
 				}: params.PageSize,
 				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
+				{
 					Name: "lifted",
 					In:   "query",
 				}: params.Lifted,
@@ -38833,6 +38849,10 @@ func (s *Server) handleSiteTagsListRequest(args [1]string, argsEscaped bool, w h
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			Raw: r,
 		}
@@ -40507,6 +40527,10 @@ func (s *Server) handleSiteTemplatesListRequest(args [1]string, argsEscaped bool
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			Raw: r,
 		}
@@ -42604,6 +42628,14 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "destination",
+					In:   "query",
+				}: params.Destination,
+				{
+					Name: "status",
+					In:   "query",
+				}: params.Status,
 			},
 			Raw: r,
 		}

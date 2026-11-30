@@ -87,6 +87,7 @@ namespace SiteCapturedMessages {
   op list(
     ...ResourceCollectionParameters<SiteCapturedMessageResource>,
     ...PageQuery,
+    ...SiteListSearch,
   ): Page<SiteCapturedMessageSummary> | Problem;
 
   /** Read one Captured message in full: headers, HTML, text and links. Every member may read. */

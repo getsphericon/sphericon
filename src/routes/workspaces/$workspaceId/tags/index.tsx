@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pagedSearch } from '../../../../searchSchemas.ts'
+import { listTextSearch, pagedSearch } from '../../../../searchSchemas.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/tags/')({
-  validateSearch: pagedSearch,
+  validateSearch: pagedSearch.extend(listTextSearch.shape),
 })

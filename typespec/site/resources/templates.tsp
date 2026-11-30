@@ -55,5 +55,6 @@ interface SiteTemplates
       UpdateTemplateInput,
       #[],
       #[],
-      #[]
+      #[],
+      SiteListSearch
     > {}

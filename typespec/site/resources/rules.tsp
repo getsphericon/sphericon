@@ -50,7 +50,8 @@ interface SiteRules
       UpdateRuleInput,
       #[],
       #[],
-      #[]
+      #[],
+      SiteListSearch
     > {
   /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version. */
   @action("publish")

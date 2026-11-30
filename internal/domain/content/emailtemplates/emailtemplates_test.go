@@ -24,7 +24,7 @@ func TestListIsAscendingByIDAndPaged(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	p, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 2})
+	p, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, "")
 	require.NoError(t, err)
 	require.Len(t, p.Items, 2)
 	assert.EqualValues(t, fixtures.TemplateWelcomeID, p.Items[0].ID)

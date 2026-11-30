@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteTagsDeleteMutation,
   siteTagsListOptions,
@@ -18,10 +19,20 @@ import { withPage } from '../../searchSchemas.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TagsListPage() {
-  const { formatDateTime } = useFormat()
-  const { page } = tagsRoute.useSearch()
-  const pageNavigate = tagsRoute.useNavigate()
   const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
+  const { page, search } = tagsRoute.useSearch()
+  const pageNavigate = tagsRoute.useNavigate()
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchName),
+    (value) =>
+      void pageNavigate({
+        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        replace: true,
+        viewTransition: false,
+      }),
+  )
   const { workspaceId } = tagsRoute.useParams()
   const navigate = useNavigate()
 
@@ -40,14 +51,23 @@ export function TagsListPage() {
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) => siteTagsListOptions({ path: { workspaceId }, query })}
+        options={(query) =>
+          siteTagsListOptions({
+            path: { workspaceId },
+            query: { ...query, ...(search && { search }) },
+          })
+        }
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
-        pageHeader={{}}
-        empty={{
-          title: t(($) => $.tags.noRecords),
-          description: t(($) => $.tags.emptyState),
-        }}
+        pageHeader={{ ...textFilter.header }}
+        empty={
+          search
+            ? textFilter.empty
+            : {
+                title: t(($) => $.tags.noRecords),
+                description: t(($) => $.tags.emptyState),
+              }
+        }
         // A Tag opens the list of the contacts that carry it.
         onRowClick={(record) =>
           void navigate({

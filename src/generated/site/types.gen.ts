@@ -13834,6 +13834,11 @@ export type SiteInvitationResourceKeyWorkspaceId = WorkspaceId;
 export type SiteInvitationResourceParentKey = WorkspaceId;
 
 /**
+ * Text contained in the name or identifying text of a record
+ */
+export type SiteListSearch = string;
+
+/**
  * Unique identifier
  */
 export type SiteMembershipResourceKeyId = EntityId;
@@ -13904,7 +13909,7 @@ export type SiteSegmentResourceParentKey = WorkspaceId;
 /**
  * true lists the lifted suppressions instead of the active ones; the default hides them
  */
-export type SiteSuppressionListQuery = boolean;
+export type SiteSuppressionListQueryLifted = boolean;
 
 /**
  * Unique identifier
@@ -17967,6 +17972,10 @@ export type SiteCapturedMessagesListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/captured-messages';
 };
@@ -21005,6 +21014,10 @@ export type SiteRulesListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/rules';
 };
@@ -21558,6 +21571,10 @@ export type SiteSegmentsListData = {
      * true lists the archived resources instead of the kept ones; the default hides them
      */
     archived?: boolean;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/segments';
 };
@@ -22217,6 +22234,10 @@ export type SiteSuppressionsListData = {
      */
     pageSize?: number;
     /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
+    /**
      * true lists the lifted suppressions instead of the active ones; the default hides them
      */
     lifted?: boolean;
@@ -22358,6 +22379,10 @@ export type SiteTagsListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/tags';
 };
@@ -22457,6 +22482,10 @@ export type SiteTemplatesListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/templates';
 };
@@ -22993,6 +23022,14 @@ export type SiteTransactionalEmailsListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Only sends whose normalized recipient address contains this text
+     */
+    destination?: string;
+    /**
+     * Only sends with this outcome
+     */
+    status?: SiteTransactionalEmailStatus;
   };
   url: '/workspaces/{workspaceId}/transactional-emails';
 };

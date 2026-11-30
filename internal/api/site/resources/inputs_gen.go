@@ -10,6 +10,7 @@ import (
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
+	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
@@ -1576,6 +1577,22 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 		apitokensInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
 	}
 	return apitokensInput
+}
+func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailStatus) outboundmessage.Status {
+	var outboundmessageStatus outboundmessage.Status
+	switch source {
+	case site.SiteTransactionalEmailStatusFailed:
+		outboundmessageStatus = outboundmessage.StatusFailed
+	case site.SiteTransactionalEmailStatusPending:
+		outboundmessageStatus = outboundmessage.StatusPending
+	case site.SiteTransactionalEmailStatusSent:
+		outboundmessageStatus = outboundmessage.StatusSent
+	case site.SiteTransactionalEmailStatusSuppressed:
+		outboundmessageStatus = outboundmessage.StatusSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return outboundmessageStatus
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

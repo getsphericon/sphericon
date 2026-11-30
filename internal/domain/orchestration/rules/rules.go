@@ -352,8 +352,12 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, e
 
 // List returns one page of the Workspace's Rules with their live and draft versions, newest
 // first.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Rule], error) {
-	return pagination.List(ctx, p, withVersions(s.Rule().Query()).Order(ent.Desc(rule.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.Rule], error) {
+	q := s.Rule().Query()
+	if search != "" {
+		q.Where(rule.NameContainsFold(search))
+	}
+	return pagination.List(ctx, p, withVersions(q).Order(ent.Desc(rule.FieldID)))
 }
 
 // withVersions loads a Rule's live and draft versions with their Trigger events.

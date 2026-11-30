@@ -70,5 +70,11 @@ namespace SiteTransactionalEmails {
   op list(
     ...ResourceCollectionParameters<SiteTransactionalEmailResource>,
     ...PageQuery,
+
+    /** Only sends whose normalized recipient address contains this text */
+    @query destination?: string,
+
+    /** Only sends with this outcome */
+    @query status?: SiteTransactionalEmailStatus,
   ): Page<SiteTransactionalEmailResource> | Problem;
 }

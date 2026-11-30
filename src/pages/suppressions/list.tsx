@@ -27,6 +27,7 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSuppressionsCreateMutation,
   siteSuppressionsDeleteMutation,
@@ -88,10 +89,13 @@ const destinationField: Record<
 // server-side rather than rendering only the first page.
 const PAGE_SIZE = 20
 
-function listOptions(workspaceId: string, page: number, lifted: boolean) {
+function listOptions(
+  workspaceId: string,
+  { page, lifted, search }: { page: number; lifted: boolean; search: string | undefined },
+) {
   return siteSuppressionsListOptions({
     path: { workspaceId },
-    query: { page, pageSize: PAGE_SIZE, lifted },
+    query: { page, pageSize: PAGE_SIZE, lifted, ...(search && { search }) },
   })
 }
 
@@ -101,6 +105,7 @@ function SuppressionsTable({
   workspaceId,
   page,
   lifted,
+  search,
   canManage,
   fetching,
   onPageChange,
@@ -110,6 +115,7 @@ function SuppressionsTable({
   workspaceId: string
   page: number
   lifted: boolean
+  search: string | undefined
   canManage: boolean
   fetching: boolean
   onPageChange: (page: number) => void
@@ -120,7 +126,7 @@ function SuppressionsTable({
   const navigate = suppressionsRoute.useNavigate()
   const paginationText = usePaginationText()
   const { items: records, totalItems } = useSuspenseQuery(
-    listOptions(workspaceId, page, lifted),
+    listOptions(workspaceId, { page, lifted, search }),
   ).data
 
   return (
@@ -129,8 +135,24 @@ function SuppressionsTable({
       {/* No suppression at all (the total, not the page) shows its empty state in place of the
           table, centered in the page. */}
       {totalItems === 0 ? (
-        <CenteredEmptyState title={t(($) => $.suppressions.empty)}>
-          {canManage ? (
+        <CenteredEmptyState
+          title={search ? t(($) => $.table.noSearchResults) : t(($) => $.suppressions.empty)}
+        >
+          {search ? (
+            <EmptyState.Actions>
+              <Button
+                variant="default"
+                onClick={() =>
+                  void navigate({
+                    search: (prev) => ({ ...prev, search: undefined, page: undefined }),
+                  })
+                }
+              >
+                {t(($) => $.table.clearFilter)}
+              </Button>
+            </EmptyState.Actions>
+          ) : null}
+          {!search && canManage ? (
             <EmptyState.Actions>
               <Button variant="default" onClick={onCreate}>
                 {t(($) => $.suppressions.create)}
@@ -225,12 +247,23 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const { page = 1, lifted = false } = suppressionsRoute.useSearch()
+  const { page = 1, lifted = false, search } = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
   const setPage = (next: number) => void navigate({ search: withPage(next), viewTransition: false })
   // The table reads deferred copies, so while another page or the lifted list loads the table
   // it replaces stays up under its loader instead of falling back to the skeleton, and the
   // pager and the switch answer at once.
+  const shownSearch = useDeferredValue(search)
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchDestination),
+    (value) =>
+      void navigate({
+        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        replace: true,
+        viewTransition: false,
+      }),
+  )
   const shownPage = useDeferredValue(page)
   const shownLifted = useDeferredValue(lifted)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
@@ -279,20 +312,35 @@ export function SuppressionsListPage() {
       </Group>
 
       <Group justify="space-between">
-        <Switch
-          mb="sm"
-          label={t(($) => $.suppressions.showLifted)}
-          checked={lifted}
-          onChange={(event) => {
-            void navigate({
-              search: { lifted: event.currentTarget.checked || undefined },
-              replace: true,
-            })
-          }}
-        />
         <Group gap="xs">
-          <RouteFilterReset />
-          <TableActions queryKey={listOptions(workspaceId, shownPage, shownLifted).queryKey} />
+          <Switch
+            size="xs"
+            label={t(($) => $.suppressions.showLifted)}
+            checked={lifted}
+            onChange={(event) => {
+              const next = event.currentTarget.checked
+              void navigate({
+                search: (prev) => ({ ...prev, lifted: next || undefined, page: undefined }),
+                replace: true,
+              })
+            }}
+          />
+          {textFilter.header.search}
+        </Group>
+        <Group gap="xs">
+          <RouteFilterReset
+            draft={textFilter.header.draft}
+            onClearDraft={textFilter.header.onClearDraft}
+          />
+          <TableActions
+            queryKey={
+              listOptions(workspaceId, {
+                page: shownPage,
+                lifted: shownLifted,
+                search: shownSearch,
+              }).queryKey
+            }
+          />
         </Group>
       </Group>
 
@@ -301,8 +349,9 @@ export function SuppressionsListPage() {
           workspaceId={workspaceId}
           page={shownPage}
           lifted={shownLifted}
+          search={shownSearch}
           canManage={canManage}
-          fetching={page !== shownPage || lifted !== shownLifted}
+          fetching={page !== shownPage || lifted !== shownLifted || search !== shownSearch}
           onPageChange={setPage}
           onLift={onLift}
           onCreate={openCreate}

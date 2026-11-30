@@ -10,7 +10,7 @@ import (
 func (h *Handlers) SiteRulesList(ctx context.Context, params siteapi.SiteRulesListParams) (*siteapi.SiteRulesListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.rules.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.rules.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

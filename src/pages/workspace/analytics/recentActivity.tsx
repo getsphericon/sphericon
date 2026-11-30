@@ -39,6 +39,8 @@ function RecentActivity() {
     <Stack flex={1}>
       <TextInput
         type="date"
+        size="xs"
+        w="fit-content"
         label={t(($) => $.recentActivity.day)}
         value={data.day}
         onChange={(e) => {

@@ -1,11 +1,14 @@
-import { Badge, Group, Stack } from '@mantine/core'
+import { Badge, Button, Group, Select, Stack } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteTransactionalEmailsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
+import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
@@ -28,10 +31,26 @@ function StatusBadge({ t, status }: { t: TFunction; status: SiteTransactionalEma
 
 export function TransactionalEmailsListPage() {
   const { formatDateTime } = useFormat()
-  const { page } = transactionalEmailsRoute.useSearch()
+  const { page, destination, status } = transactionalEmailsRoute.useSearch()
   const pageNavigate = transactionalEmailsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = transactionalEmailsRoute.useParams()
+
+  const changeFilter = (patch: Partial<ReturnType<typeof transactionalEmailsRoute.useSearch>>) =>
+    void pageNavigate({
+      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      replace: true,
+      viewTransition: false,
+    })
+  const textFilter = useTableSearch(
+    destination,
+    t(($) => $.contacts.searchPlaceholder),
+    (value) => changeFilter({ destination: value }),
+  )
+  const clearFilters = () => {
+    textFilter.header.onClearDraft()
+    void pageNavigate({ search: {}, replace: true, viewTransition: false })
+  }
 
   return (
     <Stack flex={1}>
@@ -41,7 +60,12 @@ export function TransactionalEmailsListPage() {
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
         pageSize={20}
-        options={(query) => siteTransactionalEmailsListOptions({ path: { workspaceId }, query })}
+        options={(query) =>
+          siteTransactionalEmailsListOptions({
+            path: { workspaceId },
+            query: { ...query, ...(destination && { destination }), ...(status && { status }) },
+          })
+        }
         onRowClick={(record) => {
           if (record.contactId) {
             void pageNavigate({
@@ -52,8 +76,35 @@ export function TransactionalEmailsListPage() {
         }}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
-        pageHeader={{}}
-        empty={{ title: t(($) => $.transactionalEmails.noRecords) }}
+        pageHeader={{
+          ...textFilter.header,
+          toolbar: status && (
+            <ActiveTableFilters
+              filters={[
+                {
+                  key: 'status',
+                  label: t(($) => $.table.activeFilter, {
+                    label: t(($) => $.transactionalEmails.statusLabel),
+                    value: t(($) => $.transactionalEmails.status[status]),
+                  }),
+                  onRemove: () => changeFilter({ status: undefined }),
+                },
+              ]}
+            />
+          ),
+        }}
+        empty={
+          destination || status
+            ? {
+                title: t(($) => $.transactionalEmails.noMatches),
+                action: (
+                  <Button variant="default" onClick={clearFilters}>
+                    {t(($) => $.table.clearFilter)}
+                  </Button>
+                ),
+              }
+            : { title: t(($) => $.transactionalEmails.noRecords) }
+        }
         columns={[
           {
             accessor: 'destination',
@@ -66,6 +117,25 @@ export function TransactionalEmailsListPage() {
           },
           {
             accessor: 'status',
+            filterButtonLabel: t(($) => $.transactionalEmails.statusLabel),
+            filtering: Boolean(status),
+            filter: (
+              <Select
+                comboboxProps={{ withinPortal: false }}
+                clearable
+                label={t(($) => $.transactionalEmails.statusLabel)}
+                value={status ?? null}
+                data={zSiteTransactionalEmailStatus.options.map((value) => ({
+                  value,
+                  label: t(($) => $.transactionalEmails.status[value]),
+                }))}
+                onChange={(value) =>
+                  changeFilter({
+                    status: zSiteTransactionalEmailStatus.optional().catch(undefined).parse(value),
+                  })
+                }
+              />
+            ),
             title: t(($) => $.transactionalEmails.statusLabel),
             render: (record) => (
               <Group gap="xs">

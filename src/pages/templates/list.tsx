@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteTemplatesDeleteMutation,
   siteTemplatesListOptions,
@@ -17,9 +18,19 @@ import { withPage } from '../../searchSchemas.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TemplatesListPage() {
-  const { page } = templatesRoute.useSearch()
-  const pageNavigate = templatesRoute.useNavigate()
   const { t } = useTranslation()
+  const { page, search } = templatesRoute.useSearch()
+  const pageNavigate = templatesRoute.useNavigate()
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchNameSubject),
+    (value) =>
+      void pageNavigate({
+        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        replace: true,
+        viewTransition: false,
+      }),
+  )
   const { workspaceId } = templatesRoute.useParams()
 
   const deleteTemplate = useDeleteResource({
@@ -37,24 +48,38 @@ export function TemplatesListPage() {
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) => siteTemplatesListOptions({ path: { workspaceId }, query })}
+        options={(query) =>
+          siteTemplatesListOptions({
+            path: { workspaceId },
+            query: { ...query, ...(search && { search }) },
+          })
+        }
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}
         pageHeader={{
+          ...textFilter.header,
           actions: (
             <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
               {t(($) => $.templates.addTemplate)}
             </ButtonLink>
           ),
         }}
-        empty={{
-          title: t(($) => $.templates.noRecords),
-          action: (
-            <ButtonLink variant="default" to={templatesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.templates.addTemplate)}
-            </ButtonLink>
-          ),
-        }}
+        empty={
+          search
+            ? textFilter.empty
+            : {
+                title: t(($) => $.templates.noRecords),
+                action: (
+                  <ButtonLink
+                    variant="default"
+                    to={templatesCreateRoute.to}
+                    params={{ workspaceId }}
+                  >
+                    {t(($) => $.templates.addTemplate)}
+                  </ButtonLink>
+                ),
+              }
+        }
         columns={[
           {
             accessor: 'name',
