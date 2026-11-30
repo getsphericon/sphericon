@@ -297,6 +297,23 @@ test('removing one active filter keeps the other filters and resets the page, ev
   await expect.poll(() => router.state.location.search).toEqual({})
 })
 
+test('overflowing active filters scroll while the clear action stays available', async () => {
+  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { country: 'GB', tag: 'Newsletter subscribers '.repeat(15).trim() }),
+  )
+  const clear = screen.getByRole('button', { name: 'Clear filters' })
+  const before = clear.element().getBoundingClientRect().left
+  await screen.getByRole('button', { name: 'Scroll right' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Scroll left' }))
+    .toHaveAttribute('tabindex', '0')
+  expect(clear.element().getBoundingClientRect().left).toBe(before)
+  await clear.click()
+  await expect.poll(() => router.state.location.search).toEqual({})
+})
+
 test('the country filter on the Country column shows the country of the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
 

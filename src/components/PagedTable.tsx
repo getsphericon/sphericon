@@ -195,8 +195,8 @@ function PagedTableHeader({
           {pageHeader.actions}
         </Group>
       ) : null}
-      <Group justify="space-between" gap="xs">
-        <Group gap="md">
+      <Group justify="space-between" gap="xs" wrap="nowrap">
+        <Group gap="md" flex={1} miw={0}>
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>
         <Group gap="xs">

@@ -4,6 +4,7 @@ import {
   CloseButton,
   Group,
   Pill,
+  Scroller,
   Select,
   Stack,
   Text,
@@ -127,24 +128,28 @@ function ActiveContactFilters({
     { field: 'tag', label: t(($) => $.contacts.tagFilter), value: tag },
   ] as const
   return (
-    <Group gap="xs">
-      {filters.map(
-        ({ field, label, value }) =>
-          value && (
-            <Pill
-              key={field}
-              withRemoveButton
-              onRemove={() => onRemove(field)}
-              removeButtonProps={{
-                tabIndex: 0,
-                'aria-hidden': false,
-                'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
-              }}
-            >
-              {t(($) => $.contacts.activeFilter, { label, value })}
-            </Pill>
-          ),
-      )}
+    <Group gap="xs" wrap="nowrap" flex="1 1 8rem" miw={0}>
+      <Scroller flex={1} miw={0} controlSize={20}>
+        <Group gap="xs" wrap="nowrap">
+          {filters.map(
+            ({ field, label, value }) =>
+              value && (
+                <Pill
+                  key={field}
+                  withRemoveButton
+                  onRemove={() => onRemove(field)}
+                  removeButtonProps={{
+                    tabIndex: 0,
+                    'aria-hidden': false,
+                    'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
+                  }}
+                >
+                  {t(($) => $.contacts.activeFilter, { label, value })}
+                </Pill>
+              ),
+          )}
+        </Group>
+      </Scroller>
       <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
         <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
           <IconFilterOff size={16} />
