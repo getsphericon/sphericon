@@ -8,6 +8,9 @@ enum SiteAttentionKind {
   /** A re-check found a verified Sending domain's DKIM record gone: its mail is held */
   sendingDomainVerificationLost,
 
+  /** SES reports a custom MAIL FROM failure or its DNS records are missing. The MX failure policy determines severity. */
+  sendingDomainEnvelopeBroken,
+
   /** The provider has stopped the Integration's account: every send through it is held (ADR 0067) */
   integrationProviderStopped,
 
@@ -75,7 +78,7 @@ enum SiteAttentionSeverity {
 
 /** The object a Needs attention item is about */
 model SiteAttentionSubject {
-  /** Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind` */
+  /** Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind` */
   id: EntityId;
 
   /** Its name: the domain, the label, the name, or the endpoint's URL */

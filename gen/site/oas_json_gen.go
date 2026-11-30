@@ -56596,6 +56596,8 @@ func (s *SiteAttentionKind) Decode(d *jx.Decoder) error {
 	switch SiteAttentionKind(v) {
 	case SiteAttentionKindSendingDomainVerificationLost:
 		*s = SiteAttentionKindSendingDomainVerificationLost
+	case SiteAttentionKindSendingDomainEnvelopeBroken:
+		*s = SiteAttentionKindSendingDomainEnvelopeBroken
 	case SiteAttentionKindIntegrationProviderStopped:
 		*s = SiteAttentionKindIntegrationProviderStopped
 	case SiteAttentionKindIntegrationProviderRefused:

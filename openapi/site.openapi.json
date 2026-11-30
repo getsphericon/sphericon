@@ -22522,6 +22522,7 @@
         "type": "string",
         "enum": [
           "sendingDomainVerificationLost",
+          "sendingDomainEnvelopeBroken",
           "integrationProviderStopped",
           "integrationProviderRefused",
           "broadcastHeld",
@@ -22568,7 +22569,7 @@
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`"
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`"
           },
           "name": {
             "type": "string",

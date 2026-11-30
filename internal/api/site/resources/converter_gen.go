@@ -283,6 +283,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiSiteAttentionKind = site.SiteAttentionKindScheduledBroadcastOverSendCap
 	case needsattentionreport.KindSendCapSpent:
 		siteapiSiteAttentionKind = site.SiteAttentionKindSendCapSpent
+	case needsattentionreport.KindSendingDomainEnvelopeBroken:
+		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainEnvelopeBroken
 	case needsattentionreport.KindSendingDomainNotBulkReady:
 		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
