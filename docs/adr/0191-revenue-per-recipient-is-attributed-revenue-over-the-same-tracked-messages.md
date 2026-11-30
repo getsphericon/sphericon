@@ -54,7 +54,8 @@ read what a Broadcast earned.
   their untracked count from the freeze (ADR 0143), as they keep what they sent.
 - A period's and a Step's figures need an Order to name the message whose click it took; until it
   does, only a Broadcast's and an Automation's whole-history figures can be given.
-- Until Engagement tracking consent is built, every Broadcast and Automation message is tracked.
+- The denominator reads the tracked stamp of ADR 0120: an SMS sent with link tracking off is
+  untracked already, as is a message to a Destination that refused tracking.
 - The console draws the model through one component, formatted in the Reporting currency, and shows
   a dash for null.
 
