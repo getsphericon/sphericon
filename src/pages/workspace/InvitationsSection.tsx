@@ -1,5 +1,4 @@
 import {
-  Box,
   EmptyState,
   Alert,
   Button,
@@ -12,7 +11,6 @@ import {
   TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -40,17 +38,15 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
 
-export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
-  const workspaceId = workspace.id
+export function InviteMemberModal({
+  workspaceId,
+  onClose,
+}: {
+  workspaceId: string
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const [inviteUrl, setInviteUrl] = useState<string | null>(null)
-  const [inviteOpened, { open: openInvite, close }] = useDisclosure(false)
-  const closeInvite = () => {
-    close()
-    setInviteUrl(null)
-  }
-  const canManage = can(workspace, 'members:manage')
-
   const form = useForm<SiteCreateInvitationInput>({
     initialValues: { email: '', role: 'member' },
   })
@@ -64,6 +60,53 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
     },
   })
 
+  return (
+    <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
+      {inviteUrl ? (
+        <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
+          <Group align="center" gap="sm" wrap="nowrap">
+            <Code>{inviteUrl}</Code>
+            <CopyTextButton value={inviteUrl} size="compact-sm" />
+          </Group>
+        </Alert>
+      ) : (
+        <form
+          onSubmit={form.onSubmit((values) =>
+            inviteMutation.mutate({
+              path: { workspaceId },
+              body: { email: values.email.trim(), role: values.role },
+            }),
+          )}
+        >
+          <Stack>
+            <TextInput
+              label={t(($) => $.settings.members.emailLabel)}
+              type="email"
+              required
+              data-autofocus
+              {...form.getInputProps('email')}
+            />
+            <Select
+              label={t(($) => $.settings.members.roleLabel)}
+              allowDeselect={false}
+              data={INVITABLE_ROLES}
+              {...form.getInputProps('role')}
+            />
+            <Button type="submit" loading={inviteMutation.isPending}>
+              {t(($) => $.settings.members.invite)}
+            </Button>
+          </Stack>
+        </form>
+      )}
+    </Modal>
+  )
+}
+
+export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const workspaceId = workspace.id
+  const { t } = useTranslation()
+  const canManage = can(workspace, 'members:manage')
+
   const onRevoke = useDeleteResource({
     mutation: siteInvitationsDeleteMutation(),
     workspaceId,
@@ -74,65 +117,9 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
   })
 
   return (
-    <Box>
-      {canManage ? (
-        <Group justify="flex-end" mb="sm">
-          <Button size="xs" onClick={openInvite}>
-            {t(($) => $.settings.members.invite)}
-          </Button>
-        </Group>
-      ) : null}
-
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.members.loadError)}
-      >
-        <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
-      </QueryBoundary>
-
-      <Modal
-        opened={inviteOpened}
-        onClose={closeInvite}
-        title={t(($) => $.settings.members.invite)}
-      >
-        {inviteUrl ? (
-          <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
-            <Group align="center" gap="sm" wrap="nowrap">
-              <Code>{inviteUrl}</Code>
-              <CopyTextButton value={inviteUrl} size="compact-sm" />
-            </Group>
-          </Alert>
-        ) : (
-          <form
-            onSubmit={form.onSubmit((values) =>
-              inviteMutation.mutate({
-                path: { workspaceId },
-                body: { email: values.email.trim(), role: values.role },
-              }),
-            )}
-          >
-            <Stack>
-              <TextInput
-                label={t(($) => $.settings.members.emailLabel)}
-                type="email"
-                required
-                data-autofocus
-                {...form.getInputProps('email')}
-              />
-              <Select
-                label={t(($) => $.settings.members.roleLabel)}
-                allowDeselect={false}
-                data={INVITABLE_ROLES}
-                {...form.getInputProps('role')}
-              />
-              <Button type="submit" loading={inviteMutation.isPending}>
-                {t(($) => $.settings.members.invite)}
-              </Button>
-            </Stack>
-          </form>
-        )}
-      </Modal>
-    </Box>
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
+    </QueryBoundary>
   )
 }
 
