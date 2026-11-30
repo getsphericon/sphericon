@@ -33,7 +33,7 @@ export function TemplatesListPage() {
   return (
     <Stack flex={1}>
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.nav.templates)}</Title>
+        <Title order={1}>{t(($) => $.nav.templates)}</Title>
         <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
           {t(($) => $.templates.addTemplate)}
         </ButtonLink>

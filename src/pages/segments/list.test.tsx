@@ -42,6 +42,8 @@ test('lists the workspace segments', async () => {
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Segments' })).toBeVisible()
+
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
 })

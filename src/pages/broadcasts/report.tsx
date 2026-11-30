@@ -174,7 +174,7 @@ function BroadcastReport() {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={4}>{broadcast.name}</Title>
+        <Title order={1}>{broadcast.name}</Title>
         <Group gap="sm">
           {broadcast.status === 'sending' && (
             <Button variant="default" color="red" onClick={() => cancelBroadcast(broadcast)}>

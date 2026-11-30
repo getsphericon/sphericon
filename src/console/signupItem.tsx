@@ -313,7 +313,7 @@ function ConsoleSignupItem() {
     <Stack>
       <Group justify="space-between" align="flex-start">
         <Stack gap={4}>
-          <Title order={2}>{item.title}</Title>
+          <Title order={1}>{item.title}</Title>
           <Group gap="xs">
             <Badge variant="light">{t(($) => $.console.signupItems.kind[item.kind])}</Badge>
             {deleted ? (

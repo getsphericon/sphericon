@@ -44,7 +44,7 @@ export function ConsoleWorkspacesPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={2}>{t(($) => $.console.workspaces.title)}</Title>
+      <Title order={1}>{t(($) => $.console.workspaces.title)}</Title>
       <Group>
         <TextInput
           aria-label={t(($) => $.console.workspaces.searchLabel)}

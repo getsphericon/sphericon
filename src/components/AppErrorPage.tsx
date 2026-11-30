@@ -61,7 +61,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
             {statusLine}
           </Text>
         )}
-        <Title order={2}>{t(($) => $.appError.title)}</Title>
+        <Title order={1}>{t(($) => $.appError.title)}</Title>
       </Stack>
       <Text c="dimmed" ta="center" maw={520}>
         {splitInlineCode(message).map((span, index) =>

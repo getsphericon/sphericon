@@ -146,7 +146,7 @@ function AcceptInvitation() {
 
   return (
     <CenteredLayout maw={420}>
-      <Title order={3}>{t(($) => $.acceptInvitation.title)}</Title>
+      <Title order={1}>{t(($) => $.acceptInvitation.title)}</Title>
       <Text>{t(($) => $.acceptInvitation.intro, { workspace: invite.workspaceName })}</Text>
       <Text c="dimmed" size="sm">
         {invite.email}

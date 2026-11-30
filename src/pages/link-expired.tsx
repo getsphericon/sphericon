@@ -13,7 +13,7 @@ export function LinkExpiredPage() {
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
         <Stack align="center" gap="sm">
-          <Title order={3}>{t(($) => $.linkExpired.title)}</Title>
+          <Title order={1}>{t(($) => $.linkExpired.title)}</Title>
           <Text c="dimmed" ta="center">
             {t(($) => $.linkExpired.body)}
           </Text>

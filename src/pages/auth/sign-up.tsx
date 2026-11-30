@@ -118,7 +118,7 @@ export function SignUpPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={3}>{t(($) => $.signUp.createdTitle)}</Title>
+            <Title order={1}>{t(($) => $.signUp.createdTitle)}</Title>
             <Text c="dimmed" ta="center">
               {t(($) => $.signUp.createdBody)}
             </Text>
@@ -136,7 +136,7 @@ export function SignUpPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={3}>{t(($) => $.signUp.checkEmailTitle)}</Title>
+            <Title order={1}>{t(($) => $.signUp.checkEmailTitle)}</Title>
             <Text c="dimmed" ta="center">
               {t(($) => $.signUp.checkEmailBody, { email: sentTo })}
             </Text>
@@ -164,7 +164,7 @@ export function SignUpPage() {
 
   return (
     <AuthLayout>
-      <Title order={3}>{t(($) => $.signUp.title)}</Title>
+      <Title order={1}>{t(($) => $.signUp.title)}</Title>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>

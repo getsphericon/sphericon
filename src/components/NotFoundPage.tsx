@@ -13,7 +13,7 @@ export function NotFoundPage() {
       <Text c="dimmed" fw={700} fz={64} lh={1}>
         {'404'}
       </Text>
-      <Title order={2}>{t(($) => $.notFound.title)}</Title>
+      <Title order={1}>{t(($) => $.notFound.title)}</Title>
       <Text c="dimmed">{t(($) => $.notFound.description)}</Text>
       <ButtonLink to={indexRoute.to} mt="md">
         {t(($) => $.notFound.home)}

@@ -313,7 +313,7 @@ function ContactDetail() {
         <Group gap="md" wrap="nowrap">
           <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
           <Stack gap={4}>
-            <Title order={4}>{contactIdentifier(contact) ?? '—'}</Title>
+            <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
             {fullName ? <Text c="dimmed">{fullName}</Text> : null}
           </Stack>
         </Group>

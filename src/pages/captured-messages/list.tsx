@@ -32,7 +32,7 @@ export function CapturedMessagesListPage() {
   return (
     <Stack flex={1}>
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.capturedMessages.title)}</Title>
+        <Title order={1}>{t(($) => $.capturedMessages.title)}</Title>
         <Button
           color="red"
           variant="light"

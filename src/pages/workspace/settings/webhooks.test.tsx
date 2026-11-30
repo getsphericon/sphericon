@@ -46,7 +46,7 @@ test('does not offer the webhooks, whose secrets are read with webhooks:manage, 
   )
 
   await expect
-    .element(screen.getByRole('heading', { name: 'Webhooks', level: 2 }))
+    .element(screen.getByRole('heading', { name: 'Webhooks', level: 1 }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Webhooks', level: 4 }))

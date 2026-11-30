@@ -20,6 +20,9 @@ with a router test that starts at that path.
 
 ## Accessibility
 
+Each page has one visible main heading. Use Mantine `Title order={1}` with the theme’s default
+size for the page name. Use lower heading levels for sections within the page.
+
 Every destination supplies a router title that names the page, its Workspace when applicable, and
 the app. The first Tab reaches **Skip to main content**. Each page exposes a focusable main landmark
 after its navigation. On a page change, focus its heading or main landmark without scrolling the

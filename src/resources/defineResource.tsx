@@ -179,7 +179,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <Title order={4}>{texts.createTitle}</Title>
+        <Title order={1}>{texts.createTitle}</Title>
         <resource.Form
           form={form}
           isPending={mutation.isPending}
@@ -432,7 +432,7 @@ export function defineEditForm<
 
     return (
       <Stack>
-        {titled && <Title order={4}>{texts.editTitle}</Title>}
+        {titled && <Title order={1}>{texts.editTitle}</Title>}
         {session.context.changed && (
           <ChangedNotice
             isDirty={() => dirty(form.getValues())}

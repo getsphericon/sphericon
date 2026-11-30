@@ -38,7 +38,7 @@ export function Unsubscribe({
       <Card withBorder w="100%" padding="xl">
         {mutation.isSuccess ? (
           <Stack align="center" gap="sm">
-            <Title order={3}>{t(($) => $.unsubscribed.title)}</Title>
+            <Title order={1}>{t(($) => $.unsubscribed.title)}</Title>
             <Text c="dimmed" ta="center">
               {copy.done}
             </Text>
@@ -50,7 +50,7 @@ export function Unsubscribe({
           </Stack>
         ) : (
           <Stack align="center" gap="md">
-            <Title order={3}>{t(($) => $.unsubscribe.title)}</Title>
+            <Title order={1}>{t(($) => $.unsubscribe.title)}</Title>
             <Text c="dimmed" ta="center">
               {copy.ask}
             </Text>

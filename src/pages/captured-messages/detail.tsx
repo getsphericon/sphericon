@@ -46,7 +46,7 @@ function CapturedMessage() {
   return (
     <Stack>
       <Group justify="space-between" align="center">
-        <Title order={2}>{message.subject}</Title>
+        <Title order={1}>{message.subject}</Title>
         <Group>
           <ButtonLink variant="default" to={capturedMessagesRoute.to} params={{ workspaceId }}>
             {t(($) => $.actions.back)}

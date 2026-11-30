@@ -41,7 +41,7 @@ export function SegmentsListPage() {
   return (
     <Stack flex={1}>
       <Group justify="space-between" align="center">
-        <Title order={2}>{t(($) => $.nav.segments)}</Title>
+        <Title order={1}>{t(($) => $.nav.segments)}</Title>
         <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
           {t(($) => $.segments.addSegment)}
         </ButtonLink>

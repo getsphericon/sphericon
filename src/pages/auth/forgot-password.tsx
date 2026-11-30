@@ -29,7 +29,7 @@ export function ForgotPasswordPage() {
       <AuthLayout maw={420}>
         <Card withBorder padding="xl">
           <Stack gap="sm">
-            <Title order={3}>{t(($) => $.forgotPassword.successTitle)}</Title>
+            <Title order={1}>{t(($) => $.forgotPassword.successTitle)}</Title>
             <Text c="dimmed">{t(($) => $.forgotPassword.successBody)}</Text>
             <AnchorLink to={loginRoute.to} size="sm">
               {t(($) => $.forgotPassword.backToLogin)}
@@ -42,7 +42,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout maw={420}>
-      <Title order={3}>{t(($) => $.forgotPassword.title)}</Title>
+      <Title order={1}>{t(($) => $.forgotPassword.title)}</Title>
       <Text c="dimmed" size="sm">
         {t(($) => $.forgotPassword.description)}
       </Text>

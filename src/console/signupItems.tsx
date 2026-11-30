@@ -265,7 +265,7 @@ export function ConsoleSignupItemsPage() {
 
   return (
     <Stack>
-      <Title order={2}>{t(($) => $.console.signupItems.title)}</Title>
+      <Title order={1}>{t(($) => $.console.signupItems.title)}</Title>
       <Text c="dimmed">{t(($) => $.console.signupItems.description)}</Text>
       <QueryBoundary
         fallback={<TableSkeleton />}

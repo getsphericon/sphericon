@@ -97,7 +97,7 @@ export function ConsoleInstancePage() {
 
   return (
     <Stack maw={720}>
-      <Title order={2}>{t(($) => $.console.instance.title)}</Title>
+      <Title order={1}>{t(($) => $.console.instance.title)}</Title>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.console.instance.loadError)}

@@ -56,7 +56,7 @@ function InvalidLink() {
   const { t } = useTranslation()
   return (
     <Stack align="center" gap="sm">
-      <Title order={3}>{t(($) => $.confirmSubscription.invalidTitle)}</Title>
+      <Title order={1}>{t(($) => $.confirmSubscription.invalidTitle)}</Title>
       <Text c="dimmed" ta="center">
         {t(($) => $.confirmSubscription.invalidBody)}
       </Text>
@@ -77,7 +77,7 @@ function ConfirmLink({ token }: { token: string }) {
   if (perform.isSuccess) {
     return (
       <Branded brand={brand}>
-        <Title order={3}>{t(($) => $.confirmSubscription.doneTitle)}</Title>
+        <Title order={1}>{t(($) => $.confirmSubscription.doneTitle)}</Title>
         <Text ta="center">
           {t(($) => $.confirmSubscription.doneBody, { workspace: workspaceName })}
         </Text>
@@ -86,7 +86,7 @@ function ConfirmLink({ token }: { token: string }) {
   }
   return (
     <Branded brand={brand}>
-      <Title order={3}>{t(($) => $.confirmSubscription.title)}</Title>
+      <Title order={1}>{t(($) => $.confirmSubscription.title)}</Title>
       <Text ta="center">{t(($) => $.confirmSubscription.body, { workspace: workspaceName })}</Text>
       {perform.isError ? (
         <Alert color="red" title={t(($) => $.confirmSubscription.errorTitle)} w="100%">
@@ -121,7 +121,7 @@ function ExpiredLink({
   if (renew.isSuccess) {
     return (
       <Branded brand={brand}>
-        <Title order={3}>
+        <Title order={1}>
           {renew.data.status === 'confirmed'
             ? t(($) => $.confirmSubscription.alreadyConfirmedTitle)
             : t(($) => $.confirmSubscription.renewedTitle)}
@@ -136,7 +136,7 @@ function ExpiredLink({
   }
   return (
     <Branded brand={brand}>
-      <Title order={3}>{t(($) => $.confirmSubscription.expiredTitle)}</Title>
+      <Title order={1}>{t(($) => $.confirmSubscription.expiredTitle)}</Title>
       <Text ta="center">
         {t(($) => $.confirmSubscription.expiredBody, { workspace: workspaceName })}
       </Text>

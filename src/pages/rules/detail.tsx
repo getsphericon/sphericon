@@ -106,7 +106,7 @@ function RuleDetail() {
       {publishReview.modal}
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Group>
-          <Title order={4}>{rule.name}</Title>
+          <Title order={1}>{rule.name}</Title>
           {rule.discardedAt ? (
             <Badge variant="light" color="red">
               {t(($) => $.rules.statusDeleted)}

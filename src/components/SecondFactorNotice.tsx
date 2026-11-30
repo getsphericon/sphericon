@@ -42,7 +42,7 @@ export function SecondFactorBlocked({
   return (
     <Card withBorder maw={560} mx="auto" mt="xl" p="xl">
       <Stack>
-        <Title order={3}>{t(($) => $.secondFactorRequirement.blockedTitle)}</Title>
+        <Title order={1}>{t(($) => $.secondFactorRequirement.blockedTitle)}</Title>
         <Text c="dimmed">{t(($) => $.secondFactorRequirement.blockedDescription)}</Text>
         <Group>
           <ButtonLink to={securityRoute.to}>{t(($) => $.secondFactorRequirement.setUp)}</ButtonLink>

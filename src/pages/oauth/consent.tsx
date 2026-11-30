@@ -159,7 +159,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
 
   return (
     <CenteredLayout maw={480}>
-      <Title order={3}>{t(($) => $.oauthConsent.title, { client: info.clientName })}</Title>
+      <Title order={1}>{t(($) => $.oauthConsent.title, { client: info.clientName })}</Title>
       <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
       {info.clientHost ? (
         <Text size="sm" c="dimmed">

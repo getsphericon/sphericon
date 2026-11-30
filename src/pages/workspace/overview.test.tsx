@@ -143,6 +143,8 @@ beforeEach(() => {
 test('nothing that needs attention shows no block', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+
   await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Needs attention')).not.toBeInTheDocument()
 })

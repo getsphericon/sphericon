@@ -188,7 +188,7 @@ function PagedTableHeader({
       {pageHeader ? (
         // The page's title stands apart from the toolbar and the table under it.
         <Group justify="space-between" align="center" mb="md">
-          <Title order={2}>{collection}</Title>
+          <Title order={1}>{collection}</Title>
           {pageHeader.actions}
         </Group>
       ) : null}

@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Group, Modal, Paper, Stack, TextInput } from '@mantine/core'
+import { Alert, Box, Button, Group, Modal, Paper, Stack, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -344,137 +344,142 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     >
       <LeaveGuard wouldLose={wouldLose(content)} />
       {publishReview.modal}
-      <Box pos="relative" w="100%" h="100dvh">
-        <FlowCanvas
-          flow={flow}
-          editable={editable}
-          selected={selected}
-          select={setSelected}
-          insert={(place, kind) => {
-            const inserted = insertStep(latest.current, place, kind)
-            write(inserted.flow)
-            setSelected(inserted.id)
-          }}
-          remove={(id) => {
-            const step = allSteps(latest.current.path).find((s) => s.id === id)
-            removeWithSteps(
-              step === undefined ? 0 : nestedSteps(step),
-              step === undefined ? '' : stepInfo(step).label,
-              () => edit((current) => removeStep(current, id)),
-            )
-          }}
-          addPath={(id) => edit((current) => addPath(current, id).flow)}
-          errorOf={errorOf}
-          figures={figures}
-        />
-        <Paper withBorder shadow="sm" p="xs" pos="absolute" top={16} left={16} right={16}>
-          <Group justify="space-between" wrap="nowrap">
-            <Group wrap="nowrap" flex={1} miw={0}>
-              <ButtonLink variant="default" to={automationsRoute.to} params={{ workspaceId }}>
-                {t(($) => $.actions.back)}
-              </ButtonLink>
-              <TextInput
-                aria-label={t(($) => $.automations.nameLabel)}
-                placeholder={t(($) => $.automations.nameLabel)}
-                flex={1}
-                miw={0}
-                maw={320}
-                disabled={!editable}
-                {...form.getInputProps('name')}
-              />
-            </Group>
-            <Group wrap="nowrap" flex="none">
-              <FailedEnrollments workspaceId={workspaceId} automationId={resource.id} />
-              <Button
-                loading={session.matches('saving')}
-                disabled={busy || kept}
-                onClick={() => {
-                  void onSave()
-                }}
-              >
-                {t(($) => $.actions.save)}
-              </Button>
-              <DraftActions
-                pending={resource.live !== null && resource.draft !== null}
-                publishable={can('PUBLISH')}
-                publishing={operation === 'PUBLISH'}
-                reverting={operation === 'REVERT'}
-                disabled={busy}
-                {...(unsaved && { unsaved: t(($) => $.automations.leaveMessage) })}
-                onPublish={() => {
-                  publishReview.review({
-                    automationId: resource.id,
-                    checks: { flow, warnings: lint },
-                    publish: () => {
-                      void run('PUBLISH')
-                    },
-                  })
-                }}
-                onRevert={() => {
-                  void run('REVERT')
-                }}
-              />
-            </Group>
-          </Group>
-        </Paper>
-        {selected !== null && (
-          <StepPanel
-            // The panel's form opens anew on another node, whose form is seeded from that node
-            // alone (two Steps of a kind never share its values), and after a Revert or a reload,
-            // which replace the content.
-            key={`${selected}:${session.context.content.revision}`}
+      <Stack gap={0} h="100dvh">
+        <Title order={1} px="md">
+          {t(($) => $.pageTitles.editAutomations)}
+        </Title>
+        <Box pos="relative" flex={1} mih={0}>
+          <FlowCanvas
             flow={flow}
-            selected={selected}
             editable={editable}
-            validatorRef={validatorRef}
-            refusal={refused.get(selected) ?? null}
-            lint={lint.find((entry) => entry.stepId === selected)?.warnings}
-            onTrigger={(patch) => {
-              unrefuse(TRIGGER_NODE_ID)
-              edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
+            selected={selected}
+            select={setSelected}
+            insert={(place, kind) => {
+              const inserted = insertStep(latest.current, place, kind)
+              write(inserted.flow)
+              setSelected(inserted.id)
             }}
-            onStep={(step) => {
-              unrefuse(step.id)
-              edit((current) => updateStep(current, step))
+            remove={(id) => {
+              const step = allSteps(latest.current.path).find((s) => s.id === id)
+              removeWithSteps(
+                step === undefined ? 0 : nestedSteps(step),
+                step === undefined ? '' : stepInfo(step).label,
+                () => edit((current) => removeStep(current, id)),
+              )
             }}
-            forks={forks}
-            onCopy={(id) => {
-              const copied = copyStep(latest.current, id)
-              write(copied.flow)
-              setSelected(copied.id)
-            }}
-            onClose={() => setSelected(null)}
+            addPath={(id) => edit((current) => addPath(current, id).flow)}
+            errorOf={errorOf}
+            figures={figures}
           />
-        )}
-        <Stack pos="absolute" bottom={16} left={16} maw={420} gap="xs">
-          {kept && (
-            <Alert color="yellow" title={t(($) => $.automations.keptReadOnlyTitle)}>
-              {t(($) => $.automations.keptReadOnly)}
-            </Alert>
-          )}
-          {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
-              flow holds an email step, saved or not. */}
-          {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
-          {session.context.changed && (
-            <ChangedNotice
-              isDirty={() => dirty({ name: form.getValues().name, flow: latest.current })}
-              busy={busy}
-              onLoad={() => {
-                void stored(reload)
+          <Paper withBorder shadow="sm" p="xs" pos="absolute" top={16} left={16} right={16}>
+            <Group justify="space-between" wrap="nowrap">
+              <Group wrap="nowrap" flex={1} miw={0}>
+                <ButtonLink variant="default" to={automationsRoute.to} params={{ workspaceId }}>
+                  {t(($) => $.actions.back)}
+                </ButtonLink>
+                <TextInput
+                  aria-label={t(($) => $.automations.nameLabel)}
+                  placeholder={t(($) => $.automations.nameLabel)}
+                  flex={1}
+                  miw={0}
+                  maw={320}
+                  disabled={!editable}
+                  {...form.getInputProps('name')}
+                />
+              </Group>
+              <Group wrap="nowrap" flex="none">
+                <FailedEnrollments workspaceId={workspaceId} automationId={resource.id} />
+                <Button
+                  loading={session.matches('saving')}
+                  disabled={busy || kept}
+                  onClick={() => {
+                    void onSave()
+                  }}
+                >
+                  {t(($) => $.actions.save)}
+                </Button>
+                <DraftActions
+                  pending={resource.live !== null && resource.draft !== null}
+                  publishable={can('PUBLISH')}
+                  publishing={operation === 'PUBLISH'}
+                  reverting={operation === 'REVERT'}
+                  disabled={busy}
+                  {...(unsaved && { unsaved: t(($) => $.automations.leaveMessage) })}
+                  onPublish={() => {
+                    publishReview.review({
+                      automationId: resource.id,
+                      checks: { flow, warnings: lint },
+                      publish: () => {
+                        void run('PUBLISH')
+                      },
+                    })
+                  }}
+                  onRevert={() => {
+                    void run('REVERT')
+                  }}
+                />
+              </Group>
+            </Group>
+          </Paper>
+          {selected !== null && (
+            <StepPanel
+              // The panel's form opens anew on another node, whose form is seeded from that node
+              // alone (two Steps of a kind never share its values), and after a Revert or a reload,
+              // which replace the content.
+              key={`${selected}:${session.context.content.revision}`}
+              flow={flow}
+              selected={selected}
+              editable={editable}
+              validatorRef={validatorRef}
+              refusal={refused.get(selected) ?? null}
+              lint={lint.find((entry) => entry.stepId === selected)?.warnings}
+              onTrigger={(patch) => {
+                unrefuse(TRIGGER_NODE_ID)
+                edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
               }}
-              onOverwrite={() => {
-                setRefused(new Map())
-                if (checkBeforeSending()) {
-                  // What it sends: the same content, on the newer revision.
-                  sent.current =
-                    automationSubmission(form.getValues().name, latest.current)?.body ?? null
-                  void stored(overwrite)
-                }
+              onStep={(step) => {
+                unrefuse(step.id)
+                edit((current) => updateStep(current, step))
               }}
+              forks={forks}
+              onCopy={(id) => {
+                const copied = copyStep(latest.current, id)
+                write(copied.flow)
+                setSelected(copied.id)
+              }}
+              onClose={() => setSelected(null)}
             />
           )}
-        </Stack>
-      </Box>
+          <Stack pos="absolute" bottom={16} left={16} maw={420} gap="xs">
+            {kept && (
+              <Alert color="yellow" title={t(($) => $.automations.keptReadOnlyTitle)}>
+                {t(($) => $.automations.keptReadOnly)}
+              </Alert>
+            )}
+            {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
+              flow holds an email step, saved or not. */}
+            {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
+            {session.context.changed && (
+              <ChangedNotice
+                isDirty={() => dirty({ name: form.getValues().name, flow: latest.current })}
+                busy={busy}
+                onLoad={() => {
+                  void stored(reload)
+                }}
+                onOverwrite={() => {
+                  setRefused(new Map())
+                  if (checkBeforeSending()) {
+                    // What it sends: the same content, on the newer revision.
+                    sent.current =
+                      automationSubmission(form.getValues().name, latest.current)?.body ?? null
+                    void stored(overwrite)
+                  }
+                }}
+              />
+            )}
+          </Stack>
+        </Box>
+      </Stack>
     </Modal>
   )
 }
