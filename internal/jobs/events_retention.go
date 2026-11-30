@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-
 	"log/slog"
 	"time"
 
@@ -65,4 +64,24 @@ func (w *PruneEventsWorker) Work(ctx context.Context, _ *river.Job[PruneEventsAr
 		slog.InfoContext(ctx, "expired rule firings pruned", "deleted", firings)
 	}
 	return nil
+}
+
+// PruneTrackingAttemptsArgs expires diagnostic payloads independently of analytical Event retention.
+type PruneTrackingAttemptsArgs struct{}
+
+func (PruneTrackingAttemptsArgs) Kind() string { return "tracking_attempts_prune" }
+
+type PruneTrackingAttemptsWorker struct {
+	river.WorkerDefaults[PruneTrackingAttemptsArgs]
+
+	client *ent.Client
+	now    func() time.Time
+}
+
+func NewPruneTrackingAttemptsWorker(client *ent.Client, now func() time.Time) *PruneTrackingAttemptsWorker {
+	return &PruneTrackingAttemptsWorker{client: client, now: now}
+}
+
+func (w *PruneTrackingAttemptsWorker) Work(ctx context.Context, _ *river.Job[PruneTrackingAttemptsArgs]) error {
+	return events.PruneAttempts(ctx, w.client, w.now(), eventsRetentionBatch)
 }

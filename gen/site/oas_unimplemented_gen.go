@@ -67,6 +67,15 @@ func (UnimplementedHandler) SiteAnalyticsOverview(ctx context.Context, params Si
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAnalyticsRecentActivity implements SiteAnalytics_recentActivity operation.
+//
+// Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day.
+//
+// GET /workspaces/{workspaceId}/analytics/recent-activity
+func (UnimplementedHandler) SiteAnalyticsRecentActivity(ctx context.Context, params SiteAnalyticsRecentActivityParams) (r *SiteRecentActivity, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAnalyticsRevenue implements SiteAnalytics_revenue operation.
 //
 // Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064). Open to
@@ -1253,6 +1262,15 @@ func (UnimplementedHandler) SiteLegalDocumentsGet(ctx context.Context, params Si
 //
 // GET /signup-items
 func (UnimplementedHandler) SiteLegalDocumentsSignupItems(ctx context.Context) (r *SiteSignupItemList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteLiveEventsList implements SiteLiveEvents_list operation.
+//
+// Tracking attempts received in the last 24 hours, newest first.
+//
+// GET /workspaces/{workspaceId}/live-events
+func (UnimplementedHandler) SiteLiveEventsList(ctx context.Context, params SiteLiveEventsListParams) (r *SiteLiveEventsListOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

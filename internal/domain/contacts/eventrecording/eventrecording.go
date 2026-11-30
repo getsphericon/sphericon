@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -98,6 +99,10 @@ func (m *Module) validate(in Input) error {
 // atomically: either every Event is accepted or none is. An Event that fails validate
 // refuses the whole batch with an events.ErrRejected.
 func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) error {
+	return m.record(ctx, s, inputs, 0)
+}
+
+func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offset int) error {
 	for _, in := range inputs {
 		if err := m.validate(in); err != nil {
 			return err
@@ -110,7 +115,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 		}
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		for _, in := range inputs {
+		for i, in := range inputs {
 			// A client event id is the Event's source id. A repeat of it, inside this batch or
 			// from an earlier request, is the same Event: Publish finds its row and publishes
 			// nothing, so it is recorded and reacted to once.
@@ -141,7 +146,9 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 			if in.Phone != nil {
 				collected.Phone = *in.Phone
 			}
-			if err := pub.Publish(causedBy(ctx, in), collected); err != nil {
+			itemCtx := trackingintake.At(ctx, offset+i)
+			trackingintake.Attribute(itemCtx, contactID)
+			if err := pub.Publish(causedBy(itemCtx, in), collected); err != nil {
 				return err
 			}
 		}
@@ -157,9 +164,11 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 	if err := validation.Items(fieldname.Events, len(inputs), bounds.EventBatchMinItems, bounds.EventBatchMaxItems); err != nil {
 		return batch.Result[struct{}]{}, err
 	}
-	return batch.Each(inputs, func(in Input) (struct{}, error) {
-		return struct{}{}, m.Record(ctx, s, []Input{in})
-	}), nil
+	result := batch.Result[struct{}]{Items: make([]batch.Item[struct{}], len(inputs))}
+	for i, in := range inputs {
+		result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
+	}
+	return result, nil
 }
 
 // causedBy is ctx for publishing the Event of in: a Backfill's is history (events.Backfill), and a

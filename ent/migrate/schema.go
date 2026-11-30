@@ -4301,6 +4301,64 @@ var (
 			},
 		},
 	}
+	// TrackingAttemptsColumns holds the columns for the "tracking_attempts" table.
+	TrackingAttemptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "request_id", Type: field.TypeString},
+		{Name: "source", Type: field.TypeString},
+		{Name: "action", Type: field.TypeString, Nullable: true},
+		{Name: "outcome", Type: field.TypeString},
+		{Name: "reason", Type: field.TypeString, Nullable: true},
+		{Name: "visitor_id", Type: field.TypeString, Nullable: true},
+		{Name: "subject_id", Type: field.TypeString, Nullable: true},
+		{Name: "client_event_id", Type: field.TypeString, Nullable: true},
+		{Name: "email", Type: field.TypeString, Nullable: true},
+		{Name: "phone", Type: field.TypeString, Nullable: true},
+		{Name: "payload", Type: field.TypeJSON, Nullable: true},
+		{Name: "identity_token_present", Type: field.TypeBool, Default: false},
+		{Name: "identity_verification", Type: field.TypeString, Nullable: true},
+		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// TrackingAttemptsTable holds the schema information for the "tracking_attempts" table.
+	TrackingAttemptsTable = &schema.Table{
+		Name:       "tracking_attempts",
+		Columns:    TrackingAttemptsColumns,
+		PrimaryKey: []*schema.Column{TrackingAttemptsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "tracking_attempts_contacts_contact",
+				Columns:    []*schema.Column{TrackingAttemptsColumns[16]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "tracking_attempts_workspaces_tracking_attempts",
+				Columns:    []*schema.Column{TrackingAttemptsColumns[17]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "trackingattempt_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{TrackingAttemptsColumns[17], TrackingAttemptsColumns[1], TrackingAttemptsColumns[0]},
+			},
+			{
+				Name:    "trackingattempt_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{TrackingAttemptsColumns[1]},
+			},
+			{
+				Name:    "trackingattempt_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{TrackingAttemptsColumns[17], TrackingAttemptsColumns[16]},
+			},
+		},
+	}
 	// TrackingDomainsColumns holds the columns for the "tracking_domains" table.
 	TrackingDomainsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4863,6 +4921,7 @@ var (
 		TagsTable,
 		TestSendReceiptsTable,
 		TrackedLinksTable,
+		TrackingAttemptsTable,
 		TrackingDomainsTable,
 		TrackingHostChangesTable,
 		UnsubscribesTable,
@@ -5597,6 +5656,8 @@ func init() {
 	TrackedLinksTable.Annotation = &entsql.Annotation{
 		Table: "tracked_links",
 	}
+	TrackingAttemptsTable.ForeignKeys[0].RefTable = ContactsTable
+	TrackingAttemptsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	TrackingDomainsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	TrackingDomainsTable.Annotation = &entsql.Annotation{
 		Table: "tracking_domains",

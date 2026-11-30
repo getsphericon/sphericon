@@ -136,3 +136,45 @@ namespace SiteEvents {
     @query action: string,
   ): SiteEventPropertyKeysResult | Problem;
 }
+
+/** A tracking item as received, including unsuccessful submissions (ADR 0199). */
+model SiteTrackingAttempt {
+  id: EntityId;
+  requestId: string;
+  receivedAt: Timestamp;
+  source: SiteTrackingSource;
+  action: string;
+  outcome: SiteTrackingOutcome;
+  reason: string;
+  payload: JsonObject | null;
+  identityTokenPresent: boolean;
+  identityVerification: string;
+}
+
+enum SiteTrackingSource {
+  browser,
+  server,
+  backfill,
+}
+enum SiteTrackingOutcome {
+  pending,
+  accepted,
+  duplicate,
+  rejected,
+}
+
+@tag("Live Events")
+@route("/workspaces/{workspaceId}/live-events")
+namespace SiteLiveEvents {
+  /** Tracking attempts received in the last 24 hours, newest first. */
+  @get
+  @requiresPermissions(#[])
+  op list(
+    @path workspaceId: WorkspaceId,
+    ...PageQuery,
+    @query source?: SiteTrackingSource,
+    @query action?: string,
+    @query outcome?: SiteTrackingOutcome,
+    @query identifier?: string,
+  ): Page<SiteTrackingAttempt> | Problem;
+}

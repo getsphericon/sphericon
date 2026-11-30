@@ -112,6 +112,7 @@ var owners = map[string]string{
 	"Erasure":                       "ee/domain/insights/erasures",
 	"Event":                         "internal/infra/events",
 	"EventJournalEntry":             "internal/infra/events",
+	"TrackingAttempt":               "internal/infra/events",
 	"EventReceipt":                  "internal/infra/events",
 	"FrequencyCap":                  workspacesPath,
 	"FrequencyCount":                "internal/domain/sending/frequencycap",

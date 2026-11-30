@@ -68,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -244,6 +245,7 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 // deletes through the client, so the ent hooks run.
 func eraseSteps() []eraseStep {
 	return []eraseStep{
+		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
 		stepOf((*ent.Scoped).Erasure, erasure.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),

@@ -1101,6 +1101,18 @@ func (f TrackedLinkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TrackedLinkMutation", m)
 }
 
+// The TrackingAttemptFunc type is an adapter to allow the use of ordinary
+// function as TrackingAttempt mutator.
+type TrackingAttemptFunc func(context.Context, *ent.TrackingAttemptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TrackingAttemptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TrackingAttemptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TrackingAttemptMutation", m)
+}
+
 // The TrackingDomainFunc type is an adapter to allow the use of ordinary
 // function as TrackingDomain mutator.
 type TrackingDomainFunc func(context.Context, *ent.TrackingDomainMutation) (ent.Value, error)

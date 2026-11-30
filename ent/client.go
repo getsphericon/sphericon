@@ -106,6 +106,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -310,6 +311,8 @@ type Client struct {
 	TestSendReceipt *TestSendReceiptClient
 	// TrackedLink is the client for interacting with the TrackedLink builders.
 	TrackedLink *TrackedLinkClient
+	// TrackingAttempt is the client for interacting with the TrackingAttempt builders.
+	TrackingAttempt *TrackingAttemptClient
 	// TrackingDomain is the client for interacting with the TrackingDomain builders.
 	TrackingDomain *TrackingDomainClient
 	// TrackingHostChange is the client for interacting with the TrackingHostChange builders.
@@ -438,6 +441,7 @@ func (c *Client) init() {
 	c.Tag = NewTagClient(c.config)
 	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
 	c.TrackedLink = NewTrackedLinkClient(c.config)
+	c.TrackingAttempt = NewTrackingAttemptClient(c.config)
 	c.TrackingDomain = NewTrackingDomainClient(c.config)
 	c.TrackingHostChange = NewTrackingHostChangeClient(c.config)
 	c.Unsubscribe = NewUnsubscribeClient(c.config)
@@ -634,6 +638,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
+		TrackingAttempt:               NewTrackingAttemptClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
 		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
 		Unsubscribe:                   NewUnsubscribeClient(cfg),
@@ -757,6 +762,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
+		TrackingAttempt:               NewTrackingAttemptClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
 		TrackingHostChange:            NewTrackingHostChangeClient(cfg),
 		Unsubscribe:                   NewUnsubscribeClient(cfg),
@@ -820,10 +826,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -854,10 +860,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1048,6 +1054,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.TestSendReceipt.mutate(ctx, m)
 	case *TrackedLinkMutation:
 		return c.TrackedLink.mutate(ctx, m)
+	case *TrackingAttemptMutation:
+		return c.TrackingAttempt.mutate(ctx, m)
 	case *TrackingDomainMutation:
 		return c.TrackingDomain.mutate(ctx, m)
 	case *TrackingHostChangeMutation:
@@ -16596,6 +16604,171 @@ func (c *TrackedLinkClient) mutate(ctx context.Context, m *TrackedLinkMutation) 
 	}
 }
 
+// TrackingAttemptClient is a client for the TrackingAttempt schema.
+type TrackingAttemptClient struct {
+	config
+}
+
+// NewTrackingAttemptClient returns a client for the TrackingAttempt from the given config.
+func NewTrackingAttemptClient(c config) *TrackingAttemptClient {
+	return &TrackingAttemptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `trackingattempt.Hooks(f(g(h())))`.
+func (c *TrackingAttemptClient) Use(hooks ...Hook) {
+	c.hooks.TrackingAttempt = append(c.hooks.TrackingAttempt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `trackingattempt.Intercept(f(g(h())))`.
+func (c *TrackingAttemptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TrackingAttempt = append(c.inters.TrackingAttempt, interceptors...)
+}
+
+// Create returns a builder for creating a TrackingAttempt entity.
+func (c *TrackingAttemptClient) Create() *TrackingAttemptCreate {
+	mutation := newTrackingAttemptMutation(c.config, OpCreate)
+	return &TrackingAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TrackingAttempt entities.
+func (c *TrackingAttemptClient) CreateBulk(builders ...*TrackingAttemptCreate) *TrackingAttemptCreateBulk {
+	return &TrackingAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TrackingAttemptClient) MapCreateBulk(slice any, setFunc func(*TrackingAttemptCreate, int)) *TrackingAttemptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TrackingAttemptCreateBulk{err: fmt.Errorf("calling to TrackingAttemptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TrackingAttemptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TrackingAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TrackingAttempt.
+func (c *TrackingAttemptClient) Update() *TrackingAttemptUpdate {
+	mutation := newTrackingAttemptMutation(c.config, OpUpdate)
+	return &TrackingAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TrackingAttemptClient) UpdateOne(_m *TrackingAttempt) *TrackingAttemptUpdateOne {
+	mutation := newTrackingAttemptMutation(c.config, OpUpdateOne, withTrackingAttempt(_m))
+	return &TrackingAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TrackingAttemptClient) UpdateOneID(id int64) *TrackingAttemptUpdateOne {
+	mutation := newTrackingAttemptMutation(c.config, OpUpdateOne, withTrackingAttemptID(id))
+	return &TrackingAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TrackingAttempt.
+func (c *TrackingAttemptClient) Delete() *TrackingAttemptDelete {
+	mutation := newTrackingAttemptMutation(c.config, OpDelete)
+	return &TrackingAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TrackingAttemptClient) DeleteOne(_m *TrackingAttempt) *TrackingAttemptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TrackingAttemptClient) DeleteOneID(id int64) *TrackingAttemptDeleteOne {
+	builder := c.Delete().Where(trackingattempt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TrackingAttemptDeleteOne{builder}
+}
+
+// Query returns a query builder for TrackingAttempt.
+func (c *TrackingAttemptClient) Query() *TrackingAttemptQuery {
+	return &TrackingAttemptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTrackingAttempt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TrackingAttempt entity by its id.
+func (c *TrackingAttemptClient) Get(ctx context.Context, id int64) (*TrackingAttempt, error) {
+	return c.Query().Where(trackingattempt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TrackingAttemptClient) GetX(ctx context.Context, id int64) *TrackingAttempt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a TrackingAttempt.
+func (c *TrackingAttemptClient) QueryWorkspace(_m *TrackingAttempt) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, trackingattempt.WorkspaceTable, trackingattempt.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a TrackingAttempt.
+func (c *TrackingAttemptClient) QueryContact(_m *TrackingAttempt) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.ContactTable, trackingattempt.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TrackingAttemptClient) Hooks() []Hook {
+	return c.hooks.TrackingAttempt
+}
+
+// Interceptors returns the client interceptors.
+func (c *TrackingAttemptClient) Interceptors() []Interceptor {
+	return c.inters.TrackingAttempt
+}
+
+func (c *TrackingAttemptClient) mutate(ctx context.Context, m *TrackingAttemptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TrackingAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TrackingAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TrackingAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TrackingAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TrackingAttempt mutation op: %q", m.Op())
+	}
+}
+
 // TrackingDomainClient is a client for the TrackingDomain schema.
 type TrackingDomainClient struct {
 	config
@@ -18695,6 +18868,22 @@ func (c *WorkspaceClient) QueryEvents(_m *Workspace) *EventQuery {
 	return query
 }
 
+// QueryTrackingAttempts queries the tracking_attempts edge of a Workspace.
+func (c *WorkspaceClient) QueryTrackingAttempts(_m *Workspace) *TrackingAttemptQuery {
+	query := (&TrackingAttemptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(trackingattempt.Table, trackingattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TrackingAttemptsTable, workspace.TrackingAttemptsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEventJournalEntries queries the event_journal_entries edge of a Workspace.
 func (c *WorkspaceClient) QueryEventJournalEntries(_m *Workspace) *EventJournalEntryQuery {
 	query := (&EventJournalEntryClient{config: c.config}).Query()
@@ -19995,9 +20184,10 @@ type (
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		TestSendReceipt, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20019,9 +20209,9 @@ type (
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		TestSendReceipt, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
 		WorkspaceStanding []ent.Interceptor
 	}
 )

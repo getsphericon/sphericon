@@ -115,11 +115,13 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	oauthServer.Mount(mux)
 
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
+	observer := intakeObserver{now: site.Clock}
 	colSrv, err := collectapi.NewServer(
 		collect,
 		apiauth.NewCollectSecurityHandler(client),
 		collectapi.WithPathPrefix(paths.Collect),
-		collectapi.WithErrorHandler(problem.ErrorHandler),
+		collectapi.WithMiddleware(observer.observeTracking),
+		collectapi.WithErrorHandler(observer.trackingError),
 	)
 	if err != nil {
 		return nil, err
@@ -184,11 +186,13 @@ func ExternalSecurity(client *ent.Client, admit *admission.Module, deps apiexter
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, mounted under
 // the /api prefix.
 func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
 		apiexternal.NewHandlers(deps),
 		security,
 		externalapi.WithPathPrefix(paths.API),
-		externalapi.WithErrorHandler(problem.ErrorHandler),
+		externalapi.WithMiddleware(observer.observeTracking),
+		externalapi.WithErrorHandler(observer.trackingError),
 	)
 	if err != nil {
 		return nil, err

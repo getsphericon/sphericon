@@ -13,6 +13,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
 // Publisher publishes a typed domain event. The implementation handed to Bus.WithinTx writes in
@@ -288,8 +289,12 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 	}
 	stamp(ctx, &env)
 	first, err := p.claimExternal(ctx, env)
-	if err != nil || !first {
+	if err != nil {
 		return err
+	}
+	if !first {
+		trackingintake.Duplicate(ctx)
+		return nil
 	}
 	if projected {
 		first, err := storeEvent(ctx, p.client, env, projection)
@@ -297,6 +302,7 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 			return err
 		}
 		if !first {
+			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived
 		}
 		for _, f := range p.bus.stored {

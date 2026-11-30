@@ -485,3 +485,26 @@ namespace SiteAnalytics {
     @query range?: SiteAnalyticsRange,
   ): SiteAnalyticsEvents | Problem;
 }
+
+/** The last qualifying action of one identified Contact on the chosen Report day. */
+model SiteRecentActivityItem {
+  contactId: EntityId;
+  contactLabel: string;
+  action: string;
+  occurredAt: Timestamp;
+}
+
+model SiteRecentActivity {
+  day: string;
+  items: SiteRecentActivityItem[];
+}
+
+namespace SiteAnalytics {
+  /** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
+  @get
+  @route("/recent-activity")
+  @requiresPermissions(#[])
+  op recentActivity(@path workspaceId: WorkspaceId, @query day?: string):
+    | SiteRecentActivity
+    | Problem;
+}

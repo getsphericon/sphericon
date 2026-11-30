@@ -1,0 +1,64 @@
+// Package trackingintake carries the facts observed while processing one diagnostic request.
+package trackingintake
+
+import "context"
+
+type Item struct {
+	ContactID int64
+	Duplicate bool
+	Committed bool
+}
+
+type Observation struct {
+	Items        []Item
+	Verification string
+}
+
+type observationKey struct{}
+type itemKey struct{}
+
+func Observe(ctx context.Context, size int) (context.Context, *Observation) {
+	o := &Observation{Items: make([]Item, size), Verification: "unverified"}
+	return context.WithValue(ctx, observationKey{}, o), o
+}
+
+func At(ctx context.Context, i int) context.Context {
+	if _, ok := ctx.Value(observationKey{}).(*Observation); !ok {
+		return ctx
+	}
+	return context.WithValue(ctx, itemKey{}, i)
+}
+
+func item(ctx context.Context) *Item {
+	o, ok := ctx.Value(observationKey{}).(*Observation)
+	i, indexed := ctx.Value(itemKey{}).(int)
+	if !ok || !indexed || i < 0 || i >= len(o.Items) {
+		return nil
+	}
+	return &o.Items[i]
+}
+
+func Duplicate(ctx context.Context) {
+	if it := item(ctx); it != nil {
+		it.Duplicate = true
+	}
+}
+func Committed(ctx context.Context) {
+	if it := item(ctx); it != nil {
+		it.Committed = true
+	}
+}
+func Verified(ctx context.Context, success bool) {
+	if o, ok := ctx.Value(observationKey{}).(*Observation); ok {
+		o.Verification = "failed"
+		if success {
+			o.Verification = "verified"
+		}
+	}
+}
+
+func Attribute(ctx context.Context, id int64) {
+	if it := item(ctx); it != nil {
+		it.ContactID = id
+	}
+}

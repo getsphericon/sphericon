@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -721,6 +722,21 @@ func (_u *WorkspaceUpdate) AddEvents(v ...*Event) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddEventIDs(ids...)
+}
+
+// AddTrackingAttemptIDs adds the "tracking_attempts" edge to the TrackingAttempt entity by IDs.
+func (_u *WorkspaceUpdate) AddTrackingAttemptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddTrackingAttemptIDs(ids...)
+	return _u
+}
+
+// AddTrackingAttempts adds the "tracking_attempts" edges to the TrackingAttempt entity.
+func (_u *WorkspaceUpdate) AddTrackingAttempts(v ...*TrackingAttempt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTrackingAttemptIDs(ids...)
 }
 
 // AddEventJournalEntryIDs adds the "event_journal_entries" edge to the EventJournalEntry entity by IDs.
@@ -1912,6 +1928,27 @@ func (_u *WorkspaceUpdate) RemoveEvents(v ...*Event) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventIDs(ids...)
+}
+
+// ClearTrackingAttempts clears all "tracking_attempts" edges to the TrackingAttempt entity.
+func (_u *WorkspaceUpdate) ClearTrackingAttempts() *WorkspaceUpdate {
+	_u.mutation.ClearTrackingAttempts()
+	return _u
+}
+
+// RemoveTrackingAttemptIDs removes the "tracking_attempts" edge to TrackingAttempt entities by IDs.
+func (_u *WorkspaceUpdate) RemoveTrackingAttemptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveTrackingAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveTrackingAttempts removes "tracking_attempts" edges to TrackingAttempt entities.
+func (_u *WorkspaceUpdate) RemoveTrackingAttempts(v ...*TrackingAttempt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTrackingAttemptIDs(ids...)
 }
 
 // ClearEventJournalEntries clears all "event_journal_entries" edges to the EventJournalEntry entity.
@@ -3932,6 +3969,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TrackingAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTrackingAttemptsIDs(); len(nodes) > 0 && !_u.mutation.TrackingAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TrackingAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -7667,6 +7749,21 @@ func (_u *WorkspaceUpdateOne) AddEvents(v ...*Event) *WorkspaceUpdateOne {
 	return _u.AddEventIDs(ids...)
 }
 
+// AddTrackingAttemptIDs adds the "tracking_attempts" edge to the TrackingAttempt entity by IDs.
+func (_u *WorkspaceUpdateOne) AddTrackingAttemptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddTrackingAttemptIDs(ids...)
+	return _u
+}
+
+// AddTrackingAttempts adds the "tracking_attempts" edges to the TrackingAttempt entity.
+func (_u *WorkspaceUpdateOne) AddTrackingAttempts(v ...*TrackingAttempt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTrackingAttemptIDs(ids...)
+}
+
 // AddEventJournalEntryIDs adds the "event_journal_entries" edge to the EventJournalEntry entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEventJournalEntryIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEventJournalEntryIDs(ids...)
@@ -8856,6 +8953,27 @@ func (_u *WorkspaceUpdateOne) RemoveEvents(v ...*Event) *WorkspaceUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventIDs(ids...)
+}
+
+// ClearTrackingAttempts clears all "tracking_attempts" edges to the TrackingAttempt entity.
+func (_u *WorkspaceUpdateOne) ClearTrackingAttempts() *WorkspaceUpdateOne {
+	_u.mutation.ClearTrackingAttempts()
+	return _u
+}
+
+// RemoveTrackingAttemptIDs removes the "tracking_attempts" edge to TrackingAttempt entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveTrackingAttemptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveTrackingAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveTrackingAttempts removes "tracking_attempts" edges to TrackingAttempt entities.
+func (_u *WorkspaceUpdateOne) RemoveTrackingAttempts(v ...*TrackingAttempt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTrackingAttemptIDs(ids...)
 }
 
 // ClearEventJournalEntries clears all "event_journal_entries" edges to the EventJournalEntry entity.
@@ -10906,6 +11024,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TrackingAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTrackingAttemptsIDs(); len(nodes) > 0 && !_u.mutation.TrackingAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TrackingAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

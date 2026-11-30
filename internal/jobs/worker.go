@@ -203,6 +203,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
 	river.AddWorker(workers, NewPurgeAuthAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewRefreshPrivateRelayWorker(deps.Machine))
+	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewPruneEventsWorker(entClient, deps.Rules, deps.Retention.Events, now))
 	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient, deps.Retention.Events))
 	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
@@ -378,6 +379,7 @@ func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
 		every(privateRelayRefreshInterval, RefreshPrivateRelayArgs{}),
 		// Delete expired analytical Events (ADR 0019).
 		dailyUTC(3, PruneEventsArgs{}),
+		every(time.Minute, PruneTrackingAttemptsArgs{}),
 		// Delete the skipped entries into Automations past the same window (ADR 0127).
 		dailyUTC(3, PruneSkippedEntriesArgs{}),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).

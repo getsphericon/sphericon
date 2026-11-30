@@ -279,6 +279,9 @@ type TestSendReceipt func(*sql.Selector)
 // TrackedLink is the predicate function for trackedlink builders.
 type TrackedLink func(*sql.Selector)
 
+// TrackingAttempt is the predicate function for trackingattempt builders.
+type TrackingAttempt func(*sql.Selector)
+
 // TrackingDomain is the predicate function for trackingdomain builders.
 type TrackingDomain func(*sql.Selector)
 

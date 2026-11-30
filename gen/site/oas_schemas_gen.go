@@ -26285,6 +26285,98 @@ func (o OptSitePasskeyRequestOptionsUserVerification) Or(d SitePasskeyRequestOpt
 	return d
 }
 
+// NewOptSiteTrackingOutcome returns new OptSiteTrackingOutcome with value set to v.
+func NewOptSiteTrackingOutcome(v SiteTrackingOutcome) OptSiteTrackingOutcome {
+	return OptSiteTrackingOutcome{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteTrackingOutcome is optional SiteTrackingOutcome.
+type OptSiteTrackingOutcome struct {
+	Value SiteTrackingOutcome
+	Set   bool
+}
+
+// IsSet returns true if OptSiteTrackingOutcome was set.
+func (o OptSiteTrackingOutcome) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteTrackingOutcome) Reset() {
+	var v SiteTrackingOutcome
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteTrackingOutcome) SetTo(v SiteTrackingOutcome) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteTrackingOutcome) Get() (v SiteTrackingOutcome, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteTrackingOutcome) Or(d SiteTrackingOutcome) SiteTrackingOutcome {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteTrackingSource returns new OptSiteTrackingSource with value set to v.
+func NewOptSiteTrackingSource(v SiteTrackingSource) OptSiteTrackingSource {
+	return OptSiteTrackingSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteTrackingSource is optional SiteTrackingSource.
+type OptSiteTrackingSource struct {
+	Value SiteTrackingSource
+	Set   bool
+}
+
+// IsSet returns true if OptSiteTrackingSource was set.
+func (o OptSiteTrackingSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteTrackingSource) Reset() {
+	var v SiteTrackingSource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteTrackingSource) SetTo(v SiteTrackingSource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteTrackingSource) Get() (v SiteTrackingSource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteTrackingSource) Or(d SiteTrackingSource) SiteTrackingSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSortDirection returns new OptSortDirection with value set to v.
 func NewOptSortDirection(v SortDirection) OptSortDirection {
 	return OptSortDirection{
@@ -40209,6 +40301,70 @@ func (s *SiteLinkedIdentity) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// Paginated response.
+type SiteLiveEventsListOK struct {
+	// List of items.
+	Items []SiteTrackingAttempt `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteLiveEventsListOK) GetItems() []SiteTrackingAttempt {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteLiveEventsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteLiveEventsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteLiveEventsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteLiveEventsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteLiveEventsListOK) SetItems(val []SiteTrackingAttempt) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteLiveEventsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteLiveEventsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteLiveEventsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteLiveEventsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // Sign in with an email and password. The email is a plain string: a malformed address must answer
 // like an unknown one.
 // Ref: #/components/schemas/SiteLoginInput
@@ -42575,6 +42731,81 @@ type SitePublicInvitationsAcceptOK struct{}
 
 // SitePublicUnsubscribesPerformNoContent is response for SitePublicUnsubscribesPerform operation.
 type SitePublicUnsubscribesPerformNoContent struct{}
+
+// Ref: #/components/schemas/SiteRecentActivity
+type SiteRecentActivity struct {
+	Day   string                   `json:"day"`
+	Items []SiteRecentActivityItem `json:"items"`
+}
+
+// GetDay returns the value of Day.
+func (s *SiteRecentActivity) GetDay() string {
+	return s.Day
+}
+
+// GetItems returns the value of Items.
+func (s *SiteRecentActivity) GetItems() []SiteRecentActivityItem {
+	return s.Items
+}
+
+// SetDay sets the value of Day.
+func (s *SiteRecentActivity) SetDay(val string) {
+	s.Day = val
+}
+
+// SetItems sets the value of Items.
+func (s *SiteRecentActivity) SetItems(val []SiteRecentActivityItem) {
+	s.Items = val
+}
+
+// The last qualifying action of one identified Contact on the chosen Report day.
+// Ref: #/components/schemas/SiteRecentActivityItem
+type SiteRecentActivityItem struct {
+	ContactId    EntityId  `json:"contactId"`
+	ContactLabel string    `json:"contactLabel"`
+	Action       string    `json:"action"`
+	OccurredAt   Timestamp `json:"occurredAt"`
+}
+
+// GetContactId returns the value of ContactId.
+func (s *SiteRecentActivityItem) GetContactId() EntityId {
+	return s.ContactId
+}
+
+// GetContactLabel returns the value of ContactLabel.
+func (s *SiteRecentActivityItem) GetContactLabel() string {
+	return s.ContactLabel
+}
+
+// GetAction returns the value of Action.
+func (s *SiteRecentActivityItem) GetAction() string {
+	return s.Action
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SiteRecentActivityItem) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// SetContactId sets the value of ContactId.
+func (s *SiteRecentActivityItem) SetContactId(val EntityId) {
+	s.ContactId = val
+}
+
+// SetContactLabel sets the value of ContactLabel.
+func (s *SiteRecentActivityItem) SetContactLabel(val string) {
+	s.ContactLabel = val
+}
+
+// SetAction sets the value of Action.
+func (s *SiteRecentActivityItem) SetAction(val string) {
+	s.Action = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SiteRecentActivityItem) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
 
 // An Engagement tracking consent a member records on the Contact card for one of the contact's
 // Destinations (ADR 0120), as `manual`.
@@ -45027,8 +45258,228 @@ func (s *SiteTestSendBroadcastResult) SetCaptured(val bool) {
 // SiteTokensDeleteNoContent is response for SiteTokensDelete operation.
 type SiteTokensDeleteNoContent struct{}
 
+// A tracking item as received, including unsuccessful submissions (ADR 0199).
+// Ref: #/components/schemas/SiteTrackingAttempt
+type SiteTrackingAttempt struct {
+	ID                   EntityId            `json:"id"`
+	RequestId            string              `json:"requestId"`
+	ReceivedAt           Timestamp           `json:"receivedAt"`
+	Source               SiteTrackingSource  `json:"source"`
+	Action               string              `json:"action"`
+	Outcome              SiteTrackingOutcome `json:"outcome"`
+	Reason               string              `json:"reason"`
+	Payload              NilJsonObject       `json:"payload"`
+	IdentityTokenPresent bool                `json:"identityTokenPresent"`
+	IdentityVerification string              `json:"identityVerification"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTrackingAttempt) GetID() EntityId {
+	return s.ID
+}
+
+// GetRequestId returns the value of RequestId.
+func (s *SiteTrackingAttempt) GetRequestId() string {
+	return s.RequestId
+}
+
+// GetReceivedAt returns the value of ReceivedAt.
+func (s *SiteTrackingAttempt) GetReceivedAt() Timestamp {
+	return s.ReceivedAt
+}
+
+// GetSource returns the value of Source.
+func (s *SiteTrackingAttempt) GetSource() SiteTrackingSource {
+	return s.Source
+}
+
+// GetAction returns the value of Action.
+func (s *SiteTrackingAttempt) GetAction() string {
+	return s.Action
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *SiteTrackingAttempt) GetOutcome() SiteTrackingOutcome {
+	return s.Outcome
+}
+
+// GetReason returns the value of Reason.
+func (s *SiteTrackingAttempt) GetReason() string {
+	return s.Reason
+}
+
+// GetPayload returns the value of Payload.
+func (s *SiteTrackingAttempt) GetPayload() NilJsonObject {
+	return s.Payload
+}
+
+// GetIdentityTokenPresent returns the value of IdentityTokenPresent.
+func (s *SiteTrackingAttempt) GetIdentityTokenPresent() bool {
+	return s.IdentityTokenPresent
+}
+
+// GetIdentityVerification returns the value of IdentityVerification.
+func (s *SiteTrackingAttempt) GetIdentityVerification() string {
+	return s.IdentityVerification
+}
+
+// SetID sets the value of ID.
+func (s *SiteTrackingAttempt) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetRequestId sets the value of RequestId.
+func (s *SiteTrackingAttempt) SetRequestId(val string) {
+	s.RequestId = val
+}
+
+// SetReceivedAt sets the value of ReceivedAt.
+func (s *SiteTrackingAttempt) SetReceivedAt(val Timestamp) {
+	s.ReceivedAt = val
+}
+
+// SetSource sets the value of Source.
+func (s *SiteTrackingAttempt) SetSource(val SiteTrackingSource) {
+	s.Source = val
+}
+
+// SetAction sets the value of Action.
+func (s *SiteTrackingAttempt) SetAction(val string) {
+	s.Action = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *SiteTrackingAttempt) SetOutcome(val SiteTrackingOutcome) {
+	s.Outcome = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SiteTrackingAttempt) SetReason(val string) {
+	s.Reason = val
+}
+
+// SetPayload sets the value of Payload.
+func (s *SiteTrackingAttempt) SetPayload(val NilJsonObject) {
+	s.Payload = val
+}
+
+// SetIdentityTokenPresent sets the value of IdentityTokenPresent.
+func (s *SiteTrackingAttempt) SetIdentityTokenPresent(val bool) {
+	s.IdentityTokenPresent = val
+}
+
+// SetIdentityVerification sets the value of IdentityVerification.
+func (s *SiteTrackingAttempt) SetIdentityVerification(val string) {
+	s.IdentityVerification = val
+}
+
 // SiteTrackingDomainsRemoveNoContent is response for SiteTrackingDomainsRemove operation.
 type SiteTrackingDomainsRemoveNoContent struct{}
+
+// Ref: #/components/schemas/SiteTrackingOutcome
+type SiteTrackingOutcome string
+
+const (
+	SiteTrackingOutcomePending   SiteTrackingOutcome = "pending"
+	SiteTrackingOutcomeAccepted  SiteTrackingOutcome = "accepted"
+	SiteTrackingOutcomeDuplicate SiteTrackingOutcome = "duplicate"
+	SiteTrackingOutcomeRejected  SiteTrackingOutcome = "rejected"
+)
+
+// AllValues returns all SiteTrackingOutcome values.
+func (SiteTrackingOutcome) AllValues() []SiteTrackingOutcome {
+	return []SiteTrackingOutcome{
+		SiteTrackingOutcomePending,
+		SiteTrackingOutcomeAccepted,
+		SiteTrackingOutcomeDuplicate,
+		SiteTrackingOutcomeRejected,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTrackingOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTrackingOutcomePending:
+		return []byte(s), nil
+	case SiteTrackingOutcomeAccepted:
+		return []byte(s), nil
+	case SiteTrackingOutcomeDuplicate:
+		return []byte(s), nil
+	case SiteTrackingOutcomeRejected:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
+	switch SiteTrackingOutcome(data) {
+	case SiteTrackingOutcomePending:
+		*s = SiteTrackingOutcomePending
+		return nil
+	case SiteTrackingOutcomeAccepted:
+		*s = SiteTrackingOutcomeAccepted
+		return nil
+	case SiteTrackingOutcomeDuplicate:
+		*s = SiteTrackingOutcomeDuplicate
+		return nil
+	case SiteTrackingOutcomeRejected:
+		*s = SiteTrackingOutcomeRejected
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SiteTrackingSource
+type SiteTrackingSource string
+
+const (
+	SiteTrackingSourceBrowser  SiteTrackingSource = "browser"
+	SiteTrackingSourceServer   SiteTrackingSource = "server"
+	SiteTrackingSourceBackfill SiteTrackingSource = "backfill"
+)
+
+// AllValues returns all SiteTrackingSource values.
+func (SiteTrackingSource) AllValues() []SiteTrackingSource {
+	return []SiteTrackingSource{
+		SiteTrackingSourceBrowser,
+		SiteTrackingSourceServer,
+		SiteTrackingSourceBackfill,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTrackingSource) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTrackingSourceBrowser:
+		return []byte(s), nil
+	case SiteTrackingSourceServer:
+		return []byte(s), nil
+	case SiteTrackingSourceBackfill:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTrackingSource) UnmarshalText(data []byte) error {
+	switch SiteTrackingSource(data) {
+	case SiteTrackingSourceBrowser:
+		*s = SiteTrackingSourceBrowser
+		return nil
+	case SiteTrackingSourceServer:
+		*s = SiteTrackingSourceServer
+		return nil
+	case SiteTrackingSourceBackfill:
+		*s = SiteTrackingSourceBackfill
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // The channel a transactional send went out on (email today; sms reserved).
 // Ref: #/components/schemas/SiteTransactionalEmailChannel
