@@ -15,6 +15,7 @@ import {
   handleSiteWorkspacesSetTimezone,
   handleSiteWorkspacesUpdate,
 } from '../../../generated/site/msw.gen.ts'
+import { PostalAddressField } from '../../../generated/site/types.gen.ts'
 import type {
   SiteUpdateWorkspaceInput,
   SiteWorkspaceResource,
@@ -43,22 +44,50 @@ const countries = handleSitePostalAddressFormatsListCountries({
 const formats = handleSitePostalAddressFormatsGet(({ params }) => {
   if (params.country === 'DE') {
     return HttpResponse.json({
-      fields: ['line1', 'line2', 'line3', 'postalCode', 'locality'],
-      required: ['line1', 'postalCode', 'locality'],
+      fields: [
+        PostalAddressField.LINE1,
+        PostalAddressField.LINE2,
+        PostalAddressField.LINE3,
+        PostalAddressField.POSTAL_CODE,
+        PostalAddressField.LOCALITY,
+      ],
+      required: [
+        PostalAddressField.LINE1,
+        PostalAddressField.POSTAL_CODE,
+        PostalAddressField.LOCALITY,
+      ],
       regions: [],
     })
   }
   if (params.country === 'US') {
     return HttpResponse.json({
-      fields: ['line1', 'line2', 'line3', 'locality', 'region', 'postalCode'],
-      required: ['line1', 'locality', 'region', 'postalCode'],
+      fields: [
+        PostalAddressField.LINE1,
+        PostalAddressField.LINE2,
+        PostalAddressField.LINE3,
+        PostalAddressField.LOCALITY,
+        PostalAddressField.REGION,
+        PostalAddressField.POSTAL_CODE,
+      ],
+      required: [
+        PostalAddressField.LINE1,
+        PostalAddressField.LOCALITY,
+        PostalAddressField.REGION,
+        PostalAddressField.POSTAL_CODE,
+      ],
       regions: [{ code: 'CA', name: 'California' }],
     })
   }
   if (params.country === 'HK') {
     return HttpResponse.json({
-      fields: ['line1', 'line2', 'line3', 'locality', 'region'],
-      required: ['line1', 'region'],
+      fields: [
+        PostalAddressField.LINE1,
+        PostalAddressField.LINE2,
+        PostalAddressField.LINE3,
+        PostalAddressField.LOCALITY,
+        PostalAddressField.REGION,
+      ],
+      required: [PostalAddressField.LINE1, PostalAddressField.REGION],
       regions: [{ code: 'Kowloon', name: 'Kowloon' }],
     })
   }

@@ -17,8 +17,8 @@ func TestSitePostalAddressFormat(t *testing.T) {
 	c := testhelper.Setup(t).SiteActor(t, fixtures.OwnerJohnEmail)
 	us, err := c.SitePostalAddressFormatsGet(t.Context(), siteapi.SitePostalAddressFormatsGetParams{Country: "US"})
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.PostalAddressField{"line1", "line2", "line3", "locality", "region", "postalCode"}, us.Fields)
-	assert.Equal(t, []siteapi.PostalAddressField{"line1", "locality", "region", "postalCode"}, us.Required)
+	assert.Equal(t, []siteapi.PostalAddressField{siteapi.PostalAddressFieldLine1, siteapi.PostalAddressFieldLine2, siteapi.PostalAddressFieldLine3, siteapi.PostalAddressFieldLocality, siteapi.PostalAddressFieldRegion, siteapi.PostalAddressFieldPostalCode}, us.Fields)
+	assert.Equal(t, []siteapi.PostalAddressField{siteapi.PostalAddressFieldLine1, siteapi.PostalAddressFieldLocality, siteapi.PostalAddressFieldRegion, siteapi.PostalAddressFieldPostalCode}, us.Required)
 	assert.Contains(t, us.Regions, siteapi.PostalAddressRegion{Code: "CA", Name: "California"})
 	require.True(t, us.PostalCodePattern.Set)
 	assert.Regexp(t, us.PostalCodePattern.Value, "94103-1234")
@@ -31,16 +31,16 @@ func TestSitePostalAddressFormat(t *testing.T) {
 
 	is, err := c.SitePostalAddressFormatsGet(t.Context(), siteapi.SitePostalAddressFormatsGetParams{Country: "IS"})
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.PostalAddressField{"line1"}, is.Required)
+	assert.Equal(t, []siteapi.PostalAddressField{siteapi.PostalAddressFieldLine1}, is.Required)
 
 	hk, err := c.SitePostalAddressFormatsGet(t.Context(), siteapi.SitePostalAddressFormatsGetParams{Country: "HK"})
 	require.NoError(t, err)
-	assert.NotContains(t, hk.Fields, siteapi.PostalAddressField("postalCode"))
+	assert.NotContains(t, hk.Fields, siteapi.PostalAddressFieldPostalCode)
 	assert.False(t, hk.PostalCodePattern.Set)
 
 	ao, err := c.SitePostalAddressFormatsGet(t.Context(), siteapi.SitePostalAddressFormatsGetParams{Country: "AO"})
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.PostalAddressField{"line1", "line2", "line3", "locality"}, ao.Fields)
+	assert.Equal(t, []siteapi.PostalAddressField{siteapi.PostalAddressFieldLine1, siteapi.PostalAddressFieldLine2, siteapi.PostalAddressFieldLine3, siteapi.PostalAddressFieldLocality}, ao.Fields)
 
 	_, err = c.SitePostalAddressFormatsGet(t.Context(), siteapi.SitePostalAddressFormatsGetParams{Country: "ZZ"})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
