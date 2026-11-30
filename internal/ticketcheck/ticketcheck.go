@@ -172,6 +172,7 @@ type Tickets interface {
 	State(number int) TicketState
 	// SubIssues returns the sub-issues of a ticket, whatever their state: the slices of a spec.
 	SubIssues(number int) []int
+	Body(number int) string
 }
 
 // Gap is an ADR a ticket builds on that is not built, with the open tickets its `build:` lists and
@@ -220,6 +221,7 @@ var (
 	adrLink         = regexp.MustCompile(`(?:\[\[|docs/adr/)(\d{4})-`)
 	fourDigit       = regexp.MustCompile(`\d{4}`)
 	ownADR          = regexp.MustCompile(`\(ADRs? (\d{4}(?:(?:\s*,\s*|\s*,?\s+and\s+)\d{4})*)\)`)
+	handOffLine     = regexp.MustCompile(`(?i)\bwhichever lands second\b`)
 	issueRef        = regexp.MustCompile(`#(\d+)`)
 	blockedBy       = regexp.MustCompile(`(?i)^\W*blocked by\b(.*)$`)
 	markdownHeading = regexp.MustCompile(`^\s*#{1,6}\s`)
@@ -373,6 +375,20 @@ func blockers(body string) []int {
 			refs = append(refs, line)
 		}
 	}
+	return issueNumbers(refs)
+}
+
+func handOffTargets(body string) []int {
+	var lines []string
+	for line := range strings.Lines(body) {
+		if handOffLine.MatchString(line) {
+			lines = append(lines, line)
+		}
+	}
+	return issueNumbers(lines)
+}
+
+func issueNumbers(refs []string) []int {
 	var numbers []int
 	for _, ref := range refs {
 		for _, m := range issueRef.FindAllStringSubmatch(ref, -1) {
@@ -392,9 +408,10 @@ func waives(body, number string) bool {
 // Report is what keeps a ticket from an agent: the unbuilt ADRs it builds on, the open issues its
 // body says it is blocked by with no native edge, and, for a spec, that it has no slices yet.
 type Report struct {
-	Gaps     []Gap
-	Unlinked []int
-	Unsliced bool
+	Gaps         []Gap
+	Unlinked     []int
+	Unsliced     bool
+	HandOffSpecs []int
 }
 
 // Review checks a ticket ready for an agent. A `Blocked by` line or section is the to-tickets
@@ -409,12 +426,22 @@ func Review(issue Issue, adrs []ADR, tickets Tickets) Report {
 			report.Unlinked = append(report.Unlinked, n)
 		}
 	}
+	for _, n := range handOffTargets(issue.Body) {
+		children := tickets.SubIssues(n)
+		body := tickets.Body(n)
+		slicedSpec := len(children) > 0 && isSpec(body)
+		if slicedSpec && !slices.Contains(report.HandOffSpecs, n) {
+			report.HandOffSpecs = append(report.HandOffSpecs, n)
+		}
+	}
 	report.Unsliced = isSpec(issue.Body) && len(issue.SubIssues) == 0
 	return report
 }
 
 // Failed reports whether anything keeps the ticket from an agent.
-func (r Report) Failed() bool { return len(r.Gaps) > 0 || len(r.Unlinked) > 0 || r.Unsliced }
+func (r Report) Failed() bool {
+	return len(r.Gaps) > 0 || len(r.Unlinked) > 0 || r.Unsliced || len(r.HandOffSpecs) > 0
+}
 
 // Lines names each finding on a line of its own.
 func (r Report) Lines() []string {
@@ -427,6 +454,9 @@ func (r Report) Lines() []string {
 	}
 	if r.Unsliced {
 		lines = append(lines, "a spec with no slices: no sub-issue builds it yet")
+	}
+	for _, n := range r.HandOffSpecs {
+		lines = append(lines, fmt.Sprintf("the hand-off names sliced spec #%d: name the sub-issue that builds the part", n))
 	}
 	return lines
 }
