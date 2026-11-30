@@ -75,6 +75,8 @@ const (
 	AutomationEmporiumClicksID = 7201
 	// AutomationEmporiumClicksName is from fixtures/automations.
 	AutomationEmporiumClicksName = "Emporium clicks"
+	// AutomationEmporiumClicksVersionID is from fixtures/automation_versions.
+	AutomationEmporiumClicksVersionID = 7201
 	// AutomationEmporiumRevenueID is from fixtures/automations.
 	AutomationEmporiumRevenueID = 7200
 	// AutomationEmporiumRevenueName is from fixtures/automations.

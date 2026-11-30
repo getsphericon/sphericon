@@ -66487,31 +66487,34 @@ func (m *OAuthRefreshTokenMutation) ResetEdge(name string) error {
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
 type OrderMutation struct {
 	config
-	op                     Op
-	typ                    string
-	id                     *int64
-	created_at             *time.Time
-	updated_at             *time.Time
-	order_id               *string
-	currency               *string
-	credited_click_at      *time.Time
-	credited_message_id    *int64
-	addcredited_message_id *int64
-	clearedFields          map[string]struct{}
-	workspace              *int64
-	clearedworkspace       bool
-	contact                *int64
-	clearedcontact         bool
-	broadcast              *int64
-	clearedbroadcast       bool
-	automation             *int64
-	clearedautomation      bool
-	movements              map[int64]struct{}
-	removedmovements       map[int64]struct{}
-	clearedmovements       bool
-	done                   bool
-	oldValue               func(context.Context) (*Order, error)
-	predicates             []predicate.Order
+	op                      Op
+	typ                     string
+	id                      *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	order_id                *string
+	currency                *string
+	credited_click_at       *time.Time
+	credited_message_id     *int64
+	addcredited_message_id  *int64
+	credited_step_id        *automationstep.ID
+	clearedFields           map[string]struct{}
+	workspace               *int64
+	clearedworkspace        bool
+	contact                 *int64
+	clearedcontact          bool
+	broadcast               *int64
+	clearedbroadcast        bool
+	automation              *int64
+	clearedautomation       bool
+	credited_version        *int64
+	clearedcredited_version bool
+	movements               map[int64]struct{}
+	removedmovements        map[int64]struct{}
+	clearedmovements        bool
+	done                    bool
+	oldValue                func(context.Context) (*Order, error)
+	predicates              []predicate.Order
 }
 
 var _ ent.Mutation = (*OrderMutation)(nil)
@@ -67064,6 +67067,104 @@ func (m *OrderMutation) ResetCreditedMessageID() {
 	delete(m.clearedFields, order.FieldCreditedMessageID)
 }
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (m *OrderMutation) SetCreditedVersionID(i int64) {
+	m.credited_version = &i
+}
+
+// CreditedVersionID returns the value of the "credited_version_id" field in the mutation.
+func (m *OrderMutation) CreditedVersionID() (r int64, exists bool) {
+	v := m.credited_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedVersionID returns the old "credited_version_id" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedVersionID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedVersionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedVersionID: %w", err)
+	}
+	return oldValue.CreditedVersionID, nil
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (m *OrderMutation) ClearCreditedVersionID() {
+	m.credited_version = nil
+	m.clearedFields[order.FieldCreditedVersionID] = struct{}{}
+}
+
+// CreditedVersionIDCleared returns if the "credited_version_id" field was cleared in this mutation.
+func (m *OrderMutation) CreditedVersionIDCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedVersionID]
+	return ok
+}
+
+// ResetCreditedVersionID resets all changes to the "credited_version_id" field.
+func (m *OrderMutation) ResetCreditedVersionID() {
+	m.credited_version = nil
+	delete(m.clearedFields, order.FieldCreditedVersionID)
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (m *OrderMutation) SetCreditedStepID(a automationstep.ID) {
+	m.credited_step_id = &a
+}
+
+// CreditedStepID returns the value of the "credited_step_id" field in the mutation.
+func (m *OrderMutation) CreditedStepID() (r automationstep.ID, exists bool) {
+	v := m.credited_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedStepID returns the old "credited_step_id" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedStepID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedStepID: %w", err)
+	}
+	return oldValue.CreditedStepID, nil
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (m *OrderMutation) ClearCreditedStepID() {
+	m.credited_step_id = nil
+	m.clearedFields[order.FieldCreditedStepID] = struct{}{}
+}
+
+// CreditedStepIDCleared returns if the "credited_step_id" field was cleared in this mutation.
+func (m *OrderMutation) CreditedStepIDCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedStepID]
+	return ok
+}
+
+// ResetCreditedStepID resets all changes to the "credited_step_id" field.
+func (m *OrderMutation) ResetCreditedStepID() {
+	m.credited_step_id = nil
+	delete(m.clearedFields, order.FieldCreditedStepID)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *OrderMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -67172,6 +67273,33 @@ func (m *OrderMutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (m *OrderMutation) ClearCreditedVersion() {
+	m.clearedcredited_version = true
+	m.clearedFields[order.FieldCreditedVersionID] = struct{}{}
+}
+
+// CreditedVersionCleared reports if the "credited_version" edge to the AutomationVersion entity was cleared.
+func (m *OrderMutation) CreditedVersionCleared() bool {
+	return m.CreditedVersionIDCleared() || m.clearedcredited_version
+}
+
+// CreditedVersionIDs returns the "credited_version" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CreditedVersionID instead. It exists only for internal usage by the builders.
+func (m *OrderMutation) CreditedVersionIDs() (ids []int64) {
+	if id := m.credited_version; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCreditedVersion resets all changes to the "credited_version" edge.
+func (m *OrderMutation) ResetCreditedVersion() {
+	m.credited_version = nil
+	m.clearedcredited_version = false
+}
+
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by ids.
 func (m *OrderMutation) AddMovementIDs(ids ...int64) {
 	if m.movements == nil {
@@ -67260,7 +67388,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -67291,6 +67419,12 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_message_id != nil {
 		fields = append(fields, order.FieldCreditedMessageID)
 	}
+	if m.credited_version != nil {
+		fields = append(fields, order.FieldCreditedVersionID)
+	}
+	if m.credited_step_id != nil {
+		fields = append(fields, order.FieldCreditedStepID)
+	}
 	return fields
 }
 
@@ -67319,6 +67453,10 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedClickAt()
 	case order.FieldCreditedMessageID:
 		return m.CreditedMessageID()
+	case order.FieldCreditedVersionID:
+		return m.CreditedVersionID()
+	case order.FieldCreditedStepID:
+		return m.CreditedStepID()
 	}
 	return nil, false
 }
@@ -67348,6 +67486,10 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedClickAt(ctx)
 	case order.FieldCreditedMessageID:
 		return m.OldCreditedMessageID(ctx)
+	case order.FieldCreditedVersionID:
+		return m.OldCreditedVersionID(ctx)
+	case order.FieldCreditedStepID:
+		return m.OldCreditedStepID(ctx)
 	}
 	return nil, fmt.Errorf("unknown Order field %s", name)
 }
@@ -67427,6 +67569,20 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedMessageID(v)
 		return nil
+	case order.FieldCreditedVersionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedVersionID(v)
+		return nil
+	case order.FieldCreditedStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedStepID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)
 }
@@ -67487,6 +67643,12 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedMessageID) {
 		fields = append(fields, order.FieldCreditedMessageID)
 	}
+	if m.FieldCleared(order.FieldCreditedVersionID) {
+		fields = append(fields, order.FieldCreditedVersionID)
+	}
+	if m.FieldCleared(order.FieldCreditedStepID) {
+		fields = append(fields, order.FieldCreditedStepID)
+	}
 	return fields
 }
 
@@ -67515,6 +67677,12 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedMessageID:
 		m.ClearCreditedMessageID()
+		return nil
+	case order.FieldCreditedVersionID:
+		m.ClearCreditedVersionID()
+		return nil
+	case order.FieldCreditedStepID:
+		m.ClearCreditedStepID()
 		return nil
 	}
 	return fmt.Errorf("unknown Order nullable field %s", name)
@@ -67554,13 +67722,19 @@ func (m *OrderMutation) ResetField(name string) error {
 	case order.FieldCreditedMessageID:
 		m.ResetCreditedMessageID()
 		return nil
+	case order.FieldCreditedVersionID:
+		m.ResetCreditedVersionID()
+		return nil
+	case order.FieldCreditedStepID:
+		m.ResetCreditedStepID()
+		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, order.EdgeWorkspace)
 	}
@@ -67572,6 +67746,9 @@ func (m *OrderMutation) AddedEdges() []string {
 	}
 	if m.automation != nil {
 		edges = append(edges, order.EdgeAutomation)
+	}
+	if m.credited_version != nil {
+		edges = append(edges, order.EdgeCreditedVersion)
 	}
 	if m.movements != nil {
 		edges = append(edges, order.EdgeMovements)
@@ -67599,6 +67776,10 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case order.EdgeCreditedVersion:
+		if id := m.credited_version; id != nil {
+			return []ent.Value{*id}
+		}
 	case order.EdgeMovements:
 		ids := make([]ent.Value, 0, len(m.movements))
 		for id := range m.movements {
@@ -67611,7 +67792,7 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedmovements != nil {
 		edges = append(edges, order.EdgeMovements)
 	}
@@ -67634,7 +67815,7 @@ func (m *OrderMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, order.EdgeWorkspace)
 	}
@@ -67646,6 +67827,9 @@ func (m *OrderMutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation {
 		edges = append(edges, order.EdgeAutomation)
+	}
+	if m.clearedcredited_version {
+		edges = append(edges, order.EdgeCreditedVersion)
 	}
 	if m.clearedmovements {
 		edges = append(edges, order.EdgeMovements)
@@ -67665,6 +67849,8 @@ func (m *OrderMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case order.EdgeAutomation:
 		return m.clearedautomation
+	case order.EdgeCreditedVersion:
+		return m.clearedcredited_version
 	case order.EdgeMovements:
 		return m.clearedmovements
 	}
@@ -67687,6 +67873,9 @@ func (m *OrderMutation) ClearEdge(name string) error {
 	case order.EdgeAutomation:
 		m.ClearAutomation()
 		return nil
+	case order.EdgeCreditedVersion:
+		m.ClearCreditedVersion()
+		return nil
 	}
 	return fmt.Errorf("unknown Order unique edge %s", name)
 }
@@ -67706,6 +67895,9 @@ func (m *OrderMutation) ResetEdge(name string) error {
 		return nil
 	case order.EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case order.EdgeCreditedVersion:
+		m.ResetCreditedVersion()
 		return nil
 	case order.EdgeMovements:
 		m.ResetMovements()

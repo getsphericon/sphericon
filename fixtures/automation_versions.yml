@@ -823,7 +823,7 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7201
+- id: 7201 # fixture: AutomationEmporiumClicksVersion
   automation_id: 7201
   trigger_action: emporium_clicks_trigger
   version: 1

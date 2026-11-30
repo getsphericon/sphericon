@@ -34,6 +34,10 @@ const (
 	FieldCreditedClickAt = "credited_click_at"
 	// FieldCreditedMessageID holds the string denoting the credited_message_id field in the database.
 	FieldCreditedMessageID = "credited_message_id"
+	// FieldCreditedVersionID holds the string denoting the credited_version_id field in the database.
+	FieldCreditedVersionID = "credited_version_id"
+	// FieldCreditedStepID holds the string denoting the credited_step_id field in the database.
+	FieldCreditedStepID = "credited_step_id"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -42,6 +46,8 @@ const (
 	EdgeBroadcast = "broadcast"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
 	EdgeAutomation = "automation"
+	// EdgeCreditedVersion holds the string denoting the credited_version edge name in mutations.
+	EdgeCreditedVersion = "credited_version"
 	// EdgeMovements holds the string denoting the movements edge name in mutations.
 	EdgeMovements = "movements"
 	// Table holds the table name of the order in the database.
@@ -74,6 +80,13 @@ const (
 	AutomationInverseTable = "automations"
 	// AutomationColumn is the table column denoting the automation relation/edge.
 	AutomationColumn = "automation_id"
+	// CreditedVersionTable is the table that holds the credited_version relation/edge.
+	CreditedVersionTable = "orders"
+	// CreditedVersionInverseTable is the table name for the AutomationVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "automationversion" package.
+	CreditedVersionInverseTable = "automation_versions"
+	// CreditedVersionColumn is the table column denoting the credited_version relation/edge.
+	CreditedVersionColumn = "credited_version_id"
 	// MovementsTable is the table that holds the movements relation/edge.
 	MovementsTable = "order_movements"
 	// MovementsInverseTable is the table name for the OrderMovement entity.
@@ -96,6 +109,8 @@ var Columns = []string{
 	FieldAutomationID,
 	FieldCreditedClickAt,
 	FieldCreditedMessageID,
+	FieldCreditedVersionID,
+	FieldCreditedStepID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -179,6 +194,16 @@ func ByCreditedMessageID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreditedMessageID, opts...).ToFunc()
 }
 
+// ByCreditedVersionID orders the results by the credited_version_id field.
+func ByCreditedVersionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreditedVersionID, opts...).ToFunc()
+}
+
+// ByCreditedStepID orders the results by the credited_step_id field.
+func ByCreditedStepID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreditedStepID, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -204,6 +229,13 @@ func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByCreditedVersionField orders the results by credited_version field.
+func ByCreditedVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCreditedVersionStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -248,6 +280,13 @@ func newAutomationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
 	)
 }
+func newCreditedVersionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CreditedVersionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, CreditedVersionTable, CreditedVersionColumn),
+	)
+}
 func newMovementsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -259,20 +298,23 @@ func newMovementsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasContact        = ""
-	ReadsOf_HasContactWith    = "Contact"
-	ReadsOf_ByContactField    = "Contact"
-	ReadsOf_HasBroadcast      = ""
-	ReadsOf_HasBroadcastWith  = "Broadcast"
-	ReadsOf_ByBroadcastField  = "Broadcast"
-	ReadsOf_HasAutomation     = ""
-	ReadsOf_HasAutomationWith = "Automation"
-	ReadsOf_ByAutomationField = "Automation"
-	ReadsOf_HasMovements      = "OrderMovement"
-	ReadsOf_HasMovementsWith  = "OrderMovement"
-	ReadsOf_ByMovementsCount  = "OrderMovement"
-	ReadsOf_ByMovements       = "OrderMovement"
+	ReadsOf_HasWorkspace           = ""
+	ReadsOf_HasWorkspaceWith       = "Workspace"
+	ReadsOf_ByWorkspaceField       = "Workspace"
+	ReadsOf_HasContact             = ""
+	ReadsOf_HasContactWith         = "Contact"
+	ReadsOf_ByContactField         = "Contact"
+	ReadsOf_HasBroadcast           = ""
+	ReadsOf_HasBroadcastWith       = "Broadcast"
+	ReadsOf_ByBroadcastField       = "Broadcast"
+	ReadsOf_HasAutomation          = ""
+	ReadsOf_HasAutomationWith      = "Automation"
+	ReadsOf_ByAutomationField      = "Automation"
+	ReadsOf_HasCreditedVersion     = ""
+	ReadsOf_HasCreditedVersionWith = "AutomationVersion"
+	ReadsOf_ByCreditedVersionField = "AutomationVersion"
+	ReadsOf_HasMovements           = "OrderMovement"
+	ReadsOf_HasMovementsWith       = "OrderMovement"
+	ReadsOf_ByMovementsCount       = "OrderMovement"
+	ReadsOf_ByMovements            = "OrderMovement"
 )

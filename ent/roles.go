@@ -4094,6 +4094,9 @@ const (
 	RoleOf_OrderClient_QueryAutomation       = RoleRead
 	RoleOf_Order_QueryAutomation             = RoleRead
 	RoleOf_OrderQuery_QueryAutomation        = RoleRead
+	RoleOf_OrderClient_QueryCreditedVersion  = RoleRead
+	RoleOf_Order_QueryCreditedVersion        = RoleRead
+	RoleOf_OrderQuery_QueryCreditedVersion   = RoleRead
 	RoleOf_OrderClient_QueryMovements        = RoleRead
 	RoleOf_Order_QueryMovements              = RoleRead
 	RoleOf_OrderQuery_QueryMovements         = RoleRead

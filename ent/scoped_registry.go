@@ -3017,6 +3017,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.CreditedMessageID != nil {
 					b.SetCreditedMessageID(*src.CreditedMessageID)
 				}
+				if src.CreditedVersionID != nil {
+					b.SetCreditedVersionID(remap("AutomationVersion", *src.CreditedVersionID))
+				}
+				if src.CreditedStepID != nil {
+					b.SetCreditedStepID(*src.CreditedStepID)
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3040,6 +3046,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "automation", Target: "Automation",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "credited_version", Target: "AutomationVersion",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Order().UpdateOneID(id).SetCreditedVersionID(target).Exec(ctx)
 					},
 				},
 				{
