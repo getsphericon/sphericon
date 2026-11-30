@@ -36,7 +36,7 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 		return out, nil
 	}
 	if m.retention > 0 {
-		start, err := SendingStart(ctx, s, b)
+		start, err := m.SendingStart(ctx, s, b)
 		if err != nil || start == nil || start.Before(m.out.Now().Add(-m.retention)) {
 			return out, err
 		}
@@ -50,8 +50,8 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 			excluded.Where(sql.EQ(msg.C(outboundmessage.FieldID), events.MessageIDExpr(sel.C(event.FieldProperties))))
 			sel.Where(sql.NotExists(excluded))
 		}).Modify(func(sel *sql.Selector) {
+		// raw sql: ent has no distinct count over a JSON expression.
 		sel.SelectExpr(sql.ExprFunc(func(b *sql.Builder) {
-			// raw sql: ent has no distinct count over a JSON expression.
 			b.WriteString("COUNT(DISTINCT ").Join(events.MessageIDExpr(sel.C(event.FieldProperties))).WriteByte(')')
 		}))
 	}).Int(ctx)
@@ -64,7 +64,7 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 
 // SendingStart reads the first transition to sending, or the earliest surviving message of
 // a Broadcast predating that stamp. Message retention saves the fallback before deleting rows.
-func SendingStart(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*time.Time, error) {
+func (m *Module) SendingStart(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*time.Time, error) {
 	if b.SendingStartedAt != nil {
 		return b.SendingStartedAt, nil
 	}

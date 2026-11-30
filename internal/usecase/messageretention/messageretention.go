@@ -298,7 +298,7 @@ func (r *run) testReceipts(ctx context.Context) (int, error) {
 }
 
 func (r *run) pruneBroadcastMessages(ctx context.Context, ts *ent.Scoped, broadcastID int64, recipients []int64, limit int) (int, error) {
-	msgs, err := r.messages.TakeOfBroadcast(ctx, ts, broadcastID, recipients, limit)
+	msgs, err := r.messages.TakeOfBroadcast(ctx, ts, outboundmessagesunchecked.BroadcastBatch{BroadcastID: broadcastID, RecipientIDs: recipients, Limit: limit})
 	if err != nil {
 		return 0, err
 	}

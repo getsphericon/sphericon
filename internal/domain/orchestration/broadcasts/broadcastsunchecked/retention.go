@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -27,7 +26,7 @@ func (m *Module) Freeze(ctx context.Context, s *ent.Scoped, id int64) error {
 		return err
 	}
 	if b.SendingStartedAt == nil {
-		start, err := broadcasts.SendingStart(ctx, s, b)
+		start, err := m.catalogue.SendingStart(ctx, s, b)
 		if err != nil {
 			return err
 		}
