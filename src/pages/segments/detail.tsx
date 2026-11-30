@@ -82,7 +82,7 @@ function SegmentDetail() {
 
       <Group justify="space-between">
         <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
-        <TableActions size="sm" queryKey={contactsOptions(workspaceId, segmentId).queryKey}>
+        <TableActions queryKey={contactsOptions(workspaceId, segmentId).queryKey}>
           {can(workspace, 'contacts:export') && (
             <Menu.Item onClick={openExport}>{t(($) => $.contactCsvExport.action)}</Menu.Item>
           )}

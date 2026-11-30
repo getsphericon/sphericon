@@ -40,7 +40,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
     <Stack>
       <Group justify="space-between">
         <Title order={6}>{title}</Title>
-        <TableActions size="sm" queryKey={options.queryKey} />
+        <TableActions queryKey={options.queryKey} />
       </Group>
       {points.length === 0 ? (
         <Text size="sm" c="dimmed">

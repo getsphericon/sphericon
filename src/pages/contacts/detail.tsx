@@ -181,7 +181,12 @@ function ContactActions({ workspaceId, contactId }: ContactParams) {
       {(canExport || canErase) && (
         <Menu position="bottom-end">
           <Menu.Target>
-            <Button hiddenFrom="sm" variant="default" rightSection={<IconChevronDown size={14} />}>
+            <Button
+              hiddenFrom="sm"
+              variant="default"
+              size="xs"
+              rightSection={<IconChevronDown size={14} />}
+            >
               {t(($) => $.table.actions)}
             </Button>
           </Menu.Target>
@@ -251,11 +256,6 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         </Group>
       </Group>
 
-      <ContactTimeline
-        workspaceId={workspaceId}
-        contactId={contactId}
-        includeMachine={showMachine}
-      />
       {eventsQuery.isError ? (
         <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
       ) : null}
@@ -286,6 +286,12 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         onPageChange={setPage}
         fetching={eventsQuery.isFetching}
         emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
+      />
+
+      <ContactTimeline
+        workspaceId={workspaceId}
+        contactId={contactId}
+        includeMachine={showMachine}
       />
     </>
   )
