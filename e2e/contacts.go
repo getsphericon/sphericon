@@ -33,9 +33,15 @@ func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []ex
 	w.t.Helper()
 	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items})
 	out := ok[externalapi.UpsertContactsResult](w.t, "upsert contacts", res, err)
-	require.Len(w.t, out.Results, len(items))
+	expectedIndexes := make([]int32, len(items))
+	for i := range items {
+		expectedIndexes[i] = int32(i)
+	}
+	indexes := make([]int32, 0, len(out.Results))
 	for _, r := range out.Results {
+		indexes = append(indexes, r.Index)
 		require.NotEqual(w.t, externalapi.ContactBatchStatusFailed, r.Status, "upsert contact #%d: %s", r.Index, r.Error.Value)
 	}
+	require.Equal(w.t, expectedIndexes, indexes)
 	return out.Results
 }

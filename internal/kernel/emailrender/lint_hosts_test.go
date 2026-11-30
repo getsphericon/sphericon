@@ -133,6 +133,12 @@ func FuzzLintReadsAnyLinkAddress(f *testing.F) {
 		report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<a href="` + html.EscapeString(href) + `">Go</a>`})
 		found := reservedHosts(report)
 
-		assert.LessOrEqual(t, len(found), 1)
+		seen := map[emailrender.Code]bool{}
+		for _, warning := range found {
+			assert.NotContains(t, seen, warning.Code, "the same link warned twice")
+			seen[warning.Code] = true
+			assert.True(t, strings.HasPrefix(warning.Element, "<a href="))
+			assert.NotEmpty(t, warning.Detail)
+		}
 	})
 }

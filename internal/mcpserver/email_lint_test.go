@@ -27,9 +27,9 @@ func lint(t *testing.T, env *testhelper.TestEnv, args map[string]any, scopes ...
 	t.Helper()
 	s := env.MCPClient(t, env.ScopedBearer(t, scopes...))
 	res := call(t, s, "email_lint", args)
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var got lintResult
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &got))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	return got
 }
 
@@ -43,7 +43,8 @@ func codes(findings []map[string]any) []string {
 
 func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := env.DB.EmailTemplate.Query().CountX(t.Context())
+	templates := env.DB.Scoped(fixtures.AcmeID).EmailTemplate()
+	before := templates.Query().IDsX(t.Context())
 
 	got := lint(t, env, map[string]any{
 		"subject": "Hi {{ first_name }}",
@@ -56,14 +57,16 @@ func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 		string(emailrender.CodeMissingAlt), string(emailrender.CodeOffBrandColor),
 		string(emailrender.CodeOffBrandFont),
 	}, codes(got.Warnings))
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(t.Context()), "linting stores nothing")
+	after := templates.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, before, after, "linting stores nothing")
 }
 
 func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := lint(t, env, map[string]any{"body": "<div><span>unclosed</div>"}, "templates:read")
-	require.Len(t, got.Errors, 1)
+	findingCodes := fieldValues(got.Errors, "code")
+	require.Equal(t, []any{"invalid_content"}, findingCodes)
 	assert.Equal(t, "invalid_content", got.Errors[0]["code"])
 	assert.Empty(t, got.Warnings)
 
@@ -86,7 +89,8 @@ func TestMCPEmailLintWrapsQuotedTextAsUntrusted(t *testing.T) {
 		"body": `<p style="color:#cc0000">` + injection + `</p>`,
 	}, "templates:read")
 
-	require.Len(t, got.Warnings, 1)
+	findingCodes := fieldValues(got.Warnings, "code")
+	require.Equal(t, []any{"off_brand_color"}, findingCodes)
 	w := got.Warnings[0]
 	assert.Equal(t, "off_brand_color", w["code"])
 	assert.Equal(t, "this color is not one of the Brand kit's colors", w["message"], "the server's words are not wrapped")
@@ -100,9 +104,9 @@ func TestMCPEmailLintWithoutABrandKitHasNoBrandWarnings(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeTemplatesRead))
 	res := call(t, s, "email_lint", map[string]any{"body": `<p style="color:#cc0000;font-family:Georgia">x</p>`})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var got lintResult
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &got))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	assert.Empty(t, got.Warnings)
 }
 
@@ -163,7 +167,8 @@ func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string)
 	})
 	require.NoError(t, err)
 	starters := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx)
-	require.Len(t, starters, 4)
+	names := lo.Map(starters, func(tpl *ent.EmailTemplate, _ int) string { return tpl.Name })
+	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
 	return starters
 }
 
@@ -176,16 +181,17 @@ func lintVandelayStarter(t *testing.T, env *testhelper.TestEnv, tpl *ent.EmailTe
 	require.NoError(t, err)
 	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeTemplatesRead))
 	res := call(t, client, "email_lint", map[string]any{"subject": subject, "body": rendered.Body})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var got lintResult
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &got))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	return got
 }
 
 func oneButtonStarter(t *testing.T, starters []*ent.EmailTemplate) *ent.EmailTemplate {
 	t.Helper()
 	buttons := lo.Filter(starters, func(tpl *ent.EmailTemplate, _ int) bool { return tpl.Name == "One button" })
-	require.Len(t, buttons, 1)
+	names := lo.Map(buttons, func(tpl *ent.EmailTemplate, _ int) string { return tpl.Name })
+	require.Equal(t, []string{"One button"}, names)
 	return buttons[0]
 }
 
@@ -203,7 +209,8 @@ func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
 			assert.Empty(t, got.Warnings)
 		})
 	}
-	assert.Contains(t, string(oneButtonStarter(t, starters).Doc), `"href": "https://vandelay.industries"`)
+	starter := oneButtonStarter(t, starters)
+	assert.Contains(t, string(starter.Doc), `"href": "https://vandelay.industries"`)
 }
 
 // Without a website the starters' button keeps the placeholder, which is warned about.

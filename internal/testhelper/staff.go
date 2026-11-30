@@ -2,8 +2,8 @@ package testhelper
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -49,11 +49,10 @@ func (env *TestEnv) StaffSignIn(t *testing.T, email, password string, code func(
 	require.NoError(t, err)
 	session, err := c.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge.Challenge, Code: code()})
 	require.NoError(t, err)
-	rec := httptest.NewRecorder()
-	rec.Header().Add("Set-Cookie", session.SetCookie)
-	cookies := rec.Result().Cookies()
-	require.Len(t, cookies, 1)
-	return cookies[0]
+	cookie, err := http.ParseSetCookie(session.SetCookie)
+	require.NoError(t, err)
+	require.Equal(t, staffmembers.SessionCookie, cookie.Name)
+	return cookie
 }
 
 type staffCookieSource struct{ token string }

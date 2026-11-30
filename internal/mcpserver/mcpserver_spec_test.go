@@ -180,20 +180,20 @@ func TestSpecToolCallBuildsTheAPIRequestFromArguments(t *testing.T) {
 	s := specSession(t, api)
 
 	res := call(t, s, "things_get", map[string]any{"id": "a b", "tag": []any{"x", "y"}, "limit": 2.5, "X-Trace": "t-1"})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	got := api.seen()
 	assert.Equal(t, http.MethodGet, got.method)
 	assert.Equal(t, "/api/things/a%20b?limit=2.5&tag=x&tag=y", got.uri)
 	assert.Equal(t, "t-1", got.header.Get("X-Trace"))
 	assert.Equal(t, "Bearer good", got.header.Get("Authorization"), "the caller's own token is forwarded")
-	assert.JSONEq(t, `{"fields":{"a":{"untrusted_data":"x"}},"items":[{"name":{"untrusted_data":"n1"},"n":1}],"maybe":null}`, text(t, res),
+	assert.JSONEq(t, `{"fields":{"a":{"untrusted_data":"x"}},"items":[{"name":{"untrusted_data":"n1"},"n":1}],"maybe":null}`, res.Text,
 		"untrusted values are wrapped through additionalProperties, arrays and refs; null stays null")
 
 	call(t, s, "things_get", map[string]any{"id": "1", "tag": []any{}})
 	assert.Equal(t, "/api/things/1?tag=", api.seen().uri, "an empty list is one empty value")
 
 	res = call(t, s, "things_patch", map[string]any{"id": "7", "name": "renamed", "n": 3})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	got = api.seen()
 	assert.Equal(t, http.MethodPatch, got.method)
 	assert.JSONEq(t, `{"name":"renamed","n":3}`, got.body)
@@ -205,9 +205,9 @@ func TestSpecToolCallWholeBody(t *testing.T) {
 	s := specSession(t, api)
 
 	res := call(t, s, "bulk_create", map[string]any{"body": []any{"a", "b"}})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	assert.JSONEq(t, `["a","b"]`, api.seen().body)
-	assert.JSONEq(t, `{"name":{"untrusted_data":"made"}}`, text(t, res))
+	assert.JSONEq(t, `{"name":{"untrusted_data":"made"}}`, res.Text)
 
 	call(t, s, "bulk_create", map[string]any{})
 	assert.Empty(t, api.seen().body, "no body argument sends no body")
@@ -219,7 +219,7 @@ func TestSpecToolCallRefusesBadArguments(t *testing.T) {
 
 	res := call(t, s, "things_patch", map[string]any{"name": "x"})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "id", "the schema or the builder names the missing path argument")
+	assert.Contains(t, res.Text, "id", "the schema or the builder names the missing path argument")
 
 	res = call(t, s, "things_put", map[string]any{"id": "1", "bogus": true})
 	require.True(t, res.IsError)
@@ -233,17 +233,17 @@ func TestSpecResultsPassThroughWhenNotMarkable(t *testing.T) {
 	api.reply = func(*http.Request) (int, string) { return http.StatusOK, "plain text, not json" }
 	res := call(t, s, "things_get", map[string]any{"id": "1"})
 	require.False(t, res.IsError)
-	assert.Equal(t, "plain text, not json", text(t, res))
+	assert.Equal(t, "plain text, not json", res.Text)
 
 	api.reply = func(*http.Request) (int, string) { return http.StatusOK, "" }
 	res = call(t, s, "things_get", map[string]any{"id": "1"})
-	assert.Equal(t, "HTTP 200 OK", text(t, res), "an empty body is reported by status")
+	assert.Equal(t, "HTTP 200 OK", res.Text, "an empty body is reported by status")
 
 	api.reply = func(*http.Request) (int, string) { return http.StatusNotFound, `{"detail":"nope"}` }
 	res = call(t, s, "things_get", map[string]any{"id": "1"})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "HTTP 404 Not Found")
-	assert.Contains(t, text(t, res), `"nope"`, "the problem is not rewritten as untrusted data")
+	assert.Contains(t, res.Text, "HTTP 404 Not Found")
+	assert.Contains(t, res.Text, `"nope"`, "the problem is not rewritten as untrusted data")
 }
 
 func TestNewRefusesInvalidSpecs(t *testing.T) {

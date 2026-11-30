@@ -40,6 +40,11 @@ func TestLintKeepsTheSenderFindingInAFullReport(t *testing.T) {
 	}
 	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body.String(), From: "noreply@acme.com"})
 	require.NoError(t, report.Error)
-	assert.Len(t, report.Warnings, 50)
+	var images []string
+	for i := range 49 {
+		images = append(images, fmt.Sprintf(`<img src="https://cdn.acme.com/%d.png">`, i))
+	}
+	found := elements(report, emailrender.CodeMissingAlt)
+	assert.Equal(t, images, found)
 	assert.Equal(t, []string{"noreply@acme.com"}, details(report, emailrender.CodeNoReplySender))
 }

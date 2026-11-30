@@ -34,10 +34,9 @@ func TestAMessageFromABoundContactIsRecordedAsReceived(t *testing.T) {
 	keys := lo.Map(env.QueuedEnvelopes(t, systemevent.TelegramReceived), func(e events.Envelope, _ int) string { return e.DedupKey })
 	assert.Equal(t, []string{fmt.Sprintf("telegram:%d:1", bot.Integration.ID)}, keys,
 		"a redelivered update carries the same key, so the Event is stored and published once")
-	asLiam := map[string]any{
-		"contactId": fixtures.ContactLiamID, "integrationId": bot.Integration.ID, "text": "Where is my order?",
-	}
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramReceived, asLiam))
+	messages := testhelper.Queued[*events.TelegramReceived](t, env, systemevent.TelegramReceived)
+	expected := &events.TelegramReceived{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Email: fixtures.ContactLiamEmail, IntegrationID: int64(bot.Integration.ID), Text: "Where is my order?", DedupID: fmt.Sprintf("telegram:%d:1", bot.Integration.ID)}
+	assert.Equal(t, []*events.TelegramReceived{expected}, messages)
 }
 
 func TestAReceivedTextIsCutAtOneKiB(t *testing.T) {
@@ -49,20 +48,22 @@ func TestAReceivedTextIsCutAtOneKiB(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(2, liamsChat, long))
 
 	got := env.QueuedMessages(t, systemevent.TelegramReceived)
-	require.Len(t, got, 1)
-	assert.Equal(t, strings.Repeat("é", 512), got[0].Data["text"])
+	texts := lo.Map(got, func(item testhelper.QueuedMessage, _ int) any { return item.Data["text"] })
+	assert.Equal(t, []any{strings.Repeat("é", 512)}, texts)
 }
 
 func TestAMessageFromAnUnknownSenderRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	contacts := env.DB.Contact.Query().CountX(t.Context())
+	contacts := env.DB.Scoped(fixtures.AcmeID).Contact().Query().IDsX(t.Context())
 
 	posted := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(3, 9999, "hello?"))
 
 	assert.Equal(t, 200, posted.Code)
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil))
-	assert.Equal(t, contacts, env.DB.Contact.Query().CountX(t.Context()), "no Contact is created")
+	messages := env.QueuedMessages(t, systemevent.TelegramReceived)
+	assert.Empty(t, messages)
+	after := env.DB.Scoped(fixtures.AcmeID).Contact().Query().IDsX(t.Context())
+	assert.ElementsMatch(t, contacts, after, "no Contact is created")
 }
 
 func TestAMessageOnAnotherBotIsNotTheBoundContactsWords(t *testing.T) {
@@ -72,7 +73,8 @@ func TestAMessageOnAnotherBotIsNotTheBoundContactsWords(t *testing.T) {
 
 	env.PostTelegramUpdate(t, other, testhelper.TelegramMessage(4, liamsChat, "hi"))
 
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil))
+	messages := env.QueuedMessages(t, systemevent.TelegramReceived)
+	assert.Empty(t, messages)
 }
 
 func TestACommandWithItsOwnMeaningIsNotReceived(t *testing.T) {
@@ -83,7 +85,8 @@ func TestACommandWithItsOwnMeaningIsNotReceived(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(6, liamsChat, "/start@"+testhelper.AcmeTelegramUsername+" abc"))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(7, liamsChat, "/STOP"))
 
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil))
+	messages := env.QueuedMessages(t, systemevent.TelegramReceived)
+	assert.Empty(t, messages)
 }
 
 func TestAnotherCommandIsReceivedLikeAnyText(t *testing.T) {
@@ -92,7 +95,9 @@ func TestAnotherCommandIsReceivedLikeAnyText(t *testing.T) {
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(8, liamsChat, "/help me"))
 
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramReceived, map[string]any{"text": "/help me"}))
+	messages := testhelper.Queued[*events.TelegramReceived](t, env, systemevent.TelegramReceived)
+	texts := lo.Map(messages, func(message *events.TelegramReceived, _ int) string { return message.Text })
+	assert.Equal(t, []string{"/help me"}, texts)
 }
 
 // The received Event reaches the consumers like any Event: it enrolls the Contact in the
@@ -102,7 +107,8 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(9, liamsChat, "yes please"))
 	envelopes := env.QueuedEnvelopes(t, systemevent.TelegramReceived)
-	require.Len(t, envelopes, 1)
+	keys := lo.Map(envelopes, func(e events.Envelope, _ int) string { return e.DedupKey })
+	require.Equal(t, []string{fmt.Sprintf("telegram:%d:9", bot.Integration.ID)}, keys)
 	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.TelegramReceived}).ExecX(t.Context())
 
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[0])
@@ -110,8 +116,8 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	triggers := lo.Filter(env.JobsOf(t, jobkind.EvaluateTrigger.Kind), func(args map[string]any, _ int) bool {
 		return args["action"] == systemevent.TelegramReceived
 	})
-	require.Len(t, triggers, 1)
-	assert.EqualValues(t, fixtures.ContactLiamID, triggers[0]["contact_id"])
+	contacts := lo.Map(triggers, func(args map[string]any, _ int) any { return args["contact_id"] })
+	assert.Equal(t, []any{float64(fixtures.ContactLiamID)}, contacts)
 	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsID })
 	require.True(t, ok, "the subscribed endpoint gets a delivery")
 	assert.Equal(t, systemevent.TelegramReceived, delivered.EventName)

@@ -1,6 +1,7 @@
 package mcpserver_test
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"testing"
@@ -32,7 +33,11 @@ func promptText(t *testing.T, s *mcp.ClientSession, name string) string {
 	t.Helper()
 	res, err := s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: name})
 	require.NoError(t, err)
-	require.Len(t, res.Messages, 1)
+	var roles []mcp.Role
+	for _, message := range res.Messages {
+		roles = append(roles, message.Role)
+	}
+	require.Equal(t, []mcp.Role{"user"}, roles)
 	tc, ok := res.Messages[0].Content.(*mcp.TextContent)
 	require.Truef(t, ok, "got %T", res.Messages[0].Content)
 	return tc.Text
@@ -47,9 +52,11 @@ func TestMCPShippedPromptsAreListedAndRetrievable(t *testing.T) {
 		p, ok := prompts[name]
 		require.Truef(t, ok, "prompt %q is not listed", name)
 		assert.NotEmpty(t, p.Description)
-		assert.NotEmpty(t, promptText(t, s, name))
+		body := promptText(t, s, name)
+		assert.NotEmpty(t, body)
 	}
-	assert.Len(t, prompts, len(shippedPrompts))
+	names := slices.Sorted(maps.Keys(prompts))
+	assert.ElementsMatch(t, shippedPrompts, names)
 
 	_, err := s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: "nonexistent"})
 	assert.Error(t, err)

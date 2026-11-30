@@ -58,8 +58,8 @@ func TestMCPEnrollmentsMarkTheKeptEventUntrusted(t *testing.T) {
 
 	res := call(t, session, "enrollments_get", map[string]any{"automationId": testhelper.ID(a.ID), "enrollmentId": testhelper.ID(runID)})
 
-	require.False(t, res.IsError, text(t, res))
-	enrollment := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	enrollment := decode(t, res.Text)
 	assert.Equal(t, []any{map[string]any{
 		"name":       "purchase",
 		"action":     map[string]any{"untrusted_data": "order.created"},

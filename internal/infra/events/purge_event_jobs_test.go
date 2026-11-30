@@ -44,7 +44,8 @@ func TestPurgeEventJobsRemovesTheJobsThatNameTheContact(t *testing.T) {
 	publishAlone(t, env, hardBounce(fixtures.InitechID, 0, "someone-else@example.com", "other-contact"))
 	publishAlone(t, env, hardBounce(fixtures.AcmeID, 0, "erasable@example.com", "other-workspace"))
 	before := env.EventJobs(t, kind)
-	require.Len(t, before, 5)
+	sources := lo.Map(before, func(e events.Envelope, _ int) string { return e.SourceID() })
+	require.ElementsMatch(t, []string{"email.bounced:queued", "discarded", "running", "email.bounced:other-contact", "email.bounced:other-workspace"}, sources)
 
 	scope := env.DB.Scoped(fixtures.InitechID)
 	require.NoError(t, env.Bus.WithinScopedPurgeTx(ctx, scope, func(_ *ent.Scoped, pub events.PurgingPublisher) error {

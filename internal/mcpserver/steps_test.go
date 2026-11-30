@@ -31,24 +31,23 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 		{"type":"end"}
 	]}`), &steps))
 	created := call(t, s, "automations_create", map[string]any{"name": "Agent's welcome", "trigger": map[string]any{"kind": "event", "action": "signup"}, "steps": steps})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
 	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
 
-	require.False(t, got.IsError, text(t, got))
+	require.False(t, got.IsError, got.Text)
 	var read struct {
 		Draft struct {
 			Steps readSteps `json:"steps"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, got)), &read))
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
 	path := read.Draft.Steps
 	assert.NotEmpty(t, path.ID, "the root path has an id")
-	require.Len(t, path.Steps, 4)
 	kinds := make([]any, len(path.Steps))
 	for i, st := range path.Steps {
 		kinds[i] = st["type"]
@@ -82,13 +81,7 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 
 	assert.Equal(t, "#/$defs/AutomationPathInput", refOf(schema.Properties["steps"]))
 	assert.Equal(t, "#/$defs/AutomationStepInput", steps["items"].(map[string]any)["$ref"])
-	assert.Equal(t, "#/$defs/WaitStepInput", mapping["wait"])
-	assert.Equal(t, "#/$defs/WaitUntilStepInput", mapping["wait_until"])
-	assert.Len(t, mapping, 12, "every kind of Step")
-	assert.Equal(t, "#/$defs/WaitForEventStepInput", mapping["wait_for_event"])
-	assert.Equal(t, "#/$defs/EndStepInput", mapping["end"])
-	assert.Equal(t, "#/$defs/BranchStepInput", mapping["branch"])
-	assert.Equal(t, "#/$defs/SplitStepInput", mapping["split"])
+	assert.Equal(t, map[string]any{"email": "#/$defs/EmailStepInput", "telegram": "#/$defs/TelegramStepInput", "sms": "#/$defs/SmsStepInput", "wait": "#/$defs/WaitStepInput", "wait_until": "#/$defs/WaitUntilStepInput", "apply_tag": "#/$defs/ApplyTagStepInput", "remove_tag": "#/$defs/RemoveTagStepInput", "http": "#/$defs/HttpStepInput", "end": "#/$defs/EndStepInput", "branch": "#/$defs/BranchStepInput", "split": "#/$defs/SplitStepInput", "wait_for_event": "#/$defs/WaitForEventStepInput"}, mapping)
 	until := schema.Defs["WaitUntilMomentInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
 	assert.Equal(t, map[string]any{"time_of_day": "#/$defs/WaitUntilTimeOfDayInput", "date": "#/$defs/WaitUntilDateInput"}, until, "a Wait until's moment is a union of its own, by form")
 	assert.Empty(t, unresolvedRefs(raw, schema.Defs))
@@ -102,22 +95,23 @@ func TestMCPWritesAndReadsBackAWaitUntil(t *testing.T) {
 	until := map[string]any{"form": "time_of_day", "localTime": "09:00", "weekdays": []any{"monday", "friday"}}
 	created := call(t, s, "automations_create", map[string]any{"name": "Agent's mornings", "trigger": map[string]any{"kind": "event", "action": "signup"},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": until}}}})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
 	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
 
-	require.False(t, got.IsError, text(t, got))
+	require.False(t, got.IsError, got.Text)
 	var read struct {
 		Draft struct {
 			Steps readSteps `json:"steps"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, got)), &read))
-	require.Len(t, read.Draft.Steps.Steps, 1)
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	kinds := fieldValues(read.Draft.Steps.Steps, "type")
+	require.Equal(t, []any{"wait_until"}, kinds)
 	step := read.Draft.Steps.Steps[0]
 	assert.Equal(t, "wait_until", step["type"])
 	assert.Equal(t, until, step["until"])
@@ -132,11 +126,11 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 		"recurrence": "once", "offsetDays": float64(-3), "localTime": "10:00"}
 	created := call(t, s, "automations_create", map[string]any{"name": "Trial ending", "trigger": map[string]any{"kind": "event", "action": "signup"},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": until}}}})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 	onPlan := map[string]any{"form": "date", "field": map[string]any{"kind": "customField", "key": "plan"},
 		"recurrence": "once", "offsetDays": 0, "localTime": "10:00"}
 
@@ -144,17 +138,18 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 	refused := call(t, s, "automations_create", map[string]any{"name": "On the plan", "trigger": map[string]any{"kind": "event", "action": "signup"},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": onPlan}}}})
 
-	require.False(t, got.IsError, text(t, got))
+	require.False(t, got.IsError, got.Text)
 	var read struct {
 		Draft struct {
 			Steps readSteps `json:"steps"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, got)), &read))
-	require.Len(t, read.Draft.Steps.Steps, 1)
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	kinds := fieldValues(read.Draft.Steps.Steps, "type")
+	require.Equal(t, []any{"wait_until"}, kinds)
 	assert.Equal(t, until, read.Draft.Steps.Steps[0]["until"])
 	assert.True(t, refused.IsError)
-	assert.Contains(t, text(t, refused), "not a datetime")
+	assert.Contains(t, refused.Text, "not a datetime")
 }
 
 // An agent writes a Wait for event in the version tree and reads it back as it wrote it (ADR 0124),
@@ -169,28 +164,32 @@ func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 			"type": "wait_for_event", "name": "purchase", "timeoutSeconds": 259200, "awaits": awaits,
 			"arrived": map[string]any{"steps": []any{thanks}}, "timedOut": map[string]any{"steps": []any{}},
 		}}}})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
 	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
 
-	require.False(t, got.IsError, text(t, got))
+	require.False(t, got.IsError, got.Text)
 	var read struct {
 		Draft struct {
 			Steps readSteps `json:"steps"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, got)), &read))
-	require.Len(t, read.Draft.Steps.Steps, 1)
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	kinds := fieldValues(read.Draft.Steps.Steps, "type")
+	require.Equal(t, []any{"wait_for_event"}, kinds)
 	step := read.Draft.Steps.Steps[0]
 	assert.Equal(t, "wait_for_event", step["type"])
 	assert.Equal(t, "purchase", step["name"])
 	assert.Equal(t, awaits, step["awaits"])
 	arrived := step["arrived"].(map[string]any)
 	assert.NotEmpty(t, arrived["id"])
-	require.Len(t, arrived["steps"], 1)
-	assert.Equal(t, "buyer", arrived["steps"].([]any)[0].(map[string]any)["tag"])
+	var tags []any
+	for _, child := range arrived["steps"].([]any) {
+		tags = append(tags, child.(map[string]any)["tag"])
+	}
+	assert.Equal(t, []any{"buyer"}, tags)
 }

@@ -33,7 +33,7 @@ func TestListLogFiltersByActionAndOrdersNewestFirst(t *testing.T) {
 	ids := logIDs(p.Items)
 	require.NotEmpty(t, expected)
 	assert.Equal(t, expected, ids)
-	assert.Equal(t, len(expected), p.TotalItems)
+	assert.Equal(t, 4, p.TotalItems, "purchases by Bob, Liam, Sophia and Matthew")
 	for _, e := range p.Items {
 		assert.Equal(t, "purchase", e.Action)
 	}

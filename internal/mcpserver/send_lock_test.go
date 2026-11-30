@@ -35,7 +35,7 @@ func halcyonWriter(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Sco
 	return func(tool string, args map[string]any) {
 		t.Helper()
 		res := call(t, s, tool, args)
-		require.False(t, res.IsError, text(t, res))
+		require.False(t, res.IsError, res.Text)
 	}
 }
 
@@ -45,34 +45,36 @@ func reactTo(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.EvaluateRulesArgs{})
 }
 
-// started counts what the write started for the Halcyon Contact with email: its Enrollments in the
-// Automation and the Firings of the Rule on every Event a write publishes.
-func started(t *testing.T, env *testhelper.TestEnv, email string, automationID int64) (enrollments, firings int) {
+// checkReactions reads the Automation and Rule that reacted to the write of this Contact.
+func checkReactions(t *testing.T, env *testhelper.TestEnv, email string, automationID int64, allowed bool) {
 	t.Helper()
 	ctx := t.Context()
 	written, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.HalcyonID), contact.Email(email)).Only(ctx)
 	require.NoError(t, err)
-	enrollments, err = env.DB.AutomationRun.Query().
-		Where(automationrun.AutomationID(automationID), automationrun.ContactID(written.ID)).Count(ctx)
+	enrollments, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(automationID), automationrun.ContactID(written.ID)).Select(automationrun.FieldAutomationID).Ints(ctx)
 	require.NoError(t, err)
-	firings, err = env.DB.RuleFiring.Query().
-		Where(rulefiring.RuleID(fixtures.RuleHalcyonAgentWritesID), rulefiring.ContactID(written.ID)).Count(ctx)
+	firings, err := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleHalcyonAgentWritesID), rulefiring.ContactID(written.ID)).Select(rulefiring.FieldRuleID).Ints(ctx)
 	require.NoError(t, err)
-	return enrollments, firings
+	if allowed {
+		assert.Equal(t, []int{int(automationID)}, enrollments)
+		assert.Equal(t, []int{fixtures.RuleHalcyonAgentWritesID}, firings)
+	} else {
+		assert.Empty(t, enrollments)
+		assert.Empty(t, firings)
+	}
 }
 
 // sendLockCase is one write through a Connection, and what it starts.
 type sendLockCase struct {
-	scopes          []apitokens.Scope
-	wantEnrollments int
-	wantFirings     int
+	scopes  []apitokens.Scope
+	allowed bool
 }
 
 // sendLockCases are a Connection without mcp:send, whose writes start nothing that sends (ADR
 // 0132), and one with it, whose writes start what any other write does.
 var sendLockCases = map[string]sendLockCase{
-	"without mcp:send": {scopes: writerScopes, wantEnrollments: 0, wantFirings: 0},
-	"with mcp:send":    {scopes: withSend, wantEnrollments: 1, wantFirings: 1},
+	"without mcp:send": {scopes: writerScopes},
+	"with mcp:send":    {scopes: withSend, allowed: true},
 }
 
 // An Event recorded over MCP through a Connection without mcp:send enrolls no one and fires no
@@ -86,10 +88,7 @@ func TestAnEventRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 
 			write("events_record", map[string]any{"events": []any{signal}})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID, c.allowed)
 		})
 		t.Run(name+", events_record_batch", func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -97,10 +96,7 @@ func TestAnEventRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 
 			write("events_record_batch", map[string]any{"events": []any{signal}})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID, c.allowed)
 		})
 	}
 }
@@ -115,10 +111,7 @@ func TestATagAppliedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 
 			write("tags_apply", map[string]any{"contactId": testhelper.ID(fixtures.ContactHalcyonIdaID), "name": "agent-picked"})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnTaggedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnTaggedID, c.allowed)
 		})
 	}
 }
@@ -136,10 +129,7 @@ func TestACustomFieldChangedThroughAConnectionStartsASendOnlyWithMCPSend(t *test
 				"id": testhelper.ID(fixtures.ContactHalcyonIdaID), "revision": 1, "customFields": map[string]any{"mood": "sunny"},
 			})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnFieldChangedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnFieldChangedID, c.allowed)
 		})
 	}
 }
@@ -156,10 +146,7 @@ func TestAContactCreatedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 
 			write("contacts_create", map[string]any{"email": email})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, email, fixtures.AutomationHalcyonOnCreatedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, email, fixtures.AutomationHalcyonOnCreatedID, c.allowed)
 		})
 		t.Run(name+", contacts_upsert_batch", func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -167,10 +154,7 @@ func TestAContactCreatedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 
 			write("contacts_upsert_batch", map[string]any{"contacts": []any{map[string]any{"email": email}}})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, email, fixtures.AutomationHalcyonOnCreatedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, email, fixtures.AutomationHalcyonOnCreatedID, c.allowed)
 		})
 	}
 }
@@ -190,10 +174,7 @@ func TestAConfirmationRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *te
 				map[string]any{"email": fixtures.ContactHalcyonIdaEmail, "emailConsent": evidence},
 			}})
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnConfirmedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnConfirmedID, c.allowed)
 		})
 		t.Run(name+", confirmations_create", func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -203,10 +184,7 @@ func TestAConfirmationRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *te
 				"channel": "email", "destination": fixtures.ContactHalcyonIdaEmail,
 			}))
 			reactTo(t, env)
-			enrollments, firings := started(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnConfirmedID)
-
-			assert.Equal(t, c.wantEnrollments, enrollments)
-			assert.Equal(t, c.wantFirings, firings)
+			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnConfirmedID, c.allowed)
 		})
 	}
 }
@@ -248,8 +226,11 @@ func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillReachesAWebhookEndp
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	deliveries := env.QueuedDeliveries(t)
 
-	require.Len(t, deliveries, 1)
-	assert.EqualValues(t, fixtures.WebhookHalcyonID, deliveries[0].EndpointID)
+	var endpoints []int64
+	for _, d := range deliveries {
+		endpoints = append(endpoints, d.EndpointID)
+	}
+	require.Equal(t, []int64{fixtures.WebhookHalcyonID}, endpoints)
 	assert.Equal(t, "agent_signal", deliveries[0].EventName)
 }
 

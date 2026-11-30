@@ -67,17 +67,14 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 			return nil
 		},
 	})
-	count := func() int {
-		return env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).CountX(t.Context())
-	}
 	require.ErrorIs(t, env.Bus.Publish(t.Context(), fact), boom)
-	assert.Zero(t, count())
+	before := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).IDsX(t.Context())
+	assert.Empty(t, before)
 	fail = false
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
 		return pub.Publish(t.Context(), fact)
 	}))
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
-	assert.Equal(t, 1, count(), "the failed attempt consumed nothing; the redelivery adds nothing")
 	row := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).OnlyX(t.Context())
 	encoded, err := json.Marshal(row)
 	require.NoError(t, err)
@@ -90,7 +87,8 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 		}
 		return boom
 	}), boom)
-	assert.Equal(t, 1, count(), "the producer's own rollback removes its journal write")
+	after := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).IDsX(t.Context())
+	assert.Equal(t, []int64{row.ID}, after)
 }
 
 func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
@@ -116,7 +114,8 @@ func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 	})
 	require.ErrorIs(t, err, boom, "even an ignored publication failure prevents commit")
 	assert.Equal(t, before.FirstName, env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID).FirstName)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.ContactCreated))
+	createdEvents := env.QueuedEvents(t, systemevent.ContactCreated)
+	assert.Empty(t, createdEvents)
 	assert.Empty(t, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID), eventjournalentry.Name(systemevent.ContactCreated)).IDsX(t.Context()))
 }
 
@@ -132,9 +131,11 @@ func TestJournalErasureIsBatchedAndConfinedToItsWorkspace(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, want, n)
 	}
-	assert.Equal(t, 1, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).CountX(t.Context()))
-	instanceCount := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).CountX(t.Context())
-	assert.Equal(t, 1, instanceCount)
+	initech := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).OnlyX(t.Context())
+	assert.Equal(t, events.NameWorkspaceSecondFactorRequired, initech.Name)
+	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Nil(t, instance.WorkspaceID)
 }
 
 func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testing.T) {
@@ -160,9 +161,12 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 		},
 	})
 	require.NoError(t, results["final purge"])
-	require.NoError(t, testhelper.Receive(t, published, "publisher committed"))
-	assert.Zero(t, client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).CountX(ctx))
-	assert.Empty(t, env.QueuedEnvelopes(t, fact.EventName()))
+	publicationErr := testhelper.Receive(t, published, "publisher committed")
+	require.NoError(t, publicationErr)
+	remaining := client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
+	assert.Empty(t, remaining)
+	publishedFacts := env.QueuedEnvelopes(t, fact.EventName())
+	assert.Empty(t, publishedFacts)
 	fact.SourceID = "arrived-after-tombstone"
 	require.ErrorIs(t, bus.Publish(ctx, fact), events.ErrWorkspaceErased)
 }
@@ -178,9 +182,11 @@ func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
 			return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("owner-changed@example.com").Exec(ctx)
 		})
 	}()
-	require.NoError(t, testhelper.Receive(t, updated, "owner email and feed position change while publication is open"))
+	updateErr := testhelper.Receive(t, updated, "owner email and feed position change while publication is open")
+	require.NoError(t, updateErr)
 	unblock()
-	require.NoError(t, testhelper.Receive(t, published, "publisher committed"))
+	publicationErr := testhelper.Receive(t, published, "publisher committed")
+	require.NoError(t, publicationErr)
 }
 
 func pauseJournalPublication(ctx context.Context, t *testing.T, bus *events.Bus, fact events.DomainEvent) (resume func(), done <-chan error) {

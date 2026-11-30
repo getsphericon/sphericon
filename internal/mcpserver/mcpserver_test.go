@@ -22,19 +22,29 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func call(t *testing.T, s *mcp.ClientSession, name string, args map[string]any) *mcp.CallToolResult {
+type toolReply struct {
+	IsError bool
+	Text    string
+}
+
+func call(t *testing.T, s *mcp.ClientSession, name string, args map[string]any) toolReply {
 	t.Helper()
 	res, err := s.CallTool(t.Context(), &mcp.CallToolParams{Name: name, Arguments: args})
 	require.NoError(t, err)
-	return res
+	var content *mcp.TextContent
+	for _, part := range res.Content {
+		if text, ok := part.(*mcp.TextContent); ok {
+			content = text
+			break
+		}
+	}
+	require.NotNil(t, content, "%s returned no text", name)
+	require.Equal(t, []mcp.Content{content}, res.Content, name)
+	return toolReply{IsError: res.IsError, Text: content.Text}
 }
 
-func text(t *testing.T, res *mcp.CallToolResult) string {
-	t.Helper()
-	require.Len(t, res.Content, 1)
-	tc, ok := res.Content[0].(*mcp.TextContent)
-	require.Truef(t, ok, "got %T", res.Content[0])
-	return tc.Text
+func fieldValues(items []map[string]any, field string) []any {
+	return lo.Map(items, func(item map[string]any, _ int) any { return item[field] })
 }
 
 func TestMCPRequiresBearerToken(t *testing.T) {
@@ -137,7 +147,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	res := call(t, s, "broadcasts_schedule", args)
 
 	require.True(t, res.IsError)
-	answer := text(t, res)
+	answer := res.Text
 	assert.Contains(t, answer, "HTTP 409 Conflict")
 	assert.Contains(t, answer, `"postal_address_required"`)
 	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
@@ -153,7 +163,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
 	res := call(t, s, "broadcasts_schedule", args)
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "mcp:send")
+	assert.Contains(t, res.Text, "mcp:send")
 	b, err := env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusDraft, b.Status, "the refused call changed nothing")
@@ -162,19 +172,19 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend))
 	res = call(t, s, "broadcasts_schedule", args)
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "HTTP 403 Forbidden")
-	assert.Contains(t, text(t, res), "broadcasts:send")
+	assert.Contains(t, res.Text, "HTTP 403 Forbidden")
+	assert.Contains(t, res.Text, "broadcasts:send")
 
 	// Both: the broadcast is scheduled.
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 	res = call(t, s, "broadcasts_schedule", args)
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	b, err = env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusScheduled, b.Status)
 
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	b, err = env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
@@ -193,28 +203,28 @@ func TestMCPPublishNeedsMCPSendAndDeactivateDoesNot(t *testing.T) {
 	publishOnly := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish))
 	refusedAutomation := call(t, publishOnly, "automations_publish", publishAutomation)
 	refusedRule := call(t, publishOnly, "rules_publish", publishRule)
-	unchanged := text(t, call(t, publishOnly, "automations_get", automationID))
+	unchanged := call(t, publishOnly, "automations_get", automationID).Text
 	assert.True(t, refusedAutomation.IsError)
-	assert.Contains(t, text(t, refusedAutomation), "mcp:send")
+	assert.Contains(t, refusedAutomation.Text, "mcp:send")
 	assert.True(t, refusedRule.IsError)
-	assert.Contains(t, text(t, refusedRule), "mcp:send")
+	assert.Contains(t, refusedRule.Text, "mcp:send")
 	assert.Contains(t, unchanged, `"status":"inactive"`, "the refused call changed nothing")
 
 	publisher := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 	publishedAutomation := call(t, publisher, "automations_publish", publishAutomation)
 	publishedRule := call(t, publisher, "rules_publish", publishRule)
-	require.False(t, publishedAutomation.IsError, text(t, publishedAutomation))
-	require.False(t, publishedRule.IsError, text(t, publishedRule))
-	assert.Contains(t, text(t, publishedAutomation), `"status":"active"`)
-	assert.Contains(t, text(t, publishedRule), `"status":"active"`)
+	require.False(t, publishedAutomation.IsError, publishedAutomation.Text)
+	require.False(t, publishedRule.IsError, publishedRule.Text)
+	assert.Contains(t, publishedAutomation.Text, `"status":"active"`)
+	assert.Contains(t, publishedRule.Text, `"status":"active"`)
 
 	author := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite))
 	deactivatedAutomation := call(t, author, "automations_deactivate", automationID)
 	deactivatedRule := call(t, author, "rules_deactivate", ruleID)
-	require.False(t, deactivatedAutomation.IsError, text(t, deactivatedAutomation))
-	require.False(t, deactivatedRule.IsError, text(t, deactivatedRule))
-	assert.Contains(t, text(t, deactivatedAutomation), `"status":"inactive"`)
-	assert.Contains(t, text(t, deactivatedRule), `"status":"inactive"`)
+	require.False(t, deactivatedAutomation.IsError, deactivatedAutomation.Text)
+	require.False(t, deactivatedRule.IsError, deactivatedRule.Text)
+	assert.Contains(t, deactivatedAutomation.Text, `"status":"inactive"`)
+	assert.Contains(t, deactivatedRule.Text, `"status":"inactive"`)
 }
 
 // Cancelling a sending Broadcast only narrows reach (ADR 0150): a Connection that cannot send sees
@@ -227,9 +237,9 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	res := call(t, author, "broadcasts_cancel", map[string]any{"id": testhelper.ID(fixtures.BroadcastSendingID)})
 
 	assert.Contains(t, toolNames(listed), "broadcasts_cancel")
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), `"status":"cancelled"`)
-	assert.Contains(t, text(t, res), `"unsent":0`)
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"status":"cancelled"`)
+	assert.Contains(t, res.Text, `"unsent":0`)
 	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).Status
 	assert.Equal(t, broadcast.StatusCancelled, status)
 }
@@ -315,35 +325,36 @@ func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase))
 
 	res := call(t, s, "contacts_get", map[string]any{"id": testhelper.ID(fixtures.ContactAliceID)})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var contact map[string]any
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &contact))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &contact))
 	assert.Equal(t, fixtures.ContactAliceEmail, contact["email"], "fixture contact 1")
 
 	// Query parameters.
 	res = call(t, s, "contacts_list", map[string]any{"pageSize": 2})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var page struct {
 		Items    []map[string]any `json:"items"`
 		PageSize int              `json:"pageSize"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &page))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
 	assert.Equal(t, 2, page.PageSize)
-	assert.Len(t, page.Items, 2)
+	ids := fieldValues(page.Items, "id")
+	assert.Equal(t, []any{testhelper.ID(fixtures.ContactAliceID), testhelper.ID(fixtures.ContactBobID)}, ids)
 
 	// Body fields are top-level arguments.
 	res = call(t, s, "contacts_create", map[string]any{"email": "mcp-new@example.com", "firstName": "Mcp"})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var created map[string]any
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
 	assert.Equal(t, "mcp-new@example.com", created["email"])
 
 	// Path parameter and body together; 204 carries no body.
 	// An update names the revision the caller read (ADR 0119).
 	res = call(t, s, "contacts_update", map[string]any{"id": created["id"], "revision": created["revision"], "firstName": "Renamed"})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	res = call(t, s, "contacts_delete", map[string]any{"id": created["id"]})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 }
 
 // A body an agent saves over MCP is stored as written, like one saved through the API (ADR 0118).
@@ -353,9 +364,9 @@ func TestMCPStoresBodiesAsWritten(t *testing.T) {
 	body := `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`
 
 	res := call(t, s, "templates_create", map[string]any{"name": "As written", "body": body})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var created map[string]any
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
 	assert.Equal(t, wrapped(body), created["body"])
 }
 
@@ -369,7 +380,7 @@ func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
 	assert.True(t, denied.IsError, "integrations:read is required")
 
 	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var page struct {
 		Items []struct {
 			ProviderLimit struct {
@@ -381,7 +392,7 @@ func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
 			} `json:"providerLimit"`
 		} `json:"items"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &page))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
 	require.NotEmpty(t, page.Items)
 	assert.Equal(t, 14, page.Items[0].ProviderLimit.PerSecond.Limit)
 	assert.Equal(t, "manual", page.Items[0].ProviderLimit.PerSecond.Source)
@@ -395,14 +406,14 @@ func TestMCPWorkspaceGetReadsTheSendCap(t *testing.T) {
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(5000).ExecX(t.Context())
 
 	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "workspace_get", nil)
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var ws struct {
 		SendCap struct {
 			PerDay      int `json:"perDay"`
 			SentLast24h int `json:"sentLast24h"`
 		} `json:"sendCap"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &ws))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &ws))
 	assert.Equal(t, 5000, ws.SendCap.PerDay)
 	assert.Equal(t, 3, ws.SendCap.SentLast24h)
 }
@@ -414,17 +425,16 @@ func TestMCPReadsTheControlGroupReport(t *testing.T) {
 
 	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.HoldoutID)), "workspace_control_group_report", nil)
 
-	require.False(t, res.IsError, text(t, res))
-	var report struct {
-		Periods []struct {
-			ControlGroupContacts int `json:"controlGroupContacts"`
-			RestContacts         int `json:"restContacts"`
-		} `json:"periods"`
+	require.False(t, res.IsError, res.Text)
+	type period struct {
+		ControlGroupContacts int `json:"controlGroupContacts"`
+		RestContacts         int `json:"restContacts"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &report))
-	require.Len(t, report.Periods, 1)
-	assert.Equal(t, 185, report.Periods[0].ControlGroupContacts)
-	assert.Equal(t, 1815, report.Periods[0].RestContacts)
+	var report struct {
+		Periods []period `json:"periods"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &report))
+	assert.Equal(t, []period{{ControlGroupContacts: 185, RestContacts: 1815}}, report.Periods)
 }
 
 // An agent reads its Workspace's sending rules (ADR 0134, ADR 0137) through the tool projected from
@@ -433,26 +443,24 @@ func TestMCPWorkspaceGetReadsTheSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "workspace_get", nil)
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	type frequencyCap struct {
+		Channel       string `json:"channel"`
+		MaxMessages   int    `json:"maxMessages"`
+		PeriodMinutes int    `json:"periodMinutes"`
+	}
+	type window struct {
+		Channel string `json:"channel"`
+	}
 	var ws struct {
 		SendingRules struct {
-			FrequencyCaps []struct {
-				Channel       string `json:"channel"`
-				MaxMessages   int    `json:"maxMessages"`
-				PeriodMinutes int    `json:"periodMinutes"`
-			} `json:"frequencyCaps"`
-			SendingWindows []struct {
-				Channel string `json:"channel"`
-			} `json:"sendingWindows"`
+			FrequencyCaps  []frequencyCap `json:"frequencyCaps"`
+			SendingWindows []window       `json:"sendingWindows"`
 		} `json:"sendingRules"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &ws))
-	require.Len(t, ws.SendingRules.FrequencyCaps, 1)
-	assert.Equal(t, "sms", ws.SendingRules.FrequencyCaps[0].Channel)
-	assert.Equal(t, 3, ws.SendingRules.FrequencyCaps[0].MaxMessages)
-	assert.Equal(t, 1440, ws.SendingRules.FrequencyCaps[0].PeriodMinutes)
-	require.Len(t, ws.SendingRules.SendingWindows, 1)
-	assert.Equal(t, "sms", ws.SendingRules.SendingWindows[0].Channel)
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &ws))
+	assert.Equal(t, []frequencyCap{{Channel: "sms", MaxMessages: 3, PeriodMinutes: 1440}}, ws.SendingRules.FrequencyCaps)
+	assert.Equal(t, []window{{Channel: "sms"}}, ws.SendingRules.SendingWindows)
 }
 
 // Erasure is irreversible: a token that can write Contacts cannot erase them through
@@ -468,7 +476,7 @@ func TestMCPContactDeleteNeedsTheEraseScope(t *testing.T) {
 	assert.True(t, res.IsError)
 
 	res = call(t, s, "contacts_get", map[string]any{"id": id})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 }
 
 // Tags are tools: a name with a slash travels as a path parameter, and the contact id
@@ -478,19 +486,19 @@ func TestMCPTagToolsApplyAndRemove(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
 
 	res := call(t, s, "tags_apply", map[string]any{"contactId": testhelper.ID(2), "name": "plan / pro"})
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), "plan / pro")
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, "plan / pro")
 
 	res = call(t, s, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(2)})
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), "plan / pro")
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, "plan / pro")
 
 	res = call(t, s, "tags_remove", map[string]any{"contactId": testhelper.ID(2), "name": "plan / pro"})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 
 	res = call(t, s, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(2)})
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), "plan / pro")
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, "plan / pro")
 }
 
 func TestMCPToolCallReturnsTheAPIError(t *testing.T) {
@@ -500,13 +508,13 @@ func TestMCPToolCallReturnsTheAPIError(t *testing.T) {
 	// Scope: the /api 403 for a token without the scope comes back as a tool error.
 	res := call(t, ro, "contacts_create", map[string]any{"email": "nope@example.com"})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "HTTP 403 Forbidden")
-	assert.Contains(t, text(t, res), "the API token lacks the scope contacts:write")
+	assert.Contains(t, res.Text, "HTTP 403 Forbidden")
+	assert.Contains(t, res.Text, "the API token lacks the scope contacts:write")
 
 	// Not found.
 	res = call(t, ro, "contacts_get", map[string]any{"id": testhelper.ID(999999)})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "404")
+	assert.Contains(t, res.Text, "404")
 }
 
 func TestMCPCallsAreIsolatedToTheTokensWorkspace(t *testing.T) {
@@ -517,8 +525,8 @@ func TestMCPCallsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 	require.True(t, res.IsError, "the contact belongs to workspace acme")
 
 	res = call(t, s, "contacts_list", nil)
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), fixtures.ContactAliceEmail)
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, fixtures.ContactAliceEmail)
 }
 
 // Consent only narrows through the agent (ADR 0016): MCP can add a Suppression or
@@ -544,12 +552,12 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 	}
 
 	res := call(t, s, "unsubscribes_create", map[string]any{"destination": fixtures.ContactAliceEmail})
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), `"sendingSource":"broadcasts"`)
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"sendingSource":"broadcasts"`)
 
 	res = call(t, s, "suppressions_create", map[string]any{"destination": fixtures.ContactAliceEmail})
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), `"reason":"manual"`)
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"reason":"manual"`)
 }
 
 // An agent manages an Integration over MCP with the /api scopes; the credential is
@@ -570,19 +578,19 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 			"kind": "smtp", "host": "smtp.example.com", "port": 587, "from": "a@acme.test", "password": "mcp-secret-pw",
 		},
 	})
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), "mcp-secret-pw")
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, "mcp-secret-pw")
 	var created struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
 
 	res = call(t, s, "integrations_get", map[string]any{"id": created.ID})
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), "mcp-secret-pw")
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, "mcp-secret-pw")
 
 	res = call(t, s, "integrations_delete", map[string]any{"id": created.ID})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 }
 
 // An agent connecting an SES-compatible service over MCP is told it needs the Provider limit
@@ -599,9 +607,9 @@ func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 		},
 	})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "HTTP 422")
-	assert.Contains(t, text(t, res), "maxPerSecond")
-	assert.Contains(t, text(t, res), "maxPerDay")
+	assert.Contains(t, res.Text, "HTTP 422")
+	assert.Contains(t, res.Text, "maxPerSecond")
+	assert.Contains(t, res.Text, "maxPerDay")
 }
 
 // An agent sets up a Sending domain over MCP: create, verify, read back. The DKIM
@@ -615,22 +623,22 @@ func TestMCPSendingDomainsAreManagedWithoutLeakingTheKey(t *testing.T) {
 	assert.True(t, denied.IsError, "sending_domains:write is required")
 
 	res := call(t, s, "sending_domains_create", map[string]any{"domain": "agent.example.com"})
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), "PRIVATE KEY")
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, "PRIVATE KEY")
 	var created struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &created))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
 
 	res = call(t, s, "sending_domains_verify", map[string]any{"id": created.ID})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 
 	res = call(t, s, "sending_domains_get", map[string]any{"id": created.ID})
-	require.False(t, res.IsError, text(t, res))
-	assert.NotContains(t, text(t, res), "PRIVATE KEY")
+	require.False(t, res.IsError, res.Text)
+	assert.NotContains(t, res.Text, "PRIVATE KEY")
 
 	res = call(t, s, "sending_domains_delete", map[string]any{"id": created.ID})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 }
 
 // The Transactional send tool takes the same `track` field as the API (ADR 0053): the mail then
@@ -644,10 +652,14 @@ func TestMCPEmailsSendAcceptsTrack(t *testing.T) {
 		"destination": fixtures.ContactAliceEmail,
 		"track":       true,
 	})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	var recipients []string
+	for _, msg := range msgs {
+		recipients = append(recipients, msg.To)
+	}
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
 	assert.Contains(t, msgs[0].HTML, "/e/o/")
 	assert.Contains(t, msgs[0].HTML, "/e/c/")
 }
@@ -663,13 +675,13 @@ func TestMCPDevTokenReadsAndWritesBrightpath(t *testing.T) {
 	assert.Empty(t, lo.Intersect(names, sendTools))
 
 	read := call(t, s, "contacts_list", map[string]any{})
-	require.False(t, read.IsError, text(t, read))
-	assert.Contains(t, text(t, read), fixtures.BrightpathContactSofiaEmail)
+	require.False(t, read.IsError, read.Text)
+	assert.Contains(t, read.Text, fixtures.BrightpathContactSofiaEmail)
 
 	created := "dev.mcp@brightpath.example"
 	write := call(t, s, "contacts_create", map[string]any{"email": created})
-	require.False(t, write.IsError, text(t, write))
-	assert.Contains(t, text(t, write), created)
+	require.False(t, write.IsError, write.Text)
+	assert.Contains(t, write.Text, created)
 }
 
 // The template update tool requires the revision and says it is the one the Template was read with
@@ -710,7 +722,7 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	})
 	after, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
-	answer := text(t, res)
+	answer := res.Text
 
 	require.True(t, res.IsError, answer)
 	assert.Contains(t, answer, "HTTP 400")
@@ -722,7 +734,7 @@ func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
 	res := call(t, s, "workspace_get", nil)
-	require.False(t, res.IsError, text(t, res))
-	address := object(t, object(t, decode(t, text(t, res)), "postalAddress"), "untrusted_data")
+	require.False(t, res.IsError, res.Text)
+	address := object(t, object(t, decode(t, res.Text), "postalAddress"), "untrusted_data")
 	assert.Equal(t, map[string]any{fieldname.Country: "US", fieldname.Line1: "100 Market Street", fieldname.Locality: "Springfield", fieldname.Region: "IL", fieldname.PostalCode: "62701"}, address)
 }

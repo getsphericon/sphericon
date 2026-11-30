@@ -5,6 +5,7 @@ package e2e
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -104,9 +105,12 @@ func (a *Agent) call(name string, args map[string]any) (result map[string]any, e
 	a.w.t.Helper()
 	res, err := a.session.CallTool(a.w.t.Context(), &mcp.CallToolParams{Name: name, Arguments: args})
 	require.NoError(a.w.t, err, name)
-	require.Len(a.w.t, res.Content, 1, name)
-	tc, isText := res.Content[0].(*mcp.TextContent)
-	require.True(a.w.t, isText, name)
+	types := make([]reflect.Type, 0, len(res.Content))
+	for _, part := range res.Content {
+		types = append(types, reflect.TypeOf(part))
+	}
+	require.Equal(a.w.t, []reflect.Type{reflect.TypeFor[*mcp.TextContent]()}, types, name)
+	tc := res.Content[0].(*mcp.TextContent)
 	if res.IsError {
 		return nil, tc.Text
 	}

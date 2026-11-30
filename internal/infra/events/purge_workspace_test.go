@@ -72,5 +72,6 @@ func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *test
 		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
 	}))
 
-	assert.Empty(t, env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
+	deliveries := env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind())
+	assert.Empty(t, deliveries)
 }
