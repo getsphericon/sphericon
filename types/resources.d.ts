@@ -193,7 +193,7 @@ export default interface Resources {
       },
       "series": {
         "clicked": "Clicked",
-        "opened": "Opened",
+        "opened": "Opened ({{confidence}})",
         "sent": "Sent (tracked)",
         "untracked": "Untracked"
       },
@@ -1934,7 +1934,11 @@ export default interface Resources {
     },
     "openFigure": {
       "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
-      "low": "Low confidence"
+      "low": "Low confidence",
+      "machineOpens": "Machine opens",
+      "retainedDays": "Events retained for {{count}} day." | "Events retained for {{count}} days.",
+      "retainedForever": "Events retained indefinitely.",
+      "unavailable": "Unavailable."
     },
     "outcomes": {
       "deferralCause": {

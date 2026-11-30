@@ -1,4 +1,5 @@
 import { Card, Text } from '@mantine/core'
+import type { ReactNode } from 'react'
 
 import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
@@ -17,10 +18,12 @@ export function StatCard({
   value,
   percent = false,
   comparison,
+  children,
 }: {
   label: string
   value: Figure
   percent?: boolean
+  children?: ReactNode
   comparison?: {
     label: string
     value: Figure
@@ -46,6 +49,7 @@ export function StatCard({
       <Text fw={700} size="xl">
         {figure(value)}
       </Text>
+      {children}
       {comparison === undefined ? null : (
         <Text size="xs" c="dimmed">
           {comparison.label}: {figure(comparison.value, comparison.changeTo)}
