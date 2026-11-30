@@ -68,7 +68,9 @@ function TagFilter({
   const data = value && !names.includes(value) ? [value, ...names] : names
   return (
     <Select
-      w={{ base: '48%', sm: 200 }}
+      size="xs"
+      w={140}
+      miw={0}
       searchable
       clearable
       data={data}
@@ -217,7 +219,8 @@ export function ContactsListPage() {
           search: (
             <Group gap="xs" wrap="nowrap">
               <TextInput
-                flex="1 1 auto"
+                size="xs"
+                w={168}
                 miw={0}
                 value={search}
                 onChange={(event) => {
@@ -226,7 +229,7 @@ export function ContactsListPage() {
                 }}
                 placeholder={t(($) => $.contacts.searchPlaceholder)}
                 aria-label={t(($) => $.contacts.searchPlaceholder)}
-                leftSection={<IconSearch size={16} />}
+                leftSection={<IconSearch size={14} />}
                 rightSection={
                   search && (
                     <CloseButton
