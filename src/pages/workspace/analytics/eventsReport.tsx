@@ -6,7 +6,10 @@ import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { siteAnalyticsEventsOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsEventsOptions,
+  siteAnalyticsEventsQueryKey,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -18,7 +21,10 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 export function EventsReportPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary errorTitle={t(($) => $.analytics.events.loadError)}>
+    <ReportBoundary
+      queryKeyFor={siteAnalyticsEventsQueryKey}
+      errorTitle={t(($) => $.analytics.events.loadError)}
+    >
       <EventsReport />
     </ReportBoundary>
   )

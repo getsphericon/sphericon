@@ -4,7 +4,10 @@ import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
-import { siteAnalyticsDeliverabilityOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsDeliverabilityOptions,
+  siteAnalyticsDeliverabilityQueryKey,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
@@ -17,7 +20,10 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary errorTitle={t(($) => $.analytics.deliverability.loadError)}>
+    <ReportBoundary
+      queryKeyFor={siteAnalyticsDeliverabilityQueryKey}
+      errorTitle={t(($) => $.analytics.deliverability.loadError)}
+    >
       <DeliverabilityReport />
     </ReportBoundary>
   )

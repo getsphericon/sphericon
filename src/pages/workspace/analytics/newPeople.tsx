@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
-import { siteAnalyticsNewPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsNewPeopleOptions,
+  siteAnalyticsNewPeopleQueryKey,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
@@ -15,7 +18,7 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 // NewPeoplePage is the New people report: the Contacts created per Report day, by Contact source.
 export function NewPeoplePage() {
   return (
-    <ReportBoundary>
+    <ReportBoundary queryKeyFor={siteAnalyticsNewPeopleQueryKey}>
       <NewPeopleReport />
     </ReportBoundary>
   )

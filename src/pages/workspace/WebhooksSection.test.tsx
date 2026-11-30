@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteAuditList,
+  handleSiteWorkspacesList,
   handleSiteWebhooksCreate,
   handleSiteWebhooksDelete,
   handleSiteWebhooksList,
@@ -11,14 +12,17 @@ import {
   handleSiteWebhooksUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
-import { testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { WebhooksSection } from './WebhooksSection.tsx'
+import { WebhooksPage } from './settings/webhooks.tsx'
 
 const WORKSPACE_ID = 'TestWs01'
+const mount = routeMount(webhooksRoute, { workspaceId: WORKSPACE_ID })
 
 function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource {
   return {
@@ -40,7 +44,10 @@ const list = (items: SiteWebhookEndpointResource[]) =>
 
 // Without a license the change-history link probes the Audit log and hides itself.
 beforeEach(() => {
-  worker.use(handleSiteAuditList(() => problem(402)))
+  worker.use(
+    handleSiteAuditList(() => problem(402)),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['webhooks:manage'] })] }),
+  )
 })
 
 test('lists endpoints, showing all events and the enabled state', async () => {
@@ -55,7 +62,7 @@ test('lists endpoints, showing all events and the enabled state', async () => {
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await expect.element(screen.getByText('https://example.com/hook')).toBeInTheDocument()
   await expect.element(screen.getByText('All events', { exact: true })).toBeInTheDocument()
@@ -68,7 +75,7 @@ test('lists endpoints, showing all events and the enabled state', async () => {
 test('opens the webhook detail from the row and offers a native link', async () => {
   const record = endpoint()
   worker.use(list([record]))
-  const { router, screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { router, screen } = await renderWithRouter(<WebhooksPage />, mount)
   const path = `/workspaces/${WORKSPACE_ID}/settings/webhooks/${record.id}`
   await expect.element(screen.getByRole('link', { name: record.url })).toHaveAttribute('href', path)
   await screen.getByText('All events', { exact: true }).click()
@@ -89,7 +96,7 @@ test('lists a failing endpoint with its last error', async () => {
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await expect.element(screen.getByText(/HTTP 503: 7 deliveries failed/)).not.toBeInTheDocument()
   await expect.element(screen.getByText('Enabled', { exact: true })).not.toBeInTheDocument()
@@ -113,7 +120,7 @@ test('shows an endpoint turned off for failing with its last error', async () =>
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await expect.element(screen.getByText('Failing', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Disabled' }).click()
@@ -127,7 +134,7 @@ test('shows an endpoint turned off for failing with its last error', async () =>
 test('creates an endpoint from the form', async () => {
   const bodies: unknown[] = []
   worker.use(list([]), handleSiteWebhooksCreate(recording(bodies, endpoint(), 201)))
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')
@@ -143,7 +150,7 @@ test('toggles an endpoint off', async () => {
     list([endpoint({ eventTypes: ['email.opened'] })]),
     handleSiteWebhooksUpdate(recording(bodies, endpoint({ enabled: false }))),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Disable' }).click()
@@ -160,7 +167,7 @@ test('regenerates the secret after confirmation', async () => {
       return HttpResponse.json(endpoint({ secret: 'whsec_2' }))
     }),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Regenerate secret' }).click()
@@ -177,7 +184,7 @@ test('sends a test event and shows what the receiver answered', async () => {
       recording(bodies, { delivered: false, kind: 'http_status', status: 410 }),
     ),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Send test event' }).click()
@@ -192,7 +199,7 @@ test('says a delivered test event was delivered, with what the receiver answered
     list([endpoint()]),
     handleSiteWebhooksTest(() => HttpResponse.json({ delivered: true, status: 204 })),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Send test event' }).click()
@@ -212,7 +219,7 @@ test('deletes an endpoint after confirmation', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
@@ -230,7 +237,7 @@ test('reports a create failure', async () => {
     list([]),
     handleSiteWebhooksCreate(() => problem(422, { detail: 'url must be https' })),
   )
-  const { screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')

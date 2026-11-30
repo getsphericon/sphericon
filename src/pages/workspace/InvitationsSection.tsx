@@ -20,6 +20,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteInvitationsCreateMutation,
   siteInvitationsDeleteMutation,
@@ -117,9 +118,15 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
   })
 
   return (
-    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
-      <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
-    </QueryBoundary>
+    <>
+      <TableActions queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.members.loadError)}
+      >
+        <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
+      </QueryBoundary>
+    </>
   )
 }
 

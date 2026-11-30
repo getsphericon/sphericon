@@ -2,7 +2,7 @@ import {
   ActionIcon,
   Badge,
   Button,
-  Card,
+  Modal,
   Checkbox,
   EmptyState,
   Group,
@@ -12,6 +12,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -22,6 +23,7 @@ import * as z from 'zod'
 
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { TableActions } from '../components/TableActions.tsx'
 import {
   staffSignupItemsCreateMutation,
   staffSignupItemsListOptions,
@@ -70,58 +72,55 @@ function AddItemForm() {
   const optional = form.values.kind === SignupItemKind.OPTIONAL_CONSENT
 
   return (
-    <Card withBorder>
-      <form
-        onSubmit={form.onSubmit(({ key, title, kind, mailingsConsent }) =>
-          mutation.mutate({
-            body: {
-              key,
-              title,
-              kind,
-              ...(kind === SignupItemKind.OPTIONAL_CONSENT ? { mailingsConsent } : {}),
-            },
-          }),
-        )}
-      >
-        <Stack>
-          <Title order={4}>{t(($) => $.console.signupItems.add.title)}</Title>
-          <Group grow align="flex-start" wrap="wrap">
-            <TextInput
-              label={t(($) => $.console.signupItems.add.keyLabel)}
-              description={t(($) => $.console.signupItems.add.keyDescription)}
-              miw={200}
-              {...form.getInputProps('key')}
-            />
-            <TextInput
-              label={t(($) => $.console.signupItems.add.titleLabel)}
-              miw={200}
-              {...form.getInputProps('title')}
-            />
-            <Select
-              label={t(($) => $.console.signupItems.add.kindLabel)}
-              data={KINDS.map((k) => ({
-                value: k,
-                label: t(($) => $.console.signupItems.kind[k]),
-              }))}
-              miw={200}
-              {...form.getInputProps('kind')}
-            />
-          </Group>
-          {optional ? (
-            <Checkbox
-              label={t(($) => $.console.signupItems.mailingsLabel)}
-              description={t(($) => $.console.signupItems.mailingsDescription)}
-              {...form.getInputProps('mailingsConsent', { type: 'checkbox' })}
-            />
-          ) : null}
-          <Group justify="flex-end">
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.console.signupItems.add.submit)}
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Card>
+    <form
+      onSubmit={form.onSubmit(({ key, title, kind, mailingsConsent }) =>
+        mutation.mutate({
+          body: {
+            key,
+            title,
+            kind,
+            ...(kind === SignupItemKind.OPTIONAL_CONSENT ? { mailingsConsent } : {}),
+          },
+        }),
+      )}
+    >
+      <Stack>
+        <Group grow align="flex-start" wrap="wrap">
+          <TextInput
+            label={t(($) => $.console.signupItems.add.keyLabel)}
+            description={t(($) => $.console.signupItems.add.keyDescription)}
+            miw={200}
+            {...form.getInputProps('key')}
+          />
+          <TextInput
+            label={t(($) => $.console.signupItems.add.titleLabel)}
+            miw={200}
+            {...form.getInputProps('title')}
+          />
+          <Select
+            label={t(($) => $.console.signupItems.add.kindLabel)}
+            data={KINDS.map((k) => ({
+              value: k,
+              label: t(($) => $.console.signupItems.kind[k]),
+            }))}
+            miw={200}
+            {...form.getInputProps('kind')}
+          />
+        </Group>
+        {optional ? (
+          <Checkbox
+            label={t(($) => $.console.signupItems.mailingsLabel)}
+            description={t(($) => $.console.signupItems.mailingsDescription)}
+            {...form.getInputProps('mailingsConsent', { type: 'checkbox' })}
+          />
+        ) : null}
+        <Group justify="flex-end">
+          <Button type="submit" loading={mutation.isPending}>
+            {t(($) => $.console.signupItems.add.submit)}
+          </Button>
+        </Group>
+      </Stack>
+    </form>
   )
 }
 
@@ -263,17 +262,24 @@ function SignupItemsTable() {
 export function ConsoleSignupItemsPage() {
   const { t } = useTranslation()
 
+  const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.console.signupItems.title)}</Title>
+      <Group justify="space-between">
+        <Title order={1}>{t(($) => $.console.signupItems.title)}</Title>
+        <Button onClick={open}>{t(($) => $.console.signupItems.add.submit)}</Button>
+      </Group>
       <Text c="dimmed">{t(($) => $.console.signupItems.description)}</Text>
+      <TableActions queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.console.signupItems.loadError)}
       >
         <SignupItemsTable />
       </QueryBoundary>
-      <AddItemForm />
+      <Modal opened={opened} onClose={close} title={t(($) => $.console.signupItems.add.title)}>
+        <AddItemForm />
+      </Modal>
     </Stack>
   )
 }

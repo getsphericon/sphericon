@@ -400,8 +400,8 @@ test('a search that matches nothing offers to clear it, not to create an automat
 
   await expect.element(screen.getByText('No automations match')).toBeInTheDocument()
   await expect.element(screen.getByText('No automations', { exact: true })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Clear filter' }).click()
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {

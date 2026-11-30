@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { TableActions } from '../../components/TableActions.tsx'
 import { siteEnrollmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
@@ -42,6 +43,14 @@ export function FailedEnrollments({
         {title} ({formatNumber(failed.length)})
       </Button>
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">
+        <TableActions
+          queryKey={
+            siteEnrollmentsListOptions({
+              path: { workspaceId, automationId },
+              query: { status: 'failed' },
+            }).queryKey
+          }
+        />
         <Table.ScrollContainer minWidth={420}>
           <Table>
             <Table.Thead>

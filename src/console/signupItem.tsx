@@ -23,6 +23,7 @@ import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
+import { TableActions } from '../components/TableActions.tsx'
 import {
   staffSignupItemsGetOptions,
   staffSignupItemsListVersionsOptions,
@@ -371,6 +372,9 @@ function ConsoleSignupItem() {
       <Card withBorder>
         <Stack>
           <Title order={4}>{t(($) => $.console.signupItem.versionsTitle)}</Title>
+          <TableActions
+            queryKey={staffSignupItemsListVersionsOptions({ path: { id: item.id } }).queryKey}
+          />
           <VersionHistory itemId={item.id} />
         </Stack>
       </Card>

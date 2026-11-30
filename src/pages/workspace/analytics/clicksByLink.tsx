@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { siteAnalyticsClicksByLinkOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsClicksByLinkOptions,
+  siteAnalyticsClicksByLinkQueryKey,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteAnalyticsLinkOwner,
   SiteAnalyticsRange,
@@ -41,7 +44,7 @@ function OwnerLink({ workspaceId, owner }: { workspaceId: string; owner: SiteAna
 // section's window, split by the Broadcast or Automation that carried it.
 export function ClicksByLinkPage() {
   return (
-    <ReportBoundary>
+    <ReportBoundary queryKeyFor={siteAnalyticsClicksByLinkQueryKey}>
       <ClicksByLinkReport />
     </ReportBoundary>
   )

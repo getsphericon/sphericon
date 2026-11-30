@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Menu, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -13,6 +13,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteSegmentContactsListInfiniteOptions,
   siteSegmentContactsListQueryKey,
@@ -64,12 +65,6 @@ function SegmentDetail() {
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <Title order={1}>{segmentQuery.data.name}</Title>
         <Group gap="xs">
-          {/* The export of the Segment's Contacts is offered only with contacts:export. */}
-          {can(workspace, 'contacts:export') ? (
-            <Button variant="default" onClick={openExport}>
-              {t(($) => $.contactCsvExport.action)}
-            </Button>
-          ) : null}
           {segmentQuery.data.archivedAt ? null : (
             <ButtonLink
               variant="default"
@@ -85,11 +80,26 @@ function SegmentDetail() {
         </Group>
       </Group>
 
-      <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
+      <Group justify="space-between">
+        <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
+        <TableActions queryKey={contactsOptions(workspaceId, segmentId).queryKey}>
+          {can(workspace, 'contacts:export') && (
+            <Menu.Item onClick={openExport}>{t(($) => $.contactCsvExport.action)}</Menu.Item>
+          )}
+        </TableActions>
+      </Group>
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
         <SegmentContacts workspaceId={workspaceId} segmentId={segmentId} />
       </QueryBoundary>
     </Stack>
+  )
+}
+
+function contactsOptions(workspaceId: string, segmentId: string) {
+  const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
+  return suspenseInfinite(
+    siteSegmentContactsListInfiniteOptions(options),
+    siteSegmentContactsListQueryKey(options),
   )
 }
 
@@ -98,12 +108,8 @@ function SegmentDetail() {
 function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segmentId: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
   const query = useSuspenseInfiniteQuery({
-    ...suspenseInfinite(
-      siteSegmentContactsListInfiniteOptions(options),
-      siteSegmentContactsListQueryKey(options),
-    ),
+    ...contactsOptions(workspaceId, segmentId),
     // The empty cursor is the first Contact.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,

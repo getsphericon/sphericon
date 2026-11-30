@@ -1496,11 +1496,9 @@
     "writesColumn": "What {{column}} imports as"
   },
   "contacts": {
-    "activeFilter": "{{label}}: {{value}}",
     "addContact": "Add contact",
     "channelsTitle": "Channels",
     "clearEmailSearch": "Clear email search",
-    "clearFilters": "Clear filters",
     "confirmationRequest": "Send confirmation request",
     "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to an address that is already confirmed.",
     "confirmationRequestConfirmed": "The address is already confirmed; nothing was sent.",
@@ -1518,7 +1516,6 @@
     "importContacts": "Import contacts",
     "noMatches": "No contacts match",
     "noRecords": "No contacts yet",
-    "removeActiveFilter": "Remove {{label}}: {{value}}",
     "searchPlaceholder": "Search by email",
     "showMachineEvents": "Show machine events",
     "smsBrand": "Brand",
@@ -2420,9 +2417,7 @@
       "loadMore": "Load more",
       "noMatches": "No entries match the filters",
       "period": "Period",
-      "removeFilter": "Remove the filter {{filter}}",
       "requestId": "Request id",
-      "reset": "Reset filters",
       "retentionChange": "Change retention",
       "retentionDescription": "Older entries are removed automatically. Leave empty to keep them forever.",
       "retentionError": "Could not save the retention",
@@ -3098,8 +3093,7 @@
       "testFailed": "Not delivered: {{reason}}",
       "urlColumn": "URL",
       "urlLabel": "Endpoint URL"
-    },
-    "webhooksTitle": "Webhooks"
+    }
   },
   "setupChecklist": {
     "description": "Your path to your first email. Each turns done by itself when the thing exists, in any order.",
@@ -3295,11 +3289,13 @@
   },
   "table": {
     "actions": "Actions",
+    "activeFilter": "{{label}}: {{value}}",
     "added": "Added",
     "avatar": "Photo URL",
     "birthday": "Birthday",
     "city": "City",
     "clearFilter": "Clear filter",
+    "clearFilters": "Clear filters",
     "contact": "Contact",
     "country": "Country",
     "email": "Email",
@@ -3309,8 +3305,10 @@
     "lastName": "Last name",
     "locale": "Locale",
     "localeHint": "A language tag, such as de or pt-BR",
+    "noFiltersToClear": "No filters to clear",
     "phone": "Phone",
     "refresh": "Refresh",
+    "removeFilter": "Remove {{filter}}",
     "subjectId": "Subject ID",
     "tags": "Tags",
     "timeZone": "Time zone",
