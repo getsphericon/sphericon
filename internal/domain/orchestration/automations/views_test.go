@@ -54,7 +54,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 	}, messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now),
 		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, testhelper.Module[*emaildoc.Renderer](env), out,
-		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), time.Now)
+		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), time.Now, 0)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{

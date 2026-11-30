@@ -1243,6 +1243,17 @@ func (s *AutomationReport) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.MachineOpens.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "machineOpens",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revenue.Validate(); err != nil {
 			return err
 		}

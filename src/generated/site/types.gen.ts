@@ -729,9 +729,17 @@ export type AutomationPeriodResults = {
  */
 export type AutomationReport = {
   /**
-   * Opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Human opens recorded on the automation's emails, every open counted; bounded by Event retention
    */
   opens: OpenCount;
+  /**
+   * Machine opens recorded on the automation's emails, every open counted; bounded by Event retention
+   */
+  machineOpens: OpenCount;
+  /**
+   * Event retention in whole days; zero when Events are kept forever
+   */
+  eventsRetentionDays: number;
   /**
    * Clicks recorded on the automation's emails, every click counted; bounded by Event retention
    */
@@ -7216,6 +7224,14 @@ export type SiteAnalyticsEmail = {
    * Tracked messages sent in the range that were opened
    */
   openedCount: OpenCount;
+  /**
+   * Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate.
+   */
+  machineOpenedCount: OpenCount | null;
+  /**
+   * Event retention in whole days, 0 when Events are kept forever
+   */
+  eventsRetentionDays: number;
   /**
    * Tracked messages sent in the range that were clicked
    */

@@ -80,6 +80,8 @@ const period: SiteAnalyticsPeriod = {
   email: {
     sentCount: 0,
     openedCount: openFigure(0),
+    machineOpenedCount: openFigure(3),
+    eventsRetentionDays: 15,
     clickedCount: 0,
     untrackedCount: 0,
     openRate: openFigure(0),
@@ -781,13 +783,25 @@ test('each period figure shows the previous period and the change since', async 
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10, delivered: 9, bounced: 3, complained: 1 },
-          email: { ...period.email, sentCount: 10, openRate: openFigure(0.5), clickRate: 0.2 },
+          email: {
+            ...period.email,
+            sentCount: 10,
+            openedCount: openFigure(5),
+            openRate: openFigure(0.5),
+            clickRate: 0.2,
+          },
           newContacts: 6,
         },
         previous: {
           ...overview.previous,
           sending: { ...noSends, broadcast: 5, delivered: 4, bounced: 2, complained: 2 },
-          email: { ...period.email, sentCount: 8, openRate: openFigure(0.25), clickRate: 0.1 },
+          email: {
+            ...period.email,
+            sentCount: 8,
+            openedCount: openFigure(2),
+            openRate: openFigure(0.25),
+            clickRate: 0.1,
+          },
           newContacts: 4,
         },
       },
@@ -805,8 +819,10 @@ test('each period figure shows the previous period and the change since', async 
   await expect.element(screen.getByText('Previous 30 days: 4 (+50%)')).toBeInTheDocument()
   await expect.element(screen.getByText(/Previous 30 days: 25% \(\+25 pp\)/)).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 10% (+10 pp)')).toBeInTheDocument()
-  // Eight cards, seven of them period figures: the snapshot of the subscribed has no previous period.
-  expect(screen.getByText(/^Previous 30 days/).elements()).toHaveLength(7)
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText(/Previous 30 days: 2 \(\+150%\)/)).toBeVisible()
+  // Nine cards, eight of them period figures: the snapshot of the subscribed has no previous period.
+  expect(screen.getByText(/^Previous 30 days/).elements()).toHaveLength(8)
 })
 
 test('a figure the previous period had nothing of shows no change', async () => {

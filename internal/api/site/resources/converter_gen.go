@@ -145,6 +145,8 @@ func (c *ConverterImpl) AnalyticsEmailToResource(source analyticsreport.Email) s
 	var siteapiSiteAnalyticsEmail site.SiteAnalyticsEmail
 	siteapiSiteAnalyticsEmail.SentCount = count(source.Sent)
 	siteapiSiteAnalyticsEmail.OpenedCount = openCount(source.Opened)
+	siteapiSiteAnalyticsEmail.MachineOpenedCount = nilOpenCount(source.MachineOpened)
+	siteapiSiteAnalyticsEmail.EventsRetentionDays = count(source.EventsRetentionDays)
 	siteapiSiteAnalyticsEmail.ClickedCount = count(source.Clicked)
 	siteapiSiteAnalyticsEmail.UntrackedCount = count(source.Untracked)
 	siteapiSiteAnalyticsEmail.OpenRate = openRate(source.OpenRate)
@@ -507,6 +509,8 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) site.AutomationReport {
 	var siteapiAutomationReport site.AutomationReport
 	siteapiAutomationReport.Opens = openCount(source.Opens)
+	siteapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
+	siteapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	siteapiAutomationReport.Clicks = count(source.Clicks)
 	siteapiAutomationReport.Delivered = count(source.Delivered)
 	siteapiAutomationReport.Bounced = count(source.Bounced)

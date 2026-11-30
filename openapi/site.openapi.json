@@ -13359,6 +13359,8 @@
         "type": "object",
         "required": [
           "opens",
+          "machineOpens",
+          "eventsRetentionDays",
           "clicks",
           "delivered",
           "bounced",
@@ -13379,7 +13381,20 @@
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "description": "Opens recorded on the automation's emails, every open counted; bounded by Event retention"
+            "description": "Human opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "machineOpens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Machine opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Event retention in whole days; zero when Events are kept forever"
           },
           "clicks": {
             "type": "integer",
@@ -22336,6 +22351,8 @@
         "required": [
           "sentCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "openRate",
@@ -22355,6 +22372,21 @@
               }
             ],
             "description": "Tracked messages sent in the range that were opened"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Event retention in whole days, 0 when Events are kept forever"
           },
           "clickedCount": {
             "type": "integer",

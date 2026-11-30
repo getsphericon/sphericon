@@ -351,6 +351,7 @@ type Converter interface {
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
 	// goverter:map Sent SentCount
 	// goverter:map Opened OpenedCount
+	// goverter:map MachineOpened MachineOpenedCount
 	// goverter:map Clicked ClickedCount
 	// goverter:map Untracked UntrackedCount
 	AnalyticsEmailToResource(source analyticsreport.Email) siteapi.SiteAnalyticsEmail

@@ -219,6 +219,8 @@ export const NO_AUTOMATION_RESULTS: AutomationResults = {
 // The report of an Automation nothing went through: no message, no Enrollment, no path taken.
 export const NO_AUTOMATION_REPORT: AutomationReport = {
   opens: openFigure(0),
+  machineOpens: openFigure(0),
+  eventsRetentionDays: 400,
   clicks: 0,
   delivered: 0,
   bounced: 0,

@@ -31,6 +31,8 @@ const period: SiteAnalyticsPeriod = {
   email: {
     sentCount: 100,
     openedCount: openFigure(60),
+    machineOpenedCount: openFigure(13),
+    eventsRetentionDays: 15,
     clickedCount: 20,
     untrackedCount: 7,
     openRate: openFigure(0.6),
@@ -48,6 +50,27 @@ const overview: SiteAnalyticsOverview = {
   timeseries: [],
   deliverability: { windowHours: 24, domains: [] },
 }
+
+test('shows the number of machine-opened messages beside human opens', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: overview }))
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('13', { exact: true })).toBeVisible()
+})
+
+test('explains unavailable machine opens with the retention of the period', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...overview,
+        current: { ...period, email: { ...period.email, machineOpenedCount: null } },
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
+})
 
 test('shows the contacts count', async () => {
   worker.use(handleSiteAnalyticsOverview({ body: overview }))

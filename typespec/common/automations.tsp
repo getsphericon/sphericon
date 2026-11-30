@@ -1120,8 +1120,14 @@ model AutomationResults {
 
 /** An automation's engagement figures over its whole history and its results over a period */
 model AutomationReport {
-  /** Opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  /** Human opens recorded on the automation's emails, every open counted; bounded by Event retention */
   opens: OpenCount;
+
+  /** Machine opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  machineOpens: OpenCount;
+
+  /** Event retention in whole days; zero when Events are kept forever */
+  eventsRetentionDays: int32;
 
   /** Clicks recorded on the automation's emails, every click counted; bounded by Event retention */
   clicks: int32;
