@@ -50,10 +50,12 @@ type UseCase struct {
 	retention time.Duration
 	batch     int
 	now       func() time.Time
-	// messages deletes the Outbound messages and automations counts an Automation's into its
-	// figures, which New builds (ADR 0110: only a use case imports them).
+	// messages deletes the Outbound messages, automations counts an Automation's into its figures
+	// and eventMarks marks the machine opens of a Broadcast's pruned messages, which New builds
+	// (ADR 0110: only a use case imports them).
 	messages    *outboundmessagesunchecked.Module
 	automations *automationsunchecked.Module
+	eventMarks  *eventsunchecked.Module
 }
 
 // New returns the use case deleting messages older than retention (0 disables it), batch rows to a
@@ -61,7 +63,7 @@ type UseCase struct {
 // Broadcast of catalogue is frozen and pruned by its unchecked steps.
 func New(client *ent.Client, bus *events.Bus, catalogue *broadcasts.Module, retention time.Duration, batch int, now func() time.Time) *UseCase {
 	return &UseCase{client: client, bus: bus, unchecked: broadcastsunchecked.New(catalogue, bus, now), retention: retention, batch: batch, now: now,
-		messages: outboundmessagesunchecked.New(), automations: automationsunchecked.New(bus)}
+		messages: outboundmessagesunchecked.New(), automations: automationsunchecked.New(bus), eventMarks: eventsunchecked.New()}
 }
 
 // Pruned is how many Outbound messages a run deleted, by kind, and whether its budget ran out
@@ -311,9 +313,8 @@ func (r *run) pruneBroadcastMessages(ctx context.Context, ts *ent.Scoped, broadc
 			excluded = append(excluded, msg.ID)
 		}
 	}
-	marks := eventsunchecked.New()
-	if err := marks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, included, event.PrunedMessageTrackingTracked); err != nil {
+	if err := r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, included, event.PrunedMessageTrackingTracked); err != nil {
 		return 0, err
 	}
-	return len(msgs), marks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, excluded, event.PrunedMessageTrackingUntracked)
+	return len(msgs), r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, excluded, event.PrunedMessageTrackingUntracked)
 }

@@ -1,7 +1,7 @@
 id: open-figure-value
 language: Tsx
 severity: error
-message: Display an open figure through OpenFigure so the reader sees its confidence.
+message: "rule 6: an open figure's value is read outside OpenFigure, the one place that shows its confidence (ADR 0189); fix: render the figure through a component of src/components/OpenFigure.tsx"
 utils:
   open-name:
     regex: '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
