@@ -381,7 +381,7 @@ export function AutomationReport({
                 label: t(($) => $.automations.results.periods[p]),
               }))}
             />
-            <TableActions queryKey={reportOptions.queryKey} />
+            <TableActions size="sm" queryKey={reportOptions.queryKey} />
           </Group>
         </Group>
         {reportQuery.isError && (

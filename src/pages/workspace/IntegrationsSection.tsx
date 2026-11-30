@@ -461,9 +461,7 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.integrations.title)}</Title>
         {canManageIntegrations ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.integrations.create)}
-          </Button>
+          <Button onClick={openCreate}>{t(($) => $.settings.integrations.create)}</Button>
         ) : null}
       </Group>
       <ProviderInstructions channel={channelFilter} />

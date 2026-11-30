@@ -160,9 +160,7 @@ export function SendingDomainsSection({
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.sendingDomains.title)}</Title>
         {canEdit ? (
-          <Button size="xs" onClick={openAdd}>
-            {t(($) => $.settings.sendingDomains.create)}
-          </Button>
+          <Button onClick={openAdd}>{t(($) => $.settings.sendingDomains.create)}</Button>
         ) : null}
       </Group>
       <Text c="dimmed" size="sm" mb="md">

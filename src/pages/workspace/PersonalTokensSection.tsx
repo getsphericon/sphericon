@@ -166,9 +166,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     <Box>
       <Group justify="space-between" mb="xs">
         <Title order={4}>{t(($) => $.settings.personalTokens.title)}</Title>
-        <Button size="xs" onClick={openCreate}>
-          {t(($) => $.settings.personalTokens.create)}
-        </Button>
+        <Button onClick={openCreate}>{t(($) => $.settings.personalTokens.create)}</Button>
       </Group>
       <Text c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')

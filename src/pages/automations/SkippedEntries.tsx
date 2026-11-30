@@ -26,7 +26,6 @@ export function SkippedEntriesLink({
   const { t } = useTranslation()
   return (
     <ButtonLink
-      size="xs"
       variant="default"
       to={skippedEntriesRoute.to}
       params={{ workspaceId, automationId }}

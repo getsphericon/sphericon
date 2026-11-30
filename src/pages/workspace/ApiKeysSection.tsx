@@ -176,9 +176,7 @@ export function ApiKeysSection({
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.apiKeysTitle)}</Title>
         {canManage ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.tokens.create)}
-          </Button>
+          <Button onClick={openCreate}>{t(($) => $.settings.tokens.create)}</Button>
         ) : null}
       </Group>
 

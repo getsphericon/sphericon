@@ -304,11 +304,7 @@ export function SuppressionsListPage() {
     <Stack gap={0} flex={1}>
       <Group justify="space-between" mb="sm">
         <Title order={1}>{t(($) => $.suppressions.title)}</Title>
-        {canManage ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.suppressions.create)}
-          </Button>
-        ) : null}
+        {canManage ? <Button onClick={openCreate}>{t(($) => $.suppressions.create)}</Button> : null}
       </Group>
 
       <Group justify="space-between">

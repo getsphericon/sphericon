@@ -181,15 +181,10 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
         <Group justify="space-between">
           <Title order={4}>{t(($) => $.overview.sends.title)}</Title>
           <Group gap="xs">
-            <ButtonLink
-              to={automationsRoute.to}
-              params={{ workspaceId }}
-              size="xs"
-              variant="default"
-            >
+            <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default">
               {t(($) => $.automations.addAutomation)}
             </ButtonLink>
-            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }} size="xs">
+            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
               {t(($) => $.broadcasts.addBroadcast)}
             </ButtonLink>
           </Group>
