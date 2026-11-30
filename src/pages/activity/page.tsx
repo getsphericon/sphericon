@@ -1,14 +1,4 @@
-import {
-  Button,
-  EmptyState,
-  Badge,
-  Group,
-  Stack,
-  Select,
-  Switch,
-  Title,
-  Tooltip,
-} from '@mantine/core'
+import { Button, EmptyState, Badge, Group, Stack, Switch, Title, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -20,6 +10,7 @@ import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -141,7 +132,7 @@ export function ActivityPage() {
               accessor: 'action',
               title: t(($) => $.activity.action),
               filter: (
-                <Select
+                <FilterSelect
                   comboboxProps={{ withinPortal: false }}
                   placeholder={t(($) => $.activity.filterActionPlaceholder)}
                   searchable

@@ -1,4 +1,4 @@
-import { EmptyState, Badge, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { EmptyState, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../components/CenteredEmptyState.tsx'
+import { FilterTextInput, FilterSelect } from '../components/FilterInputs.tsx'
 import { TableActions } from '../components/TableActions.tsx'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspaceReview } from '../generated/staffee/types.gen.ts'
@@ -48,7 +49,7 @@ export function ConsoleWorkspacesPage() {
     <Stack flex={1}>
       <Title order={1}>{t(($) => $.console.workspaces.title)}</Title>
       <Group>
-        <TextInput
+        <FilterTextInput
           aria-label={t(($) => $.console.workspaces.searchLabel)}
           placeholder={t(($) => $.console.workspaces.searchPlaceholder)}
           leftSection={<IconSearch size={16} />}
@@ -59,7 +60,7 @@ export function ConsoleWorkspacesPage() {
           }}
           w={{ base: '100%', sm: 320 }}
         />
-        <Select
+        <FilterSelect
           aria-label={t(($) => $.console.workspaces.review.label)}
           placeholder={t(($) => $.console.workspaces.review.all)}
           clearable

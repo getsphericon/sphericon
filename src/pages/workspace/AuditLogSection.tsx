@@ -8,7 +8,6 @@ import {
   Code,
   Group,
   Menu,
-  Select,
   SimpleGrid,
   Stack,
   Table,
@@ -35,6 +34,7 @@ import { useTranslation } from 'react-i18next'
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -449,7 +449,7 @@ function PeriodInput({
       type="range"
       clearable
       valueFormat="L"
-      label={t(($) => $.settings.auditLog.period)}
+      aria-label={t(($) => $.settings.auditLog.period)}
       placeholder={t(($) => $.settings.auditLog.anyTime)}
       presets={[
         { value: [today, today], label: t(($) => $.settings.auditLog.today) },
@@ -536,21 +536,19 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
             }
           }}
         />
-        <Select
-          size="xs"
+        <FilterSelect
           searchable
           clearable
-          label={t(($) => $.settings.auditLog.actor)}
+          aria-label={t(($) => $.settings.auditLog.actor)}
           placeholder={t(($) => $.settings.auditLog.anyActor)}
           data={actorGroups}
           value={current}
           onChange={(value) => onFilterChange(withActor(filter, value))}
         />
-        <Select
-          size="xs"
+        <FilterSelect
           searchable
           clearable
-          label={t(($) => $.settings.auditLog.action)}
+          aria-label={t(($) => $.settings.auditLog.action)}
           placeholder={t(($) => $.settings.auditLog.anyAction)}
           data={withCurrent(facets.actions, filter.action).map((value) => ({
             value,
@@ -561,11 +559,10 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
           value={filter.action ?? null}
           onChange={(value) => onFilterChange(withAction(filter, value))}
         />
-        <Select
-          size="xs"
+        <FilterSelect
           searchable
           clearable
-          label={t(($) => $.settings.auditLog.targetType)}
+          aria-label={t(($) => $.settings.auditLog.targetType)}
           placeholder={t(($) => $.settings.auditLog.anyTarget)}
           data={withCurrent(facets.targetTypes, filter.targetType)}
           value={filter.targetType ?? null}
