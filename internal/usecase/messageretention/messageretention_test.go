@@ -308,14 +308,18 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	}
 	now := clock.Now()
 
-	assert.Equal(t, new(1), read(), "the withdrawn message is outside the tracked cohort")
+	inside := read()
 	clock.Advance(2 * time.Hour)
-	assert.Nil(t, read(), "past the horizon while the message rows still exist")
-
+	past := read()
 	clock.Set(now)
 	_, err := retentionAt(env, time.Hour, 1, now).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
 	require.NoError(t, err)
-	assert.Equal(t, new(1), read(), "pruning keeps the withdrawn message outside the count")
+	frozen := read()
 	clock.Advance(2 * time.Hour)
-	assert.Nil(t, read(), "the frozen Broadcast keeps its horizon")
+	frozenPast := read()
+
+	assert.Equal(t, new(1), inside, "the withdrawn message is outside the tracked cohort")
+	assert.Nil(t, past, "past the horizon while the message rows still exist")
+	assert.Equal(t, new(1), frozen, "pruning keeps the withdrawn message outside the count")
+	assert.Nil(t, frozenPast, "the frozen Broadcast keeps its horizon")
 }

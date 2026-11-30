@@ -114,4 +114,6 @@ machine count needs outlive the rows that hold them, and each is kept in one pla
   outlives the row that says whether it counts. In the transaction that deletes a Broadcast's
   messages, message retention copies each one's tracking onto its machine open Events, once, and the
   count reads that copy where the message is gone. An open cannot arrive after its message is gone:
-  the recorder records nothing for a message that is not there.
+  the recorder records nothing for a message that is not there. A message deleted any other way, a
+  claim withdrawn after its source stopped, leaves the human and the machine figures alike: its
+  opens count in neither.

@@ -31,6 +31,9 @@ import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 
+// A report card's figure: a count, an amount formatted in its currency, or an open count.
+type StatValue = number | string | OpenCount
+
 interface Entry<V> {
   label: string
   value: V | null
@@ -52,10 +55,10 @@ function statEntries(
   t: TFunction,
   broadcast: SiteBroadcastDetail,
   locale: string,
-): (Entry<number | string | OpenCount> & { value: number | string | OpenCount })[] {
+): (Entry<StatValue> & { value: StatValue })[] {
   const { stats } = broadcast
   return [
-    ...reported<number | string | OpenCount>([
+    ...reported<StatValue>([
       { label: t(($) => $.broadcasts.stats.recipients), value: stats.recipientsTotal },
       { label: t(($) => $.broadcasts.stats.sent), value: stats.sentCount },
       { label: t(($) => $.broadcasts.stats.skipped), value: stats.skippedCount },

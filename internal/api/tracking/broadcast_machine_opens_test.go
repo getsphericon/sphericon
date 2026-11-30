@@ -56,10 +56,10 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	check(1, 1, 1)
 }
 
-// The Broadcast's one message was sent 400 days ago (fixtures/outbound_messages.yml), so with Events
-// kept 401 days its machine count is complete for one more day, and unknown after it, frozen or not.
+// The Broadcast began sending two days ago (fixtures/broadcasts.yml), so with Events kept three days
+// its machine count is complete for one more day, and unknown after it, frozen or not.
 func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
-	const retention = 401 * 24 * time.Hour
+	const retention = 3 * 24 * time.Hour
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
 	ctx := t.Context()
@@ -69,33 +69,33 @@ func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
 		t.Helper()
 		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentUntrackedID})
 		require.NoError(t, err)
-		assert.Equal(t, int32(401), report.EventsRetentionDays)
+		assert.Equal(t, int32(3), report.EventsRetentionDays)
 		detail, err := site.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastSentUntrackedID})
 		require.NoError(t, err)
-		assert.Equal(t, int32(401), detail.Stats.EventsRetentionDays)
+		assert.Equal(t, int32(3), detail.Stats.EventsRetentionDays)
 		return report.MachineOpenedCount, detail.Stats.MachineOpenedCount
 	}
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	now := clock.Now()
 
-	report, detail := read()
-	assert.Equal(t, int32(1), report.Value.Value)
-	assert.Equal(t, int32(1), detail.Value.Value)
+	insideReport, insideDetail := read()
 	clock.Advance(2 * 24 * time.Hour)
-	report, detail = read()
-	assert.True(t, report.Null, "past the horizon while the message rows still exist")
-	assert.True(t, detail.Null)
-
+	pastReport, pastDetail := read()
 	clock.Set(now)
 	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, messageretention.Batch, clock.Now)
 	_, err := prune.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
 	require.NoError(t, err)
-	report, detail = read()
-	assert.Equal(t, int32(1), report.Value.Value, "a frozen Broadcast keeps its machine count while its Events are kept")
-	assert.Equal(t, int32(1), detail.Value.Value)
+	frozenReport, frozenDetail := read()
 	clock.Advance(2 * 24 * time.Hour)
-	report, detail = read()
-	assert.True(t, report.Null, "the frozen Broadcast keeps its horizon")
-	assert.True(t, detail.Null)
+	frozenPastReport, frozenPastDetail := read()
+
+	assert.Equal(t, int32(1), insideReport.Value.Value)
+	assert.Equal(t, int32(1), insideDetail.Value.Value)
+	assert.True(t, pastReport.Null, "past the horizon while the message rows still exist")
+	assert.True(t, pastDetail.Null)
+	assert.Equal(t, int32(1), frozenReport.Value.Value, "a frozen Broadcast keeps its machine count while its Events are kept")
+	assert.Equal(t, int32(1), frozenDetail.Value.Value)
+	assert.True(t, frozenPastReport.Null, "the frozen Broadcast keeps its horizon")
+	assert.True(t, frozenPastDetail.Null)
 }

@@ -227,7 +227,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 1}}'
+  sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   archived_at: '{{daysAgo 5}}'
   segment_id: 106
@@ -245,7 +245,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 61}}'
+  sending_started_at: '{{daysAgo 60}}'
   sent_at: '{{daysAgo 60}}'
   integration_id: 6
   workspace_id: 1
@@ -326,7 +326,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: cancelled
-  sending_started_at: '{{daysAgo 4}}'
+  sending_started_at: '{{daysAgo 2}}'
   cancelled_at: '{{daysAgo 2}}'
   workspace_id: 1
   created_at: '{{daysAgo 4}}'
@@ -654,7 +654,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Tracking sample.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 400}}'
+  sending_started_at: '{{daysAgo 2}}'
   sent_at: '{{daysAgo 1}}'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -687,7 +687,7 @@
   from_email: 'hello@mail.brightpath.localhost'
   body: '<h1>Spring launch</h1><p>Three new courses are live.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
   status: 'failed'
-  sending_started_at: '{{hoursAgo 300}}'
+  sending_started_at: '{{hoursAgo 299}}'
   failed_at: '{{hoursAgo 299}}'
   integration_id: 20001
   workspace_id: 20
@@ -800,7 +800,7 @@
   subject: Meridian failed send
   body: '<p>Meridian news.</p>'
   status: failed
-  sending_started_at: '{{daysAgo 2}}'
+  sending_started_at: '{{daysAgo 1}}'
   from_email: hello@mail.meridian.test
   failed_at: '{{daysAgo 1}}'
   integration_id: 7401
@@ -1053,7 +1053,7 @@
   from_name: Dunder
   body: '<p>News.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 4}}'
+  sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   created_at: '{{daysAgo 4}}'
@@ -1066,7 +1066,7 @@
   from_name: Dunder
   body: '<p>Promo.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 4}}'
+  sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   created_at: '{{daysAgo 4}}'
@@ -1079,7 +1079,7 @@
   from_name: Dunder
   body: '<p>Last month.</p>'
   status: sent
-  sending_started_at: '{{daysAgo 31}}'
+  sending_started_at: '{{daysAgo 30}}'
   sent_at: '{{daysAgo 30}}'
   archived_at: '{{daysAgo 2}}'
   workspace_id: 60

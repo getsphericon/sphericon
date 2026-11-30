@@ -5,7 +5,7 @@ import { IconChartBar } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type {
-  OpenCount,
+  FigureConfidence,
   SiteAnalyticsOpensByHour,
   SiteAnalyticsPoint,
 } from '../../generated/site/types.gen.ts'
@@ -17,12 +17,6 @@ import { OpenFigure } from './OpenFigure.tsx'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour))
-
-// The marks of a chart's open figures, each once: a series names the confidence of its points.
-function useMarks() {
-  const label = useOpenFigureConfidence()
-  return (figures: OpenCount[]) => [...new Set(figures.map(({ confidence }) => label(confidence)))]
-}
 
 // OpensByHourChart draws the opens-by-hour report: the hour is the column, the weekday the row,
 // and every cell's label names the confidence of its count.
@@ -88,13 +82,22 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
   )
 }
 
-// EmailEngagementChart draws the analytics series by Report day, its opened series named with
-// the confidence of its counts.
+// The key of the opened series of a confidence: one series for each confidence the counts carry.
+function openedKey(confidence: FigureConfidence) {
+  return `opened_${confidence}`
+}
+
+// EmailEngagementChart draws the analytics series by Report day, each opened series named with the
+// confidence of its counts.
 export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
-  const marks = useMarks()(points.map(({ opened }) => opened))
-  const data = points.map(({ opened, ...point }) => ({ ...point, opened: opened.value }))
+  const label = useOpenFigureConfidence()
+  const confidences = [...new Set(points.map(({ opened }) => opened.confidence))]
+  const data = points.map(({ opened, ...point }) => ({
+    ...point,
+    [openedKey(opened.confidence)]: opened.value,
+  }))
   return (
     <AreaChart
       h={260}
@@ -106,11 +109,11 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] 
       curveType="monotone"
       series={[
         { name: 'sent', label: t(($) => $.analytics.series.sent), color: 'blue.6' },
-        {
-          name: 'opened',
-          label: t(($) => $.analytics.series.opened, { confidence: marks.join(', ') }),
+        ...confidences.map((confidence) => ({
+          name: openedKey(confidence),
+          label: t(($) => $.analytics.series.opened, { confidence: label(confidence) }),
           color: 'teal.6',
-        },
+        })),
         {
           name: 'clicked',
           label: t(($) => $.analytics.series.clicked),
