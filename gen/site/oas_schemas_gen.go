@@ -27634,6 +27634,207 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 	}
 }
 
+// The countries a sender may choose from.
+// Ref: #/components/schemas/PostalAddressCountries
+type PostalAddressCountries struct {
+	Items []PostalAddressCountry `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *PostalAddressCountries) GetItems() []PostalAddressCountry {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *PostalAddressCountries) SetItems(val []PostalAddressCountry) {
+	s.Items = val
+}
+
+// A country known to the address formats, named in the console's language.
+// Ref: #/components/schemas/PostalAddressCountry
+type PostalAddressCountry struct {
+	Code CountryCode `json:"code"`
+	Name string      `json:"name"`
+}
+
+// GetCode returns the value of Code.
+func (s *PostalAddressCountry) GetCode() CountryCode {
+	return s.Code
+}
+
+// GetName returns the value of Name.
+func (s *PostalAddressCountry) GetName() string {
+	return s.Name
+}
+
+// SetCode sets the value of Code.
+func (s *PostalAddressCountry) SetCode(val CountryCode) {
+	s.Code = val
+}
+
+// SetName sets the value of Name.
+func (s *PostalAddressCountry) SetName(val string) {
+	s.Name = val
+}
+
+// A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+// Ref: #/components/schemas/PostalAddressField
+type PostalAddressField string
+
+const (
+	PostalAddressFieldLine1       PostalAddressField = "line1"
+	PostalAddressFieldLine2       PostalAddressField = "line2"
+	PostalAddressFieldLine3       PostalAddressField = "line3"
+	PostalAddressFieldSublocality PostalAddressField = "sublocality"
+	PostalAddressFieldLocality    PostalAddressField = "locality"
+	PostalAddressFieldRegion      PostalAddressField = "region"
+	PostalAddressFieldPostalCode  PostalAddressField = "postalCode"
+)
+
+// AllValues returns all PostalAddressField values.
+func (PostalAddressField) AllValues() []PostalAddressField {
+	return []PostalAddressField{
+		PostalAddressFieldLine1,
+		PostalAddressFieldLine2,
+		PostalAddressFieldLine3,
+		PostalAddressFieldSublocality,
+		PostalAddressFieldLocality,
+		PostalAddressFieldRegion,
+		PostalAddressFieldPostalCode,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostalAddressField) MarshalText() ([]byte, error) {
+	switch s {
+	case PostalAddressFieldLine1:
+		return []byte(s), nil
+	case PostalAddressFieldLine2:
+		return []byte(s), nil
+	case PostalAddressFieldLine3:
+		return []byte(s), nil
+	case PostalAddressFieldSublocality:
+		return []byte(s), nil
+	case PostalAddressFieldLocality:
+		return []byte(s), nil
+	case PostalAddressFieldRegion:
+		return []byte(s), nil
+	case PostalAddressFieldPostalCode:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostalAddressField) UnmarshalText(data []byte) error {
+	switch PostalAddressField(data) {
+	case PostalAddressFieldLine1:
+		*s = PostalAddressFieldLine1
+		return nil
+	case PostalAddressFieldLine2:
+		*s = PostalAddressFieldLine2
+		return nil
+	case PostalAddressFieldLine3:
+		*s = PostalAddressFieldLine3
+		return nil
+	case PostalAddressFieldSublocality:
+		*s = PostalAddressFieldSublocality
+		return nil
+	case PostalAddressFieldLocality:
+		*s = PostalAddressFieldLocality
+		return nil
+	case PostalAddressFieldRegion:
+		*s = PostalAddressFieldRegion
+		return nil
+	case PostalAddressFieldPostalCode:
+		*s = PostalAddressFieldPostalCode
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The country's Postal address format, or the default layout for a country without its own.
+// Ref: #/components/schemas/PostalAddressFormat
+type PostalAddressFormat struct {
+	// Fields in the order they appear in the layout.
+	Fields []PostalAddressField `json:"fields"`
+	// Fields needed to save the address, including its first line in every country.
+	Required []PostalAddressField `json:"required"`
+	// Empty for a country without a region list.
+	Regions []PostalAddressRegion `json:"regions"`
+	// The full pattern for the country's postal code, when one is known.
+	PostalCodePattern OptString `json:"postalCodePattern"`
+}
+
+// GetFields returns the value of Fields.
+func (s *PostalAddressFormat) GetFields() []PostalAddressField {
+	return s.Fields
+}
+
+// GetRequired returns the value of Required.
+func (s *PostalAddressFormat) GetRequired() []PostalAddressField {
+	return s.Required
+}
+
+// GetRegions returns the value of Regions.
+func (s *PostalAddressFormat) GetRegions() []PostalAddressRegion {
+	return s.Regions
+}
+
+// GetPostalCodePattern returns the value of PostalCodePattern.
+func (s *PostalAddressFormat) GetPostalCodePattern() OptString {
+	return s.PostalCodePattern
+}
+
+// SetFields sets the value of Fields.
+func (s *PostalAddressFormat) SetFields(val []PostalAddressField) {
+	s.Fields = val
+}
+
+// SetRequired sets the value of Required.
+func (s *PostalAddressFormat) SetRequired(val []PostalAddressField) {
+	s.Required = val
+}
+
+// SetRegions sets the value of Regions.
+func (s *PostalAddressFormat) SetRegions(val []PostalAddressRegion) {
+	s.Regions = val
+}
+
+// SetPostalCodePattern sets the value of PostalCodePattern.
+func (s *PostalAddressFormat) SetPostalCodePattern(val OptString) {
+	s.PostalCodePattern = val
+}
+
+// A region in the country's list. The code is the value saved in the address.
+// Ref: #/components/schemas/PostalAddressRegion
+type PostalAddressRegion struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// GetCode returns the value of Code.
+func (s *PostalAddressRegion) GetCode() string {
+	return s.Code
+}
+
+// GetName returns the value of Name.
+func (s *PostalAddressRegion) GetName() string {
+	return s.Name
+}
+
+// SetCode sets the value of Code.
+func (s *PostalAddressRegion) SetCode(val string) {
+	s.Code = val
+}
+
+// SetName sets the value of Name.
+func (s *PostalAddressRegion) SetName(val string) {
+	s.Name = val
+}
+
 // Whether a value is set.
 // Ref: #/components/schemas/PresenceOperator
 type PresenceOperator string

@@ -72,6 +72,7 @@ import (
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -2869,6 +2870,39 @@ func (c *ConverterImpl) PersonalTokensToResources(source []*ent.ApiToken) []site
 	}
 	return siteapiSitePersonalTokenResourceList
 }
+func (c *ConverterImpl) PostalCountries(source []postaladdress.Country) []site.PostalAddressCountry {
+	var siteapiPostalAddressCountryList []site.PostalAddressCountry
+	if source != nil {
+		siteapiPostalAddressCountryList = make([]site.PostalAddressCountry, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiPostalAddressCountryList[i] = c.postaladdressCountryToSiteapiPostalAddressCountry(source[i])
+		}
+	}
+	return siteapiPostalAddressCountryList
+}
+func (c *ConverterImpl) PostalFormat(source postaladdress.Format) site.PostalAddressFormat {
+	var siteapiPostalAddressFormat site.PostalAddressFormat
+	if source.Fields != nil {
+		siteapiPostalAddressFormat.Fields = make([]site.PostalAddressField, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			siteapiPostalAddressFormat.Fields[i] = site.PostalAddressField(source.Fields[i])
+		}
+	}
+	if source.Required != nil {
+		siteapiPostalAddressFormat.Required = make([]site.PostalAddressField, len(source.Required))
+		for j := 0; j < len(source.Required); j++ {
+			siteapiPostalAddressFormat.Required[j] = site.PostalAddressField(source.Required[j])
+		}
+	}
+	if source.Regions != nil {
+		siteapiPostalAddressFormat.Regions = make([]site.PostalAddressRegion, len(source.Regions))
+		for k := 0; k < len(source.Regions); k++ {
+			siteapiPostalAddressFormat.Regions[k] = c.postaladdressRegionToSiteapiPostalAddressRegion(source.Regions[k])
+		}
+	}
+	siteapiPostalAddressFormat.PostalCodePattern = optString(source.PostalCodePattern)
+	return siteapiPostalAddressFormat
+}
 func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.PresenceOperator) site.PresenceOperator {
 	var siteapiPresenceOperator site.PresenceOperator
 	switch source {
@@ -4396,6 +4430,18 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) postaladdressCountryToSiteapiPostalAddressCountry(source postaladdress.Country) site.PostalAddressCountry {
+	var siteapiPostalAddressCountry site.PostalAddressCountry
+	siteapiPostalAddressCountry.Code = site.CountryCode(source.Code)
+	siteapiPostalAddressCountry.Name = source.Name
+	return siteapiPostalAddressCountry
+}
+func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source postaladdress.Region) site.PostalAddressRegion {
+	var siteapiPostalAddressRegion site.PostalAddressRegion
+	siteapiPostalAddressRegion.Code = source.Code
+	siteapiPostalAddressRegion.Name = source.Name
+	return siteapiPostalAddressRegion
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue

@@ -312,6 +312,16 @@ func PersonalTokensList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/personal-tokens").Link(workspaceId)
 }
 
+// PostalAddressFormatsGet is the link of GET /site/postal-address-formats/{country} (SitePostalAddressFormats_get).
+func PostalAddressFormatsGet(country string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/postal-address-formats/{country}").Link(country)
+}
+
+// PostalAddressFormatsListCountries is the link of GET /site/postal-address-formats (SitePostalAddressFormats_listCountries).
+func PostalAddressFormatsListCountries() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/postal-address-formats").Link()
+}
+
 // PresetsList is the link of GET /site/presets (SitePresets_list).
 func PresetsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/presets").Link()

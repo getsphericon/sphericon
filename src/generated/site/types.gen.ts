@@ -5452,6 +5452,69 @@ export const PersonalScope = {
 export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 /**
+ * The countries a sender may choose from.
+ */
+export type PostalAddressCountries = {
+  items: Array<PostalAddressCountry>;
+};
+
+/**
+ * A country known to the address formats, named in the console's language.
+ */
+export type PostalAddressCountry = {
+  code: CountryCode;
+  name: string;
+};
+
+/**
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ */
+export const PostalAddressField = {
+  LINE1: 'line1',
+  LINE2: 'line2',
+  LINE3: 'line3',
+  SUBLOCALITY: 'sublocality',
+  LOCALITY: 'locality',
+  REGION: 'region',
+  POSTAL_CODE: 'postalCode'
+} as const;
+
+/**
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ */
+export type PostalAddressField = typeof PostalAddressField[keyof typeof PostalAddressField];
+
+/**
+ * The country's Postal address format, or the default layout for a country without its own.
+ */
+export type PostalAddressFormat = {
+  /**
+   * Fields in the order they appear in the layout.
+   */
+  fields: Array<PostalAddressField>;
+  /**
+   * Fields needed to save the address, including its first line in every country.
+   */
+  required: Array<PostalAddressField>;
+  /**
+   * Empty for a country without a region list.
+   */
+  regions: Array<PostalAddressRegion>;
+  /**
+   * The full pattern for the country's postal code, when one is known.
+   */
+  postalCodePattern?: string;
+};
+
+/**
+ * A region in the country's list. The code is the value saved in the address.
+ */
+export type PostalAddressRegion = {
+  code: string;
+  name: string;
+};
+
+/**
  * Whether a value is set
  */
 export const PresenceOperator = { SET: 'set', NOT_SET: 'notSet' } as const;
@@ -15329,6 +15392,68 @@ export type SiteOAuthDecideResponses = {
 };
 
 export type SiteOAuthDecideResponse = SiteOAuthDecideResponses[keyof SiteOAuthDecideResponses];
+
+export type SitePostalAddressFormatsListCountriesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/postal-address-formats';
+};
+
+export type SitePostalAddressFormatsListCountriesErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePostalAddressFormatsListCountriesError = SitePostalAddressFormatsListCountriesErrors[keyof SitePostalAddressFormatsListCountriesErrors];
+
+export type SitePostalAddressFormatsListCountriesResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: PostalAddressCountries;
+};
+
+export type SitePostalAddressFormatsListCountriesResponse = SitePostalAddressFormatsListCountriesResponses[keyof SitePostalAddressFormatsListCountriesResponses];
+
+export type SitePostalAddressFormatsGetData = {
+  body?: never;
+  path: {
+    country: CountryCode;
+  };
+  query?: never;
+  url: '/postal-address-formats/{country}';
+};
+
+export type SitePostalAddressFormatsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePostalAddressFormatsGetError = SitePostalAddressFormatsGetErrors[keyof SitePostalAddressFormatsGetErrors];
+
+export type SitePostalAddressFormatsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: PostalAddressFormat;
+};
+
+export type SitePostalAddressFormatsGetResponse = SitePostalAddressFormatsGetResponses[keyof SitePostalAddressFormatsGetResponses];
 
 export type SitePresetsListData = {
   body?: never;

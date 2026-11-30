@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -208,6 +209,8 @@ import (
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 type Converter interface {
+	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry
+	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource

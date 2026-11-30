@@ -61,6 +61,7 @@ import "./resources/tags.tsp";
 import "./resources/telegram.tsp";
 import "./resources/auth.tsp";
 import "./resources/workspaces.tsp";
+import "./resources/postal-address-formats.tsp";
 import "./resources/memberships.tsp";
 import "./resources/invitations.tsp";
 import "./resources/me.tsp";

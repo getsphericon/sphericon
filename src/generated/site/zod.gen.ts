@@ -1767,6 +1767,52 @@ export const zPersonalScope = z.enum([
 ]);
 
 /**
+ * A country known to the address formats, named in the console's language.
+ */
+export const zPostalAddressCountry = z.object({
+  code: zCountryCode,
+  name: z.string()
+});
+
+/**
+ * The countries a sender may choose from.
+ */
+export const zPostalAddressCountries = z.object({
+  items: z.array(zPostalAddressCountry)
+});
+
+/**
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ */
+export const zPostalAddressField = z.enum([
+  'line1',
+  'line2',
+  'line3',
+  'sublocality',
+  'locality',
+  'region',
+  'postalCode'
+]);
+
+/**
+ * A region in the country's list. The code is the value saved in the address.
+ */
+export const zPostalAddressRegion = z.object({
+  code: z.string(),
+  name: z.string()
+});
+
+/**
+ * The country's Postal address format, or the default layout for a country without its own.
+ */
+export const zPostalAddressFormat = z.object({
+  fields: z.array(zPostalAddressField),
+  required: z.array(zPostalAddressField),
+  regions: z.array(zPostalAddressRegion),
+  postalCodePattern: z.string().exactOptional()
+});
+
+/**
  * Whether a value is set
  */
 export const zPresenceOperator = z.enum(['set', 'notSet']);
@@ -8116,6 +8162,20 @@ export const zSiteOAuthDecideBody = zSiteOAuthDecisionInput;
  * The request has succeeded.
  */
 export const zSiteOAuthDecideResponse = zSiteOAuthDecisionResult;
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePostalAddressFormatsListCountriesResponse = zPostalAddressCountries;
+
+export const zSitePostalAddressFormatsGetPath = z.object({
+  country: zCountryCode
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePostalAddressFormatsGetResponse = zPostalAddressFormat;
 
 /**
  * The request has succeeded.

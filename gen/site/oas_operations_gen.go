@@ -146,6 +146,8 @@ const (
 	SitePersonalTokensDeleteOperation                   OperationName = "SitePersonalTokensDelete"
 	SitePersonalTokensGrantableScopesOperation          OperationName = "SitePersonalTokensGrantableScopes"
 	SitePersonalTokensListOperation                     OperationName = "SitePersonalTokensList"
+	SitePostalAddressFormatsGetOperation                OperationName = "SitePostalAddressFormatsGet"
+	SitePostalAddressFormatsListCountriesOperation      OperationName = "SitePostalAddressFormatsListCountries"
 	SitePresetsListOperation                            OperationName = "SitePresetsList"
 	SitePublicConfirmationsPerformOperation             OperationName = "SitePublicConfirmationsPerform"
 	SitePublicConfirmationsReadOperation                OperationName = "SitePublicConfirmationsRead"
