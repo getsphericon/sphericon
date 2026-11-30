@@ -82,13 +82,12 @@ Frontend tests: `mise run test:watch`. The TypeSpec contract decorators (`typesp
 
 The full `mise run check` and `mise run test` are CI's job, not the machine's: they are heavy, and
 several agents share one. Locally run the part that covers the change, and leave the rest to the
-pull request's CI.
+CI run.
 
 - Tests: the packages the change touches and the ones that import them
   (`mise run test -- ./internal/foo/...`, or `-run <name>` for one test); on the frontend the
-  affected test files (`mise run test:frontend:logic`, or vitest on a path). No `./...`, no
-  `test:frontend`, `test:cover`, `test:race` or `test:e2e` unless the change is to the harness itself
-  or to something every package uses. A compile error shows with `mise run check:vet`: go vet of
+  affected test files (`mise run test:frontend:logic`, or vitest on a path). For changes to shared code or the test harness, run focused tests of the affected behavior.
+  Full suites run only in CI. A compile error shows with `mise run check:vet`: go vet of
   the packages changed against `origin/main` and of those that import them;
   `mise run test` waits for the heavy queue and the test database.
 - Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
@@ -174,15 +173,11 @@ The rest of this file is for maintainers and the agents they run: how work lands
   never collides with another program's: `SPHERICON_DATABASE_URL`, not `DATABASE_URL`. A name a standard
   or a tool defines keeps it: `PORT`, `PG*`, `NODE_ENV`, `DO_NOT_TRACK`, `OTEL_*`, `CADDY_ADMIN`, and the
   `<DAEMON>_PORT` mise exports for each daemon.
-- **A maintainer may push straight to `main`; a pull request is the default for anything sizeable.**
-  The repository ruleset lets the admin role bypass the pull request and the status checks, so a
-  small, low-risk change (a doc line, a typo, a config tweak, a one-file fix whose covering
-  checks pass) goes from its worktree as `git fetch origin && git rebase origin/main && git push origin
-  HEAD:main`. History stays linear: rebase, never merge. A change that touches several areas, a
-  contract, a schema or a `CODEOWNERS` path, or that CI should see first, goes through a pull request.
-  An agent pushes to `main` only when the user asks for it in that session ("push", "залей в main");
-  otherwise it opens a pull request. Such a push prints the ruleset's bypass notice ("Changes must be
-  made through a pull request"); `git ls-remote origin refs/heads/main` confirms it landed.
+- **For maintainers, documentation-only changes and simple one-file fixes land directly on `main`.**
+  Run the checks that cover the change, then push from its worktree with `git fetch origin && git
+  rebase origin/main && git push origin HEAD:main`. Verify the push with
+  `git ls-remote origin refs/heads/main`. Use a pull request for larger changes and for changes to
+  contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
   `origin/main`, the title and body checks CI will run, push of the worktree's branch and
@@ -192,7 +187,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish
-  ("заливай", "завершай", "land it"): push to `main` as above if they asked for that, otherwise run
+  ("заливай", "завершай", "land it"): use the direct push above for documentation and simple one-file fixes. For a pull request, run
   `mise run land`, then `mise run pr:wait -- --merge` in the background and wait for it to exit. It
   waits for CI, prints only the red checks with their failed logs, and squashes once every check
   passed. The ruleset merges only a pull request that holds the latest `main`, so when GitHub reports
