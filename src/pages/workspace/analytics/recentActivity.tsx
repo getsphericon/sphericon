@@ -5,18 +5,25 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteAnalyticsRecentActivityOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
-import { ReportBoundary } from './ReportBoundary.tsx'
 
 export function RecentActivityPage() {
+  const { t } = useTranslation()
+  const { day } = Route.useSearch()
   return (
-    <ReportBoundary>
+    <QueryBoundary
+      key={day}
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.analytics.loadError)}
+    >
       <RecentActivity />
-    </ReportBoundary>
+    </QueryBoundary>
   )
 }
 

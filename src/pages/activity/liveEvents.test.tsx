@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { handleSiteLiveEventsList } from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -54,9 +55,10 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   await screen.getByText('Invalid identity token').click()
   await expect.element(screen.getByText('request-one', { exact: false })).toBeVisible()
   const live = screen.getByRole('switch')
-  await live.click()
+  live.element<HTMLInputElement>().focus()
+  await userEvent.keyboard(' ')
   await expect.element(live).not.toBeChecked()
   await expect.element(screen.getByText('"visitorId"', { exact: false })).toBeVisible()
-  await live.click()
+  await userEvent.keyboard(' ')
   await expect.element(live).toBeChecked()
 })
