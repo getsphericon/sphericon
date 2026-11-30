@@ -116,8 +116,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// Whether a Connection without mcp:send wrote the Event (ADR 0132) says what the Event may start,
 	// nothing about the person. email_run_at orders suppression evidence by the linked send time
 	// (exported on the Outbound message), or the Event's own occurred_at (ADR 0186).
+	// PrunedMessageTracking preserves a machine open's eligibility for Broadcast statistics
+	// after message retention. It controls how the report aggregates a retained Event.
 	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
-		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
+		event.FieldMachine, event.FieldPrunedMessageTracking, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
