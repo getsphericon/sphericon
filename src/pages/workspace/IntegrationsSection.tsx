@@ -466,26 +466,28 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
       </Group>
       <ProviderInstructions channel={channelFilter} />
 
-      <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <IntegrationsList
-          workspaceId={workspaceId}
-          channelFilter={channelFilter}
-          canManage={canManageIntegrations}
-          onMakeDefault={(record) =>
-            defaultMutation.mutate({
-              path: { workspaceId, id: record.id },
-              body: { revision: record.revision, isDefault: true },
-            })
-          }
-          onEditLimits={setEditing}
-          onInbound={setInbound}
-          onDelete={(record) => deleteIntegration(record.id, record.name)}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.integrations.loadError)}
+        >
+          <IntegrationsList
+            workspaceId={workspaceId}
+            channelFilter={channelFilter}
+            canManage={canManageIntegrations}
+            onMakeDefault={(record) =>
+              defaultMutation.mutate({
+                path: { workspaceId, id: record.id },
+                body: { revision: record.revision, isDefault: true },
+              })
+            }
+            onEditLimits={setEditing}
+            onInbound={setInbound}
+            onDelete={(record) => deleteIntegration(record.id, record.name)}
+          />
+        </QueryBoundary>
+      </Stack>
       {canManageIntegrations ? (
         <Modal
           opened={createOpened}

@@ -51,7 +51,7 @@ export function FailedEnrollments({
             }).queryKey
           }
         />
-        <Table.ScrollContainer minWidth={420}>
+        <Table.ScrollContainer mt="md" minWidth={420}>
           <Table>
             <Table.Thead>
               <Table.Tr>

@@ -79,7 +79,9 @@ export function ActivityPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.activity.title)}</Title>
+      <Title order={1} mb="md">
+        {t(($) => $.activity.title)}
+      </Title>
       <Group gap="xs" wrap="nowrap">
         <Switch
           label={t(($) => $.activity.live)}

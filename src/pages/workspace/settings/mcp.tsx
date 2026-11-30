@@ -95,15 +95,17 @@ function ConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource })
           ? t(($) => $.settings.connections.descriptionManager)
           : t(($) => $.settings.connections.description)}
       </Text>
-      <TableActions
-        queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
-      />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.connections.loadError)}
-      >
-        <ConnectionsTable workspaceId={workspace.id} />
-      </QueryBoundary>
+      <Stack>
+        <TableActions
+          queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
+        />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.connections.loadError)}
+        >
+          <ConnectionsTable workspaceId={workspace.id} />
+        </QueryBoundary>
+      </Stack>
     </Box>
   )
 }

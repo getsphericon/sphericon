@@ -180,18 +180,20 @@ export function ApiKeysSection({
         ) : null}
       </Group>
 
-      <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.tokens.loadError)}
-      >
-        <ApiKeysTable
-          workspaceId={workspaceId}
-          canManage={canManage}
-          onRename={openRename}
-          onRevoke={onRevoke}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.tokens.loadError)}
+        >
+          <ApiKeysTable
+            workspaceId={workspaceId}
+            canManage={canManage}
+            onRename={openRename}
+            onRevoke={onRevoke}
+          />
+        </QueryBoundary>
+      </Stack>
 
       <Modal
         opened={renaming !== null}

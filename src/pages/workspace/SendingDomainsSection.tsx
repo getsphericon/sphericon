@@ -167,22 +167,26 @@ export function SendingDomainsSection({
         {t(($) => $.settings.sendingDomains.description)}
       </Text>
 
-      <TableActions queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-      >
-        <SendingDomainsTable
-          workspaceId={workspaceId}
-          canEdit={canEdit}
-          recordsId={recordsId}
-          onShowRecords={setRecordsId}
-          onCloseRecords={() => setRecordsId(null)}
-          verifying={verifyMutation.isPending}
-          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-          onDelete={(record) => deleteDomain(record.id, record.domain)}
+      <Stack>
+        <TableActions
+          queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey}
         />
-      </QueryBoundary>
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+        >
+          <SendingDomainsTable
+            workspaceId={workspaceId}
+            canEdit={canEdit}
+            recordsId={recordsId}
+            onShowRecords={setRecordsId}
+            onCloseRecords={() => setRecordsId(null)}
+            verifying={verifyMutation.isPending}
+            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+            onDelete={(record) => deleteDomain(record.id, record.domain)}
+          />
+        </QueryBoundary>
+      </Stack>
 
       <Modal
         opened={addOpened}

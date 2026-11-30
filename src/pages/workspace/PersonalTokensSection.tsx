@@ -173,13 +173,17 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
           ? t(($) => $.settings.personalTokens.descriptionManager)
           : t(($) => $.settings.personalTokens.description)}
       </Text>
-      <TableActions queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.personalTokens.loadError)}
-      >
-        <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
-      </QueryBoundary>
+      <Stack>
+        <TableActions
+          queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}
+        />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.personalTokens.loadError)}
+        >
+          <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
+        </QueryBoundary>
+      </Stack>
       <Modal
         opened={createOpened}
         onClose={closeCreate}
