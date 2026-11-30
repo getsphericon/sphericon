@@ -16,16 +16,34 @@ export function ContactImportUploadPage() {
   const { t } = useTranslation()
   const { workspaceId } = importRoute.useParams()
   const navigate = useNavigate()
-  const [file, setFile] = useState<File | null>(null)
-  const upload = useMutation({
-    ...siteContactImportsUploadMutation(),
-    onSuccess: (imp) =>
-      void navigate({ to: importPageRoute.to, params: { workspaceId, importId: imp.id } }),
-  })
-
   return (
     <Stack maw={640}>
       <Title order={1}>{t(($) => $.contactImports.uploadTitle)}</Title>
+      <ContactImportUpload
+        workspaceId={workspaceId}
+        onUploaded={(importId) =>
+          void navigate({ to: importPageRoute.to, params: { workspaceId, importId } })
+        }
+      />
+    </Stack>
+  )
+}
+
+export function ContactImportUpload({
+  workspaceId,
+  onUploaded,
+}: {
+  workspaceId: string
+  onUploaded: (importId: string) => void
+}) {
+  const { t } = useTranslation()
+  const [file, setFile] = useState<File | null>(null)
+  const upload = useMutation({
+    ...siteContactImportsUploadMutation(),
+  })
+
+  return (
+    <Stack>
       <Text c="dimmed">{t(($) => $.contactImports.uploadDescription)}</Text>
       <FileInput
         label={t(($) => $.contactImports.file)}
@@ -45,7 +63,10 @@ export function ContactImportUploadPage() {
         loading={upload.isPending}
         onClick={() => {
           if (file !== null) {
-            upload.mutate({ path: { workspaceId }, body: file })
+            upload.mutate(
+              { path: { workspaceId }, body: file },
+              { onSuccess: (imp) => onUploaded(imp.id) },
+            )
           }
         }}
       >

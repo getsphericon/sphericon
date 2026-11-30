@@ -1,15 +1,24 @@
 import { Box } from '@mantine/core'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
+  handleSiteContactImportsGet,
+  handleSiteContactImportsUpload,
   handleSiteContactsList,
   handleSiteTagsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { page, TIMESTAMPS, testId, workspace, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
+import {
+  contactImport,
+  page,
+  TIMESTAMPS,
+  testId,
+  workspace,
+  NO_CONTACT_FIELDS,
+} from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -27,11 +36,31 @@ beforeEach(() => {
   )
 })
 
-test('offers the import to a Member holding contacts:import', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+test('uploads a CSV and shows its result in a dialog over the filtered list', async () => {
+  const imp = contactImport({ state: 'done' })
+  worker.use(
+    handleSiteContactsList({ body: page([], 0) }),
+    handleSiteContactImportsUpload(() => HttpResponse.json(imp)),
+    handleSiteContactImportsGet(() => HttpResponse.json(imp)),
+  )
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { tag: 'vip' }),
+  )
 
-  await expect.element(screen.getByRole('link', { name: 'Import contacts' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Import contacts' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
+  const upload = dialog.getByRole('button', { name: 'Upload' })
+  await expect.element(upload).toBeDisabled()
+  await userEvent.upload(
+    screen.container.querySelector('input[type="file"]') ?? document.body,
+    new File(['email\nann@example.com'], 'contacts.csv', { type: 'text/csv' }),
+  )
+  await upload.click()
+  await expect.element(dialog.getByText('Done', { exact: true })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(router.state.location.search).toEqual({ tag: 'vip' })
 })
 
 // Opens a column's filter: the button in its header, named by what it filters.

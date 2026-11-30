@@ -1,7 +1,7 @@
-import { Button, CloseButton, Group, Menu, Stack, Text } from '@mantine/core'
+import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconSearch } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,17 +13,17 @@ import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteContactsListOptions,
+  siteContactsListQueryKey,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteTagsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
@@ -31,6 +31,8 @@ import { contactFullName, contactIdentifier, contactName } from '../../utils/con
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { ContactImportDetails } from './importPage.tsx'
+import { ContactImportUpload } from './importUpload.tsx'
 import { ContactCreateModal } from './resource.tsx'
 
 // The Workspace's Tags to filter by (the first hundred). The Tag in the URL is always an option, so a link to a Tag
@@ -95,10 +97,11 @@ function CountryFilter({
 }
 
 export function ContactsListPage() {
+  const queryClient = useQueryClient()
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
-  const { email, tag, country, page } = contactsRoute.useSearch()
+  const { email, tag, country, page, importId } = contactsRoute.useSearch()
   const navigate = useNavigate({ from: contactsRoute.fullPath })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -123,6 +126,8 @@ export function ContactsListPage() {
   const applySearch = useDebouncedCallback((value: string) => {
     setFilter({ email: value.trim() || undefined })
   }, 300)
+  const showImport = (next: string | undefined) =>
+    void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
   const filtered = Boolean(email || tag || country)
   const clearDraft = () => {
     applySearch.cancel()
@@ -135,6 +140,26 @@ export function ContactsListPage() {
 
   return (
     <Stack flex={1}>
+      <Modal
+        opened={Boolean(importId)}
+        onClose={() => {
+          showImport(undefined)
+          if (importId && importId !== 'new') {
+            void queryClient.invalidateQueries({
+              queryKey: siteContactsListQueryKey({ path: { workspaceId } }),
+            })
+          }
+        }}
+        size={importId === 'new' ? 'md' : 'xl'}
+        title={t(($) => $.contactImports.uploadTitle)}
+      >
+        {importId &&
+          (importId === 'new' ? (
+            <ContactImportUpload workspaceId={workspaceId} onUploaded={showImport} />
+          ) : (
+            <ContactImportDetails workspaceId={workspaceId} importId={importId} />
+          ))}
+      </Modal>
       <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
         workspaceId={workspaceId}
@@ -163,9 +188,9 @@ export function ContactsListPage() {
           actions: (
             <Group gap="xs">
               {can(workspace, 'contacts:import') ? (
-                <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
+                <Button variant="default" onClick={() => showImport('new')}>
                   {t(($) => $.contacts.importContacts)}
-                </ButtonLink>
+                </Button>
               ) : null}
               <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
             </Group>
