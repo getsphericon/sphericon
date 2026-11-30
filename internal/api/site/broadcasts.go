@@ -65,9 +65,7 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 	res := mapper.BroadcastDetailToResource(v.Broadcast)
 	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
 	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
-	res.Stats = mapper.BroadcastDetailStatsToResource(mapper.BroadcastStatsToResource(v.Stats.Figures()))
-	res.Stats.MachineOpenedCount = mapper.MachineOpenedCount(v.MachineOpens.MachineOpenedCount)
-	res.Stats.EventsRetentionDays = narrow.Int32(v.MachineOpens.EventsRetentionDays)
+	res.Stats = mapper.BroadcastDetailStatsToResource(v.DetailFigures())
 	return &res, nil
 }
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -114,6 +115,7 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 			n, err := acmeScope.Broadcast().Update().
 				Where(broadcast.ID(fixtures.BroadcastScheduledID), broadcast.StatusEQ(broadcast.StatusScheduled)).
 				SetStatus(broadcast.StatusSending).
+				SetSendingStartedAt(time.Now()).
 				Save(ctx)
 			require.NoError(t, err)
 			return n

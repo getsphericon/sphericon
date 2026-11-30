@@ -17,6 +17,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
@@ -217,7 +219,12 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			if ids, err = r.unchecked.RecipientsOf(ctx, ts, id, r.batch); err != nil || len(ids) == 0 {
 				return err
 			}
-			if deleted, err = r.pruneBroadcastMessages(ctx, ts, id, ids, 0); err != nil {
+			msgs, err := r.messages.TakeOfRecipients(ctx, ts, ids)
+			if err != nil {
+				return err
+			}
+			deleted = len(msgs)
+			if err := r.markMachineOpens(ctx, ts, id, msgs); err != nil {
 				return err
 			}
 			return r.unchecked.DeleteRecipients(ctx, ts, ids)
@@ -236,9 +243,12 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 		}
 		var n int
 		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
-			var err error
-			n, err = r.pruneBroadcastMessages(ctx, ts, id, nil, r.batch)
-			return err
+			msgs, err := r.messages.TakeOfBroadcast(ctx, ts, id, r.batch)
+			if err != nil {
+				return err
+			}
+			n = len(msgs)
+			return r.markMachineOpens(ctx, ts, id, msgs)
 		})
 		if err != nil {
 			return total, err
@@ -300,21 +310,13 @@ func (r *run) testReceipts(ctx context.Context) (int, error) {
 	}
 }
 
-func (r *run) pruneBroadcastMessages(ctx context.Context, ts *ent.Scoped, broadcastID int64, recipients []int64, limit int) (int, error) {
-	msgs, err := r.messages.TakeOfBroadcast(ctx, ts, outboundmessagesunchecked.BroadcastBatch{BroadcastID: broadcastID, RecipientIDs: recipients, Limit: limit})
-	if err != nil {
-		return 0, err
+// markMachineOpens copies the tracking of the Broadcast's messages deleted in ts onto their machine
+// opens, so the machine count keeps its tracked cohort without the rows (ADR 0189).
+func (r *run) markMachineOpens(ctx context.Context, ts *ent.Scoped, broadcastID int64, msgs []*ent.OutboundMessage) error {
+	tracked, untracked := lo.FilterReject(msgs, func(msg *ent.OutboundMessage, _ int) bool { return outboundmessages.IsTracked(msg) })
+	ids := func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID }
+	if err := r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, lo.Map(tracked, ids), event.PrunedMessageTrackingTracked); err != nil {
+		return err
 	}
-	var included, excluded []int64
-	for _, msg := range msgs {
-		if outboundmessages.IsTracked(msg) {
-			included = append(included, msg.ID)
-		} else {
-			excluded = append(excluded, msg.ID)
-		}
-	}
-	if err := r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, included, event.PrunedMessageTrackingTracked); err != nil {
-		return 0, err
-	}
-	return len(msgs), r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, excluded, event.PrunedMessageTrackingUntracked)
+	return r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, lo.Map(untracked, ids), event.PrunedMessageTrackingUntracked)
 }

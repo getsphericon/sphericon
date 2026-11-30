@@ -97,11 +97,11 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
-	retention time.Duration
-	bus       *events.Bus
-	renderer  *emaildoc.Renderer
-	out       *outboundmessages.Module
-	clicks    *linkclick.Module
+	eventsRetention time.Duration
+	bus             *events.Bus
+	renderer        *emaildoc.Renderer
+	out             *outboundmessages.Module
+	clicks          *linkclick.Module
 	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
 	audiences audiences
 	revenues  *orders.Revenues
@@ -114,8 +114,8 @@ type Module struct {
 // New builds the module. The bus runs a claim and its send job in one transaction; the renderer
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks.
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, retention time.Duration) *Module {
-	return &Module{retention: retention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
+func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, eventsRetention time.Duration) *Module {
+	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

@@ -160,7 +160,8 @@ func TestExternalBroadcastReport(t *testing.T) {
 	assert.EqualValues(t, 400, sr.EventsRetentionDays)
 	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastCancelledID})
 	require.NoError(t, err)
-	assert.True(t, cancelled.MachineOpenedCount.Null, "a finished Broadcast with no surviving message has no known start")
+	require.False(t, cancelled.MachineOpenedCount.Null, "a cancelled Broadcast began sending inside the Event retention")
+	assert.Zero(t, cancelled.MachineOpenedCount.Value.Value)
 }
 
 func TestExternalBroadcastsRequireScopes(t *testing.T) {

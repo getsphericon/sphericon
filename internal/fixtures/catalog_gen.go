@@ -2275,6 +2275,18 @@ const (
 	EventTieSecondEmail = "tie@example.com"
 	// EventTieSecondID is from fixtures/events.
 	EventTieSecondID = 991
+	// EventUmbrellaMachineOpenTrackedAction is from fixtures/events.
+	EventUmbrellaMachineOpenTrackedAction = "email.opened"
+	// EventUmbrellaMachineOpenTrackedEmail is from fixtures/events.
+	EventUmbrellaMachineOpenTrackedEmail = "tracked@umbrella.test"
+	// EventUmbrellaMachineOpenTrackedID is from fixtures/events.
+	EventUmbrellaMachineOpenTrackedID = 60035
+	// EventUmbrellaMachineOpenWithdrawnAction is from fixtures/events.
+	EventUmbrellaMachineOpenWithdrawnAction = "email.opened"
+	// EventUmbrellaMachineOpenWithdrawnEmail is from fixtures/events.
+	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
+	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
+	EventUmbrellaMachineOpenWithdrawnID = 60036
 	// ExpiredTokenID is from fixtures/api_tokens.
 	ExpiredTokenID = 102
 	// ExpiredTokenName is from fixtures/api_tokens.

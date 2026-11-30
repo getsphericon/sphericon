@@ -24,6 +24,31 @@ func RetentionDays(retention time.Duration) int {
 	return 1 + int((retention-1)/(24*time.Hour))
 }
 
+// Horizon is the Event retention seen at one moment: an Event created before its start may be
+// pruned already, so a figure counted from Events is complete only for what began at or after it
+// (ADR 0189). Its zero value keeps Events forever.
+type Horizon struct {
+	since time.Time // zero: Events are kept forever
+}
+
+// HorizonAt is the Horizon of retention (0 or less keeps Events forever) at now.
+func HorizonAt(retention time.Duration, now time.Time) Horizon {
+	if retention <= 0 {
+		return Horizon{}
+	}
+	return Horizon{since: now.Add(-retention)}
+}
+
+// Covers says whether every Event created at or after start is still kept.
+func (h Horizon) Covers(start time.Time) bool {
+	return !start.Before(h.since)
+}
+
+// Kept narrows a query to the Events inside the Horizon, those a prune may not have reached.
+func (h Horizon) Kept() predicate.Event {
+	return event.CreatedAtGTE(h.since)
+}
+
 // PruneEvents deletes analytical Events created more than retention ago, in
 // batches of batchSize, and returns how many it removed. Age is created_at (the
 // insert time), not occurred_at: created_at is never null and is what the table's

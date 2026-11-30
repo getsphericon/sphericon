@@ -2,56 +2,56 @@ import { AreaChart, MatrixChart } from '@mantine/charts'
 import type { MatrixChartCell } from '@mantine/charts'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { FigureConfidence, SiteAnalyticsPoint } from '../generated/site/types.gen.ts'
-import { zWeekday } from '../generated/site/zod.gen.ts'
-import { useFormat } from '../hooks/useFormat.ts'
-import { weekdayName } from '../utils/datetime.ts'
-import { CenteredEmptyState } from './CenteredEmptyState.tsx'
+import type {
+  OpenCount,
+  SiteAnalyticsOpensByHour,
+  SiteAnalyticsPoint,
+} from '../../generated/site/types.gen.ts'
+import { zWeekday } from '../../generated/site/zod.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { weekdayName } from '../../utils/datetime.ts'
+import { CenteredEmptyState } from '../CenteredEmptyState.tsx'
+import { OpenFigure } from './OpenFigure.tsx'
+import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour))
 
-export interface ChartOpen {
-  confidence: FigureConfidence
-  quantity: number
-  confidenceLabel: string
+// The marks of a chart's open figures, each once: a series names the confidence of its points.
+function useMarks() {
+  const label = useOpenFigureConfidence()
+  return (figures: OpenCount[]) => [...new Set(figures.map(({ confidence }) => label(confidence)))]
 }
 
-export function HourChart({
-  total,
-  empty,
-  cells,
-}: {
-  total: ReactNode
-  empty: boolean
-  cells: { hour: number; weekday: number; count: ChartOpen }[]
-}) {
+// OpensByHourChart draws the opens-by-hour report: the hour is the column, the weekday the row,
+// and every cell's label names the confidence of its count.
+export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour }) {
   const { t, i18n } = useTranslation()
-  if (empty) {
+  const label = useOpenFigureConfidence()
+  if (report.opens.value === 0) {
     return (
       <CenteredEmptyState icon={<IconChartBar />} title={t(($) => $.analytics.opensByHour.empty)} />
     )
   }
 
   const days = zWeekday.options.map((key) => weekdayName(key, i18n.language))
-  // A cell of the report as the chart takes it: the hour is the column, the weekday the row. An
-  // hour without opens is an empty cell, drawn in the theme's empty gray rather than the palest blue.
+  // An hour without opens is an empty cell, drawn in the theme's empty gray rather than the
+  // palest blue.
   const labels = new Map<MatrixChartCell, string>()
-  const data = cells.map((cell) => {
+  const data = report.cells.map(({ hour, weekday, opens }) => {
     const point = {
-      x: String(cell.hour),
-      y: days[cell.weekday - 1] ?? '',
-      value: cell.count.quantity || null,
+      x: String(hour),
+      y: days[weekday - 1] ?? '',
+      value: opens.value || null,
     }
     labels.set(
       point,
       t(($) => $.analytics.opensByHour.cell, {
         day: point.y,
         hour: point.x.padStart(2, '0'),
-        count: cell.count.quantity,
-        confidence: cell.count.confidenceLabel,
+        count: opens.value,
+        confidence: label(opens.confidence),
       }),
     )
     return point
@@ -60,7 +60,7 @@ export function HourChart({
   return (
     <Stack gap="xs">
       <Text size="sm">
-        {t(($) => $.analytics.opensByHour.total)} {total}
+        {t(($) => $.analytics.opensByHour.total)} <OpenFigure figure={report.opens} />
       </Text>
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.opensByHour.note)}
@@ -88,18 +88,13 @@ export function HourChart({
   )
 }
 
-export function EngagementChart({
-  points,
-}: {
-  points: (Omit<SiteAnalyticsPoint, 'opened'> & { count: ChartOpen })[]
-}) {
+// EmailEngagementChart draws the analytics series by Report day, its opened series named with
+// the confidence of its counts.
+export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
-  const marks = new Map(points.map(({ count }) => [count.confidence, count.confidenceLabel]))
-  const data = points.map(({ count, ...point }) => ({
-    ...point,
-    [count.confidence]: count.quantity,
-  }))
+  const marks = useMarks()(points.map(({ opened }) => opened))
+  const data = points.map(({ opened, ...point }) => ({ ...point, opened: opened.value }))
   return (
     <AreaChart
       h={260}
@@ -111,11 +106,11 @@ export function EngagementChart({
       curveType="monotone"
       series={[
         { name: 'sent', label: t(($) => $.analytics.series.sent), color: 'blue.6' },
-        ...[...marks].map(([name, mark]) => ({
-          name,
-          label: t(($) => $.analytics.series.opened, { confidence: mark }),
+        {
+          name: 'opened',
+          label: t(($) => $.analytics.series.opened, { confidence: marks.join(', ') }),
           color: 'teal.6',
-        })),
+        },
         {
           name: 'clicked',
           label: t(($) => $.analytics.series.clicked),

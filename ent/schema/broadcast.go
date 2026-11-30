@@ -139,6 +139,8 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its status by its machine")).
 			Optional().
 			Nillable(),
+		// When the Broadcast began sending, set in the write that moves it to sending: the start of
+		// its Event horizon (ADR 0189), which no machine open of it can predate.
 		field.Time("sending_started_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().
@@ -209,12 +211,15 @@ func (Broadcast) Indexes() []ent.Index {
 }
 
 // broadcastTable adds the timestamps a status promises to the enum checks: a scheduled
-// Broadcast has its time, a sent one its sent_at, a failed one its failed_at, a cancelled one its
-// cancelled_at (each set in the write that moves the status). It also checks that the content is exactly the Channel's.
+// Broadcast has its time, one that began sending its sending_started_at (every status past
+// scheduled is reached through sending), a sent one its sent_at, a failed one its failed_at, a
+// cancelled one its cancelled_at (each set in the write that moves the status). It also checks
+// that the content is exactly the Channel's.
 func broadcastTable() entsql.Annotation {
 	a := TableWithEnumChecks("broadcasts", Broadcast{}.Fields())
 	a.Checks["broadcasts_content_check"] = variantCheck("channel", broadcastContents)
 	a.Checks["broadcasts_scheduled_at_check"] = "status <> 'scheduled' OR scheduled_at IS NOT NULL"
+	a.Checks["broadcasts_sending_started_at_check"] = "status IN ('draft', 'scheduled') OR sending_started_at IS NOT NULL"
 	a.Checks["broadcasts_sent_at_check"] = "status <> 'sent' OR sent_at IS NOT NULL"
 	a.Checks["broadcasts_failed_at_check"] = "status <> 'failed' OR failed_at IS NOT NULL"
 	a.Checks["broadcasts_cancelled_at_check"] = "status <> 'cancelled' OR cancelled_at IS NOT NULL"

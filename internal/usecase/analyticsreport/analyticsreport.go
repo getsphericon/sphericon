@@ -110,21 +110,21 @@ type Point struct {
 
 // UseCase computes Overviews.
 type UseCase struct {
-	clicks    *linkclick.Module
-	now       func() time.Time
-	retention time.Duration
-	revenues  *orders.Revenues
+	clicks          *linkclick.Module
+	now             func() time.Time
+	eventsRetention time.Duration
+	revenues        *orders.Revenues
 }
 
-// New builds the use case over the count of the Link clicks and the Instance clock, with retention the Event retention it reports
+// New builds the use case over the count of the Link clicks and the Instance clock, with eventsRetention the Event retention it reports
 // (config.EventsRetention): the age past which Events are deleted, 0 when they are kept forever.
-func New(clicks *linkclick.Module, now func() time.Time, retention time.Duration) *UseCase {
-	return &UseCase{clicks: clicks, now: now, retention: retention, revenues: orders.NewRevenues()}
+func New(clicks *linkclick.Module, now func() time.Time, eventsRetention time.Duration) *UseCase {
+	return &UseCase{clicks: clicks, now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues()}
 }
 
 // RetentionDays is the Event retention in whole days, which a report over history states next
 // to its figures.
-func (m *UseCase) RetentionDays() int { return events.RetentionDays(m.retention) }
+func (m *UseCase) RetentionDays() int { return events.RetentionDays(m.eventsRetention) }
 
 // days is the trailing Report-day window of w days for the Workspace behind s, read in its
 // time zone; every report of the use case cuts its window here.
@@ -186,7 +186,7 @@ func (m *UseCase) periodOf(ctx context.Context, s *ent.Scoped, w reportday.Windo
 		return Period{}, err
 	}
 	email.EventsRetentionDays = m.RetentionDays()
-	if m.retention <= 0 || !w.Since.Before(now.Add(-m.retention)) {
+	if events.HorizonAt(m.eventsRetention, now).Covers(w.Since) {
 		n, err := machineOpenedCount(ctx, s, w)
 		if err != nil {
 			return Period{}, err

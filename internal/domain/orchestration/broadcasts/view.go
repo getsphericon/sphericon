@@ -31,6 +31,18 @@ type View struct {
 	Unsent       *int
 }
 
+// DetailFigures are the figures of a Broadcast's own read: its Figures and the machine count beside
+// them, which no list reads (ADR 0189).
+type DetailFigures struct {
+	Figures
+	MachineOpens
+}
+
+// DetailFigures are the View's figures as its Get answers them.
+func (v View) DetailFigures() DetailFigures {
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens}
+}
+
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
 // cost queries the row alone does not, so only a surface whose contract shows them calls Views, and
 // one that shows the row calls the Module.

@@ -3,7 +3,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { OpenFigure } from '../../components/OpenFigure.tsx'
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -126,7 +126,7 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
     const clicked = formatPercent(b.stats.clickRate)
     return (
       <>
-        {t(($) => $.overview.sends.sentDetailNoOpens, { date, clicked })}
+        {t(($) => $.overview.sends.sentDetail, { date, clicked })}
         {b.stats.openRate !== null && (
           <>
             {' '}

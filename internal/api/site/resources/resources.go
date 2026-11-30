@@ -178,7 +178,6 @@ import (
 // goverter:extend openCount
 // goverter:extend nilOpenCount
 // goverter:extend nilOpenRate
-// goverter:extend keepOpenRate
 // goverter:extend openRate
 // goverter:extend nilInt32
 // goverter:extend nilFloat32
@@ -429,7 +428,6 @@ type Converter interface {
 	// goverter:ignore Stats Progress Warnings Recipients Unsent
 	// goverter:map . Content | broadcastContent
 	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
-	MachineOpenedCount(source *int) siteapi.NilOpenCount
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
@@ -457,9 +455,28 @@ type Converter interface {
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
-	// goverter:skipCopySameType yes
-	// goverter:ignore MachineOpenedCount EventsRetentionDays
-	BroadcastDetailStatsToResource(source siteapi.SiteBroadcastStats) siteapi.SiteBroadcastDetailStats
+	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
+	// the machine count beside them, which no list reads (ADR 0189).
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Bounced BouncedCount
+	// goverter:map Figures.Complained ComplainedCount
+	// goverter:map Figures.Captured CapturedCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
+	BroadcastDetailStatsToResource(source broadcasts.DetailFigures) siteapi.SiteBroadcastDetailStats
 
 	// goverter:map Processed ProcessedCount
 	// goverter:map Remaining RemainingCount
@@ -1183,10 +1200,6 @@ func nilOpenCount(v *int) siteapi.NilOpenCount {
 func nilOpenRate(v *float32) siteapi.NilOpenRate {
 	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
 }
-
-// keepOpenRate copies the already-mapped value into detail stats. A null rate has
-// no confidence to convert (the channel measures no opens).
-func keepOpenRate(v siteapi.NilOpenRate) siteapi.NilOpenRate { return v }
 
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) siteapi.NilInt32 {

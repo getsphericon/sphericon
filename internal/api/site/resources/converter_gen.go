@@ -842,35 +842,45 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) site
 	}
 	return siteapiBroadcastChannel
 }
-func (c *ConverterImpl) BroadcastDetailStatsToResource(source site.SiteBroadcastStats) site.SiteBroadcastDetailStats {
+func (c *ConverterImpl) BroadcastDetailStatsToResource(source broadcasts.DetailFigures) site.SiteBroadcastDetailStats {
 	var siteapiSiteBroadcastDetailStats site.SiteBroadcastDetailStats
-	siteapiSiteBroadcastDetailStats.RecipientsTotal = source.RecipientsTotal
-	siteapiSiteBroadcastDetailStats.SentCount = source.SentCount
-	siteapiSiteBroadcastDetailStats.SkippedCount = source.SkippedCount
-	siteapiSiteBroadcastDetailStats.SkippedByReason = source.SkippedByReason
-	siteapiSiteBroadcastDetailStats.WaitingByCause = source.WaitingByCause
-	siteapiSiteBroadcastDetailStats.SingleZoneCount = c.siteapiNilInt32ToSiteapiNilInt32(source.SingleZoneCount)
-	siteapiSiteBroadcastDetailStats.FailedCount = source.FailedCount
-	siteapiSiteBroadcastDetailStats.PendingCount = source.PendingCount
-	siteapiSiteBroadcastDetailStats.CancelledCount = source.CancelledCount
-	siteapiSiteBroadcastDetailStats.OpenedCount = source.OpenedCount
-	siteapiSiteBroadcastDetailStats.ClickedCount = source.ClickedCount
-	siteapiSiteBroadcastDetailStats.UntrackedCount = source.UntrackedCount
-	siteapiSiteBroadcastDetailStats.UnsubscribedCount = source.UnsubscribedCount
-	siteapiSiteBroadcastDetailStats.DeliveredCount = c.siteapiNilInt32ToSiteapiNilInt32(source.DeliveredCount)
-	siteapiSiteBroadcastDetailStats.UndeliveredCount = c.siteapiNilInt32ToSiteapiNilInt32(source.UndeliveredCount)
-	siteapiSiteBroadcastDetailStats.BouncedCount = c.siteapiNilInt32ToSiteapiNilInt32(source.BouncedCount)
-	siteapiSiteBroadcastDetailStats.ComplainedCount = c.siteapiNilInt32ToSiteapiNilInt32(source.ComplainedCount)
-	siteapiSiteBroadcastDetailStats.CapturedCount = c.siteapiNilInt32ToSiteapiNilInt32(source.CapturedCount)
-	siteapiSiteBroadcastDetailStats.DeliveryRate = source.DeliveryRate
-	siteapiSiteBroadcastDetailStats.OpenRate = keepOpenRate(source.OpenRate)
-	siteapiSiteBroadcastDetailStats.ClickRate = source.ClickRate
-	siteapiSiteBroadcastDetailStats.ClickToOpenRate = keepOpenRate(source.ClickToOpenRate)
-	siteapiSiteBroadcastDetailStats.UnsubscribeRate = source.UnsubscribeRate
-	siteapiSiteBroadcastDetailStats.FailureRate = source.FailureRate
-	siteapiSiteBroadcastDetailStats.Revenue = source.Revenue
-	// siteapiSiteBroadcastDetailStats.MachineOpenedCount: ignore
-	// siteapiSiteBroadcastDetailStats.EventsRetentionDays: ignore
+	siteapiSiteBroadcastDetailStats.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteBroadcastDetailStats.SentCount = count(source.Figures.Sent)
+	siteapiSiteBroadcastDetailStats.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteBroadcastDetailStats.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteBroadcastDetailStats.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteBroadcastDetailStats.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteBroadcastDetailStats.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteBroadcastDetailStats.SingleZoneCount = nilInt32(source.Figures.SingleZone)
+	siteapiSiteBroadcastDetailStats.FailedCount = count(source.Figures.Failed)
+	siteapiSiteBroadcastDetailStats.PendingCount = count(source.Figures.Pending)
+	siteapiSiteBroadcastDetailStats.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteBroadcastDetailStats.OpenedCount = nilOpenCount(source.Figures.Opened)
+	siteapiSiteBroadcastDetailStats.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteBroadcastDetailStats.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteBroadcastDetailStats.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteBroadcastDetailStats.DeliveredCount = nilInt32(source.Figures.Delivered)
+	siteapiSiteBroadcastDetailStats.UndeliveredCount = nilInt32(source.Figures.Undelivered)
+	siteapiSiteBroadcastDetailStats.BouncedCount = nilInt32(source.Figures.Bounced)
+	siteapiSiteBroadcastDetailStats.ComplainedCount = nilInt32(source.Figures.Complained)
+	siteapiSiteBroadcastDetailStats.CapturedCount = nilInt32(source.Figures.Captured)
+	siteapiSiteBroadcastDetailStats.DeliveryRate = nilFloat32(source.Figures.DeliveryRate)
+	siteapiSiteBroadcastDetailStats.OpenRate = nilOpenRate(source.Figures.OpenRate)
+	siteapiSiteBroadcastDetailStats.ClickRate = source.Figures.ClickRate
+	siteapiSiteBroadcastDetailStats.ClickToOpenRate = nilOpenRate(source.Figures.ClickToOpenRate)
+	siteapiSiteBroadcastDetailStats.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteBroadcastDetailStats.FailureRate = source.Figures.FailureRate
+	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Figures.Revenue)
+	siteapiSiteBroadcastDetailStats.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
+	siteapiSiteBroadcastDetailStats.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	return siteapiSiteBroadcastDetailStats
 }
 func (c *ConverterImpl) BroadcastDetailToResource(source *ent.Broadcast) site.SiteBroadcastDetail {
@@ -2442,9 +2452,6 @@ func (c *ConverterImpl) LiveEventsListPage(source pagination.Page[*ent.TrackingA
 	siteapiSiteLiveEventsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteLiveEventsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteLiveEventsListOK
-}
-func (c *ConverterImpl) MachineOpenedCount(source *int) site.NilOpenCount {
-	return nilOpenCount(source)
 }
 func (c *ConverterImpl) MailFromRecordToResource(source sendingdomains.MailFromRecord) site.MailFromRecord {
 	var siteapiMailFromRecord site.MailFromRecord
@@ -4630,12 +4637,6 @@ func (c *ConverterImpl) setupchecklistStepsToSiteapiSiteSetupSteps(source setupc
 	siteapiSiteSetupSteps.Contact = c.SetupStepStatusToResource(source.Contact)
 	siteapiSiteSetupSteps.SentEmail = c.SetupStepStatusToResource(source.SentEmail)
 	return siteapiSiteSetupSteps
-}
-func (c *ConverterImpl) siteapiNilInt32ToSiteapiNilInt32(source site.NilInt32) site.NilInt32 {
-	var siteapiNilInt32 site.NilInt32
-	siteapiNilInt32.Value = source.Value
-	siteapiNilInt32.Null = source.Null
-	return siteapiNilInt32
 }
 func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source workspaces.ConfirmationEmailDefaults) site.SiteConfirmationEmailDefaults {
 	var siteapiSiteConfirmationEmailDefaults site.SiteConfirmationEmailDefaults

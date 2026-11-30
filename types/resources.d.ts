@@ -1936,7 +1936,6 @@ export default interface Resources {
     },
     "openFigure": {
       "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
-      "historicalTrackingUnavailable": "Historical tracking information is unavailable.",
       "low": "Low confidence",
       "machineOpens": "Machine opens",
       "retainedDays": "Events retained for {{count, number}} day." | "Events retained for {{count, number}} days.",
@@ -2069,7 +2068,7 @@ export default interface Resources {
         "loadError": "Failed to load what is going out",
         "scheduledFor": "Scheduled for {{date}}",
         "sending": "Sending: {{sent, number}} of {{total, number}}",
-        "sentDetailNoOpens": "Sent {{date}}: {{clicked}} clicked",
+        "sentDetail": "Sent {{date}}: {{clicked}} clicked",
         "title": "Sends",
         "upcomingEmpty": "Nothing is sending or scheduled.",
         "upcomingTitle": "Sending and scheduled"

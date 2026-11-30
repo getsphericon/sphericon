@@ -1859,7 +1859,7 @@ export type BroadcastReport = {
    */
   openedCount: OpenCount | null;
   /**
-   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, Events from the start of sending may have expired, or historical tracking eligibility is unknown.
+   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired.
    */
   machineOpenedCount: OpenCount | null;
   /**

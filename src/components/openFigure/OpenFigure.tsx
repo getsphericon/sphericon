@@ -1,53 +1,9 @@
 import { Badge, Tooltip } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type {
-  OpenCount,
-  OpenRate,
-  SiteAnalyticsPoint,
-  SiteAnalyticsOpensByHour,
-} from '../generated/site/types.gen.ts'
-import { useFormat } from '../hooks/useFormat.ts'
-import { useOpenFigureConfidence } from '../hooks/useOpenFigureConfidence.ts'
-import type { ChartOpen } from './OpenFigureChart.tsx'
-import { EngagementChart, HourChart } from './OpenFigureChart.tsx'
-
-function useChartOpen() {
-  const label = useOpenFigureConfidence()
-  return ({ value, confidence }: OpenCount): ChartOpen => ({
-    quantity: value,
-    confidence,
-    confidenceLabel: label(confidence),
-  })
-}
-
-export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour }) {
-  const mark = useChartOpen()
-  const cells = report.cells.map(({ hour, weekday, opens }) => ({
-    hour,
-    weekday,
-    count: mark(opens),
-  }))
-  return (
-    <HourChart
-      total={<OpenFigure figure={report.opens} />}
-      empty={report.opens.value === 0}
-      cells={cells}
-    />
-  )
-}
-
-export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] }) {
-  const mark = useChartOpen()
-  return (
-    <EngagementChart
-      points={points.map(({ opened, ...point }) => ({
-        ...point,
-        count: mark(opened),
-      }))}
-    />
-  )
-}
+import type { OpenCount, OpenRate } from '../../generated/site/types.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
 // A comparison shows the earlier figure and the change since, in percentage points for rates.
 export function OpenFigure({

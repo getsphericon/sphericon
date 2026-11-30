@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
-import { MachineOpensLine } from '../../components/MachineOpensLine.tsx'
+import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableActions } from '../../components/TableActions.tsx'

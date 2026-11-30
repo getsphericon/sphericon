@@ -9,7 +9,8 @@ build: [1786, 1787, 1788, 1789, 1790]
 > the click-to-open rate is an open figure; machine opens are a count of messages beside a
 > Broadcast's and the analytics' human opens and a count of Events beside an Automation's, unknown
 > past the Event horizon; the console marks a figure from its `confidence` and warns wherever an
-> editor tests an open.
+> editor tests an open. A Broadcast's horizon starts when it began sending, which the table
+> keeps, and message retention copies its messages' tracking onto their machine opens.
 
 > Amends [[0053-delivery-and-engagement-events-cover-every-send]] (how an open figure is shown) and
 > [[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]] (a resend to those who did not
@@ -97,3 +98,20 @@ open.
   whether a Condition or a matcher tests an open, and every editor reads it. The API saves such a
   test without a warning: an agent learns the confidence from the figures and from the description of
   `email.opened` in the contract.
+
+## Amendment: where the machine count's horizon and cohort live
+
+Built against message retention (ADR 0143) and tracking withdrawal (ADR 0120), two facts the
+machine count needs outlive the rows that hold them, and each is kept in one place.
+
+- **The horizon starts at `sending_started_at`**, set on a Broadcast in the compare-and-swap that
+  moves it to sending. Every status past scheduled is reached through sending, so the table checks
+  that a Broadcast past scheduled has it; no reader falls back to its messages, and freezing writes
+  nothing. Which Events a prune may have reached is one rule of the Event log, the horizon at a
+  moment, that the Broadcast, the analytics and the Automation counts all read.
+- **The cohort survives message retention on the machine opens themselves.** A default turned to
+  `dont_track` withdraws a message's tracking and keeps its Events (ADR 0120), so a machine open
+  outlives the row that says whether it counts. In the transaction that deletes a Broadcast's
+  messages, message retention copies each one's tracking onto its machine open Events, once, and the
+  count reads that copy where the message is gone. An open cannot arrive after its message is gone:
+  the recorder records nothing for a message that is not there.

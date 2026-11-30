@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { openFigure } from '../test/payloads.ts'
-import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { openFigure } from '../../test/payloads.ts'
+import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { OpenFigure } from './OpenFigure.tsx'
 
 test('marks an open rate and explains why it has low confidence', async () => {

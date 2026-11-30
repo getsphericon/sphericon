@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
-import { OpenFigure } from '../../components/OpenFigure.tsx'
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'

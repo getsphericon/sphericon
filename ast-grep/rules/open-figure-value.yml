@@ -1,7 +1,7 @@
 id: open-figure-value
 language: Tsx
 severity: error
-message: "rule 6: an open figure's value is read outside OpenFigure, the one place that shows its confidence (ADR 0189); fix: render the figure through a component of src/components/OpenFigure.tsx"
+message: "rule 6: an open figure's value is read outside src/components/openFigure/, the one place that shows its confidence (ADR 0189); fix: render the figure through a component of that folder"
 utils:
   open-name:
     regex: '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
@@ -77,4 +77,4 @@ files:
   - src/**/*.tsx
 ignores:
   - src/generated/**
-  - src/components/OpenFigure.tsx
+  - src/components/openFigure/**

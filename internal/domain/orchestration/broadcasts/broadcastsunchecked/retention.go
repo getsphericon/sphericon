@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -21,21 +20,6 @@ import (
 // one is there already: a figures row is written once and never recomputed, so a prune cut short
 // and run again keeps the figures it froze before it deleted anything.
 func (m *Module) Freeze(ctx context.Context, s *ent.Scoped, id int64) error {
-	b, err := s.Broadcast().Get(ctx, id)
-	if err != nil {
-		return err
-	}
-	if b.SendingStartedAt == nil {
-		start, err := m.catalogue.SendingStart(ctx, s, b)
-		if err != nil {
-			return err
-		}
-		if start != nil {
-			if err := s.Broadcast().Update().Where(broadcast.ID(id), broadcast.SendingStartedAtIsNil()).SetSendingStartedAt(*start).Exec(ctx); err != nil {
-				return err
-			}
-		}
-	}
 	frozen, err := s.BroadcastFigure().Query().Where(broadcastfigure.BroadcastID(id)).Exist(ctx)
 	if err != nil || frozen {
 		return err

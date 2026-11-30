@@ -17,12 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -293,6 +291,8 @@ func TestAFrozenBroadcastKeepsItsUntrackedCount(t *testing.T) {
 	assert.Equal(t, 1, mix.Clicked)
 }
 
+// Fixtures (events.yml): a privacy proxy opened the tracking mix Broadcast's tracked message and
+// the one whose tracking was withdrawn since; the Broadcast began sending three hours ago.
 func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testing.T) {
 	const retention = 4 * time.Hour
 	clock := testhelper.NewClock(time.Now())
@@ -300,49 +300,22 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	ctx := t.Context()
 	b := testhelper.Module[*broadcasts.Module](env)
 	scope := env.DB.Scoped(fixtures.UmbrellaID)
-	for _, id := range []int64{fixtures.OutboundMessageUmbrellaTrackedID, fixtures.OutboundMessageUmbrellaWithdrawnID, fixtures.OutboundMessageUmbrellaUntrackedID} {
-		require.NoError(t, env.Bus.Publish(ctx, &events.EmailEngagement{Action: systemevent.EmailOpened, Machine: true, WorkspaceID: fixtures.UmbrellaID, BroadcastID: fixtures.BroadcastUmbrellaTrackingMixID, OutboundMessageID: id}))
-	}
-	original := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastUmbrellaTrackingMixID)
-	start := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageUmbrellaTrackedID).CreatedAt
-	read := func() broadcasts.Report {
+	read := func() *int {
 		t.Helper()
 		r, err := b.Report(ctx, scope, fixtures.BroadcastUmbrellaTrackingMixID)
 		require.NoError(t, err)
-		return r
+		return r.MachineOpenedCount
 	}
-	clock.Set(start.Add(retention))
-	assert.Equal(t, new(1), read().MachineOpenedCount)
-	clock.Advance(time.Second)
-	assert.Nil(t, read().MachineOpenedCount, "past the horizon while the message rows still exist")
-	clock.Set(start.Add(retention))
-	_, err := retentionAt(env, time.Hour, 1, clock.Now()).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
-	require.NoError(t, err)
-	saved, err := b.SendingStart(ctx, scope, original)
-	require.NoError(t, err)
-	require.NotNil(t, saved)
-	assert.True(t, start.Equal(*saved), "a reader that fetched the Broadcast before pruning sees its saved start")
-	r := read()
-	assert.Equal(t, new(1), r.MachineOpenedCount, "pruning keeps withdrawn and untracked messages outside the count")
-	assert.Equal(t, 2, r.Untracked)
-	clock.Advance(time.Second)
-	assert.Nil(t, read().MachineOpenedCount, "the frozen Broadcast keeps its original horizon")
-}
+	now := clock.Now()
 
-func TestLegacyMachineOpenOnAMixedFrozenBroadcastIsUnknown(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 0 }))
-	ctx := t.Context()
-	module := testhelper.Module[*broadcasts.Module](env)
-	scope := env.DB.Scoped(fixtures.UmbrellaID)
-	const id = fixtures.BroadcastUmbrellaTrackingMixID
-	pruneMessages(t, env, messagesRetention, past())
-	report, err := module.Report(ctx, scope, id)
+	assert.Equal(t, new(1), read(), "the withdrawn message is outside the tracked cohort")
+	clock.Advance(2 * time.Hour)
+	assert.Nil(t, read(), "past the horizon while the message rows still exist")
+
+	clock.Set(now)
+	_, err := retentionAt(env, time.Hour, 1, now).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
 	require.NoError(t, err)
-	assert.Equal(t, new(0), report.MachineOpenedCount)
-	// This is the state an upgrade finds: a retained Event without its original message
-	// or a record of that message's tracking eligibility at the time of pruning.
-	require.NoError(t, env.Bus.Publish(ctx, &events.EmailEngagement{Action: systemevent.EmailOpened, Machine: true, WorkspaceID: fixtures.UmbrellaID, BroadcastID: id, OutboundMessageID: fixtures.OutboundMessageUmbrellaWithdrawnID}))
-	report, err = module.Report(ctx, scope, id)
-	require.NoError(t, err)
-	assert.Nil(t, report.MachineOpenedCount)
+	assert.Equal(t, new(1), read(), "pruning keeps the withdrawn message outside the count")
+	clock.Advance(2 * time.Hour)
+	assert.Nil(t, read(), "the frozen Broadcast keeps its horizon")
 }

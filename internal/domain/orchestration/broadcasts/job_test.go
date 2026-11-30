@@ -92,7 +92,7 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 func TestAQueuedPlanOfADelayedJobAcrossSendAndRetry(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	at := *d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetStatus(broadcast.StatusSending).ExecX(d.t.Context())
+	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(d.t.Context())
 
 	retry, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
 

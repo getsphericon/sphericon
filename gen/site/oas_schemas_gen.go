@@ -36849,8 +36849,8 @@ type SiteBroadcastDetailStats struct {
 	FailureRate float32 `json:"failureRate"`
 	// Orders credited to the Broadcast and their net revenue (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
-	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, Events
-	// from the start of sending may have expired, or historical tracking eligibility is unknown.
+	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when
+	// Events from the start of sending may have expired.
 	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
 	// How long Events are kept, in whole days. Zero means they are kept forever.
 	EventsRetentionDays int32 `json:"eventsRetentionDays"`

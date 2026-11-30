@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
-import { OpenFigure } from './OpenFigure.tsx'
+import { OpenFigure } from './openFigure/OpenFigure.tsx'
 
 type Figure = number | string | OpenCount | OpenRate
 

@@ -1,10 +1,7 @@
 package external_test
 
 import (
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -310,21 +307,4 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	assert.EqualValues(t, 1, after.UnknownEngagement, "Alice")
 	assert.EqualValues(t, 1, afterNegated.UnknownEngagement, "Alice, under the negation too")
 	assert.Equal(t, all.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
-}
-
-// An API caller can save an open-based Segment. The caveat belongs to the figures and editor.
-func TestExternalSegmentsCreateOpenConditionWithoutWarning(t *testing.T) {
-	env := testhelper.Setup(t)
-	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/segments",
-		strings.NewReader(`{"name":"Openers","condition":`+condition+`}`))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+env.ScopedBearer(t, apitokens.ScopeSegmentsWrite))
-	resp := env.Serve(req)
-	require.Equal(t, http.StatusCreated, resp.Code, resp.Body.String())
-	var body map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &body))
-	assert.JSONEq(t, condition, string(body["condition"]))
-	assert.NotContains(t, body, "warnings")
-	assert.NotContains(t, body, "warning")
 }

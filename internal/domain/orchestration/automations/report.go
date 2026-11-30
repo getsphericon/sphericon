@@ -113,11 +113,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		Machine bool `json:"machine"`
 		Count   int  `json:"count"`
 	}
-	opened := s.Event().Query().Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id))
-	if m.eventsRetention > 0 {
-		opened.Where(event.CreatedAtGTE(m.now().Add(-m.eventsRetention)))
-	}
-	err := opened.GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
+	horizon := events.HorizonAt(m.eventsRetention, m.now())
+	err := s.Event().Query().
+		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id), horizon.Kept()).
+		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
 		return Report{}, err
 	}

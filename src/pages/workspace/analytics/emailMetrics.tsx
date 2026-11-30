@@ -5,8 +5,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
-import { MachineOpensLine } from '../../../components/MachineOpensLine.tsx'
-import { EmailEngagementChart } from '../../../components/OpenFigure.tsx'
+import { MachineOpensLine } from '../../../components/openFigure/MachineOpensLine.tsx'
+import { EmailEngagementChart } from '../../../components/openFigure/OpenFigureChart.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import {
   siteAnalyticsOverviewOptions,

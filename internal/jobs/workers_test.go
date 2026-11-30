@@ -631,7 +631,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	assert.Equal(t, 10*time.Minute, w.Timeout(nil))
 
 	// Fan-out: one recipient job per eligible contact.
-	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetStatus(broadcast.StatusSending).ExecX(ctx)
+	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDraftID})))
 	kinds := e.queued(t)
 	require.NotEmpty(t, kinds)
@@ -655,7 +655,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	assert.Len(t, e.queued(t), before)
 
 	// A resolver failure is a plain error: river retries it, spending an attempt.
-	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).ExecX(ctx)
+	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	failing := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(newMod(e.TestEnv, failingResolver(errors.New("no integration")), time.Now)))
 	err := failing.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastProSegmentID}))
 	require.Error(t, err)

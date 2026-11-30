@@ -36,17 +36,18 @@ func TestAnalyticsCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr) // outside both periods
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	after := overview()
+	after, afterHours := overview(), hours()
 	want := before.Current.Email
 	want.MachineOpenedCount = siteapi.NewNilOpenCount(siteapi.OpenCount{Value: 2, Confidence: siteapi.FigureConfidenceLow})
 	assert.Equal(t, want, after.Current.Email, "only the distinct machine-opened messages in the send cohort change")
 	assert.Equal(t, before.Previous, after.Previous)
 	assert.Equal(t, before.Timeseries, after.Timeseries)
-	assert.Equal(t, beforeHours, hours())
+	assert.Equal(t, beforeHours, afterHours)
 
+	wantOpened := before.Current.Email.OpenedCount.Value + 1
 	hit(t, env, first, personUA, personAddr)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	both := overview()
 	assert.Equal(t, want.MachineOpenedCount, both.Current.Email.MachineOpenedCount)
-	assert.Equal(t, before.Current.Email.OpenedCount.Value+1, both.Current.Email.OpenedCount.Value)
+	assert.Equal(t, wantOpened, both.Current.Email.OpenedCount.Value)
 }

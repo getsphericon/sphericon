@@ -96,7 +96,7 @@ func TestSiteDefaultIntegrationArchiveRefusedWhileLiveWorkUsesIt(t *testing.T) {
 func sendMeridianBroadcasts(t *testing.T, s *ent.Scoped) {
 	t.Helper()
 	for _, id := range []int64{fixtures.BroadcastMeridianScheduledID, fixtures.BroadcastMeridianSendingID} {
-		require.NoError(t, s.Broadcast().UpdateOneID(id).SetStatus(broadcast.StatusSent).SetSentAt(time.Now()).Exec(t.Context()))
+		require.NoError(t, s.Broadcast().UpdateOneID(id).SetStatus(broadcast.StatusSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Exec(t.Context()))
 	}
 }
 
@@ -110,7 +110,7 @@ func TestSiteIntegrationArchiveNamedByALiveBroadcast(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianNamedID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianNamedName}}, usedBy(refused))
 
-	_, err := meridian.Broadcast().UpdateOneID(fixtures.BroadcastMeridianNamedID).SetStatus(broadcast.StatusSent).SetSentAt(time.Now()).Save(ctx)
+	_, err := meridian.Broadcast().UpdateOneID(fixtures.BroadcastMeridianNamedID).SetStatus(broadcast.StatusSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
 	require.NoError(t, deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianNamedID))
 }

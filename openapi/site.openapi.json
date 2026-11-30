@@ -23727,7 +23727,7 @@
               }
             ],
             "nullable": true,
-            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, Events from the start of sending may have expired, or historical tracking eligibility is unknown."
+            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired."
           },
           "eventsRetentionDays": {
             "type": "integer",

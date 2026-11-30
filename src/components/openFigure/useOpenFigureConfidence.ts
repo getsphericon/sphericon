@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { FigureConfidence } from '../generated/site/types.gen.ts'
+import { FigureConfidence } from '../../generated/site/types.gen.ts'
 
 export function useOpenFigureConfidence() {
   const { t } = useTranslation()

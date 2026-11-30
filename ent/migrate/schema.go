@@ -5091,16 +5091,17 @@ func init() {
 		Table: "broadcasts",
 	}
 	BroadcastsTable.Annotation.Checks = map[string]string{
-		"broadcasts_cancelled_at_check":      "status <> 'cancelled' OR cancelled_at IS NOT NULL",
-		"broadcasts_channel_check":           "channel IN ('email', 'telegram', 'sms')",
-		"broadcasts_condition_check":         "jsonb_typeof(condition) = 'object'",
-		"broadcasts_condition_entries_check": "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
-		"broadcasts_content_check":           "(channel = 'email' AND subject IS NOT NULL AND body IS NOT NULL AND text IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL) OR (channel = 'telegram' AND text IS NOT NULL AND buttons IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL) OR (channel = 'sms' AND text IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL)",
-		"broadcasts_failed_at_check":         "status <> 'failed' OR failed_at IS NOT NULL",
-		"broadcasts_hold_reason_check":       "hold_reason IN ('workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'unverified_domain', 'provider_stopped', 'provider_refused')",
-		"broadcasts_scheduled_at_check":      "status <> 'scheduled' OR scheduled_at IS NOT NULL",
-		"broadcasts_sent_at_check":           "status <> 'sent' OR sent_at IS NOT NULL",
-		"broadcasts_status_check":            "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
+		"broadcasts_cancelled_at_check":       "status <> 'cancelled' OR cancelled_at IS NOT NULL",
+		"broadcasts_channel_check":            "channel IN ('email', 'telegram', 'sms')",
+		"broadcasts_condition_check":          "jsonb_typeof(condition) = 'object'",
+		"broadcasts_condition_entries_check":  "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
+		"broadcasts_content_check":            "(channel = 'email' AND subject IS NOT NULL AND body IS NOT NULL AND text IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL) OR (channel = 'telegram' AND text IS NOT NULL AND buttons IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL) OR (channel = 'sms' AND text IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL)",
+		"broadcasts_failed_at_check":          "status <> 'failed' OR failed_at IS NOT NULL",
+		"broadcasts_hold_reason_check":        "hold_reason IN ('workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'unverified_domain', 'provider_stopped', 'provider_refused')",
+		"broadcasts_scheduled_at_check":       "status <> 'scheduled' OR scheduled_at IS NOT NULL",
+		"broadcasts_sending_started_at_check": "status IN ('draft', 'scheduled') OR sending_started_at IS NOT NULL",
+		"broadcasts_sent_at_check":            "status <> 'sent' OR sent_at IS NOT NULL",
+		"broadcasts_status_check":             "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
 	}
 	BroadcastAuthorsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastAuthorsTable.ForeignKeys[1].RefTable = UsersTable
