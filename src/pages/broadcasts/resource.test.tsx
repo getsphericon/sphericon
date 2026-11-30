@@ -101,7 +101,7 @@ const INTEGRATIONS = [
 ]
 
 const WORKSPACE = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
 })
 
 // The form reads the Workspace for its Send cap; this one has none, so nothing is counted.

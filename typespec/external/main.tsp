@@ -4,6 +4,7 @@ import "@typespec/openapi";
 import "@typespec/versioning";
 
 import "../common/scalars.tsp";
+import "../common/postal-address.tsp";
 import "../common/audit.tsp";
 import "../common/system-events.tsp";
 import "../common/money.tsp";

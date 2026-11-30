@@ -345,7 +345,7 @@ function holding(permissions: Permission[]) {
   return handleSiteWorkspacesList({
     body: [
       workspacePayload({
-        postalAddress: '',
+        postalAddress: null,
         permissions,
         role: 'member',
         createdAt: NOW,

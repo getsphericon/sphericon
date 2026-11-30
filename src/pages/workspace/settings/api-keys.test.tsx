@@ -17,7 +17,7 @@ import { worker } from '../../../test/worker.ts'
 import { ApiKeysPage } from './api-keys.tsx'
 
 const workspace = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
   permissions: ['tokens:manage' as const],
 })
 

@@ -47,6 +47,7 @@ const ofWorkspace =
 export const GeneralEditForm = defineEditForm({
   editorId: 'workspaceGeneralEditor',
   schema: generalSchema,
+  refusalField: (path) => path,
   Form: GeneralFields,
   getOptions: ofWorkspace(siteWorkspacesGetOptions),
   update: withRevision(async ({ path, body, throwOnError }) =>

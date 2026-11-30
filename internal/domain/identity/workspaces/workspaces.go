@@ -15,9 +15,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"time"
 
+	"github.com/samber/lo"
 	"golang.org/x/text/currency"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -74,12 +75,26 @@ func (m *Module) LinkScope(workspaceID int64) *ent.Scoped {
 	return events.Ingest(m.client.Scoped(workspaceID))
 }
 
-// HasPostalAddress reports whether the Workspace has a postal address, which the footer of every
-// marketing email carries: non-empty text after trimming, nothing checked further (ADR 0156). Its
-// rename and the change of its address are workspacesunchecked.Module.EditIn's: clearing an address is
-// refused while marketing email is armed, which a check above identity finds.
+// HasPostalAddress checks presence alone, so updated format data never disarms a Workspace.
 func HasPostalAddress(ws *ent.Workspace) bool {
-	return strings.TrimSpace(ws.PostalAddress) != ""
+	return lo.FromPtr(ws.PostalCountry) != "" && lo.FromPtr(ws.PostalLine1) != ""
+}
+
+// PostalAddress reads the stored address, or nil for a Workspace with none.
+func PostalAddress(ws *ent.Workspace) *postaladdress.Address {
+	if !HasPostalAddress(ws) {
+		return nil
+	}
+	return &postaladdress.Address{
+		Country:     lo.FromPtr(ws.PostalCountry),
+		Line1:       lo.FromPtr(ws.PostalLine1),
+		Line2:       lo.FromPtr(ws.PostalLine2),
+		Line3:       lo.FromPtr(ws.PostalLine3),
+		Sublocality: lo.FromPtr(ws.PostalSublocality),
+		Locality:    lo.FromPtr(ws.PostalLocality),
+		Region:      lo.FromPtr(ws.PostalRegion),
+		PostalCode:  lo.FromPtr(ws.PostalPostalCode),
+	}
 }
 
 // SetAuditRetention sets (or, with nil, clears) the number of days the Audit log is

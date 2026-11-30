@@ -25,7 +25,7 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
     id: 'AcmeWs01',
     collectKey: 'ck',
-    postalAddress: '',
+    postalAddress: null,
     permissions,
     mcpUrl: 'https://example.com/mcp',
     role: 'member',

@@ -64,10 +64,11 @@ func TestSiteWorkspaceSettingsOnAStaleRevisionAreRefused(t *testing.T) {
 func TestSiteWorkspaceSaveThatChangesNothingKeepsTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	before := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	before, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmePublicID})
+	require.NoError(t, err)
 
 	saved, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: siteapi.Revision(before.Revision), Name: siteapi.Name(before.Name), PostalAddress: siteapi.NewOptString(before.PostalAddress),
+		Revision: siteapi.Revision(before.Revision), Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 
 	require.NoError(t, err)

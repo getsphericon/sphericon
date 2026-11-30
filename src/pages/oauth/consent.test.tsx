@@ -24,7 +24,7 @@ const request = {
 
 const workspace = workspacePayload({
   id: 'AcmeWs01',
-  postalAddress: '',
+  postalAddress: null,
 })
 
 const describeHandler = (

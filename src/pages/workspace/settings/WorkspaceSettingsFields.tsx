@@ -17,6 +17,7 @@ import { zAttributionWindowDays, zRetentionDays } from '../../../generated/site/
 import type { ResourceFormProps } from '../../../resources/defineResource.tsx'
 import { boundsOf, maxItemsOf } from '../../../utils/bounds.ts'
 import { TIME_ZONES } from '../../../utils/datetime.ts'
+import { PostalAddressFields } from './PostalAddressFields.tsx'
 import { CanEdit, linkIdentityBody } from './workspaceSettingsForm.ts'
 import type {
   ConfirmationEmailPayload,
@@ -67,14 +68,7 @@ export function GeneralFields({
           required
           {...form.getInputProps('name')}
         />
-        <Textarea
-          label={t(($) => $.settings.postalAddressLabel)}
-          description={t(($) => $.settings.postalAddressDescription)}
-          placeholder={t(($) => $.settings.postalAddressPlaceholder)}
-          autosize
-          minRows={2}
-          {...form.getInputProps('postalAddress')}
-        />
+        <PostalAddressFields form={form} />
         <SaveButton isPending={isPending} />
       </Stack>
     </form>

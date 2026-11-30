@@ -21,7 +21,7 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
     id: 'AcmeWs01',
     collectKey: 'ck',
     revision: 3,
-    postalAddress: '',
+    postalAddress: null,
     permissions: ['workspace:update'],
     role: 'admin',
     ...over,

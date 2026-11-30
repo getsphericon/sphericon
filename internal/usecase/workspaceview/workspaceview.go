@@ -40,6 +40,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 )
 
@@ -90,13 +92,13 @@ type Caller struct {
 	StrongSession bool
 }
 
-// UpdateInput renames the Workspace and, when PostalAddress is set, sets its postal address (""
+// UpdateInput renames the Workspace and, when PostalAddress is set, sets its postal address (null
 // clears it, refused while marketing email is armed).
 type UpdateInput struct {
 	// Revision is the Workspace's revision the edit was made on (ADR 0119).
 	Revision      int64
 	Name          string
-	PostalAddress *string
+	PostalAddress patch.Field[postaladdress.Address]
 }
 
 // SetTimezoneInput is a change of the Workspace time zone: the IANA zone, made on Revision (ADR 0119).

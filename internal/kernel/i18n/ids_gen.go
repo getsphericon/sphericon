@@ -361,6 +361,9 @@ var (
 	ErrorsPhoneExists                                     = ID{key: "errors.phone_exists"}
 	ErrorsPhoneExtension                                  = ID{key: "errors.phone_extension"}
 	ErrorsPhoneInvalid                                    = ID{key: "errors.phone_invalid"}
+	ErrorsPostalAddressFieldRequired                      = ID{key: "errors.postal_address_field_required"}
+	ErrorsPostalAddressFieldUnused                        = ID{key: "errors.postal_address_field_unused"}
+	ErrorsPostalAddressRegionUnknown                      = ID{key: "errors.postal_address_region_unknown"}
 	ErrorsPostalAddressRequired                           = ID{key: "errors.postal_address_required"}
 	ErrorsPostalAddressUnknownCountry                     = ID{key: "errors.postal_address_unknown_country"}
 	ErrorsPresetParamInvalid                              = ID{key: "errors.preset_param_invalid"}

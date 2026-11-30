@@ -1767,6 +1767,20 @@ export const zPersonalScope = z.enum([
 ]);
 
 /**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ */
+export const zPostalAddress = z.object({
+  country: z.string(),
+  line1: z.string(),
+  line2: z.string().exactOptional(),
+  line3: z.string().exactOptional(),
+  sublocality: z.string().exactOptional(),
+  locality: z.string().exactOptional(),
+  region: z.string().exactOptional(),
+  postalCode: z.string().exactOptional()
+});
+
+/**
  * A country known to the address formats, named in the console's language.
  */
 export const zPostalAddressCountry = z.object({
@@ -1793,6 +1807,20 @@ export const zPostalAddressField = z.enum([
   'region',
   'postalCode'
 ]);
+
+/**
+ * A replacement postal address. Its country determines the required fields.
+ */
+export const zPostalAddressInput = z.strictObject({
+  country: z.string().exactOptional(),
+  line1: z.string().exactOptional(),
+  line2: z.string().exactOptional(),
+  line3: z.string().exactOptional(),
+  sublocality: z.string().exactOptional(),
+  locality: z.string().exactOptional(),
+  region: z.string().exactOptional(),
+  postalCode: z.string().exactOptional()
+});
 
 /**
  * A region in the country's list. The code is the value saved in the address.
@@ -3476,7 +3504,7 @@ export const zSiteUpdateTokenInput = z.strictObject({
 export const zSiteUpdateWorkspaceInput = z.strictObject({
   revision: zRevision,
   name: zName,
-  postalAddress: z.string().exactOptional()
+  postalAddress: zPostalAddressInput.nullable().exactOptional()
 });
 
 /**
@@ -6291,7 +6319,7 @@ export const zSiteWorkspaceResource = z.object({
   id: zWorkspaceId,
   name: z.string(),
   collectKey: z.string(),
-  postalAddress: z.string(),
+  postalAddress: zPostalAddress.nullable(),
   timezone: zTimeZoneName,
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,

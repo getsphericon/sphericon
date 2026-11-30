@@ -19,7 +19,7 @@ export const CanEdit = createContext(false)
 // (withRevision, ADR 0119), so the forms leave it out.
 export interface GeneralValues {
   name: string
-  postalAddress: string
+  postalAddress: NonNullable<GeneralPayload['postalAddress']> | null
 }
 
 export interface TimezoneValues {
@@ -66,7 +66,7 @@ export type RevenuePayload = z.output<typeof revenueBody>
 export type ConfirmationEmailPayload = z.output<typeof confirmationEmailBody>
 export type LinkIdentityPayload = z.output<typeof linkIdentityBody>
 
-const generalBlank: GeneralValues = { name: '', postalAddress: '' }
+const generalBlank: GeneralValues = { name: '', postalAddress: null }
 const timezoneBlank: TimezoneValues = { timezone: '' }
 // A Reporting currency not chosen yet (null) is left out of the save; the window always goes.
 const revenueBlank: RevenueValues = { reportingCurrency: null, attributionWindowDays: 5 }

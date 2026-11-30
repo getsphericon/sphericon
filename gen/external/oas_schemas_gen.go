@@ -20791,6 +20791,51 @@ func (o NilOptOutVia) Or(d OptOutVia) OptOutVia {
 	return d
 }
 
+// NewNilPostalAddress returns new NilPostalAddress with value set to v.
+func NewNilPostalAddress(v PostalAddress) NilPostalAddress {
+	return NilPostalAddress{
+		Value: v,
+	}
+}
+
+// NilPostalAddress is nullable PostalAddress.
+type NilPostalAddress struct {
+	Value PostalAddress
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilPostalAddress) SetTo(v PostalAddress) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilPostalAddress) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilPostalAddress) SetToNull() {
+	o.Null = true
+	var v PostalAddress
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilPostalAddress) Get() (v PostalAddress, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilPostalAddress) Or(d PostalAddress) PostalAddress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilProviderLimitSource returns new NilProviderLimitSource with value set to v.
 func NewNilProviderLimitSource(v ProviderLimitSource) NilProviderLimitSource {
 	return NilProviderLimitSource{
@@ -25615,6 +25660,107 @@ func NewWaitForEventStepPathStepSum(v WaitForEventStep) PathStepSum {
 	var s PathStepSum
 	s.SetWaitForEventStep(v)
 	return s
+}
+
+// A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+// Ref: #/components/schemas/PostalAddress
+type PostalAddress struct {
+	// ISO 3166-1 alpha-2 country code.
+	Country string `json:"country"`
+	// First address line.
+	Line1 string `json:"line1"`
+	// Second address line.
+	Line2 OptString `json:"line2"`
+	// Third address line.
+	Line3 OptString `json:"line3"`
+	// District or neighborhood.
+	Sublocality OptString `json:"sublocality"`
+	// City or town.
+	Locality OptString `json:"locality"`
+	// Region code where the country lists regions, otherwise its name.
+	Region OptString `json:"region"`
+	// Postal code.
+	PostalCode OptString `json:"postalCode"`
+}
+
+// GetCountry returns the value of Country.
+func (s *PostalAddress) GetCountry() string {
+	return s.Country
+}
+
+// GetLine1 returns the value of Line1.
+func (s *PostalAddress) GetLine1() string {
+	return s.Line1
+}
+
+// GetLine2 returns the value of Line2.
+func (s *PostalAddress) GetLine2() OptString {
+	return s.Line2
+}
+
+// GetLine3 returns the value of Line3.
+func (s *PostalAddress) GetLine3() OptString {
+	return s.Line3
+}
+
+// GetSublocality returns the value of Sublocality.
+func (s *PostalAddress) GetSublocality() OptString {
+	return s.Sublocality
+}
+
+// GetLocality returns the value of Locality.
+func (s *PostalAddress) GetLocality() OptString {
+	return s.Locality
+}
+
+// GetRegion returns the value of Region.
+func (s *PostalAddress) GetRegion() OptString {
+	return s.Region
+}
+
+// GetPostalCode returns the value of PostalCode.
+func (s *PostalAddress) GetPostalCode() OptString {
+	return s.PostalCode
+}
+
+// SetCountry sets the value of Country.
+func (s *PostalAddress) SetCountry(val string) {
+	s.Country = val
+}
+
+// SetLine1 sets the value of Line1.
+func (s *PostalAddress) SetLine1(val string) {
+	s.Line1 = val
+}
+
+// SetLine2 sets the value of Line2.
+func (s *PostalAddress) SetLine2(val OptString) {
+	s.Line2 = val
+}
+
+// SetLine3 sets the value of Line3.
+func (s *PostalAddress) SetLine3(val OptString) {
+	s.Line3 = val
+}
+
+// SetSublocality sets the value of Sublocality.
+func (s *PostalAddress) SetSublocality(val OptString) {
+	s.Sublocality = val
+}
+
+// SetLocality sets the value of Locality.
+func (s *PostalAddress) SetLocality(val OptString) {
+	s.Locality = val
+}
+
+// SetRegion sets the value of Region.
+func (s *PostalAddress) SetRegion(val OptString) {
+	s.Region = val
+}
+
+// SetPostalCode sets the value of PostalCode.
+func (s *PostalAddress) SetPostalCode(val OptString) {
+	s.PostalCode = val
 }
 
 // Whether a value is set.
@@ -40654,11 +40800,11 @@ type WorkspaceResource struct {
 	ID WorkspaceId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
-	// The physical postal address printed in the footer of every marketing email (ADR 0156); empty while
+	// The physical postal address printed in the footer of every marketing email (ADR 0156); null while
 	// the Workspace has none, and then Schedule of an email Broadcast and Publish of an Automation with an
 	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the
 	// console's Workspace settings.
-	PostalAddress string `json:"postalAddress"`
+	PostalAddress NilPostalAddress `json:"postalAddress"`
 	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013);
 	// off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it on, in the
 	// console's Workspace settings, affirming that the current mailable list consented.
@@ -40696,7 +40842,7 @@ func (s *WorkspaceResource) GetName() string {
 }
 
 // GetPostalAddress returns the value of PostalAddress.
-func (s *WorkspaceResource) GetPostalAddress() string {
+func (s *WorkspaceResource) GetPostalAddress() NilPostalAddress {
 	return s.PostalAddress
 }
 
@@ -40751,7 +40897,7 @@ func (s *WorkspaceResource) SetName(val string) {
 }
 
 // SetPostalAddress sets the value of PostalAddress.
-func (s *WorkspaceResource) SetPostalAddress(val string) {
+func (s *WorkspaceResource) SetPostalAddress(val NilPostalAddress) {
 	s.PostalAddress = val
 }
 

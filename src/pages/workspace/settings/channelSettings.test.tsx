@@ -21,7 +21,7 @@ import { IntegrationCredentialsPage } from './credentials.tsx'
 import { EmailSettingsPage } from './email.tsx'
 
 const workspace = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
 })
 
 test('shows the providers and the sending domains', async () => {

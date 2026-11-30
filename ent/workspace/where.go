@@ -115,9 +115,44 @@ func ConfirmationIntro(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldConfirmationIntro, v))
 }
 
-// PostalAddress applies equality check predicate on the "postal_address" field. It's identical to PostalAddressEQ.
-func PostalAddress(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldPostalAddress, v))
+// PostalCountry applies equality check predicate on the "postal_country" field. It's identical to PostalCountryEQ.
+func PostalCountry(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalCountry, v))
+}
+
+// PostalLine1 applies equality check predicate on the "postal_line1" field. It's identical to PostalLine1EQ.
+func PostalLine1(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine1, v))
+}
+
+// PostalLine2 applies equality check predicate on the "postal_line2" field. It's identical to PostalLine2EQ.
+func PostalLine2(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine2, v))
+}
+
+// PostalLine3 applies equality check predicate on the "postal_line3" field. It's identical to PostalLine3EQ.
+func PostalLine3(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine3, v))
+}
+
+// PostalSublocality applies equality check predicate on the "postal_sublocality" field. It's identical to PostalSublocalityEQ.
+func PostalSublocality(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalSublocality, v))
+}
+
+// PostalLocality applies equality check predicate on the "postal_locality" field. It's identical to PostalLocalityEQ.
+func PostalLocality(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLocality, v))
+}
+
+// PostalRegion applies equality check predicate on the "postal_region" field. It's identical to PostalRegionEQ.
+func PostalRegion(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalRegion, v))
+}
+
+// PostalPostalCode applies equality check predicate on the "postal_postal_code" field. It's identical to PostalPostalCodeEQ.
+func PostalPostalCode(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalPostalCode, v))
 }
 
 // RetentionDays applies equality check predicate on the "retention_days" field. It's identical to RetentionDaysEQ.
@@ -865,79 +900,604 @@ func ConfirmationIntroContainsFold(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationIntro, v))
 }
 
-// PostalAddressEQ applies the EQ predicate on the "postal_address" field.
-func PostalAddressEQ(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldPostalAddress, v))
+// PostalCountryEQ applies the EQ predicate on the "postal_country" field.
+func PostalCountryEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalCountry, v))
 }
 
-// PostalAddressNEQ applies the NEQ predicate on the "postal_address" field.
-func PostalAddressNEQ(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNEQ(FieldPostalAddress, v))
+// PostalCountryNEQ applies the NEQ predicate on the "postal_country" field.
+func PostalCountryNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalCountry, v))
 }
 
-// PostalAddressIn applies the In predicate on the "postal_address" field.
-func PostalAddressIn(vs ...string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldIn(FieldPostalAddress, vs...))
+// PostalCountryIn applies the In predicate on the "postal_country" field.
+func PostalCountryIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalCountry, vs...))
 }
 
-// PostalAddressNotIn applies the NotIn predicate on the "postal_address" field.
-func PostalAddressNotIn(vs ...string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNotIn(FieldPostalAddress, vs...))
+// PostalCountryNotIn applies the NotIn predicate on the "postal_country" field.
+func PostalCountryNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalCountry, vs...))
 }
 
-// PostalAddressGT applies the GT predicate on the "postal_address" field.
-func PostalAddressGT(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGT(FieldPostalAddress, v))
+// PostalCountryGT applies the GT predicate on the "postal_country" field.
+func PostalCountryGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalCountry, v))
 }
 
-// PostalAddressGTE applies the GTE predicate on the "postal_address" field.
-func PostalAddressGTE(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGTE(FieldPostalAddress, v))
+// PostalCountryGTE applies the GTE predicate on the "postal_country" field.
+func PostalCountryGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalCountry, v))
 }
 
-// PostalAddressLT applies the LT predicate on the "postal_address" field.
-func PostalAddressLT(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLT(FieldPostalAddress, v))
+// PostalCountryLT applies the LT predicate on the "postal_country" field.
+func PostalCountryLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalCountry, v))
 }
 
-// PostalAddressLTE applies the LTE predicate on the "postal_address" field.
-func PostalAddressLTE(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLTE(FieldPostalAddress, v))
+// PostalCountryLTE applies the LTE predicate on the "postal_country" field.
+func PostalCountryLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalCountry, v))
 }
 
-// PostalAddressContains applies the Contains predicate on the "postal_address" field.
-func PostalAddressContains(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldContains(FieldPostalAddress, v))
+// PostalCountryContains applies the Contains predicate on the "postal_country" field.
+func PostalCountryContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalCountry, v))
 }
 
-// PostalAddressHasPrefix applies the HasPrefix predicate on the "postal_address" field.
-func PostalAddressHasPrefix(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalAddress, v))
+// PostalCountryHasPrefix applies the HasPrefix predicate on the "postal_country" field.
+func PostalCountryHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalCountry, v))
 }
 
-// PostalAddressHasSuffix applies the HasSuffix predicate on the "postal_address" field.
-func PostalAddressHasSuffix(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalAddress, v))
+// PostalCountryHasSuffix applies the HasSuffix predicate on the "postal_country" field.
+func PostalCountryHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalCountry, v))
 }
 
-// PostalAddressIsNil applies the IsNil predicate on the "postal_address" field.
-func PostalAddressIsNil() predicate.Workspace {
-	return predicate.Workspace(sql.FieldIsNull(FieldPostalAddress))
+// PostalCountryIsNil applies the IsNil predicate on the "postal_country" field.
+func PostalCountryIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalCountry))
 }
 
-// PostalAddressNotNil applies the NotNil predicate on the "postal_address" field.
-func PostalAddressNotNil() predicate.Workspace {
-	return predicate.Workspace(sql.FieldNotNull(FieldPostalAddress))
+// PostalCountryNotNil applies the NotNil predicate on the "postal_country" field.
+func PostalCountryNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalCountry))
 }
 
-// PostalAddressEqualFold applies the EqualFold predicate on the "postal_address" field.
-func PostalAddressEqualFold(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEqualFold(FieldPostalAddress, v))
+// PostalCountryEqualFold applies the EqualFold predicate on the "postal_country" field.
+func PostalCountryEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalCountry, v))
 }
 
-// PostalAddressContainsFold applies the ContainsFold predicate on the "postal_address" field.
-func PostalAddressContainsFold(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldContainsFold(FieldPostalAddress, v))
+// PostalCountryContainsFold applies the ContainsFold predicate on the "postal_country" field.
+func PostalCountryContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalCountry, v))
+}
+
+// PostalLine1EQ applies the EQ predicate on the "postal_line1" field.
+func PostalLine1EQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine1, v))
+}
+
+// PostalLine1NEQ applies the NEQ predicate on the "postal_line1" field.
+func PostalLine1NEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalLine1, v))
+}
+
+// PostalLine1In applies the In predicate on the "postal_line1" field.
+func PostalLine1In(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalLine1, vs...))
+}
+
+// PostalLine1NotIn applies the NotIn predicate on the "postal_line1" field.
+func PostalLine1NotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalLine1, vs...))
+}
+
+// PostalLine1GT applies the GT predicate on the "postal_line1" field.
+func PostalLine1GT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalLine1, v))
+}
+
+// PostalLine1GTE applies the GTE predicate on the "postal_line1" field.
+func PostalLine1GTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalLine1, v))
+}
+
+// PostalLine1LT applies the LT predicate on the "postal_line1" field.
+func PostalLine1LT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalLine1, v))
+}
+
+// PostalLine1LTE applies the LTE predicate on the "postal_line1" field.
+func PostalLine1LTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalLine1, v))
+}
+
+// PostalLine1Contains applies the Contains predicate on the "postal_line1" field.
+func PostalLine1Contains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalLine1, v))
+}
+
+// PostalLine1HasPrefix applies the HasPrefix predicate on the "postal_line1" field.
+func PostalLine1HasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalLine1, v))
+}
+
+// PostalLine1HasSuffix applies the HasSuffix predicate on the "postal_line1" field.
+func PostalLine1HasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalLine1, v))
+}
+
+// PostalLine1IsNil applies the IsNil predicate on the "postal_line1" field.
+func PostalLine1IsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalLine1))
+}
+
+// PostalLine1NotNil applies the NotNil predicate on the "postal_line1" field.
+func PostalLine1NotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalLine1))
+}
+
+// PostalLine1EqualFold applies the EqualFold predicate on the "postal_line1" field.
+func PostalLine1EqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalLine1, v))
+}
+
+// PostalLine1ContainsFold applies the ContainsFold predicate on the "postal_line1" field.
+func PostalLine1ContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalLine1, v))
+}
+
+// PostalLine2EQ applies the EQ predicate on the "postal_line2" field.
+func PostalLine2EQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine2, v))
+}
+
+// PostalLine2NEQ applies the NEQ predicate on the "postal_line2" field.
+func PostalLine2NEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalLine2, v))
+}
+
+// PostalLine2In applies the In predicate on the "postal_line2" field.
+func PostalLine2In(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalLine2, vs...))
+}
+
+// PostalLine2NotIn applies the NotIn predicate on the "postal_line2" field.
+func PostalLine2NotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalLine2, vs...))
+}
+
+// PostalLine2GT applies the GT predicate on the "postal_line2" field.
+func PostalLine2GT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalLine2, v))
+}
+
+// PostalLine2GTE applies the GTE predicate on the "postal_line2" field.
+func PostalLine2GTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalLine2, v))
+}
+
+// PostalLine2LT applies the LT predicate on the "postal_line2" field.
+func PostalLine2LT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalLine2, v))
+}
+
+// PostalLine2LTE applies the LTE predicate on the "postal_line2" field.
+func PostalLine2LTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalLine2, v))
+}
+
+// PostalLine2Contains applies the Contains predicate on the "postal_line2" field.
+func PostalLine2Contains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalLine2, v))
+}
+
+// PostalLine2HasPrefix applies the HasPrefix predicate on the "postal_line2" field.
+func PostalLine2HasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalLine2, v))
+}
+
+// PostalLine2HasSuffix applies the HasSuffix predicate on the "postal_line2" field.
+func PostalLine2HasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalLine2, v))
+}
+
+// PostalLine2IsNil applies the IsNil predicate on the "postal_line2" field.
+func PostalLine2IsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalLine2))
+}
+
+// PostalLine2NotNil applies the NotNil predicate on the "postal_line2" field.
+func PostalLine2NotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalLine2))
+}
+
+// PostalLine2EqualFold applies the EqualFold predicate on the "postal_line2" field.
+func PostalLine2EqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalLine2, v))
+}
+
+// PostalLine2ContainsFold applies the ContainsFold predicate on the "postal_line2" field.
+func PostalLine2ContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalLine2, v))
+}
+
+// PostalLine3EQ applies the EQ predicate on the "postal_line3" field.
+func PostalLine3EQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLine3, v))
+}
+
+// PostalLine3NEQ applies the NEQ predicate on the "postal_line3" field.
+func PostalLine3NEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalLine3, v))
+}
+
+// PostalLine3In applies the In predicate on the "postal_line3" field.
+func PostalLine3In(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalLine3, vs...))
+}
+
+// PostalLine3NotIn applies the NotIn predicate on the "postal_line3" field.
+func PostalLine3NotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalLine3, vs...))
+}
+
+// PostalLine3GT applies the GT predicate on the "postal_line3" field.
+func PostalLine3GT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalLine3, v))
+}
+
+// PostalLine3GTE applies the GTE predicate on the "postal_line3" field.
+func PostalLine3GTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalLine3, v))
+}
+
+// PostalLine3LT applies the LT predicate on the "postal_line3" field.
+func PostalLine3LT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalLine3, v))
+}
+
+// PostalLine3LTE applies the LTE predicate on the "postal_line3" field.
+func PostalLine3LTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalLine3, v))
+}
+
+// PostalLine3Contains applies the Contains predicate on the "postal_line3" field.
+func PostalLine3Contains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalLine3, v))
+}
+
+// PostalLine3HasPrefix applies the HasPrefix predicate on the "postal_line3" field.
+func PostalLine3HasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalLine3, v))
+}
+
+// PostalLine3HasSuffix applies the HasSuffix predicate on the "postal_line3" field.
+func PostalLine3HasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalLine3, v))
+}
+
+// PostalLine3IsNil applies the IsNil predicate on the "postal_line3" field.
+func PostalLine3IsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalLine3))
+}
+
+// PostalLine3NotNil applies the NotNil predicate on the "postal_line3" field.
+func PostalLine3NotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalLine3))
+}
+
+// PostalLine3EqualFold applies the EqualFold predicate on the "postal_line3" field.
+func PostalLine3EqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalLine3, v))
+}
+
+// PostalLine3ContainsFold applies the ContainsFold predicate on the "postal_line3" field.
+func PostalLine3ContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalLine3, v))
+}
+
+// PostalSublocalityEQ applies the EQ predicate on the "postal_sublocality" field.
+func PostalSublocalityEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityNEQ applies the NEQ predicate on the "postal_sublocality" field.
+func PostalSublocalityNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityIn applies the In predicate on the "postal_sublocality" field.
+func PostalSublocalityIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalSublocality, vs...))
+}
+
+// PostalSublocalityNotIn applies the NotIn predicate on the "postal_sublocality" field.
+func PostalSublocalityNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalSublocality, vs...))
+}
+
+// PostalSublocalityGT applies the GT predicate on the "postal_sublocality" field.
+func PostalSublocalityGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityGTE applies the GTE predicate on the "postal_sublocality" field.
+func PostalSublocalityGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityLT applies the LT predicate on the "postal_sublocality" field.
+func PostalSublocalityLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityLTE applies the LTE predicate on the "postal_sublocality" field.
+func PostalSublocalityLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityContains applies the Contains predicate on the "postal_sublocality" field.
+func PostalSublocalityContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityHasPrefix applies the HasPrefix predicate on the "postal_sublocality" field.
+func PostalSublocalityHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityHasSuffix applies the HasSuffix predicate on the "postal_sublocality" field.
+func PostalSublocalityHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityIsNil applies the IsNil predicate on the "postal_sublocality" field.
+func PostalSublocalityIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalSublocality))
+}
+
+// PostalSublocalityNotNil applies the NotNil predicate on the "postal_sublocality" field.
+func PostalSublocalityNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalSublocality))
+}
+
+// PostalSublocalityEqualFold applies the EqualFold predicate on the "postal_sublocality" field.
+func PostalSublocalityEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalSublocality, v))
+}
+
+// PostalSublocalityContainsFold applies the ContainsFold predicate on the "postal_sublocality" field.
+func PostalSublocalityContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalSublocality, v))
+}
+
+// PostalLocalityEQ applies the EQ predicate on the "postal_locality" field.
+func PostalLocalityEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalLocality, v))
+}
+
+// PostalLocalityNEQ applies the NEQ predicate on the "postal_locality" field.
+func PostalLocalityNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalLocality, v))
+}
+
+// PostalLocalityIn applies the In predicate on the "postal_locality" field.
+func PostalLocalityIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalLocality, vs...))
+}
+
+// PostalLocalityNotIn applies the NotIn predicate on the "postal_locality" field.
+func PostalLocalityNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalLocality, vs...))
+}
+
+// PostalLocalityGT applies the GT predicate on the "postal_locality" field.
+func PostalLocalityGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalLocality, v))
+}
+
+// PostalLocalityGTE applies the GTE predicate on the "postal_locality" field.
+func PostalLocalityGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalLocality, v))
+}
+
+// PostalLocalityLT applies the LT predicate on the "postal_locality" field.
+func PostalLocalityLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalLocality, v))
+}
+
+// PostalLocalityLTE applies the LTE predicate on the "postal_locality" field.
+func PostalLocalityLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalLocality, v))
+}
+
+// PostalLocalityContains applies the Contains predicate on the "postal_locality" field.
+func PostalLocalityContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalLocality, v))
+}
+
+// PostalLocalityHasPrefix applies the HasPrefix predicate on the "postal_locality" field.
+func PostalLocalityHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalLocality, v))
+}
+
+// PostalLocalityHasSuffix applies the HasSuffix predicate on the "postal_locality" field.
+func PostalLocalityHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalLocality, v))
+}
+
+// PostalLocalityIsNil applies the IsNil predicate on the "postal_locality" field.
+func PostalLocalityIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalLocality))
+}
+
+// PostalLocalityNotNil applies the NotNil predicate on the "postal_locality" field.
+func PostalLocalityNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalLocality))
+}
+
+// PostalLocalityEqualFold applies the EqualFold predicate on the "postal_locality" field.
+func PostalLocalityEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalLocality, v))
+}
+
+// PostalLocalityContainsFold applies the ContainsFold predicate on the "postal_locality" field.
+func PostalLocalityContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalLocality, v))
+}
+
+// PostalRegionEQ applies the EQ predicate on the "postal_region" field.
+func PostalRegionEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalRegion, v))
+}
+
+// PostalRegionNEQ applies the NEQ predicate on the "postal_region" field.
+func PostalRegionNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalRegion, v))
+}
+
+// PostalRegionIn applies the In predicate on the "postal_region" field.
+func PostalRegionIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalRegion, vs...))
+}
+
+// PostalRegionNotIn applies the NotIn predicate on the "postal_region" field.
+func PostalRegionNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalRegion, vs...))
+}
+
+// PostalRegionGT applies the GT predicate on the "postal_region" field.
+func PostalRegionGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalRegion, v))
+}
+
+// PostalRegionGTE applies the GTE predicate on the "postal_region" field.
+func PostalRegionGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalRegion, v))
+}
+
+// PostalRegionLT applies the LT predicate on the "postal_region" field.
+func PostalRegionLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalRegion, v))
+}
+
+// PostalRegionLTE applies the LTE predicate on the "postal_region" field.
+func PostalRegionLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalRegion, v))
+}
+
+// PostalRegionContains applies the Contains predicate on the "postal_region" field.
+func PostalRegionContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalRegion, v))
+}
+
+// PostalRegionHasPrefix applies the HasPrefix predicate on the "postal_region" field.
+func PostalRegionHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalRegion, v))
+}
+
+// PostalRegionHasSuffix applies the HasSuffix predicate on the "postal_region" field.
+func PostalRegionHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalRegion, v))
+}
+
+// PostalRegionIsNil applies the IsNil predicate on the "postal_region" field.
+func PostalRegionIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalRegion))
+}
+
+// PostalRegionNotNil applies the NotNil predicate on the "postal_region" field.
+func PostalRegionNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalRegion))
+}
+
+// PostalRegionEqualFold applies the EqualFold predicate on the "postal_region" field.
+func PostalRegionEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalRegion, v))
+}
+
+// PostalRegionContainsFold applies the ContainsFold predicate on the "postal_region" field.
+func PostalRegionContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalRegion, v))
+}
+
+// PostalPostalCodeEQ applies the EQ predicate on the "postal_postal_code" field.
+func PostalPostalCodeEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeNEQ applies the NEQ predicate on the "postal_postal_code" field.
+func PostalPostalCodeNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeIn applies the In predicate on the "postal_postal_code" field.
+func PostalPostalCodeIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPostalPostalCode, vs...))
+}
+
+// PostalPostalCodeNotIn applies the NotIn predicate on the "postal_postal_code" field.
+func PostalPostalCodeNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPostalPostalCode, vs...))
+}
+
+// PostalPostalCodeGT applies the GT predicate on the "postal_postal_code" field.
+func PostalPostalCodeGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeGTE applies the GTE predicate on the "postal_postal_code" field.
+func PostalPostalCodeGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeLT applies the LT predicate on the "postal_postal_code" field.
+func PostalPostalCodeLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeLTE applies the LTE predicate on the "postal_postal_code" field.
+func PostalPostalCodeLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeContains applies the Contains predicate on the "postal_postal_code" field.
+func PostalPostalCodeContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeHasPrefix applies the HasPrefix predicate on the "postal_postal_code" field.
+func PostalPostalCodeHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeHasSuffix applies the HasSuffix predicate on the "postal_postal_code" field.
+func PostalPostalCodeHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeIsNil applies the IsNil predicate on the "postal_postal_code" field.
+func PostalPostalCodeIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPostalPostalCode))
+}
+
+// PostalPostalCodeNotNil applies the NotNil predicate on the "postal_postal_code" field.
+func PostalPostalCodeNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPostalPostalCode))
+}
+
+// PostalPostalCodeEqualFold applies the EqualFold predicate on the "postal_postal_code" field.
+func PostalPostalCodeEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldPostalPostalCode, v))
+}
+
+// PostalPostalCodeContainsFold applies the ContainsFold predicate on the "postal_postal_code" field.
+func PostalPostalCodeContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldPostalPostalCode, v))
 }
 
 // RetentionDaysEQ applies the EQ predicate on the "retention_days" field.

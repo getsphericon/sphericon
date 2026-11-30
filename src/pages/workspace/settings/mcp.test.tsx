@@ -16,7 +16,7 @@ import { McpPage } from './mcp.tsx'
 const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: 'TestWs01' })
 
 const workspace = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 

@@ -20,7 +20,8 @@ func TestExternalWorkspaceCarriesItsPostalAddress(t *testing.T) {
 
 	ws := workspaceOf(t, env)
 
-	assert.Equal(t, "100 Market Street\nSpringfield", ws.PostalAddress)
+	assert.Equal(t, "US", ws.PostalAddress.Value.Country)
+	assert.Equal(t, "100 Market Street", ws.PostalAddress.Value.Line1)
 }
 
 func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *testing.T) {
@@ -35,5 +36,5 @@ func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *tes
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code.Value)
 	read := workspaceOf(t, env)
-	assert.Empty(t, read.PostalAddress, "the agent sees the gap the refusal names")
+	assert.True(t, read.PostalAddress.Null, "the agent sees the gap the refusal names")
 }

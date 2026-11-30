@@ -30,7 +30,7 @@ import { TrackingPage } from './tracking.tsx'
 const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: 'TestWs01' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
 })
 
 // The page lists the workspaces and polls the events feed for the install status. Without a

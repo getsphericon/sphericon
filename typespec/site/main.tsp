@@ -3,6 +3,7 @@ import "@typespec/rest";
 import "@typespec/openapi";
 
 import "../common/scalars.tsp";
+import "../common/postal-address.tsp";
 import "../common/audit.tsp";
 import "../common/system-events.tsp";
 import "../common/money.tsp";

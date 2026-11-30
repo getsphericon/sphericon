@@ -19815,6 +19815,45 @@
         ],
         "description": "The scopes a User may give a credential of their own: a Connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,\nso it is declared here and not with the external vocabulary."
       },
+      "PostalAddress": {
+        "type": "object",
+        "required": ["country", "line1"],
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country code"
+          },
+          "line1": {
+            "type": "string",
+            "description": "First address line"
+          },
+          "line2": {
+            "type": "string",
+            "description": "Second address line"
+          },
+          "line3": {
+            "type": "string",
+            "description": "Third address line"
+          },
+          "sublocality": {
+            "type": "string",
+            "description": "District or neighborhood"
+          },
+          "locality": {
+            "type": "string",
+            "description": "City or town"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code where the country lists regions, otherwise its name"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code"
+          }
+        },
+        "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0183)."
+      },
       "PostalAddressCountries": {
         "type": "object",
         "required": ["items"],
@@ -19877,6 +19916,45 @@
           }
         },
         "description": "The country's Postal address format, or the default layout for a country without its own."
+      },
+      "PostalAddressInput": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country code"
+          },
+          "line1": {
+            "type": "string",
+            "description": "First address line"
+          },
+          "line2": {
+            "type": "string",
+            "description": "Second address line"
+          },
+          "line3": {
+            "type": "string",
+            "description": "Third address line"
+          },
+          "sublocality": {
+            "type": "string",
+            "description": "District or neighborhood"
+          },
+          "locality": {
+            "type": "string",
+            "description": "City or town"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code where the country lists regions, otherwise its name"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code"
+          }
+        },
+        "description": "A replacement postal address. Its country determines the required fields.",
+        "additionalProperties": false
       },
       "PostalAddressRegion": {
         "type": "object",
@@ -27958,8 +28036,14 @@
             "description": "New display name"
           },
           "postalAddress": {
-            "type": "string",
-            "description": "Physical postal address for the marketing email footer (CAN-SPAM): free text over several\nlines, trimmed. Omit to leave it unchanged; send an empty string to clear it. Clearing it is a\n409 naming them in `usedBy` while an email Broadcast is scheduled or sending or an Automation\nstill sends email (ADR 0156)."
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostalAddressInput"
+              }
+            ],
+            "nullable": true,
+            "description": "Omit to keep the address, send null to clear it, or replace its fields. Clearing an address\nwhile marketing email is armed is refused (ADR 0156)."
           }
         },
         "description": "Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.",
@@ -28246,8 +28330,14 @@
             "description": "Per-workspace collect write-key (x-collect-key) for the tracking snippet"
           },
           "postalAddress": {
-            "type": "string",
-            "description": "Physical postal address printed in the marketing email footer (CAN-SPAM\n15 U.S.C. §7704(a)(5)). Empty until the workspace sets one; while it is empty, marketing email\ncannot be scheduled, sent or published (409 postal_address_required, ADR 0156)."
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostalAddress"
+              }
+            ],
+            "nullable": true,
+            "description": "Physical postal address printed in the marketing email footer (CAN-SPAM\n15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email\ncannot be scheduled, sent or published (409 postal_address_required, ADR 0156)."
           },
           "timezone": {
             "allOf": [

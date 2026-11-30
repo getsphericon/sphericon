@@ -12,12 +12,12 @@ model WorkspaceResource {
   @untrusted
   name: string;
 
-  /** The physical postal address printed in the footer of every marketing email (ADR 0156); empty
+  /** The physical postal address printed in the footer of every marketing email (ADR 0156); null
    * while the Workspace has none, and then Schedule of an email Broadcast and Publish of an
    * Automation with an email send step are a 409 postal_address_required. Read-only: only a person
    * sets it, in the console's Workspace settings. */
   @untrusted
-  postalAddress: string;
+  postalAddress: PostalAddress | null;
 
   /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it

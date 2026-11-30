@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -42,7 +43,7 @@ func TestAScheduleQueuedFirstRefusesTheClearingOfThePostalAddress(t *testing.T) 
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["clear"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Broadcast, ID: fixtures.BroadcastGlobexID, Name: fixtures.BroadcastGlobexName}}, used.Users)
-	address := r.env.DB.Workspace.GetX(t.Context(), fixtures.GlobexID).PostalAddress
+	address := r.env.DB.Workspace.GetX(t.Context(), fixtures.GlobexID).PostalCountry
 	assert.NotEmpty(t, address)
 }
 
@@ -66,13 +67,12 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	view := testhelper.Module[*workspaceview.UseCase](env)
 	_, err = sends.Update(ctx, s, fixtures.BroadcastGlobexID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})
 	require.NoError(t, err)
-	empty := ""
 	return postalAddressRace{
 		env:   env,
 		scope: s,
 		clear: testhelper.Writer{Name: "clear", Run: func() error {
 			ws := env.DB.Workspace.GetX(ctx, fixtures.GlobexID)
-			_, err := view.Update(ctx, s, workspaceview.Caller{Membership: m}, workspaceview.UpdateInput{Revision: ws.Revision, Name: ws.Name, PostalAddress: &empty})
+			_, err := view.Update(ctx, s, workspaceview.Caller{Membership: m}, workspaceview.UpdateInput{Revision: ws.Revision, Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
 			return err
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {

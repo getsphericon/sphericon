@@ -105,6 +105,18 @@ func (c *ConverterImpl) AbuseWarningToResource(source abusewarning.Warning) site
 	siteapiAbuseWarning.Rate = source.Rate
 	return siteapiAbuseWarning
 }
+func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.PostalAddress {
+	var siteapiPostalAddress site.PostalAddress
+	siteapiPostalAddress.Country = source.Country
+	siteapiPostalAddress.Line1 = source.Line1
+	siteapiPostalAddress.Line2 = optNonEmpty(source.Line2)
+	siteapiPostalAddress.Line3 = optNonEmpty(source.Line3)
+	siteapiPostalAddress.Sublocality = optNonEmpty(source.Sublocality)
+	siteapiPostalAddress.Locality = optNonEmpty(source.Locality)
+	siteapiPostalAddress.Region = optNonEmpty(source.Region)
+	siteapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
+	return siteapiPostalAddress
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
@@ -4210,7 +4222,7 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWork
 		siteapiSiteWorkspaceResource.ID = site.WorkspaceId((*source).PublicID)
 		siteapiSiteWorkspaceResource.Name = (*source).Name
 		siteapiSiteWorkspaceResource.CollectKey = (*source).CollectKey
-		siteapiSiteWorkspaceResource.PostalAddress = (*source).PostalAddress
+		siteapiSiteWorkspaceResource.PostalAddress = workspaceAddress(c, source)
 		siteapiSiteWorkspaceResource.Timezone = workspaceTimezone((*source).Timezone)
 		siteapiSiteWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
 		siteapiSiteWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource((*source).EngagementTrackingDefault)

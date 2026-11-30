@@ -32,7 +32,7 @@ import { TeamPage } from './settings/team.tsx'
 // resetting a Second factor second_factor:manage.
 const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
-    postalAddress: '',
+    postalAddress: null,
     permissions,
     role: 'member',
   })

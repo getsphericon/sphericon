@@ -59,6 +59,7 @@ import (
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -68,6 +69,18 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
+	var externalapiPostalAddress external.PostalAddress
+	externalapiPostalAddress.Country = source.Country
+	externalapiPostalAddress.Line1 = source.Line1
+	externalapiPostalAddress.Line2 = optNonEmpty(source.Line2)
+	externalapiPostalAddress.Line3 = optNonEmpty(source.Line3)
+	externalapiPostalAddress.Sublocality = optNonEmpty(source.Sublocality)
+	externalapiPostalAddress.Locality = optNonEmpty(source.Locality)
+	externalapiPostalAddress.Region = optNonEmpty(source.Region)
+	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
+	return externalapiPostalAddress
+}
 func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.ApiTokenInfo {
 	var externalapiApiTokenInfo external.ApiTokenInfo
 	if source != nil {
@@ -2866,7 +2879,7 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.Work
 	if source != nil {
 		externalapiWorkspaceResource.ID = external.WorkspaceId((*source).PublicID)
 		externalapiWorkspaceResource.Name = (*source).Name
-		externalapiWorkspaceResource.PostalAddress = (*source).PostalAddress
+		externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source)
 		externalapiWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
 		externalapiWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource((*source).EngagementTrackingDefault)
 		externalapiWorkspaceResource.LinkIdentityEnabled = (*source).LinkIdentityEnabled

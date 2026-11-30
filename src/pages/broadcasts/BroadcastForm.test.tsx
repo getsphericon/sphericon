@@ -43,7 +43,7 @@ const template = (n: number, subject: string, doc: object | null = null) => ({
 })
 
 const workspace = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
 })
 
 const VIPS: SegmentCondition = {

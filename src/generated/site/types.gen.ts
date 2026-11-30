@@ -5452,6 +5452,44 @@ export const PersonalScope = {
 export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 /**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ */
+export type PostalAddress = {
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: string;
+  /**
+   * First address line
+   */
+  line1: string;
+  /**
+   * Second address line
+   */
+  line2?: string;
+  /**
+   * Third address line
+   */
+  line3?: string;
+  /**
+   * District or neighborhood
+   */
+  sublocality?: string;
+  /**
+   * City or town
+   */
+  locality?: string;
+  /**
+   * Region code where the country lists regions, otherwise its name
+   */
+  region?: string;
+  /**
+   * Postal code
+   */
+  postalCode?: string;
+};
+
+/**
  * The countries a sender may choose from.
  */
 export type PostalAddressCountries = {
@@ -5504,6 +5542,44 @@ export type PostalAddressFormat = {
    * The full pattern for the country's postal code, when one is known.
    */
   postalCodePattern?: string;
+};
+
+/**
+ * A replacement postal address. Its country determines the required fields.
+ */
+export type PostalAddressInput = {
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country?: string;
+  /**
+   * First address line
+   */
+  line1?: string;
+  /**
+   * Second address line
+   */
+  line2?: string;
+  /**
+   * Third address line
+   */
+  line3?: string;
+  /**
+   * District or neighborhood
+   */
+  sublocality?: string;
+  /**
+   * City or town
+   */
+  locality?: string;
+  /**
+   * Region code where the country lists regions, otherwise its name
+   */
+  region?: string;
+  /**
+   * Postal code
+   */
+  postalCode?: string;
 };
 
 /**
@@ -10989,12 +11065,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   name: Name;
   /**
-   * Physical postal address for the marketing email footer (CAN-SPAM): free text over several
-   * lines, trimmed. Omit to leave it unchanged; send an empty string to clear it. Clearing it is a
-   * 409 naming them in `usedBy` while an email Broadcast is scheduled or sending or an Automation
-   * still sends email (ADR 0156).
+   * Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
+   * while marketing email is armed is refused (ADR 0156).
    */
-  postalAddress?: string;
+  postalAddress?: PostalAddressInput | null;
 };
 
 /**
@@ -11169,10 +11243,10 @@ export type SiteWorkspaceResource = {
   collectKey: string;
   /**
    * Physical postal address printed in the marketing email footer (CAN-SPAM
-   * 15 U.S.C. §7704(a)(5)). Empty until the workspace sets one; while it is empty, marketing email
+   * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156).
    */
-  postalAddress: string;
+  postalAddress: PostalAddress | null;
   /**
    * The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it.
