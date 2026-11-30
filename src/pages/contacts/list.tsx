@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Button,
   CloseButton,
   Divider,
@@ -10,7 +9,7 @@ import {
   Text,
 } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconDots, IconDownload, IconSearch } from '@tabler/icons-react'
+import { IconChevronDown, IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -199,25 +198,25 @@ export function ContactsListPage() {
           actions: (
             <Group gap="xs" wrap="nowrap">
               <Divider orientation="vertical" my={4} />
-              <Menu position="bottom-start">
-                <Menu.Target>
-                  <ActionIcon
-                    variant="default"
-                    aria-label={t(($) => $.contacts.actions)}
-                    title={t(($) => $.contacts.actions)}
-                  >
-                    <IconDots size={18} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addContact)}</Menu.Item>
-                  {can(workspace, 'contacts:import') && (
+              {can(workspace, 'contacts:import') ? (
+                <Menu position="bottom-start">
+                  <Menu.Target>
+                    <Button size="xs" rightSection={<IconChevronDown size={14} />}>
+                      {t(($) => $.contacts.addContacts)}
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
                     <Menu.Item onClick={() => showImport('new')}>
-                      {t(($) => $.contacts.importContacts)}
+                      {t(($) => $.contacts.importCsv)}
                     </Menu.Item>
-                  )}
-                </Menu.Dropdown>
-              </Menu>
+                  </Menu.Dropdown>
+                </Menu>
+              ) : (
+                <Button size="xs" onClick={openCreate}>
+                  {t(($) => $.contacts.addContact)}
+                </Button>
+              )}
             </Group>
           ),
           tableActions: can(workspace, 'contacts:export') && (

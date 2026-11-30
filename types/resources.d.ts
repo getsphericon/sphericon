@@ -1482,8 +1482,9 @@ export default interface Resources {
       "writesColumn": "What {{column}} imports as"
     },
     "contacts": {
-      "actions": "Contact actions",
       "addContact": "Add contact",
+      "addContacts": "Add contacts",
+      "addManually": "Add manually",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
       "confirmationRequest": "Send confirmation request",
@@ -1500,7 +1501,7 @@ export default interface Resources {
       "eraseForbidden": "Only workspace owners and admins can erase a contact",
       "eventsTitle": "Events",
       "export": "Export data",
-      "importContacts": "Import contacts",
+      "importCsv": "Import CSV",
       "noMatches": "No contacts match",
       "noRecords": "No contacts yet",
       "searchPlaceholder": "Search by email",
