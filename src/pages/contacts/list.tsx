@@ -1,5 +1,5 @@
 import {
-  Badge,
+  ActionIcon,
   Button,
   CloseButton,
   Group,
@@ -8,9 +8,10 @@ import {
   Stack,
   Text,
   TextInput,
+  Tooltip,
 } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import { IconFilterOff, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -73,9 +74,8 @@ function TagFilter({
       value={value ?? null}
       onChange={(next) => onChange(next ?? undefined)}
       onDropdownOpen={() => setOpened(true)}
-      label={t(($) => $.contacts.tagFilter)}
-      // Inside the filter popover: a portalled dropdown would count as a click outside.
-      comboboxProps={{ withinPortal: false }}
+      placeholder={t(($) => $.table.filterByTag)}
+      aria-label={t(($) => $.table.filterByTag)}
     />
   )
 }
@@ -117,6 +117,7 @@ function ActiveContactFilters({
   onClear: () => void
 }) {
   const { t } = useTranslation()
+  const clearLabel = t(($) => $.contacts.clearFilters)
   const filters = [
     {
       field: 'country',
@@ -144,9 +145,11 @@ function ActiveContactFilters({
             </Pill>
           ),
       )}
-      <Button variant="subtle" size="compact-sm" onClick={onClear}>
-        {t(($) => $.contacts.clearFilters)}
-      </Button>
+      <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
+        <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
+          <IconFilterOff size={16} />
+        </ActionIcon>
+      </Tooltip>
     </Group>
   )
 }
@@ -231,37 +234,44 @@ export function ContactsListPage() {
             </Group>
           ),
           toolbar: (
-            <TextInput
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                applySearch(event.currentTarget.value)
-              }}
-              placeholder={t(($) => $.contacts.searchPlaceholder)}
-              aria-label={t(($) => $.contacts.searchPlaceholder)}
-              leftSection={<IconSearch size={16} />}
-              rightSection={
-                search && (
-                  <CloseButton
-                    size="sm"
-                    aria-label={t(($) => $.contacts.clearEmailSearch)}
-                    onClick={() => {
-                      applySearch.cancel()
-                      setSearch('')
-                      setFilter({ email: undefined })
-                    }}
-                  />
-                )
-              }
-            />
-          ),
-          activeFilters: (country || tag) && (
-            <ActiveContactFilters
-              country={country}
-              tag={tag}
-              onRemove={(field) => setFilter({ [field]: undefined })}
-              onClear={clearFilters}
-            />
+            <>
+              <TextInput
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.currentTarget.value)
+                  applySearch(event.currentTarget.value)
+                }}
+                placeholder={t(($) => $.contacts.searchPlaceholder)}
+                aria-label={t(($) => $.contacts.searchPlaceholder)}
+                leftSection={<IconSearch size={16} />}
+                rightSection={
+                  search && (
+                    <CloseButton
+                      size="sm"
+                      aria-label={t(($) => $.contacts.clearEmailSearch)}
+                      onClick={() => {
+                        applySearch.cancel()
+                        setSearch('')
+                        setFilter({ email: undefined })
+                      }}
+                    />
+                  )
+                }
+              />
+              <TagFilter
+                workspaceId={workspaceId}
+                value={tag}
+                onChange={(next) => setFilter({ tag: next })}
+              />
+              {(country || tag) && (
+                <ActiveContactFilters
+                  country={country}
+                  tag={tag}
+                  onRemove={(field) => setFilter({ [field]: undefined })}
+                  onClear={clearFilters}
+                />
+              )}
+            </>
           ),
         }}
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
@@ -328,28 +338,6 @@ export function ContactsListPage() {
             filterButtonLabel: t(($) => $.table.filterByCountry),
             filtering: Boolean(country),
             render: (record) => (record.country ? <CountryFlag code={record.country} /> : '-'),
-          },
-          {
-            accessor: 'tags',
-            title: t(($) => $.table.tags),
-            filter: (
-              <TagFilter
-                workspaceId={workspaceId}
-                value={tag}
-                onChange={(next) => setFilter({ tag: next })}
-              />
-            ),
-            filterButtonLabel: t(($) => $.table.filterByTag),
-            filtering: Boolean(tag),
-            render: (record) => (
-              <Group gap={4}>
-                {record.tags.map((name) => (
-                  <Badge key={name} variant="light" size="sm">
-                    {name}
-                  </Badge>
-                ))}
-              </Group>
-            ),
           },
           {
             accessor: 'createdAt',

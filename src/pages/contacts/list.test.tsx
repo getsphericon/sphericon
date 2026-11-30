@@ -56,7 +56,7 @@ const BOB = {
   ...TIMESTAMPS,
 }
 
-test('lists the workspace contacts with their country flag and tags', async () => {
+test('lists the workspace contacts with their country flag and without inline tags', async () => {
   worker.use(
     handleSiteContactsList({
       body: page([{ ...ALICE, country: 'GB', tags: ['vip', 'beta'] }, BOB]),
@@ -76,8 +76,8 @@ test('lists the workspace contacts with their country flag and tags', async () =
     .element()
     .closest('th')
   expect(countryHeader?.textContent).toContain('Country')
-  await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('vip', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('beta', { exact: true })).not.toBeInTheDocument()
 })
 
 const PHOTO = 'https://pixel.test/alice.gif'
@@ -276,8 +276,7 @@ test('the tag and the country in the URL search filter the request and fill the 
 
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   expect(requested).toEqual([{ tag: 'vip', country: 'GB' }])
-  await openFilter(screen, 'Filter by tag')
-  await expect.element(screen.getByRole('combobox', { name: 'Tag' })).toHaveValue('vip')
+  await expect.element(screen.getByRole('combobox', { name: 'Filter by tag' })).toHaveValue('vip')
 })
 
 test('removing one active filter keeps the other filters and resets the page, even with no matches', async () => {
@@ -326,8 +325,7 @@ test('picking a tag puts it in the URL search and keeps the email search', async
     withSearch(LIST_ROUTE, { email: 'ali', page: '2' }),
   )
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
-  await openFilter(screen, 'Filter by tag')
-  await screen.getByRole('combobox', { name: 'Tag' }).click()
+  await screen.getByRole('combobox', { name: 'Filter by tag' }).click()
   await screen.getByRole('option', { name: 'vip' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ email: 'ali', tag: 'vip' })
