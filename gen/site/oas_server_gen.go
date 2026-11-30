@@ -44,6 +44,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/overview
 	SiteAnalyticsOverview(ctx context.Context, params SiteAnalyticsOverviewParams) (*SiteAnalyticsOverview, error)
+	// SiteAnalyticsRecentActivity implements SiteAnalytics_recentActivity operation.
+	//
+	// Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day.
+	//
+	// GET /workspaces/{workspaceId}/analytics/recent-activity
+	SiteAnalyticsRecentActivity(ctx context.Context, params SiteAnalyticsRecentActivityParams) (*SiteRecentActivity, error)
 	// SiteAnalyticsRevenue implements SiteAnalytics_revenue operation.
 	//
 	// Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064). Open to
@@ -894,6 +900,12 @@ type Handler interface {
 	//
 	// GET /signup-items
 	SiteLegalDocumentsSignupItems(ctx context.Context) (*SiteSignupItemList, error)
+	// SiteLiveEventsList implements SiteLiveEvents_list operation.
+	//
+	// Tracking attempts received in the last 24 hours, newest first.
+	//
+	// GET /workspaces/{workspaceId}/live-events
+	SiteLiveEventsList(ctx context.Context, params SiteLiveEventsListParams) (*SiteLiveEventsListOK, error)
 	// SiteMembershipsDelete implements SiteMemberships_delete operation.
 	//
 	// Remove a member (owner/admin only; the last owner cannot be removed).

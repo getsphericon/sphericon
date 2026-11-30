@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -107,6 +108,7 @@ type WorkspaceQuery struct {
 	withSegments                       *SegmentQuery
 	withSegmentAuthors                 *SegmentAuthorQuery
 	withEvents                         *EventQuery
+	withTrackingAttempts               *TrackingAttemptQuery
 	withEventJournalEntries            *EventJournalEntryQuery
 	withOrders                         *OrderQuery
 	withOrderMovements                 *OrderMovementQuery
@@ -380,6 +382,28 @@ func (_q *WorkspaceQuery) QueryEvents() *EventQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(event.Table, event.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventsTable, workspace.EventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTrackingAttempts chains the current query on the "tracking_attempts" edge.
+func (_q *WorkspaceQuery) QueryTrackingAttempts() *TrackingAttemptQuery {
+	query := (&TrackingAttemptClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(trackingattempt.Table, trackingattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TrackingAttemptsTable, workspace.TrackingAttemptsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2061,6 +2085,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSegments:                       _q.withSegments.Clone(),
 		withSegmentAuthors:                 _q.withSegmentAuthors.Clone(),
 		withEvents:                         _q.withEvents.Clone(),
+		withTrackingAttempts:               _q.withTrackingAttempts.Clone(),
 		withEventJournalEntries:            _q.withEventJournalEntries.Clone(),
 		withOrders:                         _q.withOrders.Clone(),
 		withOrderMovements:                 _q.withOrderMovements.Clone(),
@@ -2220,6 +2245,17 @@ func (_q *WorkspaceQuery) WithEvents(opts ...func(*EventQuery)) *WorkspaceQuery 
 		opt(query)
 	}
 	_q.withEvents = query
+	return _q
+}
+
+// WithTrackingAttempts tells the query-builder to eager-load the nodes that are connected to
+// the "tracking_attempts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithTrackingAttempts(opts ...func(*TrackingAttemptQuery)) *WorkspaceQuery {
+	query := (&TrackingAttemptClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTrackingAttempts = query
 	return _q
 }
 
@@ -3038,7 +3074,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [75]bool{
+		loadedTypes = [76]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3047,6 +3083,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSegments != nil,
 			_q.withSegmentAuthors != nil,
 			_q.withEvents != nil,
+			_q.withTrackingAttempts != nil,
 			_q.withEventJournalEntries != nil,
 			_q.withOrders != nil,
 			_q.withOrderMovements != nil,
@@ -3190,6 +3227,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadEvents(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Events = []*Event{} },
 			func(n *Workspace, e *Event) { n.Edges.Events = append(n.Edges.Events, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTrackingAttempts; query != nil {
+		if err := _q.loadTrackingAttempts(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.TrackingAttempts = []*TrackingAttempt{} },
+			func(n *Workspace, e *TrackingAttempt) { n.Edges.TrackingAttempts = append(n.Edges.TrackingAttempts, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -3925,6 +3969,36 @@ func (_q *WorkspaceQuery) loadEvents(ctx context.Context, query *EventQuery, nod
 	}
 	query.Where(predicate.Event(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.EventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadTrackingAttempts(ctx context.Context, query *TrackingAttemptQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *TrackingAttempt)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(trackingattempt.FieldWorkspaceID)
+	}
+	query.Where(predicate.TrackingAttempt(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.TrackingAttemptsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

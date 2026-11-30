@@ -204,6 +204,11 @@ func WorkspacesWorkspaceIdAnalyticsOpensByHour(workspaceId string) applink.Link 
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/opens-by-hour").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsRecentActivity is the link of the app's page /workspaces/$workspaceId/analytics/recent-activity.
+func WorkspacesWorkspaceIdAnalyticsRecentActivity(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/recent-activity").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAnalyticsSubscribedPeople is the link of the app's page /workspaces/$workspaceId/analytics/subscribed-people.
 func WorkspacesWorkspaceIdAnalyticsSubscribedPeople(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/subscribed-people").Link(workspaceId)
@@ -302,6 +307,11 @@ func WorkspacesWorkspaceIdContactsImportsImportId(workspaceId, importId string) 
 // WorkspacesWorkspaceIdCustomFields is the link of the app's page /workspaces/$workspaceId/custom-fields.
 func WorkspacesWorkspaceIdCustomFields(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/custom-fields").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdLiveEvents is the link of the app's page /workspaces/$workspaceId/live-events.
+func WorkspacesWorkspaceIdLiveEvents(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/live-events").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdRules is the link of the app's page /workspaces/$workspaceId/rules.

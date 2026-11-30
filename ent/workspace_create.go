@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -593,6 +594,21 @@ func (_c *WorkspaceCreate) AddEvents(v ...*Event) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddEventIDs(ids...)
+}
+
+// AddTrackingAttemptIDs adds the "tracking_attempts" edge to the TrackingAttempt entity by IDs.
+func (_c *WorkspaceCreate) AddTrackingAttemptIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddTrackingAttemptIDs(ids...)
+	return _c
+}
+
+// AddTrackingAttempts adds the "tracking_attempts" edges to the TrackingAttempt entity.
+func (_c *WorkspaceCreate) AddTrackingAttempts(v ...*TrackingAttempt) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTrackingAttemptIDs(ids...)
 }
 
 // AddEventJournalEntryIDs adds the "event_journal_entries" edge to the EventJournalEntry entity by IDs.
@@ -2054,6 +2070,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TrackingAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TrackingAttemptsTable,
+			Columns: []string{workspace.TrackingAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

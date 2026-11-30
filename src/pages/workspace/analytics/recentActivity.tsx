@@ -1,0 +1,74 @@
+import { Stack, TextInput } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { DataTable } from 'mantine-datatable'
+import { useTranslation } from 'react-i18next'
+
+import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { EventActionName } from '../../../components/EventActionName.tsx'
+import { RelativeTime } from '../../../components/RelativeTime.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { siteAnalyticsRecentActivityOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
+import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
+import { ReportBoundary } from './ReportBoundary.tsx'
+
+export function RecentActivityPage() {
+  return (
+    <ReportBoundary>
+      <RecentActivity />
+    </ReportBoundary>
+  )
+}
+
+function RecentActivity() {
+  const { t } = useTranslation()
+  const { workspaceId } = Route.useParams()
+  const { day } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const { data } = useSuspenseQuery(
+    siteAnalyticsRecentActivityOptions({ path: { workspaceId }, query: day ? { day } : {} }),
+  )
+  return (
+    <Stack flex={1}>
+      <TextInput
+        type="date"
+        label={t(($) => $.recentActivity.day)}
+        value={data.day}
+        onChange={(e) => {
+          const value = e.currentTarget.value
+          void navigate({ search: (prev) => ({ ...prev, day: value || undefined }) })
+        }}
+      />
+      {data.items.length === 0 ? (
+        <CenteredEmptyState title={t(($) => $.recentActivity.empty)} />
+      ) : (
+        <DataTable
+          idAccessor="contactId"
+          records={data.items}
+          noRecordsText={t(($) => $.recentActivity.empty)}
+          columns={[
+            {
+              accessor: 'contactLabel',
+              title: t(($) => $.recentActivity.contact),
+              render: (r) => (
+                <AnchorLink to={history.to} params={{ workspaceId, contactId: r.contactId }}>
+                  {r.contactLabel || r.contactId}
+                </AnchorLink>
+              ),
+            },
+            {
+              accessor: 'action',
+              title: t(($) => $.activity.action),
+              render: (r) => <EventActionName action={r.action} />,
+            },
+            {
+              accessor: 'occurredAt',
+              title: t(($) => $.activity.time),
+              render: (r) => <RelativeTime value={r.occurredAt} />,
+            },
+          ]}
+        />
+      )}
+    </Stack>
+  )
+}

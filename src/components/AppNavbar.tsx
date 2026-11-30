@@ -28,13 +28,13 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
-import { Route as activityRoute } from '../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
+import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -43,6 +43,7 @@ import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceI
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
+import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -141,6 +142,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
     { route: opensByHourRoute, label: t(($) => $.analytics.nav.opensByHour) },
     { route: deliverabilityRoute, label: t(($) => $.analytics.nav.deliverability) },
+    { route: recentActivityRoute, label: t(($) => $.recentActivity.title) },
     { route: eventsRoute, label: t(($) => $.analytics.nav.events) },
   ]
 
@@ -205,8 +207,8 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         ))}
       </NavLink>
       {link({
-        route: activityRoute,
-        label: t(($) => $.nav.activity),
+        route: liveEventsRoute,
+        label: t(($) => $.liveEvents.title),
         icon: <IconActivity size={18} />,
       })}
       {link({

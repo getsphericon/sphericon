@@ -802,6 +802,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), client))
 	add(tb, p, sqlDB, ws, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), client))
 	retention := do.MustInvoke[*messageretention.UseCase](injector)
+	add(tb, p, sqlDB, ws, jobs.NewPruneTrackingAttemptsWorker(client, do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, ws, jobs.NewPruneMessagesWorker(retention))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorkspaceMessagesWorker(retention))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).

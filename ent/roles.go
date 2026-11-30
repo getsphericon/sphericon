@@ -5941,6 +5941,71 @@ const (
 	RoleOf_TrackedLinkCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for TrackingAttempt.
+const (
+	TypeOf_TrackingAttempt             = TypeEntity
+	TypeOf_TrackingAttempts            = TypeOther
+	TypeOf_TrackingAttemptEdges        = TypeOther
+	EntityOf_TrackingAttemptEdges      = "TrackingAttempt"
+	TypeOf_TrackingAttemptMutation     = TypeOther
+	TypeOf_TrackingAttemptClient       = TypeClient
+	TypeOf_TrackingAttemptQuery        = TypeQuery
+	TypeOf_TrackingAttemptSelect       = TypeQuery
+	TypeOf_TrackingAttemptGroupBy      = TypeQuery
+	TypeOf_TrackingAttemptCreate       = TypeCreate
+	TypeOf_TrackingAttemptCreateBulk   = TypeCreate
+	TypeOf_TrackingAttemptUpdate       = TypeUpdate
+	TypeOf_TrackingAttemptUpdateOne    = TypeUpdate
+	TypeOf_TrackingAttemptDelete       = TypeDelete
+	TypeOf_TrackingAttemptDeleteOne    = TypeDelete
+	TypeOf_TrackingAttemptUpsert       = TypeUpsert
+	TypeOf_TrackingAttemptUpsertOne    = TypeUpsert
+	TypeOf_TrackingAttemptUpsertBulk   = TypeUpsert
+	EntityOf_TrackingAttempts          = "TrackingAttempt"
+	EntityOf_TrackingAttempt           = "TrackingAttempt"
+	EntityOf_TrackingAttemptMutation   = "TrackingAttempt"
+	EntityOf_TrackingAttemptClient     = "TrackingAttempt"
+	EntityOf_TrackingAttemptQuery      = "TrackingAttempt"
+	EntityOf_TrackingAttemptSelect     = "TrackingAttempt"
+	EntityOf_TrackingAttemptGroupBy    = "TrackingAttempt"
+	EntityOf_TrackingAttemptCreate     = "TrackingAttempt"
+	EntityOf_TrackingAttemptCreateBulk = "TrackingAttempt"
+	EntityOf_TrackingAttemptUpdate     = "TrackingAttempt"
+	EntityOf_TrackingAttemptUpdateOne  = "TrackingAttempt"
+	EntityOf_TrackingAttemptDelete     = "TrackingAttempt"
+	EntityOf_TrackingAttemptDeleteOne  = "TrackingAttempt"
+	EntityOf_TrackingAttemptUpsert     = "TrackingAttempt"
+	EntityOf_TrackingAttemptUpsertOne  = "TrackingAttempt"
+	EntityOf_TrackingAttemptUpsertBulk = "TrackingAttempt"
+)
+
+// The reads and the writes ent's methods for TrackingAttempt start.
+const (
+	RoleOf_TrackingAttemptClient_Create                = RoleStart
+	RoleOf_TrackingAttemptClient_CreateBulk            = RoleStart
+	RoleOf_TrackingAttemptClient_MapCreateBulk         = RoleStart
+	RoleOf_TrackingAttemptClient_Update                = RoleStart
+	RoleOf_TrackingAttemptClient_UpdateOne             = RoleStart
+	RoleOf_TrackingAttemptClient_Delete                = RoleStart
+	RoleOf_TrackingAttemptClient_Query                 = RoleRead
+	RoleOf_TrackingAttemptClient_UpdateOneID           = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOne             = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOneID           = RoleStart
+	RoleOf_TrackingAttemptClient_Get                   = RoleRead
+	RoleOf_TrackingAttemptClient_GetX                  = RoleRead
+	RoleOf_TrackingAttemptClient_QueryWorkspace        = RoleRead
+	RoleOf_TrackingAttempt_QueryWorkspace              = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryWorkspace         = RoleRead
+	RoleOf_TrackingAttemptClient_QueryContact          = RoleRead
+	RoleOf_TrackingAttempt_QueryContact                = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryContact           = RoleRead
+	RoleOf_TrackingAttempt_Update                      = RoleStart
+	RoleOf_TrackingAttemptCreate_OnConflict            = RoleStart
+	RoleOf_TrackingAttemptCreate_OnConflictColumns     = RoleStart
+	RoleOf_TrackingAttemptCreateBulk_OnConflict        = RoleStart
+	RoleOf_TrackingAttemptCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for TrackingDomain.
 const (
 	TypeOf_TrackingDomain             = TypeEntity
@@ -6737,6 +6802,9 @@ const (
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead
+	RoleOf_WorkspaceClient_QueryTrackingAttempts               = RoleRead
+	RoleOf_Workspace_QueryTrackingAttempts                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryTrackingAttempts                = RoleRead
 	RoleOf_WorkspaceClient_QueryEventJournalEntries            = RoleRead
 	RoleOf_Workspace_QueryEventJournalEntries                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventJournalEntries             = RoleRead
