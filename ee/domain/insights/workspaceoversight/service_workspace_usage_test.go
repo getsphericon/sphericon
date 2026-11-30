@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -56,8 +57,12 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	assert.False(t, sent.Final)
 	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
 	assert.Equal(t, before.Value, sent.Value, "the in-flight send is not counted as sent")
-	assert.Equal(t, inFlightBefore.Value+1, figureOf(t, got, serviceapi.UsageMetricInFlightSends).Value)
-	assert.Len(t, got.Figures, 3, "one figure per metric, nothing about price or plan")
+	inFlight := figureOf(t, got, serviceapi.UsageMetricInFlightSends)
+	assert.Equal(t, inFlightBefore.Value+1, inFlight.Value)
+	metrics := lo.Map(got.Figures, func(f serviceapi.UsageFigure, _ int) serviceapi.UsageMetric { return f.Metric })
+	assert.ElementsMatch(t, []serviceapi.UsageMetric{
+		serviceapi.UsageMetricEmailsSent, serviceapi.UsageMetricInFlightSends, serviceapi.UsageMetricContacts,
+	}, metrics, "one figure per metric, nothing about price or plan")
 }
 
 func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
@@ -88,7 +93,8 @@ func TestReadingOneWorkspacesUsageNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 
-	assert.NotNil(t, readWorkspaceUsage(t, h.env.ServiceClient(t, readOnly), fixtures.AcmePublicID, serviceapi.OptString{}))
+	got := readWorkspaceUsage(t, h.env.ServiceClient(t, readOnly), fixtures.AcmePublicID, serviceapi.OptString{})
+	assert.NotNil(t, got)
 }
 
 func TestWithoutALicenseTheWorkspaceUsageRouteIsNotServed(t *testing.T) {

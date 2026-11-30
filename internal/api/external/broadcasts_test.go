@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,6 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -85,11 +87,19 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
+	broadcastIDs := func(items []externalapi.BroadcastResource) []externalapi.EntityId {
+		return lo.Map(items, func(b externalapi.BroadcastResource, _ int) externalapi.EntityId { return b.ID })
+	}
+	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(4)})
+	require.NoError(t, err)
+	four := broadcastIDs(firstFour.Items)
+
 	page, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{
 		Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
-	assert.Len(t, page.Items, 2)
+	second := broadcastIDs(page.Items)
+	assert.Equal(t, four[2:], second, "the second page of two holds the third and fourth")
 	assert.EqualValues(t, 2, page.Page)
 	assert.EqualValues(t, 2, page.PageSize)
 	assert.Greater(t, page.TotalItems, int32(4))
@@ -133,8 +143,8 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "qa@test.dev", msgs[0].To)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{"qa@test.dev"}, recipients)
 	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status, "a test send does not touch the lifecycle")
 }
 

@@ -52,8 +52,10 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 	require.ErrorIs(t, err, failing)
 
 	scrape := metricstest.ScrapeMetrics(t)
-	assert.InDelta(t, 2, scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "smtp", "status": "accepted"}), 0)
-	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "error"}), 0)
+	smtpAccepted := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "smtp", "status": "accepted"})
+	assert.InDelta(t, 2, smtpAccepted, 0)
+	sesErrors := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "error"})
+	assert.InDelta(t, 1, sesErrors, 0)
 
 	// The decorator keeps the optional DefaultFromer the send path relies on.
 	from, ok := smtp.(messaging.DefaultFromer)
@@ -69,8 +71,10 @@ func TestRecordSendOutcomeBounceAndComplaint(t *testing.T) {
 	messaging.RecordSendOutcome(t.Context(), providers.SES, messaging.SendComplaint)
 
 	scrape := metricstest.ScrapeMetrics(t)
-	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"}), 0)
-	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "complaint"}), 0)
+	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
+	assert.InDelta(t, 1, bounces, 0)
+	complaints := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "complaint"})
+	assert.InDelta(t, 1, complaints, 0)
 }
 
 // A provider that says "slow down" or "daily quota spent" defers the message
@@ -102,7 +106,10 @@ func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
 	labels := func(status string) map[string]string {
 		return map[string]string{"provider": "ses", "status": status}
 	}
-	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", labels("busy")), 0)
-	assert.InDelta(t, 2, scrape.Value(t, "email_send_outcomes_total", labels("quota_exceeded")), 0)
-	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", labels("error")), 0)
+	busy := scrape.Value(t, "email_send_outcomes_total", labels("busy"))
+	assert.InDelta(t, 1, busy, 0)
+	quotaExceeded := scrape.Value(t, "email_send_outcomes_total", labels("quota_exceeded"))
+	assert.InDelta(t, 2, quotaExceeded, 0)
+	errored := scrape.Value(t, "email_send_outcomes_total", labels("error"))
+	assert.InDelta(t, 1, errored, 0)
 }

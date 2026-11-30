@@ -109,18 +109,22 @@ func TestEditingALiveAutomationWritesADraftAndEnrollsOnTheLiveVersion(t *testing
 	updated, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: steps(edited...)})
 	require.NoError(t, err)
 
-	assert.Equal(t, edited, draftSteps(t, updated))
-	assert.Equal(t, published, liveSteps(t, updated), "the live version is never rewritten")
+	draftAfter := draftSteps(t, updated)
+	assert.Equal(t, edited, draftAfter)
+	liveAfter := liveSteps(t, updated)
+	assert.Equal(t, published, liveAfter, "the live version is never rewritten")
 	live, draft := automations.LiveAndDraft(updated)
 	assert.Equal(t, "hold_demo", live.TriggerAction)
 	assert.Equal(t, "hold_demo_edited", draft.TriggerAction, "the second edit keeps the draft's Trigger")
-	assert.Equal(t, []int{1, 2}, versionsOf(t, env, fixtures.AutomationHoldDemoID), "one draft, rewritten in place")
+	versions := versionsOf(t, env, fixtures.AutomationHoldDemoID)
+	assert.Equal(t, []int{1, 2}, versions, "one draft, rewritten in place")
 
 	enrolled, err := enrollNow(t, env, acme, fixtures.AutomationHoldDemoID, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	require.True(t, enrolled)
 	runID := runOf(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactAliceID)
-	assert.Equal(t, 1, versionOfRun(t, env, runID), "the Enrollment begins on the live version")
+	runVersion := versionOfRun(t, env, runID)
+	assert.Equal(t, 1, runVersion, "the Enrollment begins on the live version")
 }
 
 // Saving the live steps again, with their ids, creates no draft: steps compare in the form a
@@ -139,7 +143,8 @@ func TestSavingUnchangedStepsStoresNothing(t *testing.T) {
 	require.NoError(t, err)
 	_, draft := automations.LiveAndDraft(updated)
 	assert.Nil(t, draft)
-	assert.Equal(t, []int{1}, versionsOf(t, env, fixtures.AutomationHoldDemoID))
+	versions := versionsOf(t, env, fixtures.AutomationHoldDemoID)
+	assert.Equal(t, []int{1}, versions)
 }
 
 // Publish makes the draft live: the next Enrollment follows the new version, the one in flight
@@ -159,16 +164,20 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 	published, err := m.Publish(ctx, acme, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID))
 	require.NoError(t, err)
 	assert.Equal(t, automation.StatusActive, published.Status)
-	assert.Equal(t, edited, liveSteps(t, published))
+	liveAfter := liveSteps(t, published)
+	assert.Equal(t, edited, liveAfter)
 	_, draft := automations.LiveAndDraft(published)
 	assert.Nil(t, draft, "the draft became live")
 
 	_, err = enrollNow(t, env, acme, fixtures.AutomationHoldDemoID, fixtures.ContactBobID)
 	require.NoError(t, err)
 	second := runOf(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactBobID)
-	assert.Equal(t, 2, versionOfRun(t, env, second), "the next Enrollment follows the new version")
-	assert.Equal(t, 1, versionOfRun(t, env, first), "the Enrollment in flight stays on its version")
-	assert.Equal(t, []int{1, 2}, versionsOf(t, env, fixtures.AutomationHoldDemoID))
+	secondVersion := versionOfRun(t, env, second)
+	assert.Equal(t, 2, secondVersion, "the next Enrollment follows the new version")
+	firstVersion := versionOfRun(t, env, first)
+	assert.Equal(t, 1, firstVersion, "the Enrollment in flight stays on its version")
+	versions := versionsOf(t, env, fixtures.AutomationHoldDemoID)
+	assert.Equal(t, []int{1, 2}, versions)
 }
 
 // A never-published Automation enrolls nobody: it has no live version.
@@ -202,7 +211,8 @@ func TestPublishRefusesADraftWhoseIntegrationIsArchived(t *testing.T) {
 func TestFixtureAutomationHasEnrollmentsOnTwoVersions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	assert.Equal(t, []int{1, 2}, versionsOf(t, env, fixtures.AutomationOnboardingDripID))
+	versions := versionsOf(t, env, fixtures.AutomationOnboardingDripID)
+	assert.Equal(t, []int{1, 2}, versions)
 	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion1ID, env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion1ID).VersionID)
 	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion2ID, env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion2ID).VersionID)
 }

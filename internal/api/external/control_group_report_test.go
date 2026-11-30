@@ -2,10 +2,13 @@ package external_test
 
 import (
 	"testing"
+	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +21,10 @@ func TestATokenReadsTheControlGroupReport(t *testing.T) {
 	got, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldoutID)).WorkspaceControlGroupReport(t.Context())
 	require.NoError(t, err)
 
-	require.Len(t, got.Periods, 1)
+	starts := lo.Map(got.Periods, func(p externalapi.ControlGroupPeriodReport, _ int) string {
+		return time.Time(p.StartedAt).UTC().Format(time.DateOnly)
+	})
+	require.Equal(t, []string{"2026-03-01"}, starts, "the Holdout's one period, of March")
 	march := got.Periods[0]
 	assert.False(t, march.EndedAt.Null)
 	assert.Equal(t, "USD", string(march.ReportingCurrency.Value))

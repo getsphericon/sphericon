@@ -72,9 +72,12 @@ func TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited(t *testing.T) {
 	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, cookie.Value), "the cookie authorizes /site")
+	status := workspacesStatus(t, s.env, cookie.Value)
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
 
-	assert.Len(t, entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin), 1)
+	logins := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin)
+	loginTargets := auditTargetIDs(logins)
+	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, loginTargets)
 }
 
 func TestTheSecondStepRejectsAWrongCodeWithoutASession(t *testing.T) {
@@ -87,7 +90,8 @@ func TestTheSecondStepRejectsAWrongCodeWithoutASession(t *testing.T) {
 func TestAReplayedTOTPCodeIsRejected(t *testing.T) {
 	s := newTwoStepEnv(t)
 	code := s.code(t)
-	require.Equal(t, http.StatusOK, secondStepStatus(t, s.env, s.challenge(t), code).Code)
+	first := secondStepStatus(t, s.env, s.challenge(t), code)
+	require.Equal(t, http.StatusOK, first.Code)
 
 	rec := secondStepStatus(t, s.env, s.challenge(t), code)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
@@ -96,39 +100,50 @@ func TestAReplayedTOTPCodeIsRejected(t *testing.T) {
 
 func TestARecoveryCodeWorksOnceAndIsAudited(t *testing.T) {
 	s := newTwoStepEnv(t)
-	require.Equal(t, http.StatusOK, secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode).Code)
-	assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode).Code)
-	assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamSpentRecoveryCode).Code)
+	first := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode)
+	require.Equal(t, http.StatusOK, first.Code)
+	again := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode)
+	assert.Equal(t, http.StatusUnauthorized, again.Code)
+	spent := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamSpentRecoveryCode)
+	assert.Equal(t, http.StatusUnauthorized, spent.Code)
 
-	assert.Len(t, entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserRecoveryCodeUse), 1)
+	uses := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserRecoveryCodeUse)
+	useTargets := auditTargetIDs(uses)
+	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, useTargets)
 }
 
 func TestAnExpiredChallengeIsRejected(t *testing.T) {
 	s := newTwoStepEnv(t)
 	challenge := s.challenge(t)
 	s.clock.Advance(5*time.Minute + time.Second)
-	assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, challenge, s.code(t)).Code)
+	rec := secondStepStatus(t, s.env, challenge, s.code(t))
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 
 func TestAChallengeWorksOnlyOnce(t *testing.T) {
 	t.Run("after a TOTP success", func(t *testing.T) {
 		s := newTwoStepEnv(t)
 		challenge := s.challenge(t)
-		require.Equal(t, http.StatusOK, secondStepStatus(t, s.env, challenge, s.code(t)).Code)
+		first := secondStepStatus(t, s.env, challenge, s.code(t))
+		require.Equal(t, http.StatusOK, first.Code)
 		s.clock.Advance(time.Minute) // a fresh, never-used code
-		assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, challenge, s.code(t)).Code)
+		again := secondStepStatus(t, s.env, challenge, s.code(t))
+		assert.Equal(t, http.StatusUnauthorized, again.Code)
 	})
 	t.Run("after a Recovery code success", func(t *testing.T) {
 		s := newTwoStepEnv(t)
 		challenge := s.challenge(t)
-		require.Equal(t, http.StatusOK, secondStepStatus(t, s.env, challenge, fixtures.SecondFactorSamRecoveryCode).Code)
-		assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, challenge, s.code(t)).Code)
+		first := secondStepStatus(t, s.env, challenge, fixtures.SecondFactorSamRecoveryCode)
+		require.Equal(t, http.StatusOK, first.Code)
+		again := secondStepStatus(t, s.env, challenge, s.code(t))
+		assert.Equal(t, http.StatusUnauthorized, again.Code)
 	})
 }
 
 func TestAForgedChallengeIsRejected(t *testing.T) {
 	s := newTwoStepEnv(t)
-	assert.Equal(t, http.StatusUnauthorized, secondStepStatus(t, s.env, "not-a-challenge", s.code(t)).Code)
+	rec := secondStepStatus(t, s.env, "not-a-challenge", s.code(t))
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 
 func TestUsersWithoutASecondFactorKeepTheOneStepLogin(t *testing.T) {
@@ -137,5 +152,7 @@ func TestUsersWithoutASecondFactorKeepTheOneStepLogin(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
 	assert.NotNil(t, sessionCookie(rec.Result()))
-	assert.Len(t, entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserLogin), 1)
+	logins := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserLogin)
+	loginTargets := auditTargetIDs(logins)
+	assert.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, loginTargets)
 }

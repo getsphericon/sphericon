@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -25,7 +26,10 @@ func TestSiteSuppressionsListPaginatesAndIsScoped(t *testing.T) {
 		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
-	assert.Len(t, page.Items, 2)
+	newest := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
+		Where(suppression.LiftedAtIsNil()).Order(ent.Desc(suppression.FieldID)).Limit(2).IDsX(ctx)
+	pageIDs := lo.Map(page.Items, func(item siteapi.SiteSuppressionResource, _ int) int64 { return int64(item.ID) })
+	assert.Equal(t, newest, pageIDs)
 	assert.Greater(t, page.TotalItems, int32(2))
 	assert.Greater(t, page.Items[0].ID, page.Items[1].ID, "newest first")
 

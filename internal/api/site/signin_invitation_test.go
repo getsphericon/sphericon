@@ -12,8 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -48,11 +50,12 @@ func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 	return string(m.Role)
 }
 
-func pendingInvitations(t *testing.T, env *testhelper.TestEnv, email string) int {
+// pendingInvitationIDs are the ids of the Invitations of email that are not accepted yet.
+func pendingInvitationIDs(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	n, err := env.DB.Invitation.Query().Where(invitation.Email(email), invitation.AcceptedAtIsNil()).Count(t.Context())
+	ids, err := env.DB.Invitation.Query().Where(invitation.Email(email), invitation.AcceptedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
-	return n
+	return ids
 }
 
 func TestSigninAnInvitationIsAcceptedWithTheMatchingProviderEmailWithTheInvitedRole(t *testing.T) {
@@ -63,14 +66,17 @@ func TestSigninAnInvitationIsAcceptedWithTheMatchingProviderEmailWithTheInvitedR
 	resp := signInToAccept(t, fake, b, newcomer, token)
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
-	assert.Equal(t, "admin", acmeRoleOf(t, env, newcomer.Email), "the Membership has the invited Role")
-	assert.Zero(t, pendingInvitations(t, env, newcomer.Email), "the Invitation is accepted")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
+	role := acmeRoleOf(t, env, newcomer.Email)
+	assert.Equal(t, "admin", role, "the Membership has the invited Role")
+	pending := pendingInvitationIDs(t, env, newcomer.Email)
+	assert.Empty(t, pending, "the Invitation is accepted")
 	u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
 	require.NoError(t, err)
-	memberships, err := u.QueryMemberships().Count(t.Context())
+	joined, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 2, memberships, "the invited Workspace comes beside the first Workspace every new User gets")
+	assert.ElementsMatch(t, []string{fixtures.AcmeName, users.FirstWorkspaceName}, joined, "the invited Workspace comes beside the first Workspace every new User gets")
 }
 
 func TestSigninAnInvitationMatchesTheAddressWhateverItsCase(t *testing.T) {
@@ -80,7 +86,8 @@ func TestSigninAnInvitationMatchesTheAddressWhateverItsCase(t *testing.T) {
 	resp := signInToAccept(t, fake, env.NewRedirectBrowser(t), newcomer, token)
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, "admin", acmeRoleOf(t, env, newcomer.Email))
+	role := acmeRoleOf(t, env, newcomer.Email)
+	assert.Equal(t, "admin", role)
 }
 
 func TestSigninAnInvitationOfAVerifiedUserIsAcceptedThroughTheirProvider(t *testing.T) {
@@ -92,8 +99,10 @@ func TestSigninAnInvitationOfAVerifiedUserIsAcceptedThroughTheirProvider(t *test
 	resp := signInToAccept(t, fake, b, oscar, token)
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
-	assert.Equal(t, "admin", acmeRoleOf(t, env, fixtures.OutsiderOscarEmail))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
+	role := acmeRoleOf(t, env, fixtures.OutsiderOscarEmail)
+	assert.Equal(t, "admin", role)
 }
 
 func TestSigninAnInvitationForAnotherAddressIsRefusedAndCreatesNothing(t *testing.T) {
@@ -108,10 +117,14 @@ func TestSigninAnInvitationForAnotherAddressIsRefusedAndCreatesNothing(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, "/invitations/"+token, u.Path, "the person lands back on the Invitation")
 	assert.Equal(t, string(signinprovider.ReasonInvitationEmailMismatch), u.Query().Get("error"))
-	assert.NotEqual(t, http.StatusOK, meStatus(t, b), "no session")
-	assert.Zero(t, usersWithEmail(t, env, newcomer.Email), "no User is created")
-	assert.Zero(t, usersWithEmail(t, env, fixtures.InvitationAcmeElsewhereEmail))
-	assert.Equal(t, 1, pendingInvitations(t, env, fixtures.InvitationAcmeElsewhereEmail), "the Invitation stays pending")
+	status := meStatus(t, b)
+	assert.NotEqual(t, http.StatusOK, status, "no session")
+	newcomers := userIDsWithEmail(t, env, newcomer.Email)
+	assert.Empty(t, newcomers, "no User is created")
+	invitees := userIDsWithEmail(t, env, fixtures.InvitationAcmeElsewhereEmail)
+	assert.Empty(t, invitees)
+	pending := pendingInvitationIDs(t, env, fixtures.InvitationAcmeElsewhereEmail)
+	assert.Equal(t, []int64{fixtures.InvitationAcmeElsewhereID}, pending, "the Invitation stays pending")
 }
 
 func TestSigninAnInvitationIsRefusedForALinkedIdentityOfAnotherAccount(t *testing.T) {
@@ -124,11 +137,13 @@ func TestSigninAnInvitationIsRefusedForALinkedIdentityOfAnotherAccount(t *testin
 
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	assert.Contains(t, resp.Header.Get("Location"), "error="+string(signinprovider.ReasonInvitationEmailMismatch))
-	assert.NotEqual(t, http.StatusOK, meStatus(t, b), "Mary's account is not Oscar's")
+	status := meStatus(t, b)
+	assert.NotEqual(t, http.StatusOK, status, "Mary's account is not Oscar's")
 	joined, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, joined, "Oscar did not join Acme")
-	assert.Equal(t, 1, pendingInvitations(t, env, fixtures.OutsiderOscarEmail))
+	pending := pendingInvitationIDs(t, env, fixtures.OutsiderOscarEmail)
+	assert.Equal(t, []int64{fixtures.InvitationAcmeOscarID}, pending)
 }
 
 func TestSigninAnUnprovenEmailCannotAcceptAnInvitation(t *testing.T) {
@@ -140,8 +155,10 @@ func TestSigninAnUnprovenEmailCannotAcceptAnInvitation(t *testing.T) {
 	resp := signInToAccept(t, fake, env.NewRedirectBrowser(t), unverified, token)
 
 	assert.Contains(t, resp.Header.Get("Location"), "error=email_unverified")
-	assert.Zero(t, usersWithEmail(t, env, newcomer.Email))
-	assert.Equal(t, 1, pendingInvitations(t, env, newcomer.Email))
+	newcomers := userIDsWithEmail(t, env, newcomer.Email)
+	assert.Empty(t, newcomers)
+	pending := pendingInvitationIDs(t, env, newcomer.Email)
+	assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, pending)
 }
 
 func TestSigninAnInvitationThatIsNotPendingIsRefusedAndCreatesNothing(t *testing.T) {
@@ -152,5 +169,6 @@ func TestSigninAnInvitationThatIsNotPendingIsRefusedAndCreatesNothing(t *testing
 
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	assert.Contains(t, resp.Header.Get("Location"), "error=invitation_invalid")
-	assert.Zero(t, usersWithEmail(t, env, newcomer.Email))
+	newcomers := userIDsWithEmail(t, env, newcomer.Email)
+	assert.Empty(t, newcomers)
 }

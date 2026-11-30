@@ -147,10 +147,12 @@ func TestTagConditions(t *testing.T) {
 
 func TestValidate(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, validate(t, env, `{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`))
+	err := validate(t, env, `{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`)
+	require.NoError(t, err)
 
 	// nested group
-	require.NoError(t, validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Ann"}}]}]}`))
+	err = validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Ann"}}]}]}`)
+	require.NoError(t, err)
 }
 
 // Fixtures: Liam (100) has a Binding of his own, Emma (101) only one of her phone Visitor's, Alice (1)
@@ -180,7 +182,8 @@ func TestTelegramConditions(t *testing.T) {
 	assert.Empty(t, matching("has"))
 	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching("doesNotHave"))
 
-	require.NoError(t, validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}`))
+	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}`)
+	require.NoError(t, validateErr)
 }
 
 // The sms field selects the Contacts that can be texted: a phone with an SMS Confirmation, no SMS
@@ -235,5 +238,6 @@ func TestSMSConditions(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.TyrellMatrixCleanID}, matching(fixtures.TyrellID, "has"))
 	assert.Contains(t, matching(fixtures.TyrellID, "doesNotHave"), int64(fixtures.TyrellMatrixConfirmedID))
 
-	require.NoError(t, validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"doesNotHave"}]}`))
+	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"doesNotHave"}]}`)
+	require.NoError(t, validateErr)
 }

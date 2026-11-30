@@ -70,10 +70,14 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 	}
 
 	noReply := "no-reply@" + fixtures.SendingDomainVerifiedDomain
-	assert.Equal(t, []string{noReply}, senderFindings(t, &noReply))
-	assert.Empty(t, senderFindings(t, lo.ToPtr("reply@"+fixtures.SendingDomainVerifiedDomain)))
-	assert.Empty(t, senderFindings(t, lo.ToPtr("noreplies@"+fixtures.SendingDomainVerifiedDomain)))
-	assert.Empty(t, senderFindings(t, nil), "no From of its own: the default Integration's hello@ is read")
+	noReplyFindings := senderFindings(t, &noReply)
+	assert.Equal(t, []string{noReply}, noReplyFindings)
+	replyFindings := senderFindings(t, lo.ToPtr("reply@"+fixtures.SendingDomainVerifiedDomain))
+	assert.Empty(t, replyFindings)
+	noRepliesFindings := senderFindings(t, lo.ToPtr("noreplies@"+fixtures.SendingDomainVerifiedDomain))
+	assert.Empty(t, noRepliesFindings)
+	defaultFindings := senderFindings(t, nil)
+	assert.Empty(t, defaultFindings, "no From of its own: the default Integration's hello@ is read")
 }
 
 // A Test inbox delivers nothing outside sphericon, so its own default From (a reserved noreply@

@@ -52,7 +52,8 @@ func TestTokenEndpointRefusesAMalformedBody(t *testing.T) {
 	rec := env.Serve(req)
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Equal(t, "invalid_request", errorOf(t, rec))
+	code := errorOf(t, rec)
+	assert.Equal(t, "invalid_request", code)
 	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 }
 
@@ -70,7 +71,8 @@ func TestAnExpiredCodeCannotBeExchanged(t *testing.T) {
 	rec := exchange(t, env, tokenForm(code))
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Equal(t, "invalid_grant", errorOf(t, rec))
+	refusal := errorOf(t, rec)
+	assert.Equal(t, "invalid_grant", refusal)
 	assert.NotContains(t, rec.Body.String(), "access_token")
 	used, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeHash(hash), oauthcode.UsedAtNotNil()).Exist(t.Context())
 	require.NoError(t, err)
@@ -91,7 +93,7 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(id)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Len(t, []rune(stored.Name), 100, "an overlong name is cut at 100 characters, not bytes")
+	assert.Equal(t, strings.Repeat("é", 100), stored.Name, "an overlong name is cut at 100 characters, not bytes")
 
 	rec, id = register(`{"client_name":"   ","redirect_uris":["https://x.example/cb"]}`)
 	require.Equal(t, http.StatusCreated, rec.Code)
@@ -134,17 +136,21 @@ func TestStorageFailureIsAServerError(t *testing.T) {
 	reg := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/oauth/register", strings.NewReader(`{"redirect_uris":["https://x.example/cb"]}`))
 	rec := do(reg)
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.Equal(t, "server_error", errorOf(t, rec))
+	registerError := errorOf(t, rec)
+	assert.Equal(t, "server_error", registerError)
 
 	rec = do(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/oauth/authorize?"+authorizeQuery(nil).Encode(), nil))
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.Equal(t, "server_error", errorOf(t, rec))
+	authorizeError := errorOf(t, rec)
+	assert.Equal(t, "server_error", authorizeError)
 
 	form := tokenForm("whatever")
 	tok := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/oauth/token", strings.NewReader(form.Encode()))
 	tok.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	rec = do(tok)
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.Equal(t, "server_error", errorOf(t, rec))
+	tokenError := errorOf(t, rec)
+	assert.Equal(t, "server_error", tokenError)
+
 	assert.NotContains(t, rec.Body.String(), "access_token")
 }

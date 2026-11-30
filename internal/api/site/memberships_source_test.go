@@ -43,7 +43,8 @@ func TestAnAcceptedInvitationIsRecordedAsTheMembershipsSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeOscarToken
 
-	require.NoError(t, acceptInvitation(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), token, &siteapi.SiteAcceptInvitationInput{}))
+	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), token, &siteapi.SiteAcceptInvitationInput{})
+	require.NoError(t, acceptErr)
 
 	members := membersOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID)
 	oscar := memberWithEmail(t, members, fixtures.OutsiderOscarEmail)
@@ -53,7 +54,8 @@ func TestAnAcceptedInvitationIsRecordedAsTheMembershipsSource(t *testing.T) {
 func TestAnAdminInvitationRaisesAnExistingMemberToAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, acceptInvitation(t, env.SiteActor(t, fixtures.MemberMaryEmail), "inv_fixture_token_acme_mary_admin", &siteapi.SiteAcceptInvitationInput{}))
+	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.MemberMaryEmail), "inv_fixture_token_acme_mary_admin", &siteapi.SiteAcceptInvitationInput{})
+	require.NoError(t, acceptErr)
 
 	members := membersOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID)
 	mary := memberWithEmail(t, members, fixtures.MemberMaryEmail)
@@ -64,7 +66,8 @@ func TestAnAdminInvitationRaisesAnExistingMemberToAdmin(t *testing.T) {
 func TestAnInvitationNeverLowersAnAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, acceptInvitation(t, env.SiteActor(t, fixtures.AdminAliceEmail), "inv_fixture_token_acme_alice_member", &siteapi.SiteAcceptInvitationInput{}))
+	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.AdminAliceEmail), "inv_fixture_token_acme_alice_member", &siteapi.SiteAcceptInvitationInput{})
+	require.NoError(t, acceptErr)
 
 	members := membersOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID)
 	alice := memberWithEmail(t, members, fixtures.AdminAliceEmail)
@@ -74,7 +77,8 @@ func TestAnInvitationNeverLowersAnAdmin(t *testing.T) {
 func TestAnInvitationNeverLowersAnOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, acceptInvitation(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "inv_fixture_token_acme_john_admin", &siteapi.SiteAcceptInvitationInput{}))
+	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "inv_fixture_token_acme_john_admin", &siteapi.SiteAcceptInvitationInput{})
+	require.NoError(t, acceptErr)
 
 	members := membersOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID)
 	john := memberWithEmail(t, members, fixtures.OwnerJohnEmail)

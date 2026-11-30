@@ -278,7 +278,8 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	assert.NotEqual(t, eligibility.StateOptedOut, states[fixtures.ContactAliceEmail].State, "the return came after")
 	assert.Empty(t, states[fixtures.ContactAliceEmail].OptOuts)
 	assert.Equal(t, int32(2), done.Counts.OptedOut, "the opt-out the return came after is not counted")
-	require.Len(t, states["ann.moved@example.com"].OptOuts, 1)
+	annScopes := lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope })
+	require.Equal(t, []string{eligibility.SourceEverything}, annScopes)
 	assert.False(t, states["ann.moved@example.com"].OptOuts[0].At.Before(before.Add(-time.Second)), "stamped now")
 	assert.Equal(t, eligibility.StateOptedOut, states["bob.moved@example.com"].State)
 	assert.Equal(t, int32(2), done.Counts.Dropped)
@@ -363,7 +364,8 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 
 	assert.Equal(t, int32(1), preview.OptOuts)
 	assert.Equal(t, int32(1), preview.Suppressions)
-	assert.Nil(t, contactByEmail(t, env, "ann.moved@example.com"))
+	ann := contactByEmail(t, env, "ann.moved@example.com")
+	assert.Nil(t, ann)
 }
 
 // An SMS refusal stops the row's number under the import's history mark as any STOP does.

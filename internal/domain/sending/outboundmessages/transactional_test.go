@@ -34,9 +34,9 @@ func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrTransactionalInvalidVariables)
 	require.ErrorContains(t, err, `variable "name"`)
 
-	left, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).Count(ctx)
+	left, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, left, "a refused request leaves no send record")
+	assert.Empty(t, left, "a refused request leaves no send record")
 }
 
 // A Transactional send goes to the normalized address with the Template's current content, and is
@@ -91,7 +91,7 @@ func TestSendTransactionalReplaysAKeyOnlyForTheSameRequest(t *testing.T) {
 			require.ErrorIs(t, err, outboundmessages.ErrTransactionalKeyReused)
 		})
 	}
-	sent, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("transactional:order-42")).Count(ctx)
+	sent, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("transactional:order-42")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, sent)
+	assert.Equal(t, []int64{first.MessageID}, sent)
 }

@@ -170,7 +170,7 @@ func TestDistinctProjectedFactsMayShareAnExternalSource(t *testing.T) {
 	expected := []string{systemevent.EmailBounced, systemevent.EmailDelivered}
 	assert.ElementsMatch(t, expected, actions)
 	queued := env.JobsOf(t, jobs.MessageObservationArgs{}.Kind())
-	var observed []string
+	observed := make([]string, 0, len(queued))
 	for _, args := range queued {
 		encoded, err := json.Marshal(args)
 		require.NoError(t, err)

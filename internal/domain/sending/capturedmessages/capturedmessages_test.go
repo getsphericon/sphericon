@@ -1,14 +1,20 @@
 package capturedmessages_test
 
 import (
+	"cmp"
+	"context"
 	"fmt"
+	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,28 +33,35 @@ func TestCapturingKeepsOnlyTheNewestMessagesOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.GlobexID)
 	c := capturedmessages.New(env.DB, 3, time.Now).Capturer(s, fixtures.IntegrationGlobexInboxID)
-	require.Equal(t, 2, s.CapturedMessage().Query().CountX(t.Context()), "the fixture holds two")
+	oldestFirst := func() []string {
+		return s.CapturedMessage().Query().Order(capturedmessage.ByCreatedAt(), capturedmessage.ByID()).
+			Select(capturedmessage.FieldSubject).StringsX(t.Context())
+	}
+	fixture := oldestFirst()
+	require.Equal(t, []string{fixtures.CapturedMessageGlobexNewsletterSubject, fixtures.CapturedMessageGlobexWelcomeSubject}, fixture,
+		"the fixture holds two")
 
 	captureOne(t, c, "third")
 	captureOne(t, c, "fourth")
 
-	left := s.CapturedMessage().Query().Order(capturedmessage.ByCreatedAt(), capturedmessage.ByID()).AllX(t.Context())
-	require.Len(t, left, 3)
-	subjects := []string{left[0].Subject, left[1].Subject, left[2].Subject}
+	subjects := oldestFirst()
 	assert.Equal(t, []string{fixtures.CapturedMessageGlobexWelcomeSubject, "third", "fourth"}, subjects,
 		"the oldest went first; the newest of the fixture stays")
 }
 
 func TestCappingOneWorkspaceLeavesAnotherUntouched(t *testing.T) {
 	env := testhelper.Setup(t)
-	other := env.DB.Scoped(fixtures.UmbrellaID).CapturedMessage().Query().CountX(t.Context())
-	require.Positive(t, other)
+	umbrellas := func() []int64 { return env.DB.Scoped(fixtures.UmbrellaID).CapturedMessage().Query().IDsX(t.Context()) }
+	other := umbrellas()
+	require.Contains(t, other, int64(fixtures.CapturedMessageUmbrellaID))
 	c := capturedmessages.New(env.DB, 1, time.Now).Capturer(env.DB.Scoped(fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	captureOne(t, c, "only")
 
-	assert.Equal(t, 1, env.DB.Scoped(fixtures.GlobexID).CapturedMessage().Query().CountX(t.Context()))
-	assert.Equal(t, other, env.DB.Scoped(fixtures.UmbrellaID).CapturedMessage().Query().CountX(t.Context()))
+	globex := env.DB.Scoped(fixtures.GlobexID).CapturedMessage().Query().Select(capturedmessage.FieldSubject).StringsX(t.Context())
+	assert.Equal(t, []string{"only"}, globex)
+	untouched := umbrellas()
+	assert.ElementsMatch(t, other, untouched)
 }
 
 // Concurrent sends each insert and trim on their own connection; the last trim sees every committed
@@ -59,6 +72,26 @@ func TestConcurrentCapturesNeverLeaveMoreThanTheCap(t *testing.T) {
 	s := env.DB.Scoped(fixtures.GlobexID)
 	const kept = 5
 	c := capturedmessages.New(env.DB, kept, time.Now).Capturer(s, fixtures.IntegrationGlobexInboxID)
+	// Every message the Workspace held: the fixture's and each one a Capture writes, which the hook
+	// dates a millisecond after the one before, so no two captures tie on the trim's order.
+	held := s.CapturedMessage().Query().AllX(t.Context())
+	var mu sync.Mutex
+	var written atomic.Int64
+	start := time.Now()
+	env.DB.CapturedMessage.Use(func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if create, ok := m.(*ent.CapturedMessageMutation); ok && m.Op().Is(ent.OpCreate) {
+				create.SetCreatedAt(start.Add(time.Duration(written.Add(1)) * time.Millisecond))
+			}
+			v, err := next.Mutate(ctx, m)
+			if row, ok := v.(*ent.CapturedMessage); ok && err == nil && m.Op().Is(ent.OpCreate) {
+				mu.Lock()
+				held = append(held, row)
+				mu.Unlock()
+			}
+			return v, err
+		})
+	})
 
 	var wg sync.WaitGroup
 	errs := make([]error, 24)
@@ -74,19 +107,25 @@ func TestConcurrentCapturesNeverLeaveMoreThanTheCap(t *testing.T) {
 	for _, err := range errs {
 		require.NoError(t, err)
 	}
-	assert.Equal(t, kept, s.CapturedMessage().Query().CountX(t.Context()))
+	slices.SortFunc(held, func(a, b *ent.CapturedMessage) int {
+		return cmp.Or(b.CreatedAt.Compare(a.CreatedAt), cmp.Compare(b.ID, a.ID))
+	})
+	newest := lo.Map(held[:kept], func(m *ent.CapturedMessage, _ int) int64 { return m.ID })
+	left := s.CapturedMessage().Query().IDsX(t.Context())
+	assert.ElementsMatch(t, newest, left, "the newest messages, as many as the cap")
 }
 
 func TestPurgeDeletesMessagesPastTheRetentionWindowAcrossWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.CapturedMessage.Query().CountX(ctx)
+	before := env.DB.CapturedMessage.Query().IDsX(ctx)
 
 	deleted, err := capturedmessages.New(env.DB, 1, time.Now).Purge(ctx, 7*24*time.Hour, 1)
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, deleted, "in batches of one, every expired message still goes")
-	assert.Equal(t, before-2, env.DB.CapturedMessage.Query().CountX(ctx))
+	left := env.DB.CapturedMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, lo.Without(before, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID), left)
 	assert.False(t, env.DB.CapturedMessage.Query().Where(capturedmessage.IDIn(
 		fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID)).ExistX(ctx))
 	assert.True(t, env.DB.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageAcmeArchivedInboxID)).ExistX(ctx), "six days old, inside the window")
@@ -94,24 +133,33 @@ func TestPurgeDeletesMessagesPastTheRetentionWindowAcrossWorkspaces(t *testing.T
 
 func TestPurgeFollowsTheWindowItIsGiven(t *testing.T) {
 	env := testhelper.Setup(t)
-	window := 2 * 24 * time.Hour
-	older := env.DB.CapturedMessage.Query().Where(capturedmessage.CreatedAtLT(time.Now().Add(-window))).CountX(t.Context())
-	require.Greater(t, older, 4, "the fixtures hold messages of more than two days old")
+	// Five days: past the window are the messages of six, nine and ten days ago, which a seven-day
+	// window keeps one of.
+	window := 5 * 24 * time.Hour
+	cutoff := time.Now().Add(-window)
+	older := env.DB.CapturedMessage.Query().Where(capturedmessage.CreatedAtLT(cutoff)).IDsX(t.Context())
+	require.ElementsMatch(t, []int64{
+		fixtures.CapturedMessageAcmeArchivedInboxID, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID,
+	}, older, "the fixtures hold messages of more than five days old")
+	newer := env.DB.CapturedMessage.Query().Where(capturedmessage.CreatedAtGTE(cutoff)).IDsX(t.Context())
 
 	deleted, err := capturedmessages.New(env.DB, 1, time.Now).Purge(t.Context(), window, 100)
 
 	require.NoError(t, err)
-	assert.EqualValues(t, older, deleted, "every message older than the window goes; the newer ones stay")
-	assert.Positive(t, env.DB.CapturedMessage.Query().CountX(t.Context()))
+	assert.EqualValues(t, 3, deleted, "every message older than the window goes")
+	left := env.DB.CapturedMessage.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, newer, left, "the newer ones stay")
+	assert.Contains(t, left, int64(fixtures.CapturedMessageGlobexNewsletterID), "three days old, inside the window")
 }
 
 func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := env.DB.CapturedMessage.Query().CountX(t.Context())
+	before := env.DB.CapturedMessage.Query().IDsX(t.Context())
 
 	deleted, err := capturedmessages.New(env.DB, 1, time.Now).Purge(t.Context(), 0, 10)
 
 	require.NoError(t, err)
 	assert.Zero(t, deleted)
-	assert.Equal(t, before, env.DB.CapturedMessage.Query().CountX(t.Context()))
+	after := env.DB.CapturedMessage.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, before, after)
 }

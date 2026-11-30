@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -228,9 +229,11 @@ func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 		assert.NotEmpty(t, read, name)
 		assert.ElementsMatch(t, checked, read, name)
 	}
-	assert.Equal(t, eligibility.StateOptedOut, statesOf(t, env, fixtures.TyrellID)[fixtures.TyrellMatrixUnsubEverythingID].SMS.State,
+	tyrell := statesOf(t, env, fixtures.TyrellID)
+	assert.Equal(t, eligibility.StateOptedOut, tyrell[fixtures.TyrellMatrixUnsubEverythingID].SMS.State,
 		"an opt-out kept under the number's hash still holds")
-	assert.Equal(t, eligibility.StateMayReceive, statesOf(t, env, fixtures.AcmeID)[fixtures.ContactLiftedID].Email.State,
+	acme := statesOf(t, env, fixtures.AcmeID)
+	assert.Equal(t, eligibility.StateMayReceive, acme[fixtures.ContactLiftedID].Email.State,
 		"a lifted Suppression no longer holds")
 }
 
@@ -252,7 +255,13 @@ func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 	s := env.DB.Scoped(fixtures.LacunaID)
 	contacts, err := s.Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 	require.NoError(t, err)
-	require.Greater(t, len(contacts), 5)
+	contactIDs := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })
+	require.Equal(t, []int64{
+		fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID,
+		fixtures.ContactLacunaUnconfirmedID, fixtures.ContactLacunaSuppressedID, fixtures.ContactLacunaTwoChatsID,
+		fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaOtherBotID,
+		fixtures.ContactLacunaStoppedID,
+	}, contactIDs, "a page of many Contacts")
 	n := countQueries(env)
 
 	_, err = eligibility.New().ChannelStates(t.Context(), s, contacts[:1])

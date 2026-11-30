@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -40,6 +41,16 @@ func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupP
 	return got.Periods
 }
 
+// januaryStart is when Acme's fixture period of January started.
+const januaryStart = "2026-01-01T00:00:00Z"
+
+// periodStarts are the start times of a report's periods, in their order.
+func periodStarts(periods []siteapi.ControlGroupPeriodReport) []string {
+	return lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) string { return startOf(p.StartedAt) })
+}
+
+func startOf(at siteapi.Timestamp) string { return time.Time(at).UTC().Format(time.RFC3339) }
+
 // Acme's group ran in January at 5% and is off: its period stays in the report.
 func TestAnOffControlGroupKeepsItsLastShareAndItsPeriods(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -51,7 +62,8 @@ func TestAnOffControlGroupKeepsItsLastShareAndItsPeriods(t *testing.T) {
 	assert.False(t, got.Enabled)
 	assert.Equal(t, siteapi.ControlGroupShare(5), got.Share)
 	assert.True(t, got.StartedAt.Null)
-	require.Len(t, periods, 1)
+	starts := periodStarts(periods)
+	require.Equal(t, []string{januaryStart}, starts)
 	assert.False(t, periods[0].EndedAt.Null, "January ended")
 }
 
@@ -67,7 +79,8 @@ func TestAnAdminTurnsTheControlGroupOn(t *testing.T) {
 	assert.Equal(t, siteapi.ControlGroupShare(10), updated.Share)
 	assert.False(t, updated.StartedAt.Null)
 	periods := controlGroupReport(t, env.SiteActor(t, fixtures.MemberMaryEmail))
-	require.Len(t, periods, 2, "the new period and January's")
+	starts := periodStarts(periods)
+	require.Equal(t, []string{startOf(updated.StartedAt.Value), januaryStart}, starts, "the new period and January's")
 	assert.True(t, periods[0].EndedAt.Null, "the period runs")
 	assert.Equal(t, siteapi.ControlGroupShare(10), periods[0].Share)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -117,7 +130,8 @@ func TestTurningOnAGroupThatIsOnChangesNothing(t *testing.T) {
 	periods := controlGroupReport(t, owner)
 	assert.Equal(t, first.StartedAt, again.StartedAt)
 	assert.Equal(t, first.Revision, again.Revision)
-	assert.Len(t, periods, 2, "one new period beside January's")
+	starts := periodStarts(periods)
+	assert.Equal(t, []string{startOf(first.StartedAt.Value), januaryStart}, starts, "one new period beside January's")
 }
 
 func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {

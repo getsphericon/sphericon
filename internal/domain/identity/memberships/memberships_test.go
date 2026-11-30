@@ -1,6 +1,7 @@
 package memberships_test
 
 import (
+	"errors"
 	"sync"
 	"testing"
 
@@ -202,17 +203,28 @@ func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
 	ms := testhelper.Module[*memberships.Module](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 
+	leaving := []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}
 	errs := make([]error, 2)
 	var wg sync.WaitGroup
-	for i, userID := range []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID} {
+	for i, userID := range leaving {
 		wg.Go(func() { errs[i] = ms.Leave(t.Context(), s, userID) })
 	}
 	wg.Wait()
 
-	refused := lo.Filter(errs, func(err error, _ int) bool { return err != nil })
-	require.Len(t, refused, 1)
-	require.ErrorIs(t, refused[0], memberships.ErrOnlyOwnerLeaves)
-	owners, err := s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Count(t.Context())
+	outcomes := lo.Map(errs, func(err error, _ int) string {
+		switch {
+		case err == nil:
+			return "left"
+		case errors.Is(err, memberships.ErrOnlyOwnerLeaves):
+			return "refused as the only Owner"
+		default:
+			return err.Error()
+		}
+	})
+	require.ElementsMatch(t, []string{"left", "refused as the only Owner"}, outcomes)
+	stayed := leaving[lo.IndexOf(outcomes, "refused as the only Owner")]
+	owners, err := s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).All(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, owners)
+	ownerIDs := lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.UserID })
+	assert.Equal(t, []int64{stayed}, ownerIDs)
 }

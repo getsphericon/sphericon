@@ -62,7 +62,12 @@ func TestAChannelIsSixColumnsOfItsState(t *testing.T) {
 	assert.Equal(t, []string{
 		"email", "sms.state", "sms.optedOutScopes", "sms.optedOutAt", "sms.suppressionReason", "sms.confirmation", "sms.confirmedAt",
 	}, rows[0])
-	assert.Len(t, rows, 1+7, "the header and each Contact of the matrix")
+	emails := lo.Map(rows[1:], func(r []string, _ int) string { return r[0] })
+	assert.ElementsMatch(t, []string{
+		fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixSuppressedEmail, fixtures.TyrellMatrixUnsubEverythingEmail,
+		fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
+		fixtures.TyrellMatrixConfirmedSuppressedEmail,
+	}, emails, "the header and each Contact of the matrix")
 }
 
 // A Destination opted out of Broadcasts and suppressed shows both: its state is the Suppression,
@@ -79,6 +84,7 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnEmailChannel)
 
+	suppressed := rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail)
 	assert.Equal(t, map[string]string{
 		"email":                   fixtures.TyrellMatrixSuppressedEmail,
 		"email.state":             "suppressed",
@@ -87,8 +93,9 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 		"email.suppressionReason": "bounce",
 		"email.confirmation":      "",
 		"email.confirmedAt":       "",
-	}, rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail))
-	assert.Equal(t, "may_receive", rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)["email.state"])
+	}, suppressed)
+	clean := rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)
+	assert.Equal(t, "may_receive", clean["email.state"])
 	confirmed := rowOf(t, rows, fixtures.TyrellMatrixConfirmedSuppressedEmail)
 	assert.Equal(t, "double_opt_in", confirmed["email.confirmation"])
 	assert.Equal(t, "2026-01-01T00:00:00Z", confirmed["email.confirmedAt"])
@@ -113,5 +120,6 @@ func TestACellASpreadsheetWouldRunIsNeutralised(t *testing.T) {
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnFirstName)
 
-	assert.Equal(t, `'=HYPERLINK("http://evil.test")`, rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)["firstName"])
+	clean := rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)
+	assert.Equal(t, `'=HYPERLINK("http://evil.test")`, clean["firstName"])
 }

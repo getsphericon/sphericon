@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -44,7 +45,8 @@ func TestALineLoggedWithAContextCarriesItsRequestAndCorrelationIDs(t *testing.T)
 	slog.Default().With("worker", "mailer").WithGroup("job").InfoContext(ctx, "sent", "attempt", 2)
 
 	got := lines(t, buf)
-	require.Len(t, got, 2)
+	msgs := lo.Map(got, func(rec map[string]any, _ int) any { return rec["msg"] })
+	require.Equal(t, []any{"handled", "sent"}, msgs)
 	for _, rec := range got {
 		require.Equal(t, "01JREQUEST", rec["request_id"])
 		require.Equal(t, "01JCHAIN", rec["correlation_id"])
@@ -61,7 +63,8 @@ func TestALineLoggedWithoutIDsCarriesNone(t *testing.T) {
 	slog.InfoContext(logging.WithRequestID(t.Context(), ""), "empty")
 
 	got := lines(t, buf)
-	require.Len(t, got, 2)
+	msgs := lo.Map(got, func(rec map[string]any, _ int) any { return rec["msg"] })
+	require.Equal(t, []any{"alone", "empty"}, msgs)
 	for _, rec := range got {
 		require.NotContains(t, rec, "request_id")
 		require.NotContains(t, rec, "correlation_id")

@@ -3,6 +3,7 @@ package jobs_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,12 +18,13 @@ func TestAutomationApplyTagIsAuditedUnderSystem(t *testing.T) {
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSystemTagAliceID)
 
-	require.True(t, env.RunNextStep(t, stepperOf(env, resolvingTo(&fakeSender{}))))
+	stepped := env.RunNextStep(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	require.True(t, stepped)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 1)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{"tag.create"}, actions)
 	e := got[0]
-	assert.Equal(t, "tag.create", e.Action)
 	assert.Equal(t, events.ActorSystem, e.Actor.Kind)
 	assert.Equal(t, "system-made", e.TargetName)
 }

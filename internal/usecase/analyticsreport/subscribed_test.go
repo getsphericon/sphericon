@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -75,10 +76,10 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeries(t *testing.T) 
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
 
-	require.Len(t, report.Series, 30)
-	for _, p := range report.Series {
-		assert.Equal(t, analyticsreport.SubscribedPoint{Date: p.Date}, p)
-	}
+	zeros := lo.Map(reportDays(t, "2026-06-01", 30), func(day string, _ int) analyticsreport.SubscribedPoint {
+		return analyticsreport.SubscribedPoint{Date: day}
+	})
+	assert.Equal(t, zeros, report.Series)
 }
 
 // The current number is read from Contact state with the dashboard's opt-out predicate, so it is

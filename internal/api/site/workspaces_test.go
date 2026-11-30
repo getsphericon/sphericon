@@ -5,10 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -31,8 +33,19 @@ func TestSiteWorkspacesUpdateRenames(t *testing.T) {
 	// The change is reflected in the list.
 	list, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
+	ids := listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 	assert.Equal(t, "Acme Inc", list[0].Name)
+}
+
+// holdKeys are the keys of a Workspace's listed Staff holds, in order.
+func holdKeys(holds []siteapi.SiteWorkspaceHold) []string {
+	return lo.Map(holds, func(h siteapi.SiteWorkspaceHold, _ int) string { return h.Key })
+}
+
+// listedWorkspaceIDs are the ids of a Workspace list, in order.
+func listedWorkspaceIDs(list []siteapi.SiteWorkspaceResource) []siteapi.WorkspaceId {
+	return lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.WorkspaceId { return w.ID })
 }
 
 // A single-Workspace response lists the active Staff holds like the list does.
@@ -47,8 +60,8 @@ func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	require.Len(t, updated.Workspace.Holds, 1)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, updated.Workspace.Holds[0].Key)
+	keys := holdKeys(updated.Workspace.Holds)
+	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys)
 }
 
 func TestSiteWorkspacesUpdateNotOwned(t *testing.T) {
@@ -80,7 +93,8 @@ func TestSiteWorkspacesListExposesSuspension(t *testing.T) {
 
 	list, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
+	ids := listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 	_, suspended := list[0].SuspendedAt.Get()
 	assert.False(t, suspended, "a workspace that can send carries no suspension")
 
@@ -105,13 +119,15 @@ func TestSiteWorkspacesListExposesTrackerURL(t *testing.T) {
 	env := testhelper.Setup(t)
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
+	ids := listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 	assert.Equal(t, env.AppURL, list[0].TrackerUrl, "without a tracker host the app origin serves it")
 
 	split := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.TrackerURL = trackerURL }))
 	list, err = split.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
+	ids = listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 	assert.Equal(t, trackerURL, list[0].TrackerUrl)
 }
 
@@ -126,8 +142,8 @@ func TestSiteWorkspacesListExposesActiveStaffHolds(t *testing.T) {
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.MemberMaryEmail} {
 		acme := workspaceOf(t, env.SiteActor(t, email), fixtures.AcmePublicID)
-		require.Len(t, acme.Holds, 1, "only the Acme hold is listed")
-		assert.Equal(t, fixtures.HoldAcmeLapsedKey, acme.Holds[0].Key)
+		keys := holdKeys(acme.Holds)
+		require.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys, "only the Acme hold is listed")
 		assert.Equal(t, "review", acme.Holds[0].ReasonCode)
 		assert.Equal(t, message, acme.Holds[0].Message)
 		assert.False(t, time.Time(acme.Holds[0].Since).IsZero())
@@ -139,10 +155,12 @@ func TestSiteWorkspacesListExposesActiveStaffHolds(t *testing.T) {
 func TestSiteWorkspacesListShowsNoHoldsForAnUnaffectedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	assert.Empty(t, workspaceOf(t, c, fixtures.AcmePublicID).Holds, "only a lapsed hold exists")
+	acme := workspaceOf(t, c, fixtures.AcmePublicID)
+	assert.Empty(t, acme.Holds, "only a lapsed hold exists")
 
 	env.ExtendHold(t.Context(), fixtures.GlobexID, fixtures.HoldGlobexLapsedID, time.Now().Add(time.Hour))
-	assert.Empty(t, workspaceOf(t, c, fixtures.AcmePublicID).Holds, "another Workspace's hold does not leak")
+	acme = workspaceOf(t, c, fixtures.AcmePublicID)
+	assert.Empty(t, acme.Holds, "another Workspace's hold does not leak")
 }
 
 // Holds are honoured only with the `staff` license, on the send path and in what a
@@ -150,7 +168,8 @@ func TestSiteWorkspacesListShowsNoHoldsForAnUnaffectedWorkspace(t *testing.T) {
 func TestSiteWorkspacesListShowsNoHoldsWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
-	assert.Empty(t, workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID).Holds)
+	acme := workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	assert.Empty(t, acme.Holds)
 }
 
 func TestSiteWorkspacesListCarriesTheWorkspaceId(t *testing.T) {
@@ -160,8 +179,8 @@ func TestSiteWorkspacesListCarriesTheWorkspaceId(t *testing.T) {
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 
-	require.Len(t, list, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), list[0].ID)
+	ids := listedWorkspaceIDs(list)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 }
 
 func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
@@ -178,10 +197,13 @@ func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
 
 	list, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	assert.Len(t, list, 2)
+	ids := listedWorkspaceIDs(list)
+	assert.ElementsMatch(t, []siteapi.WorkspaceId{fixtures.AcmePublicID, created.ID}, ids)
 
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, created.ID, events.ActionWorkspaceCreate)
-	require.Len(t, entries, 1, "creation is an Audit entry of the new Workspace")
+	targets := auditTargetIDs(entries)
+	createdRow := env.DB.Workspace.Query().Where(workspace.PublicID(string(created.ID))).OnlyX(ctx)
+	require.Equal(t, []string{testhelper.ID(createdRow.ID)}, targets, "creation is an Audit entry of the new Workspace")
 	name, _ := entries[0].Target.Name.Get()
 	assert.Equal(t, "Second Brand", name)
 }
@@ -228,5 +250,6 @@ func TestSiteWorkspacesUpdateIsForOwnerAndAdminOnly(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.InitechMemberMaxEmail).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, string(params.WorkspaceId))), Name: "Mine now"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "Initech "+fixtures.InitechAdminAdaEmail, workspaceOf(t, env.SiteActor(t, fixtures.InitechMemberMaxEmail), fixtures.InitechPublicID).Name)
+	initech := workspaceOf(t, env.SiteActor(t, fixtures.InitechMemberMaxEmail), fixtures.InitechPublicID)
+	assert.Equal(t, "Initech "+fixtures.InitechAdminAdaEmail, initech.Name)
 }

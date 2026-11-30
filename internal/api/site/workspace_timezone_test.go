@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -35,7 +36,8 @@ func TestAWorkspaceReportsInUTCUntilAnOwnerSetsAZone(t *testing.T) {
 
 	list, err := owner.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, list, 1)
+	ids := listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 	assert.Equal(t, siteapi.TimeZoneName("UTC"), list[0].Timezone)
 }
 
@@ -51,14 +53,17 @@ func TestAnOwnerSetsTheTimezoneAndItIsRecordedInTheAuditLog(t *testing.T) {
 	assert.Equal(t, siteapi.TimeZoneName("Europe/Berlin"), list[0].Timezone)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceUpdate}, publishedActions)
 	entry := published[0]
+	assert.Equal(t, testhelper.ID(fixtures.AcmeID), entry.TargetID)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
 
 	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceUpdate)
-	require.Len(t, recorded, 1)
+	recordedTargets := auditTargetIDs(recorded)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, recordedTargets)
 	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name.Value)
 }
 
@@ -69,7 +74,9 @@ func TestSettingTheSameTimezoneAgainRecordsNothing(t *testing.T) {
 	setTimezone(t, owner, fixtures.AcmePublicID, "Asia/Tokyo")
 	setTimezone(t, owner, fixtures.AcmePublicID, "Asia/Tokyo")
 
-	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), 1)
+	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, publishedActions)
 }
 
 func TestAMemberCannotSetTheTimezone(t *testing.T) {
@@ -80,7 +87,8 @@ func TestAMemberCannotSetTheTimezone(t *testing.T) {
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	queued := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, queued)
 }
 
 func TestAnAdminSetsTheTimezone(t *testing.T) {
@@ -102,5 +110,6 @@ func TestAnUnknownTimezoneIsRefusedAndTheZoneStays(t *testing.T) {
 	list, err := owner.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TimeZoneName("UTC"), list[0].Timezone)
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	queued := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, queued)
 }

@@ -23,7 +23,9 @@ func TestPruneUnverifiedDeletesInBoundedBatches(t *testing.T) {
 	deleted, err := testhelper.Module[*users.Module](env).PruneUnverified(t.Context(), unverifiedRetention, 1)
 
 	require.NoError(t, err)
-	assert.GreaterOrEqual(t, int(deleted), len(stale), "at least the stale Users go, one batch at a time")
-	assert.Zero(t, env.DB.User.Query().Where(user.IDIn(stale...)).CountX(t.Context()))
+	assert.GreaterOrEqual(t, deleted, int64(3), "at least the stale Users go, one batch at a time")
+	remaining, err := env.DB.User.Query().Where(user.IDIn(stale...)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, remaining)
 	assert.True(t, env.DB.User.Query().Where(user.ID(fixtures.FreshUnverifiedUserID)).ExistX(t.Context()), "younger than the window")
 }

@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -21,7 +22,7 @@ func changeLoginEmail(t *testing.T, env *testhelper.TestEnv, old, password, next
 	confirmLoginEmail(t, env, old, password, next)
 	msgs := env.SystemMail.Messages()
 	headers := noticeHeaders(msgs)
-	expected := append(previous, noticeHeader{next, "Confirm your new Sphericon email"}, noticeHeader{old, "Your Sphericon login email changed"})
+	expected := slices.Concat(previous, []noticeHeader{{next, "Confirm your new Sphericon email"}, {old, "Your Sphericon login email changed"}})
 	require.Equal(t, expected, headers)
 	return msgs[len(expected)-1].Text
 }
@@ -34,7 +35,7 @@ func confirmLoginEmail(t *testing.T, env *testhelper.TestEnv, old, password, nex
 	require.NoError(t, err)
 	msgs := env.SystemMail.Messages()
 	headers := noticeHeaders(msgs)
-	expected := append(previous, noticeHeader{next, "Confirm your new Sphericon email"})
+	expected := slices.Concat(previous, []noticeHeader{{next, "Confirm your new Sphericon email"}})
 	require.Equal(t, expected, headers)
 	_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(), &siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, msgs[len(expected)-1].Text)}, siteapi.SiteAuthConfirmEmailChangeParams{})
 	require.NoError(t, err)
@@ -57,12 +58,15 @@ func TestEarlierMailboxCanRecoverAfterASecondChange(t *testing.T) {
 	pub := env.SiteAnonymous(t)
 	// These requests are still in the mail queue when the old mailbox recovers.
 	require.NoError(t, pub.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: second}))
-	require.NoError(t, env.SiteActor(t, second).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: "pending@example.com", CurrentPassword: password}))
+	secondActor := env.SiteActor(t, second)
+	require.NoError(t, secondActor.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: "pending@example.com", CurrentPassword: password}))
 	require.NoError(t, pub.SiteAuthUndoEmailChange(t.Context(), undo))
 	afterRecovery := env.SystemMail.Messages()
 	assert.Equal(t, delivered, afterRecovery, "pending requests from before recovery issue no new links")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, session))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, old, password))
+	sessionStatus := workspacesStatus(t, env, session)
+	assert.Equal(t, http.StatusUnauthorized, sessionStatus)
+	oldLogin := loginStatus(t, env, old, password)
+	assert.Equal(t, http.StatusUnauthorized, oldLogin)
 	testhelper.SiteRefusal(t, pub.SiteAuthUndoEmailChange(t.Context(), undo), http.StatusBadRequest)
 	testhelper.SiteRefusal(t, pub.SiteAuthUndoEmailChange(t.Context(), &siteapi.SiteUndoEmailChangeInput{Token: tokenFromEmail(t, later)}), http.StatusBadRequest)
 	require.NoError(t, pub.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: old}))
@@ -70,8 +74,10 @@ func TestEarlierMailboxCanRecoverAfterASecondChange(t *testing.T) {
 	headers := noticeHeaders(msgs)
 	expected := append(noticeHeaders(delivered), noticeHeader{old, "Reset your Sphericon password"})
 	require.Equal(t, expected, headers)
-	require.NoError(t, pub.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, msgs[len(expected)-1].Text), Password: "recovered-password"}))
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, old, "recovered-password"))
+	resetToken := tokenFromEmail(t, msgs[len(expected)-1].Text)
+	require.NoError(t, pub.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: resetToken, Password: "recovered-password"}))
+	recoveredLogin := loginStatus(t, env, old, "recovered-password")
+	assert.Equal(t, http.StatusOK, recoveredLogin)
 	afterReset := env.SystemMail.Messages()
 	assert.Equal(t, msgs, afterReset)
 }
@@ -82,7 +88,8 @@ func TestRecoveryRefusesAReassignedMailbox(t *testing.T) {
 	changeLoginEmail(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword, fixtures.HalcyonOwnerHalEmail)
 	err := env.SiteAnonymous(t).SiteAuthUndoEmailChange(t.Context(), &siteapi.SiteUndoEmailChangeInput{Token: tokenFromEmail(t, notice)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "moved@example.com", fixtures.HalcyonOwnerHalPassword))
+	status := loginStatus(t, env, "moved@example.com", fixtures.HalcyonOwnerHalPassword)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestExpiredEmailRecoveryIsRefused(t *testing.T) {

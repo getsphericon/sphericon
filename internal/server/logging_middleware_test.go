@@ -51,7 +51,8 @@ func linesWithMsg(t require.TestingT, buf *bytes.Buffer, msg string) []map[strin
 // onlyLine is the one line of buf whose message is msg.
 func onlyLine(t require.TestingT, buf *bytes.Buffer, msg string) map[string]any {
 	lines := linesWithMsg(t, buf, msg)
-	require.Len(t, lines, 1, "log lines %q", msg)
+	require.NotEmpty(t, lines, "log lines %q", msg)
+	require.Equal(t, lines[:1], lines, "log lines %q", msg)
 	return lines[0]
 }
 
@@ -104,7 +105,8 @@ func TestAccessLogSkipsProbes(t *testing.T) {
 	serveRequest(t, env.Server, http.MethodGet, "/healthz", nil)
 	serveRequest(t, env.Server, http.MethodGet, "/readyz", nil)
 
-	assert.Empty(t, linesWithMsg(t, buf, "request"))
+	requests := linesWithMsg(t, buf, "request")
+	assert.Empty(t, requests)
 }
 
 func TestAccessLogLogsAServerFaultAsAnError(t *testing.T) {
@@ -113,7 +115,8 @@ func TestAccessLogLogsAServerFaultAsAnError(t *testing.T) {
 
 	serveRequest(t, h, http.MethodGet, "/service/contacts", nil)
 
-	assert.Equal(t, "ERROR", onlyLine(t, buf, "request")["level"])
+	line := onlyLine(t, buf, "request")
+	assert.Equal(t, "ERROR", line["level"])
 }
 
 // The open pixel answers every hit, a bad token included, and a page or a mailbox calls it
@@ -125,7 +128,8 @@ func TestAccessLogLogsASuccessOnThePixelAsDebug(t *testing.T) {
 	rec := serveRequest(t, env.Server, http.MethodGet, "/e/o/not-a-token", nil)
 
 	require.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, "DEBUG", onlyLine(t, buf, "request")["level"])
+	line := onlyLine(t, buf, "request")
+	assert.Equal(t, "DEBUG", line["level"])
 }
 
 func TestAccessLogLogsASuccessAsInfo(t *testing.T) {
@@ -134,5 +138,6 @@ func TestAccessLogLogsASuccessAsInfo(t *testing.T) {
 
 	serveRequest(t, h, http.MethodGet, "/service/session", nil)
 
-	assert.Equal(t, "INFO", onlyLine(t, buf, "request")["level"])
+	line := onlyLine(t, buf, "request")
+	assert.Equal(t, "INFO", line["level"])
 }

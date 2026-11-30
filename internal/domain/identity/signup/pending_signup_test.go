@@ -35,15 +35,16 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.PendingSignupOpenEmail, done.User.Email)
 	assert.Equal(t, fixtures.PendingSignupOpenProvider, done.PendingSignup.Provider)
+	decided := r.decided(t, fixtures.PendingSignupOpenEmail)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + "@" + fixtures.ServiceTermsCurrentLabel + ": accepted from provider_screen",
 		fixtures.OperatorNewsKey + "@" + fixtures.OperatorNewsCurrentLabel + ": declined from provider_screen",
 		fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from provider_screen",
-	}, r.decided(t, fixtures.PendingSignupOpenEmail))
+	}, decided)
 	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	logins := r.env.DB.AuditEntry.Query().Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(done.User.ID))).AllX(t.Context())
-	require.Len(t, logins, 1, "one login, in the User's first Workspace")
-	assert.Equal(t, fixtures.PendingSignupOpenProvider, logins[0].Diff["method"])
+	login, err := r.env.DB.AuditEntry.Query().Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(done.User.ID))).Only(t.Context())
+	require.NoError(t, err, "one login, in the User's first Workspace")
+	assert.Equal(t, fixtures.PendingSignupOpenProvider, login.Diff["method"])
 }
 
 // A submit without the required acceptance is refused before anything is written: no User, no
@@ -54,7 +55,8 @@ func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *test
 
 	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{newsUnticked})
 
-	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, refusedFields(t, err))
+	fields := refusedFields(t, err)
+	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, fields)
 	assert.False(t, r.db.User.Query().Where(user.Email(fixtures.PendingSignupOpenEmail)).ExistX(t.Context()))
 	_, err = r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted})
 	require.NoError(t, err, "the corrected answers complete it")

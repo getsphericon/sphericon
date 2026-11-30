@@ -4,10 +4,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
+	"github.com/getsphericon/sphericon/ent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -96,9 +98,11 @@ func TestListPagesNewestFirst(t *testing.T) {
 	require.NoError(t, err)
 	first, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, suppressions.ListFilter{})
 	require.NoError(t, err)
-	assert.Len(t, first.Items, 2)
+	suppressionID := func(s *ent.Suppression, _ int) int64 { return s.ID }
+	newestTwo := lo.Slice(lo.Map(all.Items, suppressionID), 0, 2)
+	firstIDs := lo.Map(first.Items, suppressionID)
+	assert.Equal(t, newestTwo, firstIDs, "the first page is the two newest")
 	assert.Equal(t, all.TotalItems, first.TotalItems)
-	assert.Equal(t, all.Items[0].ID, first.Items[0].ID)
 	assert.Greater(t, all.Items[0].ID, all.Items[1].ID)
 }
 

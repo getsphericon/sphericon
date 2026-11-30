@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,7 +42,6 @@ func TestSiteBroadcastHasTheChannelOfItsContent(t *testing.T) {
 func TestSiteBroadcastCreateWithoutAChannelIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.Broadcast.Query().CountX(ctx)
 	in := &siteapi.CreateBroadcastInput{Name: "No channel", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}}
 	params := siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID}
 
@@ -53,11 +53,11 @@ func TestSiteBroadcastCreateWithoutAChannelIsRefused(t *testing.T) {
 		delete(body["content"].(map[string]any), "channel")
 	}))
 	_, unnamed := noChannel.SiteBroadcastsCreate(ctx, in, params)
-	after := env.DB.Broadcast.Query().CountX(ctx)
+	stored := env.DB.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
 
 	testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, unnamed, http.StatusBadRequest)
-	assert.Equal(t, before, after, "a refused create stores nothing")
+	assert.Empty(t, stored, "a refused create stores nothing")
 }
 
 // A Broadcast sends only through an Integration of its Channel (ADR 0074): one of another Channel

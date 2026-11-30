@@ -44,7 +44,10 @@ func TestSiteSegmentContactsListPagesByCursor(t *testing.T) {
 	}
 	all, err := c.SiteSegmentContactsList(t.Context(), params)
 	require.NoError(t, err)
-	require.Greater(t, len(all.Items), 1)
+	firstContact, err := lo.Nth(all.Items, 0)
+	require.NoError(t, err)
+	secondContact, err := lo.Nth(all.Items, 1)
+	require.NoError(t, err, "the Segment holds more than one Contact")
 	params.Limit = siteapi.NewOptInt32(1)
 
 	first, err := c.SiteSegmentContactsList(t.Context(), params)
@@ -53,8 +56,8 @@ func TestSiteSegmentContactsListPagesByCursor(t *testing.T) {
 	second, err := c.SiteSegmentContactsList(t.Context(), params)
 	require.NoError(t, err)
 
-	assert.Equal(t, []siteapi.SiteContactResource{all.Items[0]}, first.Items)
-	assert.Equal(t, []siteapi.SiteContactResource{all.Items[1]}, second.Items)
+	assert.Equal(t, []siteapi.SiteContactResource{firstContact}, first.Items)
+	assert.Equal(t, []siteapi.SiteContactResource{secondContact}, second.Items)
 }
 
 // A cursor no page handed out is refused.

@@ -30,7 +30,8 @@ func TestParseADRReadsTheBuildField(t *testing.T) {
 		"windows lines": {"---\r\nbuild: none\r\n---\r\n", ticketcheck.Build{Recorded: true}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			require.Equal(t, tc.want, adr(t, "0001-x.md", tc.text).Build)
+			decision := adr(t, "0001-x.md", tc.text)
+			require.Equal(t, tc.want, decision.Build)
 		})
 	}
 }
@@ -120,10 +121,12 @@ func TestCheckReadsOnlyTheADRsTheTicketNames(t *testing.T) {
 	// ADR 0161 builds on 0136, which is not built, but a ticket that names only 0161 passes: the check
 	// reads what the ticket names, not what its ADR names. Naming 0136 brings the gap back.
 	quiet := ticketcheck.Issue{Number: 1456, Title: "Keep the response (ADR 0161)", Body: "See the ADR.\n"}
-	require.Empty(t, ticketcheck.Check(quiet, decisions(t), openTickets(1456)))
+	gaps := ticketcheck.Check(quiet, decisions(t), openTickets(1456))
+	require.Empty(t, gaps)
 
 	named := ticketcheck.Issue{Number: 1456, Title: "Keep the response (ADR 0161)", Body: "Follows ADR 0136.\n"}
-	require.Equal(t, []ticketcheck.Gap{{ADR: "0136"}}, ticketcheck.Check(named, decisions(t), openTickets(1456)))
+	gaps = ticketcheck.Check(named, decisions(t), openTickets(1456))
+	require.Equal(t, []ticketcheck.Gap{{ADR: "0136"}}, gaps)
 }
 
 func TestCheckCountsATicketClosedAsNotPlannedAsNoTicket(t *testing.T) {
@@ -197,7 +200,8 @@ func TestCheckPassesWhatIsBuiltWaitedForOrWaived(t *testing.T) {
 		"a later ADR its own ADR names":        {Number: 1470, Title: "Amended (ADR 0170)", Body: "See the ADR.\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			require.Empty(t, ticketcheck.Check(issue, decisions(t), openTickets(1400)))
+			gaps := ticketcheck.Check(issue, decisions(t), openTickets(1400))
+			require.Empty(t, gaps)
 		})
 	}
 }
@@ -211,8 +215,8 @@ func TestCheckHoldsWhatIsNeitherWaitedForNorWaived(t *testing.T) {
 		"a ticket after the heading's section": {Number: 1, Body: "## Blocked by\n\n- #1438\n\n## Notes\n\nExtends ADR 0126 (#1400).\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			require.Equal(t, []ticketcheck.Gap{{ADR: "0126", Tickets: []int{1400}}},
-				ticketcheck.Check(issue, decisions(t), openTickets(1400)))
+			gaps := ticketcheck.Check(issue, decisions(t), openTickets(1400))
+			require.Equal(t, []ticketcheck.Gap{{ADR: "0126", Tickets: []int{1400}}}, gaps)
 		})
 	}
 }
@@ -264,14 +268,16 @@ func TestCheckPassesATermThatIsNotUsedOrIsWaived(t *testing.T) {
 		"no term of an unknown ADR": {Number: 1, Body: "Nothing to see.\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			require.Empty(t, ticketcheck.Check(issue, termDecisions(t), openTickets(1400)))
+			gaps := ticketcheck.Check(issue, termDecisions(t), openTickets(1400))
+			require.Empty(t, gaps)
 		})
 	}
 }
 
 func TestCheckNamesNoTermWhenTheTicketNamesTheADRByNumber(t *testing.T) {
 	issue := ticketcheck.Issue{Number: 1, Body: "Notify, as ADR 0125 decides.\n"}
-	require.Equal(t, []ticketcheck.Gap{{ADR: "0125"}}, ticketcheck.Check(issue, termDecisions(t), openTickets(1400)))
+	gaps := ticketcheck.Check(issue, termDecisions(t), openTickets(1400))
+	require.Equal(t, []ticketcheck.Gap{{ADR: "0125"}}, gaps)
 }
 
 func TestReviewWantsANativeEdgeForEachOpenIssueABlockedByLineNames(t *testing.T) {

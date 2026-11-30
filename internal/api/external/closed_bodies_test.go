@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -103,7 +104,8 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 
 	require.NoError(t, upsertErr)
 	require.NoError(t, eventErr)
-	require.Len(t, upserted.Results, 1)
+	indexes := lo.Map(upserted.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0}, indexes)
 	result := upserted.Results[0]
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Or(""))
 }

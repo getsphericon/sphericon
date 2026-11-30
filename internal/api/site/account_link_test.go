@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-jose/go-jose/v4"
 	josejwt "github.com/go-jose/go-jose/v4/jwt"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -76,7 +77,8 @@ func publishedKeys(t *testing.T, env *testhelper.TestEnv) receiver {
 	require.Equal(t, http.StatusOK, rec.Code)
 	var set jose.JSONWebKeySet
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &set))
-	require.Len(t, set.Keys, 1)
+	described := lo.Map(set.Keys, func(key jose.JSONWebKey, _ int) string { return key.Algorithm + " " + key.Use })
+	require.Equal(t, []string{string(jose.EdDSA) + " sig"}, described)
 	assert.True(t, set.Keys[0].IsPublic(), "the key set must carry no private key")
 	return receiver{keys: set}
 }
@@ -122,8 +124,12 @@ func TestAccountLinkIsForTheOwnerOnly(t *testing.T) {
 	_, err = mintAccountLink(t, env, fixtures.OutsiderOscarEmail)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	assert.True(t, workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID).AccountLinkAvailable)
-	assert.False(t, workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID).AccountLinkAvailable)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ownerView := workspaceOf(t, owner, fixtures.AcmePublicID)
+	assert.True(t, ownerView.AccountLinkAvailable)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	memberView := workspaceOf(t, member, fixtures.AcmePublicID)
+	assert.False(t, memberView.AccountLinkAvailable)
 }
 
 func TestAccountLinkIsAbsentWhenNotConfigured(t *testing.T) {
@@ -131,7 +137,9 @@ func TestAccountLinkIsAbsentWhenNotConfigured(t *testing.T) {
 
 	_, err := mintAccountLink(t, env, fixtures.OwnerJohnEmail)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	assert.False(t, workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID).AccountLinkAvailable)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ownerView := workspaceOf(t, owner, fixtures.AcmePublicID)
+	assert.False(t, ownerView.AccountLinkAvailable)
 
 	rec := httptest.NewRecorder()
 	env.Server.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/.well-known/jwks.json", nil))

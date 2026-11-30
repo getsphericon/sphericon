@@ -91,15 +91,18 @@ func TestAuditInvitationAcceptIsAttributedToTheNewMember(t *testing.T) {
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Ivy", got[0].Actor.Name.Value)
 	assert.Equal(t, "Ivy", got[0].Target.Name.Value, "named by the name the new member gave, not the address")
-	assert.Empty(t, entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionInvitationAccept), "only the inviting Workspace")
+	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionInvitationAccept)
+	assert.Empty(t, globex, "only the inviting Workspace")
 }
 
 func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// Mary belongs to Acme and Globex; John to Acme only.
-	require.Equal(t, 200, loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword))
-	require.Equal(t, 401, loginStatus(t, env, fixtures.OwnerJohnEmail, "wrong"), "a failed login is not recorded")
+	maryLogin := loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
+	require.Equal(t, 200, maryLogin)
+	failedLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, "wrong")
+	require.Equal(t, 401, failedLogin, "a failed login is not recorded")
 
 	acme := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserLogin)
 	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin)
@@ -114,7 +117,8 @@ func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 
 	// John's login lands in Acme, never in Globex.
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1") // user.email_verify
-	require.Equal(t, 200, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	johnLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	require.Equal(t, 200, johnLogin)
 	acmeAfter := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserLogin)
 	acmeAfterTargets := auditTargetIDs(acmeAfter)
 	assert.ElementsMatch(t, []string{testhelper.ID(fixtures.OwnerJohnID), testhelper.ID(fixtures.MemberMaryID)}, acmeAfterTargets)
@@ -257,11 +261,12 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1")},
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
-	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")                // user.email_verify
-	enableAcmeJoin(t, env)                                                                          // workspace.update (the domain join switch)
-	signUpAndVerify(t, env, "Joiner", "joiner@acme.com", "joiner-password-1")                       // membership.domain_join
-	require.Equal(t, 200, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)) // user.login
-	_, err = owner.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{                                // user.password_change
+	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")  // user.email_verify
+	enableAcmeJoin(t, env)                                                            // workspace.update (the domain join switch)
+	signUpAndVerify(t, env, "Joiner", "joiner@acme.com", "joiner-password-1")         // membership.domain_join
+	login := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword) // user.login
+	require.Equal(t, 200, login)
+	_, err = owner.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{ // user.password_change
 		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("another-pass-1")})
 	require.NoError(t, err)
 	started, err := owner.SiteSecondFactorStartEnrollment(ctx, &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString("another-pass-1")})
@@ -326,9 +331,11 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteWebhooksTestParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
-	b := signedIn(t, env, fake, mary)                                                                                   // user.login by a provider
-	link(t, fake, b, maryAtWork, fixtures.MemberMaryPassword)                                                           // user.identity_link
-	require.Equal(t, http.StatusNoContent, b.Delete(t, identitiesPath+"/"+listIdentities(t, b).Items[0].ID).StatusCode) // user.identity_unlink
+	b := signedIn(t, env, fake, mary)                         // user.login by a provider
+	link(t, fake, b, maryAtWork, fixtures.MemberMaryPassword) // user.identity_link
+	identities := listIdentities(t, b)
+	unlinked := b.Delete(t, identitiesPath+"/"+identities.Items[0].ID) // user.identity_unlink
+	require.Equal(t, http.StatusNoContent, unlinked.StatusCode)
 
 	_, err = owner.SiteUserSignOutEverywhere(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
@@ -343,8 +350,9 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 
+	callSites := recordAuditCallSites(t)
 	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/deletion.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/workspaceview/confirmedoptin.go", "internal/usecase/workspaceview/restore.go"},
-		recordAuditCallSites(t), "a new explicit RecordAudit call site: list its actions and drive them above")
+		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 
 func recordAuditCallSites(t *testing.T) []string {

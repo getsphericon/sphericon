@@ -33,7 +33,8 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 	got := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
-	assert.Empty(t, env.JobsOf(t, sendKind), "no send job is queued")
+	queued := env.JobsOf(t, sendKind)
+	assert.Empty(t, queued, "no send job is queued")
 }
 
 // A Broadcast whose Integration is disabled after it was scheduled is held by the plan, never sent
@@ -50,7 +51,8 @@ func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
 	b := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.NoIntegration, *b.HoldReason)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned)
 	assert.Empty(t, d.box.sent)
 }
 

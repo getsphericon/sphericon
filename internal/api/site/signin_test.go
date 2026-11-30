@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"github.com/pquerna/otp/totp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -89,16 +91,17 @@ func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
 
 	assert.Equal(t, http.StatusFound, resp.StatusCode)
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the callback started a session")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the callback started a session")
 	u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, u.EmailVerifiedAt, "the email is Verified")
 	assert.NotNil(t, u.EmailProvenAt, "the provider proved it")
 	assert.Empty(t, u.PasswordHash, "no password is made up")
 	assert.Equal(t, "Nina", u.Name)
-	workspaces, err := u.QueryMemberships().Count(t.Context())
+	workspaces, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, workspaces, "the usual first Workspace is there to start from")
+	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the usual first Workspace is there to start from")
 	after := env.SystemMail.Messages()
 	assert.Equal(t, before, after, "no mail is sent")
 }
@@ -150,7 +153,8 @@ func TestSigninTheSamePersonSignsInAgainBySubjectAlsoAfterChangingTheEmail(t *te
 	resp := signInWith(t, fake, again, moved, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, again))
+	status := meStatus(t, again)
+	assert.Equal(t, http.StatusOK, status)
 	identity, err := env.DB.UserIdentity.Query().Where(useridentity.Provider("google"), useridentity.Subject(newcomer.Subject)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, first.ID, identity.UserID)
@@ -167,7 +171,8 @@ func TestSigninALinkedIdentityOfAFixtureUserSignsIn(t *testing.T) {
 	resp := signInWith(t, fake, b, maryNow, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"), "the subject alone is enough, whatever the provider says of the email")
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestSigninRefusesWhatTheProviderDoesNotProve(t *testing.T) {
@@ -187,8 +192,10 @@ func TestSigninRefusesWhatTheProviderDoesNotProve(t *testing.T) {
 
 			resp := signInWith(t, fake, b, tc.who, "")
 
-			assert.Equal(t, tc.code, refusalCode(t, resp, loginErrorPath))
-			assert.Equal(t, http.StatusUnauthorized, meStatus(t, b), "no session started")
+			code := refusalCode(t, resp, loginErrorPath)
+			assert.Equal(t, tc.code, code)
+			status := meStatus(t, b)
+			assert.Equal(t, http.StatusUnauthorized, status, "no session started")
 		})
 	}
 }
@@ -209,8 +216,10 @@ func TestSigninADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 
 	resp := b.Get(t, fake.Deny(t, authURL))
 
-	assert.Equal(t, signinprovider.ReasonDenied, refusalCode(t, resp, loginErrorPath))
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b))
+	code := refusalCode(t, resp, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonDenied, code)
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status)
 }
 
 func TestSigninABadStateIsRefused(t *testing.T) {
@@ -225,7 +234,8 @@ func TestSigninABadStateIsRefused(t *testing.T) {
 
 	resp := b.Get(t, callback.RequestURI())
 
-	assert.Equal(t, signinprovider.ReasonInvalidState, refusalCode(t, resp, loginErrorPath))
+	code := refusalCode(t, resp, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonInvalidState, code)
 	exists, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "nothing was created")
@@ -238,7 +248,8 @@ func TestSigninACallbackFromAnotherBrowserIsRefused(t *testing.T) {
 
 	resp := elsewhere.Get(t, fake.Authorize(t, authURL, newcomer))
 
-	assert.Equal(t, signinprovider.ReasonInvalidState, refusalCode(t, resp, loginErrorPath))
+	code := refusalCode(t, resp, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonInvalidState, code)
 }
 
 func TestSigninACallbackCannotBeReplayed(t *testing.T) {
@@ -250,7 +261,8 @@ func TestSigninACallbackCannotBeReplayed(t *testing.T) {
 
 	resp := b.Get(t, callback)
 
-	assert.Equal(t, signinprovider.ReasonProviderError, refusalCode(t, resp, loginErrorPath), "the provider's code works once")
+	code := refusalCode(t, resp, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonProviderError, code, "the provider's code works once")
 }
 
 func TestSigninStartKeepsTheFlowInAHttpOnlyLaxCookieScopedToTheSigninPrefix(t *testing.T) {
@@ -260,8 +272,8 @@ func TestSigninStartKeepsTheFlowInAHttpOnlyLaxCookieScopedToTheSigninPrefix(t *t
 	resp := b.Get(t, signinStartPath)
 
 	cookies := resp.Cookies()
-	require.Len(t, cookies, 1)
-	assert.Equal(t, "SIGNIN", cookies[0].Name)
+	names := lo.Map(cookies, func(c *http.Cookie, _ int) string { return c.Name })
+	require.Equal(t, []string{"SIGNIN"}, names)
 	assert.True(t, cookies[0].HttpOnly)
 	assert.Equal(t, http.SameSiteLaxMode, cookies[0].SameSite)
 	assert.Equal(t, "/site/auth/signin", cookies[0].Path)
@@ -301,7 +313,8 @@ func TestSigninACallbackForAProviderThatIsNotEnabledLandsOnLogin(t *testing.T) {
 
 	resp := env.NewRedirectBrowser(t).Get(t, "/site/auth/signin/gitlab/callback?code=x&state=y")
 
-	assert.Equal(t, signinprovider.ReasonProviderUnavailable, refusalCode(t, resp, loginErrorPath))
+	code := refusalCode(t, resp, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonProviderUnavailable, code)
 }
 
 // ADR 0063: sign-up is always open, so a provider's first login creates a User on a
@@ -314,8 +327,8 @@ func TestSigninANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) {
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	spaces, err := env.SiteActor(t, newcomer.Email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
-	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
+	names := workspaceNames(spaces)
+	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
 }
 
 // samIdentity is Sam, whose account has a Linked identity and an enrolled Second factor.
@@ -356,7 +369,8 @@ func TestSigninAUserWithASecondFactorGetsAChallengeAndNoSession(t *testing.T) {
 
 	challengeOf(t, resp)
 	assert.Nil(t, sessionCookie(&http.Response{Header: resp.Header}), "no session cookie before the code")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status)
 }
 
 func TestSigninTheChallengeIsFinishedWithATOTPCode(t *testing.T) {
@@ -368,7 +382,8 @@ func TestSigninTheChallengeIsFinishedWithATOTPCode(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, cookie.Value))
+	status := workspacesStatus(t, env, cookie.Value)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestSigninTheChallengeKeepsTheReturnAddress(t *testing.T) {
@@ -396,7 +411,8 @@ func TestSigninWrongCodesAfterAProviderLoginAreThrottled(t *testing.T) {
 	env, fake, clock := signinEnvOnClock(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
 	challenge := challengeOf(t, signInWith(t, fake, env.NewRedirectBrowser(t), samIdentity, ""))
 	for range 3 {
-		require.Equal(t, http.StatusUnauthorized, secondStepStatus(t, env, challenge, "000000").Code)
+		wrong := secondStepStatus(t, env, challenge, "000000")
+		require.Equal(t, http.StatusUnauthorized, wrong.Code)
 	}
 
 	rec := secondStepStatus(t, env, challenge, samTOTP(t, clock))

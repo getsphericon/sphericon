@@ -61,14 +61,17 @@ func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
 	require.Equal(t, http.StatusOK, res.Code)
 
 	messages := env.SystemMail.Messages()
-	require.Len(t, messages, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, messages[0].To)
+	recipients := mailRecipients(messages)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, messages[0].Text, "reset your password")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other), "another device's session")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, acting), "the acting cookie as it was sent")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
+	actingStatus := workspacesStatus(t, env, acting)
+	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting cookie as it was sent")
 	fresh := reissued(t, res)
 	require.NotEmpty(t, fresh, "the acting session is reissued in the same response")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, fresh))
+	freshStatus := workspacesStatus(t, env, fresh)
+	assert.Equal(t, http.StatusOK, freshStatus)
 }
 
 func TestRenamingKeepsEverySession(t *testing.T) {
@@ -78,8 +81,10 @@ func TestRenamingKeepsEverySession(t *testing.T) {
 	res := sendWithSession(t, env, http.MethodPut, "/site/me", other, `{"name":"Johnny"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, other))
-	assert.Empty(t, reissued(t, res), "no reissue when nothing was revoked")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusOK, otherStatus)
+	reissuedToken := reissued(t, res)
+	assert.Empty(t, reissuedToken, "no reissue when nothing was revoked")
 }
 
 func TestPasswordResetEndsEverySession(t *testing.T) {
@@ -96,8 +101,10 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 		`{"token":"`+tokenFromEmail(t, body)+`","password":"brandnewpass1"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, old))
-	assert.Empty(t, reissued(t, res), "a reset never signs anyone in")
+	oldStatus := workspacesStatus(t, env, old)
+	assert.Equal(t, http.StatusUnauthorized, oldStatus)
+	reissuedToken := reissued(t, res)
+	assert.Empty(t, reissuedToken, "a reset never signs anyone in")
 }
 
 // emailChangeLink requests a change of John's login email to newEmail and returns
@@ -120,17 +127,20 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", acting, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other), "another device's session")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, acting), "the acting cookie as it was sent")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
+	actingStatus := workspacesStatus(t, env, acting)
+	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting cookie as it was sent")
 	messages := env.SystemMail.Messages()
-	require.Len(t, messages, 2)
-	assert.Equal(t, fixtures.OwnerJohnEmail, messages[1].To)
+	recipients := mailRecipients(messages)
+	require.Equal(t, []string{"moved@example.com", fixtures.OwnerJohnEmail}, recipients, "the link to the new address, then the notice to the old one")
 	assert.Contains(t, messages[1].Text, "m***@e***.com")
 	assert.NotContains(t, messages[1].Text, "moved@example.com")
 	assert.NotContains(t, messages[1].Text, "token=", "old address was never proven")
 	fresh := reissued(t, res)
 	require.NotEmpty(t, fresh, "the confirming session is reissued in the same response")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, fresh))
+	freshStatus := workspacesStatus(t, env, fresh)
+	assert.Equal(t, http.StatusOK, freshStatus)
 }
 
 func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
@@ -141,8 +151,10 @@ func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
 	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", "", `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other))
-	assert.Empty(t, reissued(t, res), "the link alone is not a login")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus)
+	reissuedToken := reissued(t, res)
+	assert.Empty(t, reissuedToken, "the link alone is not a login")
 }
 
 func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing.T) {
@@ -153,8 +165,10 @@ func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing
 	res := sendWithSession(t, env, http.MethodPost, "/site/auth/confirm-email-change", someoneElse, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
-	assert.Empty(t, reissued(t, res), "John's change issues no session to another User")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, someoneElse))
+	reissuedToken := reissued(t, res)
+	assert.Empty(t, reissuedToken, "John's change issues no session to another User")
+	someoneElseStatus := workspacesStatus(t, env, someoneElse)
+	assert.Equal(t, http.StatusOK, someoneElseStatus)
 }
 
 func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
@@ -165,8 +179,10 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	res := sendWithSession(t, env, http.MethodPost, "/site/me/sign-out-everywhere", acting, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, other), "another device's session")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, acting), "the acting session")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
+	actingStatus := workspacesStatus(t, env, acting)
+	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting session")
 	cleared := setSession(t, res)
 	require.NotNil(t, cleared, "the acting browser's cookie is cleared")
 	assert.Empty(t, cleared.Value)
@@ -174,7 +190,8 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserSignOutEverywhere)
-	require.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
 	assert.Equal(t, "John", got[0].Actor.Name.Value)
 	assert.Equal(t, "user", got[0].Target.Type)
 }

@@ -655,7 +655,7 @@ func TestMCPEmailsSendAcceptsTrack(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 
 	msgs := env.CustomerMail.Messages()
-	var recipients []string
+	recipients := make([]string, 0, len(msgs))
 	for _, msg := range msgs {
 		recipients = append(recipients, msg.To)
 	}

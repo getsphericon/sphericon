@@ -8,14 +8,20 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
 
-// ImportContacts upserts a Contact per email through the batch endpoint.
-func (w *Workspace) ImportContacts(emails ...string) {
+// ImportContacts upserts a Contact per email through the batch endpoint and returns their ids, in
+// the order of the emails.
+func (w *Workspace) ImportContacts(emails ...string) []externalapi.EntityId {
 	w.t.Helper()
 	items := make([]externalapi.UpsertContactInput, len(emails))
 	for i, e := range emails {
 		items[i] = externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(e))}
 	}
-	w.upsertContacts(items...)
+	results := w.upsertContacts(items...)
+	ids := make([]externalapi.EntityId, len(results))
+	for i, r := range results {
+		ids[i] = r.ContactId.Value
+	}
+	return ids
 }
 
 // ImportContactNamed upserts one Contact with a first name, which a message can merge in.

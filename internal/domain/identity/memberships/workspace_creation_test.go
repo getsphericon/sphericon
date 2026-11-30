@@ -56,7 +56,6 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	creator := env.DB.User.GetX(ctx, fixtures.FreshUnverifiedUserID)
-	before := env.DB.Workspace.Query().CountX(ctx)
 
 	ms := testhelper.Module[*memberships.Module](env)
 
@@ -66,7 +65,9 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, memberships.ErrCreatorUnverified)
-	assert.Equal(t, before, env.DB.Workspace.Query().CountX(ctx))
+	created, err := env.DB.Workspace.Query().Where(workspace.Name("Fresh")).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, created)
 }
 
 // A Send cap outside the contract's bounds is refused by the Workspace's own rule

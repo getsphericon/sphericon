@@ -5,8 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
 // render serializes a built message to its raw MIME wire form for assertion.
@@ -58,9 +60,8 @@ func TestBuildMIMEKeepsEveryLineWithinTheLimitForOneLineHTML(t *testing.T) {
 	})
 
 	require.Contains(t, raw, "Content-Transfer-Encoding: quoted-printable")
-	for line := range strings.SplitSeq(raw, "\r\n") {
-		require.LessOrEqual(t, len(line), 998, "a line on the wire is over RFC 5322's limit")
-	}
+	overLimit := lo.Filter(strings.Split(raw, "\r\n"), func(line string, _ int) bool { return len(line) > 998 })
+	require.Empty(t, overLimit, "a line on the wire is over RFC 5322's limit")
 }
 
 func TestBuildMIMETextOnly(t *testing.T) {
@@ -98,10 +99,12 @@ func TestBuildMIMENoListUnsubscribeByDefault(t *testing.T) {
 func TestBuildMIMEReplyTo(t *testing.T) {
 	msg := messaging.EmailMessage{From: "sender@example.com", To: "rcpt@example.com", Subject: "Hi", Text: "hi"}
 
-	require.NotContains(t, render(t, msg), "Reply-To:", "no Reply-To unless one is set")
+	withoutReplyTo := render(t, msg)
+	require.NotContains(t, withoutReplyTo, "Reply-To:", "no Reply-To unless one is set")
 
 	msg.ReplyTo = "replies@example.com"
-	require.Contains(t, render(t, msg), "Reply-To: <replies@example.com>")
+	withReplyTo := render(t, msg)
+	require.Contains(t, withReplyTo, "Reply-To: <replies@example.com>")
 
 	msg.ReplyTo = "not an address"
 	_, err := messaging.BuildMIME(msg)

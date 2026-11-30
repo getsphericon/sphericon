@@ -28,7 +28,8 @@ func TestLeavingAsMemberRemovesTheWorkspaceFromTheirList(t *testing.T) {
 	err := mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	assert.Equal(t, []siteapi.WorkspaceId{fixtures.GlobexPublicID}, workspaceIDs(t, mary))
+	workspaces := workspaceIDs(t, mary)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.GlobexPublicID}, workspaces)
 }
 
 func TestLeavingAsAdminRemovesTheMembershipFromTheMembersList(t *testing.T) {
@@ -52,7 +53,8 @@ func TestLeavingAsACoOwnerKeepsTheOtherOwner(t *testing.T) {
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	assert.Contains(t, workspaceIDs(t, olga), siteapi.WorkspaceId(fixtures.InitechPublicID))
+	workspaces := workspaceIDs(t, olga)
+	assert.Contains(t, workspaces, siteapi.WorkspaceId(fixtures.InitechPublicID))
 }
 
 func TestLeavingAsTheOnlyOwnerIsRefusedAndNothingIsRemoved(t *testing.T) {
@@ -63,7 +65,8 @@ func TestLeavingAsTheOnlyOwnerIsRefusedAndNothingIsRemoved(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, refused.Errors.Value["workspace"][0], "another member an owner")
 
-	assert.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, workspaceIDs(t, john))
+	workspaces := workspaceIDs(t, john)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, workspaces)
 }
 
 func TestLeavingAWorkspaceTheUserDoesNotBelongToIsNotFound(t *testing.T) {
@@ -81,7 +84,8 @@ func TestLeavingIsAuditedWithTheUserAsActor(t *testing.T) {
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionMembershipDelete)
-	require.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
 }

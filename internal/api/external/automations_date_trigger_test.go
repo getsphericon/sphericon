@@ -35,8 +35,10 @@ func TestExternalDateTriggerRoundTrips(t *testing.T) {
 	}, externalapi.AutomationsUpdateParams{ID: created.ID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, birthdayTrigger, testhelper.JSONOf(t, &created.Draft.Value.Trigger))
-	assert.JSONEq(t, trialEnds, testhelper.JSONOf(t, &updated.Draft.Value.Trigger))
+	createdTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	assert.JSONEq(t, birthdayTrigger, createdTrigger)
+	updatedTrigger := testhelper.JSONOf(t, &updated.Draft.Value.Trigger)
+	assert.JSONEq(t, trialEnds, updatedTrigger)
 }
 
 // A date Trigger whose field holds no date it can recur on is refused (422): `once` on the

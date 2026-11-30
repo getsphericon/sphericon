@@ -27,8 +27,9 @@ func enrollable(t *testing.T, s *ent.Scoped, nth int) *ent.Contact {
 		Where(contact.EmailNotNil(), contact.IDNotIn(enrolled...)).
 		Order(ent.Asc(contact.FieldID)).Limit(nth + 1).All(t.Context())
 	require.NoError(t, err)
-	require.Greater(t, len(free), nth, "the fixtures hold enough Contacts no Automation has enrolled")
-	return free[nth]
+	c, err := lo.Nth(free, nth)
+	require.NoError(t, err, "the fixtures hold enough Contacts no Automation has enrolled")
+	return c
 }
 
 // enrollNow enrolls the Contact in the Automation as a Rule whose Event is no longer stored does:
@@ -42,9 +43,8 @@ func enrollNow(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, automationI
 // runOf is the Contact's one Enrollment in the Automation.
 func runOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
-	runs := runsOf(t, env, automationID, contactID)
-	require.Len(t, runs, 1)
-	return runs[0].ID
+	run := onlyRun(t, env, automationID, contactID)
+	return run.ID
 }
 
 func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
@@ -161,7 +161,8 @@ func TestAStepJobForAnotherStepLeavesTheEnrollmentWhereItStands(t *testing.T) {
 	before, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
 
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, env.StepIDAt(t, runID, 0)))
+	firstStep := env.StepIDAt(t, runID, 0)
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, firstStep))
 
 	after, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
@@ -197,5 +198,6 @@ func TestAnEventEnrollsOnlyWhileTheAutomationIsActiveOnThatTrigger(t *testing.T)
 
 	assert.Empty(t, afterTheOldTrigger, "the Trigger it was picked by is no longer live")
 	assert.Empty(t, whileInactive, "an inactive Automation enrolls nobody")
-	assert.Len(t, onItsTrigger, 1, "active on that Trigger, it enrolls the Contact the refusals left alone")
+	triggers := lo.Map(onItsTrigger, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.EventAction) })
+	assert.Equal(t, []string{"hold_demo_moved"}, triggers, "active on that Trigger, it enrolls the Contact the refusals left alone")
 }

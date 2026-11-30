@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,6 +13,7 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -50,7 +52,8 @@ func TestAnStaffExemptsAndUnexemptsAWorkspaceAndBothAreAudited(t *testing.T) {
 	assert.False(t, lifted.Workspace.Exempt)
 	entries := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
 		Where(auditentry.ActionIn(events.ActionWorkspaceAbuseExempt, events.ActionWorkspaceAbuseUnexempt)).AllX(t.Context())
-	assert.Len(t, entries, 2)
+	actions := lo.Map(entries, func(e *ent.AuditEntry, _ int) string { return e.Action })
+	assert.ElementsMatch(t, []string{events.ActionWorkspaceAbuseExempt, events.ActionWorkspaceAbuseUnexempt}, actions)
 	for _, e := range entries {
 		assert.Equal(t, auditentry.ActorKindStaff, e.ActorKind)
 	}
@@ -72,7 +75,8 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(fixtures.KramericaPublicID)})
 	change := h.suspend(t, c, fixtures.KramericaPublicID, "verified abuse")
 
-	require.Len(t, page.Items, 1)
+	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.WorkspaceId { return w.ID })
+	require.Equal(t, []staffeeapi.WorkspaceId{fixtures.KramericaPublicID}, ids)
 	assert.True(t, page.Items[0].Exempt)
 	assert.True(t, change.Changed)
 }

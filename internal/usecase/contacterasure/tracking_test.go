@@ -30,7 +30,8 @@ func TestAnErasureKeepsTheTrackingRefusalOfANumberByItsHash(t *testing.T) {
 	ctx := t.Context()
 	recordTracking(t, env, channels.SMS, fixtures.ContactTexterPhone, engagementtracking.Denied)
 
-	require.NoError(t, erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactTexterID}))
+	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactTexterID})
+	require.NoError(t, err)
 
 	named, err := env.DB.EngagementTrackingConsent.Query().Where(engagementtrackingconsent.Destination(fixtures.ContactTexterPhone)).Exist(ctx)
 	require.NoError(t, err)
@@ -49,7 +50,8 @@ func TestAnErasureDropsTheTrackingGrantOfAChat(t *testing.T) {
 	ctx := t.Context()
 	recordTracking(t, env, channels.Telegram, fixtures.BindingLiamDestination, engagementtracking.Granted)
 
-	require.NoError(t, erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactLiamID}))
+	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactLiamID})
+	require.NoError(t, err)
 
 	after, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Telegram, fixtures.BindingLiamDestination)
 	require.NoError(t, err)

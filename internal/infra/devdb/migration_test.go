@@ -3,8 +3,10 @@ package devdb_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -27,7 +29,11 @@ func TestGenerateMigrationWritesTheNextMigrationAndNoIntegrityFile(t *testing.T)
 	require.NoError(t, err)
 	written, err := filepath.Glob(filepath.Join(dir, "*_next.sql"))
 	require.NoError(t, err)
-	assert.Len(t, written, 1)
+	names := lo.Map(written, func(path string, _ int) string {
+		_, name, _ := strings.Cut(filepath.Base(path), "_")
+		return name
+	})
+	assert.Equal(t, []string{"next.sql"}, names, "the one migration it plans, after its version")
 	assert.NoFileExists(t, filepath.Join(dir, "atlas.sum"))
 }
 

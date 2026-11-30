@@ -45,9 +45,12 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldown":3600}`
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &created.Draft.Value.Trigger))
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &read.Draft.Value.Trigger))
-	assert.JSONEq(t, `{"kind":"event","action":"order.refunded","entryPolicy":"once","cooldown":3600}`, testhelper.JSONOf(t, &unfiltered.Draft.Value.Trigger))
+	createdTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	assert.JSONEq(t, want, createdTrigger)
+	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, want, readTrigger)
+	unfilteredTrigger := testhelper.JSONOf(t, &unfiltered.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.refunded","entryPolicy":"once","cooldown":3600}`, unfilteredTrigger)
 }
 
 // A filter says which Event, never which Contact: a test of the Contact has no value in the
@@ -110,8 +113,10 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	knownTag := create(on(systemevent.ContactUntagged, "tag", "vip"))
 	knownField := create(on(systemevent.ContactFieldChanged, "key", "plan"))
 
-	assert.Contains(t, testhelper.SiteRefusal(t, unknownTag, http.StatusUnprocessableEntity).Detail.Or(""), `"no-such-tag"`)
-	assert.Contains(t, testhelper.SiteRefusal(t, unknownField, http.StatusUnprocessableEntity).Detail.Or(""), `"no_such_field"`)
+	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusUnprocessableEntity)
+	assert.Contains(t, tagRefusal.Detail.Or(""), `"no-such-tag"`)
+	fieldRefusal := testhelper.SiteRefusal(t, unknownField, http.StatusUnprocessableEntity)
+	assert.Contains(t, fieldRefusal.Detail.Or(""), `"no_such_field"`)
 	assert.NoError(t, knownTag)
 	assert.NoError(t, knownField)
 }

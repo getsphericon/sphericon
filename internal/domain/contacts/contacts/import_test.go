@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -86,7 +87,8 @@ func TestAnImportMarksWhatItsRowsPublishAndAuditsNothingItself(t *testing.T) {
 	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
 	require.NoError(t, out.Items[0].Err)
-	require.Len(t, created, 1)
+	createdFor := lo.Map(created, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
+	require.Equal(t, []int64{out.Items[0].Value.Contact.ID}, createdFor)
 	assert.True(t, events.WasHistory(created[0]), "history")
 	assert.Empty(t, live, "history is queued for no live consumer")
 	assert.Equal(t, contact.SourceImport, out.Items[0].Value.Contact.Source)
@@ -152,7 +154,8 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	unwritten, err := intake.Resolve(t.Context(), acme, contacts.AliasKeys{Email: new("info@example.com")})
 	require.NoError(t, err)
 
-	require.Len(t, verdicts.Items, 3)
+	refused := lo.Map(verdicts.Items, func(it batch.Item[[]contacts.Warning], _ int) bool { return it.Err != nil })
+	require.Equal(t, []bool{true, true, false}, refused, "one verdict per row, in order")
 	require.ErrorIs(t, verdicts.Items[0].Err, contacts.ErrIdentityRequired)
 	require.Error(t, verdicts.Items[1].Err)
 	require.NoError(t, verdicts.Items[2].Err)

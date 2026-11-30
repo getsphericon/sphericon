@@ -33,7 +33,7 @@ func promptText(t *testing.T, s *mcp.ClientSession, name string) string {
 	t.Helper()
 	res, err := s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: name})
 	require.NoError(t, err)
-	var roles []mcp.Role
+	roles := make([]mcp.Role, 0, len(res.Messages))
 	for _, message := range res.Messages {
 		roles = append(roles, message.Role)
 	}

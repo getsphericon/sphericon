@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -40,7 +41,8 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	}
 	res, err := c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
-	require.Len(t, res.Items, 1)
+	emailIDs := lo.Map(res.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) siteapi.EntityId { return item.ID })
+	require.Equal(t, []siteapi.EntityId{fixtures.OutboundMessageSkippedID}, emailIDs)
 	assert.Equal(t, siteapi.SiteTransactionalEmailStatusSuppressed, res.Items[0].Status)
 	assert.Equal(t, fixtures.OutboundMessageSkippedDestination, res.Items[0].Destination)
 	params.Status = siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSent)

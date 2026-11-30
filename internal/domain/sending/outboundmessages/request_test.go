@@ -45,7 +45,6 @@ func TestRequestConstructorsDeduplicateTheSameLogicalSend(t *testing.T) {
 	for name, build := range builders {
 		t.Run(name, func(t *testing.T) {
 			m := newModule(env, time.Now)
-			before := len(env.CustomerMail.Messages())
 			first, err := m.Send(ctx, s, build())
 			require.NoError(t, err)
 			require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -54,7 +53,8 @@ func TestRequestConstructorsDeduplicateTheSameLogicalSend(t *testing.T) {
 
 			assert.True(t, second.Replayed)
 			assert.Equal(t, first.MessageID, second.MessageID)
-			assert.Len(t, env.CustomerMail.Messages(), before+1)
+			sent := sentFor(env.CustomerMail.Messages(), first.MessageID)
+			assert.Equal(t, []int64{first.MessageID}, outboundIDs(sent))
 		})
 	}
 }

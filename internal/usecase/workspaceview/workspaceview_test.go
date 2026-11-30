@@ -4,9 +4,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,8 +26,8 @@ func TestOfReadsTheWorkspaceWithItsHolds(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.AcmeID), sum.Workspace.ID)
-	require.Len(t, sum.Holds, 1)
-	assert.Equal(t, int64(fixtures.HoldAcmeLapsedID), sum.Holds[0].ID)
+	holdIDs := lo.Map(sum.Holds, func(h *ent.Hold, _ int) int64 { return h.ID })
+	assert.Equal(t, []int64{fixtures.HoldAcmeLapsedID}, holdIDs)
 	assert.Nil(t, sum.SendCap)
 }
 
@@ -36,8 +38,8 @@ func TestOfMembersSummarizesEveryWorkspaceOfTheUser(t *testing.T) {
 	views, err := testhelper.Module[*workspaceview.UseCase](env).OfMembers(t.Context(), fixtures.OwnerJohnID, false)
 
 	require.NoError(t, err)
-	require.Len(t, views, 1, "John is a member of Acme alone")
-	assert.Equal(t, int64(fixtures.AcmeID), views[0].Membership.WorkspaceID)
+	workspaceIDs := lo.Map(views, func(v workspaceview.View, _ int) int64 { return v.Membership.WorkspaceID })
+	require.Equal(t, []int64{fixtures.AcmeID}, workspaceIDs, "John is a member of Acme alone")
 	assert.Equal(t, int64(fixtures.AcmeID), views[0].Summary.Workspace.ID)
 }
 
@@ -67,7 +69,8 @@ func TestOfMembersCarriesTheGraceUnderTheRequirement(t *testing.T) {
 	umbrella := graceOf(t, views, fixtures.UmbrellaID)
 	require.NotNil(t, umbrella)
 	assert.True(t, umbrella.Equal(ritaGraceEnds), "got %s", umbrella)
-	assert.Nil(t, graceOf(t, views, fixtures.InitechID), "a Workspace without the requirement")
+	initechGrace := graceOf(t, views, fixtures.InitechID)
+	assert.Nil(t, initechGrace, "a Workspace without the requirement")
 }
 
 // A strong session meets the requirement by itself (admission.Module.Admit), so it has no grace
@@ -78,7 +81,8 @@ func TestOfMembersGivesAStrongSessionNoGrace(t *testing.T) {
 	views, err := testhelper.Module[*workspaceview.UseCase](env).OfMembers(t.Context(), fixtures.UmbrellaOwnerRitaID, true)
 
 	require.NoError(t, err)
-	assert.Nil(t, graceOf(t, views, fixtures.UmbrellaID))
+	umbrella := graceOf(t, views, fixtures.UmbrellaID)
+	assert.Nil(t, umbrella)
 }
 
 // Switching the requirement on answers the caller's View with their grace, which starts with it:

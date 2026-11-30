@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -52,6 +53,11 @@ func TestAScheduledBroadcastLargerThanTheSendCapIsAnItemWithItsFinish(t *testing
 	assert.True(t, finish.Equal(*item.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *item.EstimatedCompletionAt)
 }
 
+// subjectIDs is the id of each item's subject, in the report's order.
+func subjectIDs(items []needsattentionreport.Item) []int64 {
+	return lo.Map(items, func(i needsattentionreport.Item, _ int) int64 { return i.Subject.ID })
+}
+
 // Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out from the full bucket.
 func TestScheduledBroadcastsTheSendCapLetsOutAreNoItem(t *testing.T) {
 	env := withSendCap(t, 6)
@@ -69,10 +75,10 @@ func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 
 	items := itemsOf(t, env, fixtures.CaptonID)
 
-	require.Len(t, items, 1)
+	subjects := subjectIDs(items)
+	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, subjects)
 	later := items[0]
 	assert.Equal(t, needsattentionreport.KindScheduledBroadcastOverSendCap, later.Kind)
-	assert.Equal(t, int64(fixtures.BroadcastCaptonLaterID), later.Subject.ID)
 	assert.Equal(t, 3, later.Count, "its own audience, not the sum")
 	require.NotNil(t, later.EstimatedCompletionAt)
 	assert.True(t, finish.Equal(*later.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *later.EstimatedCompletionAt)
@@ -89,9 +95,9 @@ func TestTheRecipientsLeftToASendingBroadcastComeBeforeTheScheduledOnes(t *testi
 
 	items := itemsOf(t, env, fixtures.CaptonID)
 
-	require.Len(t, items, 1)
+	subjects := subjectIDs(items)
+	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, subjects)
 	later := items[0]
-	assert.Equal(t, int64(fixtures.BroadcastCaptonLaterID), later.Subject.ID)
 	require.NotNil(t, later.EstimatedCompletionAt)
 	assert.True(t, finish.Equal(*later.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *later.EstimatedCompletionAt)
 }

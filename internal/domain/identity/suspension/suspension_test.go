@@ -134,11 +134,11 @@ func TestSuspendedPredicatesFollowTheSuspension(t *testing.T) {
 	require.NoError(t, err)
 	bySystem, err := env.DB.Workspace.Query().Where(suspension.BySystem(), workspace.ID(fixtures.AcmeID)).IDs(ctx)
 	require.NoError(t, err)
-	notSuspended, err := env.DB.Workspace.Query().Where(suspension.NotSuspended(), workspace.ID(fixtures.AcmeID)).Count(ctx)
+	notSuspended, err := env.DB.Workspace.Query().Where(suspension.NotSuspended(), workspace.ID(fixtures.AcmeID)).IDs(ctx)
 	require.NoError(t, err)
 
 	assert.Equal(t, []int64{fixtures.AcmeID}, suspended)
 	assert.Equal(t, []int64{fixtures.AcmeID}, bySystem)
 	assert.True(t, suspension.Is(env.DB.Workspace.GetX(ctx, fixtures.AcmeID)))
-	assert.Zero(t, notSuspended)
+	assert.Empty(t, notSuspended)
 }

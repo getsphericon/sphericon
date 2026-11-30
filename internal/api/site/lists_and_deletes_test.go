@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -65,7 +66,11 @@ func TestSiteListsHonorPagination(t *testing.T) {
 		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(1),
 	})
 	require.NoError(t, err)
-	assert.Len(t, page.Items, 1)
+	all, err := c.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceId: fixtures.AcmePublicID})
+	require.NoError(t, err)
+	require.NotEmpty(t, all.Items)
+	pageIDs := lo.Map(page.Items, func(e siteapi.SiteWebhookEndpointResource, _ int) siteapi.EntityId { return e.ID })
+	assert.Equal(t, []siteapi.EntityId{all.Items[0].ID}, pageIDs, "the first page of one holds the first endpoint")
 	assert.EqualValues(t, 1, page.PageSize)
 	assert.Greater(t, page.TotalItems, int32(1))
 }

@@ -61,7 +61,8 @@ func TestSiteLoginStartsASessionThatAuthorizes(t *testing.T) {
 	assert.Equal(t, cfg.SecureCookies(), cookie.Secure, "Secure whenever the instance is served over HTTPS")
 	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
 
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, cookie.Value), "the cookie authorizes /site")
+	status := workspacesStatus(t, env, cookie.Value)
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
 }
 
 // Unknown email and wrong password must not be told apart: same status, same body,

@@ -31,7 +31,8 @@ func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 		rec := jobsUI(t, h.env.Server, c.cookie)
 		assert.Equal(t, c.status, rec.Code, c.name)
 	}
-	assert.Equal(t, "jobs ui /staff/jobs/api/jobs", jobsUI(t, h.env.Server, session).Body.String(), "the UI's API is behind the guard too")
+	api := jobsUI(t, h.env.Server, session)
+	assert.Equal(t, "jobs ui /staff/jobs/api/jobs", api.Body.String(), "the UI's API is behind the guard too")
 }
 
 func jobsUI(t *testing.T, server http.Handler, cookie *http.Cookie) *httptest.ResponseRecorder {

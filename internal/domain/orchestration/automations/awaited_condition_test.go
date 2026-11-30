@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -136,11 +137,11 @@ func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.Automation
 	require.NoError(t, err)
 	version, _ := automations.LiveAndDraft(live)
 	st := version.Steps.Steps[i]
-	records, err := m.StepRecords(ctx, s, f.automationID, runID)
-	require.NoError(t, err)
-	of := lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == st.ID })
-	require.Len(t, of, 1)
-	return of[0], st
+	record, err := f.env.DB.AutomationStepRecord.Query().
+		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(st.ID)).
+		Only(ctx)
+	require.NoError(t, err, "one record of the Step")
+	return record, st
 }
 
 // A Branch testing that the awaited order's total is over 100 routes an order of 150 to its path and

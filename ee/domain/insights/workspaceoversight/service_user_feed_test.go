@@ -109,7 +109,9 @@ func TestReplayingAUserFeedCursorReturnsTheSamePage(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	first := userPage(t, c, "", 2)
-	require.Len(t, first.Items, 2)
+	all, _ := usersFrom(t, c, "")
+	allIDs := userIDs(all)
+	require.Equal(t, allIDs[:2], userIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := userPage(t, c, "", 2)
@@ -299,7 +301,8 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 
 	got, _ := usersFrom(t, c, saved)
 	assert.Contains(t, userIDs(got), int64(fixtures.StaleUnverifiedUserID))
-	assert.False(t, userEntry(t, got, fixtures.StaleUnverifiedUserID).DeletedAt.IsNull())
+	tombstone := userEntry(t, got, fixtures.StaleUnverifiedUserID)
+	assert.False(t, tombstone.DeletedAt.IsNull())
 }
 
 func TestTheUserFeedNeedsTheReadUsersScope(t *testing.T) {

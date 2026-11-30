@@ -85,8 +85,8 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 	lifted, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: workspaceID, Lifted: siteapi.NewOptBool(true)})
 	require.NoError(t, err)
 	liftedList := lifted
-	require.Len(t, liftedList.Items, 1)
-	assert.Equal(t, siteapi.EntityId(int64(fixtures.SuppressionLiftedID)), liftedList.Items[0].ID)
+	liftedIDs := lo.Map(liftedList.Items, func(item siteapi.SiteSuppressionResource, _ int) siteapi.EntityId { return item.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(int64(fixtures.SuppressionLiftedID))}, liftedIDs)
 	assert.False(t, liftedList.Items[0].LiftedAt.Null)
 
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: siteapi.EntityId(int64(fixtures.SuppressionLiftedID))})

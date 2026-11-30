@@ -3,13 +3,13 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -86,8 +86,8 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	assert.Equal(t, "Please confirm", saved.Subject.Value)
 	assert.True(t, saved.Intro.Null, "a blank intro is the default")
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, entries, 1)
-	assert.Equal(t, events.ActionWorkspaceUpdate, entries[0].Action)
+	entryActions := auditActions(entries)
+	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, entryActions)
 }
 
 func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testing.T) {
@@ -106,14 +106,31 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 	assert.True(t, got.FromEmail.Null)
 }
 
-// grandfatheredOfAcme counts Acme's grandfathered Confirmations.
-func grandfatheredOfAcme(t *testing.T, env *testhelper.TestEnv) int {
+// grandfatheredOfAcme are the addresses of Acme's grandfathered Confirmations.
+func grandfatheredOfAcme(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	n, err := env.DB.Confirmation.Query().
+	destinations, err := env.DB.Confirmation.Query().
 		Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).
-		Count(t.Context())
+		Select(confirmation.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
-	return n
+	return destinations
+}
+
+// acmeMailableUnconfirmed are the addresses Acme can mail marketing to and holds no Confirmation
+// of, the 32 that turning Confirmed opt-in on grandfathers: Liam is left out, already confirmed
+// (confirmations.yml), and Bob and Owen are in, opted out of Broadcasts only (unsubscribes.yml).
+var acmeMailableUnconfirmed = []string{
+	"alice@example.com", "bob@example.com", "carol@example.com",
+	"emma.sql@codebasics.dev", "noah.js@codebasics.dev", "ava.devops@codebasics.dev",
+	"sophia.python@codebasics.dev", "mason.sql@codebasics.dev", "isabella.js@codebasics.dev",
+	"lucas.devops@codebasics.dev", "logan.python@codebasics.dev", "amelia.sql@codebasics.dev",
+	"jacob.js@codebasics.dev", "harper.devops@codebasics.dev", "evelyn.python@codebasics.dev",
+	"daniel.sql@codebasics.dev", "abigail.js@codebasics.dev", "matthew.devops@codebasics.dev",
+	"henry.python@codebasics.dev", "sebastian.js@codebasics.dev", "grace.devops@codebasics.dev",
+	"chloe.python@codebasics.dev", "owen.sql@codebasics.dev", "zoe.js@codebasics.dev",
+	"leo.devops@codebasics.dev", "nora.data@codebasics.dev", "hold.demo@codebasics.dev",
+	"lifted@codebasics.dev", "paid.early@codebasics.dev", "payment.failed@codebasics.dev",
+	"texter@example.com", "export.heavy@example.com",
 }
 
 func TestTurningConfirmedOptInOnWithoutTheConfirmationEmailIsRefused(t *testing.T) {
@@ -125,8 +142,9 @@ func TestTurningConfirmedOptInOnWithoutTheConfirmationEmailIsRefused(t *testing.
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	after := grandfatheredOfAcme(t, env)
 	assert.Equal(t, siteapi.ProblemCodeConfirmationEmailRequired, refused.Code.Value)
-	assert.Equal(t, before, after, "nothing is grandfathered")
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	assert.ElementsMatch(t, before, after, "nothing is grandfathered")
+	entries := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, entries)
 }
 
 func TestAMemberCannotTurnConfirmedOptInOnNorSetUpItsEmail(t *testing.T) {
@@ -150,12 +168,13 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	require.NoError(t, err)
 	before := acmeEmailAudience(t, env)
 	require.NotEmpty(t, before)
-	historyOf := func() int {
-		n, err := env.DB.Event.Query().
+	// historyOf are the addresses of Acme's marketing.confirmed Events stored as history.
+	historyOf := func() []string {
+		stored, err := env.DB.Event.Query().
 			Where(event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.MarketingConfirmed), event.Not(events.Live())).
-			Count(t.Context())
+			All(t.Context())
 		require.NoError(t, err)
-		return n
+		return lo.Map(stored, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email) })
 	}
 	grandfatheredBefore, historyBefore := grandfatheredOfAcme(t, env), historyOf()
 
@@ -163,12 +182,12 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	require.NoError(t, err)
 
 	after := acmeEmailAudience(t, env)
-	grandfathered := grandfatheredOfAcme(t, env) - grandfatheredBefore
-	history := historyOf() - historyBefore
+	grandfathered := lo.Without(grandfatheredOfAcme(t, env), grandfatheredBefore...)
+	history := lo.Without(historyOf(), historyBefore...)
 	assert.True(t, ws.RequireConfirmedOptIn)
 	assert.ElementsMatch(t, before, after, "the next Broadcast reaches the same audience")
-	require.Positive(t, grandfathered)
-	assert.Equal(t, grandfathered, history, "each Confirmation has its Event, as history")
+	require.ElementsMatch(t, acmeMailableUnconfirmed, grandfathered, "the mailable list is grandfathered")
+	assert.ElementsMatch(t, grandfathered, history, "each Confirmation has its Event, as history")
 
 	for _, args := range env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()) {
 		assert.NotEqual(t, systemevent.MarketingConfirmed, args["action"], "no Automation starts")
@@ -178,15 +197,16 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	}
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	enrolled, err := env.DB.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationOnMarketingConfirmedID)).Count(t.Context())
+		Where(automationrun.AutomationID(fixtures.AutomationOnMarketingConfirmedID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, enrolled, "the Automation triggered by marketing.confirmed enrolls nobody")
+	assert.Empty(t, enrolled, "the Automation triggered by marketing.confirmed enrolls nobody")
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, entries, 2, "the email's set-up and the switch")
+	switches := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["require_confirmed_opt_in"] })
+	require.Equal(t, []any{nil, map[string]any{"from": false, "to": true}}, switches, "the email's set-up and the switch")
 	diff, err := json.Marshal(entries[1].Diff)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"require_confirmed_opt_in":{"from":false,"to":true},"confirmations_recorded":`+strconv.Itoa(grandfathered)+`}`, string(diff))
+	assert.JSONEq(t, `{"require_confirmed_opt_in":{"from":false,"to":true},"confirmations_recorded":32}`, string(diff))
 }
 
 func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
@@ -219,12 +239,12 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	require.NoError(t, err)
 	_, err = setConfirmedOptIn(t, env, owner, true)
 	require.NoError(t, err)
-	count := func() int {
-		n, err := env.DB.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID)).Count(t.Context())
+	confirmationIDs := func() []int64 {
+		ids, err := env.DB.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
 		require.NoError(t, err)
-		return n
+		return ids
 	}
-	confirmed := count()
+	confirmed := confirmationIDs()
 	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
 		Email: siteapi.NewOptNilEmailAddress("late.comer@example.org"),
 	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
@@ -232,19 +252,21 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 
 	again, err := setConfirmedOptIn(t, env, owner, true)
 	require.NoError(t, err)
-	afterAgain := count()
+	afterAgain := confirmationIDs()
 	off, err := setConfirmedOptIn(t, env, owner, false)
 	require.NoError(t, err)
-	afterOff := count()
+	afterOff := confirmationIDs()
 
 	assert.True(t, again.RequireConfirmedOptIn)
-	assert.Equal(t, confirmed, afterAgain, "nobody who came since is grandfathered")
+	assert.ElementsMatch(t, confirmed, afterAgain, "nobody who came since is grandfathered")
 	assert.False(t, off.RequireConfirmedOptIn)
-	assert.Equal(t, confirmed, afterOff, "off keeps every Confirmation")
+	assert.ElementsMatch(t, confirmed, afterOff, "off keeps every Confirmation")
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry),
 		func(e *events.AuditEntry, _ int) bool { return e.Action == events.ActionWorkspaceUpdate })
-	require.Len(t, entries, 3, "the set-up, on and off: the repeat is not recorded")
+	switches := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["require_confirmed_opt_in"] })
+	require.Equal(t, []any{nil, map[string]any{"from": false, "to": true}, map[string]any{"from": true, "to": false}}, switches,
+		"the set-up, on and off: the repeat is not recorded")
 	diff, err := json.Marshal(entries[2].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"require_confirmed_opt_in":{"from":true,"to":false},"confirmations_recorded":0}`, string(diff))

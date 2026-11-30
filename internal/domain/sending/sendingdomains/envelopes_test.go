@@ -26,6 +26,9 @@ func envelopeAt(t *testing.T, v sendingdomains.View, id int64) sendingdomains.En
 	return e
 }
 
+// recordKey is a MAIL FROM record's type and host.
+func recordKey(r sendingdomains.MailFromRecord, _ int) string { return r.Type + " " + r.Host }
+
 // A later check replaces the envelope an earlier one read, whole: a custom MAIL FROM taken off the
 // identity at SES reads as SES's own again, with nothing of the custom one left (ADR 0184).
 func TestARecheckReplacesTheEnvelopeTheLastOneRead(t *testing.T) {
@@ -36,7 +39,8 @@ func TestARecheckReplacesTheEnvelopeTheLastOneRead(t *testing.T) {
 	})
 	first, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
-	require.Equal(t, sendingdomains.EnvelopeCustom, envelopeAt(t, first, fixtures.IntegrationAcmeSesID).State)
+	custom := envelopeAt(t, first, fixtures.IntegrationAcmeSesID)
+	require.Equal(t, sendingdomains.EnvelopeCustom, custom.State)
 
 	env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{})
 	again, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
@@ -56,7 +60,8 @@ func TestAKeptTestInboxHasNoEnvelope(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NotEmpty(t, v.Envelopes, "Globex's other email Integrations have envelopes")
-	assert.Equal(t, providers.SES, envelopeAt(t, v, fixtures.IntegrationGlobexSesNoTopicID).Provider)
+	ses := envelopeAt(t, v, fixtures.IntegrationGlobexSesNoTopicID)
+	assert.Equal(t, providers.SES, ses.Provider)
 	_, inbox := lo.Find(v.Envelopes, func(e sendingdomains.Envelope) bool { return e.IntegrationID == fixtures.IntegrationGlobexInboxID })
 	assert.False(t, inbox, "the kept Test inbox has no envelope")
 }
@@ -80,9 +85,8 @@ func TestCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 			view, err := testhelper.Module[*sendingdomains.Module](env).Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
 			require.NoError(t, err)
 			e := envelopeAt(t, view, fixtures.IntegrationAcmeSesID)
-			require.Len(t, e.Records, 2)
-			assert.Equal(t, "bounce.news.acme.com", e.Records[0].Host)
-			assert.Equal(t, "bounce.news.acme.com", e.Records[1].Host)
+			records := lo.Map(e.Records, recordKey)
+			require.Equal(t, []string{"MX bounce.news.acme.com", "TXT bounce.news.acme.com"}, records)
 			require.NotNil(t, e.Records[0].Found)
 			require.NotNil(t, e.Records[1].Found)
 			assert.Equal(t, tc.mx, *e.Records[0].Found)
@@ -97,7 +101,6 @@ func TestRecommendedEnvelopeAvoidsTrackingHost(t *testing.T) {
 	require.NoError(t, err)
 
 	e := envelopeAt(t, view, fixtures.IntegrationGlobexSesNoTopicID)
-	require.Len(t, e.Records, 2)
-	assert.Equal(t, "mailfrom2.mail.globex.test", e.Records[0].Host)
-	assert.Equal(t, "mailfrom2.mail.globex.test", e.Records[1].Host)
+	records := lo.Map(e.Records, recordKey)
+	require.Equal(t, []string{"MX mailfrom2.mail.globex.test", "TXT mailfrom2.mail.globex.test"}, records)
 }

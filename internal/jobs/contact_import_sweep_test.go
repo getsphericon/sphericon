@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -127,7 +128,8 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 
-	assert.Equal(t, contactimport.StateCancelled, importOf(t, env, id).Import.State)
+	cancelled := importOf(t, env, id)
+	assert.Equal(t, contactimport.StateCancelled, cancelled.Import.State)
 }
 
 // A run whose job is still waiting or working is left to it: the sweep queues no second one.
@@ -137,8 +139,11 @@ func TestTheSweepLeavesARunWhoseJobIsLive(t *testing.T) {
 
 	sweepContactImports(t, env)
 
-	assert.Len(t, env.JobRowsOf(t, contactimports.RunArgs{}.Kind()), 1)
-	assert.Zero(t, importOf(t, env, id).Import.Recoveries)
+	runs := queuedArgs[contactimports.RunArgs](t, env, contactimports.RunArgs{}.Kind())
+	runImports := lo.Map(runs, func(args contactimports.RunArgs, _ int) int64 { return args.ImportID })
+	assert.Equal(t, []int64{id}, runImports)
+	running := importOf(t, env, id)
+	assert.Zero(t, running.Import.Recoveries)
 }
 
 // A run whose job keeps vanishing is queued again a bounded number of times, then fails, keeping
@@ -152,6 +157,7 @@ func TestARunWhoseJobKeepsVanishingEndsFailed(t *testing.T) {
 		sweepContactImports(t, env)
 	}
 
-	assert.Equal(t, contactimport.StateFailed, importOf(t, env, id).Import.State)
-	assert.Equal(t, contactimports.RunRecoveries, importOf(t, env, id).Import.Recoveries)
+	failed := importOf(t, env, id)
+	assert.Equal(t, contactimport.StateFailed, failed.Import.State)
+	assert.Equal(t, contactimports.RunRecoveries, failed.Import.Recoveries)
 }

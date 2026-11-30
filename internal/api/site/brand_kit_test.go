@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -103,7 +104,8 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 	starterIDs := lo.Map(starters, func(tpl *ent.EmailTemplate, _ int) int64 { return tpl.ID })
 	after := s.EmailTemplate().Query().IDsX(ctx)
 	assert.ElementsMatch(t, append(before, starterIDs...), after, "a later save makes no Template")
-	assert.Equal(t, "#00aa00", getBrandKit(t, c, fixtures.VandelayPublicID).AccentColor)
+	changedKit := getBrandKit(t, c, fixtures.VandelayPublicID)
+	assert.Equal(t, "#00aa00", changedKit.AccentColor)
 	for _, tpl := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx) {
 		assert.NotContains(t, string(tpl.Doc), "#00aa00", "the starters keep the brand they were made in")
 	}
@@ -151,7 +153,7 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	require.NoError(t, err)
 	assert.Contains(t, string(button.Doc), `"href": "https://www.initech.test"`, "the button links to the saved Brand kit's website")
 	idsOf := func(tpl siteapi.SiteEmailTemplateResource, _ int) int64 { return int64(tpl.ID) }
-	expected := append(before, lo.Map(made, idsOf)...)
+	expected := slices.Concat(before, lo.Map(made, idsOf))
 	storedIDs := s.EmailTemplate().Query().IDsX(ctx)
 	assert.ElementsMatch(t, expected, storedIDs)
 
@@ -223,7 +225,8 @@ func TestSiteBrandKitIsReadByEveryMemberAndWrittenByOwnersAndAdmins(t *testing.T
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = member.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: fixtures.InitechPublicID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "#0a7d5a", getBrandKit(t, member, fixtures.InitechPublicID).AccentColor, "a refused save changes nothing")
+	unchanged := getBrandKit(t, member, fixtures.InitechPublicID)
+	assert.Equal(t, "#0a7d5a", unchanged.AccentColor, "a refused save changes nothing")
 
 	saveBrandKit(t, env.SiteActor(t, fixtures.InitechAdminAdaEmail), fixtures.InitechPublicID, brandKitInput())
 	saveBrandKit(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), fixtures.InitechPublicID, brandKitInput())
@@ -269,7 +272,8 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 			mutate(in)
 			_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayPublicID})
 			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.False(t, getBrandKit(t, c, fixtures.VandelayPublicID).Saved, "a refused save stores nothing")
+			kit := getBrandKit(t, c, fixtures.VandelayPublicID)
+			assert.False(t, kit.Saved, "a refused save stores nothing")
 		})
 	}
 }

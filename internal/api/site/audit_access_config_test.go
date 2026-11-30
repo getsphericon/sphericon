@@ -84,9 +84,9 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 1)
+	gotActions := auditActions(got)
+	require.Equal(t, []string{events.ActionWorkspaceUpdate}, gotActions)
 	e := got[0]
-	assert.Equal(t, events.ActionWorkspaceUpdate, e.Action)
 	assert.Equal(t, events.ActorUser, e.Actor.Kind)
 	assert.Equal(t, "Acme Renamed", e.TargetName)
 	assert.Equal(t, map[string]any{"from": fixtures.AcmeName, "to": "Acme Renamed"}, e.Diff["name"])

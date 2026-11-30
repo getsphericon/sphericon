@@ -133,8 +133,9 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 		Config: siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA5678", "other")),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
 	require.NoError(t, err)
+	unavailable := reread(t, env, c, id)
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningProviderQuotaUnavailable},
-		reread(t, env, c, id).Warnings)
+		unavailable.Warnings)
 }
 
 // SMTP has no provider quota, so saving it asks nothing and never warns about one.

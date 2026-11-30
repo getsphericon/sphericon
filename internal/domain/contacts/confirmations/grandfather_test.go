@@ -61,8 +61,9 @@ func TestGrandfatheringCoversTheMailableAddressesOnly(t *testing.T) {
 	} {
 		got[address] = provenanceOf(t, env, address)
 	}
-	n, err := env.DB.Scoped(fixtures.TyrellID).Confirmation().Query().
-		Where(confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).Count(t.Context())
+	grandfathered, err := env.DB.Scoped(fixtures.TyrellID).Confirmation().Query().
+		Where(confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).
+		Select(confirmation.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
 
 	assert.Equal(t, map[string]confirmation.Provenance{
@@ -73,7 +74,10 @@ func TestGrandfatheringCoversTheMailableAddressesOnly(t *testing.T) {
 		fixtures.TyrellMatrixUnsubEverythingEmail: "",
 		fixtures.TyrellMatrixConfirmedEmail:       confirmation.ProvenanceDoubleOptIn,
 	}, got)
-	assert.Equal(t, n, recorded, "it counts what it recorded")
+	assert.ElementsMatch(t, []string{
+		fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixUnsubAutomationEmail,
+	}, grandfathered, "the mailable addresses are grandfathered, and no other")
+	assert.Equal(t, 3, recorded, "it counts what it recorded")
 }
 
 // The list goes in pages, each after the last Contact the one before read, and the pages record

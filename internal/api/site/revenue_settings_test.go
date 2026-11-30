@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -87,8 +88,10 @@ func TestAMemberCannotChangeTheRevenueSettings(t *testing.T) {
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	assert.True(t, revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).ReportingCurrency.Null)
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	settings := revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.True(t, settings.ReportingCurrency.Null)
+	audits := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, audits)
 }
 
 func TestAnUnknownCurrencyCodeIsRefusedWithAReasonAndNothingChanges(t *testing.T) {
@@ -99,8 +102,10 @@ func TestAnUnknownCurrencyCodeIsRefusedWithAReasonAndNothingChanges(t *testing.T
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value["reportingCurrency"][0], "unknown currency")
-	assert.True(t, revenueSettings(t, owner).ReportingCurrency.Null)
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	settings := revenueSettings(t, owner)
+	assert.True(t, settings.ReportingCurrency.Null)
+	audits := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, audits)
 }
 
 func TestAWindowOutsideItsBoundsIsRefused(t *testing.T) {
@@ -116,8 +121,10 @@ func TestAWindowOutsideItsBoundsIsRefused(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, siteapi.AttributionWindowDays(5), revenueSettings(t, owner).AttributionWindowDays)
-	assert.Empty(t, env.QueuedEvents(t, events.NameAuditEntry))
+	settings := revenueSettings(t, owner)
+	assert.Equal(t, siteapi.AttributionWindowDays(5), settings.AttributionWindowDays)
+	audits := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, audits)
 }
 
 func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
@@ -136,16 +143,16 @@ func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
 	require.NoError(t, err)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
 	entry := published[0]
-	assert.Equal(t, events.ActionWorkspaceUpdate, entry.Action)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
 
 	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceUpdate)
-	require.Len(t, recorded, 1)
-	assert.Equal(t, fixtures.AdminAliceName, recorded[0].Actor.Name.Value)
+	actors := lo.Map(recorded, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
+	assert.Equal(t, []string{fixtures.AdminAliceName}, actors)
 }
 
 func TestTheFirstOrderCompletedChoosesTheReportingCurrencyAsTheSystemOnce(t *testing.T) {
@@ -159,11 +166,12 @@ func TestTheFirstOrderCompletedChoosesTheReportingCurrencyAsTheSystemOnce(t *tes
 	env.RetryJobs(t, jobs.OrderEventArgs{}) // river retries a job: every orders job again
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	assert.Equal(t, siteapi.CurrencyCode("EUR"), revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).ReportingCurrency.Value)
+	settings := revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Equal(t, siteapi.CurrencyCode("EUR"), settings.ReportingCurrency.Value)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
 	entry := published[0]
-	assert.Equal(t, events.ActionWorkspaceUpdate, entry.Action)
 	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)

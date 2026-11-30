@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -131,7 +132,8 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, w.Code)
 
 	confirmed := env.QueuedMessages(t, systemevent.MarketingConfirmed)
-	require.Len(t, confirmed, 1)
+	confirmedEmails := queuedEmails(confirmed)
+	require.Equal(t, []any{*c.Email}, confirmedEmails)
 	ip := confirmed[0].Data["ip"]
 	assert.Equal(t, "203.0.113.7", ip)
 }
@@ -188,15 +190,15 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 	confirmErr := anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, confirmURL, "/e/confirm/")})
 
 	bluth := env.DB.Scoped(fixtures.BluthID)
-	optOuts, err := bluth.Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).Count(ctx)
+	optOuts, err := bluth.Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).IDs(ctx)
 	require.NoError(t, err)
-	confirmed, err := bluth.Confirmation().Query().Where(confirmation.DestinationEQ(address)).Count(ctx)
+	confirmed, err := bluth.Confirmation().Query().Where(confirmation.DestinationEQ(address)).IDs(ctx)
 	require.NoError(t, err)
 
 	require.NoError(t, unsubErr)
 	require.NoError(t, confirmErr)
-	assert.Zero(t, optOuts)
-	assert.Zero(t, confirmed)
+	assert.Empty(t, optOuts)
+	assert.Empty(t, confirmed)
 }
 
 // Pressing Confirm on an unexpired link is the person's own act on fresh proof (ADR 0013): it lifts
@@ -231,14 +233,14 @@ func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 	queued := env.QueuedMessages(t, systemevent.EmailResubscribed, systemevent.MarketingConfirmed)
 	assert.True(t, fromAutomation.Eligible, "the opt-out of everything is lifted")
 	assert.Equal(t, skipreason.UnsubscribedSource, fromBroadcasts.Reason, "the per-source opt-out stays")
-	require.Len(t, queued, 2)
-	assert.Equal(t, systemevent.EmailResubscribed, queued[0].Envelope.Name, "the return comes before the Confirmation")
+	names := lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
+	require.Equal(t, []string{systemevent.EmailResubscribed, systemevent.MarketingConfirmed}, names, "the return comes before the Confirmation")
 	assert.Equal(t, eligibility.SourceEverything, queued[0].Data["source"])
 	assert.Equal(t, events.ResubscribedViaConfirmation, queued[0].Data["via"])
-	assert.Equal(t, systemevent.MarketingConfirmed, queued[1].Envelope.Name)
 
 	err = anon.SitePublicConfirmationsPerform(ctx, params)
 	require.NoError(t, err)
 	again := env.QueuedMessages(t, systemevent.EmailResubscribed)
-	assert.Len(t, again, 1, "a repeated Confirm lifts nothing again")
+	againIDs := lo.Map(again, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.ID })
+	assert.Equal(t, []string{queued[0].Envelope.ID}, againIDs, "a repeated Confirm lifts nothing again")
 }

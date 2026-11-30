@@ -14,6 +14,7 @@ import (
 	"github.com/emersion/go-sasl"
 
 	gosmtp "github.com/emersion/go-smtp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -89,6 +90,11 @@ func (s *testServer) captured() []capture {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]capture(nil), s.messages...)
+}
+
+// recipients is the envelope recipient of each captured message, in the order they arrived.
+func recipients(got []capture) []string {
+	return lo.Map(got, func(c capture, _ int) string { return c.rcpt })
 }
 
 // session is one SMTP conversation; it implements gosmtp.AuthSession.
@@ -179,9 +185,8 @@ func TestSendDeliversWithConfiguredDefaults(t *testing.T) {
 	assert.NotEmpty(t, receipt.MessageID)
 
 	got := srv.captured()
-	require.Len(t, got, 1)
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].from, "noreply@acme.com", "envelope sender falls back to the integration From")
-	assert.Contains(t, got[0].rcpt, "rcpt@example.com")
 	assert.Contains(t, got[0].data, "From: \"Acme\" <noreply@acme.com>")
 	assert.Contains(t, got[0].data, "Subject: Hello")
 	assert.Contains(t, got[0].data, "plain body")
@@ -199,8 +204,7 @@ func TestSendDeliversToAnIPv6LiteralHost(t *testing.T) {
 	require.NoError(t, err)
 
 	got := srv.captured()
-	require.Len(t, got, 1)
-	assert.Contains(t, got[0].rcpt, "rcpt@example.com")
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].data, "Subject: Over IPv6")
 }
 
@@ -220,9 +224,8 @@ func TestSendDeliversTheMessageDKIMSigned(t *testing.T) {
 	require.NoError(t, err)
 
 	got := srv.captured()
-	require.Len(t, got, 1)
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].from, "news@acme.com")
-	assert.Contains(t, got[0].rcpt, "rcpt@example.com")
 	assert.Contains(t, got[0].data, receipt.MessageID)
 	signed := keys.Verify(t, []byte(got[0].data))
 	assert.Subset(t, signed, []string{"From", "Subject", "List-Unsubscribe", "List-Unsubscribe-Post"})
@@ -251,7 +254,7 @@ func TestSendMessageFromOverridesDefault(t *testing.T) {
 	require.NoError(t, err)
 
 	got := srv.captured()
-	require.Len(t, got, 1)
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].from, "news@acme.com")
 	assert.Contains(t, got[0].data, "News")
 }
@@ -266,7 +269,7 @@ func TestSendAuthenticatesWhenCredentialsSet(t *testing.T) {
 	require.NoError(t, err)
 
 	got := srv.captured()
-	require.Len(t, got, 1)
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Equal(t, "user", got[0].username)
 	assert.Equal(t, "secret", got[0].password)
 }
@@ -418,7 +421,7 @@ func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
 	require.NoError(t, err)
 
 	got := srv.captured()
-	require.Len(t, got, 2)
+	require.Equal(t, []string{"rcpt@example.com", "rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].data, "Reply-To: <help@acme.com>")
 	assert.Contains(t, got[1].data, "Reply-To: <other@acme.com>", "a message's own Reply-To wins")
 	assert.NotContains(t, got[1].data, "help@acme.com")

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -71,14 +72,11 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 	_, err = tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "child", Scopes: []string{"contacts:read", "emails:send"}})
 	require.ErrorIs(t, err, apitokens.ErrScopeEscalation)
 
-	count, err := s.ApiToken().Query().Count(ctx)
-	require.NoError(t, err)
-	before := count
 	_, err = tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "denied", Scopes: []string{"mcp:send"}})
 	require.Error(t, err)
-	count, err = s.ApiToken().Query().Count(ctx)
+	denied, err := s.ApiToken().Query().Where(apitoken.Name("denied")).Exist(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, before, count, "a refused mint creates nothing")
+	assert.False(t, denied, "a refused mint creates nothing")
 }
 
 func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {

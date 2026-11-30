@@ -40,7 +40,7 @@ func TestLintKeepsTheSenderFindingInAFullReport(t *testing.T) {
 	}
 	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body.String(), From: "noreply@acme.com"})
 	require.NoError(t, report.Error)
-	var images []string
+	images := make([]string, 0, 49)
 	for i := range 49 {
 		images = append(images, fmt.Sprintf(`<img src="https://cdn.acme.com/%d.png">`, i))
 	}

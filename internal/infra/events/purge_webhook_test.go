@@ -27,12 +27,13 @@ func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
 		return pub.Publish(ctx, ev)
 	}))
+	envelopes := env.QueuedEnvelopes(t, ev.EventName())
 	var matches []events.Envelope
-	for _, envelope := range env.QueuedEnvelopes(t, ev.EventName()) {
-		queued, err := events.Decode(envelope)
+	for i := range envelopes {
+		queued, err := events.Decode(envelopes[i])
 		require.NoError(t, err)
 		if reflect.DeepEqual(queued, ev) {
-			matches = append(matches, envelope)
+			matches = append(matches, envelopes[i])
 		}
 	}
 	names := lo.Map(matches, func(e events.Envelope, _ int) string { return e.Name })

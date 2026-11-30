@@ -1,11 +1,14 @@
 package external_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -64,11 +68,12 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	assert.Equal(t, &externalapi.ConfirmationRequestsCreateAccepted{Status: externalapi.ConfirmationRequestStatusAccepted}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
-	mail := env.CustomerMail.To(address)
-	require.Len(t, mail, 1, "one confirmation email")
+	mail := env.CustomerMail.Messages()
+	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{address}, recipients, "one confirmation email")
 	assert.Equal(t, testhelper.AcmeConfirmationFrom, mail[0].From)
+	require.Regexp(t, confirmToken, mail[0].HTML, "the email carries its confirmation link")
 	link := confirmToken.FindStringSubmatch(mail[0].HTML)
-	require.Len(t, link, 2)
 	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
 	require.NoError(t, err)
 
@@ -138,8 +143,13 @@ func TestAFourthConfirmationRequestInADayIsRateLimited(t *testing.T) {
 	_, err := askConfirmation(t, c, fixtures.ContactAliceID)
 	p := testhelper.ExternalRefusal(t, err, http.StatusTooManyRequests)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
+	queuedFor := lo.Map(queued, func(row *rivertype.JobRow, _ int) int64 {
+		var args confirmationrequests.SendArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		return args.ContactID
+	})
 	assert.Positive(t, p.RetryAfter.Value)
-	assert.Len(t, queued, 3)
+	assert.Equal(t, []int64{fixtures.ContactAliceID, fixtures.ContactAliceID, fixtures.ContactAliceID}, queuedFor, "the three requests of the day, and no fourth")
 }
 
 // A confirmation request is send-class: a token without confirmations:send is refused.

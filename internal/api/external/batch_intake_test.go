@@ -44,7 +44,8 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 	t.Helper()
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{*item}})
 	require.NoError(t, err)
-	require.Len(t, out.Results, 1)
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0}, indexes)
 	return out.Results[0]
 }
 
@@ -89,8 +90,9 @@ func TestABatchItemAddsItsTagsCreatingTheNewOnes(t *testing.T) {
 
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, result.Status)
 	assert.ElementsMatch(t, []string{fixtures.TagVipName, fixtures.TagNewsletterName, "migrated"}, tags)
-	tagged := env.QueuedCount(t, systemevent.ContactTagged, map[string]any{"contactId": fixtures.ContactAliceID})
-	assert.Equal(t, 1, tagged, "only the new Tag is applied")
+	tagged := env.QueuedMatching(t, systemevent.ContactTagged, map[string]any{"contactId": fixtures.ContactAliceID})
+	taggedNames := lo.Map(tagged, func(m testhelper.QueuedMessage, _ int) any { return m.Data["tag"] })
+	assert.Equal(t, []any{"migrated"}, taggedNames, "only the new Tag is applied")
 }
 
 // An item's email consent records an imported email Confirmation with its evidence, which the
@@ -113,18 +115,17 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, confirmed.Status)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, unconfirmed.Status)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, noEmail.Status, "consent for an address the contact lacks")
-	require.Len(t, exported, 1)
-	assert.Equal(t, string(channels.Email), exported[0].Channel)
+	exportedChannels := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Channel })
+	require.Equal(t, []string{string(channels.Email)}, exportedChannels)
 	assert.Equal(t, "imported", exported[0].Provenance)
 	assert.Equal(t, "old platform", exported[0].Source.Value)
 	consented := emailDecision(t, env, "consented@example.com")
 	assert.True(t, consented.Eligible)
 	silent := emailDecision(t, env, "silent@example.com")
 	assert.Equal(t, skipreason.Unconfirmed, silent.Reason)
-	proof := env.QueuedCount(t, systemevent.MarketingConfirmed, map[string]any{
+	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{
 		"email": "consented@example.com", "provenance": "imported", "wording": "Send me the newsletter", "brand": "Acme",
 	})
-	assert.Equal(t, 1, proof)
 }
 
 // Recording consent lifts no refusal (ADR 0121): an item's email consent given after the address
@@ -143,7 +144,8 @@ func TestEmailConsentOverAnOptOutOfEverythingLiftsNothing(t *testing.T) {
 	decision := emailDecision(t, env, "left@example.com")
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
-	assert.Len(t, exported, 1)
+	exportedSources := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })
+	assert.Equal(t, []string{"old platform"}, exportedSources)
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
 }
 
@@ -164,10 +166,9 @@ func TestEmailConsentOlderThanTheOptOutChangesNothing(t *testing.T) {
 
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, result.Status)
 	assert.Empty(t, exported)
-	superseded := env.QueuedCount(t, systemevent.ContactConsentSuperseded, map[string]any{
+	env.QueuedOne(t, systemevent.ContactConsentSuperseded, map[string]any{
 		"email": "left@example.com", "channel": string(channels.Email), "observation": "start",
 	})
-	assert.Equal(t, 1, superseded)
 }
 
 // A consent time in the future is dropped and the consent recorded as given now, with a warning
@@ -188,7 +189,8 @@ func TestAConsentTimeInTheFutureIsStampedNowWithAWarning(t *testing.T) {
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningConsentTimeInFuture}, result.Warnings)
-	assert.Len(t, confirmed, 1)
+	confirmedSources := lo.Map(confirmed, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })
+	assert.Equal(t, []string{"old platform"}, confirmedSources)
 	assert.Empty(t, withdrawn, "the opt-out an hour later withdrew it")
 }
 

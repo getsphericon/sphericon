@@ -33,8 +33,8 @@ func TestAResetTOTPRefusesTheOldAuthenticator(t *testing.T) {
 
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
 
-	assert.Equal(t, http.StatusUnauthorized, h.rawSecondStep(t, old, h.code(t, fixtures.StaffEnrolledTotpSecret)).Code,
-		"a challenge minted before the reset is dead")
+	stale := h.rawSecondStep(t, old, h.code(t, fixtures.StaffEnrolledTotpSecret))
+	assert.Equal(t, http.StatusUnauthorized, stale.Code, "a challenge minted before the reset is dead")
 	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
 	requireProblem(t, errOf(h.secondStep(t, res.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 }
@@ -62,6 +62,7 @@ func TestNoEndpointResetsATOTP(t *testing.T) {
 	for _, path := range []string{"/staff/auth/reset-totp", "/staff/auth/reset", "/staff/totp/reset", "/staff/me/totp"} {
 		rec := post(t, h.env.Server, path, `{"email":"`+fixtures.StaffEnrolledEmail+`"}`)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, path)
-		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, get(t, h.env.Server, path, cookie).Code, path)
+		read := get(t, h.env.Server, path, cookie)
+		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, read.Code, path)
 	}
 }

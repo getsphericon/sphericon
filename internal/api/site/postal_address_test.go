@@ -56,10 +56,13 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
 	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","locality":"Berlin","postalCode":"10115"}`, testhelper.JSONOf(t, &stored.PostalAddress))
+	storedJSON := testhelper.JSONOf(t, &stored.PostalAddress)
+	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","locality":"Berlin","postalCode":"10115"}`, storedJSON)
 	external, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
 	require.NoError(t, err)
-	assert.JSONEq(t, testhelper.JSONOf(t, &stored.PostalAddress), testhelper.JSONOf(t, &external.PostalAddress))
+	storedAgain := testhelper.JSONOf(t, &stored.PostalAddress)
+	externalJSON := testhelper.JSONOf(t, &external.PostalAddress)
+	assert.JSONEq(t, storedAgain, externalJSON)
 }
 
 func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
@@ -117,8 +120,8 @@ func TestSiteTestSendGoesOutWithoutAPostalAddress(t *testing.T) {
 
 	require.NoError(t, err)
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.OwnerJaneEmail, sent[0].To)
+	recipients := mailRecipients(sent)
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 }
 
 // A Test send through the Workspace's own Integration builds the marketing footer, and goes out
@@ -133,8 +136,8 @@ func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress
 
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
-	require.Len(t, sent, 1, "through the Workspace's Integration")
-	assert.Equal(t, "anyone@example.com", sent[0].To)
+	recipients := mailRecipients(sent)
+	assert.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration")
 }
 
 func savePostalAddressJSON(t *testing.T, c *siteapi.Client, address string) (*siteapi.SiteWorkspaceUpdateResult, error) {
@@ -173,7 +176,8 @@ func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			saved, err := savePostalAddressJSON(t, c, tt.address)
 			require.NoError(t, err)
-			assert.JSONEq(t, tt.address, testhelper.JSONOf(t, &saved.Workspace.PostalAddress))
+			savedJSON := testhelper.JSONOf(t, &saved.Workspace.PostalAddress)
+			assert.JSONEq(t, tt.address, savedJSON)
 			assert.Empty(t, saved.Warnings)
 		})
 	}
@@ -201,7 +205,8 @@ func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T)
 	assert.NotEmpty(t, saved.Warnings["postalAddress.postalCode"])
 	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.JSONEq(t, address, testhelper.JSONOf(t, &read.PostalAddress))
+	readJSON := testhelper.JSONOf(t, &read.PostalAddress)
+	assert.JSONEq(t, address, readJSON)
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))),
 		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),

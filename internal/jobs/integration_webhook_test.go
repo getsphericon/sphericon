@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -34,7 +35,7 @@ func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *
 // disabling a bot does.
 func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTelegram(t)
+	bot := env.AcmeTelegram(t)
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
 	env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
 
@@ -42,7 +43,8 @@ func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 
 	require.NoError(t, err)
 	tried := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
-	assert.Len(t, tried, 1)
+	triedTokens := lo.Map(tried, func(r telegramtest.Request, _ int) string { return r.Token })
+	assert.Equal(t, []string{bot.Token}, triedTokens)
 }
 
 // Only a deleted Integration's bot is released: called on a kept one, or on one gone with its

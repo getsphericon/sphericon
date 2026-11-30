@@ -117,9 +117,9 @@ func TestSigningUpCreatesAnUnverifiedUserWithNothingElse(t *testing.T) {
 	assert.NotEmpty(t, u.PasswordHash, "the Sign-up password waits, hashed, on the Unverified User")
 	assert.NotContains(t, u.PasswordHash, formPassword)
 	assert.Nil(t, u.EmailVerifiedAt)
-	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).Count(t.Context())
+	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, memberships, "no Workspace yet")
+	assert.Empty(t, memberships, "no Workspace yet")
 }
 
 func TestSigningUpValidatesNameAndEmail(t *testing.T) {
@@ -241,8 +241,10 @@ func TestTheVerifyLinkWorksOnce(t *testing.T) {
 
 	testhelper.SiteRefusal(t, tryVerify(t, env, token, "attacker-password-1"), http.StatusBadRequest, "a replayed link sets nothing")
 
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "grace@example.com", "attacker-password-1"))
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", "grace-password-1"))
+	login := loginStatus(t, env, "grace@example.com", "attacker-password-1")
+	assert.Equal(t, http.StatusUnauthorized, login)
+	login = loginStatus(t, env, "grace@example.com", "grace-password-1")
+	assert.Equal(t, http.StatusOK, login)
 }
 
 func TestTheVerifyLinkRefusesBadInput(t *testing.T) {
@@ -250,8 +252,8 @@ func TestTheVerifyLinkRefusesBadInput(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	testhelper.SiteRefusal(t, tryVerify(t, env, "garbage", "grace-password-1"), http.StatusBadRequest)
-	assert.Equal(t, http.StatusForbidden, loginStatus(t, env, "grace@example.com", "grace-password-1"),
-		"a refused link leaves the User unverified")
+	login := loginStatus(t, env, "grace@example.com", "grace-password-1")
+	assert.Equal(t, http.StatusForbidden, login, "a refused link leaves the User unverified")
 }
 
 func TestAnOldLinkNeverVerifiesAChangedAddress(t *testing.T) {
@@ -378,7 +380,8 @@ func TestWithTheGateOffLoginHasNoVerificationCheck(t *testing.T) {
 		return tx.User.UpdateOneID(fixtures.OwnerJohnID).ClearEmailVerifiedAt().Exec(t.Context())
 	})
 
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	login := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, login)
 }
 
 // An Unverified User who lost the verification mail can recover through a password
@@ -445,7 +448,8 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
-	require.NoError(t, resend(t, env, "grace@example.com"))
+	err := resend(t, env, "grace@example.com")
+	require.NoError(t, err)
 
 	msgs := env.SystemMail.Messages()
 	notices := noticeHeaders(msgs)
@@ -455,14 +459,16 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 	fresh := tokenFromEmail(t, msgs[1].Text)
 
 	verify(t, env, fresh, "grace-password-1")
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", "grace-password-1"))
+	login := loginStatus(t, env, "grace@example.com", "grace-password-1")
+	assert.Equal(t, http.StatusOK, login)
 }
 
 func TestResendAnswersTheSameForUnknownAndVerifiedAddressesAndSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 	for _, email := range []string{"nobody@example.com", fixtures.OwnerJohnEmail, "grace@example.com"} {
-		require.NoError(t, resend(t, env, email), email)
+		err := resend(t, env, email)
+		require.NoError(t, err, email)
 	}
 
 	msgs := env.SystemMail.Messages()
@@ -473,7 +479,8 @@ func TestResendAnswersTheSameForUnknownAndVerifiedAddressesAndSendsNothing(t *te
 func TestSettingThePasswordEndsEveryEarlierVerifyLinkAfterAResend(t *testing.T) {
 	env := testhelper.Setup(t)
 	first := signUpLink(t, env, "Grace Hopper", "grace@example.com")
-	require.NoError(t, resend(t, env, "grace@example.com"))
+	err := resend(t, env, "grace@example.com")
+	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	fresh := tokenFromEmail(t, body)
 
@@ -504,7 +511,8 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 	rec := postLogin(t, env, "grace@example.com", "grace-password-1")
 	require.Equal(t, http.StatusOK, rec.Code)
 	earlier := sessionCookie(rec.Result()).Value
-	require.Equal(t, http.StatusOK, workspacesStatus(t, env, earlier))
+	sessionStatus := workspacesStatus(t, env, earlier)
+	require.Equal(t, http.StatusOK, sessionStatus)
 
 	c := env.SiteAnonymous(t)
 	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: "grace@example.com"})
@@ -514,7 +522,8 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
 	require.NoError(t, err)
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, earlier))
+	sessionStatus = workspacesStatus(t, env, earlier)
+	assert.Equal(t, http.StatusUnauthorized, sessionStatus)
 }
 
 // signUpQuiet drives the public Sign-up without assuming what it answers.
@@ -531,7 +540,8 @@ func TestSigningUpAnswersTheSameForEveryKindOfAddress(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	for _, email := range []string{"new@example.com", "grace@example.com", fixtures.OwnerJohnEmail} {
-		assert.NoError(t, signUpQuiet(t, env, "Someone", email), email)
+		err := signUpQuiet(t, env, "Someone", email)
+		assert.NoError(t, err, email)
 	}
 }
 
@@ -540,7 +550,8 @@ func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 
-	require.NoError(t, signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail), "a taken address is accepted like a new one")
+	err = signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail)
+	require.NoError(t, err, "a taken address is accepted like a new one")
 
 	msgs := env.SystemMail.Messages()
 	notices := noticeHeaders(msgs)
@@ -560,7 +571,8 @@ func TestSigningUpAnUnverifiedAddressAgainMailsAFreshLinkAndKeepsTheName(t *test
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
-	require.NoError(t, signUpQuiet(t, env, "Mallory", "grace@example.com"), "an unverified address is accepted again")
+	err := signUpQuiet(t, env, "Mallory", "grace@example.com")
+	require.NoError(t, err, "an unverified address is accepted again")
 
 	msgs := env.SystemMail.Messages()
 	notices := noticeHeaders(msgs)
@@ -576,7 +588,8 @@ func TestSigningUpStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: limit}))
 
 	for range limit + 2 {
-		require.NoError(t, signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail))
+		err := signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail)
+		require.NoError(t, err)
 	}
 
 	messages := env.SystemMail.Messages()
@@ -592,7 +605,8 @@ func TestResendingStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	for range limit + 2 {
-		require.NoError(t, resend(t, env, "grace@example.com"))
+		err := resend(t, env, "grace@example.com")
+		require.NoError(t, err)
 	}
 
 	messages := env.SystemMail.Messages()
@@ -608,9 +622,11 @@ func TestResendingToAnyAddressSpendsItsBudget(t *testing.T) {
 
 	for _, email := range []string{"nobody@example.com", fixtures.OwnerJohnEmail} {
 		for range limit {
-			require.NoError(t, resend(t, env, email), email)
+			err := resend(t, env, email)
+			require.NoError(t, err, email)
 		}
-		require.NoError(t, signUpQuiet(t, env, "Mallory", email), email)
+		err := signUpQuiet(t, env, "Mallory", email)
+		require.NoError(t, err, email)
 	}
 
 	assert.Empty(t, env.SystemMail.Messages(), "neither the verify link nor the notice to the owner")
@@ -697,7 +713,8 @@ func TestTheLinkOpenedInTheSignUpBrowserKeepsThePasswordAndSignsIn(t *testing.T)
 
 	session := sessionOf(t, res)
 	landsInFirstWorkspace(t, env, session)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", formPassword))
+	login := loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusOK, login)
 }
 
 func TestTheLinkInAnotherBrowserWithoutAPasswordNeedsOneAndChangesNothing(t *testing.T) {
@@ -731,8 +748,10 @@ func TestTheLinkInAnotherBrowserWithAPasswordMakesThatPasswordLiveAndDiscardsThe
 
 	session := sessionOf(t, res)
 	landsInFirstWorkspace(t, env, session)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", "grace-password-2"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "grace@example.com", formPassword))
+	login := loginStatus(t, env, "grace@example.com", "grace-password-2")
+	assert.Equal(t, http.StatusOK, login)
+	login = loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusUnauthorized, login)
 }
 
 // Pre-hijacking: the attacker signs up the victim's address with a password they know;
@@ -746,8 +765,10 @@ func TestAnAttackersPasswordNeverGoesLiveWhenTheVictimFollowsTheLink(t *testing.
 	testhelper.SiteRefusal(t, tryVerifyIn(t, victim, token, ""), http.StatusPreconditionRequired)
 	verifyIn(t, victim, token, "victim-password-1")
 
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "victim@example.com", "victim-password-1"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "victim@example.com", "attacker-password-1"))
+	login := loginStatus(t, env, "victim@example.com", "victim-password-1")
+	assert.Equal(t, http.StatusOK, login)
+	login = loginStatus(t, env, "victim@example.com", "attacker-password-1")
+	assert.Equal(t, http.StatusUnauthorized, login)
 }
 
 func TestSigningUpTheSameUnverifiedAddressTwiceLeavesOnlyTheLatestMailAndPassword(t *testing.T) {
@@ -760,8 +781,10 @@ func TestSigningUpTheSameUnverifiedAddressTwiceLeavesOnlyTheLatestMailAndPasswor
 	testhelper.SiteRefusal(t, tryVerifyIn(t, browser, first, "attacker-password-1"), http.StatusBadRequest)
 	verifyIn(t, browser, latest, "")
 
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", "latest-password-1"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "grace@example.com", "first-password-1"))
+	login := loginStatus(t, env, "grace@example.com", "latest-password-1")
+	assert.Equal(t, http.StatusOK, login)
+	login = loginStatus(t, env, "grace@example.com", "first-password-1")
+	assert.Equal(t, http.StatusUnauthorized, login)
 }
 
 // ADR 0031: a Verified address answers the same as a new one, cookie included, and its
@@ -793,7 +816,8 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 	after, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.Equal(t, before.PasswordHash, after.PasswordHash)
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.OwnerJohnEmail, "mallory-password-1"))
+	login := loginStatus(t, env, fixtures.OwnerJohnEmail, "mallory-password-1")
+	assert.Equal(t, http.StatusUnauthorized, login)
 }
 
 // resendIn asks for the link again from one browser and returns the token of the new mail.
@@ -815,7 +839,8 @@ func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *t
 	session := sessionOf(t, verifyIn(t, browser, resent, ""))
 
 	landsInFirstWorkspace(t, env, session)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "grace@example.com", formPassword))
+	login := loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusOK, login)
 }
 
 func TestResendFromABrowserWithoutTheCookieGivesALinkThatAsksForAPassword(t *testing.T) {
@@ -825,8 +850,10 @@ func TestResendFromABrowserWithoutTheCookieGivesALinkThatAsksForAPassword(t *tes
 	browser := env.SiteBrowser(t)
 
 	testhelper.SiteRefusal(t, tryVerifyIn(t, browser, resent, ""), http.StatusPreconditionRequired)
-	require.NoError(t, tryVerifyIn(t, browser, resent, "grace-password-2"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "grace@example.com", formPassword))
+	err := tryVerifyIn(t, browser, resent, "grace-password-2")
+	require.NoError(t, err)
+	login := loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusUnauthorized, login)
 }
 
 // Story 24: verifying ends every session issued before it.
@@ -837,7 +864,8 @@ func TestVerifyingEndsASessionIssuedBeforeIt(t *testing.T) {
 
 	verify(t, env, token, "grace-password-1")
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, earlier))
+	sessionStatus := workspacesStatus(t, env, earlier)
+	assert.Equal(t, http.StatusUnauthorized, sessionStatus)
 }
 
 func TestABrowsersCookieDoesNotVouchForAnotherSignUpsLink(t *testing.T) {
@@ -848,5 +876,6 @@ func TestABrowsersCookieDoesNotVouchForAnotherSignUpsLink(t *testing.T) {
 	// The link of a Sign-up made in another browser still needs a password.
 	other := signUpLink(t, env, "Alan Turing", "alan@example.com")
 	testhelper.SiteRefusal(t, tryVerifyIn(t, browser, other, ""), http.StatusPreconditionRequired)
-	assert.NoError(t, tryVerifyIn(t, browser, token, ""))
+	err := tryVerifyIn(t, browser, token, "")
+	assert.NoError(t, err)
 }

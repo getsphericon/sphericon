@@ -34,7 +34,7 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 		require.NoError(t, bus.Publish(ctx, fact), "no consumer and no queue are needed to retain a publication")
 	}
 	rows := env.DB.EventJournalEntry.Query().Where(eventjournalentry.NameIn(events.NameInvitationCreated, events.NameUserPasswordResetRequested)).Order(eventjournalentry.ByID()).AllX(t.Context())
-	var names []string
+	names := make([]string, 0, len(rows))
 	for _, row := range rows {
 		names = append(names, row.Name)
 	}

@@ -45,12 +45,11 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	assert.Equal(t, siteapi.ConfirmationProvenanceImported, after.Confirmation.Value.Provenance)
 	assert.Equal(t, "phone call", after.Confirmation.Value.Source.Value)
 	assert.True(t, eligible.Eligible)
-	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, map[string]any{
+	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
 		"phone": fixtures.ContactTexterPhone, "contactId": fixtures.ContactTexterID, "source": "phone call",
 	})
-	assert.Equal(t, 1, smsConfirmed)
-	marketingConfirmed := env.QueuedCount(t, systemevent.MarketingConfirmed, nil)
-	assert.Equal(t, 0, marketingConfirmed, "marketing.confirmed is email's")
+	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
+	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
 
 	require.False(t, stopped.OptOut.Null, "opted out")
 	assert.Equal(t, siteapi.OptOutViaManual, stopped.OptOut.Value.Via, "recorded by hand: an off-channel opt-out")

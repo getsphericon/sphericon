@@ -45,28 +45,29 @@ func runErase(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 }
 
-func rowsOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[string]int {
+// rowsOf is the ids of the Workspace's rows of every scoped entity, by the entity's name.
+func rowsOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[string][]int64 {
 	t.Helper()
-	counts := map[string]int{}
+	rows := map[string][]int64{}
 	for _, e := range ent.ScopedEntities() {
 		ids, err := e.IDs(t.Context(), env.DB, ws)
 		require.NoError(t, err)
-		counts[e.Name] = len(ids)
+		rows[e.Name] = ids
 	}
-	return counts
+	return rows
 }
 
 // rowsOfAll is the rows of every entity across every Workspace of the fixtures.
-func rowsOfAll(t *testing.T, env *testhelper.TestEnv) map[string]int {
+func rowsOfAll(t *testing.T, env *testhelper.TestEnv) map[string][]int64 {
 	t.Helper()
-	ids := env.DB.Workspace.Query().IDsX(t.Context())
-	counts := map[string]int{}
-	for _, ws := range ids {
-		for name, n := range rowsOf(t, env, ws) {
-			counts[name] += n
+	workspaceIDs := env.DB.Workspace.Query().IDsX(t.Context())
+	rows := map[string][]int64{}
+	for _, ws := range workspaceIDs {
+		for name, ids := range rowsOf(t, env, ws) {
+			rows[name] = append(rows[name], ids...)
 		}
 	}
-	return counts
+	return rows
 }
 
 // Every Workspace of the fixtures is erased, so an entity with no step leaves its rows behind.
@@ -78,13 +79,13 @@ func TestEraseCoversEveryWorkspaceOwnedEntity(t *testing.T) {
 	})
 	before := rowsOfAll(t, env)
 	for _, e := range ent.ScopedEntities() {
-		assert.Positivef(t, before[e.Name], "the fixtures hold a %s row", e.Name)
+		assert.NotEmptyf(t, before[e.Name], "the fixtures hold a %s row", e.Name)
 	}
 
 	runErase(t, env)
 
-	for name, n := range rowsOfAll(t, env) {
-		assert.Zerof(t, n, "%s rows are erased", name)
+	for name, ids := range rowsOfAll(t, env) {
+		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
 }
 
@@ -120,13 +121,14 @@ func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	before := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	acme := rowsOf(t, env, fixtures.AcmeID)
-	require.NotZero(t, rowsOf(t, env, fixtures.UmbrellaID)["SendingDomain"])
-	require.NotZero(t, rowsOf(t, env, fixtures.UmbrellaID)["CapturedMessage"], "Umbrella's Test inbox holds a Captured message")
+	umbrella := rowsOf(t, env, fixtures.UmbrellaID)
+	require.Contains(t, umbrella["SendingDomain"], int64(fixtures.SendingDomainUmbrellaID))
+	require.Contains(t, umbrella["CapturedMessage"], int64(fixtures.CapturedMessageUmbrellaID), "Umbrella's Test inbox holds a Captured message")
 
 	runErase(t, env)
 
-	for name, n := range rowsOf(t, env, fixtures.UmbrellaID) {
-		assert.Zerof(t, n, "%s rows are erased", name)
+	for name, ids := range rowsOf(t, env, fixtures.UmbrellaID) {
+		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
 	acmeAfter := rowsOf(t, env, fixtures.AcmeID)
 	assert.Equal(t, acme, acmeAfter, "another Workspace is untouched")
@@ -162,7 +164,8 @@ func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	assert.ElementsMatch(t, []string{fixtures.TrackingDomainServingHost, fixtures.TrackingDomainRetiredHost}, hosts)
 
 	entries, _ := feedTail(t, env, cursor)
-	require.Len(t, entries, 1)
+	fed := lo.Map(entries, func(e workspaceoversight.FeedEntry, _ int) int64 { return e.Workspace.ID })
+	require.Equal(t, []int64{fixtures.UmbrellaID}, fed)
 	tomb := entries[0]
 	assert.Equal(t, int64(fixtures.UmbrellaID), tomb.Workspace.ID)
 	assert.NotNil(t, tomb.Workspace.ErasedAt)
@@ -180,8 +183,8 @@ func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 
 	runErase(t, env)
 
-	for name, n := range rowsOf(t, env, fixtures.UmbrellaID) {
-		assert.Zerof(t, n, "%s rows are erased", name)
+	for name, ids := range rowsOf(t, env, fixtures.UmbrellaID) {
+		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	assert.NotNil(t, ws.ErasedAt)
@@ -192,16 +195,16 @@ func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 func TestEraseRemovesABroadcastThatHasSentOutboundMessages(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-testhelper.DeletionWindow-time.Hour))
-	sent := env.DB.Scoped(fixtures.InitechID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastInitechID)).CountX(t.Context())
-	require.NotZero(t, sent)
+	sent := env.DB.Scoped(fixtures.InitechID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastInitechID)).IDsX(t.Context())
+	require.ElementsMatch(t, []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageBystanderID, fixtures.OutboundMessageMovedOriginID}, sent)
 	acmeBefore := rowsOf(t, env, fixtures.AcmeID)
 
 	runErase(t, env)
 
 	initech := rowsOf(t, env, fixtures.InitechID)
 	acmeAfter := rowsOf(t, env, fixtures.AcmeID)
-	assert.Zero(t, initech["Broadcast"])
-	assert.Zero(t, initech["OutboundMessage"])
+	assert.Empty(t, initech["Broadcast"])
+	assert.Empty(t, initech["OutboundMessage"])
 	assert.Equal(t, acmeBefore, acmeAfter)
 }
 
@@ -210,16 +213,16 @@ func TestASecondEraseRunChangesNothing(t *testing.T) {
 	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	runErase(t, env)
 	_, cursor := feedTail(t, env, "")
-	hostLog := env.DB.TrackingHostChange.Query().CountX(t.Context())
+	hostLog := env.DB.TrackingHostChange.Query().IDsX(t.Context())
 	first := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 
 	runErase(t, env)
 
 	entries, _ := feedTail(t, env, cursor)
-	hostLogAfter := env.DB.TrackingHostChange.Query().CountX(t.Context())
+	hostLogAfter := env.DB.TrackingHostChange.Query().IDsX(t.Context())
 	second := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	assert.Empty(t, entries, "the feed does not move")
-	assert.Equal(t, hostLog, hostLogAfter)
+	assert.ElementsMatch(t, hostLog, hostLogAfter)
 	assert.True(t, first.ErasedAt.Equal(*second.ErasedAt))
 }
 
@@ -267,7 +270,8 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.UmbrellaID, RunID: 1})
 	env.EnqueueJob(t, jobs.PruneEventsArgs{})
-	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind()), "the publish queued the webhooks fan-out")
+	queuedFanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
+	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, queuedFanOuts, "the publish queued the webhooks fan-out")
 
 	runErase(t, env)
 
@@ -275,12 +279,12 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
-	prunes := env.JobsOf(t, jobs.PruneEventsArgs{}.Kind())
+	prunes := lo.Map(env.JobRowsOf(t, jobs.PruneEventsArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
 	assert.Equal(t, []int64{fixtures.AcmeID}, fanOuts)
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")
 	assert.Equal(t, []int64{fixtures.UmbrellaID}, steps, "a running job is left to finish")
-	assert.Len(t, prunes, 1, "a job of the Instance stays")
+	assert.Equal(t, []rivertype.JobState{rivertype.JobStateAvailable}, prunes, "a job of the Instance stays")
 }
 
 // lateOpen is a webhook fan-out a worker fetched before erasure and runs afterward.
@@ -307,5 +311,6 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 
 	states := lo.Map(env.JobRowsOf(t, jobs.WebhookEventArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateCompleted}, states)
-	assert.Equal(t, []int64{fixtures.AcmeID}, workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind()))
+	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries)
 }

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	entgo "entgo.io/ent"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -96,7 +97,8 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	require.Error(t, err, "the version is sealed under the key the cipher no longer holds")
 
 	sweeps := automations.SecretSweeps(env.DB)
-	require.Len(t, sweeps, 1)
+	columns := lo.Map(sweeps, func(sw secrets.Sweep, _ int) string { return sw.Column })
+	require.Equal(t, []string{automationversion.Table + "." + automationversion.FieldSteps}, columns)
 	outcome, err := sweeps[0].Rewrite(ctx, rotated, fixtures.AutomationHTTPExecutionVersionID)
 	require.NoError(t, err)
 	require.Equal(t, secrets.RowRewritten, outcome)

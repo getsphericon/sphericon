@@ -145,7 +145,8 @@ func TestNothingRunsWithoutTheStaffLicense(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, outcomes{}, summary)
 	}
-	assert.False(t, suspended(t, env, fixtures.VandelayID))
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -156,7 +157,8 @@ func TestBelowTheVolumeFloorNothingHappensEvenAtAHundredPercent(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, outcomes{}, summary)
-	assert.False(t, suspended(t, env, fixtures.VandelayID))
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -186,7 +188,8 @@ func TestEachLimitAtAndJustUnderItsBoundary(t *testing.T) {
 			summary, err := detector(t, env).Run(t.Context(), at(c.day))
 
 			require.NoError(t, err)
-			assert.Equal(t, c.wantFrozen, suspended(t, env, fixtures.VandelayID))
+			isSuspended := suspended(t, env, fixtures.VandelayID)
+			assert.Equal(t, c.wantFrozen, isSuspended)
 			assert.Equal(t, c.wantWarned, slices.Contains(summary.Warned, fixtures.VandelayID))
 			assert.Equal(t, c.wantFrozen, slices.Contains(summary.Frozen, fixtures.VandelayID))
 		})
@@ -207,7 +210,8 @@ func TestWithNoDeliveryNoticesTheComplaintRateIsNotJudged(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, abusedetector.TierNone, breach.Tier)
 	assert.Equal(t, outcomes{}, summary)
-	assert.False(t, suspended(t, env, fixtures.VandelayID))
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -222,7 +226,8 @@ func TestAWarningMailsEveryOwnerOnceAndFreezesNothing(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.VandelayID}, first.Warned)
 	assert.Empty(t, second.Warned, "one email per episode, not one per hour")
-	assert.False(t, suspended(t, env, fixtures.VandelayID))
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.False(t, isSuspended)
 	assert.ElementsMatch(t, []string{fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail}, recipients(env), "every owner")
 	assert.Empty(t, env.CustomerMail.Messages(), "the notice never goes through the Workspace's own Integration")
 	assert.Contains(t, env.SystemMail.Messages()[0].Text, "mail.vandelay.test")
@@ -233,7 +238,8 @@ func TestARecoveredWorkspaceStartsANewEpisodeWhenItReEntersTheTier(t *testing.T)
 	d := detector(t, env)
 	_, err := d.Run(t.Context(), at(warnDay))
 	require.NoError(t, err)
-	require.Len(t, env.SystemMail.Messages(), 2)
+	warnedOwners := recipients(env)
+	require.ElementsMatch(t, []string{fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail}, warnedOwners)
 
 	recovered, err := d.Run(t.Context(), at(warnDay-1)) // the old traffic has left the 24-hour window
 	require.NoError(t, err)
@@ -242,7 +248,8 @@ func TestARecoveredWorkspaceStartsANewEpisodeWhenItReEntersTheTier(t *testing.T)
 	again, err := d.Run(t.Context(), at(warnAgainDay)) // the same traffic, once more
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.VandelayID}, again.Warned)
-	assert.Len(t, env.SystemMail.Messages(), 4)
+	warnedTwice := recipients(env)
+	assert.ElementsMatch(t, []string{fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail, fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail}, warnedTwice)
 }
 
 // A warning whose mail fails is not warned again by the next pass: the episode is marked with the
@@ -282,10 +289,10 @@ func TestAFreezeIsAuditedAsTheSystemAndSendsNoWarning(t *testing.T) {
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	entries := env.DB.Scoped(fixtures.VandelayID).AuditEntry().Query().
-		Where(auditentry.Action(events.ActionWorkspaceSuspend)).AllX(t.Context())
-	require.Len(t, entries, 1)
-	assert.Equal(t, auditentry.ActorKindSystem, entries[0].ActorKind)
+	entry, err := env.DB.Scoped(fixtures.VandelayID).AuditEntry().Query().
+		Where(auditentry.Action(events.ActionWorkspaceSuspend)).Only(t.Context())
+	require.NoError(t, err, "exactly one suspension is audited")
+	assert.Equal(t, auditentry.ActorKindSystem, entry.ActorKind)
 	for _, m := range env.SystemMail.Messages() {
 		assert.Contains(t, m.Subject, "suspended", "a direct freeze mails the freeze notice only")
 	}
@@ -299,7 +306,8 @@ func TestAFailedFreezeNoticeLeavesTheFreezeInPlace(t *testing.T) {
 
 	require.NoError(t, err, "logged, not retried: a suspended Workspace is skipped from now on")
 	assert.Equal(t, []int64{fixtures.VandelayID}, summary.Frozen)
-	assert.True(t, suspended(t, env, fixtures.VandelayID))
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.True(t, isSuspended)
 }
 
 func TestASuspendedWorkspaceIsSkippedAndKeepsItsFirstActorAndReason(t *testing.T) {
@@ -324,8 +332,10 @@ func TestTheDetectorNeverLiftsASuspension(t *testing.T) {
 	_, err = d.Run(t.Context(), at(overDay-2)) // clean by then
 
 	require.NoError(t, err)
-	assert.True(t, suspended(t, env, fixtures.VandelayID))
-	assert.True(t, suspended(t, env, fixtures.HooliID), "a suspension by anyone else stands too")
+	vandelaySuspended := suspended(t, env, fixtures.VandelayID)
+	assert.True(t, vandelaySuspended)
+	hooliSuspended := suspended(t, env, fixtures.HooliID)
+	assert.True(t, hooliSuspended, "a suspension by anyone else stands too")
 }
 
 func TestAnExemptWorkspaceIsNeitherWarnedNorFrozenButCanBeSuspendedByHand(t *testing.T) {
@@ -336,7 +346,8 @@ func TestAnExemptWorkspaceIsNeitherWarnedNorFrozenButCanBeSuspendedByHand(t *tes
 	require.NoError(t, err)
 	assert.NotContains(t, summary.Frozen, fixtures.KramericaID)
 	assert.NotContains(t, summary.Warned, fixtures.KramericaID)
-	assert.False(t, suspended(t, env, fixtures.KramericaID))
+	isSuspended := suspended(t, env, fixtures.KramericaID)
+	assert.False(t, isSuspended)
 	assert.NotContains(t, recipients(env), fixtures.KramericaOwnerNewmanEmail)
 	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.KramericaID, suspension.SuspendInput{By: suspension.CLI, Reason: "verified abuse"})
 	require.NoError(t, err)
@@ -353,7 +364,8 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 	d := detector(t, env)
 	_, err := d.Run(t.Context(), now)
 	require.NoError(t, err)
-	require.True(t, suspended(t, env, fixtures.KramericaID))
+	isSuspended := suspended(t, env, fixtures.KramericaID)
+	require.True(t, isSuspended)
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.KramericaID, suspension.StaffMember("1"))
 	require.NoError(t, err)
 
@@ -414,7 +426,8 @@ func TestAWorkspaceInItsDeletionWindowIsNotJudged(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, outcomes{}, summary)
-	assert.False(t, suspended(t, env, fixtures.BluthID))
+	isSuspended := suspended(t, env, fixtures.BluthID)
+	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

@@ -47,7 +47,13 @@ func TestAMarketingTextToANumberWithThreeTextsInADayIsSkippedForTheFrequencyCap(
 	assert.Equal(t, skipreason.FrequencyCap, res.SkippedReason)
 	msg := byKey(t, env, "cap:fourth")
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason), "the Skipped is recorded under the key")
-	assert.Len(t, env.Twilio.Messages(), 3, "the fourth text is not sent")
+	seeds := []string{
+		lo.FromPtr(byKey(t, env, "cap:seed:0").ProviderMessageID),
+		lo.FromPtr(byKey(t, env, "cap:seed:1").ProviderMessageID),
+		lo.FromPtr(byKey(t, env, "cap:seed:2").ProviderMessageID),
+	}
+	texts := env.Twilio.Messages()
+	assert.Equal(t, seeds, textSIDs(texts), "the fourth text is not sent")
 	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
 	assert.Equal(t, 3, n, "a Skipped send takes no place")
 }

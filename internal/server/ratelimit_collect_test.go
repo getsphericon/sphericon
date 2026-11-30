@@ -62,20 +62,23 @@ func TestCollectAnswers429OverTheWorkspaceLimitAndAnotherWorkspaceIsUnaffected(t
 	assert.Equal(t, "3", rec.Header().Get("X-Ratelimit-Limit"))
 	assert.Equal(t, "0", rec.Header().Get("X-Ratelimit-Remaining"))
 
-	assert.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.GlobexCollectKey}).Code)
+	globex := postCollect(t, env, collectReq{key: fixtures.GlobexCollectKey})
+	assert.Equal(t, http.StatusNoContent, globex.Code)
 }
 
 func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T) {
 	const limit = 2
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: limit}))
 	for range limit {
-		require.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"}).Code)
+		served := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"})
+		require.Equal(t, http.StatusNoContent, served.Code)
 	}
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"})
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
 
-	assert.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.61"}).Code)
+	other := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.61"})
+	assert.Equal(t, http.StatusNoContent, other.Code)
 }
 
 func TestRepeatedWrongCollectKeysFromOneIPAreRefused(t *testing.T) {
@@ -83,14 +86,18 @@ func TestRepeatedWrongCollectKeysFromOneIPAreRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{FailedAuth: limit}))
 	guess := collectReq{key: "omck_wrong", ip: guesserAddr}
 	for i := range limit {
-		require.Equal(t, http.StatusUnauthorized, postCollect(t, env, guess).Code, "failure %d", i+1)
+		failed := postCollect(t, env, guess)
+		require.Equal(t, http.StatusUnauthorized, failed.Code, "failure %d", i+1)
 	}
-	require.Equal(t, http.StatusTooManyRequests, postCollect(t, env, guess).Code)
+	over := postCollect(t, env, guess)
+	require.Equal(t, http.StatusTooManyRequests, over.Code)
 
 	// Even the right key is refused from the guesser; successes elsewhere are not counted.
-	assert.Equal(t, http.StatusTooManyRequests, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: guesserAddr}).Code)
+	right := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: guesserAddr})
+	assert.Equal(t, http.StatusTooManyRequests, right.Code)
 	for range limit + 2 {
-		require.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.62"}).Code)
+		elsewhere := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.62"})
+		require.Equal(t, http.StatusNoContent, elsewhere.Code)
 	}
 }
 
@@ -99,7 +106,8 @@ func TestCrossOrigin429And413CarryCORSHeaders(t *testing.T) {
 		testhelper.WithRateLimits(config.RateLimits{Collect: 1}),
 		testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = 64 }),
 	)
-	require.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin}).Code)
+	first := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin})
+	require.Equal(t, http.StatusNoContent, first.Code)
 
 	limited := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin})
 	require.Equal(t, http.StatusTooManyRequests, limited.Code)
@@ -129,9 +137,9 @@ func TestPayloadsOverTheEventAndBatchCapsGet413(t *testing.T) {
 	// Each event fits, the batch does not.
 	assert.Equal(t, http.StatusRequestEntityTooLarge, post(`{"events":[`+strings.Repeat(event(50)+",", 7)+event(50)+`]}`))
 	// A single identify body is one event-sized payload.
-	assert.Equal(t, http.StatusRequestEntityTooLarge,
-		postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey,
-			body: `{"visitorId":"v1","traits":{"p":"` + strings.Repeat("x", 300) + `"}}`}).Code)
+	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey,
+		body: `{"visitorId":"v1","traits":{"p":"` + strings.Repeat("x", 300) + `"}}`})
+	assert.Equal(t, http.StatusRequestEntityTooLarge, identify.Code)
 }
 
 // The per-event cap counts the event's serialized bytes as sent: one at the cap is
@@ -147,8 +155,11 @@ func TestPerEventCapInABatchIsExactInSerializedBytes(t *testing.T) {
 		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body}).Code
 	}
 	const head = `{"visitorId":"v1","action":"viewed","properties":{"p":"x"}}`
+	// The event fits under the cap: a negative constant converted to uint does not compile.
+	const _ = uint(eventCap - len(head))
+	// eventCap bytes by construction: the head with whitespace before its closing brace.
 	atCap := head[:len(head)-1] + strings.Repeat(" ", eventCap-len(head)) + "}"
-	require.Len(t, atCap, eventCap)
+	require.JSONEq(t, head, atCap)
 
 	assert.Equal(t, http.StatusNoContent, post(`{"events":[`+atCap+`]}`))
 	assert.Equal(t, http.StatusRequestEntityTooLarge, post(`{"events":[`+atCap[:len(atCap)-1]+` }]}`))
@@ -157,7 +168,8 @@ func TestPerEventCapInABatchIsExactInSerializedBytes(t *testing.T) {
 func TestAZeroCollectLimitNeverThrottles(t *testing.T) {
 	env := testhelper.Setup(t)
 	for range 30 {
-		require.Equal(t, http.StatusNoContent, postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey}).Code)
+		rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
+		require.Equal(t, http.StatusNoContent, rec.Code)
 	}
 }
 

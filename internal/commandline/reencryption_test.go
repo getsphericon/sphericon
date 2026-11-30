@@ -63,9 +63,10 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", URL: "https://hooks.example.test/v2", Body: `{"v":2}`, Secret: testhelper.SigningSecret("second-version")}},
 	))})
 	require.NoError(t, err)
-	slackVersions, err := env.DB.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationNotifySlackID)).Count(ctx)
+	slackVersions, err := env.DB.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationNotifySlackID)).
+		Order(automationversion.ByVersion()).Select(automationversion.FieldVersion).Ints(ctx)
 	require.NoError(t, err)
-	require.Equal(t, 2, slackVersions)
+	require.Equal(t, []int{1, 2}, slackVersions)
 
 	rotatedKeyset, err := secrets.Rotate(cfg.EncryptionKey)
 	require.NoError(t, err)
@@ -166,8 +167,10 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		}
 	}
 	assert.Positive(t, sealedFields, "the fixtures hold HTTP steps")
-	slackVersions = lo.CountBy(rows, func(row *ent.AutomationVersion) bool { return row.AutomationID == fixtures.AutomationNotifySlackID })
-	assert.Equal(t, 2, slackVersions, "an older version is read along with the latest")
+	readSlackVersions := lo.FilterMap(rows, func(row *ent.AutomationVersion, _ int) (int, bool) {
+		return row.Version, row.AutomationID == fixtures.AutomationNotifySlackID
+	})
+	assert.ElementsMatch(t, []int{1, 2}, readSlackVersions, "an older version is read along with the latest")
 
 	// The old keyset alone no longer reads the rewritten rows: the rotation took effect.
 	_, err = keysetCipher(t, cfg.EncryptionKey).Decrypt(integrationRows[0].ConfigEncrypted)
@@ -203,9 +206,10 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	require.NoError(t, err)
 	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, nil, time.Now)
 
-	versions, err := env.DB.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).All(ctx)
+	versions, err := env.DB.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).Order(ruleversion.ByVersion()).All(ctx)
 	require.NoError(t, err)
-	require.Len(t, versions, 3)
+	versionNumbers := lo.Map(versions, func(v *ent.RuleVersion, _ int) int { return v.Version })
+	require.Equal(t, []int{1, 2, 3}, versionNumbers)
 	var opened []httpcall.Opened
 	for _, v := range versions {
 		for _, a := range v.Actions {
@@ -214,7 +218,12 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 			opened = append(opened, o)
 		}
 	}
-	assert.Len(t, opened, 4, "the draft's Action, the live one and the older version's two")
+	openedURLs := lo.Map(opened, func(o httpcall.Opened, _ int) string { return o.URL })
+	assert.Equal(t, []string{
+		"https://hooks.example.com/notify", "https://hooks.example.com/notify",
+		"https://hooks.example.com/notify", "https://hooks.example.test/rule",
+	}, openedURLs, "the older version's two Actions, the live one and the draft's")
+
 	assert.Contains(t, opened, httpcall.Opened{
 		URL: "https://hooks.example.test/rule", Secret: ruleDraftSecret,
 		Headers: map[string]string{"Authorization": "Bearer rule-draft"},

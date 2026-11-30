@@ -66,7 +66,8 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
+	relisted := broadcastIDs(listBroadcasts(t, c, false))
+	assert.Contains(t, relisted, id)
 }
 
 // A draft and a failed broadcast are archived too; a scheduled and a sending one are work in
@@ -102,15 +103,18 @@ func TestSiteADraftBroadcastIsArchivedAndUnarchived(t *testing.T) {
 	require.NoError(t, err)
 	archived := out
 	assert.False(t, archived.ArchivedAt.IsNull())
-	assert.NotContains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
-	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, true)), id)
+	listed := broadcastIDs(listBroadcasts(t, c, false))
+	assert.NotContains(t, listed, id)
+	shown := broadcastIDs(listBroadcasts(t, c, true))
+	assert.Contains(t, shown, id)
 
 	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
 	assert.Equal(t, siteapi.BroadcastStatusDraft, restored.Status)
-	assert.Contains(t, broadcastIDs(listBroadcasts(t, c, false)), id)
+	relisted := broadcastIDs(listBroadcasts(t, c, false))
+	assert.Contains(t, relisted, id)
 }
 
 // An archived draft is read-only until it is unarchived: an edit, a schedule and a send answer

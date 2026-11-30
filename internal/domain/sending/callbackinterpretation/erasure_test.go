@@ -5,6 +5,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -53,11 +54,14 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 			InboundMessages: []preset.InboundMessage{{Channel: "sms", Destination: fixtures.ContactTexterPhone, ID: "reply", Text: "Hello"}},
 		}})
 	}})
-	require.NoError(t, testhelper.Receive(t, done, "Erasure commits"))
+	erased := testhelper.Receive(t, done, "Erasure commits")
+	require.NoError(t, erased)
 	require.NoError(t, results["delivery"])
 	require.NoError(t, results["reply"])
 	got := testhelper.Queued[*events.EmailDelivery](t, env, systemevent.EmailDelivered)
-	require.Len(t, got, 1)
+	addresses := lo.Map(got, func(e *events.EmailDelivery, _ int) string { return e.Email })
+	require.Equal(t, []string{fixtures.ContactTexterEmail}, addresses)
 	assert.Zero(t, got[0].ContactID)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.SmsReceived))
+	replies := env.QueuedEvents(t, systemevent.SmsReceived)
+	assert.Empty(t, replies)
 }

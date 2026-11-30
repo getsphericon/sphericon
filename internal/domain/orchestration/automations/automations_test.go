@@ -31,6 +31,7 @@ func TestStoredStepsKeepTheIDAndTheFieldsOfEachStepKind(t *testing.T) {
 		{ID: "e", Payload: automationstep.SMS{Text: "Hi", LinkTracking: new(true)}},
 		{ID: "f", Payload: automationstep.HTTP{Name: "notify", Body: "{}", URL: "sealed", ClearSecret: true}},
 	}})
+	stored := testhelper.Document(t, def)
 	assert.JSONEq(t, `{"id":"p","steps":[
 		{"id":"a","type":"email","subject":"Hi","body":"b"},
 		{"id":"b","type":"wait","seconds":30},
@@ -38,7 +39,7 @@ func TestStoredStepsKeepTheIDAndTheFieldsOfEachStepKind(t *testing.T) {
 		{"id":"d","type":"remove_tag","tag":"old"},
 		{"id":"e","type":"sms","text":"Hi"},
 		{"id":"f","type":"http","name":"notify","url":"sealed","body":"{}"}
-	]}`, testhelper.Document(t, def))
+	]}`, stored)
 
 	none := automations.StoredSteps(automationstep.Path{ID: "p"})
 	assert.Equal(t, []automationstep.Step{}, none.Steps, "no steps are an empty list, never null")
@@ -49,7 +50,8 @@ func TestStoredStepsKeepAnEmailStepBodyAsWritten(t *testing.T) {
 	def := automations.StoredSteps(automationstep.Path{ID: "p", Steps: []automationstep.Step{
 		{ID: "a", Payload: automationstep.Email{Subject: "Hi", Body: `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`}},
 	}})
-	assert.JSONEq(t, `{"id":"p","steps":[{"id":"a","type":"email","subject":"Hi","body":"<p onclick=\"track()\">Hi {{ first_name }}</p><form action=\"https://example.com/s\"></form>"}]}`, testhelper.Document(t, def))
+	stored := testhelper.Document(t, def)
+	assert.JSONEq(t, `{"id":"p","steps":[{"id":"a","type":"email","subject":"Hi","body":"<p onclick=\"track()\">Hi {{ first_name }}</p><form action=\"https://example.com/s\"></form>"}]}`, stored)
 }
 
 func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
@@ -64,14 +66,16 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, automation.StatusInactive, a.Status)
 	assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID)
-	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, draftSteps(t, a))
+	createdSteps := draftSteps(t, a)
+	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, createdSteps)
 	live, draft := automations.LiveAndDraft(a)
 	assert.Nil(t, live, "nothing is live until it is published")
 	assert.Equal(t, "signup", draft.TriggerAction)
 
 	bare, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "No steps", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "x"}}})
 	require.NoError(t, err)
-	assert.Empty(t, draftSteps(t, bare))
+	bareSteps := draftSteps(t, bare)
+	assert.Empty(t, bareSteps)
 }
 
 // automationNames are the names of Acme's Automations.
@@ -87,6 +91,9 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 	before := automationNames(t, env)
+	welcomeBefore, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	require.NoError(t, err)
+	stepsBefore := draftSteps(t, welcomeBefore)
 
 	const id = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61"
 	one := func(p automationstep.Payload) *automationstep.Path {
@@ -120,10 +127,12 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 		require.ErrorIs(t, err, automations.ErrInvalidStep, "update: "+name)
 	}
 
-	assert.ElementsMatch(t, before, automationNames(t, env), "nothing was stored")
+	after := automationNames(t, env)
+	assert.ElementsMatch(t, before, after, "nothing was stored")
 	welcome, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Len(t, draftSteps(t, welcome), 3, "a refused update leaves the steps as they were")
+	stepsAfter := draftSteps(t, welcome)
+	assert.Equal(t, stepsBefore, stepsAfter, "a refused update leaves the steps as they were")
 }
 
 func TestListIsNewestFirstWithinTheWorkspace(t *testing.T) {
@@ -150,12 +159,15 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	assert.Equal(t, "Renamed", renamed.Name)
 	_, draft := automations.LiveAndDraft(renamed)
 	assert.Equal(t, "new.trigger", draft.TriggerAction)
-	assert.Equal(t, draftSteps(t, before), draftSteps(t, renamed), "steps untouched when not given")
+	stepsBefore := draftSteps(t, before)
+	stepsAfter := draftSteps(t, renamed)
+	assert.Equal(t, stepsBefore, stepsAfter, "steps untouched when not given")
 	assert.Equal(t, before.Status, renamed.Status)
 
 	resteps, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID), Steps: steps(automationstep.Wait{Seconds: 1})})
 	require.NoError(t, err)
-	assert.Equal(t, []automationstep.Payload{automationstep.Wait{Seconds: 1}}, draftSteps(t, resteps))
+	restepped := draftSteps(t, resteps)
+	assert.Equal(t, []automationstep.Payload{automationstep.Wait{Seconds: 1}}, restepped)
 }
 
 func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
@@ -325,7 +337,8 @@ func TestAnAutomationRefusesAStepIntegrationThatIsMissingOrArchived(t *testing.T
 		_, err = m.Update(ctx, acme, fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationWelcomeSeriesID), Steps: sending})
 		require.ErrorIs(t, err, automations.ErrIntegrationNotFound, name)
 	}
-	assert.Equal(t, before, automationNames(t, env), "a refused save stores nothing")
+	after := automationNames(t, env)
+	assert.Equal(t, before, after, "a refused save stores nothing")
 }
 
 // stepIntegrations is the Integration each step of the version names, nil for none.

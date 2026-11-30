@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -34,7 +35,8 @@ func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T
 	assert.Equal(t, hook.Secret, got.Secret)
 
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, "webhook_endpoint.update")
-	require.Len(t, entries, 1)
+	targets := auditTargetIDs(entries)
+	require.Equal(t, []string{publicid.Encode(fixtures.WebhookCodebasicsID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
 
 	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.WebhookGlobexID)})
@@ -76,7 +78,8 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Nil(t, row.Edges.Health.ConsecutiveFailures)
 
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWebhookEndpointTest)
-	require.Len(t, entries, 1)
+	targets := auditTargetIDs(entries)
+	require.Equal(t, []string{publicid.Encode(fixtures.WebhookCodebasicsID)}, targets)
 	assert.Equal(t, "webhook_endpoint", entries[0].Target.Type)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: ""}, params)

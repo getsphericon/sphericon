@@ -44,15 +44,13 @@ func TestALiveEventOfAContactQueuesItsAutomationAndRuleEvaluations(t *testing.T)
 	publishEvent(t, env, aliceOpened())
 
 	triggers := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-	require.Len(t, triggers, 1)
+	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(triggers))
 	assert.EqualValues(t, fixtures.AcmeID, triggers[0][jobkind.WorkspaceArg])
 	assert.EqualValues(t, fixtures.ContactAliceID, triggers[0]["contact_id"])
-	assert.Equal(t, systemevent.EmailOpened, triggers[0]["action"])
 	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
-	require.Len(t, evaluations, 1)
+	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(evaluations))
 	assert.EqualValues(t, fixtures.AcmeID, evaluations[0][jobkind.WorkspaceArg])
 	assert.EqualValues(t, fixtures.ContactAliceID, evaluations[0]["contact_id"])
-	assert.Equal(t, systemevent.EmailOpened, evaluations[0]["action"])
 }
 
 // When the Event occurred travels with the job: an Event older than an Enrollment ends nothing
@@ -65,7 +63,7 @@ func TestTheAutomationEvaluationSaysWhenTheEventOccurred(t *testing.T) {
 	})
 
 	triggers := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-	require.Len(t, triggers, 1)
+	require.Equal(t, []any{"payment_succeeded"}, jobActions(triggers))
 	assert.Equal(t, "2026-03-01T12:00:00Z", triggers[0]["occurred_at"])
 }
 
@@ -118,7 +116,7 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 		automationJobs := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
 		ruleJobs := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
 
-		assert.Len(t, automationJobs, 1)
+		assert.Equal(t, []any{systemevent.EmailOpened}, jobActions(automationJobs))
 		assert.Empty(t, ruleJobs)
 	})
 }
@@ -132,11 +130,11 @@ func TestTheRuleEvaluationCarriesTheSourceIDAndTheProperties(t *testing.T) {
 		Properties: map[string]any{"url": "https://example.com/a"},
 	})
 	published := env.QueuedEnvelopes(t)
-	require.Len(t, published, 1)
+	publishedActions := collectedActions(t, published)
+	require.Equal(t, []string{"rule_click"}, publishedActions)
 
 	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
-	require.Len(t, evaluations, 1)
-	assert.Equal(t, "rule_click", evaluations[0]["action"])
+	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
 	assert.Equal(t, published[0].ID, evaluations[0]["source_id"])
 	assert.Equal(t, map[string]any{"url": "https://example.com/a"}, evaluations[0]["properties"])
 }
@@ -150,7 +148,7 @@ func TestTheRuleEvaluationOfAnOversizedEventHasNoProperties(t *testing.T) {
 	})
 
 	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
-	require.Len(t, evaluations, 1)
+	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
 	assert.NotContains(t, evaluations[0], "properties")
 }
 
@@ -165,7 +163,8 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	})
 
 	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
-	require.Len(t, evaluations, 1)
+	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
+	require.Equal(t, []string{"rule_revisit"}, evaluated)
 	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
 	for _, args := range []jobs.EvaluateRulesArgs{evaluations[0], evaluations[0]} {
 		_, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{
@@ -175,13 +174,19 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	}
 
 	firings, err := env.DB.RuleFiring.Query().
-		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).Count(ctx)
+		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).All(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, firings)
+	fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return f.SourceID })
+	assert.Equal(t, []string{evaluations[0].SourceID}, fired)
 }
 
 // triggersOn are the queued evaluations against the Automations of the Events with action, oldest
 // first: every live Event of a Contact queues one when it is published.
+// jobActions are the action argument of each queued job, in the order JobsOf reads them.
+func jobActions(queued []map[string]any) []any {
+	return lo.Map(queued, func(args map[string]any, _ int) any { return args["action"] })
+}
+
 func triggersOn(t *testing.T, env *testhelper.TestEnv, action string) []jobs.EvaluateTriggerArgs {
 	t.Helper()
 	return lo.Filter(queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobs.EvaluateTriggerArgs{}.Kind()),

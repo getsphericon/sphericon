@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -104,9 +105,10 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 		"the members there at the requirement's start have 7 days from it")
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, entries, 1)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
 	e := entries[0]
-	assert.Equal(t, events.ActionWorkspaceUpdate, e.Action)
+	assert.Equal(t, int64(fixtures.AcmeID), e.WorkspaceID)
 	assert.Contains(t, e.Diff, "second_factor_required_at")
 
 	// Switching it on again keeps the start, so no one's grace restarts.
@@ -114,7 +116,8 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 	again := requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
 	assert.True(t, time.Time(again.SecondFactorRequiredAt.Value).Equal(at))
 	assert.True(t, time.Time(again.SecondFactorRequirementGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)))
-	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), 1)
+	afterRepeat := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Equal(t, entries, afterRepeat, "switching it on again records nothing")
 
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err := tryLiftRequirement(t, mary, fixtures.AcmePublicID)
@@ -128,7 +131,9 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 	require.NoError(t, err, "an admin may clear it")
 	assert.True(t, cleared.SecondFactorRequiredAt.Null)
 	assert.True(t, cleared.SecondFactorRequirementGraceEndsAt.Null)
-	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), 2)
+	afterClear := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	workspaces := lo.Map(afterClear, func(e *events.AuditEntry, _ int) int64 { return e.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.AcmeID, fixtures.UmbrellaID}, workspaces)
 }
 
 func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *testing.T) {
@@ -194,7 +199,8 @@ func TestTurningTheRequirementOnEmailsEveryUserWithoutASecondFactor(t *testing.T
 		"Users without a Second factor; Sam has one")
 
 	requireSecondFactor(t, sam, fixtures.UmbrellaPublicID)
-	assert.Len(t, env.SystemMail.Messages(), 2, "switching it on while it is on mails no one")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, msgs, after, "switching it on while it is on mails no one")
 }
 
 // Story 35: an Owner or Admin withheld by the requirement can still turn it off;
@@ -258,7 +264,8 @@ func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		var list []map[string]any
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &list))
-		require.Len(t, list, 1)
+		ids := lo.Map(list, func(w map[string]any, _ int) any { return w["id"] })
+		require.Equal(t, []any{string(fixtures.GlobexPublicID)}, ids)
 		return list[0]["secondFactorGraceEndsAt"]
 	}
 

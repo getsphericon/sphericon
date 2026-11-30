@@ -14,7 +14,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -72,7 +74,10 @@ func TestTheWorkspaceListShowsEveryWorkspaceNewestFirst(t *testing.T) {
 	anchors := []string{"Brightpath", "Cyberdyne", "Aviato", "Pied Piper", "Wayne", "Kramerica", "Vandelay", "Soylent", "Hooli", "Umbrella", "Initech", "Globex", "Acme"}
 	listed := lo.Filter(names(page.Items), func(name string, _ int) bool { return slices.Contains(anchors, name) })
 	assert.Equal(t, anchors, listed, "the anchor Workspaces, newest first")
-	assert.EqualValues(t, len(page.Items), page.TotalItems, "one page holds every Workspace")
+	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).Select(workspace.FieldPublicID).Strings(t.Context())
+	require.NoError(t, err)
+	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) string { return string(w.ID) })
+	assert.ElementsMatch(t, every, listedIDs, "one page holds every Workspace")
 	assert.EqualValues(t, 1, page.TotalPages)
 	assert.EqualValues(t, 1, page.Page)
 }
@@ -122,9 +127,9 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
-	require.Len(t, page.Items, 1)
+	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.WorkspaceId { return w.ID })
+	require.Equal(t, []staffeeapi.WorkspaceId{fixtures.HooliPublicID}, ids)
 	hooli := page.Items[0]
-	assert.EqualValues(t, fixtures.HooliPublicID, hooli.ID)
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
 	require.False(t, hooli.Suspension.Null)
 	s := hooli.Suspension.Value
@@ -202,8 +207,10 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
 	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
-		assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path).Code, path)
-		assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken)).Code, path)
+		anonymous := get(t, h.env.Server, path)
+		assert.Equal(t, http.StatusUnauthorized, anonymous.Code, path)
+		asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
+		assert.Equal(t, http.StatusUnauthorized, asUser.Code, path)
 	}
 }
 
@@ -211,7 +218,8 @@ func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
 	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
-		assert.Equal(t, http.StatusNotFound, get(t, h.env.Server, path).Code, path)
+		rec := get(t, h.env.Server, path)
+		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 	}
 }
 
@@ -248,7 +256,8 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 	assert.EqualValues(t, 24, d.WindowHours)
 	assert.EqualValues(t, 1000, d.VolumeFloor)
 	assert.EqualValues(t, 8, d.SendVolume, "the send 48 hours ago is outside the window")
-	require.Len(t, d.Domains, 2)
+	domains := lo.Map(d.Domains, func(r staffeeapi.StaffDomainRates, _ int) string { return r.Domain })
+	require.ElementsMatch(t, []string{fixtures.SendingDomainSoylentDomain, fixtures.SendingDomainSoylentIdleDomain}, domains)
 
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
@@ -272,10 +281,19 @@ func TestTheSendVolumeIsTheCountOfSentEventsInTheWindow(t *testing.T) {
 	ctx := t.Context()
 	s := h.env.DB.Scoped(fixtures.SoylentID)
 	sent := s.Event().Query().Where(event.Action(systemevent.EmailSent))
-	inWindow := sent.Clone().Where(event.OccurredAtGTE(time.Now().Add(-abusedetector.Window))).CountX(ctx)
-	require.Greater(t, sent.CountX(ctx), inWindow, "the fixtures hold a send older than the window")
+	windowStart := time.Now().Add(-abusedetector.Window)
+	older, err := sent.Clone().Where(event.OccurredAtLT(windowStart)).Select(event.FieldEmail).Strings(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []string{"soylent411@example.com"}, older, "the fixtures hold a send older than the window")
+	inWindow, err := sent.Clone().Where(event.OccurredAtGTE(windowStart)).Select(event.FieldEmail).Strings(ctx)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []string{
+		"soylent400@example.com", "soylent401@example.com", "soylent402@example.com", "soylent403@example.com",
+		"soylent404@example.com", "soylent405@example.com", "soylent406@example.com", "soylent407@example.com",
+	}, inWindow)
 
-	assert.EqualValues(t, inWindow, soylentDeliverabilityAs(t, h, c).SendVolume, "a send past the window does not count")
+	d := soylentDeliverabilityAs(t, h, c)
+	assert.EqualValues(t, 8, d.SendVolume, "a send past the window does not count")
 }
 
 func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
@@ -316,8 +334,8 @@ func TestTheWorkspaceDetailListsItsActiveHolds(t *testing.T) {
 
 	holds := h.acmeHolds(t, c)
 
-	require.Len(t, holds, 1)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, holds[0].Key)
+	keys := lo.Map(holds, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
+	require.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys)
 	assert.Equal(t, "review", holds[0].ReasonCode)
 	assert.Equal(t, "Sending is paused for now.", holds[0].Message)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, holds[0].SetBy)
@@ -332,7 +350,8 @@ func TestAnExpiredHoldIsNotListedAndAnUnaffectedWorkspaceShowsNone(t *testing.T)
 	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
 	h.clock.Advance(2 * time.Hour)
 
-	assert.Empty(t, h.acmeHolds(t, c), "the fixture's lapsed holds and the expired one are not active")
+	active := h.acmeHolds(t, c)
+	assert.Empty(t, active, "the fixture's lapsed holds and the expired one are not active")
 	globex, err := h.getWorkspace(t, c, fixtures.GlobexPublicID)
 	require.NoError(t, err)
 	assert.Empty(t, globex.Holds)

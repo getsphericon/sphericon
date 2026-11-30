@@ -226,7 +226,7 @@ func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillReachesAWebhookEndp
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	deliveries := env.QueuedDeliveries(t)
 
-	var endpoints []int64
+	endpoints := make([]int64, 0, len(deliveries))
 	for _, d := range deliveries {
 		endpoints = append(endpoints, d.EndpointID)
 	}

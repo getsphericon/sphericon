@@ -55,13 +55,15 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 
 	require.NoError(t, err)
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	require.Equal(t, externalapi.WaitUntilStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, nextWorkdayAtNine, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
+	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, nextWorkdayAtNine, waitUntil)
 	nested := steps[1].OneOf.SplitStep.Paths[0].Steps
-	require.Len(t, nested, 1)
-	require.Equal(t, externalapi.WaitUntilStepSplitPathStepSum, nested[0].OneOf.Type, "a Wait until in a Split's path")
-	assert.JSONEq(t, `{"form":"time_of_day","localTime":"18:30","weekdays":[]}`, testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until))
+	nestedTypes := splitPathStepTypes(nested)
+	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes, "a Wait until in a Split's path")
+	nestedUntil := testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until)
+	assert.JSONEq(t, `{"form":"time_of_day","localTime":"18:30","weekdays":[]}`, nestedUntil)
 }
 
 // A repeated weekday is refused by the save (422), naming the Step.

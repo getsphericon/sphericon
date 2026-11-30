@@ -25,14 +25,15 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	created, err := save.Create(ctx, acting, segments.CreateInput{Name: "VIPs", Condition: new(testhelper.SegmentCondition(t,
 		`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`))})
 	require.NoError(t, err)
-	audited := len(env.QueuedEvents(t, events.NameAuditEntry))
+	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
 	saved, err := save.Update(ctx, acting, created.ID, segments.UpdateInput{Revision: created.Revision, Condition: patch.Set(testhelper.SegmentCondition(t,
 		`{ "entries": [ { "operator": "has",  "name": "vip", "kind": "tag" } ], "combinator": "and", "kind": "group" }`))})
 	require.NoError(t, err)
 
 	assert.Equal(t, created.Revision, saved.Revision, "the revision stays")
-	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), audited, "no Audit entry")
+	afterSave := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Equal(t, audited, afterSave, "no Audit entry")
 }
 
 // A Segment with no tests, made with no Condition or with the empty group, holds the empty group
@@ -43,17 +44,14 @@ func TestASegmentWithNoTestsMatchesEveryContact(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	everyone, err := acme.Contact().Query().Count(ctx)
-	require.NoError(t, err)
-	require.Positive(t, everyone)
-
 	for name, cond := range map[string]*conditiontree.Segment{"none": nil, "empty group": {Group: conditiontree.Empty()}} {
 		created, err := save.Create(ctx, acme, segments.CreateInput{Name: name, Condition: cond})
 		require.NoError(t, err)
 
-		assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[]}`, testhelper.Document(t, created.Condition), name)
+		saved := testhelper.Document(t, created.Condition)
+		assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[]}`, saved, name)
 		count, err := m.Count(ctx, acme, created.ID)
 		require.NoError(t, err)
-		assert.Equal(t, everyone, count.Count, name)
+		assert.Equal(t, 43, count.Count, "%s: every one of Acme's 43 Contacts", name)
 	}
 }

@@ -4,11 +4,13 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	entcontact "github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -54,8 +56,10 @@ func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThe
 	require.NotNil(t, owned.VisitorID)
 	assert.Equal(t, vis.ID, *owned.VisitorID, "the chat is the Visitor's")
 	assert.Nil(t, owned.ContactID)
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil), "a Visitor's Binding records no Event")
-	assert.Empty(t, contactChats(t, env, "tracker.person@example.com"), "the claimed Contact is not reached")
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound, "a Visitor's Binding records no Event")
+	chats := contactChats(t, env, "tracker.person@example.com")
+	assert.Empty(t, chats, "the claimed Contact is not reached")
 }
 
 // The order does not matter: a chat started after the claimed Identify is the Visitor's as well.
@@ -69,19 +73,22 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 
 	owned := env.DB.Binding.Query().Where(binding.Destination("6002")).OnlyX(t.Context())
 	assert.Nil(t, owned.ContactID)
-	assert.Empty(t, contactChats(t, env, "after.person@example.com"))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	chats := contactChats(t, env, "after.person@example.com")
+	assert.Empty(t, chats)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound)
 }
 
 func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	before := env.DB.StartToken.Query().CountX(t.Context())
+	before := env.DB.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
 
 	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, before, env.DB.StartToken.Query().CountX(t.Context()), "no token is issued")
+	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
+	assert.Empty(t, issued, "no token is issued")
 }
 
 // A message from a Visitor's chat is nobody's, before a claimed Identify and after it: no
@@ -96,7 +103,8 @@ func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.
 	env.IdentifyVisitor(t, "dev-received", "received.person@example.com")
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(5, 6003, "after"))
 
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil))
+	received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
+	assert.Empty(t, received)
 }
 
 // A Visitor's chat that a link issued for a Contact starts again becomes that Contact's: it is
@@ -111,8 +119,12 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 
 	env.BindTelegram(t, bot, contact.ID, 6005, 9)
 
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramUnbound, nil))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramBound, map[string]any{"contactId": contact.ID}))
-	assert.Len(t, contactChats(t, env, "same.person@example.com"), 1)
-	assert.Equal(t, 1, env.DB.Binding.Query().Where(binding.Destination("6005")).CountX(t.Context()))
+	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
+	assert.Empty(t, unbound)
+	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": contact.ID})
+	chat := env.DB.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
+	assert.Equal(t, contact.ID, lo.FromPtr(chat.ContactID))
+	chats := contactChats(t, env, "same.person@example.com")
+	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return int64(c.ID) })
+	assert.Equal(t, []int64{chat.ID}, chatIDs)
 }

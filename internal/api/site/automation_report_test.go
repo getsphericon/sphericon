@@ -32,7 +32,12 @@ func automationResults(t *testing.T, c *siteapi.Client, params siteapi.SiteAutom
 // The results are read from the Enrollments (#753): one that ends today counts in the current
 // period under its outcome, and the period before does not move.
 func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
+	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteAutomationReportsGetParams{
 		WorkspaceId:  fixtures.AcmePublicID,
@@ -47,7 +52,8 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	after := automationResults(t, c, params)
 
 	assert.Equal(t, siteapi.AutomationReportPeriod7d, after.Period)
-	assert.Len(t, after.Series, 7)
+	dates := lo.Map(after.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
+	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 7), dates)
 	assert.Equal(t, before.Current.Exited+1, after.Current.Exited)
 	assert.Equal(t, before.Previous, after.Previous)
 }
@@ -73,7 +79,12 @@ func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 }
 
 func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
+	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
@@ -82,7 +93,8 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	})
 
 	assert.Equal(t, siteapi.AutomationReportPeriod30d, results.Period)
-	assert.Len(t, results.Series, 30)
+	dates := lo.Map(results.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
+	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 30), dates)
 }
 
 // The console reads each fork path's Enrollments and goals in the report (ADR 0124): Bob has no

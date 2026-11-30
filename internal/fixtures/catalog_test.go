@@ -40,7 +40,8 @@ func TestCatalogPlaintextSecretsVerifyAgainstLoadedHashes(t *testing.T) {
 	parsed := credentials.APIToken.Parse(credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.NotNil(t, parsed)
 	require.Equal(t, fixtures.AnchorTokenPrefix, parsed.Prefix)
-	require.Equal(t, 1, env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).CountX(ctx))
+	tokens := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).IDsX(ctx)
+	require.Equal(t, []int64{fixtures.AnchorTokenID}, tokens)
 }
 
 func TestAnchorTenancyRows(t *testing.T) {
@@ -55,7 +56,8 @@ func TestAnchorTenancyRows(t *testing.T) {
 
 	require.Equal(t, membership.RoleOwner, role(fixtures.OwnerJaneID, fixtures.GlobexID))
 	require.Equal(t, membership.RoleMember, role(fixtures.MemberMaryID, fixtures.AcmeID))
-	require.Zero(t, env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).CountX(ctx))
+	oscarMemberships := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).IDsX(ctx)
+	require.Empty(t, oscarMemberships)
 	require.Equal(t, fixtures.OutsiderOscarEmail,
 		env.DB.User.Query().Where(user.ID(fixtures.OutsiderOscarID)).OnlyX(ctx).Email)
 }

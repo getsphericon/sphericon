@@ -1,8 +1,10 @@
 package external_test
 
 import (
+	"fmt"
 	"net"
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -11,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -24,11 +27,6 @@ import (
 var eventsNow = time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC)
 
 func eventsClock() time.Time { return eventsNow }
-
-func contactsCreatedFor(t *testing.T, env *testhelper.TestEnv, email string) int {
-	t.Helper()
-	return env.QueuedCount(t, systemevent.ContactCreated, map[string]any{"email": email})
-}
 
 // A batch mixing new, existing and unidentifiable contacts reports each item and
 // lets the valid ones through; only new contacts publish contact.created.
@@ -45,11 +43,9 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, ok.Results, 4)
+	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
-	for i, r := range ok.Results {
-		assert.EqualValues(t, i, r.Index)
-	}
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[0].Status)
 	assert.True(t, ok.Results[0].ContactId.IsSet())
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, ok.Results[1].Status)
@@ -60,8 +56,11 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 	assert.False(t, ok.Results[2].ContactId.IsSet())
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[3].Status)
 
-	assert.Equal(t, 1, contactsCreatedFor(t, env, "batch-new@example.com"))
-	assert.Equal(t, 0, contactsCreatedFor(t, env, fixtures.ContactAliceEmail))
+	created := env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"email": "batch-new@example.com"})
+	newID, _ := ok.Results[0].ContactId.Get()
+	assert.Equal(t, strconv.FormatInt(int64(newID), 10), fmt.Sprint(created.Data["contactId"]))
+	aliceCreated := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": fixtures.ContactAliceEmail})
+	assert.Empty(t, aliceCreated)
 }
 
 // The address check of the intake (ADR 0117): a new address at a domain without mail fails with
@@ -82,7 +81,8 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, ok.Results, 3)
+	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1, 2}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[0].Status)
 	assert.Equal(t, "the domain of this email address does not accept mail", ok.Results[0].Error.Or(""))
@@ -127,20 +127,20 @@ func TestExternalEventsBatchSubmitMixedItems(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, ok.Results, 4)
+	indexes := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
 	want := []externalapi.EventBatchStatus{
 		externalapi.EventBatchStatusAccepted, externalapi.EventBatchStatusFailed,
 		externalapi.EventBatchStatusFailed, externalapi.EventBatchStatusAccepted,
 	}
-	for i, r := range ok.Results {
-		assert.EqualValues(t, i, r.Index)
-		assert.Equal(t, want[i], r.Status)
-	}
+	statuses := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) externalapi.EventBatchStatus { return r.Status })
+	assert.Equal(t, want, statuses)
 	failed := lo.Filter(ok.Results, func(r externalapi.EventBatchItemResult, _ int) bool {
 		return r.Status == externalapi.EventBatchStatusFailed
 	})
-	require.Len(t, failed, 2)
+	failedIndexes := lo.Map(failed, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{1, 2}, failedIndexes)
 	for _, r := range failed {
 		assert.NotEmpty(t, r.Error.Or(""))
 	}
@@ -174,16 +174,16 @@ func TestExternalEventsBatchBackfill(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, ok.Results, 1)
-	assert.Equal(t, externalapi.EventBatchStatusAccepted, ok.Results[0].Status)
+	statuses := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) externalapi.EventBatchStatus { return r.Status })
+	assert.Equal(t, []externalapi.EventBatchStatus{externalapi.EventBatchStatusAccepted}, statuses)
 
 	dedupID := events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1")
 	stored := env.StoredEvents(t, "order_paid")
-	require.Len(t, stored, 1)
+	sourceIDs := lo.Map(stored, func(e *ent.Event, _ int) string { return lo.FromPtr(e.SourceID) })
+	require.Equal(t, []string{events.NameCollected + ":" + dedupID}, sourceIDs)
 	assert.True(t, events.WasHistory(stored[0]))
-	require.NotNil(t, stored[0].SourceID)
-	assert.Equal(t, events.NameCollected+":"+dedupID, *stored[0].SourceID)
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected), "history reaches no consumer")
+	queued := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, queued, "history reaches no consumer")
 }
 
 // The live path refuses history and the system's own actions; the all-or-nothing endpoint
@@ -208,7 +208,8 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, ok.Results, 3)
+	indexes := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1, 2}, indexes)
 	assert.Equal(t, externalapi.EventBatchStatusFailed, ok.Results[0].Status)
 	stale, reserved := ok.Results[0].Error.Or(""), ok.Results[1].Error.Or("")
 	assert.Contains(t, stale, "backfill")

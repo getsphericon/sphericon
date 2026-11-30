@@ -36,7 +36,7 @@ func TestEmailEngagementDedupIDBecomesDedupKey(t *testing.T) {
 
 	envelopes := env.QueuedEnvelopes(t, systemevent.EmailSent, systemevent.EmailOpened)
 	type identity struct{ name, dedup string }
-	var actual []identity
+	actual := make([]identity, 0, len(envelopes))
 	for _, envelope := range envelopes {
 		actual = append(actual, identity{envelope.Name, envelope.DedupKey})
 	}

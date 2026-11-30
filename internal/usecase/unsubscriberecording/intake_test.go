@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -63,9 +64,9 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 
-	require.Len(t, unsubscribed, 1)
+	emails := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) string { return e.Email })
+	require.Equal(t, []string{"by-hand@example.com"}, emails)
 	assert.Equal(t, events.UnsubscribedByManual, unsubscribed[0].Via)
-	assert.Equal(t, "by-hand@example.com", unsubscribed[0].Email)
 }
 
 // An opt-out by hand of an Automation's source names that Automation on email.unsubscribed, as the
@@ -78,7 +79,7 @@ func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 
-	require.Len(t, unsubscribed, 1)
+	contactIDs := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactAliceID}, contactIDs)
 	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), unsubscribed[0].AutomationID)
-	assert.Equal(t, int64(fixtures.ContactAliceID), unsubscribed[0].ContactID)
 }

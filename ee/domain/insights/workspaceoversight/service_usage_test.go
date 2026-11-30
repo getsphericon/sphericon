@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,6 +32,11 @@ func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID stri
 	return serviceapi.UsageFigure{}
 }
 
+// usageWorkspaceIDs is the Workspace of each item of a usage page, in the page's order.
+func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.WorkspaceId {
+	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.WorkspaceId { return w.WorkspaceId })
+}
+
 func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsageListParams) *serviceapi.ServiceUsageListOK {
 	t.Helper()
 	res, err := c.ServiceUsageList(t.Context(), params)
@@ -50,7 +56,8 @@ func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 	acme := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, acme.Final)
 	assert.WithinDuration(t, now, time.Time(acme.ComputedAt), time.Minute)
-	assert.Positive(t, usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricInFlightSends).Value, "the in-flight send is its own figure")
+	inFlight := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricInFlightSends)
+	assert.Positive(t, inFlight.Value, "the in-flight send is its own figure")
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), page.Items[0].Period)
 }
 
@@ -75,10 +82,11 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
 	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
-	require.Len(t, first.Items, 1)
-	require.Len(t, second.Items, 1)
-	assert.NotEqual(t, first.Items[0].WorkspaceId, second.Items[0].WorkspaceId)
-	assert.Greater(t, first.TotalPages, int32(1))
+	require.Greater(t, first.TotalPages, int32(1))
+	all := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(2)})
+	allIDs := usageWorkspaceIDs(all.Items)
+	assert.Equal(t, allIDs[:1], usageWorkspaceIDs(first.Items))
+	assert.Equal(t, allIDs[1:2], usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
@@ -95,7 +103,8 @@ func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 
-	assert.NotNil(t, readUsage(t, h.env.ServiceClient(t, readOnly), serviceapi.ServiceUsageListParams{}), "a read-only credential carries the scope")
+	page := readUsage(t, h.env.ServiceClient(t, readOnly), serviceapi.ServiceUsageListParams{})
+	assert.NotNil(t, page, "a read-only credential carries the scope")
 }
 
 func TestAMalformedPeriodIsRefusedAndThePublicPortHasNoUsageRoute(t *testing.T) {

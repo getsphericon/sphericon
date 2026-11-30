@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -30,7 +31,8 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	emmas := list(101)
 	noones := list(fixtures.ContactBobID)
 
-	require.Len(t, liams, 1)
+	liamBindingIDs := lo.Map(liams, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityId { return b.ID })
+	require.Equal(t, []siteapi.EntityId{fixtures.BindingLiamID}, liamBindingIDs)
 	assert.Equal(t, "acme_fixture_bot", liams[0].BotUsername.Or(""))
 	assert.Equal(t, "Acme bot", liams[0].IntegrationName)
 	assert.Empty(t, emmas)

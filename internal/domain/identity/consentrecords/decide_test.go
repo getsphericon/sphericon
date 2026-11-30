@@ -67,7 +67,8 @@ func TestEveryRequiredAcceptanceLeftUntickedIsNamed(t *testing.T) {
 		{Key: "news", Version: "v1", Accepted: true},
 	})
 
-	assert.Equal(t, []string{"signupItems.privacy", "signupItems.terms"}, refused(t, err))
+	fields := refused(t, err)
+	assert.Equal(t, []string{"signupItems.privacy", "signupItems.terms"}, fields)
 }
 
 func TestAnUnknownItemAStaleVersionOrATwiceNamedItemRefusesTheForm(t *testing.T) {
@@ -81,7 +82,8 @@ func TestAnUnknownItemAStaleVersionOrATwiceNamedItemRefusesTheForm(t *testing.T)
 		t.Run(name, func(t *testing.T) {
 			_, err := consentrecords.Decide(items, append(slices.Clone(valid), extra))
 
-			assert.Equal(t, []string{"signupItems"}, refused(t, err))
+			fields := refused(t, err)
+			assert.Equal(t, []string{"signupItems"}, fields)
 		})
 	}
 }
@@ -159,7 +161,8 @@ func TestAFormIsTakenExactlyWhenWellFormedAndEveryRequiredAcceptanceIsTicked(t *
 
 		want := wellFormed(docs, answers) && allAccepted(docs, answers)
 		assert.Equal(t, want, err == nil, "taken")
-		assert.True(t, err == nil || len(entries) == 0, "a refusal records nothing")
+		recordedOnRefusal := lo.Ternary(err != nil, entries, nil)
+		assert.Empty(t, recordedOnRefusal, "a refusal records nothing")
 	})
 }
 
@@ -173,8 +176,9 @@ func TestATakenFormRecordsEveryRequiredAcceptanceAndNoticeOnceAtItsCurrentVersio
 		entries, err := consentrecords.Decide(docs, answers)
 
 		require.NoError(t, err)
+		versions := lo.Map(entries, func(e consentrecords.Entry, _ int) int64 { return e.VersionID })
+		assert.Equal(t, lo.Uniq(versions), versions, "no version twice")
 		byVersion := lo.KeyBy(entries, func(e consentrecords.Entry) int64 { return e.VersionID })
-		assert.Len(t, byVersion, len(entries), "no version twice")
 		inEffect := lo.KeyBy(docs, func(d signupitems.Document) int64 { return d.VersionID })
 		assert.True(t, lo.EveryBy(entries, func(e consentrecords.Entry) bool { _, ok := inEffect[e.VersionID]; return ok }))
 		required := lo.Filter(docs, func(d signupitems.Document, _ int) bool { return d.Kind == signupitem.KindRequiredAcceptance })

@@ -23,7 +23,7 @@ func TestMCPSkippedEntriesOfAContactWrapTheEventDataAsUntrusted(t *testing.T) {
 
 	require.False(t, res.IsError, res.Text)
 	items := decode(t, res.Text)["items"].([]any)
-	var sources []any
+	sources := make([]any, 0, len(items))
 	for _, item := range items {
 		sources = append(sources, item.(map[string]any)["eventSourceId"])
 	}

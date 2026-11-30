@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/auditentry"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -99,7 +101,9 @@ func TestSuspendingTwiceAndUnsuspendingAnActiveWorkspaceChangeNothing(t *testing
 	second := h.suspend(t, c, fixtures.AcmePublicID, "second")
 	assert.False(t, second.Changed)
 	assert.Equal(t, "first", second.Workspace.Suspension.Value.Reason.Value, "the first reason stands")
-	assert.Len(t, h.env.SystemMail.Messages(), 1, "the owner is told once")
+	notices := h.env.SystemMail.Messages()
+	recipients := lo.Map(notices, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the owner is told once")
 }
 
 func TestSuspendRequiresAReason(t *testing.T) {
@@ -137,8 +141,8 @@ func TestSuspensionTellsTheOwnerAndKeepsTheStaffOffTheNotice(t *testing.T) {
 	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
 
 	msgs := h.env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, msgs[0].Text, "abuse report")
 	assert.NotContains(t, msgs[0].Text, fixtures.StaffEnrolledEmail)
 }
@@ -171,8 +175,11 @@ func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
 
 	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
+	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
+		Where(auditentry.Action(events.ActionWorkspaceSuspend)).OnlyX(t.Context())
 	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
-	require.Len(t, got, 1)
+	ids := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(stored.ID)}, ids)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
 	assert.True(t, got[0].Actor.ID.IsNull())
 }

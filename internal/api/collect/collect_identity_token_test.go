@@ -73,13 +73,16 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	chat := env.DB.Binding.Query().Where(binding.Destination("6101")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(chat.ContactID), "the Visitor's chat is Bob's")
 	assert.Nil(t, chat.VisitorID)
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID}))
+	bound := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})
 
-	require.NoError(t, identifyProven(t, env, collectapi.CollectIdentifyInput{
+	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})
+	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-proven",
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})),
-	}))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID}), "handed over once")
+		IdentityToken: collectapi.NewOptNilString(token),
+	})
+	require.NoError(t, err)
+	again := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})
+	assert.Equal(t, bound.Envelope.ID, again.Envelope.ID, "handed over once")
 }
 
 // A token that does not verify refuses the Identify; it is never read as a claim.
@@ -152,7 +155,8 @@ func TestTheIdentitySecretIsAnOwnersAndAdminsAndRegeneratingReplacesIt(t *testin
 	read, err := env.SiteActor(t, fixtures.AdminAliceEmail).SiteIdentitySecretGet(t.Context(), params)
 	require.NoError(t, err)
 	assert.Equal(t, first, read.Secret.Or(""))
-	assert.NotEqual(t, first, identitySecret(t, env))
+	regenerated := identitySecret(t, env)
+	assert.NotEqual(t, first, regenerated)
 
 	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteIdentitySecretGet(t.Context(), params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)

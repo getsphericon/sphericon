@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,7 +30,11 @@ func brandedKit() brandkits.Kit {
 
 func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 	starters := brandkits.Starters(brandedKit())
-	require.Len(t, starters, 4)
+	names := lo.Map(starters, func(s brandkits.Starter, _ int) string { return s.Name })
+	require.Equal(t, []string{
+		i18n.T(i18n.BrandkitWelcomeName, nil), i18n.T(i18n.BrandkitReceiptName, nil),
+		i18n.T(i18n.BrandkitDigestName, nil), i18n.T(i18n.BrandkitButtonName, nil),
+	}, names, "a welcome, a receipt, a digest and a one-button message")
 
 	bodies := map[string]string{}
 	for _, s := range starters {

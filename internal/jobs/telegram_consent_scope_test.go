@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -68,16 +67,12 @@ func TestTelegramStopFansOutToTheMessageAndVisitorOwnersOnlyOnTransitions(t *tes
 	}
 	stopped := optedOut(t, env, user)
 	assert.False(t, stopped)
-	for _, contactID := range []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID} {
-		transitions := env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{"contactId": contactID})
-		assert.Equal(t, 1, transitions)
-	}
+	transitions := unsubscribedContacts(t, env)
+	assert.Equal(t, []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID}, transitions)
 	fresh := env.PostTelegramUpdate(t, botA, pressed(4, user, 77, "cb-4", "unsubscribe"))
 	require.Equal(t, http.StatusOK, fresh.Code)
 	stopped = optedOut(t, env, user)
 	assert.True(t, stopped)
-	for _, contactID := range []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID} {
-		transitions := env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{"contactId": contactID})
-		assert.Equal(t, 2, transitions)
-	}
+	transitions = unsubscribedContacts(t, env)
+	assert.Equal(t, []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID, fixtures.ContactLiamID, fixtures.ContactEmmaID}, transitions)
 }

@@ -31,5 +31,6 @@ func TestErasingAContactLeavesItsAddressInNoSourceIdOfItsDeliveryNotices(t *test
 	kept := env.DB.Event.GetX(ctx, bounce)
 	assert.Nil(t, kept.ContactID, "the bounce outlives the Contact as an anonymous count")
 	assert.Nil(t, kept.SourceID, "its source id, which names the address, is gone")
-	assert.Zero(t, env.DB.Event.Query().Where(event.SourceIDContains(address)).CountX(ctx), "no Event's source id names the address")
+	naming := env.DB.Event.Query().Where(event.SourceIDContains(address)).IDsX(ctx)
+	assert.Empty(t, naming, "no Event's source id names the address")
 }

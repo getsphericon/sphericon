@@ -57,7 +57,8 @@ func TestDecliningByTheReferenceDeletesThePendingSignupOnce(t *testing.T) {
 
 	require.NoError(t, links.DeclinePendingSignup(t.Context(), ref))
 
-	assert.False(t, pendingExists(t, env, fixtures.PendingSignupOpenID))
+	exists := pendingExists(t, env, fixtures.PendingSignupOpenID)
+	assert.False(t, exists)
 	require.NoError(t, links.DeclinePendingSignup(t.Context(), ref), "declined already")
 	require.NoError(t, links.DeclinePendingSignup(t.Context(), "forged"))
 }

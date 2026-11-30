@@ -187,8 +187,9 @@ func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 	assert.Equal(t, awaits, step["awaits"])
 	arrived := step["arrived"].(map[string]any)
 	assert.NotEmpty(t, arrived["id"])
-	var tags []any
-	for _, child := range arrived["steps"].([]any) {
+	children := arrived["steps"].([]any)
+	tags := make([]any, 0, len(children))
+	for _, child := range children {
 		tags = append(tags, child.(map[string]any)["tag"])
 	}
 	assert.Equal(t, []any{"buyer"}, tags)

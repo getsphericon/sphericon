@@ -84,11 +84,11 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 
 	all, err := h.env.DB.Workspace.Query().All(t.Context())
 	require.NoError(t, err)
-	require.Greater(t, len(all), 3)
 	want := make([]string, len(all))
 	for i, w := range all {
 		want[i] = w.PublicID
 	}
+	require.Subset(t, want, []string{fixtures.AcmePublicID, fixtures.GlobexPublicID, fixtures.InitechPublicID, fixtures.KramericaPublicID})
 	assert.ElementsMatch(t, want, feedIDs(entries), "every Workspace is in the feed at least once")
 	initech := entry(t, entries, fixtures.InitechPublicID)
 	assert.ElementsMatch(t, []int64{5, 6}, ownerIDs(initech), "a co-owned Workspace carries both owners")
@@ -96,14 +96,17 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 	for _, o := range initech.Owners {
 		assert.Equal(t, emails[int64(o.UserId)], string(o.Email))
 	}
-	assert.Equal(t, []int64{1}, ownerIDs(entry(t, entries, fixtures.AcmePublicID)), "only owners, never members")
+	acme := entry(t, entries, fixtures.AcmePublicID)
+	assert.Equal(t, []int64{1}, ownerIDs(acme), "only owners, never members")
 }
 
 func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *testing.T) {
 	h := newHarness(t)
 	c := h.env.ServiceClient(t, primary)
 	first := feedPage(t, c, "", 2)
-	require.Len(t, first.Items, 2)
+	all, _ := feedFrom(t, c, "")
+	allIDs := feedIDs(all)
+	require.Equal(t, allIDs[:2], feedIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := feedPage(t, c, "", 2)
@@ -112,7 +115,8 @@ func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *
 	rest := feedPage(t, c, first.NextCursor, 50)
 	assert.False(t, rest.HasMore)
 	assert.NotEmpty(t, rest.Items)
-	assert.Equal(t, rest, feedPage(t, c, first.NextCursor, 50), "and so is the page after a saved cursor")
+	restAgain := feedPage(t, c, first.NextCursor, 50)
+	assert.Equal(t, rest, restAgain, "and so is the page after a saved cursor")
 
 	end := rest.NextCursor
 	empty := feedPage(t, c, end, 50)

@@ -93,9 +93,8 @@ func (w waiting) enroll(t *testing.T, trigger string) (contact *ent.Contact, run
 	t.Helper()
 	c := enrollable(t, w.env.DB.Scoped(fixtures.AcmeID), 0)
 	handStored(t, w.env, c.ID, trigger, collected(c.ID, trigger, w.clock.Now(), nil))
-	runs := runsOf(t, w.env, w.automationID, c.ID)
-	require.Len(t, runs, 1)
-	return c, runs[0].ID
+	run := onlyRun(t, w.env, w.automationID, c.ID)
+	return c, run.ID
 }
 
 // handSendLocked stores ev as a write through a Connection without mcp:send stores it, with the
@@ -133,12 +132,22 @@ func (w waiting) waitRecords(t *testing.T, runID int64) []*ent.AutomationStepRec
 	return lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == w.wait })
 }
 
+// waitRecord is the Enrollment's one record of the Wait for event: the test fails unless exactly
+// one is stored.
+func (w waiting) waitRecord(t *testing.T, runID int64) *ent.AutomationStepRecord {
+	t.Helper()
+	record, err := w.env.DB.AutomationStepRecord.Query().
+		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(w.wait)).
+		Only(t.Context())
+	require.NoError(t, err, "one record of the Wait for event")
+	return record
+}
+
 // pathTaken is the path the Enrollment's one record of the Wait for event says it took.
 func (w waiting) pathTaken(t *testing.T, runID int64) automationstep.ID {
 	t.Helper()
-	records := w.waitRecords(t, runID)
-	require.Len(t, records, 1, "one record of the Wait for event")
-	return lo.FromPtr(records[0].PathID)
+	record := w.waitRecord(t, runID)
+	return lo.FromPtr(record.PathID)
 }
 
 // heldPath is the id of the Wait for event's path the first Step of which is first.
@@ -169,13 +178,12 @@ func TestReachingAWaitForEventRecordsItsDeadline(t *testing.T) {
 
 	run, err := w.env.DB.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
-	records := w.waitRecords(t, runID)
-	require.Len(t, records, 1)
+	record := w.waitRecord(t, runID)
 	require.NotNil(t, run.ResumeAt)
 	assert.Equal(t, w.wait, lo.FromPtr(run.CurrentStepID))
 	assert.WithinDuration(t, reached.Add(waitTimeout), *run.ResumeAt, 0)
-	assert.Equal(t, run.ResumeAt, records[0].DueAt, "the Step record keeps the deadline")
-	assert.Nil(t, records[0].LeftAt)
+	assert.Equal(t, run.ResumeAt, record.DueAt, "the Step record keeps the deadline")
+	assert.Nil(t, record.LeftAt)
 }
 
 // An awaited Event recorded during the wait takes `arrived` at once, and the deadline later
@@ -191,8 +199,11 @@ func TestAnAwaitedEventDuringTheWaitTakesArrivedAtOnce(t *testing.T) {
 	w.timeout(t, runID)
 
 	assert.Equal(t, w.arrived, onArrival, "the arrived path's first Step")
-	assert.Equal(t, w.arrived, w.standsOn(t, runID), "the deadline moved nothing")
-	assert.Equal(t, w.pathOf(t, w.arrived), w.pathTaken(t, runID))
+	standsOn := w.standsOn(t, runID)
+	assert.Equal(t, w.arrived, standsOn, "the deadline moved nothing")
+	arrivedPath := w.pathOf(t, w.arrived)
+	taken := w.pathTaken(t, runID)
+	assert.Equal(t, arrivedPath, taken)
 	records := w.waitRecords(t, runID)
 	assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(records[0].Outcome))
 	assert.WithinDuration(t, w.clock.Now().Add(-waitTimeout), lo.FromPtr(records[0].LeftAt), 0, "it left when the Event arrived")
@@ -214,8 +225,11 @@ func TestWithNoEventTheWaitTimesOutAtTheDeadlineAndNotBefore(t *testing.T) {
 
 	assert.Equal(t, w.wait, lo.FromPtr(early.CurrentStepID), "a restart before the deadline moves nothing")
 	assert.WithinDuration(t, deadline, lo.FromPtr(early.ResumeAt), 0, "nor waits twice")
-	assert.Equal(t, w.timedOut, w.standsOn(t, runID))
-	assert.Equal(t, w.pathOf(t, w.timedOut), w.pathTaken(t, runID))
+	standsOn := w.standsOn(t, runID)
+	assert.Equal(t, w.timedOut, standsOn)
+	timedOutPath := w.pathOf(t, w.timedOut)
+	taken := w.pathTaken(t, runID)
+	assert.Equal(t, timedOutPath, taken)
 }
 
 // An Event that occurred before the Enrollment reached the Step, the Enrollment's own triggering
@@ -266,7 +280,9 @@ func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 			w.timeout(t, runID)
 
 			assert.Equal(t, w.wait, afterTheEvent, "still waiting")
-			assert.Equal(t, w.pathOf(t, w.timedOut), w.pathTaken(t, runID), "the timeout does not count it either")
+			timedOutPath := w.pathOf(t, w.timedOut)
+			taken := w.pathTaken(t, runID)
+			assert.Equal(t, timedOutPath, taken, "the timeout does not count it either")
 		})
 	}
 }
@@ -292,7 +308,8 @@ func TestTheTimeoutFindsAnEventThatOccurredInTheWindowButWasRecordedLate(t *test
 			require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(contact.ID, "order.created", deadline.Add(-c.occurredBeforeDeadline), nil)))
 			w.timeout(t, runID)
 
-			assert.Equal(t, c.takes(w), w.standsOn(t, runID))
+			standsOn := w.standsOn(t, runID)
+			assert.Equal(t, c.takes(w), standsOn)
 		})
 	}
 }
@@ -309,8 +326,11 @@ func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 		handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		w.timeout(t, runID)
 
-		assert.Equal(t, w.arrived, w.standsOn(t, runID))
-		assert.Equal(t, w.pathOf(t, w.arrived), w.pathTaken(t, runID))
+		standsOn := w.standsOn(t, runID)
+		assert.Equal(t, w.arrived, standsOn)
+		arrivedPath := w.pathOf(t, w.arrived)
+		taken := w.pathTaken(t, runID)
+		assert.Equal(t, arrivedPath, taken)
 	})
 	t.Run("timeout first", func(t *testing.T) {
 		w := waitFor(t, "trial.started", []string{"order.created"}, nil)
@@ -321,8 +341,11 @@ func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 		handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		handLast(t, w.env, contact.ID, "order.created")
 
-		assert.Equal(t, w.timedOut, w.standsOn(t, runID))
-		assert.Equal(t, w.pathOf(t, w.timedOut), w.pathTaken(t, runID))
+		standsOn := w.standsOn(t, runID)
+		assert.Equal(t, w.timedOut, standsOn)
+		timedOutPath := w.pathOf(t, w.timedOut)
+		taken := w.pathTaken(t, runID)
+		assert.Equal(t, timedOutPath, taken)
 	})
 }
 
@@ -344,7 +367,8 @@ func TestAnEventMatchingAFilteredGoalAndTheWaitReachesTheGoal(t *testing.T) {
 			w.clock.Advance(time.Minute)
 			handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), map[string]any{"status": c.status}))
 
-			assert.Equal(t, c.ends, statusOf(t, w.env, runID))
+			status := statusOf(t, w.env, runID)
+			assert.Equal(t, c.ends, status)
 		})
 	}
 }
@@ -368,10 +392,12 @@ func TestAnAwaitedEventWakesTheEnrollmentOfItsKeyOnly(t *testing.T) {
 			contact := enrollable(t, w.env.DB.Scoped(fixtures.AcmeID), 0)
 			order(t, w.env, contact.ID, orderPlaced, w.clock.Now(), keyed("A"))
 			order(t, w.env, contact.ID, orderPlaced, w.clock.Now(), keyed("B"))
-			runByKey := lo.SliceToMap(runsOf(t, w.env, w.automationID, contact.ID), func(r *ent.AutomationRun) (string, int64) {
+			runs := runsOf(t, w.env, w.automationID, contact.ID)
+			keys := lo.Map(runs, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.KeyValue) })
+			require.ElementsMatch(t, []string{"A", "B"}, keys)
+			runByKey := lo.SliceToMap(runs, func(r *ent.AutomationRun) (string, int64) {
 				return lo.FromPtr(r.KeyValue), r.ID
 			})
-			require.Len(t, runByKey, 2)
 
 			w.clock.Advance(time.Minute)
 			order(t, w.env, contact.ID, orderPaid, w.clock.Now(), c.paid)
@@ -379,7 +405,8 @@ func TestAnAwaitedEventWakesTheEnrollmentOfItsKeyOnly(t *testing.T) {
 			w.timeout(t, runByKey["A"])
 			w.timeout(t, runByKey["B"])
 
-			assert.Equal(t, c.want, map[string]string{"A": w.outcome(t, runByKey["A"]), "B": w.outcome(t, runByKey["B"])})
+			outcomes := map[string]string{"A": w.outcome(t, runByKey["A"]), "B": w.outcome(t, runByKey["B"])}
+			assert.Equal(t, c.want, outcomes)
 		})
 	}
 }
@@ -420,10 +447,13 @@ func TestAContactEnrolledAgainWaitsOnTheNewEnrollmentOnly(t *testing.T) {
 			w.clock.Advance(waitTimeout)
 			w.timeout(t, second.ID)
 
-			assert.Equal(t, c.want, w.outcome(t, second.ID))
+			secondTook := w.outcome(t, second.ID)
+			assert.Equal(t, c.want, secondTook)
 			assert.Equal(t, "arrived", firstTook)
-			assert.Equal(t, "arrived", w.outcome(t, first), "the first Enrollment's wait is as it was")
-			assert.Equal(t, automationrun.StatusExited, statusOf(t, w.env, first))
+			firstNow := w.outcome(t, first)
+			assert.Equal(t, "arrived", firstNow, "the first Enrollment's wait is as it was")
+			firstStatus := statusOf(t, w.env, first)
+			assert.Equal(t, automationrun.StatusExited, firstStatus)
 		})
 	}
 }

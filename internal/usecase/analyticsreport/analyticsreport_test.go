@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -22,6 +23,24 @@ func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsrepo
 	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
+}
+
+// reportDays are the n Report days that end on last ("2006-01-02"), oldest first, counted in
+// calendar days.
+func reportDays(t *testing.T, last string, n int) []string {
+	t.Helper()
+	end, err := time.Parse(time.DateOnly, last)
+	require.NoError(t, err)
+	days := make([]string, 0, n)
+	for i := n - 1; i >= 0; i-- {
+		days = append(days, end.AddDate(0, 0, -i).Format(time.DateOnly))
+	}
+	return days
+}
+
+// pointDates is the Date of each point of an Overview series, in order.
+func pointDates(series []analyticsreport.Point) []string {
+	return lo.Map(series, func(p analyticsreport.Point, _ int) string { return p.Date })
 }
 
 func sentPerDay(ov *analyticsreport.Overview) map[string]int {
@@ -86,12 +105,12 @@ func TestTimeSeriesIsOneZeroFilledUTCDayPerDayEndingToday(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 	ov := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window7Days, now)
-	require.Len(t, ov.Series, 7)
 
-	today := now.UTC().Truncate(24 * time.Hour)
+	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
+	dates := pointDates(ov.Series)
+	require.Equal(t, days, dates)
 	sent := 0
-	for i, p := range ov.Series {
-		assert.Equal(t, today.AddDate(0, 0, i-6).Format("2006-01-02"), p.Date)
+	for _, p := range ov.Series {
 		sent += p.Sent
 	}
 	assert.Equal(t, ov.Current.Email.Sent, sent, "the series reconciles with the cards")
@@ -142,8 +161,18 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 }
 
 func TestSeriesLengthFollowsTheWindow(t *testing.T) {
-	assert.Len(t, overview(t, fixtures.AcmeID, analyticsreport.Window30Days).Series, 30)
-	assert.Len(t, overview(t, fixtures.AcmeID, analyticsreport.Window90Days).Series, 90)
+	env := testhelper.Setup(t)
+	now := env.FixturesNow()
+	today := now.UTC().Format(time.DateOnly)
+
+	month := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window30Days, now)
+	monthDates := pointDates(month.Series)
+	wantMonth := reportDays(t, today, 30)
+	assert.Equal(t, wantMonth, monthDates)
+	quarter := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window90Days, now)
+	quarterDates := pointDates(quarter.Series)
+	wantQuarter := reportDays(t, today, 90)
+	assert.Equal(t, wantQuarter, quarterDates)
 }
 
 func TestContactsSplitByTheGlobalOptOutPredicate(t *testing.T) {
@@ -201,7 +230,9 @@ func TestTheSpringForwardDayIsOneTwentyThreeHourBucket(t *testing.T) {
 		"2026-03-08": 2, "2026-03-09": 1, "2026-03-10": 0,
 	}
 	assert.Equal(t, want, sentPerDay(ov))
-	assert.Len(t, ov.Series, 7, "no day is skipped or doubled")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-03-10", 7)
+	assert.Equal(t, wantDays, dates, "no day is skipped or doubled")
 	assert.Equal(t, 4, ov.Current.Email.Sent, "the cards and the series agree on the window")
 }
 
@@ -214,7 +245,9 @@ func TestTheFallBackDayIsOneTwentyFiveHourBucket(t *testing.T) {
 		"2026-11-01": 2, "2026-11-02": 1, "2026-11-03": 0,
 	}
 	assert.Equal(t, want, sentPerDay(ov))
-	assert.Len(t, ov.Series, 7, "no day is skipped or doubled")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-11-03", 7)
+	assert.Equal(t, wantDays, dates, "no day is skipped or doubled")
 	assert.Equal(t, 2, ov.Series[4].Opened)
 	assert.Equal(t, 1, ov.Series[4].Clicked)
 }
@@ -263,7 +296,9 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 		Email:       analyticsreport.Email{Sent: 1},
 		NewContacts: 1,
 	}, ov.Previous)
-	assert.Len(t, ov.Series, 7, "the series is the current period's")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-03-14", 7)
+	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }
 
 // Read on 14 March over 7 days (Gotham, USD): the current period has the USD Order completed on 12
@@ -286,7 +321,9 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		From: "2026-03-01", To: "2026-03-07",
 		Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1, OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)
-	assert.Len(t, report.Series, 7, "the series is the current period's")
+	dates := lo.Map(report.Series, func(day orders.RevenueDay, _ int) string { return day.Date })
+	wantDays := reportDays(t, "2026-03-14", 7)
+	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }
 
 // Fixtures (outbound_messages.yml), Umbrella's tracking mix Broadcast three hours ago: one tracked

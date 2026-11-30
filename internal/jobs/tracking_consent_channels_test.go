@@ -1,12 +1,17 @@
 package jobs_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,6 +33,37 @@ func lacunaTracking(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 	require.NoError(t, err)
 }
 
+// jsonParams are the parameter name of the requests decoded from its JSON, in their order.
+func jsonParams(t *testing.T, reqs []telegramtest.Request, name string) []any {
+	t.Helper()
+	return lo.Map(reqs, func(r telegramtest.Request, _ int) any { return decodedJSON(t, r.String(name)) })
+}
+
+// decodedJSON is the JSON document decoded into plain values.
+func decodedJSON(t *testing.T, document string) any {
+	t.Helper()
+	var v any
+	require.NoError(t, json.Unmarshal([]byte(document), &v))
+	return v
+}
+
+// lacunaTrackedLinks are the tracked links of the message of Lacuna's Broadcast that message
+// selects, oldest first.
+func lacunaTrackedLinks(t *testing.T, env *testhelper.TestEnv, broadcastID int64, message predicate.OutboundMessage) []*ent.TrackedLink {
+	t.Helper()
+	return trackedLinksOf(t, env, outboundmessage.And(outboundmessage.BroadcastID(broadcastID), message))
+}
+
+// requireTrackedAs checks that paths, the short links a message went out with, are its tracked
+// links, and that these stand for urls, in order.
+func requireTrackedAs(t *testing.T, links []*ent.TrackedLink, paths, urls []string, msgAndArgs ...any) {
+	t.Helper()
+	linkPaths := shortPathsOf(links)
+	require.Equal(t, linkPaths, paths, msgAndArgs...)
+	linkURLs := destinationsOf(links)
+	require.Equal(t, urls, linkURLs, msgAndArgs...)
+}
+
 // An SMS Broadcast with link tracking on to a number that refused tracking goes out with its links
 // as written, its opt-out link kept.
 func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
@@ -35,10 +71,12 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
 
+	require.NoError(t, sendErr)
+	recipients := textRecipients(env)
+	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
 	assert.Contains(t, sent[0].Body, "Sale: "+smsOffer+" or your cart "+smsCart+". Stop: ", "the links as written")
 	assert.Contains(t, sent[0].Body, "/e/u/", "the opt-out link stays")
 	assert.Empty(t, smsShortLink.FindAllString(sent[0].Body, -1), "no short tracked link")
@@ -51,10 +89,12 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateGranted)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsUntrackedID))
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsUntrackedID)
 
+	require.NoError(t, sendErr)
+	recipients := textRecipients(env)
+	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
 	assert.Equal(t, "Sale: "+smsOffer+" or "+smsCart, sent[0].Body)
 }
 
@@ -63,17 +103,19 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 2, "the message went out tracked")
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
+	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart}, "the message went out tracked")
 
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 	resp := follow(t, env, paths[1], browserUA)
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
 	assert.Equal(t, smsCart, resp.Header().Get("Location"))
-	clicks := env.QueuedCount(t, systemevent.SmsClicked, nil)
-	assert.Zero(t, clicks, "no click is recorded")
+	clicks := env.QueuedMatching(t, systemevent.SmsClicked, nil)
+	assert.Empty(t, clicks, "no click is recorded")
 }
 
 // A Telegram message to a chat that refused tracking keeps its text links, its button URLs and its
@@ -83,20 +125,24 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramRichID))
+	clicksErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, clicksErr)
+	richErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramRichID)
+	require.NoError(t, richErr)
 
 	bens := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
-	require.Len(t, bens, 1)
-	assert.Equal(t, `<a href="https://shop.test/offer?a=1&amp;b=2">offer</a>`, bens[0].String("text"), "the text link as written")
-	assert.JSONEq(t, `{"inline_keyboard":[[{"text":"Open","url":"`+buttonLink+`"}]]}`, bens[0].String("reply_markup"), "the button URL as written")
+	benTexts := requestParams(bens, "text")
+	require.Equal(t, []string{`<a href="https://shop.test/offer?a=1&amp;b=2">offer</a>`}, benTexts, "the text link as written")
+	asWritten := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"`+buttonLink+`"}]]}`)
+	benMarkups := jsonParams(t, bens, "reply_markup")
+	assert.Equal(t, []any{asWritten}, benMarkups, "the button URL as written")
+	withUnsubscribe := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"https://example.com/a"}],[{"callback_data":"unsubscribe","text":"Stop news"}]]}`)
 	photos := requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat)
-	require.Len(t, photos, 1)
-	assert.JSONEq(t, `{"inline_keyboard":[[{"text":"Open","url":"https://example.com/a"}],[{"callback_data":"unsubscribe","text":"Stop news"}]]}`,
-		photos[0].String("reply_markup"), "the unsubscribe button stays")
+	photoMarkups := jsonParams(t, photos, "reply_markup")
+	assert.Equal(t, []any{withUnsubscribe}, photoMarkups, "the unsubscribe button stays")
 	text, buttons := shortPaths(t, env, fayChat)
-	assert.Len(t, text, 1, "a chat that did not refuse gets Short tracked links")
-	assert.Len(t, buttons, 1)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(fayChat))
+	requireTrackedAs(t, tracked, append(text, buttons...), []string{textLink, buttonLink}, "a chat that did not refuse gets Short tracked links")
 }
 
 // A refusal recorded after a Telegram message went out reaches it: its Short tracked link still
@@ -104,15 +150,17 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 func TestARefusalAfterATelegramMessageWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	text, _ := shortPaths(t, env, benChat)
-	require.Len(t, text, 1, "the message went out tracked")
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, sendErr)
+	text, buttons := shortPaths(t, env, benChat)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(benChat))
+	requireTrackedAs(t, tracked, append(text, buttons...), []string{textLink, buttonLink}, "the message went out tracked")
 
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
 	resp := follow(t, env, text[0], browserUA)
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
 	assert.Equal(t, textLink, resp.Header().Get("Location"))
-	clicks := env.QueuedCount(t, systemevent.TelegramClicked, nil)
-	assert.Zero(t, clicks, "no click is recorded")
+	clicks := env.QueuedMatching(t, systemevent.TelegramClicked, nil)
+	assert.Empty(t, clicks, "no click is recorded")
 }

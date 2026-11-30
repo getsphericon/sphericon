@@ -167,7 +167,8 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 			in := tc.in
 			in.Name, in.Params, in.Config = "Postbox", sesTopicParams, postboxInput()
 			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
-			assert.Equal(t, tc.missing, refusedFields(t, err))
+			fields := refusedFields(t, err)
+			assert.Equal(t, tc.missing, fields)
 		})
 	}
 
@@ -191,7 +192,8 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(postboxInput()),
 	}, params)
-	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, refusedFields(t, err))
+	bothMissing := refusedFields(t, err)
+	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, bothMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Config:       siteapi.NewOptIntegrationConfigInput(postboxInput()),
@@ -203,7 +205,8 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
 	}, params)
-	assert.Equal(t, []string{"maxPerDay"}, refusedFields(t, err))
+	dayMissing := refusedFields(t, err)
+	assert.Equal(t, []string{"maxPerDay"}, dayMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Name: siteapi.NewOptName("Postbox (prod)"),

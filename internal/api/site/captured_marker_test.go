@@ -35,10 +35,14 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 		return int64(item.ID), item.Captured
 	})
 	assert.True(t, captured[int64(kept.ID)])
-	assert.Equal(t, 1, lo.CountBy(page.Items, func(item siteapi.SiteTransactionalEmailResource) bool { return item.Captured }),
-		"a message sent any other way is not captured")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID, "captured": true}), "Activity says so too")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID, "captured": true}))
+	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) (int64, bool) {
+		return int64(item.ID), item.Captured
+	})
+	assert.Equal(t, []int64{int64(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
+	sent := env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID})
+	assert.Equal(t, true, sent.Data["captured"], "Activity says so too")
+	delivered := env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID})
+	assert.Equal(t, true, delivered.Data["captured"])
 }
 
 func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {

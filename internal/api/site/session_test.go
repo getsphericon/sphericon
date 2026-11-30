@@ -42,10 +42,12 @@ func TestSiteSessionEndsAfterTheConfiguredLifetime(t *testing.T) {
 	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
 
 	c.Advance(cfg.SessionTTL - time.Minute)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, cookie.Value), "still inside the lifetime")
+	insideStatus := workspacesStatus(t, env, cookie.Value)
+	assert.Equal(t, http.StatusOK, insideStatus, "still inside the lifetime")
 
 	c.Advance(2 * time.Minute)
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, cookie.Value), "past the lifetime")
+	pastStatus := workspacesStatus(t, env, cookie.Value)
+	assert.Equal(t, http.StatusUnauthorized, pastStatus, "past the lifetime")
 }
 
 func TestSiteRejectsAnExpiredSessionToken(t *testing.T) {
@@ -53,7 +55,8 @@ func TestSiteRejectsAnExpiredSessionToken(t *testing.T) {
 	expired := env.SiteToken(t, fixtures.OwnerJohnEmail, func(c *apiauth.SessionClaims) {
 		c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Minute))
 	})
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, expired))
+	status := workspacesStatus(t, env, expired)
+	assert.Equal(t, http.StatusUnauthorized, status)
 }
 
 func TestSiteRejectsASessionTokenWithoutAnEpoch(t *testing.T) {
@@ -61,18 +64,22 @@ func TestSiteRejectsASessionTokenWithoutAnEpoch(t *testing.T) {
 	preEpoch := env.SiteToken(t, fixtures.OwnerJohnEmail, func(c *apiauth.SessionClaims) {
 		c.Epoch = nil
 	})
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, preEpoch))
+	status := workspacesStatus(t, env, preEpoch)
+	assert.Equal(t, http.StatusUnauthorized, status)
 }
 
 func TestSiteBumpedEpochEndsTheUsersExistingSessions(t *testing.T) {
 	env := testhelper.Setup(t)
 	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	require.Equal(t, http.StatusOK, workspacesStatus(t, env, old))
+	oldStatus := workspacesStatus(t, env, old)
+	require.Equal(t, http.StatusOK, oldStatus)
 
 	require.NoError(t, env.DB.User.UpdateOneID(fixtures.OwnerJohnID).AddSessionEpoch(1).Exec(t.Context()))
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, old), "minted under the previous epoch")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, nil)), "minted under the current epoch")
+	bumpedStatus := workspacesStatus(t, env, old)
+	assert.Equal(t, http.StatusUnauthorized, bumpedStatus, "minted under the previous epoch")
+	currentStatus := workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
+	assert.Equal(t, http.StatusOK, currentStatus, "minted under the current epoch")
 }
 
 func TestSiteRejectsASessionTokenWithoutAMethod(t *testing.T) {
@@ -81,6 +88,7 @@ func TestSiteRejectsASessionTokenWithoutAMethod(t *testing.T) {
 		"no method":      func(c *apiauth.SessionClaims) { c.Method = "" },
 		"unknown method": func(c *apiauth.SessionClaims) { c.Method = "telepathy" },
 	} {
-		assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, edit)), name)
+		status := workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, edit))
+		assert.Equal(t, http.StatusUnauthorized, status, name)
 	}
 }

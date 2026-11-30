@@ -54,9 +54,11 @@ func (q *holdingQueue) InsertTx(ctx context.Context, tx *sql.Tx, args river.JobA
 // stored publishes the Event, which writes its row before any consumer queues the Event's job.
 func stored(t *testing.T, e *realEnv, ev events.DomainEvent) {
 	t.Helper()
-	require.NoError(t, e.bus(t).WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
+	bus := e.bus(t)
+	err := bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
 		return pub.Publish(t.Context(), ev)
-	}))
+	})
+	require.NoError(t, err)
 }
 
 // The goal Event is stored and handled while the trigger's Enrollment is written but not yet
@@ -95,15 +97,19 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 		return settled(endDone) || (err == nil && waiting > 0)
 	}, 10*time.Second, 5*time.Millisecond, "the payment's evaluation finished or waits for the Enrollment")
 	hold.release()
-	require.NoError(t, testhelper.Receive(t, enrolled, "the enrollment finishes"))
-	require.NoError(t, testhelper.Receive(t, ended, "the ending finishes"))
+	enrollErr := testhelper.Receive(t, enrolled, "the enrollment finishes")
+	require.NoError(t, enrollErr)
+	endErr := testhelper.Receive(t, ended, "the ending finishes")
+	require.NoError(t, endErr)
 
 	run, err := e.client.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err)
 	fs := &fakeSender{}
-	require.NoError(t, e.stepper(t, fs).Step(ctx, e.scoped, run.ID, e.env.StepIDAt(t, run.ID, 0)))
+	stepper := e.stepper(t, fs)
+	firstStep := e.env.StepIDAt(t, run.ID, 0)
+	require.NoError(t, stepper.Step(ctx, e.scoped, run.ID, firstStep))
 	after, err := e.client.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)
 

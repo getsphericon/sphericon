@@ -92,12 +92,13 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 
 	require.NoError(t, err)
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	require.Equal(t, externalapi.WaitForEventStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep))
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitForEventStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
+	waitForEvent := testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep)
+	assert.JSONEq(t, written, waitForEvent)
 	inSplit := steps[1].OneOf.SplitStep.Paths[0].Steps
-	require.Len(t, inSplit, 1)
-	require.Equal(t, externalapi.WaitForEventStepSplitPathStepSum, inSplit[0].OneOf.Type, "a Wait for event in a Split's path")
+	inSplitTypes := splitPathStepTypes(inSplit)
+	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitForEventStepSplitPathStepSum}, inSplitTypes, "a Wait for event in a Split's path")
 	assert.NotEmpty(t, inSplit[0].OneOf.WaitForEventStep.Arrived.ID, "its paths are given ids")
 }
 
@@ -238,8 +239,10 @@ func TestExternalAutomationKeepsAWaitForAnOpenWithItsUnknownPath(t *testing.T) {
 
 	require.NoError(t, err)
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep))
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitForEventStepAutomationStepSum}, types)
+	waitForEvent := testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep)
+	assert.JSONEq(t, written, waitForEvent)
 }
 
 // Publish refuses a Wait for event on an open without its unknown path (422), naming it; the draft

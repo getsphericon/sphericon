@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -151,7 +152,9 @@ func TestRequestIDIsEchoedOrGenerated(t *testing.T) {
 	second := serveRequest(t, env.Server, http.MethodGet, "/healthz", nil).Header().Get("X-Request-ID")
 
 	assert.Equal(t, "abc-123", echoed.Header().Get("X-Request-ID"))
-	assert.Len(t, first, 26, "a ULID")
+	parsed, err := ulid.ParseStrict(first)
+	require.NoError(t, err, "a ULID")
+	assert.Equal(t, first, parsed.String(), "a ULID")
 	assert.NotEqual(t, first, second)
 }
 
@@ -301,7 +304,8 @@ func TestADevelopmentServerShowsTheCauseOfAReturnedError(t *testing.T) {
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
 
 	require.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.Contains(t, debugOf(t, rec).Error, "db password is hunter2")
+	debug := debugOf(t, rec)
+	assert.Contains(t, debug.Error, "db password is hunter2")
 }
 
 func TestAPanicOfAProductionServerCarriesNoDebugBlock(t *testing.T) {

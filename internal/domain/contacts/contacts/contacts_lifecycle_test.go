@@ -34,9 +34,12 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, map[string]any{"vip": true, "visits": float64(3), "plan": "pro"}, c.CustomFields, "the blank key is dropped")
-	assert.Equal(t, customfield.TypeBool, fieldType(t, env, "vip"))
-	assert.Equal(t, customfield.TypeNumber, fieldType(t, env, "visits"))
-	assert.Equal(t, customfield.TypeString, fieldType(t, env, "plan"))
+	vip := fieldType(t, env, "vip")
+	assert.Equal(t, customfield.TypeBool, vip)
+	visits := fieldType(t, env, "visits")
+	assert.Equal(t, customfield.TypeNumber, visits)
+	plan := fieldType(t, env, "plan")
+	assert.Equal(t, customfield.TypeString, plan)
 
 	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID),
 		CustomFields: patch.Set(map[string]any{"plan": "free"}),
@@ -163,13 +166,13 @@ func TestResolvePrefersSubjectThenEmailThenPhone(t *testing.T) {
 
 func TestEnsureCustomFieldsWithoutValuesDeclaresNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	before, err := env.DB.CustomField.Query().Count(t.Context())
+	before, err := env.DB.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 
 	typed, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil)
 	require.NoError(t, err)
 	assert.Nil(t, typed)
-	after, err := env.DB.CustomField.Query().Count(t.Context())
+	after, err := env.DB.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.Equal(t, before, after, "no Custom field is declared")
 }

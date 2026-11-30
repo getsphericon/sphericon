@@ -82,8 +82,9 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	dot := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaDotID)).OnlyX(ctx)
 	errs := lo.Map(ids, func(rid int64, _ int) error { return deliverRecipient(ctx, env.DB, mod, rid) })
 
+	waitingRecipients := lo.Filter(ids, func(_ int64, i int) bool { return errs[i] != nil })
+	require.Equal(t, []int64{dot.ID}, waitingRecipients, "only Dot's send waits")
 	deferred := lo.Filter(errs, func(err error, _ int) bool { return err != nil })
-	require.Len(t, deferred, 1, "only Dot's send waits")
 	waits, ok := errors.AsType[*broadcasts.DeferredError](deferred[0])
 	require.True(t, ok)
 	assert.Equal(t, deferralcause.SendingWindow, waits.Cause)
@@ -127,16 +128,20 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	runID := int64(fixtures.AutomationRunJobsSMSHiThenTagTexterID)
 	queueStep(t, env, runID)
 
-	require.True(t, env.RunNextStep(t, stepper))
+	ran := env.RunNextStep(t, stepper)
+	require.True(t, ran)
 
+	textJob := stepJob(t, env, runID, 0)
+	queued := queuedSteps(t, env)
+	require.Equal(t, []map[string]any{textJob}, queued)
 	at := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
-	require.Len(t, at, 1)
 	due := at[0]
 	assert.True(t, readsAt(due, losAngeles, 8), "queued for 8:00 in Los Angeles: %s", due.In(losAngeles))
 	assert.Less(t, due.Sub(c.Now()), 12*time.Hour, "the next morning")
 	waiting := env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, waiting.Status)
-	assert.Equal(t, env.StepIDAt(t, runID, 0), lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
+	textStep := env.StepIDAt(t, runID, 0)
+	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(waiting.DeferralCause))
 	assert.Empty(t, env.Twilio.Messages(), "nothing is texted at night")
 
@@ -144,7 +149,8 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	env.RunQueuedSteps(t, stepper)
 
 	texts := env.Twilio.Messages()
-	require.Len(t, texts, 1)
+	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactTexterPhone}, textedTo)
 	assert.Contains(t, texts[0].Body, "Hi")
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)

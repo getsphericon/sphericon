@@ -129,7 +129,8 @@ func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 
 	mary := []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName}}
 	assert.Equal(t, mary, shownList(archived.Authors), "the archive's answer lists the authors")
-	assert.Equal(t, mary, shownList(segmentOf(t, env, fixtures.SegmentNewsletterID).Authors))
+	newsletter := segmentOf(t, env, fixtures.SegmentNewsletterID)
+	assert.Equal(t, mary, shownList(newsletter.Authors))
 }
 
 // The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then a

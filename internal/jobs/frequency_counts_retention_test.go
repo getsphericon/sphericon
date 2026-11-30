@@ -32,6 +32,8 @@ func TestPruneFrequencyCountsDeletesTheRowsOlderThanSevenDays(t *testing.T) {
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneFrequencyCountsArgs{})))
 
-	assert.Zero(t, countedSince(t, env, fixtures.FrequencyCountExpiredDestination, monthAgo), "the row counted eight days ago goes")
-	assert.Equal(t, 1, countedSince(t, env, fixtures.FrequencyCountRecentDestination, monthAgo), "the row counted an hour ago stays")
+	expired := countedSince(t, env, fixtures.FrequencyCountExpiredDestination, monthAgo)
+	assert.Zero(t, expired, "the row counted eight days ago goes")
+	recent := countedSince(t, env, fixtures.FrequencyCountRecentDestination, monthAgo)
+	assert.Equal(t, 1, recent, "the row counted an hour ago stays")
 }

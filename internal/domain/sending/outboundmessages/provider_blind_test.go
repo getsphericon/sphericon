@@ -20,7 +20,8 @@ func TestSendPathDoesNotCompareAProviderName(t *testing.T) {
 	files, err := filepath.Glob("*.go")
 	require.NoError(t, err)
 
-	assert.Empty(t, providerNameUses(t, files))
+	uses := providerNameUses(t, files)
+	assert.Empty(t, uses)
 }
 
 // notProviderNames are the Provider-prefixed names that name no provider: the provider's id of a

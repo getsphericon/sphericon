@@ -52,7 +52,8 @@ func TestAcceptingAnInvitationWithATooLongNameIsRefusedByTheContract(t *testing.
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword), "no account was made")
+	status := loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword)
+	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
 
 func TestAcceptingAnInvitationWithAnInvisibleNameIsRefused(t *testing.T) {
@@ -64,7 +65,8 @@ func TestAcceptingAnInvitationWithAnInvisibleNameIsRefused(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{"name": {badNameMessage}}, problem.Errors.Value)
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword), "no account was made")
+	status := loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword)
+	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
 
 func TestRenamingToANameWithABidiOverrideIsRefusedAndKeepsTheOldOne(t *testing.T) {
@@ -103,7 +105,8 @@ func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
 	assert.Equal(t, shortPasswordMessage, problem.Detail.Value, "a single failure is the detail the SPA shows")
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, status)
 
 	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"})
 	assert.NoError(t, err, "the refused request spent nothing")
@@ -117,7 +120,8 @@ func TestTheLinkInAnotherBrowserRefusesAShortPasswordAndStaysValid(t *testing.T)
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("1")}, siteapi.SiteAuthVerifyEmailParams{})
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
-	assert.Nil(t, userByEmail(t, env, "grace@example.com").EmailVerifiedAt)
+	grace := userByEmail(t, env, "grace@example.com")
+	assert.Nil(t, grace.EmailVerifiedAt)
 
 	_, err = env.SiteBrowser(t).SiteAuthVerifyEmail(t.Context(),
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("grace-password-2")}, siteapi.SiteAuthVerifyEmailParams{})
@@ -133,7 +137,8 @@ func TestAcceptingAnInvitationWithAShortPasswordIsRefused(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, "newcomer@example.com", "1"), "no account was made")
+	status := loginStatus(t, env, "newcomer@example.com", "1")
+	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
 
 func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
@@ -144,7 +149,8 @@ func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{"newPassword": {shortPasswordMessage}}, problem.Errors.Value)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {

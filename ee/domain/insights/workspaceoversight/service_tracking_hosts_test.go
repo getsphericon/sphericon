@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -52,6 +53,19 @@ func hostStates(entries []serviceapi.ServiceTrackingHostChange) map[string]servi
 	return out
 }
 
+// hostChange is one entry of the host feed: the host and the state it reports.
+type hostChange struct {
+	host  string
+	state serviceapi.ServiceTrackingHostState
+}
+
+// hostChangeFacts is the host and state of each entry, in the feed's order.
+func hostChangeFacts(entries []serviceapi.ServiceTrackingHostChange) []hostChange {
+	return lo.Map(entries, func(e serviceapi.ServiceTrackingHostChange, _ int) hostChange {
+		return hostChange{host: e.Host, state: e.State}
+	})
+}
+
 func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 	t.Helper()
 	return h.env.ServiceClient(t, domainsOnly)
@@ -74,9 +88,9 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.StateDNSVerified)
 
 	entries, _ := hostChangesFrom(t, domainsReader(t, h), "")
-	require.Len(t, entries, 1, "a pending claim of another Workspace is not listed")
-	assert.Equal(t, fixtures.TrackingDomainAcmeHost, entries[0].Host)
-	assert.Equal(t, serviceapi.ServiceTrackingHostStateDNSVerified, entries[0].State)
+	require.Equal(t, []hostChange{
+		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
+	}, hostChangeFacts(entries), "a pending claim of another Workspace is not listed")
 	assert.EqualValues(t, fixtures.AcmePublicID, entries[0].WorkspaceId)
 }
 
@@ -88,12 +102,18 @@ func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {
 	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.StatePending)
 
 	first := hostChanges(t, c, "", 1)
-	require.Len(t, first.Items, 1)
+	require.Equal(t, []hostChange{
+		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
+	}, hostChangeFacts(first.Items))
 	require.True(t, first.HasMore)
 
-	assert.Equal(t, first, hostChanges(t, c, "", 1))
+	replayed := hostChanges(t, c, "", 1)
+	assert.Equal(t, first, replayed)
 	rest, end := hostChangesFrom(t, c, first.NextCursor)
-	assert.Len(t, rest, 2)
+	assert.Equal(t, []hostChange{
+		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateServing},
+		{host: fixtures.TrackingDomainDNSVerifiedHost, state: serviceapi.ServiceTrackingHostStateRemoved},
+	}, hostChangeFacts(rest))
 	empty := hostChanges(t, c, end, 10)
 	assert.Empty(t, empty.Items)
 	assert.Equal(t, end, empty.NextCursor, "an empty page keeps the cursor")
@@ -130,9 +150,9 @@ func TestAHostMovingFromDNSVerifiedToServingIsOneEntry(t *testing.T) {
 	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.StateServing)
 
 	got, _ := hostChangesFrom(t, c, saved)
-	require.Len(t, got, 1)
-	assert.Equal(t, fixtures.TrackingDomainDNSVerifiedHost, got[0].Host)
-	assert.Equal(t, serviceapi.ServiceTrackingHostStateServing, got[0].State)
+	assert.Equal(t, []hostChange{
+		{host: fixtures.TrackingDomainDNSVerifiedHost, state: serviceapi.ServiceTrackingHostStateServing},
+	}, hostChangeFacts(got))
 }
 
 // A retired host is still served: retiring it is no change for the edge.
@@ -172,7 +192,8 @@ func TestReadingTheHostFeedNeedsTheDomainsReadScope(t *testing.T) {
 		h.env.Internal.ServeHTTP(rec, req)
 		assert.Equalf(t, http.StatusForbidden, rec.Code, name)
 	}
-	assert.NotNil(t, hostChanges(t, domainsReader(t, h), "", 1))
+	page := hostChanges(t, domainsReader(t, h), "", 1)
+	assert.NotNil(t, page)
 }
 
 func TestWithoutALicenseTheHostFeedIsNotServed(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -56,7 +57,8 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 			assert.Truef(t, lastOwner, "the second change is refused as the last Owner's, got %v", errs["second"])
 			owners, err := ms.Owners(t.Context(), s)
 			require.NoError(t, err)
-			assert.Len(t, owners, 1, "Initech keeps an Owner")
+			ownerIDs := lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.ID })
+			assert.Equal(t, []int64{fixtures.InitechCoOwnerMembershipID}, ownerIDs, "Initech keeps an Owner")
 		})
 	}
 }

@@ -48,7 +48,8 @@ func TestSiteIntegrationsDelete(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.IntegrationAcmeSesID)
 
-	require.NoError(t, deleteIntegration(t, c, id))
+	deleteErr := deleteIntegration(t, c, id)
+	require.NoError(t, deleteErr)
 
 	listed := integrationIDs(listIntegrations(t, c))
 	assert.NotContains(t, listed, id)
@@ -59,7 +60,8 @@ func TestSiteIntegrationsDelete(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, opened.DiscardedAt.IsNull())
 
-	require.NoError(t, deleteIntegration(t, c, id), "deleting it again changes nothing")
+	againErr := deleteIntegration(t, c, id)
+	require.NoError(t, againErr, "deleting it again changes nothing")
 	testhelper.SiteRefusal(t, deleteIntegration(t, c, 999999), http.StatusNotFound)
 }
 
@@ -133,7 +135,8 @@ func TestSiteIntegrationsDeleteIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	require.NoError(t, deleteIntegration(t, c, fixtures.IntegrationAcmeSesID))
+	deleteErr := deleteIntegration(t, c, fixtures.IntegrationAcmeSesID)
+	require.NoError(t, deleteErr)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })

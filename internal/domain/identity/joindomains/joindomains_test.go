@@ -41,9 +41,9 @@ func TestAddRefusesADomainTheWorkspaceHas(t *testing.T) {
 	_, err := m.Add(t.Context(), s, fixtures.JoinDomainPendingDomain)
 
 	require.ErrorIs(t, err, joindomains.ErrAlreadyExists)
-	n, err := s.JoinDomain().Query().Where(joindomain.Domain(fixtures.JoinDomainPendingDomain)).Count(t.Context())
+	claims, err := s.JoinDomain().Query().Where(joindomain.Domain(fixtures.JoinDomainPendingDomain)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Equal(t, []int64{fixtures.JoinDomainPendingID}, claims)
 }
 
 // Another Workspace that verifies the domain between the lookup of its holder and the write wins:
@@ -130,7 +130,8 @@ func TestVerifyThatReadTheClaimBeforeAConcurrentVerifyIsRefused(t *testing.T) {
 	_, err = m.Verify(t.Context(), acting(env, fixtures.AcmeID), pending.ID)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	assert.True(t, joindomains.Verified(reread(t, env, pending)), "the first check's verification stays")
+	after := reread(t, env, pending)
+	assert.True(t, joindomains.Verified(after), "the first check's verification stays")
 }
 
 // A check whose write comes after a concurrent one verified the claim is refused with

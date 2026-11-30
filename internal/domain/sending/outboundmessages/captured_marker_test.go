@@ -49,8 +49,8 @@ func TestASendThroughASenderThatKeepsItsMailIsMarkedCapturedOnEverySurface(t *te
 
 		assert.True(t, env.DB.OutboundMessage.GetX(ctx, res.MessageID).Captured, surface)
 		match := map[string]any{"outboundMessageId": res.MessageID, "captured": true}
-		assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailSent, match), surface)
-		assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailDelivered, match), surface)
+		env.QueuedOne(t, systemevent.EmailSent, match)
+		env.QueuedOne(t, systemevent.EmailDelivered, match)
 	}
 }
 
@@ -65,6 +65,7 @@ func TestASendThroughASenderThatDeliversOutsideIsNotMarkedCaptured(t *testing.T)
 	require.NoError(t, err)
 
 	assert.False(t, env.DB.OutboundMessage.GetX(ctx, res.MessageID).Captured)
-	assert.Zero(t, env.QueuedCount(t, systemevent.EmailSent, map[string]any{"outboundMessageId": res.MessageID, "captured": true}))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailSent, map[string]any{"outboundMessageId": res.MessageID}))
+	captured := env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"outboundMessageId": res.MessageID, "captured": true})
+	assert.Empty(t, captured)
+	sentEvent(t, env, res.MessageID)
 }

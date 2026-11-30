@@ -98,7 +98,8 @@ func TestSiteTwilioLeavesTheAddressToCopyWhenTheKeyMayNotChangeTheNumber(t *test
 	row, err := createTwilio(t, c, testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber), account.AuthToken)
 	require.NoError(t, err)
 
-	assert.False(t, twilioConfigOf(t, row).CallbacksSet)
+	cfg := twilioConfigOf(t, row)
+	assert.False(t, cfg.CallbacksSet)
 }
 
 func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
@@ -137,7 +138,8 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 			Name: "Acme SMS", Config: testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber),
 			Preset: siteapi.NewOptNilString("generic"),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
-		assert.Contains(t, problemOf(t, err), "preset")
+		problem := problemOf(t, err)
+		assert.Contains(t, problem, "preset")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmePublicID})
@@ -145,7 +147,8 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 	accounts := lo.Filter(list, func(row siteapi.SiteIntegrationResource, _ int) bool {
 		return row.Provider == siteapi.IntegrationProviderTwilio
 	})
-	assert.Len(t, accounts, 1, "a refused connect saved nothing: only the fixture account is there")
+	accountIDs := integrationIDs(accounts)
+	assert.Equal(t, []int64{fixtures.IntegrationAcmeSmsID}, accountIDs, "a refused connect saved nothing: only the fixture account is there")
 }
 
 func TestSiteTwilioTheTwilioPresetIsNoOtherIntegrationsChoice(t *testing.T) {
@@ -156,7 +159,8 @@ func TestSiteTwilioTheTwilioPresetIsNoOtherIntegrationsChoice(t *testing.T) {
 		Name: "relay", Config: smtpInput("smtp.example.com", "pw"),
 		Preset: siteapi.NewOptNilString("twilio"), Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("token")),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
-	assert.Contains(t, problemOf(t, err), "preset")
+	problem := problemOf(t, err)
+	assert.Contains(t, problem, "preset")
 }
 
 func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {
@@ -170,7 +174,9 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"auth_token"}, row.SecretsRetiring, "the old Auth Token stays accepted until retired")
-	assert.Equal(t, twilioConfigOf(t, sms.Integration), twilioConfigOf(t, row), "the send credential is untouched")
+	before := twilioConfigOf(t, sms.Integration)
+	after := twilioConfigOf(t, row)
+	assert.Equal(t, before, after, "the send credential is untouched")
 	hooks := env.Twilio.Webhooks(sms.NumberSID)
 	assert.Equal(t, row.HookUrl, hooks.Inbound, "the number still reaches the same hook")
 
@@ -182,7 +188,8 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 		})
 		require.NoError(t, err)
 
-		assert.Equal(t, service, twilioConfigOf(t, row).From)
+		cfg := twilioConfigOf(t, row)
+		assert.Equal(t, service, cfg.From)
 		hooks := env.Twilio.Webhooks(service)
 		assert.Equal(t, row.HookUrl, hooks.Inbound)
 	})
@@ -194,7 +201,8 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 			Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)),
 		})
 
-		assert.Contains(t, problemOf(t, err), "config.secret")
+		problem := problemOf(t, err)
+		assert.Contains(t, problem, "config.secret")
 	})
 
 	t.Run("a revoked key is refused on update", func(t *testing.T) {
@@ -204,7 +212,8 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 			Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)),
 		})
 
-		assert.Contains(t, problemOf(t, err), "config.secret")
+		problem := problemOf(t, err)
+		assert.Contains(t, problem, "config.secret")
 	})
 }
 

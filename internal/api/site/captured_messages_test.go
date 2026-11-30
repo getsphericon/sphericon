@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -26,8 +27,8 @@ func TestSiteCapturedMessageIsReadInFullByAnyMember(t *testing.T) {
 	assert.Contains(t, msg.HTML, "start here")
 	assert.Equal(t, "Welcome, start here: https://globex.test/start", msg.Text)
 	assert.Equal(t, []string{"https://globex.test/start"}, msg.Links)
-	require.Len(t, msg.Headers, 3)
-	assert.Equal(t, "From", msg.Headers[0].Name)
+	headerNames := lo.Map(msg.Headers, func(h siteapi.SiteCapturedMessageHeader, _ int) string { return h.Name })
+	assert.Equal(t, []string{"From", "To", "Subject"}, headerNames)
 }
 
 func TestSiteCapturedMessagesListLeavesTheContentOut(t *testing.T) {
@@ -80,8 +81,8 @@ func TestSiteCapturedMessageIsDeletedByAnyMember(t *testing.T) {
 	testhelper.SiteRefusal(t, again, http.StatusNotFound)
 	page, err := mary.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.GlobexPublicID})
 	require.NoError(t, err)
-	require.Len(t, page.Items, 1)
-	assert.Equal(t, int64(fixtures.CapturedMessageGlobexNewsletterID), int64(page.Items[0].ID), "the other one stays")
+	remaining := lo.Map(page.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return int64(m.ID) })
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexNewsletterID}, remaining, "the other one stays")
 }
 
 func TestSiteCapturedMessagesAreAllDeletedForTheOwnWorkspaceOnly(t *testing.T) {
@@ -99,5 +100,6 @@ func TestSiteCapturedMessagesAreAllDeletedForTheOwnWorkspaceOnly(t *testing.T) {
 	assert.Empty(t, own.Items)
 	other, err := john.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.Len(t, other.Items, 1, "Acme's message is untouched")
+	untouched := lo.Map(other.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return int64(m.ID) })
+	assert.Equal(t, []int64{fixtures.CapturedMessageAcmeArchivedInboxID}, untouched, "Acme's message is untouched")
 }

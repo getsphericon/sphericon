@@ -4,9 +4,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
@@ -66,7 +68,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	).AllX(t.Context())
 	confirmed := s.Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactAliceEmail)).ExistX(t.Context())
 	assert.False(t, confirmed)
-	require.Len(t, history, 1)
-	assert.Equal(t, map[string]any{"channel": "email", "observation": "start"}, history[0].Properties)
+	observations := lo.Map(history, func(e *ent.Event, _ int) map[string]any { return e.Properties })
+	require.Equal(t, []map[string]any{{"channel": "email", "observation": "start"}}, observations)
 	assert.Equal(t, left.Add(-time.Minute), history[0].OccurredAt.UTC())
 }

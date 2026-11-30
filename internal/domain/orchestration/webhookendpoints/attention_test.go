@@ -126,7 +126,7 @@ func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
 	require.NoError(t, r.mod.Delete(t.Context(), r.scope(), r.endpoint().ID))
 	r.observeAttention()
 	changes := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
-	var resolvedIDs []string
+	resolvedIDs := make([]string, 0, len(changes))
 	for _, change := range changes {
 		resolvedIDs = append(resolvedIDs, change.ObjectID)
 	}

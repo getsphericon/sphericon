@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -24,7 +25,8 @@ func TestTheEndingMatchersMigrationKeepsEveryExitAndGoalEvent(t *testing.T) {
 
 	versions, err := poolClient(sqlDB).AutomationVersion.Query().Order(ent.Asc(automationversion.FieldVersion)).All(t.Context())
 	require.NoError(t, err)
-	require.Len(t, versions, 2)
+	numbers := lo.Map(versions, func(v *ent.AutomationVersion, _ int) int { return v.Version })
+	require.Equal(t, []int{1, 2}, numbers)
 	assert.Equal(t, []eventmatcher.Matcher{{Action: "account_closed"}, {Action: "plan_downgraded"}}, versions[0].Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: "payment_succeeded"}, versions[0].Goal)
 	assert.Empty(t, versions[1].Exits)

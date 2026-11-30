@@ -46,9 +46,9 @@ func TestLinkingAProviderAccountOfAnotherUserIsRefused(t *testing.T) {
 
 	require.ErrorIs(t, err, users.ErrIdentityInUse)
 	assert.False(t, link.Added)
-	n, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.OwnerJohnID)).Count(t.Context())
+	identities, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.OwnerJohnID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, identities)
 }
 
 // A provider account the User holds already changes nothing.

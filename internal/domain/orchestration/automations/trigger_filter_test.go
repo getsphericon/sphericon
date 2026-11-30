@@ -5,9 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -79,9 +81,13 @@ func TestATriggerFilterOnTheTagEnrollsOnThatTagOnly(t *testing.T) {
 	handStored(t, env, onVip.ID, systemevent.ContactTagged, tagged(onVip.ID, "vip"))
 	handStored(t, env, onTrial.ID, systemevent.ContactTagged, tagged(onTrial.ID, "trial"))
 
-	assert.Empty(t, runsOf(t, env, id, onVip.ID), "another Tag enrolls no one")
-	assert.Empty(t, skippedOf(t, env, id, onVip.ID), "a filter miss is no skipped entry")
-	assert.Len(t, runsOf(t, env, id, onTrial.ID), 1)
+	onVipRuns := runsOf(t, env, id, onVip.ID)
+	assert.Empty(t, onVipRuns, "another Tag enrolls no one")
+	onVipSkipped := skippedOf(t, env, id, onVip.ID)
+	assert.Empty(t, onVipSkipped, "a filter miss is no skipped entry")
+	onTrialRuns := runsOf(t, env, id, onTrial.ID)
+	triggers := lo.Map(onTrialRuns, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.EventAction) })
+	assert.Equal(t, []string{systemevent.ContactTagged}, triggers)
 }
 
 // A Trigger on order.completed where status is paid enrolls on a paid order and not on a failed
@@ -99,7 +105,11 @@ func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 	handStored(t, env, failed.ID, "order.completed", order(failed.ID, "failed"))
 	handStored(t, env, paid.ID, "order.completed", order(paid.ID, "paid"))
 
-	assert.Empty(t, runsOf(t, env, id, failed.ID))
-	assert.Empty(t, skippedOf(t, env, id, failed.ID))
-	assert.Len(t, runsOf(t, env, id, paid.ID), 1)
+	failedRuns := runsOf(t, env, id, failed.ID)
+	assert.Empty(t, failedRuns)
+	failedSkipped := skippedOf(t, env, id, failed.ID)
+	assert.Empty(t, failedSkipped)
+	paidRuns := runsOf(t, env, id, paid.ID)
+	statuses := lo.Map(paidRuns, func(r *ent.AutomationRun, _ int) any { return r.EventProperties["status"] })
+	assert.Equal(t, []any{"paid"}, statuses)
 }

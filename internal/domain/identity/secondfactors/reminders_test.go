@@ -47,16 +47,22 @@ func remindAt(t *testing.T, env *testhelper.TestEnv, at time.Time) error {
 func TestRemindDeadlinesClaimsEachGraceOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, remindAt(t, env, ritaGraceEnds.Add(-25*time.Hour)))
-	assert.Empty(t, remindedUsers(t, env), "more than a day before any deadline")
+	err := remindAt(t, env, ritaGraceEnds.Add(-25*time.Hour))
+	require.NoError(t, err)
+	reminded := remindedUsers(t, env)
+	assert.Empty(t, reminded, "more than a day before any deadline")
 
 	for _, at := range []time.Duration{-23 * time.Hour, -22 * time.Hour, -time.Hour} {
-		require.NoError(t, remindAt(t, env, ritaGraceEnds.Add(at)))
+		err = remindAt(t, env, ritaGraceEnds.Add(at))
+		require.NoError(t, err)
 	}
-	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, remindedUsers(t, env), "Rita is reminded once")
+	reminded = remindedUsers(t, env)
+	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, reminded, "Rita is reminded once")
 
-	require.NoError(t, remindAt(t, env, ninaGraceEnds.Add(-12*time.Hour)))
-	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaMemberNinaID}, remindedUsers(t, env),
+	err = remindAt(t, env, ninaGraceEnds.Add(-12*time.Hour))
+	require.NoError(t, err)
+	reminded = remindedUsers(t, env)
+	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaMemberNinaID}, reminded,
 		"Nina's later Membership has its own deadline")
 }
 
@@ -64,10 +70,12 @@ func TestRemindDeadlinesClaimsEachGraceOnce(t *testing.T) {
 func TestRemindDeadlinesPublishesTheDeadline(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour)))
+	err := remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour))
+	require.NoError(t, err)
 
+	reminded := remindedUsers(t, env)
+	require.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, reminded)
 	due := testhelper.Queued[*events.SecondFactorReminderDue](t, env, events.NameMembershipSecondFactorReminderDue)
-	require.Len(t, due, 1)
 	reminder := due[0]
 	assert.True(t, ritaGraceEnds.Equal(reminder.Deadline))
 	assert.EqualValues(t, fixtures.UmbrellaID, reminder.WorkspaceID)
@@ -75,11 +83,14 @@ func TestRemindDeadlinesPublishesTheDeadline(t *testing.T) {
 
 func TestRemindDeadlinesRemindsAgainForARestartedRequirement(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour)))
+	err := remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour))
+	require.NoError(t, err)
 
 	restart := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(restart).Exec(t.Context()))
-	require.NoError(t, remindAt(t, env, restart.Add(6*24*time.Hour+time.Hour)))
+	err = remindAt(t, env, restart.Add(6*24*time.Hour+time.Hour))
+	require.NoError(t, err)
 
-	assert.Contains(t, remindedUsers(t, env)[1:], int64(fixtures.UmbrellaOwnerRitaID), "Rita, reminded in the earlier grace, is reminded again")
+	reminded := remindedUsers(t, env)
+	assert.Contains(t, reminded[1:], int64(fixtures.UmbrellaOwnerRitaID), "Rita, reminded in the earlier grace, is reminded again")
 }

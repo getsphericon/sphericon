@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/app"
@@ -24,6 +25,6 @@ func TestWriteStatusJSONCarriesTheStateAndTheTableOfMajors(t *testing.T) {
 	var b upgrade.Boundaries
 	require.NoError(t, json.Unmarshal(out.Bytes(), &b))
 	require.Equal(t, 1, b.State.Major, "an empty database reports Major 1 until it is migrated")
-	require.Len(t, b.Majors, len(db.Majors))
-	require.Equal(t, db.Majors[len(db.Majors)-1].Major, b.Majors[len(b.Majors)-1].Major)
+	want := lo.Map(db.Majors, func(m db.Major, _ int) upgrade.MajorFloor { return upgrade.MajorFloor{Major: m.Major, Floor: m.Floor} })
+	require.Equal(t, want, b.Majors, "the binary's table of Majors, oldest first")
 }

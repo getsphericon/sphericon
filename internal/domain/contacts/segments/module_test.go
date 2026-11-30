@@ -62,7 +62,8 @@ func TestCreateAcceptsValidAndEmptyDefinition(t *testing.T) {
 	s, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Good", Condition: new(testhelper.SegmentCondition(t, def))})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, s.WorkspaceID)
-	assert.JSONEq(t, def, testhelper.Document(t, s.Condition))
+	saved := testhelper.Document(t, s.Condition)
+	assert.JSONEq(t, def, saved)
 
 	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Empty", Condition: &conditiontree.Segment{Group: conditiontree.Empty()}})
 	require.NoError(t, err)
@@ -83,7 +84,8 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 	s, err := env.DB.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
-	assert.NotEqual(t, testhelper.SegmentCondition(t, badCondition), s.Condition)
+	bad := testhelper.SegmentCondition(t, badCondition)
+	assert.NotEqual(t, bad, s.Condition)
 
 	got, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID), Name: patch.Set("Renamed")})
 	require.NoError(t, err)
@@ -107,18 +109,19 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	require.NoError(t, err)
 	pred, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), stored.Condition)
 	require.NoError(t, err)
-	want, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), pred).Count(ctx)
+	matched, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), pred).IDs(ctx)
 	require.NoError(t, err)
-	require.Positive(t, want, "fixture segment should match someone")
+	require.Contains(t, matched, int64(fixtures.ContactLiamID), "fixture segment should match someone")
 
+	// The fixtures put 13 Contacts of Acme on the pro plan.
 	preview, err := m.Preview(ctx, env.DB.Scoped(fixtures.AcmeID), segments.PreviewInput{Condition: &stored.Condition})
 	require.NoError(t, err)
-	assert.Equal(t, want, preview.Count)
+	assert.Equal(t, 13, preview.Count)
 	assert.Nil(t, preview.Recipients, "no Channel was asked for")
 
 	count, err := m.Count(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID)
 	require.NoError(t, err)
-	assert.Equal(t, want, count.Count)
+	assert.Equal(t, 13, count.Count)
 }
 
 // A Segment that counts opens leaves out a Contact whose address refused tracking, and its
@@ -179,9 +182,7 @@ func TestPreviewCountsTheRecipientsOfABroadcastOnTheChannel(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, preview.Recipients)
 	assert.Equal(t, 2, *preview.Recipients, "the two bound Contacts, whatever the chats each has")
-	all, err := ws.Contact().Query().Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, all, preview.Count, "no condition matches every Contact")
+	assert.Equal(t, 13, preview.Count, "no condition matches every Contact: Duff's 13")
 }
 
 // A stored Segment "can be texted" counts and lists, live, the Contacts whose phone has an SMS
@@ -204,14 +205,15 @@ func TestASegmentOfContactsThatCanBeTextedCountsAndListsThem(t *testing.T) {
 		}
 		return count.Count, ids
 	}
-	all, err := ws.Contact().Query().Count(ctx)
-	require.NoError(t, err)
-
 	count, ids := listed(fixtures.SegmentTyrellTextableID)
 	assert.Equal(t, 1, count)
 	assert.Equal(t, []int64{fixtures.TyrellMatrixConfirmedID}, ids)
 	count, ids = listed(fixtures.SegmentTyrellUntextableID)
-	assert.Equal(t, all-1, count)
+	assert.Equal(t, 6, count, "the other six Contacts of the matrix")
+	assert.ElementsMatch(t, []int64{
+		fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixSuppressedID, fixtures.TyrellMatrixUnsubEverythingID,
+		fixtures.TyrellMatrixUnsubBroadcastsID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixConfirmedSuppressedID,
+	}, ids)
 	assert.Contains(t, ids, int64(fixtures.TyrellMatrixCleanID), "a phone without a Confirmation")
 	assert.Contains(t, ids, int64(fixtures.TyrellMatrixUnsubEverythingID), "a confirmed phone that opted out")
 	assert.Contains(t, ids, int64(fixtures.TyrellMatrixSuppressedID), "no phone")

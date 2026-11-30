@@ -30,7 +30,8 @@ func TestASaveOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrRevisionChanged)
 	stored, err := m.Get(ctx, s, fixtures.AutomationWinBackID)
 	require.NoError(t, err)
-	assert.Equal(t, first, draftSteps(t, stored))
+	storedSteps := draftSteps(t, stored)
+	assert.Equal(t, first, storedSteps)
 	assert.Equal(t, saved.Revision, stored.Revision)
 }
 
@@ -49,7 +50,8 @@ func TestARenameAndADraftEditMoveTheRevisionOnce(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", saved.Name)
-	assert.Equal(t, renamed, draftSteps(t, saved))
+	savedSteps := draftSteps(t, saved)
+	assert.Equal(t, renamed, savedSteps)
 	assert.Equal(t, read+1, saved.Revision)
 }
 

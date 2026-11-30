@@ -45,9 +45,11 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 1)
+	ids := siteStepIDs(got.Draft.Value.Steps)
+	require.Equal(t, []string{waitUntilStepID}, ids)
 	require.Equal(t, siteapi.WaitUntilStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, written, stored)
 }
 
 // A local time not written HH:MM is refused by the contract (400); a repeated weekday by the save
@@ -91,8 +93,10 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 		`"until":{"form":"date","field":{"kind":"customField","key":"renews_on"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}`)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 1)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	ids := siteStepIDs(got.Draft.Value.Steps)
+	require.Equal(t, []string{waitUntilStepID}, ids)
+	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, written, stored)
 	refused := testhelper.SiteRefusal(t, unknown, http.StatusUnprocessableEntity)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, waitUntilStepID)

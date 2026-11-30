@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,19 +29,23 @@ func clicksByLink(t *testing.T, w analyticsreport.Window) []analyticsreport.Link
 	return links
 }
 
+// linkURLs is the URL of each link of the report, in its order.
+func linkURLs(links []analyticsreport.LinkClicks) []string {
+	return lo.Map(links, func(link analyticsreport.LinkClicks, _ int) string { return link.URL })
+}
+
 // Fixtures (events.yml): Broadcast 200 carries pricing twice (two days ago) and docs once
 // (twenty days ago), Automation 102 carries pricing once, and one machine click on pricing.
 func TestClicksByLinkSplitsEachLinkByTheBroadcastOrAutomationThatCarriedIt(t *testing.T) {
 	links := clicksByLink(t, analyticsreport.Window30Days)
 
-	require.Len(t, links, 2)
-	assert.Equal(t, pricing, links[0].URL)
+	urls := linkURLs(links)
+	require.Equal(t, []string{pricing, docs}, urls)
 	assert.Equal(t, 3, links[0].Clicks, "the machine click is left out")
 	assert.Equal(t, []analyticsreport.OwnerClicks{
 		{Kind: analyticsreport.OwnerBroadcast, ID: fixtures.BroadcastSentID, Name: "Python crash course is here", Clicks: 2},
 		{Kind: analyticsreport.OwnerAutomation, ID: fixtures.AutomationWinBackID, Name: "Win-back lapsed learners", Clicks: 1},
 	}, links[0].Owners)
-	assert.Equal(t, docs, links[1].URL)
 	assert.Equal(t, 1, links[1].Clicks)
 }
 
@@ -66,8 +71,8 @@ func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
 	links := clicksByLink(t, analyticsreport.Window7Days)
 
-	require.Len(t, links, 1)
-	assert.Equal(t, pricing, links[0].URL)
+	urls := linkURLs(links)
+	require.Equal(t, []string{pricing}, urls)
 }
 
 func TestClicksByLinkEqualTheBroadcastAndAutomationReportsSummed(t *testing.T) {

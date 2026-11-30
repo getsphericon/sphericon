@@ -73,7 +73,9 @@ func deleteContact(t *testing.T, env *testhelper.TestEnv, id int64) {
 
 func refreshAt(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
-	require.NoError(t, refresh(t, env, testhelper.License(t, licensekey.FeatureStaff), now))
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	err := refresh(t, env, lic, now)
+	require.NoError(t, err)
 }
 
 func TestContactsIsThePeakReachedAndSurvivesLaterDeletions(t *testing.T) {
@@ -101,7 +103,8 @@ func TestContactsDoesNotCountAnAnonymousContact(t *testing.T) {
 
 	refreshAt(t, env, now)
 
-	assert.Equal(t, base, figureOf(t, env, feb, usages.Contacts).Value)
+	f := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base, f.Value)
 }
 
 func TestContactsDoesNotCountAnErasedContact(t *testing.T) {
@@ -113,7 +116,8 @@ func TestContactsDoesNotCountAnErasedContact(t *testing.T) {
 
 	refreshAt(t, env, now)
 
-	assert.Equal(t, base, figureOf(t, env, feb, usages.Contacts).Value,
+	f := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base, f.Value,
 		"the erased Contact's place was taken, so the peak did not grow")
 }
 
@@ -129,7 +133,8 @@ func TestContactsPeakGrowsWhenAnAnonymousContactGetsAnEmail(t *testing.T) {
 
 	refreshAt(t, env, now)
 
-	assert.Equal(t, base+1, figureOf(t, env, feb, usages.Contacts).Value)
+	f := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base+1, f.Value)
 }
 
 func TestContactsPeakIsFrozenAtTheCloseAndTheNextPeriodStartsFromWhatRemains(t *testing.T) {
@@ -146,7 +151,8 @@ func TestContactsPeakIsFrozenAtTheCloseAndTheNextPeriodStartsFromWhatRemains(t *
 	january := figureOf(t, env, jan, usages.Contacts)
 	assert.Equal(t, base+1, january.Value)
 	assert.True(t, january.Final)
-	assert.Equal(t, base+2, figureOf(t, env, feb, usages.Contacts).Value, "February starts from the Contacts left in January")
+	february := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base+2, february.Value, "February starts from the Contacts left in January")
 }
 
 // The peak moves in the transaction of the Contact change, so a client outside a transaction
@@ -182,9 +188,9 @@ func TestContactsIsNotMaintainedWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	addContact(t, env, "unlicensed@example.com")
 
-	n, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.Metric(string(usages.Contacts))).Count(t.Context())
+	peaks, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.Metric(string(usages.Contacts))).All(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, peaks)
 }
 
 func TestContactsPeakOfABulkImportIsTheNumberReachedEvenWhenSomeAreDeleted(t *testing.T) {
@@ -201,24 +207,23 @@ func TestContactsPeakOfABulkImportIsTheNumberReachedEvenWhenSomeAreDeleted(t *te
 
 	refreshAt(t, env, now.Add(time.Hour))
 
-	assert.Equal(t, base+imported, figureOf(t, env, feb, usages.Contacts).Value)
+	f := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base+imported, f.Value)
 }
 
 func TestContactsPeakIsNotKeptForAWorkspaceInItsDeletionWindow(t *testing.T) {
 	now := time.Date(2027, time.March, 10, 12, 0, 0, 0, time.UTC)
 	env, _, _ := contactsEnv(t, now)
-	s := env.DB.Scoped(fixtures.BluthID)
-	before, err := s.Usage().Query().Count(t.Context())
-	require.NoError(t, err)
 
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the contacts-peak hook fires on this Contact write
 		return tx.Scoped(fixtures.BluthID).Contact().Create().SetSource(contact.SourceManual).SetEmail("late@bluth.test").Exec(t.Context())
 	})
 
-	after, err := s.Usage().Query().Count(t.Context())
+	peaks, err := env.DB.Scoped(fixtures.BluthID).Usage().Query().
+		Where(entusage.PeriodStart(usages.PeriodOf(now)), entusage.Metric(string(usages.Contacts))).All(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.Empty(t, peaks)
 }
 
 // Two transactions that add a Contact at once both count in the peak: each counts and raises it in
@@ -268,8 +273,10 @@ func TestContactsPeakLockWaitsForNoRowLock(t *testing.T) {
 		})
 	})
 
-	require.NoError(t, testhelper.Receive(t, b, "B commits"))
-	require.NoError(t, testhelper.Receive(t, a, "A commits once B let Bob go"))
+	errB := testhelper.Receive(t, b, "B commits")
+	require.NoError(t, errB)
+	errA := testhelper.Receive(t, a, "A commits once B let Bob go")
+	require.NoError(t, errA)
 	peak, err := s.Usage().Query().Where(entusage.Metric(string(usages.Contacts))).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, int64(base+2), peak.Value)

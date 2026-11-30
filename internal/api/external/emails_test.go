@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -54,8 +55,8 @@ func TestExternalEmailsSend(t *testing.T) {
 	// The capturing provider received the rendered message — template content is
 	// referenced and rendered at send time, variables merged, no raw braces.
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "customer@example.com", msgs[0].To)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{"customer@example.com"}, recipients)
 	assert.Equal(t, "Hello Ada", msgs[0].Subject)
 	assert.Contains(t, msgs[0].HTML, "Ada")
 	assert.Contains(t, msgs[0].HTML, "123456")
@@ -79,10 +80,10 @@ func TestExternalEmailsSendRejectsUnverifiedDomain(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "want 422 unprocessable")
 
-	n, err := env.DB.OutboundMessage.Query().
-		Where(outboundmessage.DestinationEQ("customer@example.com")).Count(ctx)
+	recorded, err := env.DB.OutboundMessage.Query().
+		Where(outboundmessage.DestinationEQ("customer@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a hold records no message")
+	assert.Empty(t, recorded, "a hold records no message")
 }
 
 // A suppressed destination is skipped (Suppression is the hard floor on every
@@ -116,7 +117,9 @@ func TestExternalEmailsSendIgnoresUnsubscribe(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.TransactionalSendStatusSent, res.Status)
-	assert.Len(t, env.CustomerMail.Messages(), 1)
+	msgs := env.CustomerMail.Messages()
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{fixtures.UnsubscribeEverythingNoContactDestination}, recipients)
 }
 
 // Multi-tenant isolation: a token cannot send with another workspace's template.
@@ -187,8 +190,8 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	require.NotNil(t, rec.ContactID)
 	assert.Equal(t, contact.ID, *rec.ContactID, "destination resolved to the contact")
 
-	sent := env.QueuedCount(t, systemevent.EmailSent, map[string]any{"email": fixtures.ContactAliceEmail})
-	assert.Equal(t, 1, sent, "email.sent published once")
+	// email.sent is published once.
+	env.QueuedOne(t, systemevent.EmailSent, map[string]any{"email": fixtures.ContactAliceEmail})
 }
 
 // A repeated Idempotency-Key replays the original outcome without a second send.
@@ -212,12 +215,14 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 
 	assert.Equal(t, first.ID, second.ID, "same key replays the same record")
 	assert.Equal(t, externalapi.TransactionalSendStatusSent, second.Status)
-	assert.Len(t, env.CustomerMail.Messages(), 1, "the email is sent exactly once")
+	msgs := env.CustomerMail.Messages()
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{"once@example.com"}, recipients, "the email is sent exactly once")
 
-	n, err := env.DB.OutboundMessage.Query().
-		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).Count(ctx)
+	recorded, err := env.DB.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "one record for the key")
+	assert.Equal(t, []int64{int64(first.ID)}, recorded, "one record for the key")
 }
 
 // A suppressed send still records a row and honors the idempotency key, but emits
@@ -240,8 +245,8 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusSkipped, rec.Status)
 
-	events := env.QueuedCount(t, systemevent.EmailSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
-	assert.Zero(t, events, "no send happened, so no email.sent")
+	sent := env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
+	assert.Empty(t, sent, "no send happened, so no email.sent")
 }
 
 // An in-flight key (a pending record) returns 409 rather than sending again.

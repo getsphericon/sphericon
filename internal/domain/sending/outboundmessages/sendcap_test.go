@@ -46,8 +46,10 @@ func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *tes
 	m := sendCapModule(env, c)
 	capped(t, env, fixtures.AcmeID, new(2))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	second := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Sent, second.Outcome)
 
 	res := send(t, m, env, "bc:3")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -56,10 +58,12 @@ func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *tes
 	assert.Empty(t, res.Failure)
 	assert.Equal(t, 12*time.Hour, res.Wait, "2 per 24 hours refills one token every 12 hours")
 	assert.Zero(t, res.MessageID)
-	assert.Len(t, env.CustomerMail.Messages(), 2, "the provider is not called")
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID, second.MessageID}, outboundIDs(sent), "the provider is not called")
 
 	c.Advance(res.Wait)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:3").Outcome, "the window frees up gradually")
+	retry := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "the window frees up gradually")
 }
 
 // However long the Workspace bucket takes to refill and however many sends wait behind this one,
@@ -71,7 +75,8 @@ func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
 	m := sendCapModule(env, c)
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	require.Equal(t, 24*time.Hour, res.Wait)
@@ -84,7 +89,8 @@ func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
 
 	capped(t, env, fixtures.AcmeID, nil)
 	limited(t, env, nil, new(1))
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome)
+	uncapped := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Sent, uncapped.Outcome)
 	byProvider := send(t, m, env, "bc:3")
 	require.Equal(t, outboundmessages.Deferral, byProvider.Outcome)
 	assert.Equal(t, deferralcause.ProviderLimit, byProvider.Cause)
@@ -99,8 +105,10 @@ func TestARaisedSendCapRefillsAtTheNewRate(t *testing.T) {
 	m := sendCapModule(env, c)
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
-	require.Equal(t, 24*time.Hour, send(t, m, env, "bc:2").Wait)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	spent := send(t, m, env, "bc:2")
+	require.Equal(t, 24*time.Hour, spent.Wait)
 
 	capped(t, env, fixtures.AcmeID, new(1000))
 	res := send(t, m, env, "bc:2")
@@ -108,7 +116,8 @@ func TestARaisedSendCapRefillsAtTheNewRate(t *testing.T) {
 	assert.Equal(t, 86400*time.Millisecond, res.Wait, "1000 per 24 hours refills one token every 86.4 seconds")
 
 	c.Advance(res.Wait)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome)
+	retry := send(t, m, env, "bc:2")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 }
 
 // Transactional mail is never delayed by the Send cap, yet it spends from it: the bucket goes into
@@ -170,7 +179,8 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		capped(t, env, fixtures.AcmeID, new(2))
 		limited(t, env, new(1), nil)
 
-		require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+		first := send(t, m, env, "bc:1")
+		require.Equal(t, outboundmessages.Sent, first.Outcome)
 		for range 3 {
 			res := send(t, m, env, "bc:2")
 			require.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -178,7 +188,8 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		}
 
 		c.Advance(time.Second)
-		assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome, "the denied attempts left the Send cap's second token")
+		second := send(t, m, env, "bc:2")
+		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Send cap's second token")
 		c.Advance(time.Second)
 		third := send(t, m, env, "bc:3")
 		assert.Equal(t, outboundmessages.Deferral, third.Outcome)
@@ -192,7 +203,8 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		capped(t, env, fixtures.AcmeID, new(1))
 		limited(t, env, nil, new(2))
 
-		require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+		first := send(t, m, env, "bc:1")
+		require.Equal(t, outboundmessages.Sent, first.Outcome)
 		for range 3 {
 			res := send(t, m, env, "bc:2")
 			require.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -200,7 +212,8 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		}
 
 		capped(t, env, fixtures.AcmeID, nil)
-		assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome, "the denied attempts left the Provider limit's second token")
+		second := send(t, m, env, "bc:2")
+		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Provider limit's second token")
 		third := send(t, m, env, "bc:3")
 		assert.Equal(t, outboundmessages.Deferral, third.Outcome)
 		assert.Equal(t, deferralcause.ProviderLimit, third.Cause)
@@ -215,14 +228,17 @@ func TestSendsWithoutASendCapSpendNothingFromIt(t *testing.T) {
 	m := sendCapModule(env, c)
 
 	for i := range 3 {
-		require.Equal(t, outboundmessages.Sent, send(t, m, env, fmt.Sprintf("bc:free-%d", i)).Outcome)
+		res := send(t, m, env, fmt.Sprintf("bc:free-%d", i))
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
 
 	capped(t, env, fixtures.AcmeID, new(3))
 	for i := range 3 {
-		require.Equal(t, outboundmessages.Sent, send(t, m, env, fmt.Sprintf("bc:capped-%d", i)).Outcome)
+		res := send(t, m, env, fmt.Sprintf("bc:capped-%d", i))
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:over").Outcome)
+	over := send(t, m, env, "bc:over")
+	assert.Equal(t, outboundmessages.Deferral, over.Outcome)
 }
 
 // The Test inbox is an Integration like any other: its sends count against the Send cap.
@@ -232,8 +248,10 @@ func TestTestInboxSendsCountAgainstTheSendCap(t *testing.T) {
 	m := pinewoodInboxModule(t, env, c, outboundmessages.Config{SendCaps: true})
 	capped(t, env, fixtures.PinewoodID, new(2))
 
-	require.Equal(t, outboundmessages.Sent, sendToReader(t, env, m, "bc:1").Outcome)
-	require.Equal(t, outboundmessages.Sent, sendToReader(t, env, m, "bc:2").Outcome)
+	first := sendToReader(t, env, m, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	second := sendToReader(t, env, m, "bc:2")
+	require.Equal(t, outboundmessages.Sent, second.Outcome)
 
 	res := sendToReader(t, env, m, "bc:3")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the Test inbox's own 200 a day is far from spent")
@@ -246,7 +264,8 @@ func TestTheInstanceSendPathEnforcesTheSendCap(t *testing.T) {
 	m := env.OutboundModule()
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "bc:2")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, deferralcause.SendCap, res.Cause)
@@ -260,6 +279,7 @@ func TestASelfHostedInstanceIgnoresAStoredSendCap(t *testing.T) {
 	capped(t, env, fixtures.AcmeID, new(1))
 
 	for i := range 3 {
-		assert.Equal(t, outboundmessages.Sent, send(t, m, env, fmt.Sprintf("bc:%d", i)).Outcome)
+		res := send(t, m, env, fmt.Sprintf("bc:%d", i))
+		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,11 +42,12 @@ func withSmallBodyCap() testhelper.Option {
 	return testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = bodyCap })
 }
 
-// jsonRPCPingOfSize is a valid JSON-RPC ping request that is exactly n bytes long.
-func jsonRPCPingOfSize(t *testing.T, n int) string {
-	t.Helper()
+// jsonRPCPingOfSize is a valid JSON-RPC ping request that is exactly n bytes long; n is at least
+// bodyCap.
+func jsonRPCPingOfSize(n int) string {
 	const frame = `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":""}}`
-	require.GreaterOrEqual(t, n, len(frame))
+	// The frame fits in the cap: a negative constant converted to uint does not compile.
+	const _ = uint(bodyCap - len(frame))
 	return strings.Replace(frame, `"pad":""`, `"pad":"`+strings.Repeat("a", n-len(frame))+`"`, 1)
 }
 
@@ -71,6 +71,8 @@ func TestMCPOversizedBodyIsRejected(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, http.StatusRequestEntityTooLarge, post(jsonRPCPingOfSize(t, bodyCap+1)).Code)
-	assert.Equal(t, http.StatusOK, post(jsonRPCPingOfSize(t, bodyCap)).Code)
+	over := post(jsonRPCPingOfSize(bodyCap + 1))
+	assert.Equal(t, http.StatusRequestEntityTooLarge, over.Code)
+	atCap := post(jsonRPCPingOfSize(bodyCap))
+	assert.Equal(t, http.StatusOK, atCap.Code)
 }

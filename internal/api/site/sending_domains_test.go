@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -98,10 +99,11 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 	page, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	// Count matches the acme fixtures dynamically (don't hardcode dataset size).
-	want, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).Count(ctx)
+	// The list holds Acme's fixture rows, read dynamically (don't hardcode the dataset).
+	want, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).IDs(ctx)
 	require.NoError(t, err)
-	assert.Len(t, page.Items, want)
+	listed := lo.Map(page.Items, func(d siteapi.SendingDomainResource, _ int) int64 { return int64(d.ID) })
+	assert.ElementsMatch(t, want, listed)
 	for _, item := range page.Items {
 		assert.NotEmpty(t, item.Domain)
 		assert.Equal(t, "sphericon._domainkey."+item.Domain, item.DkimRecord.Host)

@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -77,6 +79,19 @@ func (h *httpRuleHarness) attempt(w *jobs.RunRuleHTTPWorker, attempt int) error 
 
 func (h *httpRuleHarness) lastAttempt() int { return rules.HTTPArgs{}.InsertOpts().MaxAttempts }
 
+// quahogHookActionID is the id of the http Action of every version of RuleQuahogHook (fixtures/rule_versions.yml).
+const quahogHookActionID = "01J00000000000000000000001"
+
+// callID is the webhook-id a receiver is handed for the Firing's call: the same on every try.
+func (h *httpRuleHarness) callID() string {
+	return fmt.Sprintf("rule_%d_%s", h.firingID, quahogHookActionID)
+}
+
+// callIDs are the webhook-id of each call the receiver got, in order.
+func callIDs(calls []hookCall) []string {
+	return lo.Map(calls, func(c hookCall, _ int) string { return c.header.Get(standardwebhooks.HeaderWebhookID) })
+}
+
 func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	rcv := newHookReceiver(t)
@@ -86,13 +101,14 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 
 	f := env.DB.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
 	results := resultsOf(t, f)
-	require.Len(t, results, 2)
+	require.Equal(t, []rules.Outcome{rules.Pending, rules.Succeeded}, resultOutcomes(results), "the next Action does not wait for the call")
 	assert.Equal(t, rules.Result{Type: ruleaction.HTTP, Status: rules.Pending}, results[0])
-	assert.Equal(t, rules.Succeeded, results[1].Status, "the next Action does not wait for the call")
 	assert.Nil(t, f.CompletedAt, "the Firing finishes when the call is recorded")
-	assert.Equal(t, []string{"after-hook"}, tagNames(t, env, fixtures.ContactQuahogQuinnID))
+	tags := tagNames(t, env, fixtures.ContactQuahogQuinnID)
+	assert.Equal(t, []string{"after-hook"}, tags)
 	assert.Empty(t, rcv.received(), "the Actions job makes no call")
-	assert.Equal(t, []map[string]any{{"firing_id": float64(fixtures.RuleFiringQuahogHookToRunID), "index": float64(0), jobkind.WorkspaceArg: float64(fixtures.QuahogID)}}, env.JobsOf(t, rules.HTTPArgs{}.Kind()))
+	httpJobs := env.JobsOf(t, rules.HTTPArgs{}.Kind())
+	assert.Equal(t, []map[string]any{{"firing_id": float64(fixtures.RuleFiringQuahogHookToRunID), "index": float64(0), jobkind.WorkspaceArg: float64(fixtures.QuahogID)}}, httpJobs)
 }
 
 func TestAnHTTPActionPostsTheContactAndTheEventAndFinishesTheFiring(t *testing.T) {
@@ -103,15 +119,14 @@ func TestAnHTTPActionPostsTheContactAndTheEventAndFinishesTheFiring(t *testing.T
 	require.NoError(t, h.attempt(h.allowing(), 1))
 
 	calls := h.rcv.received()
-	require.Len(t, calls, 1)
+	require.Equal(t, []string{h.callID()}, callIDs(calls))
 	assert.JSONEq(t, `{"email":"`+fixtures.ContactQuahogQuinnEmail+`","event":"rule_http","plan":"pro \"plus\"","missing":"[]"}`, calls[0].body)
 	assert.Equal(t, "Bearer hunter2", calls[0].header.Get("Authorization"))
 	assert.NotEmpty(t, calls[0].header.Get(standardwebhooks.HeaderWebhookSignature), "a secret signs the call")
 	f := h.reload()
 	results := resultsOf(t, f)
-	require.Len(t, results, 2)
+	require.Equal(t, []rules.Outcome{rules.Succeeded, rules.Succeeded}, resultOutcomes(results))
 	assert.Equal(t, rules.Result{Type: ruleaction.HTTP, Status: rules.Succeeded}, results[0])
-	assert.Equal(t, rules.Succeeded, results[1].Status)
 	assert.NotNil(t, f.CompletedAt)
 }
 
@@ -122,17 +137,15 @@ func TestAnHTTPActionRetriesAServerErrorWithoutRecordingIt(t *testing.T) {
 	w := h.allowing()
 
 	require.Error(t, h.attempt(w, 1), "river retries the job")
-	assert.Equal(t, rules.Pending, resultsOf(t, h.reload())[0].Status)
+	retrying := resultsOf(t, h.reload())
+	assert.Equal(t, rules.Pending, retrying[0].Status)
 
 	require.NoError(t, h.attempt(w, 2))
 	calls := h.rcv.received()
-	require.Len(t, calls, 2)
-	firstID := calls[0].header.Get(standardwebhooks.HeaderWebhookID)
-	retryID := calls[1].header.Get(standardwebhooks.HeaderWebhookID)
-	assert.NotEmpty(t, firstID)
-	assert.Equal(t, firstID, retryID, "a receiver recognizes retries of the same Action")
+	assert.Equal(t, []string{h.callID(), h.callID()}, callIDs(calls), "a receiver recognizes retries of the same Action")
 	f := h.reload()
-	assert.Equal(t, rules.Succeeded, resultsOf(t, f)[0].Status)
+	results := resultsOf(t, f)
+	assert.Equal(t, rules.Succeeded, results[0].Status)
 	assert.NotNil(t, f.CompletedAt)
 }
 
@@ -160,7 +173,7 @@ func TestAnHTTPActionIsNotRetriedOnAClientError(t *testing.T) {
 
 	require.NoError(t, h.attempt(h.allowing(), 1), "a 404 would answer the same: the job ends")
 
-	assert.Len(t, h.rcv.received(), 1)
+	assert.Equal(t, []string{h.callID()}, callIDs(h.rcv.received()))
 	results := resultsOf(t, h.reload())
 	assert.Equal(t, rules.Failed, results[0].Status)
 	assert.Equal(t, "http_status 404: gone", results[0].Detail)
@@ -173,7 +186,8 @@ func TestAnHTTPActionKeepsOnlyTheFirstKiBOfTheAnswer(t *testing.T) {
 
 	require.NoError(t, h.attempt(h.allowing(), h.lastAttempt()))
 
-	assert.Len(t, resultsOf(t, h.reload())[0].Detail, len("http_status 400: ")+webhook.ExcerptBytes)
+	results := resultsOf(t, h.reload())
+	assert.Equal(t, "http_status 400: "+strings.Repeat("x", webhook.ExcerptBytes), results[0].Detail)
 }
 
 func TestAnHTTPActionDoesNotCallABlockedAddress(t *testing.T) {
@@ -215,7 +229,8 @@ func TestAnHTTPActionRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
 	var snooze *rivertype.JobSnoozeError
 	require.ErrorAs(t, err, &snooze)
 	assert.Equal(t, 120*time.Second, snooze.Duration)
-	assert.Equal(t, rules.Pending, resultsOf(t, h.reload())[0].Status)
+	results := resultsOf(t, h.reload())
+	assert.Equal(t, rules.Pending, results[0].Status)
 }
 
 func TestAnHTTPActionRateLimitEndsAtTheRetryHorizon(t *testing.T) {
@@ -244,7 +259,7 @@ func TestAnHTTPActionAlreadyRecordedIsNotCalledAgain(t *testing.T) {
 
 	require.NoError(t, h.attempt(w, 2), "a redelivered job")
 
-	assert.Len(t, h.rcv.received(), 1)
+	assert.Equal(t, []string{h.callID()}, callIDs(h.rcv.received()))
 }
 
 func TestAnHTTPActionOfAnErasedFiringCallsNothing(t *testing.T) {

@@ -34,8 +34,8 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(60)})
 
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldown":2592000}`,
-		testhelper.JSONOf(t, &read.Draft.Value.Trigger))
+	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldown":2592000}`, readTrigger)
 	problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, "cooldown")
 }

@@ -132,7 +132,8 @@ func openedBeforeTheWait(t *testing.T) waitingOnMessage {
 	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
 	clock := &harnessClock{now: time.Now()}
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.read)
-	require.True(t, env.RunNextStep(t, stepper), "the email Step ran")
+	ran := env.RunNextStep(t, stepper)
+	require.True(t, ran, "the email Step ran")
 	w := waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
 	recordOpen(t, env, w.messageID(t), browserUA)
 	return w
@@ -165,7 +166,8 @@ func TestTheWaitTakesThePathItDecidedOnReachingItWhateverHappenedSince(t *testin
 	refuseTracking(t, w.env)
 	w.runWait(t)
 
-	assert.Equal(t, w.wait.arrived, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.arrived, took)
 }
 
 // An open or a click recorded during the wait wakes the Enrollment down arrived when its Event is
@@ -190,7 +192,8 @@ func TestAnEngagementDuringTheWaitTakesArrivedWhenRecorded(t *testing.T) {
 			w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 			assert.Equal(t, w.wait.step.ID, waiting, "it waited until the engagement")
-			assert.Equal(t, w.wait.arrived, w.took(t))
+			took := w.took(t)
+			assert.Equal(t, w.wait.arrived, took)
 		})
 	}
 }
@@ -209,7 +212,8 @@ func TestAMachineOpenLeavesTheWaitForAnOpenWaiting(t *testing.T) {
 	w.runWait(t)
 
 	assert.Equal(t, w.wait.step.ID, beforeTheDeadline, "still waiting")
-	assert.Equal(t, w.wait.timedOut, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.timedOut, took)
 }
 
 // The wait takes unknown at once when the app cannot know whether the message was opened: it went
@@ -277,7 +281,8 @@ func TestARefusalDuringTheWaitTakesUnknownAtTheDeadline(t *testing.T) {
 	w.runWait(t)
 
 	assert.Equal(t, w.wait.step.ID, beforeTheDeadline, "still waiting")
-	assert.Equal(t, w.wait.unknown, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.unknown, took)
 }
 
 // The report counts the Enrollments of each path of the wait, unknown included: Alice is sent the

@@ -52,7 +52,7 @@ func TestACommittedEnvWorksTheJobsItsPublishQueued(t *testing.T) {
 	env.PerformEnqueuedJobs(t)
 
 	msgs := env.SystemMail.Messages()
-	var recipients []string
+	recipients := make([]string, 0, len(msgs))
 	for _, msg := range msgs {
 		recipients = append(recipients, msg.To)
 	}

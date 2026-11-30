@@ -109,7 +109,8 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	assert.NotContains(t, listSegments(t, c, false), id)
+	listed := listSegments(t, c, false)
+	assert.NotContains(t, listed, id)
 	shown := listSegments(t, c, true)
 	assert.Contains(t, shown, id)
 	assert.Contains(t, shown, int64(fixtures.SegmentArchivedID))
@@ -125,7 +126,8 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 	restored, err := unarchiveSegment(c, id)
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, listSegments(t, c, false), id)
+	relisted := listSegments(t, c, false)
+	assert.Contains(t, relisted, id)
 }
 
 // A sent Broadcast's report still names the Segment it was sent to after that Segment is archived.
