@@ -16,6 +16,7 @@ export function ArchiveViewControl({
   return (
     <SegmentedControl
       aria-label={t(($) => $.archive.view)}
+      size="xs"
       w="fit-content"
       {...spacing}
       value={archived ? 'archived' : 'active'}
