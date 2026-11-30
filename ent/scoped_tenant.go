@@ -327,31 +327,213 @@ func (x *WorkspaceScopedUpdateOne) ClearConfirmationIntro() *WorkspaceScopedUpda
 
 const RoleOf_WorkspaceScopedUpdateOne_ClearConfirmationIntro = RoleStep
 
-// SetPostalAddress sets the "postal_address" field.
-func (x *WorkspaceScopedUpdateOne) SetPostalAddress(v string) *WorkspaceScopedUpdateOne {
-	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalAddress(v) })
+// SetPostalCountry sets the "postal_country" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalCountry(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalCountry(v) })
 	return x
 }
 
-const RoleOf_WorkspaceScopedUpdateOne_SetPostalAddress = RoleStep
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalCountry = RoleStep
 
-// SetNillablePostalAddress sets the "postal_address" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalAddress(v *string) *WorkspaceScopedUpdateOne {
+// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalCountry(v *string) *WorkspaceScopedUpdateOne {
 	if v != nil {
-		x.SetPostalAddress(*v)
+		x.SetPostalCountry(*v)
 	}
 	return x
 }
 
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalAddress = RoleStep
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalCountry = RoleStep
 
-// ClearPostalAddress clears the value of the "postal_address" field.
-func (x *WorkspaceScopedUpdateOne) ClearPostalAddress() *WorkspaceScopedUpdateOne {
-	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalAddress() })
+// ClearPostalCountry clears the value of the "postal_country" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalCountry() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalCountry() })
 	return x
 }
 
-const RoleOf_WorkspaceScopedUpdateOne_ClearPostalAddress = RoleStep
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalCountry = RoleStep
+
+// SetPostalLine1 sets the "postal_line1" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalLine1(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalLine1(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine1 = RoleStep
+
+// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine1(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalLine1(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine1 = RoleStep
+
+// ClearPostalLine1 clears the value of the "postal_line1" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalLine1() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLine1() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalLine1 = RoleStep
+
+// SetPostalLine2 sets the "postal_line2" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalLine2(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalLine2(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine2 = RoleStep
+
+// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine2(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalLine2(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine2 = RoleStep
+
+// ClearPostalLine2 clears the value of the "postal_line2" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalLine2() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLine2() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalLine2 = RoleStep
+
+// SetPostalLine3 sets the "postal_line3" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalLine3(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalLine3(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine3 = RoleStep
+
+// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine3(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalLine3(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine3 = RoleStep
+
+// ClearPostalLine3 clears the value of the "postal_line3" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalLine3() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLine3() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalLine3 = RoleStep
+
+// SetPostalSublocality sets the "postal_sublocality" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalSublocality(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalSublocality(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalSublocality = RoleStep
+
+// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalSublocality(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalSublocality(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalSublocality = RoleStep
+
+// ClearPostalSublocality clears the value of the "postal_sublocality" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalSublocality() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalSublocality() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalSublocality = RoleStep
+
+// SetPostalLocality sets the "postal_locality" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalLocality(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalLocality(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalLocality = RoleStep
+
+// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalLocality(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalLocality(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLocality = RoleStep
+
+// ClearPostalLocality clears the value of the "postal_locality" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalLocality() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLocality() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalLocality = RoleStep
+
+// SetPostalRegion sets the "postal_region" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalRegion(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalRegion(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalRegion = RoleStep
+
+// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalRegion(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalRegion(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalRegion = RoleStep
+
+// ClearPostalRegion clears the value of the "postal_region" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalRegion() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalRegion() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalRegion = RoleStep
+
+// SetPostalPostalCode sets the "postal_postal_code" field.
+func (x *WorkspaceScopedUpdateOne) SetPostalPostalCode(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalPostalCode(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetPostalPostalCode = RoleStep
+
+// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillablePostalPostalCode(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetPostalPostalCode(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalPostalCode = RoleStep
+
+// ClearPostalPostalCode clears the value of the "postal_postal_code" field.
+func (x *WorkspaceScopedUpdateOne) ClearPostalPostalCode() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalPostalCode() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearPostalPostalCode = RoleStep
 
 // SetRetentionDays sets the "retention_days" field.
 func (x *WorkspaceScopedUpdateOne) SetRetentionDays(v int) *WorkspaceScopedUpdateOne {

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -682,7 +683,16 @@ type Converter interface {
 	// The sending rules live beside the Workspace (workspaces.Module.SendingRules): the handler
 	// attaches them through SendingRulesToResource.
 	// goverter:ignore SendingRules
+	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) externalapi.WorkspaceResource
+	// goverter:map Line2 Line2 | optNonEmpty
+	// goverter:map Line3 Line3 | optNonEmpty
+	// goverter:map Sublocality Sublocality | optNonEmpty
+	// goverter:map Locality Locality | optNonEmpty
+	// goverter:map Region Region | optNonEmpty
+	// goverter:map PostalCode PostalCode | optNonEmpty
+	AddressToResource(source postaladdress.Address) externalapi.PostalAddress
+
 	// The periods of the Control group report, the running one first (ADR 0163).
 	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
 	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
@@ -1647,4 +1657,8 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi
 
 func nilAttentionObject(c Converter, v *needsattentionreport.Subject) externalapi.NilAttentionObject {
 	return convert.NilVia[externalapi.NilAttentionObject](v, c.AttentionObjectToResource)
+}
+
+func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddress {
+	return convert.NilVia[externalapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }

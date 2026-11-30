@@ -17,7 +17,7 @@ beforeEach(() => {
       body: [
         workspacePayload({
           id: 'AcmeWs01',
-          postalAddress: '',
+          postalAddress: null,
           mcpUrl: 'https://mcp.sphericon.test/',
           shortLinkLength: 30,
         }),

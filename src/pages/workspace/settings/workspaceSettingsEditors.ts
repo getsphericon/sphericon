@@ -29,6 +29,7 @@ import {
 import {
   confirmationEmailSchema,
   generalSchema,
+  generalUpdateSchema,
   linkIdentitySchema,
   retentionSchema,
   revenueSchema,
@@ -47,11 +48,21 @@ const ofWorkspace =
 export const GeneralEditForm = defineEditForm({
   editorId: 'workspaceGeneralEditor',
   schema: generalSchema,
+  updateSchema: generalUpdateSchema,
+  refusalField: (path) => path,
   Form: GeneralFields,
   getOptions: ofWorkspace(siteWorkspacesGetOptions),
-  update: withRevision(async ({ path, body, throwOnError }) =>
-    siteWorkspacesUpdate({ path: { workspaceId: path.workspaceId }, body, throwOnError }),
-  ),
+  update: withRevision(async ({ path, body, throwOnError }) => {
+    const { data } = await siteWorkspacesUpdate({
+      path: { workspaceId: path.workspaceId },
+      body,
+      throwOnError,
+    })
+    return {
+      data: data.workspace,
+      ...(body.postalAddress !== undefined && { warnings: data.warnings }),
+    }
+  }),
   operations: {},
   texts: (t) => ({
     editTitle: t(($) => $.settings.nav.general),

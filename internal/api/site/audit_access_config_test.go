@@ -79,7 +79,7 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), Name: "Acme Renamed", PostalAddress: siteapi.NewOptString("1 Main St")},
+		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), Name: "Acme Renamed", PostalAddress: siteapi.NewOptNilPostalAddressInput(siteapi.PostalAddressInput{Country: siteapi.NewOptString("IS"), Line1: siteapi.NewOptString("1 Main St")})},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
@@ -90,7 +90,7 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 	assert.Equal(t, events.ActorUser, e.Actor.Kind)
 	assert.Equal(t, "Acme Renamed", e.TargetName)
 	assert.Equal(t, map[string]any{"from": fixtures.AcmeName, "to": "Acme Renamed"}, e.Diff["name"])
-	assert.Contains(t, e.Diff, "postal_address")
+	assert.Contains(t, e.Diff, "postal_line1")
 }
 
 // Revoking a token is a bulk update by predicate; it still records one entry per row,

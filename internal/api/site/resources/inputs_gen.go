@@ -47,6 +47,7 @@ import (
 	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -1037,6 +1038,18 @@ func (c *InputsImpl) PersonalTokenCreate(source *site.SiteCreatePersonalTokenInp
 	}
 	return apitokensPersonalInput
 }
+func (c *InputsImpl) PostalAddress(source site.PostalAddressInput) postaladdress.Address {
+	var postaladdressAddress postaladdress.Address
+	postaladdressAddress.Country = stringIn(source.Country)
+	postaladdressAddress.Line1 = stringIn(source.Line1)
+	postaladdressAddress.Line2 = stringIn(source.Line2)
+	postaladdressAddress.Line3 = stringIn(source.Line3)
+	postaladdressAddress.Sublocality = stringIn(source.Sublocality)
+	postaladdressAddress.Locality = stringIn(source.Locality)
+	postaladdressAddress.Region = stringIn(source.Region)
+	postaladdressAddress.PostalCode = stringIn(source.PostalCode)
+	return postaladdressAddress
+}
 func (c *InputsImpl) ReAcceptances(source []site.SiteAcceptance) []consentrecords.ReAcceptance {
 	var consentrecordsReAcceptanceList []consentrecords.ReAcceptance
 	if source != nil {
@@ -1674,7 +1687,7 @@ func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) work
 	if source != nil {
 		workspaceviewUpdateInput.Revision = revisionIn((*source).Revision)
 		workspaceviewUpdateInput.Name = nameIn((*source).Name)
-		workspaceviewUpdateInput.PostalAddress = stringPtrIn((*source).PostalAddress)
+		workspaceviewUpdateInput.PostalAddress = postalAddressPatch(c, (*source).PostalAddress)
 	}
 	return workspaceviewUpdateInput
 }

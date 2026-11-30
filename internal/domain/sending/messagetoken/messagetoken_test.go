@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 )
 
 // msg7 is the message the tests' links name.
@@ -110,7 +111,7 @@ func TestRewriteWrapsLinksAndAddsPixelAndFooter(t *testing.T) {
 	out, err := tr.Rewrite(body, msg7, linktarget.Unsubscribe{
 		Channel: channels.Email,
 		Source:  "broadcasts", Destination: "x@y.test", WorkspaceID: fixtures.AcmeID, ContactID: 2, BroadcastID: 3,
-	}, "Acme Inc, 123 Main St, Springfield")
+	}, &postaladdress.Address{Country: "US", Line1: "123 Main St", Locality: "Springfield"})
 	require.NoError(t, err)
 
 	// http link routed through the click tracker, with the destination signed into the token.
@@ -129,7 +130,7 @@ func TestRewriteWrapsLinksAndAddsPixelAndFooter(t *testing.T) {
 	assert.Contains(t, out, "https://app.test/e/u/")
 	assert.Contains(t, strings.ToLower(out), "unsubscribe")
 	// CAN-SPAM: the workspace's physical postal address rides in the footer.
-	assert.Contains(t, out, "Acme Inc, 123 Main St, Springfield")
+	assert.Contains(t, out, "123 Main St")
 }
 
 // The click tracker changes the href of a tracked link and nothing else: every other byte of the
@@ -196,14 +197,15 @@ func TestUnsubscribeFooterPostalAddress(t *testing.T) {
 	target := linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "x@y.test", WorkspaceID: fixtures.AcmeID}
 
 	// Empty address: the footer renders the unsubscribe line only (non-gating).
-	bare, err := tr.UnsubscribeFooter(target, "")
+	bare, err := tr.UnsubscribeFooter(target, nil)
 	require.NoError(t, err)
-	assert.Contains(t, strings.ToLower(bare), "unsubscribe")
+	assert.Contains(t, strings.ToLower(bare), "unsubscribe</a>.</p>")
 
-	// A multi-line address is HTML-escaped and its newlines become <br>.
-	withAddr, err := tr.UnsubscribeFooter(target, "Acme <Inc>\n123 Main St")
+	// The sender fields are plain text in the US layout.
+	withAddr, err := tr.UnsubscribeFooter(target, &postaladdress.Address{Country: "US", Line1: "Acme <Inc>", Line2: "123 Main St"})
 	require.NoError(t, err)
-	assert.Contains(t, withAddr, "Acme &lt;Inc&gt;<br>123 Main St")
+	assert.Contains(t, withAddr, "Acme &lt;Inc&gt;")
+	assert.Contains(t, withAddr, "United States")
 }
 
 // A JWT secret rotation: a link mailed before it still verifies while the old secret is the

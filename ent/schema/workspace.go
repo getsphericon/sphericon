@@ -82,17 +82,15 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			NotEmpty(),
-		// Physical postal address printed in the marketing email footer, as
-		// CAN-SPAM 15 U.S.C. §7704(a)(5) requires of every commercial message.
-		// Freeform so it carries the legal sender name + address on one field
-		// (the "one powerful primitive" convention). Optional and non-gating for
-		// now: a workspace can still send without it — whether an empty address
-		// should hard-block marketing sends (like the verified-domain gate) is a
-		// separate send-path ADR. Transactional mail (ADR 0005) is exempt and
-		// never renders this footer.
-		field.String("postal_address").
-			Optional().
-			Default(""),
+		// Structured Postal address (ADR 0183), absent as a whole.
+		field.String("postal_country").Optional().Nillable().NotEmpty(),
+		field.String("postal_line1").Optional().Nillable().NotEmpty(),
+		field.String("postal_line2").Optional().Nillable().NotEmpty(),
+		field.String("postal_line3").Optional().Nillable().NotEmpty(),
+		field.String("postal_sublocality").Optional().Nillable().NotEmpty(),
+		field.String("postal_locality").Optional().Nillable().NotEmpty(),
+		field.String("postal_region").Optional().Nillable().NotEmpty(),
+		field.String("postal_postal_code").Optional().Nillable().NotEmpty(),
 		// Workspace suspension (ADR 0007): a reversible freeze of ALL outbound sending
 		// for reputation protection. Set => every Outbound send returns a Hold. Login,
 		// reads and /collect keep working. Attribution records who set it (the
@@ -293,6 +291,8 @@ func (Workspace) Edges() []ent.Edge {
 // only a Staff member.
 func workspaceTable() entsql.Annotation {
 	a := TableWithEnumChecks("workspaces", Workspace{}.Fields())
+	a.Checks["workspaces_postal_address_check"] = "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL AND postal_line1 ~ '[^[:space:]]') OR " +
+		"(postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)"
 	a.Checks["workspaces_suspension_check"] = "(suspended_at IS NULL) = (suspended_by_kind IS NULL)" +
 		" AND (suspended_at IS NULL) = (suspension_reason IS NULL)" +
 		" AND COALESCE(suspended_by_kind = 'staff', false) = (suspended_by_id IS NOT NULL)"

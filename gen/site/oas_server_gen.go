@@ -1074,6 +1074,18 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/personal-tokens
 	SitePersonalTokensList(ctx context.Context, params SitePersonalTokensListParams) ([]SitePersonalTokenResource, error)
+	// SitePostalAddressFormatsGet implements SitePostalAddressFormats_get operation.
+	//
+	// The chosen country's Postal address format. An unknown country answers 404.
+	//
+	// GET /postal-address-formats/{country}
+	SitePostalAddressFormatsGet(ctx context.Context, params SitePostalAddressFormatsGetParams) (*PostalAddressFormat, error)
+	// SitePostalAddressFormatsListCountries implements SitePostalAddressFormats_listCountries operation.
+	//
+	// The countries available for a Postal address.
+	//
+	// GET /postal-address-formats
+	SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error)
 	// SitePresetsList implements SitePresets_list operation.
 	//
 	// List the Presets the Instance offers, with the params schema of each.
@@ -1810,7 +1822,7 @@ type Handler interface {
 	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 	//
 	// PUT /workspaces/{workspaceId}
-	SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
 	// SiteWorkspacesUpdateConfirmationEmail implements SiteWorkspaces_updateConfirmationEmail operation.
 	//
 	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified

@@ -29,7 +29,7 @@ const workspace = (workspaceId: string) =>
     id: workspaceId,
     name: workspaceId,
     collectKey: 'omck',
-    postalAddress: '',
+    postalAddress: null,
   })
 
 // The guards read the signed-in user and then the workspaces list. The setup signs a user in by

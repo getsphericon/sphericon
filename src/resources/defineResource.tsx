@@ -1,11 +1,16 @@
 import { Fieldset, Modal, Stack, Title } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import type { QueryKey, UseMutationOptions, UseSuspenseQueryOptions } from '@tanstack/react-query'
+import type {
+  QueryClient,
+  QueryKey,
+  UseMutationOptions,
+  UseSuspenseQueryOptions,
+} from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
 import type { NavigateOptions } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -22,7 +27,7 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { resourceEditorAdapter } from './resourceEditor.ts'
-import type { ResourceOperation, ResourceUpdate } from './resourceEditor.ts'
+import type { ResourceOperation, ResourceUpdate, SaveWarnings } from './resourceEditor.ts'
 import type { ResourceFormSchema, ResourceValues } from './resourceFormSchema.ts'
 import { useSchemaForm } from './schemaForm.ts'
 import type { SchemaForm } from './schemaForm.ts'
@@ -47,6 +52,9 @@ export interface ResourceFormProps<TPayload, TValues extends object, TResource =
   // place on its fields; null once a write is accepted.
   stored?: TResource
   failure?: unknown
+  // The last successful update's field warnings, with the saved values they describe.
+  saveWarnings?: SaveWarnings<TResource> | undefined
+  clearWarnings?: (() => void) | undefined
 }
 
 // The strings of an edit: its title, the toast of a Save, and the titles of a failed load and Save.
@@ -287,6 +295,11 @@ export type EditDescription<
 > & {
   texts: (t: TFunction) => EditTexts
   editorId: string
+  // A form whose constraints depend on the stored resource or a fetched field format.
+  updateSchema?: (
+    stored: TResource,
+    client: QueryClient,
+  ) => ResourceFormSchema<TPayload, TValues>['update']
   // The form's values of a stored resource, when they are not its payload's fields.
   valuesOf?: (loaded: TResource) => TValues
   // Given, a refused Save shows each refusal of a field under the form's field this names for its
@@ -307,15 +320,20 @@ export function defineEditForm<
   TOperation extends string,
 >(resource: EditDescription<TPayload, TValues, TResource, TError, TGetKey, TOperation>) {
   const { operations, refusalField } = resource
-  const adapter = resourceEditorAdapter({
-    id: resource.editorId,
-    schema: resource.schema,
-    editedValues: resource.editedValues,
-    valuesOf: resource.valuesOf,
-    update: resource.update,
-    operations,
-  })
-  const editorSession = defineEditorSession(adapter)
+  const updateSchema = (stored: TResource, client: QueryClient) =>
+    resource.updateSchema?.(stored, client) ?? resource.schema.update
+  const editorFor = (client: QueryClient) => {
+    const adapter = resourceEditorAdapter({
+      id: resource.editorId,
+      schema: resource.schema,
+      updateSchema: (stored: TResource) => updateSchema(stored, client),
+      editedValues: resource.editedValues,
+      valuesOf: resource.valuesOf,
+      update: resource.update,
+      operations,
+    })
+    return { adapter, editorSession: defineEditorSession(adapter) }
+  }
 
   // Mounted only once the resource is loaded, so the form is created with the hydrated values
   // (the schema's encode direction) and never renders blank. It is keyed by resource id by the
@@ -347,11 +365,17 @@ export function defineEditForm<
   }) {
     const { t } = useTranslation()
     const texts = resource.texts(t)
+    const [saveWarnings, setSaveWarnings] = useState<SaveWarnings<TResource>>()
     const [failure, setFailure] = useState<unknown>(null)
 
     const path = { workspaceId, id }
     // The values the session opens with, the same the form starts from.
-    const form = useSchemaForm(resource.schema.update, adapter.open({ path, resource: loaded }))
+    const queryClient = useQueryClient()
+    const { adapter, editorSession } = useMemo(() => editorFor(queryClient), [queryClient])
+    const form = useSchemaForm(
+      updateSchema(loaded, queryClient),
+      adapter.open({ path, resource: loaded }),
+    )
     const toasts = useEditorEffects<TResource, TOperation>(
       resource.getOptions({ path }).queryKey,
       (operation) =>
@@ -391,7 +415,7 @@ export function defineEditForm<
       reload,
       overwrite,
     } = useEditorSession(adapter, editorSession, {
-      subject: { path, resource: loaded },
+      subject: { path, resource: loaded, onWarnings: setSaveWarnings },
       editor: {
         read: () => form.getValues(),
         // A changed field's error goes with its old value (clearInputErrorOnChange).
@@ -403,7 +427,6 @@ export function defineEditForm<
     })
 
     // The resource as stored now, read again for the changed notice's two actions.
-    const queryClient = useQueryClient()
     const stored = async (then: (resource: TResource) => unknown) => {
       const { queryKey } = resource.getOptions({ path })
       await queryClient.refetchQueries({ queryKey, exact: true }, { throwOnError: true })
@@ -456,6 +479,7 @@ export function defineEditForm<
             }}
             stored={session.context.resource}
             failure={failure}
+            {...(saveWarnings && { saveWarnings, clearWarnings: () => setSaveWarnings(undefined) })}
             {...(onCancel && { onCancel })}
           />
         </Fieldset>

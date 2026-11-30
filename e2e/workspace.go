@@ -132,21 +132,17 @@ func (w *Workspace) Ready() *Workspace {
 	w.t.Helper()
 	w.CreateMailpitIntegration()
 	w.AddVerifiedSendingDomain()
-	w.SetPostalAddress(PostalAddress)
+	w.SetPostalAddress(siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("1 E2E Street"), Locality: siteapi.NewOptString("Testville"), PostalCode: siteapi.NewOptString("12345")})
 	return w
 }
 
-// PostalAddress is the address Ready gives a Workspace, which every marketing email's footer
-// carries.
-const PostalAddress = "1 E2E Street\nTestville"
-
 // SetPostalAddress saves the Workspace's postal address as its owner does in the settings: only a
 // person sets it, so the step goes through the SPA's API.
-func (w *Workspace) SetPostalAddress(address string) {
+func (w *Workspace) SetPostalAddress(address siteapi.PostalAddressInput) {
 	w.t.Helper()
 	read := w.readWorkspace()
 	_, err := w.site.SiteWorkspacesUpdate(w.t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: read.Revision, Name: siteapi.Name(read.Name), PostalAddress: siteapi.NewOptString(address),
+		Revision: read.Revision, Name: siteapi.Name(read.Name), PostalAddress: siteapi.NewOptNilPostalAddressInput(address),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set the postal address")
 }

@@ -12,6 +12,8 @@ import (
 // marketing email is armed, as a test that puts a row into a state at a chosen moment does.
 func (env *TestEnv) ClearPostalAddress(tb testing.TB, workspaceID int64) {
 	tb.Helper()
-	err := env.DB.Workspace.UpdateOneID(workspaceID).SetPostalAddress("").Exec(tb.Context())
+	err := env.DB.Workspace.UpdateOneID(workspaceID).
+		ClearPostalCountry().ClearPostalLine1().ClearPostalLine2().ClearPostalLine3().
+		ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode().Exec(tb.Context())
 	require.NoError(tb, err)
 }

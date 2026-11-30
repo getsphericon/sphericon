@@ -25,8 +25,8 @@ func TestSiteWorkspacesUpdateRenames(t *testing.T) {
 		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, string(fixtures.AcmePublicID))), Name: "Acme Inc"},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.Equal(t, "Acme Inc", updated.Name)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), updated.ID, "the Workspace id is immutable")
+	assert.Equal(t, "Acme Inc", updated.Workspace.Name)
+	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), updated.Workspace.ID, "the Workspace id is immutable")
 
 	// The change is reflected in the list.
 	list, err := c.SiteWorkspacesList(ctx)
@@ -47,8 +47,8 @@ func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	require.Len(t, updated.Holds, 1)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, updated.Holds[0].Key)
+	require.Len(t, updated.Workspace.Holds, 1)
+	assert.Equal(t, fixtures.HoldAcmeLapsedKey, updated.Workspace.Holds[0].Key)
 }
 
 func TestSiteWorkspacesUpdateNotOwned(t *testing.T) {
@@ -223,7 +223,7 @@ func TestSiteWorkspacesUpdateIsForOwnerAndAdminOnly(t *testing.T) {
 	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechAdminAdaEmail} {
 		renamed, err := env.SiteActor(t, email).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, string(params.WorkspaceId))), Name: siteapi.Name("Initech " + email)}, params)
 		require.NoError(t, err)
-		assert.Equal(t, siteapi.WorkspaceId(fixtures.InitechPublicID), renamed.ID)
+		assert.Equal(t, siteapi.WorkspaceId(fixtures.InitechPublicID), renamed.Workspace.ID)
 	}
 
 	_, err := env.SiteActor(t, fixtures.InitechMemberMaxEmail).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, string(params.WorkspaceId))), Name: "Mine now"}, params)

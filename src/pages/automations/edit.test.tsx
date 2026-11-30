@@ -430,7 +430,7 @@ test('saving sends the exit events added on the canvas, less the one removed', a
 })
 
 // The Workspace the builder edits in, with no postal address yet (ADR 0156).
-const NO_ADDRESS = workspace({ postalAddress: '' })
+const NO_ADDRESS = workspace({ postalAddress: null })
 
 test('an email step on the canvas shows the missing postal address with a link to the setting', async () => {
   const { screen } = await renderEditor(

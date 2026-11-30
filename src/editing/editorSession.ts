@@ -59,7 +59,7 @@ export interface EditorAdapter<
   reopen?: (resource: TResource) => TContent
   fingerprint: (content: TContent) => string
   // The submission Save sends, captured before any asynchronous work; null refuses invalid content.
-  submit: (content: TContent) => TSubmission | null
+  submit: (content: TContent, stored: TResource) => TSubmission | null
   // `revision` is the base the edit was made on, for a resource that has one.
   save: (call: {
     subject: TSubject

@@ -24,6 +24,15 @@ model SiteWorkspaceHold {
   actionUrl: string | null;
 }
 
+/** The saved Workspace and any advice about the submitted settings. */
+model SiteWorkspaceUpdateResult {
+  /** The Workspace after the successful save. */
+  workspace: SiteWorkspaceResource;
+
+  /** Localized advisory messages keyed by the submitted field path. */
+  warnings: Record<string>;
+}
+
 /** Workspace the current user belongs to */
 @resource("workspaces")
 @segment("workspaces")
@@ -40,9 +49,9 @@ model SiteWorkspaceResource {
   collectKey: string;
 
   /** Physical postal address printed in the marketing email footer (CAN-SPAM
-   * 15 U.S.C. §7704(a)(5)). Empty until the workspace sets one; while it is empty, marketing email
+   * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156). */
-  postalAddress: string;
+  postalAddress: PostalAddress | null;
 
   /** The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it. */
@@ -158,6 +167,9 @@ model SiteAccountLinkResource {
   expiresAt: Timestamp;
 }
 
+/** A replacement postal address. Its country determines the required fields. */
+model PostalAddressInput is OptionalProperties<PostalAddress>;
+
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
 model SiteUpdateWorkspaceInput {
   /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
@@ -166,11 +178,9 @@ model SiteUpdateWorkspaceInput {
   /** New display name */
   name: Name;
 
-  /** Physical postal address for the marketing email footer (CAN-SPAM): free text over several
-   * lines, trimmed. Omit to leave it unchanged; send an empty string to clear it. Clearing it is a
-   * 409 naming them in `usedBy` while an email Broadcast is scheduled or sending or an Automation
-   * still sends email (ADR 0156). */
-  postalAddress?: string;
+  /** Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
+   * while marketing email is armed is refused (ADR 0156). */
+  postalAddress?: PostalAddressInput | null;
 }
 
 /** Turn confirmed opt-in on or off (ADR 0013) */
@@ -508,7 +518,7 @@ namespace SiteWorkspaces {
   op update(
     @path workspaceId: WorkspaceId,
     @body body: SiteUpdateWorkspaceInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteWorkspaceUpdateResult | Problem;
 
   /** Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:
    * neither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for

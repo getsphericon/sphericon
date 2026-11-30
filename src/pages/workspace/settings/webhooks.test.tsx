@@ -13,7 +13,7 @@ import { worker } from '../../../test/worker.ts'
 import { WebhooksPage } from './webhooks.tsx'
 
 const workspace: SiteWorkspaceResource = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
   permissions: ['webhooks:manage'],
 })
 

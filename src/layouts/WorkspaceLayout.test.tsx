@@ -33,7 +33,7 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
   workspacePayload({
     id: 'AcmeWs01',
     collectKey: 'ck',
-    postalAddress: '',
+    postalAddress: null,
     role: 'member',
     ...over,
   })

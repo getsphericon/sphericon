@@ -1096,6 +1096,18 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/personal-tokens
 	SitePersonalTokensList(ctx context.Context, params SitePersonalTokensListParams) ([]SitePersonalTokenResource, error)
+	// SitePostalAddressFormatsGet invokes SitePostalAddressFormats_get operation.
+	//
+	// The chosen country's Postal address format. An unknown country answers 404.
+	//
+	// GET /postal-address-formats/{country}
+	SitePostalAddressFormatsGet(ctx context.Context, params SitePostalAddressFormatsGetParams) (*PostalAddressFormat, error)
+	// SitePostalAddressFormatsListCountries invokes SitePostalAddressFormats_listCountries operation.
+	//
+	// The countries available for a Postal address.
+	//
+	// GET /postal-address-formats
+	SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error)
 	// SitePresetsList invokes SitePresets_list operation.
 	//
 	// List the Presets the Instance offers, with the params schema of each.
@@ -1832,7 +1844,7 @@ type Invoker interface {
 	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 	//
 	// PUT /workspaces/{workspaceId}
-	SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
 	// SiteWorkspacesUpdateConfirmationEmail invokes SiteWorkspaces_updateConfirmationEmail operation.
 	//
 	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
@@ -22878,6 +22890,253 @@ func (c *Client) sendSitePersonalTokensList(ctx context.Context, params SitePers
 	return result, nil
 }
 
+// SitePostalAddressFormatsGet invokes SitePostalAddressFormats_get operation.
+//
+// The chosen country's Postal address format. An unknown country answers 404.
+//
+// GET /postal-address-formats/{country}
+func (c *Client) SitePostalAddressFormatsGet(ctx context.Context, params SitePostalAddressFormatsGetParams) (*PostalAddressFormat, error) {
+	res, err := c.sendSitePostalAddressFormatsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePostalAddressFormatsGet(ctx context.Context, params SitePostalAddressFormatsGetParams) (res *PostalAddressFormat, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePostalAddressFormats_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/postal-address-formats/{country}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePostalAddressFormatsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/postal-address-formats/"
+	{
+		// Encode "country" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "country",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Country); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SitePostalAddressFormatsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePostalAddressFormatsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePostalAddressFormatsListCountries invokes SitePostalAddressFormats_listCountries operation.
+//
+// The countries available for a Postal address.
+//
+// GET /postal-address-formats
+func (c *Client) SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error) {
+	res, err := c.sendSitePostalAddressFormatsListCountries(ctx)
+	return res, err
+}
+
+func (c *Client) sendSitePostalAddressFormatsListCountries(ctx context.Context) (res *PostalAddressCountries, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePostalAddressFormats_listCountries"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/postal-address-formats"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePostalAddressFormatsListCountriesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/postal-address-formats"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SitePostalAddressFormatsListCountriesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePostalAddressFormatsListCountriesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SitePresetsList invokes SitePresets_list operation.
 //
 // List the Presets the Instance offers, with the params schema of each.
@@ -37537,12 +37796,12 @@ func (c *Client) sendSiteWorkspacesSetTimezone(ctx context.Context, request *Sit
 // Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
 //
 // PUT /workspaces/{workspaceId}
-func (c *Client) SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error) {
 	res, err := c.sendSiteWorkspacesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (res *SiteWorkspaceUpdateResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

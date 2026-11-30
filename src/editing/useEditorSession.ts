@@ -122,10 +122,11 @@ export function useEditorSession<
   // `review` shows the page's own refusals (validation, a warning) and may hold the Save back.
   const save = useCallback(
     async (review: (submission: TSubmission | null) => boolean): Promise<EditorOutcome> => {
-      if (!actor.getSnapshot().matches('idle')) {
+      const state = actor.getSnapshot()
+      if (!state.matches('idle')) {
         return 'busy'
       }
-      const submission = adapter.submit(latest.current.editor.read())
+      const submission = adapter.submit(latest.current.editor.read(), state.context.resource)
       const accepted = review(submission)
       if (!submission || !accepted) {
         return 'error'
@@ -152,7 +153,7 @@ export function useEditorSession<
       if (!actor.getSnapshot().matches('idle')) {
         return 'busy'
       }
-      const submission = adapter.submit(latest.current.editor.read())
+      const submission = adapter.submit(latest.current.editor.read(), stored)
       if (!submission) {
         return 'error'
       }

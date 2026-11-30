@@ -2790,9 +2790,19 @@ export default interface Resources {
         "title": "Personal tokens",
         "user": "Member"
       },
-      "postalAddressDescription": "Shown in the footer of every marketing email, which can't be scheduled, sent or published without it. US law (CAN-SPAM) requires a valid physical postal address; a PO box will do. It can't be cleared while marketing email is scheduled or an automation sends email.",
+      "postalAddressClear": "Clear postal address",
+      "postalAddressCountry": "Country",
+      "postalAddressDescription": "Choose a country to enter your mailing address. Marketing email requires this address and includes it in the footer.",
+      "postalAddressFields": {
+        "line1": "Address line 1",
+        "line2": "Address line 2",
+        "line3": "Address line 3",
+        "locality": "City or locality",
+        "postalCode": "Postal code",
+        "region": "State or region",
+        "sublocality": "District"
+      },
       "postalAddressLabel": "Postal address",
-      "postalAddressPlaceholder": "Acme Inc, 123 Main St, Springfield, IL 62704, USA",
       "privacy": {
         "capturedMessages": "Captured messages: {{n, number}}",
         "contactHeld": "Contact: held",

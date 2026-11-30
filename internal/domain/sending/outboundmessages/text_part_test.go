@@ -72,6 +72,7 @@ func TestTrackedMarketingTextPartCarriesTrackedLinksUnsubscribeAndAddress(t *tes
 	assert.Equal(t, 1, unsubscribeLinks, "the unsubscribe link, once")
 	assert.Contains(t, msg.Text, "1 Umbrella Plaza")
 	assert.Equal(t, 1, addresses, "the postal address, once")
+	assert.Contains(t, msg.Text, "1 Umbrella Plaza\r\nRaccoon City, IL 62701\r\nUnited States")
 }
 
 func TestUntrackedMarketingTextPartCarriesUnsubscribeAndAddress(t *testing.T) {
@@ -84,6 +85,7 @@ func TestUntrackedMarketingTextPartCarriesUnsubscribeAndAddress(t *testing.T) {
 	addresses := strings.Count(msg.Text, "Raccoon City")
 	assert.Equal(t, 1, unsubscribeLinks, "the unsubscribe link, once")
 	assert.Equal(t, 1, addresses, "the postal address, once")
+	assert.Contains(t, msg.Text, "1 Umbrella Plaza\r\nRaccoon City, IL 62701\r\nUnited States")
 }
 
 func transactionalRequest(key string, track bool) outboundmessages.Request {

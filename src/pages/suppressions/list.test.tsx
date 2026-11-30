@@ -25,7 +25,7 @@ beforeEach(() => {
     handleSiteWorkspacesList({
       body: [
         workspacePayload({
-          postalAddress: '',
+          postalAddress: null,
           permissions: ['suppressions:manage'],
           role: 'member',
         }),

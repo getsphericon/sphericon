@@ -30,7 +30,7 @@ vi.mock('file-saver', () => ({
 const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: 'TestWs01' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
-  postalAddress: '',
+  postalAddress: null,
   permissions: ['contacts:erase'],
   mcpUrl: 'https://mcp.sphericon.test/',
 })

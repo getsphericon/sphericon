@@ -17952,6 +17952,86 @@ func decodeSitePersonalTokensListParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
+// SitePostalAddressFormatsGetParams is parameters of SitePostalAddressFormats_get operation.
+type SitePostalAddressFormatsGetParams struct {
+	Country CountryCode
+}
+
+func unpackSitePostalAddressFormatsGetParams(packed middleware.Parameters) (params SitePostalAddressFormatsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "country",
+			In:   "path",
+		}
+		params.Country = packed[key].(CountryCode)
+	}
+	return params
+}
+
+func decodeSitePostalAddressFormatsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePostalAddressFormatsGetParams, _ error) {
+	// Decode path: country.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "country",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotCountryVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCountryVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Country = CountryCode(paramsDotCountryVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.Country.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "country",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SitePublicConfirmationsPerformParams is parameters of SitePublicConfirmations_perform operation.
 type SitePublicConfirmationsPerformParams struct {
 	Token string

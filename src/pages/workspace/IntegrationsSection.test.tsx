@@ -39,7 +39,7 @@ const smtp = emailIntegration(testId(1), 'Primary SMTP', {
 // The Workspace as the signed-in User sees it: writing Integrations needs integrations:manage.
 const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
-    postalAddress: '',
+    postalAddress: null,
     permissions,
     role: 'member',
   })
