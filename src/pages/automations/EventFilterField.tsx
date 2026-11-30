@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { filterOf, filterText } from './definition.ts'
 
@@ -22,11 +23,14 @@ export function EventFilterField({
   const [initial] = useState(() => filterOf(text) ?? emptyGroup)
 
   return (
-    <EventFilterBuilder
-      workspaceId={workspaceId}
-      action={action}
-      initialValue={initial}
-      onChange={(draft) => onChange(filterText(draft))}
-    />
+    <>
+      <WeakOpenWarning test={{ action }} />
+      <EventFilterBuilder
+        workspaceId={workspaceId}
+        action={action}
+        initialValue={initial}
+        onChange={(draft) => onChange(filterText(draft))}
+      />
+    </>
   )
 }

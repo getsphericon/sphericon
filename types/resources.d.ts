@@ -952,6 +952,7 @@ export default interface Resources {
         "denied": "denied",
         "granted": "granted"
       },
+      "weakOpenWarning": "Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.",
       "withinLast": "within the last (days)"
     },
     "confirmEmailChange": {

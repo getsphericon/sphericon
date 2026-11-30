@@ -653,3 +653,30 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
       },
     ])
 })
+
+test.each([
+  ['email.opened', 1],
+  ['email.clicked', 0],
+] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
+  const condition: RuleCondition = {
+    ...EMPTY_CONDITION,
+    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+  }
+  const stored = {
+    ...STORED,
+    draft: { number: 1, triggerEvents: ['signed_up'], condition, actions: [] },
+  }
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
+    handleSiteRulesGet({ body: stored }),
+    handleSiteRulesUpdate(recording(bodies, stored)),
+  )
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
+  const warning = screen.getByText(/clicks are a stronger signal/i)
+  await expect.poll(() => warning.elements()).toHaveLength(warnings)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
+})

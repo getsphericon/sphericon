@@ -16,6 +16,7 @@ import {
   eventPresets,
   reachesPastKept,
   subjectless,
+  testsOpen,
   toCondition,
   toDraft,
   toQuery,
@@ -543,4 +544,31 @@ test('an event test counts only the Events kept when it has no window or a longe
   expect(
     reachesPastKept({ action: 'purchase', withinDays: undefined, keptDays: 0, keptActions: [] }),
   ).toBe(false)
+})
+
+test.each([
+  ['email.opened', true],
+  ['email.clicked', false],
+  ['order.placed', false],
+] as const)('a matcher and a nested Condition on %s test an open: %s', (action, open) => {
+  expect(testsOpen({ action })).toBe(open)
+  expect(
+    testsOpen({
+      ...emptyGroup,
+      entries: [
+        {
+          ...emptyGroup,
+          not: true,
+          entries: [{ kind: 'event', action, operator: 'atMost', times: 0 }],
+        },
+      ],
+    }),
+  ).toBe(open)
+})
+
+test.each(['opened', 'clicked'] as const)('a Branch or Wait testing a message %s', (engagement) => {
+  expect(testsOpen({ kind: 'stepMessage', step: 'welcome', engagement })).toBe(
+    engagement === 'opened',
+  )
+  expect(testsOpen({ kind: 'message', engagement })).toBe(engagement === 'opened')
 })
