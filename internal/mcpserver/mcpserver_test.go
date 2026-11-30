@@ -61,7 +61,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 // lock") are listed only for a token that also carries mcp:send.
 var (
 	readTools = []string{
-		"automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
+		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
 		"captured_messages_get", "captured_messages_list", "contacts_get", "contacts_list", "custom_fields_list",
 		"email_schema", "engagement_tracking_get_for_contact", "enrollments_get", "enrollments_list", "events_actions_list",

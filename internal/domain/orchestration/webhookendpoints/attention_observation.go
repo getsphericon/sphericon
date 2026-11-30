@@ -5,7 +5,13 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+)
+
+var _ = db.Declare(
+	db.Fault("attentionbaseline_workspace_id", "RecordAttention establishes the first baseline under the Workspace lock"),
+	db.Fault("attentionitem_workspace_id_kind_object_type_object_id", "RecordAttention inserts each newly blocked identity once under the Workspace lock"),
 )
 
 // attentionIdentity distinguishes items by the kind and the object they describe.
