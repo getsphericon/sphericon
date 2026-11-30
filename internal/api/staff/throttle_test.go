@@ -75,10 +75,9 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 	h := throttledHarness(t, 0)
 	h.failPasswords(t, fixtures.StaffAlsoCustomerEmail, loginFailures)
 
-	rows, err := h.env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.StaffAlsoCustomerEmail)).All(t.Context())
+	attempt, err := h.env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.StaffAlsoCustomerEmail)).Only(t.Context())
 	require.NoError(t, err)
-	require.Len(t, rows, 1)
-	assert.Equal(t, authattempt.KindStaffLogin, rows[0].Kind)
+	assert.Equal(t, authattempt.KindStaffLogin, attempt.Kind)
 
 	rec := post(t, h.env.Server, "/site/auth/login",
 		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)

@@ -29,10 +29,9 @@ func TestAnAddressInAnotherCaseIsTheSameAccount(t *testing.T) {
 	})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	users, err := env.DB.User.Query().Where(entuser.EmailEqualFold("grace@example.com")).All(t.Context())
+	existing, err := env.DB.User.Query().Where(entuser.EmailEqualFold("grace@example.com")).Only(t.Context())
 	require.NoError(t, err)
-	require.Len(t, users, 1)
-	assert.Equal(t, "grace@example.com", users[0].Email)
+	assert.Equal(t, "grace@example.com", existing.Email)
 	assert.Equal(t, http.StatusOK, loginStatus(t, env, "GRACE@example.com", "grace-password-1"))
 }
 

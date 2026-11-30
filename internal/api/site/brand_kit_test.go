@@ -74,13 +74,12 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.VandelayID)
-	before := s.EmailTemplate().Query().CountX(ctx)
+	before := s.EmailTemplate().Query().IDsX(ctx)
 	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
 
 	saveBrandKit(t, c, fixtures.VandelayPublicID, brandKitInput())
 
 	starters := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).Order(ent.Asc(emailtemplate.FieldID)).AllX(ctx)
-	require.Len(t, starters, 4)
 	names := make([]string, 0, len(starters))
 	for _, tpl := range starters {
 		names = append(names, tpl.Name)
@@ -93,16 +92,17 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 		assert.Contains(t, string(tpl.Doc), "Vandelay Industries, 1 Main St", "%s carries the footer", tpl.Name)
 		assert.NotContains(t, string(tpl.Doc), "example.com\"", "%s links no button to a placeholder", tpl.Name)
 	}
-	welcome := lo.Filter(starters, func(tpl *ent.EmailTemplate, _ int) bool { return tpl.Name == "Welcome" })
-	require.Len(t, welcome, 1)
-	assert.Contains(t, string(welcome[0].Doc), `"href": "https://vandelay.industries/shop"`, "the button links to the Brand kit's website")
-	assert.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
+	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
+	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
+	assert.Contains(t, string(welcome.Doc), `"href": "https://vandelay.industries/shop"`, "the button links to the Brand kit's website")
 
 	changed := brandKitInput()
 	changed.AccentColor = "#00aa00"
 	saveBrandKit(t, c, fixtures.VandelayPublicID, changed)
 
-	assert.Equal(t, before+4, s.EmailTemplate().Query().CountX(ctx), "a later save makes no Template")
+	starterIDs := lo.Map(starters, func(tpl *ent.EmailTemplate, _ int) int64 { return tpl.ID })
+	after := s.EmailTemplate().Query().IDsX(ctx)
+	assert.ElementsMatch(t, append(before, starterIDs...), after, "a later save makes no Template")
 	assert.Equal(t, "#00aa00", getBrandKit(t, c, fixtures.VandelayPublicID).AccentColor)
 	for _, tpl := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx) {
 		assert.NotContains(t, string(tpl.Doc), "#00aa00", "the starters keep the brand they were made in")
@@ -132,11 +132,12 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
-	before := s.EmailTemplate().Query().AllX(ctx)
+	before := s.EmailTemplate().Query().IDsX(ctx)
 
 	made, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: fixtures.InitechPublicID})
 	require.NoError(t, err)
-	require.Len(t, made, 4)
+	names := lo.Map(made, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
+	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
 	for _, tpl := range made {
 		stored, err := s.EmailTemplate().Get(ctx, int64(tpl.ID))
 		require.NoError(t, err)
@@ -144,17 +145,23 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 		assert.Contains(t, doc, "#fafafa", "made in Initech's brand")
 		assert.Contains(t, doc, "Initech, 4120 Freidrich Lane")
 	}
-	buttons := lo.Filter(made, func(tpl siteapi.SiteEmailTemplateResource, _ int) bool { return tpl.Name == "One button" })
-	require.Len(t, buttons, 1)
-	button, err := s.EmailTemplate().Get(ctx, int64(buttons[0].ID))
+	buttonTemplate, found := lo.Find(made, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "One button" })
+	require.True(t, found)
+	button, err := s.EmailTemplate().Get(ctx, int64(buttonTemplate.ID))
 	require.NoError(t, err)
 	assert.Contains(t, string(button.Doc), `"href": "https://www.initech.test"`, "the button links to the saved Brand kit's website")
-	assert.Len(t, s.EmailTemplate().Query().AllX(ctx), len(before)+4)
+	idsOf := func(tpl siteapi.SiteEmailTemplateResource, _ int) int64 { return int64(tpl.ID) }
+	expected := append(before, lo.Map(made, idsOf)...)
+	storedIDs := s.EmailTemplate().Query().IDsX(ctx)
+	assert.ElementsMatch(t, expected, storedIDs)
 
 	// Recreating again adds another set and still rewrites nothing.
-	_, err = c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: fixtures.InitechPublicID})
+	additional, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: fixtures.InitechPublicID})
 	require.NoError(t, err)
-	assert.Len(t, s.EmailTemplate().Query().AllX(ctx), len(before)+8)
+	moreNames := lo.Map(additional, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
+	assert.ElementsMatch(t, names, moreNames)
+	storedIDs = s.EmailTemplate().Query().IDsX(ctx)
+	assert.ElementsMatch(t, append(expected, lo.Map(additional, idsOf)...), storedIDs)
 }
 
 func TestSiteBrandKitRecreateNeedsASavedBrandKit(t *testing.T) {

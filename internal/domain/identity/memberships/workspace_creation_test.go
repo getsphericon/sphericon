@@ -36,12 +36,11 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 
 	assert.Equal(t, "Second Brand", ws.Name)
 	assert.Equal(t, 500, lo.FromPtr(ws.SendCap), "the Workspace starts with the Send cap it is handed")
-	members, err := env.DB.Membership.Query().Where(membership.WorkspaceID(ws.ID)).All(ctx)
+	member, err := env.DB.Membership.Query().Where(membership.WorkspaceID(ws.ID)).Only(ctx)
 	require.NoError(t, err)
-	require.Len(t, members, 1)
-	assert.EqualValues(t, fixtures.UmbrellaOwnerRitaID, members[0].UserID)
-	assert.Equal(t, membership.RoleOwner, members[0].Role)
-	assert.Equal(t, membership.SourceCreator, members[0].Source)
+	assert.EqualValues(t, fixtures.UmbrellaOwnerRitaID, member.UserID)
+	assert.Equal(t, membership.RoleOwner, member.Role)
+	assert.Equal(t, membership.SourceCreator, member.Source)
 
 	entry, err := env.DB.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(ws.ID), auditentry.Action(events.ActionWorkspaceCreate)).Only(ctx)
