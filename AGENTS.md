@@ -187,7 +187,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish
-  ("заливай", "завершай", "land it"): use the direct push above for documentation and simple one-file fixes. For a pull request, run
+  (for example, "land it"): use the direct push above for documentation and simple one-file fixes. For a pull request, run
   `mise run land`, then `mise run pr:wait -- --merge` in the background and wait for it to exit. It
   waits for CI, prints only the red checks with their failed logs, and squashes once every check
   passed. The ruleset merges only a pull request that holds the latest `main`, so when GitHub reports

@@ -1,6 +1,20 @@
-import { EmptyState, Button, Badge, Group, Stack, Switch, Table, Text, Title } from '@mantine/core'
+import {
+  EmptyState,
+  Button,
+  Badge,
+  Group,
+  Flex,
+  Menu,
+  Stack,
+  Switch,
+  Table,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
+import { IconChevronDown, IconChevronLeft } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +64,7 @@ const EVENTS_PAGE_SIZE = 10
 interface Attribute {
   label: string
   value: string
+  action?: ReactNode
   icon?: ReactNode
 }
 
@@ -59,13 +74,14 @@ function AttributeTable({ rows }: { rows: Attribute[] }) {
   return (
     <Table variant="vertical" layout="fixed" withTableBorder>
       <Table.Tbody>
-        {rows.map(({ label, value, icon }) => (
+        {rows.map(({ label, value, icon, action }) => (
           <Table.Tr key={label}>
-            <Table.Th w={160}>{label}</Table.Th>
+            <Table.Th w={{ base: 80, sm: 160 }}>{label}</Table.Th>
             <Table.Td>
-              <Group gap="xs" wrap="nowrap">
+              <Group gap="xs">
                 {icon}
                 <Text size="sm">{value || '—'}</Text>
+                {action}
               </Group>
             </Table.Td>
           </Table.Tr>
@@ -75,15 +91,45 @@ function AttributeTable({ rows }: { rows: Attribute[] }) {
   )
 }
 
-function ContactActions({
-  workspaceId,
-  contactId,
-  hasEmail,
-}: {
+interface ContactParams {
   workspaceId: string
   contactId: string
-  hasEmail: boolean
-}) {
+}
+
+function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
+  const { t } = useTranslation()
+  const confirm = useConfirmation()
+  // A confirmation email of double opt-in (ADR 0013): sent by a job, or nothing when the address is
+  // confirmed already, which the answer says.
+  const confirmationRequest = useResourceMutation({
+    mutation: siteConfirmationRequestsCreateMutation(),
+    invalidate: false,
+    successMessage: (data) =>
+      data.status === 'confirmed'
+        ? t(($) => $.contacts.confirmationRequestConfirmed)
+        : t(($) => $.contacts.confirmationRequestSent),
+    errorTitle: t(($) => $.contacts.confirmationRequestError),
+  })
+
+  return (
+    <Button
+      variant="default"
+      loading={confirmationRequest.isPending}
+      onClick={() =>
+        confirm({
+          title: t(($) => $.contacts.confirmationRequestConfirmTitle),
+          description: t(($) => $.contacts.confirmationRequestConfirmDescription),
+          confirmLabel: t(($) => $.contacts.confirmationRequest),
+          onConfirm: () => confirmationRequest.mutate({ path: { workspaceId, contactId } }),
+        })
+      }
+    >
+      {t(($) => $.contacts.confirmationRequest)}
+    </Button>
+  )
+}
+
+function ContactActions({ workspaceId, contactId }: ContactParams) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const confirm = useConfirmation()
@@ -103,67 +149,57 @@ function ContactActions({
 
   const exportMutation = useContactExport(workspaceId)
 
-  // A confirmation email of double opt-in (ADR 0013): sent by a job, or nothing when the address is
-  // confirmed already, which the answer says.
-  const confirmationRequest = useResourceMutation({
-    mutation: siteConfirmationRequestsCreateMutation(),
-    invalidate: false,
-    successMessage: (data) =>
-      data.status === 'confirmed'
-        ? t(($) => $.contacts.confirmationRequestConfirmed)
-        : t(($) => $.contacts.confirmationRequestSent),
-    errorTitle: t(($) => $.contacts.confirmationRequestError),
-  })
+  const exportData = () => exportMutation.mutate({ id: contactId })
+  const erase = () =>
+    confirm({
+      title: t(($) => $.contacts.eraseConfirmTitle),
+      description: t(($) => $.contacts.eraseConfirmDescription),
+      confirmLabel: t(($) => $.contacts.erase),
+      onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
+    })
 
   return (
     <Group gap="xs">
-      <ButtonLink variant="default" to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
+      <ButtonLink to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
         {t(($) => $.actions.edit)}
       </ButtonLink>
-      {hasEmail ? (
+      {canExport && (
         <Button
-          variant="default"
-          loading={confirmationRequest.isPending}
-          onClick={() =>
-            confirm({
-              title: t(($) => $.contacts.confirmationRequestConfirmTitle),
-              description: t(($) => $.contacts.confirmationRequestConfirmDescription),
-              confirmLabel: t(($) => $.contacts.confirmationRequest),
-              onConfirm: () => confirmationRequest.mutate({ path: { workspaceId, contactId } }),
-            })
-          }
-        >
-          {t(($) => $.contacts.confirmationRequest)}
-        </Button>
-      ) : null}
-      {canExport ? (
-        <Button
+          visibleFrom="sm"
           variant="default"
           loading={exportMutation.isPending}
-          onClick={() => exportMutation.mutate({ id: contactId })}
+          onClick={exportData}
         >
           {t(($) => $.contacts.export)}
         </Button>
-      ) : null}
-      {canErase ? (
-        <Button
-          color="red"
-          variant="light"
-          onClick={() =>
-            confirm({
-              title: t(($) => $.contacts.eraseConfirmTitle),
-              description: t(($) => $.contacts.eraseConfirmDescription),
-              confirmLabel: t(($) => $.contacts.erase),
-              onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
-            })
-          }
-        >
+      )}
+      {canErase && (
+        <Button visibleFrom="sm" color="red" variant="light" onClick={erase}>
           {t(($) => $.contacts.erase)}
         </Button>
-      ) : null}
-      <ButtonLink variant="subtle" to={contactsRoute.to} params={{ workspaceId }}>
-        {t(($) => $.actions.back)}
-      </ButtonLink>
+      )}
+      {(canExport || canErase) && (
+        <Menu position="bottom-end">
+          <Menu.Target>
+            <Button hiddenFrom="sm" variant="default" rightSection={<IconChevronDown size={14} />}>
+              {t(($) => $.table.actions)}
+            </Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {canExport && (
+              <Menu.Item disabled={exportMutation.isPending} onClick={exportData}>
+                {t(($) => $.contacts.export)}
+              </Menu.Item>
+            )}
+            {canExport && canErase && <Menu.Divider />}
+            {canErase && (
+              <Menu.Item color="red" onClick={erase}>
+                {t(($) => $.contacts.erase)}
+              </Menu.Item>
+            )}
+          </Menu.Dropdown>
+        </Menu>
+      )}
     </Group>
   )
 }
@@ -297,7 +333,7 @@ export function ContactDetailPage() {
   const params = contactsDetailRoute.useParams()
   const { t } = useTranslation()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={contactsDetailRoute.to}>
       {(contact) => (
         <Stack>
           <ContactDetails contact={contact} />
@@ -323,7 +359,7 @@ export function ContactDetailPage() {
 export function ContactEventsPage() {
   const params = eventsRoute.useParams()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={eventsRoute.to}>
       {() => (
         <Stack>
           <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />
@@ -337,12 +373,16 @@ export function ContactChannelsPage() {
   const params = channelsRoute.useParams()
   const { t } = useTranslation()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={channelsRoute.to}>
       {(contact) => (
         <Stack>
           <AttributeTable
             rows={[
-              { label: t(($) => $.table.email), value: contact.email ?? '' },
+              {
+                label: t(($) => $.table.email),
+                value: contact.email ?? '',
+                action: contact.email && <ConfirmationRequestButton {...params} />,
+              },
               {
                 label: t(($) => $.table.phone),
                 value: contact.phone ? formatPhone(contact.phone) : '',
@@ -361,6 +401,7 @@ export function ContactChannelsPage() {
 }
 
 interface ContactFrameProps {
+  activeTab: typeof contactsDetailRoute.to | typeof eventsRoute.to | typeof channelsRoute.to
   workspaceId: string
   contactId: string
   children: (contact: SiteContactResource) => ReactNode
@@ -377,7 +418,7 @@ function ContactFrame(props: ContactFrameProps) {
   )
 }
 
-function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) {
+function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactFrameProps) {
   const { t } = useTranslation()
   const { data: contact } = useSuspenseQuery(
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
@@ -386,7 +427,19 @@ function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) 
   const fullName = contactFullName(contact)
   return (
     <Stack>
-      <Group justify="space-between" align="flex-start" wrap="wrap">
+      <AnchorLink w="fit-content" size="sm" to={contactsRoute.to} params={{ workspaceId }}>
+        <Group gap={2}>
+          <IconChevronLeft size={16} aria-hidden />
+          {t(($) => $.nav.contacts)}
+        </Group>
+      </AnchorLink>
+      <Flex
+        direction={{ base: 'column', sm: 'row' }}
+        gap="md"
+        justify="space-between"
+        align="flex-start"
+        wrap="wrap"
+      >
         <Group gap="md" wrap="nowrap">
           <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
           <Stack gap={4}>
@@ -394,40 +447,39 @@ function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) 
             {fullName ? <Text c="dimmed">{fullName}</Text> : null}
           </Stack>
         </Group>
-        <ContactActions
-          workspaceId={workspaceId}
-          contactId={contactId}
-          hasEmail={Boolean(contact.email)}
-        />
-      </Group>
+        <ContactActions workspaceId={workspaceId} contactId={contactId} />
+      </Flex>
 
-      <Group component="nav">
-        <AnchorLink
-          to={contactsDetailRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.detailsTitle)}
-        </AnchorLink>
-        <AnchorLink
-          to={eventsRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.eventsTitle)}
-        </AnchorLink>
-        <AnchorLink
-          to={channelsRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.channelsTitle)}
-        </AnchorLink>
-      </Group>
-      {children(contact)}
+      <Tabs value={activeTab}>
+        <Tabs.List aria-label={contactName(contact)}>
+          {(
+            [
+              [contactsDetailRoute.to, t(($) => $.contacts.detailsTitle)],
+              [eventsRoute.to, t(($) => $.contacts.eventsTitle)],
+              [channelsRoute.to, t(($) => $.contacts.channelsTitle)],
+            ] as const
+          ).map(([to, label]) => (
+            <Tabs.Tab
+              key={to}
+              value={to}
+              renderRoot={(props) => (
+                <Link
+                  {...props}
+                  to={to}
+                  params={{ workspaceId, contactId }}
+                  preload="intent"
+                  activeOptions={{ exact: true }}
+                />
+              )}
+            >
+              {label}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+        <Tabs.Panel value={activeTab} pt="md">
+          {children(contact)}
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }
