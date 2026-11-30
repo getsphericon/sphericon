@@ -62,6 +62,7 @@ import type {
   PropertyValues,
   ValueEditorContext,
 } from './valueEditorContext.ts'
+import { WeakOpenWarning } from './WeakOpenWarning.tsx'
 
 // Event conditions count the action (per-field overrides the global operator set): the presets
 // "performed" and "not performed", or at least / at most a number of times. EventCountEditor
@@ -362,6 +363,7 @@ export function ConditionBuilder({
           }}
         />
       </QueryBuilderMantine>
+      <WeakOpenWarning test={draft} />
       {place === 'segment' ? (
         <Group>
           <Button

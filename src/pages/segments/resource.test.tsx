@@ -440,3 +440,35 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
       },
     ])
 })
+
+test.each([
+  ['email.opened', 1],
+  ['email.clicked', 0],
+] as const)('saving a Segment that counts %s explains weak opens', async (action, warnings) => {
+  const condition: SegmentCondition = {
+    ...EMPTY_CONDITION,
+    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+  }
+  const stored = {
+    archivedAt: null,
+    id: testId(7),
+    name: 'Openers',
+    condition,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  }
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
+    handleSiteSegmentsGet({ body: stored }),
+    handleSiteSegmentsUpdate(recording(bodies, stored)),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
+  const warning = screen.getByText(/clicks are a stronger signal/i)
+  await expect.poll(() => warning.elements()).toHaveLength(warnings)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
+})
