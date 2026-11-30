@@ -9,7 +9,7 @@ import {
   Text,
 } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconDownload, IconSearch } from '@tabler/icons-react'
+import { IconDownload, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -206,7 +206,7 @@ export function ContactsListPage() {
                     c="var(--mantine-color-text)"
                     size="compact-sm"
                     fw={500}
-                    rightSection={<IconChevronDown size={14} />}
+                    rightSection={<IconPlus size={14} aria-hidden />}
                   >
                     {t(($) => $.actions.add)}
                   </Button>
