@@ -128,6 +128,7 @@ func (s *ApiTokenListResponse) SetItems(val []ApiTokenInfo) {
 type ApiTokenScope string
 
 const (
+	ApiTokenScopeAttentionRead         ApiTokenScope = "attention:read"
 	ApiTokenScopeContactsRead          ApiTokenScope = "contacts:read"
 	ApiTokenScopeContactsWrite         ApiTokenScope = "contacts:write"
 	ApiTokenScopeContactsExport        ApiTokenScope = "contacts:export"
@@ -172,6 +173,7 @@ const (
 // AllValues returns all ApiTokenScope values.
 func (ApiTokenScope) AllValues() []ApiTokenScope {
 	return []ApiTokenScope{
+		ApiTokenScopeAttentionRead,
 		ApiTokenScopeContactsRead,
 		ApiTokenScopeContactsWrite,
 		ApiTokenScopeContactsExport,
@@ -217,6 +219,8 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case ApiTokenScopeAttentionRead:
+		return []byte(s), nil
 	case ApiTokenScopeContactsRead:
 		return []byte(s), nil
 	case ApiTokenScopeContactsWrite:
@@ -303,6 +307,9 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 	switch ApiTokenScope(data) {
+	case ApiTokenScopeAttentionRead:
+		*s = ApiTokenScopeAttentionRead
+		return nil
 	case ApiTokenScopeContactsRead:
 		*s = ApiTokenScopeContactsRead
 		return nil
@@ -584,6 +591,368 @@ func (s *ApplyTagStepType) UnmarshalText(data []byte) error {
 	switch ApplyTagStepType(data) {
 	case ApplyTagStepTypeApplyTag:
 		*s = ApplyTagStepTypeApplyTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One current item in the Workspace's Needs attention report.
+// Ref: #/components/schemas/AttentionItem
+type AttentionItem struct {
+	Kind     AttentionKind     `json:"kind"`
+	Severity AttentionSeverity `json:"severity"`
+	// The affected object, null when the console's item has no individual object.
+	Object NilAttentionObject `json:"object"`
+	// When the problem began, when known.
+	Since NilTimestamp `json:"since"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AttentionItem) GetKind() AttentionKind {
+	return s.Kind
+}
+
+// GetSeverity returns the value of Severity.
+func (s *AttentionItem) GetSeverity() AttentionSeverity {
+	return s.Severity
+}
+
+// GetObject returns the value of Object.
+func (s *AttentionItem) GetObject() NilAttentionObject {
+	return s.Object
+}
+
+// GetSince returns the value of Since.
+func (s *AttentionItem) GetSince() NilTimestamp {
+	return s.Since
+}
+
+// SetKind sets the value of Kind.
+func (s *AttentionItem) SetKind(val AttentionKind) {
+	s.Kind = val
+}
+
+// SetSeverity sets the value of Severity.
+func (s *AttentionItem) SetSeverity(val AttentionSeverity) {
+	s.Severity = val
+}
+
+// SetObject sets the value of Object.
+func (s *AttentionItem) SetObject(val NilAttentionObject) {
+	s.Object = val
+}
+
+// SetSince sets the value of Since.
+func (s *AttentionItem) SetSince(val NilTimestamp) {
+	s.Since = val
+}
+
+// What a Needs attention item is about.
+// Ref: #/components/schemas/AttentionKind
+type AttentionKind string
+
+const (
+	AttentionKindSendingDomainVerificationLost AttentionKind = "sendingDomainVerificationLost"
+	AttentionKindSendingDomainEnvelopeBroken   AttentionKind = "sendingDomainEnvelopeBroken"
+	AttentionKindIntegrationProviderStopped    AttentionKind = "integrationProviderStopped"
+	AttentionKindIntegrationProviderRefused    AttentionKind = "integrationProviderRefused"
+	AttentionKindBroadcastHeld                 AttentionKind = "broadcastHeld"
+	AttentionKindAutomationCannotSend          AttentionKind = "automationCannotSend"
+	AttentionKindDeliverabilityWarning         AttentionKind = "deliverabilityWarning"
+	AttentionKindSendCapSpent                  AttentionKind = "sendCapSpent"
+	AttentionKindProviderLimitSpent            AttentionKind = "providerLimitSpent"
+	AttentionKindScheduledBroadcastOverSendCap AttentionKind = "scheduledBroadcastOverSendCap"
+	AttentionKindIntegrationProviderProbation  AttentionKind = "integrationProviderProbation"
+	AttentionKindIntegrationProviderSandbox    AttentionKind = "integrationProviderSandbox"
+	AttentionKindEnrollmentsFailed             AttentionKind = "enrollmentsFailed"
+	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
+	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
+	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
+)
+
+// AllValues returns all AttentionKind values.
+func (AttentionKind) AllValues() []AttentionKind {
+	return []AttentionKind{
+		AttentionKindSendingDomainVerificationLost,
+		AttentionKindSendingDomainEnvelopeBroken,
+		AttentionKindIntegrationProviderStopped,
+		AttentionKindIntegrationProviderRefused,
+		AttentionKindBroadcastHeld,
+		AttentionKindAutomationCannotSend,
+		AttentionKindDeliverabilityWarning,
+		AttentionKindSendCapSpent,
+		AttentionKindProviderLimitSpent,
+		AttentionKindScheduledBroadcastOverSendCap,
+		AttentionKindIntegrationProviderProbation,
+		AttentionKindIntegrationProviderSandbox,
+		AttentionKindEnrollmentsFailed,
+		AttentionKindBroadcastFailed,
+		AttentionKindWebhookDisabled,
+		AttentionKindSendingDomainNotBulkReady,
+		AttentionKindPostalAddressMissing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionKindSendingDomainVerificationLost:
+		return []byte(s), nil
+	case AttentionKindSendingDomainEnvelopeBroken:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderStopped:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderRefused:
+		return []byte(s), nil
+	case AttentionKindBroadcastHeld:
+		return []byte(s), nil
+	case AttentionKindAutomationCannotSend:
+		return []byte(s), nil
+	case AttentionKindDeliverabilityWarning:
+		return []byte(s), nil
+	case AttentionKindSendCapSpent:
+		return []byte(s), nil
+	case AttentionKindProviderLimitSpent:
+		return []byte(s), nil
+	case AttentionKindScheduledBroadcastOverSendCap:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderProbation:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderSandbox:
+		return []byte(s), nil
+	case AttentionKindEnrollmentsFailed:
+		return []byte(s), nil
+	case AttentionKindBroadcastFailed:
+		return []byte(s), nil
+	case AttentionKindWebhookDisabled:
+		return []byte(s), nil
+	case AttentionKindSendingDomainNotBulkReady:
+		return []byte(s), nil
+	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionKind) UnmarshalText(data []byte) error {
+	switch AttentionKind(data) {
+	case AttentionKindSendingDomainVerificationLost:
+		*s = AttentionKindSendingDomainVerificationLost
+		return nil
+	case AttentionKindSendingDomainEnvelopeBroken:
+		*s = AttentionKindSendingDomainEnvelopeBroken
+		return nil
+	case AttentionKindIntegrationProviderStopped:
+		*s = AttentionKindIntegrationProviderStopped
+		return nil
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
+		return nil
+	case AttentionKindBroadcastHeld:
+		*s = AttentionKindBroadcastHeld
+		return nil
+	case AttentionKindAutomationCannotSend:
+		*s = AttentionKindAutomationCannotSend
+		return nil
+	case AttentionKindDeliverabilityWarning:
+		*s = AttentionKindDeliverabilityWarning
+		return nil
+	case AttentionKindSendCapSpent:
+		*s = AttentionKindSendCapSpent
+		return nil
+	case AttentionKindProviderLimitSpent:
+		*s = AttentionKindProviderLimitSpent
+		return nil
+	case AttentionKindScheduledBroadcastOverSendCap:
+		*s = AttentionKindScheduledBroadcastOverSendCap
+		return nil
+	case AttentionKindIntegrationProviderProbation:
+		*s = AttentionKindIntegrationProviderProbation
+		return nil
+	case AttentionKindIntegrationProviderSandbox:
+		*s = AttentionKindIntegrationProviderSandbox
+		return nil
+	case AttentionKindEnrollmentsFailed:
+		*s = AttentionKindEnrollmentsFailed
+		return nil
+	case AttentionKindBroadcastFailed:
+		*s = AttentionKindBroadcastFailed
+		return nil
+	case AttentionKindWebhookDisabled:
+		*s = AttentionKindWebhookDisabled
+		return nil
+	case AttentionKindSendingDomainNotBulkReady:
+		*s = AttentionKindSendingDomainNotBulkReady
+		return nil
+	case AttentionKindPostalAddressMissing:
+		*s = AttentionKindPostalAddressMissing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AttentionList
+type AttentionList struct {
+	Items []AttentionItem `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *AttentionList) GetItems() []AttentionItem {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *AttentionList) SetItems(val []AttentionItem) {
+	s.Items = val
+}
+
+// The object that needs attention.
+// Ref: #/components/schemas/AttentionObject
+type AttentionObject struct {
+	Type AttentionObjectType `json:"type"`
+	ID   EntityId            `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionObject) GetType() AttentionObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionObject) SetType(val AttentionObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// The type of object a Needs attention item identifies.
+// Ref: #/components/schemas/AttentionObjectType
+type AttentionObjectType string
+
+const (
+	AttentionObjectTypeSendingDomain         AttentionObjectType = "sendingDomain"
+	AttentionObjectTypeSendingDomainEnvelope AttentionObjectType = "sendingDomainEnvelope"
+	AttentionObjectTypeIntegration           AttentionObjectType = "integration"
+	AttentionObjectTypeBroadcast             AttentionObjectType = "broadcast"
+	AttentionObjectTypeAutomation            AttentionObjectType = "automation"
+	AttentionObjectTypeWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
+)
+
+// AllValues returns all AttentionObjectType values.
+func (AttentionObjectType) AllValues() []AttentionObjectType {
+	return []AttentionObjectType{
+		AttentionObjectTypeSendingDomain,
+		AttentionObjectTypeSendingDomainEnvelope,
+		AttentionObjectTypeIntegration,
+		AttentionObjectTypeBroadcast,
+		AttentionObjectTypeAutomation,
+		AttentionObjectTypeWebhookEndpoint,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionObjectTypeSendingDomain:
+		return []byte(s), nil
+	case AttentionObjectTypeSendingDomainEnvelope:
+		return []byte(s), nil
+	case AttentionObjectTypeIntegration:
+		return []byte(s), nil
+	case AttentionObjectTypeBroadcast:
+		return []byte(s), nil
+	case AttentionObjectTypeAutomation:
+		return []byte(s), nil
+	case AttentionObjectTypeWebhookEndpoint:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionObjectType) UnmarshalText(data []byte) error {
+	switch AttentionObjectType(data) {
+	case AttentionObjectTypeSendingDomain:
+		*s = AttentionObjectTypeSendingDomain
+		return nil
+	case AttentionObjectTypeSendingDomainEnvelope:
+		*s = AttentionObjectTypeSendingDomainEnvelope
+		return nil
+	case AttentionObjectTypeIntegration:
+		*s = AttentionObjectTypeIntegration
+		return nil
+	case AttentionObjectTypeBroadcast:
+		*s = AttentionObjectTypeBroadcast
+		return nil
+	case AttentionObjectTypeAutomation:
+		*s = AttentionObjectTypeAutomation
+		return nil
+	case AttentionObjectTypeWebhookEndpoint:
+		*s = AttentionObjectTypeWebhookEndpoint
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How urgent an item is.
+// Ref: #/components/schemas/AttentionSeverity
+type AttentionSeverity string
+
+const (
+	AttentionSeverityBlocked  AttentionSeverity = "blocked"
+	AttentionSeverityDegraded AttentionSeverity = "degraded"
+	AttentionSeverityNotice   AttentionSeverity = "notice"
+)
+
+// AllValues returns all AttentionSeverity values.
+func (AttentionSeverity) AllValues() []AttentionSeverity {
+	return []AttentionSeverity{
+		AttentionSeverityBlocked,
+		AttentionSeverityDegraded,
+		AttentionSeverityNotice,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionSeverity) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionSeverityBlocked:
+		return []byte(s), nil
+	case AttentionSeverityDegraded:
+		return []byte(s), nil
+	case AttentionSeverityNotice:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionSeverity) UnmarshalText(data []byte) error {
+	switch AttentionSeverity(data) {
+	case AttentionSeverityBlocked:
+		*s = AttentionSeverityBlocked
+		return nil
+	case AttentionSeverityDegraded:
+		*s = AttentionSeverityDegraded
+		return nil
+	case AttentionSeverityNotice:
+		*s = AttentionSeverityNotice
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -11814,7 +12183,8 @@ func (s *CreateUnsubscribeInput) SetSendingSource(val OptString) {
 type CreateWebhookInput struct {
 	// Destination URL (absolute http or https).
 	URL string `json:"url"`
-	// Event names to receive; empty or absent means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
@@ -19940,6 +20310,51 @@ func (s *MxFailureBehavior) UnmarshalText(data []byte) error {
 }
 
 type Name string
+
+// NewNilAttentionObject returns new NilAttentionObject with value set to v.
+func NewNilAttentionObject(v AttentionObject) NilAttentionObject {
+	return NilAttentionObject{
+		Value: v,
+	}
+}
+
+// NilAttentionObject is nullable AttentionObject.
+type NilAttentionObject struct {
+	Value AttentionObject
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAttentionObject) SetTo(v AttentionObject) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAttentionObject) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAttentionObject) SetToNull() {
+	o.Null = true
+	var v AttentionObject
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAttentionObject) Get() (v AttentionObject, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAttentionObject) Or(d AttentionObject) AttentionObject {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
 
 // NewNilAuditCredential returns new NilAuditCredential with value set to v.
 func NewNilAuditCredential(v AuditCredential) NilAuditCredential {
@@ -37501,7 +37916,8 @@ type UpdateWebhookInput struct {
 	Revision Revision `json:"revision"`
 	// Destination URL (absolute http or https).
 	URL OptString `json:"url"`
-	// Event names to receive; empty means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries.
 	Enabled OptBool `json:"enabled"`
@@ -40514,7 +40930,8 @@ type WebhookResource struct {
 	ID EntityId `json:"id"`
 	// Destination URL events are POSTed to.
 	URL string `json:"url"`
-	// Event names this endpoint receives; empty means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`

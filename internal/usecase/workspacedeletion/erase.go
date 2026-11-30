@@ -7,6 +7,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -285,6 +287,8 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),
 		stepOf((*ent.Scoped).SendingWindow, sendingwindow.IDIn),
 		stepOf((*ent.Scoped).ControlGroupPeriod, controlgroupperiod.IDIn),
+		stepOf((*ent.Scoped).AttentionItem, attentionitem.IDIn),
+		stepOf((*ent.Scoped).AttentionBaseline, attentionbaseline.IDIn),
 		stepOf((*ent.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
 		stepOf((*ent.Scoped).IdentitySecret, identitysecret.IDIn),
 		stepOf((*ent.Scoped).Invitation, invitation.IDIn),

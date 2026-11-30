@@ -136,6 +136,130 @@ const (
 	RoleOf_ApiTokenCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for AttentionBaseline.
+const (
+	TypeOf_AttentionBaseline             = TypeEntity
+	TypeOf_AttentionBaselines            = TypeOther
+	TypeOf_AttentionBaselineEdges        = TypeOther
+	EntityOf_AttentionBaselineEdges      = "AttentionBaseline"
+	TypeOf_AttentionBaselineMutation     = TypeOther
+	TypeOf_AttentionBaselineClient       = TypeClient
+	TypeOf_AttentionBaselineQuery        = TypeQuery
+	TypeOf_AttentionBaselineSelect       = TypeQuery
+	TypeOf_AttentionBaselineGroupBy      = TypeQuery
+	TypeOf_AttentionBaselineCreate       = TypeCreate
+	TypeOf_AttentionBaselineCreateBulk   = TypeCreate
+	TypeOf_AttentionBaselineUpdate       = TypeUpdate
+	TypeOf_AttentionBaselineUpdateOne    = TypeUpdate
+	TypeOf_AttentionBaselineDelete       = TypeDelete
+	TypeOf_AttentionBaselineDeleteOne    = TypeDelete
+	TypeOf_AttentionBaselineUpsert       = TypeUpsert
+	TypeOf_AttentionBaselineUpsertOne    = TypeUpsert
+	TypeOf_AttentionBaselineUpsertBulk   = TypeUpsert
+	EntityOf_AttentionBaselines          = "AttentionBaseline"
+	EntityOf_AttentionBaseline           = "AttentionBaseline"
+	EntityOf_AttentionBaselineMutation   = "AttentionBaseline"
+	EntityOf_AttentionBaselineClient     = "AttentionBaseline"
+	EntityOf_AttentionBaselineQuery      = "AttentionBaseline"
+	EntityOf_AttentionBaselineSelect     = "AttentionBaseline"
+	EntityOf_AttentionBaselineGroupBy    = "AttentionBaseline"
+	EntityOf_AttentionBaselineCreate     = "AttentionBaseline"
+	EntityOf_AttentionBaselineCreateBulk = "AttentionBaseline"
+	EntityOf_AttentionBaselineUpdate     = "AttentionBaseline"
+	EntityOf_AttentionBaselineUpdateOne  = "AttentionBaseline"
+	EntityOf_AttentionBaselineDelete     = "AttentionBaseline"
+	EntityOf_AttentionBaselineDeleteOne  = "AttentionBaseline"
+	EntityOf_AttentionBaselineUpsert     = "AttentionBaseline"
+	EntityOf_AttentionBaselineUpsertOne  = "AttentionBaseline"
+	EntityOf_AttentionBaselineUpsertBulk = "AttentionBaseline"
+)
+
+// The reads and the writes ent's methods for AttentionBaseline start.
+const (
+	RoleOf_AttentionBaselineClient_Create                = RoleStart
+	RoleOf_AttentionBaselineClient_CreateBulk            = RoleStart
+	RoleOf_AttentionBaselineClient_MapCreateBulk         = RoleStart
+	RoleOf_AttentionBaselineClient_Update                = RoleStart
+	RoleOf_AttentionBaselineClient_UpdateOne             = RoleStart
+	RoleOf_AttentionBaselineClient_Delete                = RoleStart
+	RoleOf_AttentionBaselineClient_Query                 = RoleRead
+	RoleOf_AttentionBaselineClient_UpdateOneID           = RoleStart
+	RoleOf_AttentionBaselineClient_DeleteOne             = RoleStart
+	RoleOf_AttentionBaselineClient_DeleteOneID           = RoleStart
+	RoleOf_AttentionBaselineClient_Get                   = RoleRead
+	RoleOf_AttentionBaselineClient_GetX                  = RoleRead
+	RoleOf_AttentionBaselineClient_QueryWorkspace        = RoleRead
+	RoleOf_AttentionBaseline_QueryWorkspace              = RoleRead
+	RoleOf_AttentionBaselineQuery_QueryWorkspace         = RoleRead
+	RoleOf_AttentionBaseline_Update                      = RoleStart
+	RoleOf_AttentionBaselineCreate_OnConflict            = RoleStart
+	RoleOf_AttentionBaselineCreate_OnConflictColumns     = RoleStart
+	RoleOf_AttentionBaselineCreateBulk_OnConflict        = RoleStart
+	RoleOf_AttentionBaselineCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for AttentionItem.
+const (
+	TypeOf_AttentionItem             = TypeEntity
+	TypeOf_AttentionItems            = TypeOther
+	TypeOf_AttentionItemEdges        = TypeOther
+	EntityOf_AttentionItemEdges      = "AttentionItem"
+	TypeOf_AttentionItemMutation     = TypeOther
+	TypeOf_AttentionItemClient       = TypeClient
+	TypeOf_AttentionItemQuery        = TypeQuery
+	TypeOf_AttentionItemSelect       = TypeQuery
+	TypeOf_AttentionItemGroupBy      = TypeQuery
+	TypeOf_AttentionItemCreate       = TypeCreate
+	TypeOf_AttentionItemCreateBulk   = TypeCreate
+	TypeOf_AttentionItemUpdate       = TypeUpdate
+	TypeOf_AttentionItemUpdateOne    = TypeUpdate
+	TypeOf_AttentionItemDelete       = TypeDelete
+	TypeOf_AttentionItemDeleteOne    = TypeDelete
+	TypeOf_AttentionItemUpsert       = TypeUpsert
+	TypeOf_AttentionItemUpsertOne    = TypeUpsert
+	TypeOf_AttentionItemUpsertBulk   = TypeUpsert
+	EntityOf_AttentionItems          = "AttentionItem"
+	EntityOf_AttentionItem           = "AttentionItem"
+	EntityOf_AttentionItemMutation   = "AttentionItem"
+	EntityOf_AttentionItemClient     = "AttentionItem"
+	EntityOf_AttentionItemQuery      = "AttentionItem"
+	EntityOf_AttentionItemSelect     = "AttentionItem"
+	EntityOf_AttentionItemGroupBy    = "AttentionItem"
+	EntityOf_AttentionItemCreate     = "AttentionItem"
+	EntityOf_AttentionItemCreateBulk = "AttentionItem"
+	EntityOf_AttentionItemUpdate     = "AttentionItem"
+	EntityOf_AttentionItemUpdateOne  = "AttentionItem"
+	EntityOf_AttentionItemDelete     = "AttentionItem"
+	EntityOf_AttentionItemDeleteOne  = "AttentionItem"
+	EntityOf_AttentionItemUpsert     = "AttentionItem"
+	EntityOf_AttentionItemUpsertOne  = "AttentionItem"
+	EntityOf_AttentionItemUpsertBulk = "AttentionItem"
+)
+
+// The reads and the writes ent's methods for AttentionItem start.
+const (
+	RoleOf_AttentionItemClient_Create                = RoleStart
+	RoleOf_AttentionItemClient_CreateBulk            = RoleStart
+	RoleOf_AttentionItemClient_MapCreateBulk         = RoleStart
+	RoleOf_AttentionItemClient_Update                = RoleStart
+	RoleOf_AttentionItemClient_UpdateOne             = RoleStart
+	RoleOf_AttentionItemClient_Delete                = RoleStart
+	RoleOf_AttentionItemClient_Query                 = RoleRead
+	RoleOf_AttentionItemClient_UpdateOneID           = RoleStart
+	RoleOf_AttentionItemClient_DeleteOne             = RoleStart
+	RoleOf_AttentionItemClient_DeleteOneID           = RoleStart
+	RoleOf_AttentionItemClient_Get                   = RoleRead
+	RoleOf_AttentionItemClient_GetX                  = RoleRead
+	RoleOf_AttentionItemClient_QueryWorkspace        = RoleRead
+	RoleOf_AttentionItem_QueryWorkspace              = RoleRead
+	RoleOf_AttentionItemQuery_QueryWorkspace         = RoleRead
+	RoleOf_AttentionItem_Update                      = RoleStart
+	RoleOf_AttentionItemCreate_OnConflict            = RoleStart
+	RoleOf_AttentionItemCreate_OnConflictColumns     = RoleStart
+	RoleOf_AttentionItemCreateBulk_OnConflict        = RoleStart
+	RoleOf_AttentionItemCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for AuditEntry.
 const (
 	TypeOf_AuditEntry             = TypeEntity
@@ -6949,6 +7073,12 @@ const (
 	RoleOf_WorkspaceClient_QueryRuleFirings                    = RoleRead
 	RoleOf_Workspace_QueryRuleFirings                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleFirings                     = RoleRead
+	RoleOf_WorkspaceClient_QueryAttentionItems                 = RoleRead
+	RoleOf_Workspace_QueryAttentionItems                       = RoleRead
+	RoleOf_WorkspaceQuery_QueryAttentionItems                  = RoleRead
+	RoleOf_WorkspaceClient_QueryAttentionBaselines             = RoleRead
+	RoleOf_Workspace_QueryAttentionBaselines                   = RoleRead
+	RoleOf_WorkspaceQuery_QueryAttentionBaselines              = RoleRead
 	RoleOf_WorkspaceClient_QueryWebhookEndpoints               = RoleRead
 	RoleOf_Workspace_QueryWebhookEndpoints                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryWebhookEndpoints                = RoleRead

@@ -12481,6 +12481,7 @@
       "ApiTokenScope": {
         "type": "string",
         "enum": [
+          "attention:read",
           "contacts:read",
           "contacts:write",
           "contacts:export",
@@ -12585,6 +12586,34 @@
         },
         "description": "A Step that applies a Tag, as a request writes it",
         "additionalProperties": false
+      },
+      "AttentionKind": {
+        "type": "string",
+        "enum": [
+          "sendingDomainVerificationLost",
+          "sendingDomainEnvelopeBroken",
+          "integrationProviderStopped",
+          "integrationProviderRefused",
+          "broadcastHeld",
+          "automationCannotSend",
+          "deliverabilityWarning",
+          "sendCapSpent",
+          "providerLimitSpent",
+          "scheduledBroadcastOverSendCap",
+          "integrationProviderProbation",
+          "integrationProviderSandbox",
+          "enrollmentsFailed",
+          "broadcastFailed",
+          "webhookDisabled",
+          "sendingDomainNotBulkReady",
+          "postalAddressMissing"
+        ],
+        "description": "What a Needs attention item is about"
+      },
+      "AttentionSeverity": {
+        "type": "string",
+        "enum": ["blocked", "degraded", "notice"],
+        "description": "How urgent an item is"
       },
       "AttributeLeaf": {
         "type": "object",
@@ -17322,7 +17351,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Event names to receive; empty or absent means all events"
+            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
           },
           "enabled": {
             "type": "boolean",
@@ -19051,6 +19080,7 @@
       "GrantableScope": {
         "type": "string",
         "enum": [
+          "attention:read",
           "contacts:read",
           "contacts:write",
           "contacts:export",
@@ -19077,6 +19107,9 @@
         ],
         "description": "Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI's read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.",
         "x-grant-permissions": [
+          {
+            "scope": "attention:read"
+          },
           {
             "scope": "contacts:read"
           },
@@ -19970,6 +20003,7 @@
       "PersonalScope": {
         "type": "string",
         "enum": [
+          "attention:read",
           "contacts:read",
           "contacts:write",
           "contacts:export",
@@ -22847,10 +22881,10 @@
         ],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/SiteAttentionKind"
+            "$ref": "#/components/schemas/AttentionKind"
           },
           "severity": {
-            "$ref": "#/components/schemas/SiteAttentionSeverity"
+            "$ref": "#/components/schemas/AttentionSeverity"
           },
           "subject": {
             "type": "object",
@@ -22909,29 +22943,6 @@
         },
         "description": "One thing in the Workspace that needs a member's action now"
       },
-      "SiteAttentionKind": {
-        "type": "string",
-        "enum": [
-          "sendingDomainVerificationLost",
-          "sendingDomainEnvelopeBroken",
-          "integrationProviderStopped",
-          "integrationProviderRefused",
-          "broadcastHeld",
-          "automationCannotSend",
-          "deliverabilityWarning",
-          "sendCapSpent",
-          "providerLimitSpent",
-          "scheduledBroadcastOverSendCap",
-          "integrationProviderProbation",
-          "integrationProviderSandbox",
-          "enrollmentsFailed",
-          "broadcastFailed",
-          "webhookDisabled",
-          "sendingDomainNotBulkReady",
-          "postalAddressMissing"
-        ],
-        "description": "What a Needs attention item is about"
-      },
       "SiteAttentionList": {
         "type": "object",
         "required": ["items"],
@@ -22944,11 +22955,6 @@
           }
         },
         "description": "What in the Workspace needs a member's action now, most urgent first and, within a severity,\nthe oldest first. Every item is true at the moment it is read; a Workspace suspension and a\nStaff hold are not items, the Workspace itself carries them."
-      },
-      "SiteAttentionSeverity": {
-        "type": "string",
-        "enum": ["blocked", "degraded", "notice"],
-        "description": "How urgent an item is"
       },
       "SiteAttentionSubject": {
         "type": "object",
@@ -28514,7 +28520,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Event names this endpoint receives; empty means all events"
+            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
           },
           "enabled": {
             "type": "boolean",
@@ -30809,7 +30815,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Event names to receive; empty means all events"
+            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
           },
           "enabled": {
             "type": "boolean",

@@ -198,6 +198,8 @@ func (s *ApiTokenScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch ApiTokenScope(v) {
+	case ApiTokenScopeAttentionRead:
+		*s = ApiTokenScopeAttentionRead
 	case ApiTokenScopeContactsRead:
 		*s = ApiTokenScopeContactsRead
 	case ApiTokenScopeContactsWrite:
@@ -716,6 +718,118 @@ func (s ApplyTagStepType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ApplyTagStepType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AttentionKind as json.
+func (s AttentionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AttentionKind from json.
+func (s *AttentionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AttentionKind(v) {
+	case AttentionKindSendingDomainVerificationLost:
+		*s = AttentionKindSendingDomainVerificationLost
+	case AttentionKindSendingDomainEnvelopeBroken:
+		*s = AttentionKindSendingDomainEnvelopeBroken
+	case AttentionKindIntegrationProviderStopped:
+		*s = AttentionKindIntegrationProviderStopped
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
+	case AttentionKindBroadcastHeld:
+		*s = AttentionKindBroadcastHeld
+	case AttentionKindAutomationCannotSend:
+		*s = AttentionKindAutomationCannotSend
+	case AttentionKindDeliverabilityWarning:
+		*s = AttentionKindDeliverabilityWarning
+	case AttentionKindSendCapSpent:
+		*s = AttentionKindSendCapSpent
+	case AttentionKindProviderLimitSpent:
+		*s = AttentionKindProviderLimitSpent
+	case AttentionKindScheduledBroadcastOverSendCap:
+		*s = AttentionKindScheduledBroadcastOverSendCap
+	case AttentionKindIntegrationProviderProbation:
+		*s = AttentionKindIntegrationProviderProbation
+	case AttentionKindIntegrationProviderSandbox:
+		*s = AttentionKindIntegrationProviderSandbox
+	case AttentionKindEnrollmentsFailed:
+		*s = AttentionKindEnrollmentsFailed
+	case AttentionKindBroadcastFailed:
+		*s = AttentionKindBroadcastFailed
+	case AttentionKindWebhookDisabled:
+		*s = AttentionKindWebhookDisabled
+	case AttentionKindSendingDomainNotBulkReady:
+		*s = AttentionKindSendingDomainNotBulkReady
+	case AttentionKindPostalAddressMissing:
+		*s = AttentionKindPostalAddressMissing
+	default:
+		*s = AttentionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AttentionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AttentionSeverity as json.
+func (s AttentionSeverity) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AttentionSeverity from json.
+func (s *AttentionSeverity) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionSeverity to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AttentionSeverity(v) {
+	case AttentionSeverityBlocked:
+		*s = AttentionSeverityBlocked
+	case AttentionSeverityDegraded:
+		*s = AttentionSeverityDegraded
+	case AttentionSeverityNotice:
+		*s = AttentionSeverityNotice
+	default:
+		*s = AttentionSeverity(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AttentionSeverity) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionSeverity) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -32896,6 +33010,8 @@ func (s *GrantableScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch GrantableScope(v) {
+	case GrantableScopeAttentionRead:
+		*s = GrantableScopeAttentionRead
 	case GrantableScopeContactsRead:
 		*s = GrantableScopeContactsRead
 	case GrantableScopeContactsWrite:
@@ -42992,6 +43108,8 @@ func (s *PersonalScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch PersonalScope(v) {
+	case PersonalScopeAttentionRead:
+		*s = PersonalScopeAttentionRead
 	case PersonalScopeContactsRead:
 		*s = PersonalScopeContactsRead
 	case PersonalScopeContactsWrite:
@@ -57625,76 +57743,6 @@ func (s *SiteAttentionItem) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SiteAttentionKind as json.
-func (s SiteAttentionKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteAttentionKind from json.
-func (s *SiteAttentionKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteAttentionKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteAttentionKind(v) {
-	case SiteAttentionKindSendingDomainVerificationLost:
-		*s = SiteAttentionKindSendingDomainVerificationLost
-	case SiteAttentionKindSendingDomainEnvelopeBroken:
-		*s = SiteAttentionKindSendingDomainEnvelopeBroken
-	case SiteAttentionKindIntegrationProviderStopped:
-		*s = SiteAttentionKindIntegrationProviderStopped
-	case SiteAttentionKindIntegrationProviderRefused:
-		*s = SiteAttentionKindIntegrationProviderRefused
-	case SiteAttentionKindBroadcastHeld:
-		*s = SiteAttentionKindBroadcastHeld
-	case SiteAttentionKindAutomationCannotSend:
-		*s = SiteAttentionKindAutomationCannotSend
-	case SiteAttentionKindDeliverabilityWarning:
-		*s = SiteAttentionKindDeliverabilityWarning
-	case SiteAttentionKindSendCapSpent:
-		*s = SiteAttentionKindSendCapSpent
-	case SiteAttentionKindProviderLimitSpent:
-		*s = SiteAttentionKindProviderLimitSpent
-	case SiteAttentionKindScheduledBroadcastOverSendCap:
-		*s = SiteAttentionKindScheduledBroadcastOverSendCap
-	case SiteAttentionKindIntegrationProviderProbation:
-		*s = SiteAttentionKindIntegrationProviderProbation
-	case SiteAttentionKindIntegrationProviderSandbox:
-		*s = SiteAttentionKindIntegrationProviderSandbox
-	case SiteAttentionKindEnrollmentsFailed:
-		*s = SiteAttentionKindEnrollmentsFailed
-	case SiteAttentionKindBroadcastFailed:
-		*s = SiteAttentionKindBroadcastFailed
-	case SiteAttentionKindWebhookDisabled:
-		*s = SiteAttentionKindWebhookDisabled
-	case SiteAttentionKindSendingDomainNotBulkReady:
-		*s = SiteAttentionKindSendingDomainNotBulkReady
-	case SiteAttentionKindPostalAddressMissing:
-		*s = SiteAttentionKindPostalAddressMissing
-	default:
-		*s = SiteAttentionKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteAttentionKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteAttentionKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *SiteAttentionList) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -57797,48 +57845,6 @@ func (s *SiteAttentionList) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteAttentionList) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteAttentionSeverity as json.
-func (s SiteAttentionSeverity) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteAttentionSeverity from json.
-func (s *SiteAttentionSeverity) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteAttentionSeverity to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteAttentionSeverity(v) {
-	case SiteAttentionSeverityBlocked:
-		*s = SiteAttentionSeverityBlocked
-	case SiteAttentionSeverityDegraded:
-		*s = SiteAttentionSeverityDegraded
-	case SiteAttentionSeverityNotice:
-		*s = SiteAttentionSeverityNotice
-	default:
-		*s = SiteAttentionSeverity(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteAttentionSeverity) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteAttentionSeverity) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

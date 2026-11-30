@@ -21,6 +21,30 @@ func (f ApiTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ApiTokenMutation", m)
 }
 
+// The AttentionBaselineFunc type is an adapter to allow the use of ordinary
+// function as AttentionBaseline mutator.
+type AttentionBaselineFunc func(context.Context, *ent.AttentionBaselineMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AttentionBaselineFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AttentionBaselineMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AttentionBaselineMutation", m)
+}
+
+// The AttentionItemFunc type is an adapter to allow the use of ordinary
+// function as AttentionItem mutator.
+type AttentionItemFunc func(context.Context, *ent.AttentionItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AttentionItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AttentionItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AttentionItemMutation", m)
+}
+
 // The AuditEntryFunc type is an adapter to allow the use of ordinary
 // function as AuditEntry mutator.
 type AuditEntryFunc func(context.Context, *ent.AuditEntryMutation) (ent.Value, error)

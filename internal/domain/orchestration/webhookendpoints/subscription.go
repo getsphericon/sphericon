@@ -4,7 +4,11 @@ import (
 	"context"
 	"slices"
 
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
+
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -38,6 +42,35 @@ func receives(filter []string, name string) bool {
 		return !events.IsUnprojected(name)
 	}
 	return slices.Contains(filter, name)
+}
+
+// AttentionSubscriber selects enabled endpoints whose filter explicitly names an attention event.
+func AttentionSubscriber() predicate.WebhookEndpoint {
+	return webhookendpoint.And(webhookendpoint.DisabledAtIsNil(), func(s *sql.Selector) {
+		s.Where(sql.Or(
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionOpened),
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionResolved),
+		))
+	})
+}
+
+// SubscribesToAttention reports whether this Workspace observes blocked items (ADR 0187).
+func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, error) {
+	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
+}
+
+// forgetUnsubscribed drops the previous observation in the transaction that ends a subscription.
+// Even a gap entirely between observations must start the next subscription with a silent baseline.
+func (m *Module) forgetUnsubscribed(ctx context.Context, l *ent.WorkspaceLocked) error {
+	subscribed, err := m.SubscribesToAttention(ctx, l.Scope())
+	if err != nil || subscribed {
+		return err
+	}
+	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
+		return err
+	}
+	_, err = l.AttentionBaseline().Delete().Exec(ctx)
+	return err
 }
 
 // Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret.

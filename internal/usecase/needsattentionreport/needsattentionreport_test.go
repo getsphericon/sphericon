@@ -62,7 +62,7 @@ func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 	}, kinds(items))
 	lost := items[0]
 	assert.Equal(t, needsattentionreport.SeverityBlocked, lost.Severity)
-	assert.Equal(t, &needsattentionreport.Subject{ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain}, lost.Subject)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectSendingDomain, ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain}, lost.Subject)
 	assert.NotNil(t, lost.Since, "the moment the record was found gone")
 	disabled, ok := itemAbout(items, needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsDisabledID)
 	require.True(t, ok)

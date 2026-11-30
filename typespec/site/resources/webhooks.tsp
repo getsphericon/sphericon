@@ -30,7 +30,8 @@ model SiteWebhookEndpointResource {
   /** HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature headers, the Standard Webhooks scheme) */
   secret: string;
 
-  /** Event names this endpoint receives; empty means all events */
+  /** Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
   eventTypes: string[];
 
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */

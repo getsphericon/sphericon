@@ -60,6 +60,20 @@ func (e Enum) Decls(doc Document) (string, error) {
 	return b.String(), nil
 }
 
+// AttentionReportKinds and AttentionWebhookKinds keep the report and events tied to their public contract.
+var AttentionReportKinds = Table{
+	Spec: externalSpec, Out: "internal/usecase/needsattentionreport/kinds_gen.go", Package: "needsattentionreport",
+	Decls: Enum{Schema: "AttentionKind", Type: "Kind", Prefix: "Kind", Doc: []string{"Kind is what a report item is about."}}.Decls,
+}
+
+var AttentionWebhookKinds = Table{
+	Spec: externalSpec, Out: "internal/infra/events/attention_kinds_gen.go", Package: "events",
+	Decls: Enums(
+		Enum{Schema: "AttentionWebhookKind", Type: "AttentionKind", Prefix: "Attention"},
+		Enum{Schema: "AttentionWebhookObjectType", Type: "AttentionObjectType", Prefix: "AttentionObject"},
+	),
+}
+
 // OperationEffects is the vocabulary used for MCP tool hints and the send lock (ADR 0182).
 var OperationEffects = Table{
 	Spec:    externalSpec,

@@ -91,6 +91,8 @@ func (s *ApiTokenListResponse) Validate() error {
 
 func (s ApiTokenScope) Validate() error {
 	switch s {
+	case "attention:read":
+		return nil
 	case "contacts:read":
 		return nil
 	case "contacts:write":
@@ -255,6 +257,194 @@ func (s ApplyTagStepInputType) Validate() error {
 func (s ApplyTagStepType) Validate() error {
 	switch s {
 	case "apply_tag":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionItem) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Severity.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "severity",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Object.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "object",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionKind) Validate() error {
+	switch s {
+	case "sendingDomainVerificationLost":
+		return nil
+	case "sendingDomainEnvelopeBroken":
+		return nil
+	case "integrationProviderStopped":
+		return nil
+	case "integrationProviderRefused":
+		return nil
+	case "broadcastHeld":
+		return nil
+	case "automationCannotSend":
+		return nil
+	case "deliverabilityWarning":
+		return nil
+	case "sendCapSpent":
+		return nil
+	case "providerLimitSpent":
+		return nil
+	case "scheduledBroadcastOverSendCap":
+		return nil
+	case "integrationProviderProbation":
+		return nil
+	case "integrationProviderSandbox":
+		return nil
+	case "enrollmentsFailed":
+		return nil
+	case "broadcastFailed":
+		return nil
+	case "webhookDisabled":
+		return nil
+	case "sendingDomainNotBulkReady":
+		return nil
+	case "postalAddressMissing":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionList) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AttentionObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionObjectType) Validate() error {
+	switch s {
+	case "sendingDomain":
+		return nil
+	case "sendingDomainEnvelope":
+		return nil
+	case "integration":
+		return nil
+	case "broadcast":
+		return nil
+	case "automation":
+		return nil
+	case "webhookEndpoint":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AttentionSeverity) Validate() error {
+	switch s {
+	case "blocked":
+		return nil
+	case "degraded":
+		return nil
+	case "notice":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

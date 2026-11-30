@@ -261,6 +261,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("rule_versions", RuleVersion.Type),
 		edge.To("rule_version_triggers", RuleVersionTrigger.Type),
 		edge.To("rule_firings", RuleFiring.Type),
+		edge.To("attention_items", AttentionItem.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("attention_baselines", AttentionBaseline.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("webhook_endpoints", WebhookEndpoint.Type),
 		edge.To("suppressions", Suppression.Type),
 		edge.To("unsubscribes", Unsubscribe.Type),

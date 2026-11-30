@@ -6,7 +6,7 @@
   revision: 1
   url: https://codebasics.dev/webhooks/sphericon
   secret_encrypted: '{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}'
-  event_types: '["contact.created","email.opened","email.clicked"]'
+  event_types: '["contact.created","email.opened","email.clicked","needs_attention.resolved"]'
   workspace_id: 1
   created_at: '{{daysAgo 70}}'
   updated_at: '{{daysAgo 70}}'
@@ -47,6 +47,15 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+- id: 901 # fixture: WebhookGlobexAttention
+  revision: 1
+  url: https://globex.example/attention
+  secret_encrypted: '{{ encrypt "whsec_globex" }}'
+  event_types: '["needs_attention.opened"]'
+  workspace_id: 2
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
 
 # --- Initech (workspace 3): the tenant of the erasure fixtures ---
 - id: 300 # fixture: WebhookInitech

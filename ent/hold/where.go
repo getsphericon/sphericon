@@ -90,6 +90,11 @@ func ActionURL(v string) predicate.Hold {
 	return predicate.Hold(sql.FieldEQ(FieldActionURL, v))
 }
 
+// ReactivatedAt applies equality check predicate on the "reactivated_at" field. It's identical to ReactivatedAtEQ.
+func ReactivatedAt(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldEQ(FieldReactivatedAt, v))
+}
+
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
 func ExpiresAt(v time.Time) predicate.Hold {
 	return predicate.Hold(sql.FieldEQ(FieldExpiresAt, v))
@@ -468,6 +473,56 @@ func ActionURLEqualFold(v string) predicate.Hold {
 // ActionURLContainsFold applies the ContainsFold predicate on the "action_url" field.
 func ActionURLContainsFold(v string) predicate.Hold {
 	return predicate.Hold(sql.FieldContainsFold(FieldActionURL, v))
+}
+
+// ReactivatedAtEQ applies the EQ predicate on the "reactivated_at" field.
+func ReactivatedAtEQ(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldEQ(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtNEQ applies the NEQ predicate on the "reactivated_at" field.
+func ReactivatedAtNEQ(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldNEQ(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtIn applies the In predicate on the "reactivated_at" field.
+func ReactivatedAtIn(vs ...time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldIn(FieldReactivatedAt, vs...))
+}
+
+// ReactivatedAtNotIn applies the NotIn predicate on the "reactivated_at" field.
+func ReactivatedAtNotIn(vs ...time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldNotIn(FieldReactivatedAt, vs...))
+}
+
+// ReactivatedAtGT applies the GT predicate on the "reactivated_at" field.
+func ReactivatedAtGT(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldGT(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtGTE applies the GTE predicate on the "reactivated_at" field.
+func ReactivatedAtGTE(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldGTE(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtLT applies the LT predicate on the "reactivated_at" field.
+func ReactivatedAtLT(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldLT(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtLTE applies the LTE predicate on the "reactivated_at" field.
+func ReactivatedAtLTE(v time.Time) predicate.Hold {
+	return predicate.Hold(sql.FieldLTE(FieldReactivatedAt, v))
+}
+
+// ReactivatedAtIsNil applies the IsNil predicate on the "reactivated_at" field.
+func ReactivatedAtIsNil() predicate.Hold {
+	return predicate.Hold(sql.FieldIsNull(FieldReactivatedAt))
+}
+
+// ReactivatedAtNotNil applies the NotNil predicate on the "reactivated_at" field.
+func ReactivatedAtNotNil() predicate.Hold {
+	return predicate.Hold(sql.FieldNotNull(FieldReactivatedAt))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

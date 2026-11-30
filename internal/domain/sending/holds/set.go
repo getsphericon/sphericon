@@ -101,9 +101,11 @@ type Change struct {
 // refuse it (its bounds, its action URL, its expiry against the clock and the module's maximum);
 // nothing is set then.
 func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, error) {
-	if err := in.Hold.check(h.now(), h.maxExpiry); err != nil {
+	now := h.now()
+	if err := in.Hold.check(now, h.maxExpiry); err != nil {
 		return Change{}, err
 	}
+	start := now.UTC().Truncate(time.Microsecond)
 	key, setBy, hold := in.Key, in.SetBy, in.Hold
 	// A concurrent first set of the same key inserts nothing; the retry then finds the row
 	// and renews it.
@@ -112,7 +114,7 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 		switch {
 		case ent.IsNotFound(err):
 			id, err := s.Hold().Create().
-				SetKey(key).SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).SetNillableActionURL(hold.ActionURL).
+				SetCreatedAt(start).SetKey(key).SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).SetNillableActionURL(hold.ActionURL).
 				SetExpiresAt(hold.ExpiresAt).SetSetBy(setBy).
 				OnConflictColumns(enthold.FieldWorkspaceID, enthold.FieldKey).DoNothing().
 				ID(ctx)
@@ -131,15 +133,22 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 		if same(existing, hold) {
 			return Change{Hold: existing}, nil
 		}
-		update := s.Hold().UpdateOneID(existing.ID).
+		// Recheck the expiry in the update: a concurrent setter may already have reactivated it.
+		update := s.Hold().UpdateOneID(existing.ID).Where(enthold.ExpiresAtEQ(existing.ExpiresAt)).
 			SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).
 			SetExpiresAt(hold.ExpiresAt).SetSetBy(setBy)
+		if !existing.ExpiresAt.After(now) {
+			update.SetReactivatedAt(start)
+		}
 		if hold.ActionURL != nil {
 			update.SetActionURL(*hold.ActionURL)
 		} else {
 			update.ClearActionURL()
 		}
 		updated, err := update.Save(ctx)
+		if ent.IsNotFound(err) {
+			continue
+		}
 		return Change{Hold: updated, Changed: err == nil}, err
 	}
 	return Change{}, errors.New("holds: could not set the hold: it kept changing under us")

@@ -56,6 +56,8 @@ func (s *AbuseWarning) Validate() error {
 
 func (s ApiTokenScope) Validate() error {
 	switch s {
+	case "attention:read":
+		return nil
 	case "contacts:read":
 		return nil
 	case "contacts:write":
@@ -220,6 +222,60 @@ func (s ApplyTagStepInputType) Validate() error {
 func (s ApplyTagStepType) Validate() error {
 	switch s {
 	case "apply_tag":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AttentionKind) Validate() error {
+	switch s {
+	case "sendingDomainVerificationLost":
+		return nil
+	case "sendingDomainEnvelopeBroken":
+		return nil
+	case "integrationProviderStopped":
+		return nil
+	case "integrationProviderRefused":
+		return nil
+	case "broadcastHeld":
+		return nil
+	case "automationCannotSend":
+		return nil
+	case "deliverabilityWarning":
+		return nil
+	case "sendCapSpent":
+		return nil
+	case "providerLimitSpent":
+		return nil
+	case "scheduledBroadcastOverSendCap":
+		return nil
+	case "integrationProviderProbation":
+		return nil
+	case "integrationProviderSandbox":
+		return nil
+	case "enrollmentsFailed":
+		return nil
+	case "broadcastFailed":
+		return nil
+	case "webhookDisabled":
+		return nil
+	case "sendingDomainNotBulkReady":
+		return nil
+	case "postalAddressMissing":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AttentionSeverity) Validate() error {
+	switch s {
+	case "blocked":
+		return nil
+	case "degraded":
+		return nil
+	case "notice":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -9366,6 +9422,8 @@ func (s FrequencyCapPeriodMinutes) Validate() error {
 
 func (s GrantableScope) Validate() error {
 	switch s {
+	case "attention:read":
+		return nil
 	case "contacts:read":
 		return nil
 	case "contacts:write":
@@ -10799,6 +10857,8 @@ func (s Permission) Validate() error {
 
 func (s PersonalScope) Validate() error {
 	switch s {
+	case "attention:read":
+		return nil
 	case "contacts:read":
 		return nil
 	case "contacts:write":
@@ -14535,47 +14595,6 @@ func (s *SiteAttentionItem) Validate() error {
 	return nil
 }
 
-func (s SiteAttentionKind) Validate() error {
-	switch s {
-	case "sendingDomainVerificationLost":
-		return nil
-	case "sendingDomainEnvelopeBroken":
-		return nil
-	case "integrationProviderStopped":
-		return nil
-	case "integrationProviderRefused":
-		return nil
-	case "broadcastHeld":
-		return nil
-	case "automationCannotSend":
-		return nil
-	case "deliverabilityWarning":
-		return nil
-	case "sendCapSpent":
-		return nil
-	case "providerLimitSpent":
-		return nil
-	case "scheduledBroadcastOverSendCap":
-		return nil
-	case "integrationProviderProbation":
-		return nil
-	case "integrationProviderSandbox":
-		return nil
-	case "enrollmentsFailed":
-		return nil
-	case "broadcastFailed":
-		return nil
-	case "webhookDisabled":
-		return nil
-	case "sendingDomainNotBulkReady":
-		return nil
-	case "postalAddressMissing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SiteAttentionList) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -14614,19 +14633,6 @@ func (s *SiteAttentionList) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s SiteAttentionSeverity) Validate() error {
-	switch s {
-	case "blocked":
-		return nil
-	case "degraded":
-		return nil
-	case "notice":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteAuditFacets) Validate() error {

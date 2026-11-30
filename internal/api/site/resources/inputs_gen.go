@@ -953,6 +953,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.PersonalScope {
 	var tokenscopePersonalScope tokenscope.PersonalScope
 	switch source {
+	case site.PersonalScopeAttentionRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeAttentionRead
 	case site.PersonalScopeAutomationsPublish:
 		tokenscopePersonalScope = tokenscope.PersonalScopeAutomationsPublish
 	case site.PersonalScopeAutomationsRead:

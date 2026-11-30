@@ -79,3 +79,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+- id: 901
+  webhook_endpoint_id: 901
+  workspace_id: 2
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'

@@ -1,0 +1,17 @@
+# Previous holds on BroadcastSending and BroadcastGlobex, in public id form under the fixture Instance key.
+- id: 100
+  workspace_id: 1
+  kind: broadcastHeld
+  object_type: broadcast
+  object_id: '3DNbjOmJdSoUddFP3TcITf'
+  started_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 900
+  workspace_id: 2
+  kind: broadcastHeld
+  object_type: broadcast
+  object_id: '3niiz5JjY4jXyaYFxGAfQe'
+  started_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

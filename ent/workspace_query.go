@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -157,6 +159,8 @@ type WorkspaceQuery struct {
 	withRuleVersions                   *RuleVersionQuery
 	withRuleVersionTriggers            *RuleVersionTriggerQuery
 	withRuleFirings                    *RuleFiringQuery
+	withAttentionItems                 *AttentionItemQuery
+	withAttentionBaselines             *AttentionBaselineQuery
 	withWebhookEndpoints               *WebhookEndpointQuery
 	withSuppressions                   *SuppressionQuery
 	withUnsubscribes                   *UnsubscribeQuery
@@ -1467,6 +1471,50 @@ func (_q *WorkspaceQuery) QueryRuleFirings() *RuleFiringQuery {
 	return query
 }
 
+// QueryAttentionItems chains the current query on the "attention_items" edge.
+func (_q *WorkspaceQuery) QueryAttentionItems() *AttentionItemQuery {
+	query := (&AttentionItemClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(attentionitem.Table, attentionitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AttentionItemsTable, workspace.AttentionItemsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAttentionBaselines chains the current query on the "attention_baselines" edge.
+func (_q *WorkspaceQuery) QueryAttentionBaselines() *AttentionBaselineQuery {
+	query := (&AttentionBaselineClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(attentionbaseline.Table, attentionbaseline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AttentionBaselinesTable, workspace.AttentionBaselinesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryWebhookEndpoints chains the current query on the "webhook_endpoints" edge.
 func (_q *WorkspaceQuery) QueryWebhookEndpoints() *WebhookEndpointQuery {
 	query := (&WebhookEndpointClient{config: _q.config}).Query()
@@ -2134,6 +2182,8 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withRuleVersions:                   _q.withRuleVersions.Clone(),
 		withRuleVersionTriggers:            _q.withRuleVersionTriggers.Clone(),
 		withRuleFirings:                    _q.withRuleFirings.Clone(),
+		withAttentionItems:                 _q.withAttentionItems.Clone(),
+		withAttentionBaselines:             _q.withAttentionBaselines.Clone(),
 		withWebhookEndpoints:               _q.withWebhookEndpoints.Clone(),
 		withSuppressions:                   _q.withSuppressions.Clone(),
 		withUnsubscribes:                   _q.withUnsubscribes.Clone(),
@@ -2787,6 +2837,28 @@ func (_q *WorkspaceQuery) WithRuleFirings(opts ...func(*RuleFiringQuery)) *Works
 	return _q
 }
 
+// WithAttentionItems tells the query-builder to eager-load the nodes that are connected to
+// the "attention_items" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAttentionItems(opts ...func(*AttentionItemQuery)) *WorkspaceQuery {
+	query := (&AttentionItemClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAttentionItems = query
+	return _q
+}
+
+// WithAttentionBaselines tells the query-builder to eager-load the nodes that are connected to
+// the "attention_baselines" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAttentionBaselines(opts ...func(*AttentionBaselineQuery)) *WorkspaceQuery {
+	query := (&AttentionBaselineClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAttentionBaselines = query
+	return _q
+}
+
 // WithWebhookEndpoints tells the query-builder to eager-load the nodes that are connected to
 // the "webhook_endpoints" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithWebhookEndpoints(opts ...func(*WebhookEndpointQuery)) *WorkspaceQuery {
@@ -3074,7 +3146,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [76]bool{
+		loadedTypes = [78]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3132,6 +3204,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withRuleVersions != nil,
 			_q.withRuleVersionTriggers != nil,
 			_q.withRuleFirings != nil,
+			_q.withAttentionItems != nil,
+			_q.withAttentionBaselines != nil,
 			_q.withWebhookEndpoints != nil,
 			_q.withSuppressions != nil,
 			_q.withUnsubscribes != nil,
@@ -3598,6 +3672,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadRuleFirings(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.RuleFirings = []*RuleFiring{} },
 			func(n *Workspace, e *RuleFiring) { n.Edges.RuleFirings = append(n.Edges.RuleFirings, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAttentionItems; query != nil {
+		if err := _q.loadAttentionItems(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AttentionItems = []*AttentionItem{} },
+			func(n *Workspace, e *AttentionItem) { n.Edges.AttentionItems = append(n.Edges.AttentionItems, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAttentionBaselines; query != nil {
+		if err := _q.loadAttentionBaselines(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AttentionBaselines = []*AttentionBaseline{} },
+			func(n *Workspace, e *AttentionBaseline) {
+				n.Edges.AttentionBaselines = append(n.Edges.AttentionBaselines, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5442,6 +5532,66 @@ func (_q *WorkspaceQuery) loadRuleFirings(ctx context.Context, query *RuleFiring
 	}
 	query.Where(predicate.RuleFiring(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.RuleFiringsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAttentionItems(ctx context.Context, query *AttentionItemQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AttentionItem)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(attentionitem.FieldWorkspaceID)
+	}
+	query.Where(predicate.AttentionItem(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AttentionItemsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAttentionBaselines(ctx context.Context, query *AttentionBaselineQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AttentionBaseline)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(attentionbaseline.FieldWorkspaceID)
+	}
+	query.Where(predicate.AttentionBaseline(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AttentionBaselinesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
@@ -55,6 +56,7 @@ var mapper = &resources.ConverterImpl{}
 var inputs = &resources.InputsImpl{}
 
 type Handlers struct {
+	attention *needsattentionreport.UseCase
 	// now is the Instance clock (Deps.Clock).
 	now             func() time.Time
 	workspaces      *workspaces.Module
@@ -125,6 +127,7 @@ func NewHandlers(d Deps) *Handlers {
 		panic("external: Deps.Clock is required: the handlers read the Instance clock")
 	}
 	return &Handlers{
+		attention:  d.Attention,
 		now:        d.Clock,
 		workspaces: d.Workspaces, revenues: d.Revenues, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,

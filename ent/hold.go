@@ -32,6 +32,8 @@ type Hold struct {
 	Message string `json:"message,omitempty"`
 	// ActionURL holds the value of the "action_url" field.
 	ActionURL *string `json:"action_url,omitempty"`
+	// ReactivatedAt holds the value of the "reactivated_at" field.
+	ReactivatedAt *time.Time `json:"reactivated_at,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// SetBy holds the value of the "set_by" field.
@@ -71,7 +73,7 @@ func (*Hold) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case hold.FieldKey, hold.FieldReasonCode, hold.FieldMessage, hold.FieldActionURL, hold.FieldSetBy:
 			values[i] = new(sql.NullString)
-		case hold.FieldCreatedAt, hold.FieldUpdatedAt, hold.FieldExpiresAt:
+		case hold.FieldCreatedAt, hold.FieldUpdatedAt, hold.FieldReactivatedAt, hold.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -136,6 +138,13 @@ func (_m *Hold) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActionURL = new(string)
 				*_m.ActionURL = value.String
+			}
+		case hold.FieldReactivatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field reactivated_at", values[i])
+			} else if value.Valid {
+				_m.ReactivatedAt = new(time.Time)
+				*_m.ReactivatedAt = value.Time
 			}
 		case hold.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -211,6 +220,11 @@ func (_m *Hold) String() string {
 	if v := _m.ActionURL; v != nil {
 		builder.WriteString("action_url=")
 		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ReactivatedAt; v != nil {
+		builder.WriteString("reactivated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("expires_at=")

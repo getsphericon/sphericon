@@ -36,24 +36,24 @@ func reportOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []needsa
 }
 
 // kinds is the kind of every item, in the order the list gives them.
-func kinds(items []siteapi.SiteAttentionItem) []siteapi.SiteAttentionKind {
-	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) siteapi.SiteAttentionKind { return i.Kind })
+func kinds(items []siteapi.SiteAttentionItem) []siteapi.AttentionKind {
+	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) siteapi.AttentionKind { return i.Kind })
 }
 
 // Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record. A plain member reads the
 // report as it is, in its order, as an Owner does.
 func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := lo.Map(reportOf(t, env, fixtures.AcmeID), func(i needsattentionreport.Item, _ int) siteapi.SiteAttentionKind {
-		return siteapi.SiteAttentionKind(i.Kind)
+	report := lo.Map(reportOf(t, env, fixtures.AcmeID), func(i needsattentionreport.Item, _ int) siteapi.AttentionKind {
+		return siteapi.AttentionKind(i.Kind)
 	})
 
 	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID)
 
 	assert.Equal(t, report, kinds(items))
-	lost, ok := testhelper.AttentionItemAbout(items, siteapi.SiteAttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
+	lost, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
 	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteAttentionSeverityBlocked, lost.Severity)
+	assert.Equal(t, siteapi.AttentionSeverityBlocked, lost.Severity)
 	assert.Equal(t, siteapi.SiteAttentionSubject{ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain}, lost.Subject.Value)
 	assert.EqualValues(t, 1, lost.Count)
 	assert.False(t, lost.Since.Null, "the moment the record was found gone")
@@ -78,9 +78,9 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 
 	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
 
-	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.SiteAttentionKindSendCapSpent })
+	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
 	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteAttentionSeverityDegraded, capped.Severity)
+	assert.Equal(t, siteapi.AttentionSeverityDegraded, capped.Severity)
 	assert.True(t, capped.Subject.Null)
 	assert.True(t, capped.Since.Null)
 }
@@ -91,7 +91,7 @@ func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 
 	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianPublicID)
 
-	held, ok := testhelper.AttentionItemAbout(items, siteapi.SiteAttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
+	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.HoldReasonUnverifiedDomain, held.HoldReason.Value)
 }
@@ -112,7 +112,7 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 
 	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), fixtures.CaptonPublicID)
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.SiteAttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
+	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
 	require.True(t, ok)
 	assert.EqualValues(t, held.Count, item.Count)
 	assert.Equal(t, fixtures.BroadcastCaptonSoonerName, item.Subject.Value.Name)

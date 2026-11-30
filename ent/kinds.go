@@ -21,6 +21,8 @@ const (
 // Kinds is the Kind of every entity, by its schema name.
 var Kinds = map[string]Kind{
 	"ApiToken":                      {Table: "api_tokens", Kind: schema.Kind{WorkspaceOwned: true}},
+	"AttentionBaseline":             {Table: "attention_baselines", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
+	"AttentionItem":                 {Table: "attention_items", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AuditEntry":                    {Table: "audit_entries", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AuthAttempt":                   {Table: "auth_attempts", Kind: schema.Kind{}},
 	"Automation":                    {Table: "automations", Kind: schema.Kind{WorkspaceOwned: true, Archivable: true, Versioned: true, Revised: true}},

@@ -277,7 +277,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 		return Endpoint{}, err
 	}
 	var e *ent.WebhookEndpoint
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(ts *ent.WorkspaceLocked, _ events.Publisher) error {
 		create := ts.WebhookEndpoint().Create().
 			SetURL(in.URL).
 			SetSecretEncrypted(sealed).
@@ -308,26 +308,38 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err := m.checkTypes(types); err != nil {
 		return Endpoint{}, err
 	}
-	build := func() *ent.WebhookEndpointScopedUpdateOne {
-		upd := s.WebhookEndpoint().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
+	if enabled, toggles := in.Enabled.Get(); toggles {
+		return m.updateHealth(ctx, s, id, in, enabled)
+	}
+	var e *ent.WebhookEndpoint
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		upd := l.WebhookEndpoint().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
 		in.URL.ApplySet(upd.SetURL)
 		in.EventTypes.ApplySet(upd.SetEventTypes)
-		return upd
-	}
-	enabled, toggles := in.Enabled.Get()
-	if !toggles {
-		e, err := build().Save(ctx)
+		var err error
+		e, err = upd.Save(ctx)
 		if err != nil {
-			return Endpoint{}, err
+			return err
 		}
-		return m.open(ctx, s, e)
+		if _, changed := in.EventTypes.Get(); changed {
+			return m.forgetUnsubscribed(ctx, l)
+		}
+		return nil
+	})
+	if err != nil {
+		return Endpoint{}, err
 	}
-	return m.updateHealth(ctx, s, id, in, enabled)
+	return m.open(ctx, s, e)
 }
 
 // Delete removes the endpoint. An unknown id is ErrNotFound.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return db.NotFoundAs(s.WebhookEndpoint().DeleteOneID(id).Exec(ctx), ErrNotFound)
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		if err := l.WebhookEndpoint().DeleteOneID(id).Exec(ctx); err != nil {
+			return db.NotFoundAs(err, ErrNotFound)
+		}
+		return m.forgetUnsubscribed(ctx, l)
+	})
 }
 
 // Get returns one endpoint. An unknown id is ErrNotFound.

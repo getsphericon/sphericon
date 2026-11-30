@@ -63,6 +63,66 @@ var (
 			},
 		},
 	}
+	// AttentionBaselinesColumns holds the columns for the "attention_baselines" table.
+	AttentionBaselinesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AttentionBaselinesTable holds the schema information for the "attention_baselines" table.
+	AttentionBaselinesTable = &schema.Table{
+		Name:       "attention_baselines",
+		Columns:    AttentionBaselinesColumns,
+		PrimaryKey: []*schema.Column{AttentionBaselinesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "attention_baselines_workspaces_attention_baselines",
+				Columns:    []*schema.Column{AttentionBaselinesColumns[3]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "attentionbaseline_workspace_id",
+				Unique:  true,
+				Columns: []*schema.Column{AttentionBaselinesColumns[3]},
+			},
+		},
+	}
+	// AttentionItemsColumns holds the columns for the "attention_items" table.
+	AttentionItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "object_type", Type: field.TypeString},
+		{Name: "object_id", Type: field.TypeString},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AttentionItemsTable holds the schema information for the "attention_items" table.
+	AttentionItemsTable = &schema.Table{
+		Name:       "attention_items",
+		Columns:    AttentionItemsColumns,
+		PrimaryKey: []*schema.Column{AttentionItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "attention_items_workspaces_attention_items",
+				Columns:    []*schema.Column{AttentionItemsColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "attentionitem_workspace_id_kind_object_type_object_id",
+				Unique:  true,
+				Columns: []*schema.Column{AttentionItemsColumns[7], AttentionItemsColumns[3], AttentionItemsColumns[4], AttentionItemsColumns[5]},
+			},
+		},
+	}
 	// AuditEntriesColumns holds the columns for the "audit_entries" table.
 	AuditEntriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2255,6 +2315,7 @@ var (
 		{Name: "reason_code", Type: field.TypeString},
 		{Name: "message", Type: field.TypeString},
 		{Name: "action_url", Type: field.TypeString, Nullable: true},
+		{Name: "reactivated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "set_by", Type: field.TypeString},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -2267,7 +2328,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "holds_workspaces_holds",
-				Columns:    []*schema.Column{HoldsColumns[9]},
+				Columns:    []*schema.Column{HoldsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2276,7 +2337,7 @@ var (
 			{
 				Name:    "holds_workspace_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{HoldsColumns[9], HoldsColumns[3]},
+				Columns: []*schema.Column{HoldsColumns[10], HoldsColumns[3]},
 			},
 		},
 	}
@@ -4777,6 +4838,8 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		APITokensTable,
+		AttentionBaselinesTable,
+		AttentionItemsTable,
 		AuditEntriesTable,
 		AuthAttemptsTable,
 		AutomationsTable,
@@ -4892,6 +4955,8 @@ func init() {
 	APITokensTable.Annotation.Checks = map[string]string{
 		"api_tokens_oauth_client_check": "oauth_client_id IS NULL OR membership_id IS NOT NULL",
 	}
+	AttentionBaselinesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	AttentionItemsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AuditEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AuditEntriesTable.Annotation = &entsql.Annotation{
 		Table: "audit_entries",

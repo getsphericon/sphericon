@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -1597,6 +1599,36 @@ func (_u *WorkspaceUpdate) AddRuleFirings(v ...*RuleFiring) *WorkspaceUpdate {
 	return _u.AddRuleFiringIDs(ids...)
 }
 
+// AddAttentionItemIDs adds the "attention_items" edge to the AttentionItem entity by IDs.
+func (_u *WorkspaceUpdate) AddAttentionItemIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAttentionItemIDs(ids...)
+	return _u
+}
+
+// AddAttentionItems adds the "attention_items" edges to the AttentionItem entity.
+func (_u *WorkspaceUpdate) AddAttentionItems(v ...*AttentionItem) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttentionItemIDs(ids...)
+}
+
+// AddAttentionBaselineIDs adds the "attention_baselines" edge to the AttentionBaseline entity by IDs.
+func (_u *WorkspaceUpdate) AddAttentionBaselineIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAttentionBaselineIDs(ids...)
+	return _u
+}
+
+// AddAttentionBaselines adds the "attention_baselines" edges to the AttentionBaseline entity.
+func (_u *WorkspaceUpdate) AddAttentionBaselines(v ...*AttentionBaseline) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttentionBaselineIDs(ids...)
+}
+
 // AddWebhookEndpointIDs adds the "webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
 func (_u *WorkspaceUpdate) AddWebhookEndpointIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddWebhookEndpointIDs(ids...)
@@ -3065,6 +3097,48 @@ func (_u *WorkspaceUpdate) RemoveRuleFirings(v ...*RuleFiring) *WorkspaceUpdate 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleFiringIDs(ids...)
+}
+
+// ClearAttentionItems clears all "attention_items" edges to the AttentionItem entity.
+func (_u *WorkspaceUpdate) ClearAttentionItems() *WorkspaceUpdate {
+	_u.mutation.ClearAttentionItems()
+	return _u
+}
+
+// RemoveAttentionItemIDs removes the "attention_items" edge to AttentionItem entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAttentionItemIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAttentionItemIDs(ids...)
+	return _u
+}
+
+// RemoveAttentionItems removes "attention_items" edges to AttentionItem entities.
+func (_u *WorkspaceUpdate) RemoveAttentionItems(v ...*AttentionItem) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttentionItemIDs(ids...)
+}
+
+// ClearAttentionBaselines clears all "attention_baselines" edges to the AttentionBaseline entity.
+func (_u *WorkspaceUpdate) ClearAttentionBaselines() *WorkspaceUpdate {
+	_u.mutation.ClearAttentionBaselines()
+	return _u
+}
+
+// RemoveAttentionBaselineIDs removes the "attention_baselines" edge to AttentionBaseline entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAttentionBaselineIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAttentionBaselineIDs(ids...)
+	return _u
+}
+
+// RemoveAttentionBaselines removes "attention_baselines" edges to AttentionBaseline entities.
+func (_u *WorkspaceUpdate) RemoveAttentionBaselines(v ...*AttentionBaseline) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttentionBaselineIDs(ids...)
 }
 
 // ClearWebhookEndpoints clears all "webhook_endpoints" edges to the WebhookEndpoint entity.
@@ -6329,6 +6403,96 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AttentionItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttentionItemsIDs(); len(nodes) > 0 && !_u.mutation.AttentionItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttentionItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AttentionBaselinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttentionBaselinesIDs(); len(nodes) > 0 && !_u.mutation.AttentionBaselinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttentionBaselinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.WebhookEndpointsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -8682,6 +8846,36 @@ func (_u *WorkspaceUpdateOne) AddRuleFirings(v ...*RuleFiring) *WorkspaceUpdateO
 	return _u.AddRuleFiringIDs(ids...)
 }
 
+// AddAttentionItemIDs adds the "attention_items" edge to the AttentionItem entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAttentionItemIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAttentionItemIDs(ids...)
+	return _u
+}
+
+// AddAttentionItems adds the "attention_items" edges to the AttentionItem entity.
+func (_u *WorkspaceUpdateOne) AddAttentionItems(v ...*AttentionItem) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttentionItemIDs(ids...)
+}
+
+// AddAttentionBaselineIDs adds the "attention_baselines" edge to the AttentionBaseline entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAttentionBaselineIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAttentionBaselineIDs(ids...)
+	return _u
+}
+
+// AddAttentionBaselines adds the "attention_baselines" edges to the AttentionBaseline entity.
+func (_u *WorkspaceUpdateOne) AddAttentionBaselines(v ...*AttentionBaseline) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAttentionBaselineIDs(ids...)
+}
+
 // AddWebhookEndpointIDs adds the "webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
 func (_u *WorkspaceUpdateOne) AddWebhookEndpointIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddWebhookEndpointIDs(ids...)
@@ -10150,6 +10344,48 @@ func (_u *WorkspaceUpdateOne) RemoveRuleFirings(v ...*RuleFiring) *WorkspaceUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleFiringIDs(ids...)
+}
+
+// ClearAttentionItems clears all "attention_items" edges to the AttentionItem entity.
+func (_u *WorkspaceUpdateOne) ClearAttentionItems() *WorkspaceUpdateOne {
+	_u.mutation.ClearAttentionItems()
+	return _u
+}
+
+// RemoveAttentionItemIDs removes the "attention_items" edge to AttentionItem entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAttentionItemIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAttentionItemIDs(ids...)
+	return _u
+}
+
+// RemoveAttentionItems removes "attention_items" edges to AttentionItem entities.
+func (_u *WorkspaceUpdateOne) RemoveAttentionItems(v ...*AttentionItem) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttentionItemIDs(ids...)
+}
+
+// ClearAttentionBaselines clears all "attention_baselines" edges to the AttentionBaseline entity.
+func (_u *WorkspaceUpdateOne) ClearAttentionBaselines() *WorkspaceUpdateOne {
+	_u.mutation.ClearAttentionBaselines()
+	return _u
+}
+
+// RemoveAttentionBaselineIDs removes the "attention_baselines" edge to AttentionBaseline entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAttentionBaselineIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAttentionBaselineIDs(ids...)
+	return _u
+}
+
+// RemoveAttentionBaselines removes "attention_baselines" edges to AttentionBaseline entities.
+func (_u *WorkspaceUpdateOne) RemoveAttentionBaselines(v ...*AttentionBaseline) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAttentionBaselineIDs(ids...)
 }
 
 // ClearWebhookEndpoints clears all "webhook_endpoints" edges to the WebhookEndpoint entity.
@@ -13437,6 +13673,96 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rulefiring.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AttentionItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttentionItemsIDs(); len(nodes) > 0 && !_u.mutation.AttentionItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttentionItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AttentionBaselinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAttentionBaselinesIDs(); len(nodes) > 0 && !_u.mutation.AttentionBaselinesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AttentionBaselinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

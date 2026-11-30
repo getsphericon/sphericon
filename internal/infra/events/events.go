@@ -37,10 +37,10 @@ const NameCollected = "event.collected"
 // reservedPrefixes are the namespaces of the actions only the system records: delivery
 // (`email.*`), consent (`marketing.*`), the Contact's lifecycle, Tags and Custom fields
 // (`contact.*`), its Enrollments (`automation.*`), its Telegram Bindings (`telegram.*`) and its SMS
-// (`sms.*`). Some are evidence (ADR 0013, ADR 0019), and
+// (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013, ADR 0019), and
 // an Automation, a Rule or a Segment that names one must be sure the system recorded it, so a
 // customer's own Event never carries one.
-var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms."}
+var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention."}
 
 // ReservedAction reports whether action belongs to the system and is refused from a
 // customer's Event.
@@ -327,6 +327,8 @@ var registry = map[string]func() DomainEvent{
 	systemevent.SmsEngagementTrackingDenied:       func() DomainEvent { return &EngagementTrackingDenied{} },
 	systemevent.TelegramEngagementTrackingGranted: func() DomainEvent { return &EngagementTrackingGranted{} },
 	systemevent.TelegramEngagementTrackingDenied:  func() DomainEvent { return &EngagementTrackingDenied{} },
+	NameAttentionOpened:                           func() DomainEvent { return &AttentionChange{} },
+	NameAttentionResolved:                         func() DomainEvent { return &AttentionChange{} },
 	NameAuditEntry:                                func() DomainEvent { return &AuditEntry{} },
 	NameTrackingDomainChanged:                     func() DomainEvent { return &TrackingDomainChanged{} },
 

@@ -9,6 +9,12 @@ import (
 // ApiToken is the predicate function for apitoken builders.
 type ApiToken func(*sql.Selector)
 
+// AttentionBaseline is the predicate function for attentionbaseline builders.
+type AttentionBaseline func(*sql.Selector)
+
+// AttentionItem is the predicate function for attentionitem builders.
+type AttentionItem func(*sql.Selector)
+
 // AuditEntry is the predicate function for auditentry builders.
 type AuditEntry func(*sql.Selector)
 

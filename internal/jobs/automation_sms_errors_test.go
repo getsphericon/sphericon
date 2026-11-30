@@ -61,7 +61,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.
 			require.NoError(t, err)
 			assert.Equal(t, holdreason.ProviderRefused, route.Hold)
 			attention := attentionOf(t, env)
-			_, named := testhelper.AttentionItemAbout(attention, siteapi.SiteAttentionKindIntegrationProviderRefused, int64(account.Integration.ID))
+			_, named := testhelper.AttentionItemAbout(attention, siteapi.AttentionKindIntegrationProviderRefused, int64(account.Integration.ID))
 			assert.True(t, named, "the attention list names the Integration")
 			sentWhileHeld := env.QueuedCount(t, systemevent.SmsSent, nil)
 			assert.Zero(t, sentWhileHeld)

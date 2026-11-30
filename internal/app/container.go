@@ -484,6 +484,8 @@ var infraPackage = do.Package(
 			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
 			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
 			Workspaces:           do.MustInvoke[*workspaces.Module](i),
+			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
+			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
 			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
 			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
@@ -1157,7 +1159,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
-		return needsattentionreport.New(watch, do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(watch, do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
@@ -1310,6 +1312,7 @@ func linksSurface(i do.Injector) http.Handler {
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
+		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 		Clock:                do.MustInvoke[Clock](i),
 		Bus:                  do.MustInvoke[*events.Bus](i),
 		Audit:                do.MustInvoke[*auditlog.Log](i),
@@ -1378,7 +1381,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Instance:        do.MustInvoke[*instancestates.Module](i),
 		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
 		AccountLink:     accountLink,
-		Attention:       do.MustInvoke[*needsattentionreport.UseCase](i),
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,
 		Locale:          cfg.Locale,

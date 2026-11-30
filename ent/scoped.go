@@ -13,6 +13,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -1525,6 +1527,1320 @@ const (
 	RoleOf_ApiTokenScopedUpdate_Modify = RoleStep
 	RoleOf_ApiTokenScopedUpdate_Save   = RoleStep
 	RoleOf_ApiTokenScopedUpdate_Exec   = RoleStep
+)
+
+// AttentionBaselineScoped reaches AttentionBaseline entities of one Workspace.
+type AttentionBaselineScoped struct{ s *Scoped }
+
+// AttentionBaseline returns the AttentionBaseline entities of the Workspace.
+func (s *Scoped) AttentionBaseline() *AttentionBaselineScoped { return &AttentionBaselineScoped{s: s} }
+
+const (
+	TypeOf_AttentionBaselineScoped             = TypeWrapper
+	EntityOf_AttentionBaselineScoped           = "AttentionBaseline"
+	RoleOf_Scoped_AttentionBaseline            = RoleNone
+	RoleOf_AttentionBaselineScoped_Query       = RoleRead
+	RoleOf_AttentionBaselineScoped_Get         = RoleRead
+	RoleOf_AttentionBaselineScoped_DeleteOneID = RoleStart
+	RoleOf_AttentionBaselineScoped_UpdateOneID = RoleStart
+	RoleOf_AttentionBaselineScoped_Delete      = RoleStart
+	RoleOf_AttentionBaselineScoped_Create      = RoleStart
+	RoleOf_AttentionBaselineScoped_CreateBulk  = RoleStart
+	RoleOf_AttentionBaselineScoped_Update      = RoleStart
+)
+
+// inAttentionBaseline confines predicates of AttentionBaseline rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAttentionBaseline(ps ...predicate.AttentionBaseline) []predicate.AttentionBaseline {
+	return append([]predicate.AttentionBaseline{attentionbaseline.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AttentionBaseline query already confined to the Workspace.
+func (t *AttentionBaselineScoped) Query() *AttentionBaselineQuery {
+	return t.s.c.AttentionBaseline.Query().Where(t.s.inAttentionBaseline()...)
+}
+
+// Get returns the AttentionBaseline with the id; a row of another Workspace is not found.
+func (t *AttentionBaselineScoped) Get(ctx context.Context, id int64) (*AttentionBaseline, error) {
+	return t.Query().Where(attentionbaseline.ID(id)).Only(ctx)
+}
+
+// writeAttentionBaseline runs a write of AttentionBaseline rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAttentionBaseline(ctx context.Context, verb string, where []predicate.AttentionBaseline, unchanged unchangedRows, run func(s *Scoped) (wrote[AttentionBaseline], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkAttentionBaseline verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkAttentionBaseline(ctx context.Context, ms ...*AttentionBaselineMutation) error {
+	return nil
+}
+
+// AttentionBaselineScopedDeleteOne deletes one AttentionBaseline: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AttentionBaselineScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AttentionBaseline
+}
+
+// DeleteOneID deletes the AttentionBaseline with the id; a row of another Workspace is not found.
+func (t *AttentionBaselineScoped) DeleteOneID(id int64) *AttentionBaselineScopedDeleteOne {
+	return &AttentionBaselineScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AttentionBaselineScopedDeleteOne) Where(ps ...predicate.AttentionBaseline) *AttentionBaselineScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AttentionBaselineScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AttentionBaselineScopedDeleteOne     = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedDeleteOne_Where = RoleStep
+	RoleOf_AttentionBaselineScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AttentionBaselineScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAttentionBaseline(x.where...)
+	return x.s.writeAttentionBaseline(ctx, "delete", append([]predicate.AttentionBaseline{attentionbaseline.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		return wrote[AttentionBaseline]{gone: true}, s.c.AttentionBaseline.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AttentionBaselineScopedDelete deletes the AttentionBaseline rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AttentionBaselineScopedDelete struct {
+	s     *Scoped
+	where []predicate.AttentionBaseline
+}
+
+// Delete deletes the AttentionBaseline entities of the Workspace that match the predicates.
+func (t *AttentionBaselineScoped) Delete() *AttentionBaselineScopedDelete {
+	return &AttentionBaselineScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AttentionBaselineScopedDelete) Where(ps ...predicate.AttentionBaseline) *AttentionBaselineScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AttentionBaselineScopedDelete       = TypeScopedDelete
+	EntityOf_AttentionBaselineScopedDelete     = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedDelete_Where = RoleStep
+	RoleOf_AttentionBaselineScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AttentionBaselineScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAttentionBaseline(x.where...)
+	var n int
+	err := x.s.writeAttentionBaseline(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		var err error
+		n, err = s.c.AttentionBaseline.Delete().Where(where...).Exec(ctx)
+		return wrote[AttentionBaseline]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AttentionBaselineScopedCreate creates a AttentionBaseline of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AttentionBaselineScopedCreate struct {
+	s   *Scoped
+	set []func(*AttentionBaselineCreate)
+}
+
+// Create starts a AttentionBaseline in the Workspace.
+func (t *AttentionBaselineScoped) Create() *AttentionBaselineScopedCreate {
+	return &AttentionBaselineScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *AttentionBaselineScopedCreate) raw(s *Scoped) *AttentionBaselineCreate {
+	b := s.c.AttentionBaseline.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *AttentionBaselineScopedCreate) build(ctx context.Context, s *Scoped) (*AttentionBaselineCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkAttentionBaseline(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AttentionBaselineScopedCreate) SetCreatedAt(v time.Time) *AttentionBaselineScopedCreate {
+	x.set = append(x.set, func(b *AttentionBaselineCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AttentionBaselineScopedCreate) SetNillableCreatedAt(v *time.Time) *AttentionBaselineScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionBaselineScopedCreate) SetUpdatedAt(v time.Time) *AttentionBaselineScopedCreate {
+	x.set = append(x.set, func(b *AttentionBaselineCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AttentionBaselineScopedCreate) SetNillableUpdatedAt(v *time.Time) *AttentionBaselineScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedCreate_SetNillableUpdatedAt = RoleStep
+
+const (
+	TypeOf_AttentionBaselineScopedCreate                        = TypeScopedCreate
+	EntityOf_AttentionBaselineScopedCreate                      = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedCreate_Save                   = RoleStep
+	RoleOf_AttentionBaselineScopedCreate_Exec                   = RoleStep
+	RoleOf_AttentionBaselineScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_AttentionBaselineScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the AttentionBaseline.
+func (x *AttentionBaselineScopedCreate) Save(ctx context.Context) (*AttentionBaseline, error) {
+	var created *AttentionBaseline
+	err := x.s.writeAttentionBaseline(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		return wrote[AttentionBaseline]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AttentionBaselineScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AttentionBaselineScopedCreateBulk creates several AttentionBaseline entities of one Workspace at once.
+type AttentionBaselineScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AttentionBaselineScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AttentionBaselineScoped) CreateBulk(xs ...*AttentionBaselineScopedCreate) *AttentionBaselineScopedCreateBulk {
+	return &AttentionBaselineScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AttentionBaselineScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AttentionBaseline: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *AttentionBaselineScopedCreateBulk) build(ctx context.Context, s *Scoped) (*AttentionBaselineCreateBulk, error) {
+	builders := make([]*AttentionBaselineCreate, len(b.xs))
+	ms := make([]*AttentionBaselineMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkAttentionBaseline(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.AttentionBaseline.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the AttentionBaseline entities.
+func (b *AttentionBaselineScopedCreateBulk) Save(ctx context.Context) ([]*AttentionBaseline, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AttentionBaseline
+	err := b.s.writeAttentionBaseline(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		return wrote[AttentionBaseline]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AttentionBaselineScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionBaselineScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_AttentionBaselineScopedCreateBulk                 = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedCreateBulk_Save              = RoleStep
+	RoleOf_AttentionBaselineScopedCreateBulk_Exec              = RoleStep
+	RoleOf_AttentionBaselineScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// AttentionBaselineScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type AttentionBaselineScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_AttentionBaselineScopedUpsert   = TypeScopedUpsert
+	EntityOf_AttentionBaselineScopedUpsert = "AttentionBaseline"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AttentionBaselineScopedUpsert) SetUpdatedAt(v time.Time) *AttentionBaselineScopedUpsert {
+	u.u.Set(attentionbaseline.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_AttentionBaselineScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AttentionBaselineScopedUpsert) UpdateUpdatedAt() *AttentionBaselineScopedUpsert {
+	u.u.SetExcluded(attentionbaseline.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_AttentionBaselineScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// AttentionBaselineScopedUpsertOne is the "upsert" of one AttentionBaseline: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type AttentionBaselineScopedUpsertOne struct {
+	x        *AttentionBaselineScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*AttentionBaselineUpsertOne)
+}
+
+const (
+	TypeOf_AttentionBaselineScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_AttentionBaselineScopedUpsertOne               = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertOne_Update          = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertOne_Exec            = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *AttentionBaselineScopedCreate) OnConflictColumns(columns ...string) *AttentionBaselineScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *AttentionBaselineScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AttentionBaselineScopedUpsertOne {
+	return &AttentionBaselineScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AttentionBaselineScopedUpsertOne) UpdateNewValues() *AttentionBaselineScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AttentionBaselineScopedUpsertOne) Ignore() *AttentionBaselineScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AttentionBaselineScopedUpsertOne) DoNothing() *AttentionBaselineScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AttentionBaselineScopedUpsertOne) Update(set func(*AttentionBaselineScopedUpsert)) *AttentionBaselineScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertOne) {
+		r.Update(func(s *AttentionBaselineUpsert) { set(&AttentionBaselineScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *AttentionBaselineScopedUpsertOne) build(ctx context.Context, s *Scoped) (*AttentionBaselineUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *AttentionBaselineScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *AttentionBaselineScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeAttentionBaseline(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		return wrote[AttentionBaseline]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// AttentionBaselineScopedUpsertBulk is the "upsert" of several AttentionBaseline entities.
+type AttentionBaselineScopedUpsertBulk struct {
+	b        *AttentionBaselineScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AttentionBaselineUpsertBulk)
+}
+
+const (
+	TypeOf_AttentionBaselineScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_AttentionBaselineScopedUpsertBulk               = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertBulk_Update          = RoleStep
+	RoleOf_AttentionBaselineScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *AttentionBaselineScopedCreateBulk) OnConflictColumns(columns ...string) *AttentionBaselineScopedUpsertBulk {
+	return &AttentionBaselineScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AttentionBaselineScopedUpsertBulk) UpdateNewValues() *AttentionBaselineScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AttentionBaselineScopedUpsertBulk) Ignore() *AttentionBaselineScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AttentionBaselineScopedUpsertBulk) DoNothing() *AttentionBaselineScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AttentionBaselineScopedUpsertBulk) Update(set func(*AttentionBaselineScopedUpsert)) *AttentionBaselineScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionBaselineUpsertBulk) {
+		r.Update(func(s *AttentionBaselineUpsert) { set(&AttentionBaselineScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *AttentionBaselineScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeAttentionBaseline(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[AttentionBaseline]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// AttentionBaselineScopedUpdateOne updates one AttentionBaseline. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AttentionBaselineScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AttentionBaseline
+	set   []func(*AttentionBaselineUpdateOne)
+}
+
+// UpdateOneID updates the AttentionBaseline with the id; a row of another Workspace is not found.
+func (t *AttentionBaselineScoped) UpdateOneID(id int64) *AttentionBaselineScopedUpdateOne {
+	return &AttentionBaselineScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AttentionBaselineScopedUpdateOne) Where(ps ...predicate.AttentionBaseline) *AttentionBaselineScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionBaselineScopedUpdateOne) SetUpdatedAt(v time.Time) *AttentionBaselineScopedUpdateOne {
+	x.set = append(x.set, func(b *AttentionBaselineUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the AttentionBaseline.
+func (x *AttentionBaselineScopedUpdateOne) Save(ctx context.Context) (*AttentionBaseline, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AttentionBaselineScopedUpdateOne) build(ctx context.Context, s *Scoped) (*AttentionBaselineUpdateOne, error) {
+	b := s.c.AttentionBaseline.UpdateOneID(x.id).Where(s.inAttentionBaseline(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAttentionBaseline(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AttentionBaselineScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AttentionBaseline, error) {
+	where := x.s.inAttentionBaseline(x.where...)
+	var updated *AttentionBaseline
+	err := x.s.writeAttentionBaseline(ctx, verb, append([]predicate.AttentionBaseline{attentionbaseline.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[AttentionBaseline]{rows: []*AttentionBaseline{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AttentionBaselineScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionBaselineScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AttentionBaselineScopedUpdateOne     = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedUpdateOne_Where = RoleStep
+	RoleOf_AttentionBaselineScopedUpdateOne_Save  = RoleStep
+	RoleOf_AttentionBaselineScopedUpdateOne_Exec  = RoleStep
+)
+
+// AttentionBaselineScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AttentionBaselineScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AttentionBaseline
+	set   []func(*AttentionBaselineUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AttentionBaseline entities of the Workspace that match the predicates.
+func (t *AttentionBaselineScoped) Update() *AttentionBaselineScopedUpdate {
+	return &AttentionBaselineScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AttentionBaselineScopedUpdate) Where(ps ...predicate.AttentionBaseline) *AttentionBaselineScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AttentionBaselineScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AttentionBaselineScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(attentionbaseline.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AttentionBaselineUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionBaselineScopedUpdate) SetUpdatedAt(v time.Time) *AttentionBaselineScopedUpdate {
+	x.set = append(x.set, func(b *AttentionBaselineUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionBaselineScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AttentionBaselineScopedUpdate) build(ctx context.Context, s *Scoped) (*AttentionBaselineUpdate, error) {
+	b := s.c.AttentionBaseline.Update().Where(s.inAttentionBaseline(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAttentionBaseline(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *AttentionBaselineScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAttentionBaseline(x.where...)
+	var n int
+	err := x.s.writeAttentionBaseline(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AttentionBaseline], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionBaseline]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[AttentionBaseline]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AttentionBaselineScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionBaselineScopedUpdate        = TypeScopedUpdate
+	EntityOf_AttentionBaselineScopedUpdate      = "AttentionBaseline"
+	RoleOf_AttentionBaselineScopedUpdate_Where  = RoleStep
+	RoleOf_AttentionBaselineScopedUpdate_Modify = RoleStep
+	RoleOf_AttentionBaselineScopedUpdate_Save   = RoleStep
+	RoleOf_AttentionBaselineScopedUpdate_Exec   = RoleStep
+)
+
+// AttentionItemScoped reaches AttentionItem entities of one Workspace.
+type AttentionItemScoped struct{ s *Scoped }
+
+// AttentionItem returns the AttentionItem entities of the Workspace.
+func (s *Scoped) AttentionItem() *AttentionItemScoped { return &AttentionItemScoped{s: s} }
+
+const (
+	TypeOf_AttentionItemScoped             = TypeWrapper
+	EntityOf_AttentionItemScoped           = "AttentionItem"
+	RoleOf_Scoped_AttentionItem            = RoleNone
+	RoleOf_AttentionItemScoped_Query       = RoleRead
+	RoleOf_AttentionItemScoped_Get         = RoleRead
+	RoleOf_AttentionItemScoped_DeleteOneID = RoleStart
+	RoleOf_AttentionItemScoped_UpdateOneID = RoleStart
+	RoleOf_AttentionItemScoped_Delete      = RoleStart
+	RoleOf_AttentionItemScoped_Create      = RoleStart
+	RoleOf_AttentionItemScoped_CreateBulk  = RoleStart
+	RoleOf_AttentionItemScoped_Update      = RoleStart
+)
+
+// inAttentionItem confines predicates of AttentionItem rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAttentionItem(ps ...predicate.AttentionItem) []predicate.AttentionItem {
+	return append([]predicate.AttentionItem{attentionitem.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AttentionItem query already confined to the Workspace.
+func (t *AttentionItemScoped) Query() *AttentionItemQuery {
+	return t.s.c.AttentionItem.Query().Where(t.s.inAttentionItem()...)
+}
+
+// Get returns the AttentionItem with the id; a row of another Workspace is not found.
+func (t *AttentionItemScoped) Get(ctx context.Context, id int64) (*AttentionItem, error) {
+	return t.Query().Where(attentionitem.ID(id)).Only(ctx)
+}
+
+// writeAttentionItem runs a write of AttentionItem rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAttentionItem(ctx context.Context, verb string, where []predicate.AttentionItem, unchanged unchangedRows, run func(s *Scoped) (wrote[AttentionItem], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkAttentionItem verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkAttentionItem(ctx context.Context, ms ...*AttentionItemMutation) error {
+	return nil
+}
+
+// AttentionItemScopedDeleteOne deletes one AttentionItem: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AttentionItemScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AttentionItem
+}
+
+// DeleteOneID deletes the AttentionItem with the id; a row of another Workspace is not found.
+func (t *AttentionItemScoped) DeleteOneID(id int64) *AttentionItemScopedDeleteOne {
+	return &AttentionItemScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AttentionItemScopedDeleteOne) Where(ps ...predicate.AttentionItem) *AttentionItemScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AttentionItemScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AttentionItemScopedDeleteOne     = "AttentionItem"
+	RoleOf_AttentionItemScopedDeleteOne_Where = RoleStep
+	RoleOf_AttentionItemScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AttentionItemScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAttentionItem(x.where...)
+	return x.s.writeAttentionItem(ctx, "delete", append([]predicate.AttentionItem{attentionitem.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		return wrote[AttentionItem]{gone: true}, s.c.AttentionItem.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AttentionItemScopedDelete deletes the AttentionItem rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AttentionItemScopedDelete struct {
+	s     *Scoped
+	where []predicate.AttentionItem
+}
+
+// Delete deletes the AttentionItem entities of the Workspace that match the predicates.
+func (t *AttentionItemScoped) Delete() *AttentionItemScopedDelete {
+	return &AttentionItemScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AttentionItemScopedDelete) Where(ps ...predicate.AttentionItem) *AttentionItemScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AttentionItemScopedDelete       = TypeScopedDelete
+	EntityOf_AttentionItemScopedDelete     = "AttentionItem"
+	RoleOf_AttentionItemScopedDelete_Where = RoleStep
+	RoleOf_AttentionItemScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AttentionItemScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAttentionItem(x.where...)
+	var n int
+	err := x.s.writeAttentionItem(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		var err error
+		n, err = s.c.AttentionItem.Delete().Where(where...).Exec(ctx)
+		return wrote[AttentionItem]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AttentionItemScopedCreate creates a AttentionItem of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AttentionItemScopedCreate struct {
+	s   *Scoped
+	set []func(*AttentionItemCreate)
+}
+
+// Create starts a AttentionItem in the Workspace.
+func (t *AttentionItemScoped) Create() *AttentionItemScopedCreate {
+	return &AttentionItemScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *AttentionItemScopedCreate) raw(s *Scoped) *AttentionItemCreate {
+	b := s.c.AttentionItem.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *AttentionItemScopedCreate) build(ctx context.Context, s *Scoped) (*AttentionItemCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkAttentionItem(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AttentionItemScopedCreate) SetCreatedAt(v time.Time) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AttentionItemScopedCreate) SetNillableCreatedAt(v *time.Time) *AttentionItemScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionItemScopedCreate) SetUpdatedAt(v time.Time) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AttentionItemScopedCreate) SetNillableUpdatedAt(v *time.Time) *AttentionItemScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *AttentionItemScopedCreate) SetKind(v string) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetKind = RoleStep
+
+// SetObjectType sets the "object_type" field.
+func (x *AttentionItemScopedCreate) SetObjectType(v string) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetObjectType(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetObjectType = RoleStep
+
+// SetObjectID sets the "object_id" field.
+func (x *AttentionItemScopedCreate) SetObjectID(v string) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetObjectID(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetObjectID = RoleStep
+
+// SetStartedAt sets the "started_at" field.
+func (x *AttentionItemScopedCreate) SetStartedAt(v time.Time) *AttentionItemScopedCreate {
+	x.set = append(x.set, func(b *AttentionItemCreate) { b.SetStartedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedCreate_SetStartedAt = RoleStep
+
+const (
+	TypeOf_AttentionItemScopedCreate                        = TypeScopedCreate
+	EntityOf_AttentionItemScopedCreate                      = "AttentionItem"
+	RoleOf_AttentionItemScopedCreate_Save                   = RoleStep
+	RoleOf_AttentionItemScopedCreate_Exec                   = RoleStep
+	RoleOf_AttentionItemScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_AttentionItemScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the AttentionItem.
+func (x *AttentionItemScopedCreate) Save(ctx context.Context) (*AttentionItem, error) {
+	var created *AttentionItem
+	err := x.s.writeAttentionItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		return wrote[AttentionItem]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AttentionItemScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AttentionItemScopedCreateBulk creates several AttentionItem entities of one Workspace at once.
+type AttentionItemScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AttentionItemScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AttentionItemScoped) CreateBulk(xs ...*AttentionItemScopedCreate) *AttentionItemScopedCreateBulk {
+	return &AttentionItemScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AttentionItemScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AttentionItem: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *AttentionItemScopedCreateBulk) build(ctx context.Context, s *Scoped) (*AttentionItemCreateBulk, error) {
+	builders := make([]*AttentionItemCreate, len(b.xs))
+	ms := make([]*AttentionItemMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkAttentionItem(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.AttentionItem.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the AttentionItem entities.
+func (b *AttentionItemScopedCreateBulk) Save(ctx context.Context) ([]*AttentionItem, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AttentionItem
+	err := b.s.writeAttentionItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		return wrote[AttentionItem]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AttentionItemScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionItemScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_AttentionItemScopedCreateBulk                 = "AttentionItem"
+	RoleOf_AttentionItemScopedCreateBulk_Save              = RoleStep
+	RoleOf_AttentionItemScopedCreateBulk_Exec              = RoleStep
+	RoleOf_AttentionItemScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// AttentionItemScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type AttentionItemScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_AttentionItemScopedUpsert   = TypeScopedUpsert
+	EntityOf_AttentionItemScopedUpsert = "AttentionItem"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AttentionItemScopedUpsert) SetUpdatedAt(v time.Time) *AttentionItemScopedUpsert {
+	u.u.Set(attentionitem.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_AttentionItemScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AttentionItemScopedUpsert) UpdateUpdatedAt() *AttentionItemScopedUpsert {
+	u.u.SetExcluded(attentionitem.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_AttentionItemScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// AttentionItemScopedUpsertOne is the "upsert" of one AttentionItem: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type AttentionItemScopedUpsertOne struct {
+	x        *AttentionItemScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*AttentionItemUpsertOne)
+}
+
+const (
+	TypeOf_AttentionItemScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_AttentionItemScopedUpsertOne               = "AttentionItem"
+	RoleOf_AttentionItemScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_AttentionItemScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_AttentionItemScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_AttentionItemScopedUpsertOne_Update          = RoleStep
+	RoleOf_AttentionItemScopedUpsertOne_Exec            = RoleStep
+	RoleOf_AttentionItemScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *AttentionItemScopedCreate) OnConflictColumns(columns ...string) *AttentionItemScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *AttentionItemScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AttentionItemScopedUpsertOne {
+	return &AttentionItemScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AttentionItemScopedUpsertOne) UpdateNewValues() *AttentionItemScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionItemUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AttentionItemScopedUpsertOne) Ignore() *AttentionItemScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionItemUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AttentionItemScopedUpsertOne) DoNothing() *AttentionItemScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionItemUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AttentionItemScopedUpsertOne) Update(set func(*AttentionItemScopedUpsert)) *AttentionItemScopedUpsertOne {
+	u.set = append(u.set, func(r *AttentionItemUpsertOne) {
+		r.Update(func(s *AttentionItemUpsert) { set(&AttentionItemScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *AttentionItemScopedUpsertOne) build(ctx context.Context, s *Scoped) (*AttentionItemUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *AttentionItemScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *AttentionItemScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeAttentionItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		return wrote[AttentionItem]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// AttentionItemScopedUpsertBulk is the "upsert" of several AttentionItem entities.
+type AttentionItemScopedUpsertBulk struct {
+	b        *AttentionItemScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AttentionItemUpsertBulk)
+}
+
+const (
+	TypeOf_AttentionItemScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_AttentionItemScopedUpsertBulk               = "AttentionItem"
+	RoleOf_AttentionItemScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_AttentionItemScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_AttentionItemScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_AttentionItemScopedUpsertBulk_Update          = RoleStep
+	RoleOf_AttentionItemScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *AttentionItemScopedCreateBulk) OnConflictColumns(columns ...string) *AttentionItemScopedUpsertBulk {
+	return &AttentionItemScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AttentionItemScopedUpsertBulk) UpdateNewValues() *AttentionItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionItemUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AttentionItemScopedUpsertBulk) Ignore() *AttentionItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionItemUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AttentionItemScopedUpsertBulk) DoNothing() *AttentionItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionItemUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AttentionItemScopedUpsertBulk) Update(set func(*AttentionItemScopedUpsert)) *AttentionItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *AttentionItemUpsertBulk) {
+		r.Update(func(s *AttentionItemUpsert) { set(&AttentionItemScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *AttentionItemScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeAttentionItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[AttentionItem]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// AttentionItemScopedUpdateOne updates one AttentionItem. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AttentionItemScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AttentionItem
+	set   []func(*AttentionItemUpdateOne)
+}
+
+// UpdateOneID updates the AttentionItem with the id; a row of another Workspace is not found.
+func (t *AttentionItemScoped) UpdateOneID(id int64) *AttentionItemScopedUpdateOne {
+	return &AttentionItemScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AttentionItemScopedUpdateOne) Where(ps ...predicate.AttentionItem) *AttentionItemScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionItemScopedUpdateOne) SetUpdatedAt(v time.Time) *AttentionItemScopedUpdateOne {
+	x.set = append(x.set, func(b *AttentionItemUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the AttentionItem.
+func (x *AttentionItemScopedUpdateOne) Save(ctx context.Context) (*AttentionItem, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AttentionItemScopedUpdateOne) build(ctx context.Context, s *Scoped) (*AttentionItemUpdateOne, error) {
+	b := s.c.AttentionItem.UpdateOneID(x.id).Where(s.inAttentionItem(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAttentionItem(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AttentionItemScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AttentionItem, error) {
+	where := x.s.inAttentionItem(x.where...)
+	var updated *AttentionItem
+	err := x.s.writeAttentionItem(ctx, verb, append([]predicate.AttentionItem{attentionitem.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[AttentionItem]{rows: []*AttentionItem{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AttentionItemScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionItemScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AttentionItemScopedUpdateOne     = "AttentionItem"
+	RoleOf_AttentionItemScopedUpdateOne_Where = RoleStep
+	RoleOf_AttentionItemScopedUpdateOne_Save  = RoleStep
+	RoleOf_AttentionItemScopedUpdateOne_Exec  = RoleStep
+)
+
+// AttentionItemScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AttentionItemScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AttentionItem
+	set   []func(*AttentionItemUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AttentionItem entities of the Workspace that match the predicates.
+func (t *AttentionItemScoped) Update() *AttentionItemScopedUpdate {
+	return &AttentionItemScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AttentionItemScopedUpdate) Where(ps ...predicate.AttentionItem) *AttentionItemScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AttentionItemScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AttentionItemScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(attentionitem.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AttentionItemUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AttentionItemScopedUpdate) SetUpdatedAt(v time.Time) *AttentionItemScopedUpdate {
+	x.set = append(x.set, func(b *AttentionItemUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AttentionItemScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AttentionItemScopedUpdate) build(ctx context.Context, s *Scoped) (*AttentionItemUpdate, error) {
+	b := s.c.AttentionItem.Update().Where(s.inAttentionItem(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAttentionItem(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *AttentionItemScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAttentionItem(x.where...)
+	var n int
+	err := x.s.writeAttentionItem(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AttentionItem], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AttentionItem]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[AttentionItem]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AttentionItemScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AttentionItemScopedUpdate        = TypeScopedUpdate
+	EntityOf_AttentionItemScopedUpdate      = "AttentionItem"
+	RoleOf_AttentionItemScopedUpdate_Where  = RoleStep
+	RoleOf_AttentionItemScopedUpdate_Modify = RoleStep
+	RoleOf_AttentionItemScopedUpdate_Save   = RoleStep
+	RoleOf_AttentionItemScopedUpdate_Exec   = RoleStep
 )
 
 // AuditEntryScoped reaches AuditEntry entities of one Workspace.
@@ -48107,6 +49423,24 @@ func (x *HoldScopedCreate) SetNillableActionURL(v *string) *HoldScopedCreate {
 
 const RoleOf_HoldScopedCreate_SetNillableActionURL = RoleStep
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedCreate) SetReactivatedAt(v time.Time) *HoldScopedCreate {
+	x.set = append(x.set, func(b *HoldCreate) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedCreate) SetNillableReactivatedAt(v *time.Time) *HoldScopedCreate {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetNillableReactivatedAt = RoleStep
+
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedCreate) SetExpiresAt(v time.Time) *HoldScopedCreate {
 	x.set = append(x.set, func(b *HoldCreate) { b.SetExpiresAt(v) })
@@ -48311,6 +49645,30 @@ func (u *HoldScopedUpsert) ClearActionURL() *HoldScopedUpsert {
 }
 
 const RoleOf_HoldScopedUpsert_ClearActionURL = RoleStep
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (u *HoldScopedUpsert) SetReactivatedAt(v time.Time) *HoldScopedUpsert {
+	u.u.Set(hold.FieldReactivatedAt, v)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_SetReactivatedAt = RoleStep
+
+// UpdateReactivatedAt sets the "reactivated_at" field to the value that was provided on create.
+func (u *HoldScopedUpsert) UpdateReactivatedAt() *HoldScopedUpsert {
+	u.u.SetExcluded(hold.FieldReactivatedAt)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_UpdateReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (u *HoldScopedUpsert) ClearReactivatedAt() *HoldScopedUpsert {
+	u.u.SetNull(hold.FieldReactivatedAt)
+	return u
+}
+
+const RoleOf_HoldScopedUpsert_ClearReactivatedAt = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
 func (u *HoldScopedUpsert) SetExpiresAt(v time.Time) *HoldScopedUpsert {
@@ -48607,6 +49965,32 @@ func (x *HoldScopedUpdateOne) ClearActionURL() *HoldScopedUpdateOne {
 
 const RoleOf_HoldScopedUpdateOne_ClearActionURL = RoleStep
 
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedUpdateOne) SetReactivatedAt(v time.Time) *HoldScopedUpdateOne {
+	x.set = append(x.set, func(b *HoldUpdateOne) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedUpdateOne) SetNillableReactivatedAt(v *time.Time) *HoldScopedUpdateOne {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_SetNillableReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (x *HoldScopedUpdateOne) ClearReactivatedAt() *HoldScopedUpdateOne {
+	x.set = append(x.set, func(b *HoldUpdateOne) { b.ClearReactivatedAt() })
+	return x
+}
+
+const RoleOf_HoldScopedUpdateOne_ClearReactivatedAt = RoleStep
+
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedUpdateOne) SetExpiresAt(v time.Time) *HoldScopedUpdateOne {
 	x.set = append(x.set, func(b *HoldUpdateOne) { b.SetExpiresAt(v) })
@@ -48795,6 +50179,32 @@ func (x *HoldScopedUpdate) ClearActionURL() *HoldScopedUpdate {
 }
 
 const RoleOf_HoldScopedUpdate_ClearActionURL = RoleStep
+
+// SetReactivatedAt sets the "reactivated_at" field.
+func (x *HoldScopedUpdate) SetReactivatedAt(v time.Time) *HoldScopedUpdate {
+	x.set = append(x.set, func(b *HoldUpdate) { b.SetReactivatedAt(v) })
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_SetReactivatedAt = RoleStep
+
+// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
+func (x *HoldScopedUpdate) SetNillableReactivatedAt(v *time.Time) *HoldScopedUpdate {
+	if v != nil {
+		x.SetReactivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_SetNillableReactivatedAt = RoleStep
+
+// ClearReactivatedAt clears the value of the "reactivated_at" field.
+func (x *HoldScopedUpdate) ClearReactivatedAt() *HoldScopedUpdate {
+	x.set = append(x.set, func(b *HoldUpdate) { b.ClearReactivatedAt() })
+	return x
+}
+
+const RoleOf_HoldScopedUpdate_ClearReactivatedAt = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
 func (x *HoldScopedUpdate) SetExpiresAt(v time.Time) *HoldScopedUpdate {

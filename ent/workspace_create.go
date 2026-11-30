@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -1427,6 +1429,36 @@ func (_c *WorkspaceCreate) AddRuleFirings(v ...*RuleFiring) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRuleFiringIDs(ids...)
+}
+
+// AddAttentionItemIDs adds the "attention_items" edge to the AttentionItem entity by IDs.
+func (_c *WorkspaceCreate) AddAttentionItemIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAttentionItemIDs(ids...)
+	return _c
+}
+
+// AddAttentionItems adds the "attention_items" edges to the AttentionItem entity.
+func (_c *WorkspaceCreate) AddAttentionItems(v ...*AttentionItem) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAttentionItemIDs(ids...)
+}
+
+// AddAttentionBaselineIDs adds the "attention_baselines" edge to the AttentionBaseline entity by IDs.
+func (_c *WorkspaceCreate) AddAttentionBaselineIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAttentionBaselineIDs(ids...)
+	return _c
+}
+
+// AddAttentionBaselines adds the "attention_baselines" edges to the AttentionBaseline entity.
+func (_c *WorkspaceCreate) AddAttentionBaselines(v ...*AttentionBaseline) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAttentionBaselineIDs(ids...)
 }
 
 // AddWebhookEndpointIDs adds the "webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
@@ -3016,6 +3048,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rulefiring.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AttentionItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionItemsTable,
+			Columns: []string{workspace.AttentionItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AttentionBaselinesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AttentionBaselinesTable,
+			Columns: []string{workspace.AttentionBaselinesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(attentionbaseline.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

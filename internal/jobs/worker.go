@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -49,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
@@ -118,6 +120,8 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
+	Attention        *needsattentionreport.UseCase
+	Endpoints        *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
 	// messages (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
@@ -205,6 +209,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
 	river.AddWorker(workers, NewDateTickWorker(entClient, deps.Automations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))
+	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
+	river.AddWorker(workers, NewAttentionTickWorker(entClient, deps.Endpoints))
 	river.AddWorker(workers, NewPruneMessagesWorker(deps.MessageRetention))
 	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
@@ -363,6 +369,7 @@ func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
 		every(15*time.Minute, RecheckTrackingDomainsArgs{}),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
 		every(time.Minute, DateTickArgs{}),
+		every(5*time.Minute, AttentionTickArgs{}),
 		every(time.Hour, RefreshSendQuotasArgs{}),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		every(time.Hour, PurgeAuthAttemptsArgs{}),

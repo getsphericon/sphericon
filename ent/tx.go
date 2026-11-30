@@ -16,6 +16,10 @@ type Tx struct {
 	config
 	// ApiToken is the client for interacting with the ApiToken builders.
 	ApiToken *ApiTokenClient
+	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
+	AttentionBaseline *AttentionBaselineClient
+	// AttentionItem is the client for interacting with the AttentionItem builders.
+	AttentionItem *AttentionItemClient
 	// AuditEntry is the client for interacting with the AuditEntry builders.
 	AuditEntry *AuditEntryClient
 	// AuthAttempt is the client for interacting with the AuthAttempt builders.
@@ -352,6 +356,8 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.ApiToken = NewApiTokenClient(tx.config)
+	tx.AttentionBaseline = NewAttentionBaselineClient(tx.config)
+	tx.AttentionItem = NewAttentionItemClient(tx.config)
 	tx.AuditEntry = NewAuditEntryClient(tx.config)
 	tx.AuthAttempt = NewAuthAttemptClient(tx.config)
 	tx.Automation = NewAutomationClient(tx.config)

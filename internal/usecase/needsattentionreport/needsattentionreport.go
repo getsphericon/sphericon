@@ -1,10 +1,10 @@
 // Package needsattentionreport is the use case of the Needs attention report (GLOSSARY, ADR 0102),
 // which reads what in a Workspace Needs attention: what needs a member's action now, what has stopped its mail, what slows it or puts it at risk,
 // and what failed without a retry. It is the overview's first block, shown only while it holds
-// an item, so every item is true at the moment it is read and none is stored: the facts already
+// an item. The report reads current facts from their owners. Those facts
 // live on the Sending domains, Integrations, Broadcasts, Automation runs and Webhook endpoints,
-// and this package only gathers them. Whether an Automation can send is not stored anywhere: the
-// send path's Preflight answers it.
+// and Observe remembers the blocked items for subscribed Webhook endpoints (ADR 0187). The
+// send path's Preflight determines whether each Automation can send.
 //
 // A Workspace suspension and a Staff hold are not items: the layout shows them on every page.
 package needsattentionreport
@@ -30,63 +30,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
-)
-
-// Kind is what an item is about.
-type Kind string
-
-const (
-	// KindSendingDomainVerificationLost: a re-check found a verified Sending domain's DKIM record
-	// gone, and its mail is held.
-	KindSendingDomainVerificationLost Kind = "sendingDomainVerificationLost"
-	// KindSendingDomainEnvelopeBroken: an SES custom MAIL FROM failed its last check.
-	KindSendingDomainEnvelopeBroken Kind = "sendingDomainEnvelopeBroken"
-	// KindIntegrationProviderStopped: the provider has stopped the Integration's account, and
-	// every send through it is held (ADR 0067).
-	KindIntegrationProviderStopped Kind = "integrationProviderStopped"
-	// KindIntegrationProviderRefused: a send found the provider refusing the Integration's
-	// credentials or account, and every send through it is held until it is saved again.
-	KindIntegrationProviderRefused Kind = "integrationProviderRefused"
-	// KindBroadcastHeld: a Broadcast whose sending is held for a reason a member can fix.
-	KindBroadcastHeld Kind = "broadcastHeld"
-	// KindAutomationCannotSend: an active Automation whose live version has an email step that a
-	// send would hold now, for a reason of its own source.
-	KindAutomationCannotSend Kind = "automationCannotSend"
-	// KindDeliverabilityWarning: a Sending domain is in the abuse detector's warning tier.
-	KindDeliverabilityWarning Kind = "deliverabilityWarning"
-	// KindSendCapSpent: the Workspace sent its Send cap over the last 24 hours, and sending is
-	// deferred until it refills.
-	KindSendCapSpent Kind = "sendCapSpent"
-	// KindScheduledBroadcastOverSendCap: a Broadcast scheduled within the next 24 hours that the
-	// Workspace's Send cap will not let out in full when it starts, together with the Broadcasts
-	// scheduled before it, so it is deferred (ADR 0067).
-	KindScheduledBroadcastOverSendCap Kind = "scheduledBroadcastOverSendCap"
-	// KindProviderLimitSpent: an Integration sent its Provider limit over the last 24 hours.
-	KindProviderLimitSpent Kind = "providerLimitSpent"
-	// KindIntegrationProviderProbation: the provider has the Integration's account under review.
-	KindIntegrationProviderProbation Kind = "integrationProviderProbation"
-	// KindIntegrationProviderSandbox: the provider's sandbox sends only to verified addresses.
-	KindIntegrationProviderSandbox Kind = "integrationProviderSandbox"
-	// KindEnrollmentsFailed: runs of an Automation failed in the last week.
-	KindEnrollmentsFailed Kind = "enrollmentsFailed"
-	// KindBroadcastFailed: a Broadcast failed in the last week.
-	KindBroadcastFailed Kind = "broadcastFailed"
-	// KindWebhookDisabled: a Webhook endpoint disabled itself after failing deliveries.
-	KindWebhookDisabled Kind = "webhookDisabled"
-	// KindSendingDomainNotBulkReady: a verified Sending domain's last check found no published
-	// DMARC record, which bulk mail needs (ADR 0012); it still sends.
-	KindSendingDomainNotBulkReady Kind = "sendingDomainNotBulkReady"
-	// KindPostalAddressMissing: the Workspace has an email Integration and no postal address, so its
-	// marketing email cannot be armed (ADR 0156).
-	KindPostalAddressMissing Kind = "postalAddressMissing"
 )
 
 // Severity orders the items: what stops mail, then what slows it or puts it at risk, then what
@@ -105,8 +58,21 @@ var severities = []Severity{SeverityBlocked, SeverityDegraded, SeverityNotice}
 // recent is how far back a failure that is not retried stays an item.
 const recent = 7 * 24 * time.Hour
 
+// ObjectType identifies the resource referred to by a report item.
+type ObjectType string
+
+const (
+	ObjectSendingDomain         ObjectType = "sendingDomain"
+	ObjectSendingDomainEnvelope ObjectType = "sendingDomainEnvelope"
+	ObjectIntegration           ObjectType = "integration"
+	ObjectBroadcast             ObjectType = "broadcast"
+	ObjectAutomation            ObjectType = "automation"
+	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
+)
+
 // Subject is the object an item is about.
 type Subject struct {
+	Type ObjectType
 	ID   int64
 	Name string
 }
@@ -150,8 +116,11 @@ func (i Item) severity() Severity {
 	panic("needsattentionreport: no severity for kind " + string(i.Kind))
 }
 
-// UseCase reads the items.
+// UseCase reads the items and observes changes for subscribed Webhook endpoints.
 type UseCase struct {
+	holds       *holds.Holds
+	endpoints   *webhookendpoints.Module
+	bus         *events.Bus
 	now         func() time.Time
 	watch       abusewarning.Watch
 	out         *outboundmessages.Module
@@ -164,9 +133,10 @@ type UseCase struct {
 // run, out is the send path, whose Preflight says whether an Automation's email step could send
 // now and whose SendCapStatus says which Send cap applies (ADR 0067), catalogue counts what the
 // Broadcasts draw from the Send cap, senders reads the active Automations that send, limits reads
-// the Provider limit's 24-hour usage, and now is the Instance clock.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, limits *providerlimit.Module, now func() time.Time) *UseCase {
-	return &UseCase{now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, limits: limits}
+// the Provider limit's 24-hour usage, and now is the Instance clock. The observer reads Workspace standing from holds and records observations
+// with endpoints in a transaction of the bus.
+func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, limits *providerlimit.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
+	return &UseCase{holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, limits: limits}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -231,7 +201,7 @@ func domainsLost(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error
 	for _, d := range domains {
 		items = append(items, Item{
 			Kind: KindSendingDomainVerificationLost, Count: 1,
-			Subject: &Subject{ID: d.ID, Name: d.Domain}, Since: d.VerificationLostAt,
+			Subject: &Subject{Type: ObjectSendingDomain, ID: d.ID, Name: d.Domain}, Since: d.VerificationLostAt,
 		})
 	}
 	return items, nil
@@ -262,7 +232,7 @@ func brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, e
 	for _, envelope := range envelopes {
 		severity := severityOnMXFailure[*envelope.MailFromOnMxFailure]
 		items = append(items, Item{Kind: KindSendingDomainEnvelopeBroken, Severity: severity, Count: 1,
-			Subject: &Subject{ID: envelope.ID, Name: *envelope.MailFromDomain + " (" + envelope.Edges.Integration.Name + ")"},
+			Subject: &Subject{Type: ObjectSendingDomainEnvelope, ID: envelope.ID, Name: *envelope.MailFromDomain + " (" + envelope.Edges.Integration.Name + ")"},
 		})
 	}
 	return items, nil
@@ -281,7 +251,7 @@ func (m *UseCase) integrations(ctx context.Context, s *ent.Scoped, _ time.Time) 
 	}
 	var items []Item
 	for _, integ := range integs {
-		subject := &Subject{ID: integ.ID, Name: integ.Name}
+		subject := &Subject{Type: ObjectIntegration, ID: integ.ID, Name: integ.Name}
 		eff := providerlimit.EffectiveOf(integ)
 		if refused := providerlimit.Refused(integ); refused != nil {
 			items = append(items, Item{Kind: KindIntegrationProviderRefused, Count: 1, Subject: subject, Since: refused})
@@ -323,7 +293,7 @@ func heldBroadcasts(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, er
 	for _, b := range held {
 		items = append(items, Item{
 			Kind: KindBroadcastHeld, Count: 1,
-			Subject: &Subject{ID: b.ID, Name: b.Name}, HoldReason: b.HoldReason,
+			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, HoldReason: b.HoldReason,
 		})
 	}
 	return items, nil
@@ -372,7 +342,7 @@ func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, _ ti
 			}
 			items = append(items, Item{
 				Kind: KindAutomationCannotSend, Count: 1,
-				Subject: &Subject{ID: a.ID, Name: a.Name}, HoldReason: &hold,
+				Subject: &Subject{Type: ObjectAutomation, ID: a.ID, Name: a.Name}, HoldReason: &hold,
 			})
 			break
 		}
@@ -491,7 +461,7 @@ func (m *UseCase) scheduledOverSendCap(ctx context.Context, s *ent.Scoped, perDa
 		finish := start.Add(wait)
 		items = append(items, Item{
 			Kind: KindScheduledBroadcastOverSendCap, Count: audience,
-			Subject: &Subject{ID: b.ID, Name: b.Name}, EstimatedCompletionAt: &finish,
+			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, EstimatedCompletionAt: &finish,
 		})
 	}
 	return items, nil
@@ -540,7 +510,7 @@ func failedRuns(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item, erro
 		since := g.Since
 		items = append(items, Item{
 			Kind: KindEnrollmentsFailed, Count: g.Count,
-			Subject: &Subject{ID: g.AutomationID, Name: name}, Since: &since,
+			Subject: &Subject{Type: ObjectAutomation, ID: g.AutomationID, Name: name}, Since: &since,
 		})
 	}
 	return items, nil
@@ -558,7 +528,7 @@ func failedBroadcasts(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item
 	for _, b := range failed {
 		items = append(items, Item{
 			Kind: KindBroadcastFailed, Count: 1,
-			Subject: &Subject{ID: b.ID, Name: b.Name}, Since: b.FailedAt,
+			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, Since: b.FailedAt,
 		})
 	}
 	return items, nil
@@ -579,7 +549,7 @@ func domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Ite
 	for _, d := range domains {
 		items = append(items, Item{
 			Kind: KindSendingDomainNotBulkReady, Count: 1,
-			Subject: &Subject{ID: d.ID, Name: d.Domain},
+			Subject: &Subject{Type: ObjectSendingDomain, ID: d.ID, Name: d.Domain},
 		})
 	}
 	return items, nil
@@ -594,7 +564,7 @@ func disabledWebhooks(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, 
 	for _, h := range hooks {
 		items = append(items, Item{
 			Kind: KindWebhookDisabled, Count: 1,
-			Subject: &Subject{ID: h.ID, Name: h.URL}, Since: h.DisabledAt,
+			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: h.ID, Name: h.URL}, Since: h.DisabledAt,
 		})
 	}
 	return items, nil

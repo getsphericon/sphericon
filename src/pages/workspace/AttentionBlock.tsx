@@ -11,8 +11,8 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { siteAttentionGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteAttentionItem,
-  SiteAttentionKind,
-  SiteAttentionSeverity,
+  AttentionKind,
+  AttentionSeverity,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
@@ -29,7 +29,7 @@ const SEVERITY_ICON = {
   blocked: { color: 'red', Icon: IconCircleX },
   degraded: { color: 'yellow', Icon: IconAlertTriangle },
   notice: { color: 'gray', Icon: IconInfoCircle },
-} as const satisfies Record<SiteAttentionSeverity, unknown>
+} as const satisfies Record<AttentionSeverity, unknown>
 
 const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
 
@@ -92,7 +92,7 @@ const MESSAGE = {
     t(($) => $.overview.attention.kinds.sendingDomainNotBulkReady, { name: nameOf(item) }),
   postalAddressMissing: (t) => t(($) => $.overview.attention.kinds.postalAddressMissing),
 } as const satisfies Record<
-  SiteAttentionKind,
+  AttentionKind,
   (t: TFunction, item: SiteAttentionItem, format: Format) => string
 >
 
@@ -130,10 +130,10 @@ const GROUP_MESSAGE = {
   sendingDomainNotBulkReady: (t, _item, count) =>
     t(($) => $.overview.attention.groups.sendingDomainNotBulkReady, { count }),
 } as const satisfies Partial<
-  Record<SiteAttentionKind, (t: TFunction, item: SiteAttentionItem, count: number) => string>
+  Record<AttentionKind, (t: TFunction, item: SiteAttentionItem, count: number) => string>
 >
 
-const isGrouped = (kind: SiteAttentionKind): kind is keyof typeof GROUP_MESSAGE =>
+const isGrouped = (kind: AttentionKind): kind is keyof typeof GROUP_MESSAGE =>
   Object.hasOwn(GROUP_MESSAGE, kind)
 
 type Row = [SiteAttentionItem, ...SiteAttentionItem[]]
@@ -249,7 +249,7 @@ const ACTION = {
   webhookDisabled: WebhooksAction,
   sendingDomainNotBulkReady: EmailsAction,
   postalAddressMissing: PostalAddressAction,
-} as const satisfies Record<SiteAttentionKind, ComponentType<ActionProps> | null>
+} as const satisfies Record<AttentionKind, ComponentType<ActionProps> | null>
 
 // OBJECT_ACTIONS open the object an item is about rather than a page of the Workspace: in a group,
 // each name links to its object and the row has no link of its own.

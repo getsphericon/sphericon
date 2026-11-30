@@ -203,6 +203,10 @@ const (
 	EdgeRuleVersionTriggers = "rule_version_triggers"
 	// EdgeRuleFirings holds the string denoting the rule_firings edge name in mutations.
 	EdgeRuleFirings = "rule_firings"
+	// EdgeAttentionItems holds the string denoting the attention_items edge name in mutations.
+	EdgeAttentionItems = "attention_items"
+	// EdgeAttentionBaselines holds the string denoting the attention_baselines edge name in mutations.
+	EdgeAttentionBaselines = "attention_baselines"
 	// EdgeWebhookEndpoints holds the string denoting the webhook_endpoints edge name in mutations.
 	EdgeWebhookEndpoints = "webhook_endpoints"
 	// EdgeSuppressions holds the string denoting the suppressions edge name in mutations.
@@ -642,6 +646,20 @@ const (
 	RuleFiringsInverseTable = "rule_firings"
 	// RuleFiringsColumn is the table column denoting the rule_firings relation/edge.
 	RuleFiringsColumn = "workspace_id"
+	// AttentionItemsTable is the table that holds the attention_items relation/edge.
+	AttentionItemsTable = "attention_items"
+	// AttentionItemsInverseTable is the table name for the AttentionItem entity.
+	// It exists in this package in order to avoid circular dependency with the "attentionitem" package.
+	AttentionItemsInverseTable = "attention_items"
+	// AttentionItemsColumn is the table column denoting the attention_items relation/edge.
+	AttentionItemsColumn = "workspace_id"
+	// AttentionBaselinesTable is the table that holds the attention_baselines relation/edge.
+	AttentionBaselinesTable = "attention_baselines"
+	// AttentionBaselinesInverseTable is the table name for the AttentionBaseline entity.
+	// It exists in this package in order to avoid circular dependency with the "attentionbaseline" package.
+	AttentionBaselinesInverseTable = "attention_baselines"
+	// AttentionBaselinesColumn is the table column denoting the attention_baselines relation/edge.
+	AttentionBaselinesColumn = "workspace_id"
 	// WebhookEndpointsTable is the table that holds the webhook_endpoints relation/edge.
 	WebhookEndpointsTable = "webhook_endpoints"
 	// WebhookEndpointsInverseTable is the table name for the WebhookEndpoint entity.
@@ -1928,6 +1946,34 @@ func ByRuleFirings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByAttentionItemsCount orders the results by attention_items count.
+func ByAttentionItemsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAttentionItemsStep(), opts...)
+	}
+}
+
+// ByAttentionItems orders the results by attention_items terms.
+func ByAttentionItems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAttentionItemsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAttentionBaselinesCount orders the results by attention_baselines count.
+func ByAttentionBaselinesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAttentionBaselinesStep(), opts...)
+	}
+}
+
+// ByAttentionBaselines orders the results by attention_baselines terms.
+func ByAttentionBaselines(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAttentionBaselinesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByWebhookEndpointsCount orders the results by webhook_endpoints count.
 func ByWebhookEndpointsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2585,6 +2631,20 @@ func newRuleFiringsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RuleFiringsTable, RuleFiringsColumn),
 	)
 }
+func newAttentionItemsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AttentionItemsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AttentionItemsTable, AttentionItemsColumn),
+	)
+}
+func newAttentionBaselinesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AttentionBaselinesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AttentionBaselinesTable, AttentionBaselinesColumn),
+	)
+}
 func newWebhookEndpointsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2950,6 +3010,14 @@ const (
 	ReadsOf_HasRuleFiringsWith                    = "RuleFiring"
 	ReadsOf_ByRuleFiringsCount                    = "RuleFiring"
 	ReadsOf_ByRuleFirings                         = "RuleFiring"
+	ReadsOf_HasAttentionItems                     = "AttentionItem"
+	ReadsOf_HasAttentionItemsWith                 = "AttentionItem"
+	ReadsOf_ByAttentionItemsCount                 = "AttentionItem"
+	ReadsOf_ByAttentionItems                      = "AttentionItem"
+	ReadsOf_HasAttentionBaselines                 = "AttentionBaseline"
+	ReadsOf_HasAttentionBaselinesWith             = "AttentionBaseline"
+	ReadsOf_ByAttentionBaselinesCount             = "AttentionBaseline"
+	ReadsOf_ByAttentionBaselines                  = "AttentionBaseline"
 	ReadsOf_HasWebhookEndpoints                   = "WebhookEndpoint"
 	ReadsOf_HasWebhookEndpointsWith               = "WebhookEndpoint"
 	ReadsOf_ByWebhookEndpointsCount               = "WebhookEndpoint"

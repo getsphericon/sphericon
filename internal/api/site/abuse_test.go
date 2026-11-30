@@ -33,7 +33,7 @@ func warning(t *testing.T, env *testhelper.TestEnv, email string, workspaceID si
 	t.Helper()
 	items := attentionOf(t, env.SiteActor(t, email), workspaceID)
 	found, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.SiteAttentionKindDeliverabilityWarning
+		return i.Kind == siteapi.AttentionKindDeliverabilityWarning
 	})
 	return lo.Ternary(ok, &found, nil)
 }
@@ -50,7 +50,7 @@ func TestTheDashboardShowsTheWarningTierLive(t *testing.T) {
 	item := warning(t, env, fixtures.VandelayOwnerArtEmail, fixtures.VandelayPublicID)
 
 	require.NotNil(t, item)
-	assert.Equal(t, siteapi.SiteAttentionSeverityDegraded, item.Severity)
+	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
 	abuse := item.Abuse.Value
 	assert.Equal(t, held.Abuse.Domain, abuse.Domain)
 	assert.Equal(t, siteapi.AbuseMetricBounce, abuse.Metric)

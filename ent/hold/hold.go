@@ -28,6 +28,8 @@ const (
 	FieldMessage = "message"
 	// FieldActionURL holds the string denoting the action_url field in the database.
 	FieldActionURL = "action_url"
+	// FieldReactivatedAt holds the string denoting the reactivated_at field in the database.
+	FieldReactivatedAt = "reactivated_at"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// FieldSetBy holds the string denoting the set_by field in the database.
@@ -55,6 +57,7 @@ var Columns = []string{
 	FieldReasonCode,
 	FieldMessage,
 	FieldActionURL,
+	FieldReactivatedAt,
 	FieldExpiresAt,
 	FieldSetBy,
 }
@@ -127,6 +130,11 @@ func ByMessage(opts ...sql.OrderTermOption) OrderOption {
 // ByActionURL orders the results by the action_url field.
 func ByActionURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActionURL, opts...).ToFunc()
+}
+
+// ByReactivatedAt orders the results by the reactivated_at field.
+func ByReactivatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReactivatedAt, opts...).ToFunc()
 }
 
 // ByExpiresAt orders the results by the expires_at field.
