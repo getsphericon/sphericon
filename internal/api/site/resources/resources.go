@@ -427,9 +427,6 @@ type Converter interface {
 	// goverter:ignore Stats Progress Warnings Recipients Unsent
 	// goverter:map . Content | broadcastContent
 	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
-	// goverter:ignore MachineOpenedCount EventsRetentionDays
-	// goverter:skipCopySameType
-	BroadcastDetailStatsToResource(source siteapi.SiteBroadcastStats) siteapi.SiteBroadcastDetailStats
 	MachineOpenedCount(source *int) siteapi.NilOpenCount
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
@@ -457,6 +454,25 @@ type Converter interface {
 	// goverter:map Untracked UntrackedCount
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
+
+	// goverter:ignore MachineOpenedCount EventsRetentionDays
+	// goverter:map Recipients RecipientsTotal
+	// goverter:map Sent SentCount
+	// goverter:map Skipped SkippedCount
+	// goverter:map Pending PendingCount
+	// goverter:map Opened OpenedCount
+	// goverter:map Clicked ClickedCount
+	// goverter:map Unsubscribed UnsubscribedCount
+	// goverter:map Failed FailedCount
+	// goverter:map Cancelled CancelledCount
+	// goverter:map Delivered DeliveredCount
+	// goverter:map Undelivered UndeliveredCount
+	// goverter:map Bounced BouncedCount
+	// goverter:map Complained ComplainedCount
+	// goverter:map Captured CapturedCount
+	// goverter:map Untracked UntrackedCount
+	// goverter:map SingleZone SingleZoneCount
+	BroadcastDetailStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastDetailStats
 
 	// goverter:map Processed ProcessedCount
 	// goverter:map Remaining RemainingCount
