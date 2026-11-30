@@ -1,4 +1,4 @@
-import { Button, CloseButton, Group, Menu, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Button, CloseButton, Group, Menu, Stack, Text } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
@@ -56,10 +57,7 @@ function TagFilter({
   const names = (tags.data?.items ?? []).map((item) => item.name)
   const data = value && !names.includes(value) ? [value, ...names] : names
   return (
-    <Select
-      size="xs"
-      w={140}
-      miw={0}
+    <FilterSelect
       searchable
       clearable
       data={data}
@@ -67,7 +65,6 @@ function TagFilter({
       onChange={(next) => onChange(next ?? undefined)}
       onDropdownOpen={() => setOpened(true)}
       placeholder={t(($) => $.table.filterByTag)}
-      aria-label={t(($) => $.table.filterByTag)}
     />
   )
 }
@@ -82,14 +79,14 @@ function CountryFilter({
 }) {
   const { t } = useTranslation()
   return (
-    <Select
+    <FilterSelect
       w={240}
       searchable
       clearable
       data={countryOptions}
       value={value ?? null}
       onChange={(next) => onChange(next ?? undefined)}
-      label={t(($) => $.contacts.countryFilter)}
+      placeholder={t(($) => $.contacts.countryFilter)}
       leftSection={value ? <CountryFlag code={value} /> : null}
       // Inside the filter popover: a portalled dropdown would count as a click outside.
       comboboxProps={{ withinPortal: false }}
@@ -180,17 +177,13 @@ export function ContactsListPage() {
           ),
           search: (
             <Group gap="xs" wrap="nowrap">
-              <TextInput
-                size="xs"
-                w={168}
-                miw={0}
+              <FilterTextInput
                 value={search}
                 onChange={(event) => {
                   setSearch(event.currentTarget.value)
                   applySearch(event.currentTarget.value)
                 }}
                 placeholder={t(($) => $.contacts.searchPlaceholder)}
-                aria-label={t(($) => $.contacts.searchPlaceholder)}
                 leftSection={<IconSearch size={14} />}
                 rightSection={
                   search && (

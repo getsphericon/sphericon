@@ -1,4 +1,4 @@
-import { Anchor, Button, Group, Menu, Select, Stack, TextInput } from '@mantine/core'
+import { Anchor, Button, Group, Menu, Stack } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { draftState } from '../../components/draftState.ts'
 import { EventActionName } from '../../components/EventActionName.tsx'
+import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -288,16 +289,13 @@ export function AutomationsListPage() {
           draft: search,
           onClearDraft: clearDraft,
           search: (
-            <TextInput
-              size="xs"
-              w={168}
+            <FilterTextInput
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value)
                 applySearch(event.currentTarget.value)
               }}
               placeholder={t(($) => $.automations.searchPlaceholder)}
-              aria-label={t(($) => $.automations.searchPlaceholder)}
               leftSection={<IconSearch size={16} />}
             />
           ),
@@ -340,7 +338,7 @@ export function AutomationsListPage() {
             accessor: 'status',
             title: t(($) => $.automations.statusLabel),
             filter: (
-              <Select
+              <FilterSelect
                 comboboxProps={{ withinPortal: false }}
                 w={180}
                 clearable

@@ -1,8 +1,9 @@
-import { Badge, Button, Group, Select, Stack } from '@mantine/core'
+import { Badge, Button, Group, Stack } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -120,10 +121,10 @@ export function TransactionalEmailsListPage() {
             filterButtonLabel: t(($) => $.transactionalEmails.statusLabel),
             filtering: Boolean(status),
             filter: (
-              <Select
+              <FilterSelect
                 comboboxProps={{ withinPortal: false }}
                 clearable
-                label={t(($) => $.transactionalEmails.statusLabel)}
+                placeholder={t(($) => $.transactionalEmails.statusLabel)}
                 value={status ?? null}
                 data={zSiteTransactionalEmailStatus.options.map((value) => ({
                   value,
