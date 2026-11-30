@@ -1,4 +1,4 @@
-import { EmptyState, Group, Menu, Select } from '@mantine/core'
+import { EmptyState, Group, Menu, Select, Stack } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
@@ -60,7 +60,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <>
+    <Stack>
       <TableActions queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
@@ -82,7 +82,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
           onRemove={onRemove}
         />
       </QueryBoundary>
-    </>
+    </Stack>
   )
 }
 function MembersTable({

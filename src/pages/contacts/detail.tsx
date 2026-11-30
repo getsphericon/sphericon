@@ -181,7 +181,12 @@ function ContactActions({ workspaceId, contactId }: ContactParams) {
       {(canExport || canErase) && (
         <Menu position="bottom-end">
           <Menu.Target>
-            <Button hiddenFrom="sm" variant="default" rightSection={<IconChevronDown size={14} />}>
+            <Button
+              hiddenFrom="sm"
+              variant="default"
+              size="xs"
+              rightSection={<IconChevronDown size={14} />}
+            >
               {t(($) => $.table.actions)}
             </Button>
           </Menu.Target>
@@ -230,64 +235,66 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   const eventsTotal = eventsQuery.data?.totalItems ?? 0
 
   return (
-    <>
-      <Group justify="space-between">
-        <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
-        <Group gap="xs">
-          <Switch
-            label={t(($) => $.contacts.showMachineEvents)}
-            checked={showMachine}
-            onChange={(e) =>
-              // Another set of events: back to its first page.
-              void navigate({
-                search: { machine: e.currentTarget.checked || undefined },
-                replace: true,
-                viewTransition: false,
-              })
-            }
-          />
-          <RouteFilterReset />
-          <TableActions queryKey={listOptions.queryKey} />
-        </Group>
-      </Group>
-
+    <Stack gap="xl">
       <ContactTimeline
         workspaceId={workspaceId}
         contactId={contactId}
         includeMachine={showMachine}
       />
-      {eventsQuery.isError ? (
-        <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
-      ) : null}
+      <Stack>
+        <Group justify="space-between">
+          <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
+          <Group gap="xs">
+            <Switch
+              label={t(($) => $.contacts.showMachineEvents)}
+              checked={showMachine}
+              onChange={(e) =>
+                // Another set of events: back to its first page.
+                void navigate({
+                  search: { machine: e.currentTarget.checked || undefined },
+                  replace: true,
+                  viewTransition: false,
+                })
+              }
+            />
+            <RouteFilterReset />
+            <TableActions queryKey={listOptions.queryKey} />
+          </Group>
+        </Group>
 
-      <DataTable
-        minHeight={eventRecords.length === 0 ? 200 : 0}
-        withTableBorder
-        highlightOnHover
-        records={eventRecords}
-        idAccessor="id"
-        columns={[
-          {
-            accessor: 'createdAt',
-            title: t(($) => $.activity.time),
-            render: (record) => <RelativeTime value={record.createdAt} />,
-          },
-          {
-            accessor: 'action',
-            title: t(($) => $.activity.action),
-            render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
-          },
-        ]}
-        rowExpansion={{ content: ContactEventRowDetails }}
-        totalRecords={eventsTotal}
-        paginationText={paginationText}
-        recordsPerPage={EVENTS_PAGE_SIZE}
-        page={page}
-        onPageChange={setPage}
-        fetching={eventsQuery.isFetching}
-        emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
-      />
-    </>
+        {eventsQuery.isError ? (
+          <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
+        ) : null}
+
+        <DataTable
+          minHeight={eventRecords.length === 0 ? 200 : 0}
+          withTableBorder
+          highlightOnHover
+          records={eventRecords}
+          idAccessor="id"
+          columns={[
+            {
+              accessor: 'createdAt',
+              title: t(($) => $.activity.time),
+              render: (record) => <RelativeTime value={record.createdAt} />,
+            },
+            {
+              accessor: 'action',
+              title: t(($) => $.activity.action),
+              render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
+            },
+          ]}
+          rowExpansion={{ content: ContactEventRowDetails }}
+          totalRecords={eventsTotal}
+          paginationText={paginationText}
+          recordsPerPage={EVENTS_PAGE_SIZE}
+          page={page}
+          onPageChange={setPage}
+          fetching={eventsQuery.isFetching}
+          emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
+        />
+      </Stack>
+    </Stack>
   )
 }
 
@@ -360,11 +367,7 @@ export function ContactEventsPage() {
   const params = eventsRoute.useParams()
   return (
     <ContactFrame {...params} activeTab={eventsRoute.to}>
-      {() => (
-        <Stack>
-          <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />
-        </Stack>
-      )}
+      {() => <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />}
     </ContactFrame>
   )
 }

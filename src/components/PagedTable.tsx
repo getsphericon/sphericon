@@ -64,6 +64,7 @@ interface Sort {
 }
 
 interface PageHeader {
+  inlineActions?: boolean
   actions?: ReactNode
   tableActions?: ReactNode
   draft?: string
@@ -184,7 +185,11 @@ function PagedTableHeader({
     <>
       {pageHeader ? (
         // The page's title stands apart from the toolbar and the table under it.
-        <Group justify="space-between" align="center" mb="md">
+        <Group
+          justify={pageHeader.inlineActions ? 'flex-start' : 'space-between'}
+          align="center"
+          mb="md"
+        >
           <Title order={1}>{collection}</Title>
           {pageHeader.actions}
         </Group>

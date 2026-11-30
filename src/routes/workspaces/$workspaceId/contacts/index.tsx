@@ -11,5 +11,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
     tag: z.coerce.string().optional().catch(undefined),
     country: z.string().optional().catch(undefined),
     page: pageParam,
+    importId: z.coerce.string().optional().catch(undefined),
   }),
 })

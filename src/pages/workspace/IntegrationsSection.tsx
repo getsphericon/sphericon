@@ -461,33 +461,33 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.integrations.title)}</Title>
         {canManageIntegrations ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.integrations.create)}
-          </Button>
+          <Button onClick={openCreate}>{t(($) => $.settings.integrations.create)}</Button>
         ) : null}
       </Group>
       <ProviderInstructions channel={channelFilter} />
 
-      <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <IntegrationsList
-          workspaceId={workspaceId}
-          channelFilter={channelFilter}
-          canManage={canManageIntegrations}
-          onMakeDefault={(record) =>
-            defaultMutation.mutate({
-              path: { workspaceId, id: record.id },
-              body: { revision: record.revision, isDefault: true },
-            })
-          }
-          onEditLimits={setEditing}
-          onInbound={setInbound}
-          onDelete={(record) => deleteIntegration(record.id, record.name)}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.integrations.loadError)}
+        >
+          <IntegrationsList
+            workspaceId={workspaceId}
+            channelFilter={channelFilter}
+            canManage={canManageIntegrations}
+            onMakeDefault={(record) =>
+              defaultMutation.mutate({
+                path: { workspaceId, id: record.id },
+                body: { revision: record.revision, isDefault: true },
+              })
+            }
+            onEditLimits={setEditing}
+            onInbound={setInbound}
+            onDelete={(record) => deleteIntegration(record.id, record.name)}
+          />
+        </QueryBoundary>
+      </Stack>
       {canManageIntegrations ? (
         <Modal
           opened={createOpened}

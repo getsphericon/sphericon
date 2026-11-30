@@ -37,7 +37,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
   return (
-    <Stack gap="xs">
+    <Stack>
       <Group justify="space-between">
         <Title order={6}>{title}</Title>
         <TableActions queryKey={options.queryKey} />

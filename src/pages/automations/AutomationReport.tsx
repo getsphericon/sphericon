@@ -373,7 +373,7 @@ export function AutomationReport({
 
   return (
     <Stack gap="lg">
-      <Stack gap="xs">
+      <Stack>
         <Group justify="space-between" wrap="wrap">
           <Title order={5}>{t(($) => $.automations.results.title)}</Title>
           <Group gap="xs">

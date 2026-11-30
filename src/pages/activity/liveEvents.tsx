@@ -33,7 +33,9 @@ export function LiveEventsPage() {
   )
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.liveEvents.title)}</Title>
+      <Title order={1} mb="md">
+        {t(($) => $.liveEvents.title)}
+      </Title>
       <Group gap="xs">
         <FilterSelect
           placeholder={t(($) => $.liveEvents.source)}

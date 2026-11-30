@@ -166,22 +166,24 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     <Box>
       <Group justify="space-between" mb="xs">
         <Title order={4}>{t(($) => $.settings.personalTokens.title)}</Title>
-        <Button size="xs" onClick={openCreate}>
-          {t(($) => $.settings.personalTokens.create)}
-        </Button>
+        <Button onClick={openCreate}>{t(($) => $.settings.personalTokens.create)}</Button>
       </Group>
       <Text c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')
           ? t(($) => $.settings.personalTokens.descriptionManager)
           : t(($) => $.settings.personalTokens.description)}
       </Text>
-      <TableActions queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.personalTokens.loadError)}
-      >
-        <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
-      </QueryBoundary>
+      <Stack>
+        <TableActions
+          queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}
+        />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.personalTokens.loadError)}
+        >
+          <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
+        </QueryBoundary>
+      </Stack>
       <Modal
         opened={createOpened}
         onClose={closeCreate}

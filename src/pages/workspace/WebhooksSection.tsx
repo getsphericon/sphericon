@@ -1,5 +1,4 @@
 import {
-  Box,
   EmptyState,
   Alert,
   Badge,
@@ -401,7 +400,7 @@ export function WebhooksSection({
   const onDelete = ({ id, url }: { id: string; url: string }) => deleteEndpoint(id, url)
 
   return (
-    <Box>
+    <Stack>
       <TableActions queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
@@ -451,6 +450,6 @@ export function WebhooksSection({
         </form>
       </Modal>
       <TestEventModal workspaceId={workspaceId} id={testingId} onClose={() => setTestingId(null)} />
-    </Box>
+    </Stack>
   )
 }

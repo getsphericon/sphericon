@@ -176,24 +176,24 @@ export function ApiKeysSection({
       <Group justify="space-between" mb="sm">
         <Title order={4}>{t(($) => $.settings.apiKeysTitle)}</Title>
         {canManage ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.tokens.create)}
-          </Button>
+          <Button onClick={openCreate}>{t(($) => $.settings.tokens.create)}</Button>
         ) : null}
       </Group>
 
-      <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.tokens.loadError)}
-      >
-        <ApiKeysTable
-          workspaceId={workspaceId}
-          canManage={canManage}
-          onRename={openRename}
-          onRevoke={onRevoke}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.tokens.loadError)}
+        >
+          <ApiKeysTable
+            workspaceId={workspaceId}
+            canManage={canManage}
+            onRename={openRename}
+            onRevoke={onRevoke}
+          />
+        </QueryBoundary>
+      </Stack>
 
       <Modal
         opened={renaming !== null}

@@ -118,7 +118,7 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
   })
 
   return (
-    <>
+    <Stack>
       <TableActions queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
@@ -126,7 +126,7 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
       >
         <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
       </QueryBoundary>
-    </>
+    </Stack>
   )
 }
 

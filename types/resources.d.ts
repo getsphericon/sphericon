@@ -36,6 +36,7 @@ export default interface Resources {
       "security": "Security"
     },
     "actions": {
+      "add": "Add",
       "archive": "Archive",
       "back": "Back",
       "cancel": "Cancel",
@@ -1485,6 +1486,7 @@ export default interface Resources {
     },
     "contacts": {
       "addContact": "Add contact",
+      "addManually": "Add manually",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
       "confirmationRequest": "Send confirmation request",
@@ -1501,7 +1503,7 @@ export default interface Resources {
       "eraseForbidden": "Only workspace owners and admins can erase a contact",
       "eventsTitle": "Events",
       "export": "Export data",
-      "importContacts": "Import contacts",
+      "importCsv": "Import CSV",
       "noMatches": "No contacts match",
       "noRecords": "No contacts yet",
       "searchPlaceholder": "Search by email",

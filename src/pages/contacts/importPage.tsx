@@ -79,8 +79,24 @@ import type { FieldOption, NewFieldChoice } from './importMapping.ts'
 // A CSV import's page (ADR 0138): the mapping of its columns and its preview before it runs, its
 // progress while it runs, and what it wrote with its refused rows' report after.
 export function ContactImportPage() {
-  const { t } = useTranslation()
   const { workspaceId, importId } = importPageRoute.useParams()
+  const { t } = useTranslation()
+  return (
+    <Stack>
+      <Title order={1}>{t(($) => $.contactImports.title)}</Title>
+      <ContactImportDetails workspaceId={workspaceId} importId={importId} />
+    </Stack>
+  )
+}
+
+export function ContactImportDetails({
+  workspaceId,
+  importId,
+}: {
+  workspaceId: string
+  importId: string
+}) {
+  const { t } = useTranslation()
   return (
     <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
       <ImportView workspaceId={workspaceId} importId={importId} />
@@ -98,8 +114,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   const editable = imp.state === 'uploaded' || imp.state === 'ready'
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.contactImports.title)}</Title>
+      <Group>
         <StateBadge state={imp.state} />
       </Group>
       <Text c="dimmed">
