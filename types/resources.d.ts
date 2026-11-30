@@ -1937,7 +1937,7 @@ export default interface Resources {
       "historicalTrackingUnavailable": "Historical tracking information is unavailable.",
       "low": "Low confidence",
       "machineOpens": "Machine opens",
-      "retainedDays": "Events retained for {{count}} day." | "Events retained for {{count}} days.",
+      "retainedDays": "Events retained for {{count, number}} day." | "Events retained for {{count, number}} days.",
       "retainedForever": "Events retained indefinitely.",
       "unavailable": "Unavailable."
     },

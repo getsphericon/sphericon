@@ -1956,8 +1956,8 @@
     "historicalTrackingUnavailable": "Historical tracking information is unavailable.",
     "low": "Low confidence",
     "machineOpens": "Machine opens",
-    "retainedDays_one": "Events retained for {{count}} day.",
-    "retainedDays_other": "Events retained for {{count}} days.",
+    "retainedDays_one": "Events retained for {{count, number}} day.",
+    "retainedDays_other": "Events retained for {{count, number}} days.",
     "retainedForever": "Events retained indefinitely.",
     "unavailable": "Unavailable."
   },
