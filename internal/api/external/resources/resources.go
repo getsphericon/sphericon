@@ -750,6 +750,10 @@ type Converter interface {
 	SendingDomainToResource(source *ent.SendingDomain) externalapi.SendingDomainResource
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []externalapi.SendingDomainEnvelope
+	// goverter:useEmptyOnNil:slice
+	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []externalapi.MailFromRecord
+	// goverter:map Found | envelopeRecordFound
+	MailFromRecordToResource(source sendingdomains.MailFromRecord) externalapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
 	// goverter:map PermissionNeeded | envelopePermission
 	// goverter:map CheckedAt | envelopeCheckedAt
@@ -1548,6 +1552,9 @@ func nilFrequencyCapPeriodMinutes(v *int) externalapi.NilFrequencyCapPeriodMinut
 }
 
 func minuteOfDay(v int) externalapi.MinuteOfDay { return externalapi.MinuteOfDay(narrow.Int32(v)) }
+
+// envelopeRecordFound is null when DNS could not answer the lookup.
+func envelopeRecordFound(v *bool) externalapi.NilBool { return convert.Nil[externalapi.NilBool](v) }
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) externalapi.NilSendingDomainMailFrom {

@@ -17,6 +17,9 @@ import (
 // inject a stub.
 type TXTLookup func(ctx context.Context, name string) ([]string, error)
 
+// MXLookup resolves the mail exchangers of a domain.
+type MXLookup func(context.Context, string) ([]*net.MX, error)
+
 // Pattern is the form Normalize returns: lower-case ASCII labels of letters, digits and hyphens (a
 // punycode label included), at least two of them, joined by single dots and with no dot at the end.
 // The database checks a stored Sending, Tracking or Join domain against it (ent/schema), so a write
@@ -45,4 +48,19 @@ func Normalize(raw string) (string, bool) {
 func NotFound(err error) bool {
 	dnsErr, ok := errors.AsType[*net.DNSError](err)
 	return ok && dnsErr.IsNotFound && !dnsErr.IsTimeout && !dnsErr.IsTemporary
+}
+
+// RecordStatus is the outcome of a DNS lookup. Unknown covers an unanswered lookup and
+// a record whose first lookup has not run.
+type RecordStatus string
+
+const (
+	RecordUnknown RecordStatus = "unknown"
+	RecordFound   RecordStatus = "found"
+	RecordMissing RecordStatus = "missing"
+)
+
+// Values lists the outcomes the database can store.
+func (RecordStatus) Values() []string {
+	return []string{string(RecordUnknown), string(RecordFound), string(RecordMissing)}
 }

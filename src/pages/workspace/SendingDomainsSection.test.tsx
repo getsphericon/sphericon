@@ -280,6 +280,7 @@ function envelope(over: Partial<SendingDomainEnvelope> = {}): SendingDomainEnvel
     integrationName: 'Amazon SES',
     provider: 'ses',
     state: 'provider_default',
+    records: [],
     mailFrom: null,
     permissionNeeded: null,
     checkedAt: '2026-02-01T00:00:00Z',
@@ -287,7 +288,7 @@ function envelope(over: Partial<SendingDomainEnvelope> = {}): SendingDomainEnvel
   }
 }
 
-test('shows the envelope of each email integration, where SPF is checked, and no SPF record', async () => {
+test('shows each integration’s envelope and checks the recommended MAIL FROM records', async () => {
   worker.use(
     list([
       domain({
@@ -299,7 +300,24 @@ test('shows the envelope of each email integration, where SPF is checked, and no
             state: 'set_at_provider',
             checkedAt: null,
           }),
-          envelope({ integrationId: testId(12), integrationName: 'SES default' }),
+          envelope({
+            integrationId: testId(12),
+            integrationName: 'SES default',
+            records: [
+              {
+                type: 'MX',
+                host: 'mailfrom.mail.acme.com',
+                value: '10 feedback-smtp.eu-west-1.amazonses.com',
+                found: true,
+              },
+              {
+                type: 'TXT',
+                host: 'mailfrom.mail.acme.com',
+                value: 'v=spf1 include:amazonses.com ~all',
+                found: false,
+              },
+            ],
+          }),
           envelope({
             integrationId: testId(13),
             integrationName: 'SES custom',
@@ -331,7 +349,17 @@ test('shows the envelope of each email integration, where SPF is checked, and no
   await expect.element(screen.getByText('Failed', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText(/SES rejects the send/)).toBeInTheDocument()
   await expect.element(screen.getByText(/need ses:GetEmailIdentity/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/v=spf1/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Recommended MAIL FROM: mailfrom.mail.acme.com'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Found in DNS')).toBeInTheDocument()
+  await expect.element(screen.getByText('Missing from DNS')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('textbox', { name: 'MX: Value' }))
+    .toHaveValue('10 feedback-smtp.eu-west-1.amazonses.com')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'TXT: Value' }))
+    .toHaveValue('v=spf1 include:amazonses.com ~all')
 })
 
 test("says no email integration sends the domain's mail when there is none", async () => {

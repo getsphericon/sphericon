@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -78087,6 +78088,78 @@ func (x *SendingDomainEnvelopeScopedCreate) SetNillableMailFromOnMxFailure(v *pr
 
 const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMailFromOnMxFailure = RoleStep
 
+// SetRecordHost sets the "record_host" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetRecordHost(v string) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetRecordHost(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetRecordHost = RoleStep
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableRecordHost(v *string) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetRecordHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableRecordHost = RoleStep
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetMxExchanger(v string) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetMxExchanger(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetMxExchanger = RoleStep
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetMxExchanger(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMxExchanger = RoleStep
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetMailFromMxStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetMailFromMxStatus = RoleStep
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetMailFromMxStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMailFromMxStatus = RoleStep
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetMailFromSpfStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetMailFromSpfStatus = RoleStep
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetMailFromSpfStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMailFromSpfStatus = RoleStep
+
 // SetCheckedAt sets the "checked_at" field.
 func (x *SendingDomainEnvelopeScopedCreate) SetCheckedAt(v time.Time) *SendingDomainEnvelopeScopedCreate {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetCheckedAt(v) })
@@ -78327,6 +78400,86 @@ func (u *SendingDomainEnvelopeScopedUpsert) ClearMailFromOnMxFailure() *SendingD
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearMailFromOnMxFailure = RoleStep
+
+// SetRecordHost sets the "record_host" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetRecordHost(v string) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldRecordHost, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetRecordHost = RoleStep
+
+// UpdateRecordHost sets the "record_host" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateRecordHost() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldRecordHost)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateRecordHost = RoleStep
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (u *SendingDomainEnvelopeScopedUpsert) ClearRecordHost() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetNull(sendingdomainenvelope.FieldRecordHost)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearRecordHost = RoleStep
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetMxExchanger(v string) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldMxExchanger, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetMxExchanger = RoleStep
+
+// UpdateMxExchanger sets the "mx_exchanger" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateMxExchanger() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldMxExchanger)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateMxExchanger = RoleStep
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (u *SendingDomainEnvelopeScopedUpsert) ClearMxExchanger() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetNull(sendingdomainenvelope.FieldMxExchanger)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearMxExchanger = RoleStep
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldMailFromMxStatus, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetMailFromMxStatus = RoleStep
+
+// UpdateMailFromMxStatus sets the "mail_from_mx_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateMailFromMxStatus() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldMailFromMxStatus)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateMailFromMxStatus = RoleStep
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldMailFromSpfStatus, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetMailFromSpfStatus = RoleStep
+
+// UpdateMailFromSpfStatus sets the "mail_from_spf_status" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateMailFromSpfStatus() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldMailFromSpfStatus)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateMailFromSpfStatus = RoleStep
 
 // SetCheckedAt sets the "checked_at" field.
 func (u *SendingDomainEnvelopeScopedUpsert) SetCheckedAt(v time.Time) *SendingDomainEnvelopeScopedUpsert {
@@ -78630,6 +78783,94 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) ClearMailFromOnMxFailure() *Sendi
 
 const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearMailFromOnMxFailure = RoleStep
 
+// SetRecordHost sets the "record_host" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetRecordHost(v string) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetRecordHost(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetRecordHost = RoleStep
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableRecordHost(v *string) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetRecordHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableRecordHost = RoleStep
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) ClearRecordHost() *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearRecordHost() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearRecordHost = RoleStep
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetMxExchanger(v string) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetMxExchanger(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetMxExchanger = RoleStep
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetMxExchanger(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableMxExchanger = RoleStep
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) ClearMxExchanger() *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearMxExchanger() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearMxExchanger = RoleStep
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetMailFromMxStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetMailFromMxStatus = RoleStep
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetMailFromMxStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableMailFromMxStatus = RoleStep
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetMailFromSpfStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetMailFromSpfStatus = RoleStep
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetMailFromSpfStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableMailFromSpfStatus = RoleStep
+
 // SetCheckedAt sets the "checked_at" field.
 func (x *SendingDomainEnvelopeScopedUpdateOne) SetCheckedAt(v time.Time) *SendingDomainEnvelopeScopedUpdateOne {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetCheckedAt(v) })
@@ -78834,6 +79075,94 @@ func (x *SendingDomainEnvelopeScopedUpdate) ClearMailFromOnMxFailure() *SendingD
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearMailFromOnMxFailure = RoleStep
+
+// SetRecordHost sets the "record_host" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetRecordHost(v string) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetRecordHost(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetRecordHost = RoleStep
+
+// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableRecordHost(v *string) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetRecordHost(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableRecordHost = RoleStep
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (x *SendingDomainEnvelopeScopedUpdate) ClearRecordHost() *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearRecordHost() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearRecordHost = RoleStep
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetMxExchanger(v string) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetMxExchanger(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetMxExchanger = RoleStep
+
+// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetMxExchanger(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableMxExchanger = RoleStep
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (x *SendingDomainEnvelopeScopedUpdate) ClearMxExchanger() *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearMxExchanger() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearMxExchanger = RoleStep
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetMailFromMxStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetMailFromMxStatus = RoleStep
+
+// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetMailFromMxStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableMailFromMxStatus = RoleStep
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetMailFromSpfStatus(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetMailFromSpfStatus = RoleStep
+
+// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetMailFromSpfStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableMailFromSpfStatus = RoleStep
 
 // SetCheckedAt sets the "checked_at" field.
 func (x *SendingDomainEnvelopeScopedUpdate) SetCheckedAt(v time.Time) *SendingDomainEnvelopeScopedUpdate {

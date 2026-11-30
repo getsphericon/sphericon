@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -84,6 +85,16 @@ func IntegrationID(v int64) predicate.SendingDomainEnvelope {
 // MailFromDomain applies equality check predicate on the "mail_from_domain" field. It's identical to MailFromDomainEQ.
 func MailFromDomain(v string) predicate.SendingDomainEnvelope {
 	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMailFromDomain, v))
+}
+
+// RecordHost applies equality check predicate on the "record_host" field. It's identical to RecordHostEQ.
+func RecordHost(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldRecordHost, v))
+}
+
+// MxExchanger applies equality check predicate on the "mx_exchanger" field. It's identical to MxExchangerEQ.
+func MxExchanger(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMxExchanger, v))
 }
 
 // CheckedAt applies equality check predicate on the "checked_at" field. It's identical to CheckedAtEQ.
@@ -404,6 +415,216 @@ func MailFromOnMxFailureIsNil() predicate.SendingDomainEnvelope {
 // MailFromOnMxFailureNotNil applies the NotNil predicate on the "mail_from_on_mx_failure" field.
 func MailFromOnMxFailureNotNil() predicate.SendingDomainEnvelope {
 	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldMailFromOnMxFailure))
+}
+
+// RecordHostEQ applies the EQ predicate on the "record_host" field.
+func RecordHostEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldRecordHost, v))
+}
+
+// RecordHostNEQ applies the NEQ predicate on the "record_host" field.
+func RecordHostNEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldRecordHost, v))
+}
+
+// RecordHostIn applies the In predicate on the "record_host" field.
+func RecordHostIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldRecordHost, vs...))
+}
+
+// RecordHostNotIn applies the NotIn predicate on the "record_host" field.
+func RecordHostNotIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldRecordHost, vs...))
+}
+
+// RecordHostGT applies the GT predicate on the "record_host" field.
+func RecordHostGT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGT(FieldRecordHost, v))
+}
+
+// RecordHostGTE applies the GTE predicate on the "record_host" field.
+func RecordHostGTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGTE(FieldRecordHost, v))
+}
+
+// RecordHostLT applies the LT predicate on the "record_host" field.
+func RecordHostLT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLT(FieldRecordHost, v))
+}
+
+// RecordHostLTE applies the LTE predicate on the "record_host" field.
+func RecordHostLTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLTE(FieldRecordHost, v))
+}
+
+// RecordHostContains applies the Contains predicate on the "record_host" field.
+func RecordHostContains(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContains(FieldRecordHost, v))
+}
+
+// RecordHostHasPrefix applies the HasPrefix predicate on the "record_host" field.
+func RecordHostHasPrefix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasPrefix(FieldRecordHost, v))
+}
+
+// RecordHostHasSuffix applies the HasSuffix predicate on the "record_host" field.
+func RecordHostHasSuffix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasSuffix(FieldRecordHost, v))
+}
+
+// RecordHostIsNil applies the IsNil predicate on the "record_host" field.
+func RecordHostIsNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIsNull(FieldRecordHost))
+}
+
+// RecordHostNotNil applies the NotNil predicate on the "record_host" field.
+func RecordHostNotNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldRecordHost))
+}
+
+// RecordHostEqualFold applies the EqualFold predicate on the "record_host" field.
+func RecordHostEqualFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEqualFold(FieldRecordHost, v))
+}
+
+// RecordHostContainsFold applies the ContainsFold predicate on the "record_host" field.
+func RecordHostContainsFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContainsFold(FieldRecordHost, v))
+}
+
+// MxExchangerEQ applies the EQ predicate on the "mx_exchanger" field.
+func MxExchangerEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMxExchanger, v))
+}
+
+// MxExchangerNEQ applies the NEQ predicate on the "mx_exchanger" field.
+func MxExchangerNEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldMxExchanger, v))
+}
+
+// MxExchangerIn applies the In predicate on the "mx_exchanger" field.
+func MxExchangerIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldMxExchanger, vs...))
+}
+
+// MxExchangerNotIn applies the NotIn predicate on the "mx_exchanger" field.
+func MxExchangerNotIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldMxExchanger, vs...))
+}
+
+// MxExchangerGT applies the GT predicate on the "mx_exchanger" field.
+func MxExchangerGT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGT(FieldMxExchanger, v))
+}
+
+// MxExchangerGTE applies the GTE predicate on the "mx_exchanger" field.
+func MxExchangerGTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGTE(FieldMxExchanger, v))
+}
+
+// MxExchangerLT applies the LT predicate on the "mx_exchanger" field.
+func MxExchangerLT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLT(FieldMxExchanger, v))
+}
+
+// MxExchangerLTE applies the LTE predicate on the "mx_exchanger" field.
+func MxExchangerLTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLTE(FieldMxExchanger, v))
+}
+
+// MxExchangerContains applies the Contains predicate on the "mx_exchanger" field.
+func MxExchangerContains(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContains(FieldMxExchanger, v))
+}
+
+// MxExchangerHasPrefix applies the HasPrefix predicate on the "mx_exchanger" field.
+func MxExchangerHasPrefix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasPrefix(FieldMxExchanger, v))
+}
+
+// MxExchangerHasSuffix applies the HasSuffix predicate on the "mx_exchanger" field.
+func MxExchangerHasSuffix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasSuffix(FieldMxExchanger, v))
+}
+
+// MxExchangerIsNil applies the IsNil predicate on the "mx_exchanger" field.
+func MxExchangerIsNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIsNull(FieldMxExchanger))
+}
+
+// MxExchangerNotNil applies the NotNil predicate on the "mx_exchanger" field.
+func MxExchangerNotNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldMxExchanger))
+}
+
+// MxExchangerEqualFold applies the EqualFold predicate on the "mx_exchanger" field.
+func MxExchangerEqualFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEqualFold(FieldMxExchanger, v))
+}
+
+// MxExchangerContainsFold applies the ContainsFold predicate on the "mx_exchanger" field.
+func MxExchangerContainsFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContainsFold(FieldMxExchanger, v))
+}
+
+// MailFromMxStatusEQ applies the EQ predicate on the "mail_from_mx_status" field.
+func MailFromMxStatusEQ(v domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMailFromMxStatus, vc))
+}
+
+// MailFromMxStatusNEQ applies the NEQ predicate on the "mail_from_mx_status" field.
+func MailFromMxStatusNEQ(v domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldMailFromMxStatus, vc))
+}
+
+// MailFromMxStatusIn applies the In predicate on the "mail_from_mx_status" field.
+func MailFromMxStatusIn(vs ...domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldMailFromMxStatus, v...))
+}
+
+// MailFromMxStatusNotIn applies the NotIn predicate on the "mail_from_mx_status" field.
+func MailFromMxStatusNotIn(vs ...domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldMailFromMxStatus, v...))
+}
+
+// MailFromSpfStatusEQ applies the EQ predicate on the "mail_from_spf_status" field.
+func MailFromSpfStatusEQ(v domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMailFromSpfStatus, vc))
+}
+
+// MailFromSpfStatusNEQ applies the NEQ predicate on the "mail_from_spf_status" field.
+func MailFromSpfStatusNEQ(v domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldMailFromSpfStatus, vc))
+}
+
+// MailFromSpfStatusIn applies the In predicate on the "mail_from_spf_status" field.
+func MailFromSpfStatusIn(vs ...domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldMailFromSpfStatus, v...))
+}
+
+// MailFromSpfStatusNotIn applies the NotIn predicate on the "mail_from_spf_status" field.
+func MailFromSpfStatusNotIn(vs ...domainname.RecordStatus) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldMailFromSpfStatus, v...))
 }
 
 // CheckedAtEQ applies the EQ predicate on the "checked_at" field.

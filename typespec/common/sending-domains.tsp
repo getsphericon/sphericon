@@ -80,6 +80,21 @@ model SendingDomainMailFrom {
   onMxFailure: MxFailureBehavior;
 }
 
+/** A DNS record to publish for a custom MAIL FROM, and the result of its last lookup */
+model MailFromRecord {
+  /** The MX or SPF TXT record */
+  type: "MX" | "TXT";
+
+  /** The custom MAIL FROM subdomain, configured or recommended */
+  host: string;
+
+  /** The value to publish, including the priority for an MX record */
+  value: string;
+
+  /** Whether DNS has this record; null when the lookup could not answer */
+  found: boolean | null;
+}
+
 /**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
  * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
@@ -100,6 +115,9 @@ model SendingDomainEnvelope {
 
   /** The custom MAIL FROM; null unless `state` is `custom` */
   mailFrom: SendingDomainMailFrom | null;
+
+  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider */
+  records: MailFromRecord[];
 
   /** The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown` */
   permissionNeeded: string | null;
