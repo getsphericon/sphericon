@@ -10,10 +10,7 @@ import (
 // SiteIdentitiesList lists the session User's Linked identities (ADR 0048), with what proves
 // the User for a link.
 func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedIdentities, error) {
-	u, err := sessionUser(ctx)
-	if err != nil {
-		return nil, err
-	}
+	u := sessionUser(ctx)
 	rows, err := h.users.Identities(ctx, u.ID)
 	if err != nil {
 		return nil, err
@@ -28,10 +25,7 @@ func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedI
 // the same flow as a sign-in, but the signed flow cookie also names the User the callback adds
 // the subject to. The browser is sent on to the provider's URL.
 func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIdentityLinkInput) (*siteapi.SiteIdentityLinkStartedHeaders, error) {
-	u, proof, err := h.identityProof(ctx, req.CurrentPassword)
-	if err != nil {
-		return nil, err
-	}
+	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.IdentityLinkStart(req)
 	in.Proof = proof
 	started, err := h.signUp.StartLink(ctx, u, in)
@@ -51,10 +45,7 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 // SiteIdentitiesUnlink removes a Linked identity of the session User, unless it is the last
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
-	userID, err := sessionUserID(ctx)
-	if err != nil {
-		return nil, err
-	}
+	userID := sessionUser(ctx).ID
 	u, err := h.users.UnlinkIdentity(ctx, userID, int64(params.ID))
 	if err != nil {
 		return nil, err

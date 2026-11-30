@@ -91,7 +91,6 @@ type Handlers struct {
 	revenues        *orders.Revenues
 	memberships     *memberships.Module
 	deletion        *workspacedeletion.UseCase
-	bus             *events.Bus
 	webhooks        *webhookendpoints.Module
 	identityTokens  *identitytokens.Module
 	broadcasts      *broadcasts.Module
@@ -281,7 +280,7 @@ func NewHandlers(d *Deps) *Handlers {
 		panic("site: Deps.Clock is required: the handlers read the Instance clock")
 	}
 	h := &Handlers{
-		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, bus: d.Bus, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
+		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
 		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, templates: d.Templates, templateViews: d.TemplateViews, brandKit: brandkits.New(), brandKitSaving: d.BrandKitSaving,
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,

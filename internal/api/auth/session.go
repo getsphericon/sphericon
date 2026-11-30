@@ -202,7 +202,7 @@ func (s *Sessions) Issue(u *ent.User, sess Session) (*http.Cookie, error) {
 // public operation that keeps the acting session when there is one): it checks the
 // signature and expiry and returns the User id and epoch the token was issued
 // under. The caller compares the epoch with the User's; ok is false for a token
-// that does not verify.
+// that does not verify, is expired or records no known method, as for SessionOf.
 func (s *Sessions) Holder(raw string) (id, epoch int64, ok bool) {
 	claims, err := s.parser.parse(raw)
 	if err != nil {

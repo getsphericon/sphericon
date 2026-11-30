@@ -29,27 +29,11 @@ func contactImportMapping(c Converter, v contactimports.View) siteapi.ContactImp
 	return siteapi.ContactImportMapping{
 		Columns:          columns,
 		DecimalSeparator: siteapi.ContactImportDecimalSeparator(string(v.Mapping.DecimalSeparator)),
-		DefaultCountry:   convert.Nil[siteapi.NilCountryCode](optionalCountry(v.Mapping.DefaultCountry)),
-		Tag:              convert.Nil[siteapi.NilName](optionalName(v.Mapping.Tag)),
+		DefaultCountry:   convert.NilNonZero[siteapi.NilCountryCode](siteapi.CountryCode(v.Mapping.DefaultCountry)),
+		Tag:              convert.NilNonZero[siteapi.NilName](siteapi.Name(v.Mapping.Tag)),
 		OnlyAddNew:       v.Import.OnlyAddNew,
 		AsNewSignUps:     v.Import.AsNewSignUps,
 	}
-}
-
-// optionalCountry is a country code, nil for none.
-func optionalCountry(s string) *siteapi.CountryCode {
-	if s == "" {
-		return nil
-	}
-	return new(siteapi.CountryCode(s))
-}
-
-// optionalName is a name, nil for none.
-func optionalName(s string) *siteapi.Name {
-	if s == "" {
-		return nil
-	}
-	return new(siteapi.Name(s))
 }
 
 // contactImportColumn is a column of a mapping by its kind. A stored mapping is checked when it is
