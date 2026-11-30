@@ -11,7 +11,6 @@ package messagetoken
 import (
 	"errors"
 	"fmt"
-	stdhtml "html"
 	"io"
 	"net/url"
 	"slices"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -407,20 +407,14 @@ func (t *Tracker) ConfirmURL(target linktarget.Confirmation) (string, error) {
 
 // UnsubscribeFooter is the email's unsubscribe footer, scoped to target. Shared by
 // the broadcast Rewrite and the automation send step (which appends it directly).
-// postalAddress is the sending workspace's physical address (CAN-SPAM); when
-// non-empty it is escaped and appended below the unsubscribe line (its own
-// newlines become <br>). An empty address renders the footer unchanged: marketing
-// email is not armed without one, and an address is not cleared while some is
-// armed (ADR 0156), but a Test send needs none, and email armed before a
-// Workspace had to have one still goes out.
-func (t *Tracker) UnsubscribeFooter(target linktarget.Unsubscribe, postalAddress string) (string, error) {
+func (t *Tracker) UnsubscribeFooter(target linktarget.Unsubscribe, postalAddress *postaladdress.Address) (string, error) {
 	link, err := t.UnsubscribeURL(target)
 	if err != nil {
 		return "", err
 	}
-	var address string
-	if addr := strings.TrimSpace(postalAddress); addr != "" {
-		address = "<br>" + strings.ReplaceAll(stdhtml.EscapeString(addr), "\n", "<br>")
+	address := postalAddress.FooterHTML()
+	if address != "" {
+		address = "<br>" + address
 	}
 	return fmt.Sprintf(
 		`<p style="font-size:12px;color:#888888;margin-top:24px">`+
@@ -449,7 +443,7 @@ func (t *Tracker) Instrument(body string, m Message) (string, error) {
 
 // Rewrite prepares a marketing body for one Outbound message: Instrument, plus the
 // unsubscribe footer (scoped to unsub, carrying the workspace's CAN-SPAM postal address).
-func (t *Tracker) Rewrite(body string, m Message, unsub linktarget.Unsubscribe, postalAddress string) (string, error) {
+func (t *Tracker) Rewrite(body string, m Message, unsub linktarget.Unsubscribe, postalAddress *postaladdress.Address) (string, error) {
 	instrumented, err := t.Instrument(body, m)
 	if err != nil {
 		return body, err

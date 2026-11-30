@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -216,13 +217,13 @@ func (m *Module) layerTracking(ctx context.Context, s *ent.Scoped, req Request, 
 	if tracked {
 		// Click/open tracking is layered on after rendering so re-parsing the HTML
 		// cannot mangle the pixel or links; Rewrite also appends the footer.
-		html, err := tr.Rewrite(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsub, ws.PostalAddress)
+		html, err := tr.Rewrite(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsub, workspaces.PostalAddress(ws))
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
 		}
 		out.HTML = html
 	} else {
-		footer, err := tr.UnsubscribeFooter(unsub, ws.PostalAddress)
+		footer, err := tr.UnsubscribeFooter(unsub, workspaces.PostalAddress(ws))
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe footer: %w", err)}
 		}
