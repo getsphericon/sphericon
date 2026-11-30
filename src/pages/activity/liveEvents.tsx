@@ -26,6 +26,7 @@ export function LiveEventsPage() {
     refetchInterval: live ? 5000 : false,
     refetchOnWindowFocus: live,
   })
+  const { items = [], totalItems, pageSize = 1 } = result.data ?? {}
   const filtered = Boolean(
     filters.source || filters.outcome || filters.action || filters.identifier,
   )
@@ -66,7 +67,7 @@ export function LiveEventsPage() {
       {result.isError && (
         <ApiErrorAlert title={t(($) => $.liveEvents.error)} error={result.error} />
       )}
-      {result.data?.totalItems === 0 ? (
+      {totalItems === 0 ? (
         <CenteredEmptyState
           title={filtered ? t(($) => $.activity.noMatches) : t(($) => $.liveEvents.empty)}
         >
@@ -78,11 +79,11 @@ export function LiveEventsPage() {
         </CenteredEmptyState>
       ) : (
         <DataTable
-          records={result.data?.items ?? []}
+          records={items}
           fetching={result.isFetching}
           page={filters.page ?? 1}
-          totalRecords={result.data?.totalItems ?? 0}
-          recordsPerPage={25}
+          totalRecords={totalItems ?? 0}
+          recordsPerPage={pageSize}
           onPageChange={(page) => update({ page })}
           noRecordsText={t(($) => $.liveEvents.empty)}
           columns={[
@@ -145,7 +146,6 @@ function listOptions(workspaceId: string, filters: ReturnType<typeof Route.useSe
     path: { workspaceId },
     query: {
       page: filters.page ?? 1,
-      pageSize: 25,
       ...(filters.action && { action: filters.action }),
       ...(filters.identifier && { identifier: filters.identifier }),
       ...(filters.source && { source: filters.source }),
