@@ -148,7 +148,7 @@ test('Add contact opens the create form in a modal', async () => {
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
-test('opens the form directly when the member cannot import contacts', async () => {
+test('offers manual entry in the same menu when the member cannot import contacts', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
     handleSiteContactsList({ body: page([ALICE]) }),
@@ -156,7 +156,9 @@ test('opens the form directly when the member cannot import contacts', async () 
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeVisible()
-  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
+  await screen.getByRole('button', { name: 'Add contacts', exact: true }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Import CSV' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Add manually' }).click()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 

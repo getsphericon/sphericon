@@ -198,25 +198,28 @@ export function ContactsListPage() {
           actions: (
             <Group gap="xs" wrap="nowrap">
               <Divider orientation="vertical" my={4} />
-              {can(workspace, 'contacts:import') ? (
-                <Menu position="bottom-start">
-                  <Menu.Target>
-                    <Button size="xs" rightSection={<IconChevronDown size={14} />}>
-                      {t(($) => $.contacts.addContacts)}
-                    </Button>
-                  </Menu.Target>
-                  <Menu.Dropdown>
-                    <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
+              <Menu position="bottom-start">
+                <Menu.Target>
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    c="var(--mantine-color-text)"
+                    size="compact-sm"
+                    fw={500}
+                    rightSection={<IconChevronDown size={14} />}
+                  >
+                    {t(($) => $.contacts.addContacts)}
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
+                  {can(workspace, 'contacts:import') && (
                     <Menu.Item onClick={() => showImport('new')}>
                       {t(($) => $.contacts.importCsv)}
                     </Menu.Item>
-                  </Menu.Dropdown>
-                </Menu>
-              ) : (
-                <Button size="xs" onClick={openCreate}>
-                  {t(($) => $.contacts.addContact)}
-                </Button>
-              )}
+                  )}
+                </Menu.Dropdown>
+              </Menu>
             </Group>
           ),
           tableActions: can(workspace, 'contacts:export') && (
