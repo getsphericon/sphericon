@@ -53,11 +53,11 @@ func (m *Module) DeleteEngagementOf(ctx context.Context, s *ent.Scoped, msgs []*
 	return engaged, nil
 }
 
-// ExcludeBroadcastMachineOpens remembers the tracking eligibility of a pruned message on its
+// MarkBroadcastMachineOpens remembers the tracking eligibility of a pruned message on its
 // retained machine open Events, so pruning cannot bring a withdrawn open back into the report.
-func (m *Module) ExcludeBroadcastMachineOpens(ctx context.Context, s *ent.Scoped, broadcastID int64, messageIDs []int64) error {
+func (m *Module) MarkBroadcastMachineOpens(ctx context.Context, s *ent.Scoped, broadcastID int64, messageIDs []int64, tracking event.PrunedMessageTracking) error {
 	if len(messageIDs) == 0 {
 		return nil
 	}
-	return s.Event().Update().Where(event.BroadcastID(broadcastID), event.Machine(true), event.Action(systemevent.EmailOpened), events.NamesMessageIn(messageIDs)).SetBroadcastTrackingExcluded(true).Exec(ctx)
+	return s.Event().Update().Where(event.BroadcastID(broadcastID), event.Machine(true), event.Action(systemevent.EmailOpened), events.NamesMessageIn(messageIDs)).SetPrunedMessageTracking(tracking).Exec(ctx)
 }

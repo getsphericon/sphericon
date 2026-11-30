@@ -10,6 +10,7 @@ import type {
   SegmentCondition,
   SegmentConditionInput,
 } from '../../generated/site/types.gen.ts'
+import { zMessageEngagement } from '../../generated/site/zod.gen.ts'
 import {
   emptyGroup,
   eventCount,
@@ -566,7 +567,7 @@ test.each([
   ).toBe(open)
 })
 
-test.each(['opened', 'clicked'] as const)('a Branch or Wait testing a message %s', (engagement) => {
+test.each(zMessageEngagement.options)('a Branch or Wait testing a message %s', (engagement) => {
   expect(testsOpen({ kind: 'stepMessage', step: 'welcome', engagement })).toBe(
     engagement === 'opened',
   )

@@ -108,7 +108,7 @@ model BroadcastReport {
   /** Tracked messages that were opened; null on a Channel that cannot tell */
   openedCount: OpenCount | null;
 
-  /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens or Events from the start of sending may have expired. */
+  /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, Events from the start of sending may have expired, or historical tracking eligibility is unknown. */
   machineOpenedCount: OpenCount | null;
 
   /** How long Events are kept, in whole days. Zero means they are kept forever. */

@@ -8031,7 +8031,7 @@ export type SiteBroadcastDetailStats = {
    */
   revenue: MessageRevenue;
   /**
-   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens or Events from the start of sending may have expired.
+   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, Events from the start of sending may have expired, or historical tracking eligibility is unknown.
    */
   machineOpenedCount: OpenCount | null;
   /**

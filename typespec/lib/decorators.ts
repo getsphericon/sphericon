@@ -879,7 +879,7 @@ function closeModel(program: Program, model: Model) {
 }
 
 // Camel-case words, as in the console's open-figure-value rule.
-const openFigureName =
+export const openFigureName =
   /(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))/
 
 function checkOpenFigures(program: Program) {

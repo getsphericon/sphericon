@@ -120,11 +120,6 @@ func Machine(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldMachine, v))
 }
 
-// BroadcastTrackingExcluded applies equality check predicate on the "broadcast_tracking_excluded" field. It's identical to BroadcastTrackingExcludedEQ.
-func BroadcastTrackingExcluded(v bool) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldBroadcastTrackingExcluded, v))
-}
-
 // Captured applies equality check predicate on the "captured" field. It's identical to CapturedEQ.
 func Captured(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCaptured, v))
@@ -835,14 +830,34 @@ func MachineNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldMachine, v))
 }
 
-// BroadcastTrackingExcludedEQ applies the EQ predicate on the "broadcast_tracking_excluded" field.
-func BroadcastTrackingExcludedEQ(v bool) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldBroadcastTrackingExcluded, v))
+// PrunedMessageTrackingEQ applies the EQ predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingEQ(v PrunedMessageTracking) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldPrunedMessageTracking, v))
 }
 
-// BroadcastTrackingExcludedNEQ applies the NEQ predicate on the "broadcast_tracking_excluded" field.
-func BroadcastTrackingExcludedNEQ(v bool) predicate.Event {
-	return predicate.Event(sql.FieldNEQ(FieldBroadcastTrackingExcluded, v))
+// PrunedMessageTrackingNEQ applies the NEQ predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingNEQ(v PrunedMessageTracking) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldPrunedMessageTracking, v))
+}
+
+// PrunedMessageTrackingIn applies the In predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingIn(vs ...PrunedMessageTracking) predicate.Event {
+	return predicate.Event(sql.FieldIn(FieldPrunedMessageTracking, vs...))
+}
+
+// PrunedMessageTrackingNotIn applies the NotIn predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingNotIn(vs ...PrunedMessageTracking) predicate.Event {
+	return predicate.Event(sql.FieldNotIn(FieldPrunedMessageTracking, vs...))
+}
+
+// PrunedMessageTrackingIsNil applies the IsNil predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingIsNil() predicate.Event {
+	return predicate.Event(sql.FieldIsNull(FieldPrunedMessageTracking))
+}
+
+// PrunedMessageTrackingNotNil applies the NotNil predicate on the "pruned_message_tracking" field.
+func PrunedMessageTrackingNotNil() predicate.Event {
+	return predicate.Event(sql.FieldNotNull(FieldPrunedMessageTracking))
 }
 
 // CapturedEQ applies the EQ predicate on the "captured" field.

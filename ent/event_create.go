@@ -198,16 +198,16 @@ func (_c *EventCreate) SetNillableMachine(v *bool) *EventCreate {
 	return _c
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (_c *EventCreate) SetBroadcastTrackingExcluded(v bool) *EventCreate {
-	_c.mutation.SetBroadcastTrackingExcluded(v)
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (_c *EventCreate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventCreate {
+	_c.mutation.SetPrunedMessageTracking(v)
 	return _c
 }
 
-// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
-func (_c *EventCreate) SetNillableBroadcastTrackingExcluded(v *bool) *EventCreate {
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (_c *EventCreate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventCreate {
 	if v != nil {
-		_c.SetBroadcastTrackingExcluded(*v)
+		_c.SetPrunedMessageTracking(*v)
 	}
 	return _c
 }
@@ -373,10 +373,6 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultMachine
 		_c.mutation.SetMachine(v)
 	}
-	if _, ok := _c.mutation.BroadcastTrackingExcluded(); !ok {
-		v := event.DefaultBroadcastTrackingExcluded
-		_c.mutation.SetBroadcastTrackingExcluded(v)
-	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		v := event.DefaultCaptured
 		_c.mutation.SetCaptured(v)
@@ -416,8 +412,10 @@ func (_c *EventCreate) check() error {
 	if _, ok := _c.mutation.Machine(); !ok {
 		return &ValidationError{Name: "machine", err: errors.New(`ent: missing required field "Event.machine"`)}
 	}
-	if _, ok := _c.mutation.BroadcastTrackingExcluded(); !ok {
-		return &ValidationError{Name: "broadcast_tracking_excluded", err: errors.New(`ent: missing required field "Event.broadcast_tracking_excluded"`)}
+	if v, ok := _c.mutation.PrunedMessageTracking(); ok {
+		if err := event.PrunedMessageTrackingValidator(v); err != nil {
+			return &ValidationError{Name: "pruned_message_tracking", err: fmt.Errorf(`ent: validator failed for field "Event.pruned_message_tracking": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		return &ValidationError{Name: "captured", err: errors.New(`ent: missing required field "Event.captured"`)}
@@ -512,9 +510,9 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec.SetField(event.FieldMachine, field.TypeBool, value)
 		_node.Machine = value
 	}
-	if value, ok := _c.mutation.BroadcastTrackingExcluded(); ok {
-		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
-		_node.BroadcastTrackingExcluded = value
+	if value, ok := _c.mutation.PrunedMessageTracking(); ok {
+		_spec.SetField(event.FieldPrunedMessageTracking, field.TypeEnum, value)
+		_node.PrunedMessageTracking = &value
 	}
 	if value, ok := _c.mutation.Captured(); ok {
 		_spec.SetField(event.FieldCaptured, field.TypeBool, value)
@@ -802,15 +800,21 @@ func (u *EventUpsert) ClearProperties() *EventUpsert {
 	return u
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (u *EventUpsert) SetBroadcastTrackingExcluded(v bool) *EventUpsert {
-	u.Set(event.FieldBroadcastTrackingExcluded, v)
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (u *EventUpsert) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsert {
+	u.Set(event.FieldPrunedMessageTracking, v)
 	return u
 }
 
-// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
-func (u *EventUpsert) UpdateBroadcastTrackingExcluded() *EventUpsert {
-	u.SetExcluded(event.FieldBroadcastTrackingExcluded)
+// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
+func (u *EventUpsert) UpdatePrunedMessageTracking() *EventUpsert {
+	u.SetExcluded(event.FieldPrunedMessageTracking)
+	return u
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (u *EventUpsert) ClearPrunedMessageTracking() *EventUpsert {
+	u.SetNull(event.FieldPrunedMessageTracking)
 	return u
 }
 
@@ -1115,17 +1119,24 @@ func (u *EventUpsertOne) ClearProperties() *EventUpsertOne {
 	})
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (u *EventUpsertOne) SetBroadcastTrackingExcluded(v bool) *EventUpsertOne {
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (u *EventUpsertOne) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
-		s.SetBroadcastTrackingExcluded(v)
+		s.SetPrunedMessageTracking(v)
 	})
 }
 
-// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
-func (u *EventUpsertOne) UpdateBroadcastTrackingExcluded() *EventUpsertOne {
+// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdatePrunedMessageTracking() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
-		s.UpdateBroadcastTrackingExcluded()
+		s.UpdatePrunedMessageTracking()
+	})
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (u *EventUpsertOne) ClearPrunedMessageTracking() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearPrunedMessageTracking()
 	})
 }
 
@@ -1605,17 +1616,24 @@ func (u *EventUpsertBulk) ClearProperties() *EventUpsertBulk {
 	})
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (u *EventUpsertBulk) SetBroadcastTrackingExcluded(v bool) *EventUpsertBulk {
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (u *EventUpsertBulk) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
-		s.SetBroadcastTrackingExcluded(v)
+		s.SetPrunedMessageTracking(v)
 	})
 }
 
-// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
-func (u *EventUpsertBulk) UpdateBroadcastTrackingExcluded() *EventUpsertBulk {
+// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdatePrunedMessageTracking() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
-		s.UpdateBroadcastTrackingExcluded()
+		s.UpdatePrunedMessageTracking()
+	})
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (u *EventUpsertBulk) ClearPrunedMessageTracking() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearPrunedMessageTracking()
 	})
 }
 

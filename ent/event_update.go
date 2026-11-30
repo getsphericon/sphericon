@@ -185,17 +185,23 @@ func (_u *EventUpdate) ClearProperties() *EventUpdate {
 	return _u
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (_u *EventUpdate) SetBroadcastTrackingExcluded(v bool) *EventUpdate {
-	_u.mutation.SetBroadcastTrackingExcluded(v)
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (_u *EventUpdate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpdate {
+	_u.mutation.SetPrunedMessageTracking(v)
 	return _u
 }
 
-// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableBroadcastTrackingExcluded(v *bool) *EventUpdate {
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (_u *EventUpdate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventUpdate {
 	if v != nil {
-		_u.SetBroadcastTrackingExcluded(*v)
+		_u.SetPrunedMessageTracking(*v)
 	}
+	return _u
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (_u *EventUpdate) ClearPrunedMessageTracking() *EventUpdate {
+	_u.mutation.ClearPrunedMessageTracking()
 	return _u
 }
 
@@ -346,6 +352,11 @@ func (_u *EventUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *EventUpdate) check() error {
+	if v, ok := _u.mutation.PrunedMessageTracking(); ok {
+		if err := event.PrunedMessageTrackingValidator(v); err != nil {
+			return &ValidationError{Name: "pruned_message_tracking", err: fmt.Errorf(`ent: validator failed for field "Event.pruned_message_tracking": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Event.workspace"`)
 	}
@@ -412,8 +423,11 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.BroadcastTrackingExcluded(); ok {
-		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
+	if value, ok := _u.mutation.PrunedMessageTracking(); ok {
+		_spec.SetField(event.FieldPrunedMessageTracking, field.TypeEnum, value)
+	}
+	if _u.mutation.PrunedMessageTrackingCleared() {
+		_spec.ClearField(event.FieldPrunedMessageTracking, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
@@ -711,17 +725,23 @@ func (_u *EventUpdateOne) ClearProperties() *EventUpdateOne {
 	return _u
 }
 
-// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
-func (_u *EventUpdateOne) SetBroadcastTrackingExcluded(v bool) *EventUpdateOne {
-	_u.mutation.SetBroadcastTrackingExcluded(v)
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (_u *EventUpdateOne) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpdateOne {
+	_u.mutation.SetPrunedMessageTracking(v)
 	return _u
 }
 
-// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableBroadcastTrackingExcluded(v *bool) *EventUpdateOne {
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventUpdateOne {
 	if v != nil {
-		_u.SetBroadcastTrackingExcluded(*v)
+		_u.SetPrunedMessageTracking(*v)
 	}
+	return _u
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (_u *EventUpdateOne) ClearPrunedMessageTracking() *EventUpdateOne {
+	_u.mutation.ClearPrunedMessageTracking()
 	return _u
 }
 
@@ -885,6 +905,11 @@ func (_u *EventUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *EventUpdateOne) check() error {
+	if v, ok := _u.mutation.PrunedMessageTracking(); ok {
+		if err := event.PrunedMessageTrackingValidator(v); err != nil {
+			return &ValidationError{Name: "pruned_message_tracking", err: fmt.Errorf(`ent: validator failed for field "Event.pruned_message_tracking": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Event.workspace"`)
 	}
@@ -968,8 +993,11 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.BroadcastTrackingExcluded(); ok {
-		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
+	if value, ok := _u.mutation.PrunedMessageTracking(); ok {
+		_spec.SetField(event.FieldPrunedMessageTracking, field.TypeEnum, value)
+	}
+	if _u.mutation.PrunedMessageTrackingCleared() {
+		_spec.ClearField(event.FieldPrunedMessageTracking, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)

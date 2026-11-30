@@ -30,7 +30,7 @@ type Event struct {
 
 func (Event) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(entsql.Annotation{Table: "events"}, "email"),
+		WithLowerCheck(TableWithEnumChecks("events", Event{}.Fields()), "email"),
 	}
 }
 
@@ -100,8 +100,9 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
-		// An untracked message whose machine opens stay outside its Broadcast report after message retention.
-		field.Bool("broadcast_tracking_excluded").Annotations(Attribute(reasonFact)).Default(false),
+		// Eligibility for the Broadcast report when message retention removed the message.
+		// Unset while its message exists or if it was pruned before eligibility was recorded.
+		field.Enum("pruned_message_tracking").Values("tracked", "untracked").Annotations(Attribute(reasonFact)).Optional().Nillable(),
 		// About a send through a sender that delivers nowhere outside (a Test inbox): captured,
 		// not delivered, so it moves no deliverability rate.
 		field.Bool("captured").

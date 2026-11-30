@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -237,10 +238,10 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			n, err = r.pruneBroadcastMessages(ctx, ts, id, nil, r.batch)
 			return err
 		})
-		total += n
 		if err != nil {
 			return total, err
 		}
+		total += n
 		if n < r.batch {
 			break
 		}
@@ -302,11 +303,17 @@ func (r *run) pruneBroadcastMessages(ctx context.Context, ts *ent.Scoped, broadc
 	if err != nil {
 		return 0, err
 	}
-	var excluded []int64
+	var included, excluded []int64
 	for _, msg := range msgs {
-		if !outboundmessages.IsTracked(msg) {
+		if outboundmessages.IsTracked(msg) {
+			included = append(included, msg.ID)
+		} else {
 			excluded = append(excluded, msg.ID)
 		}
 	}
-	return len(msgs), eventsunchecked.New().ExcludeBroadcastMachineOpens(ctx, ts, broadcastID, excluded)
+	marks := eventsunchecked.New()
+	if err := marks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, included, event.PrunedMessageTrackingTracked); err != nil {
+		return 0, err
+	}
+	return len(msgs), marks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, excluded, event.PrunedMessageTrackingUntracked)
 }

@@ -1,5 +1,139 @@
 id: open-figure-value
 snapshots:
+  'const { opens: { value: count } } = report':
+    labels:
+      - source: 'opens: { value: count }'
+        style: primary
+        start: 8
+        end: 31
+      - source: opens
+        style: secondary
+        start: 8
+        end: 13
+      - source: value
+        style: secondary
+        start: 17
+        end: 22
+      - source: 'value: count'
+        style: secondary
+        start: 17
+        end: 29
+      - source: '{ value: count }'
+        style: secondary
+        start: 15
+        end: 31
+  'const { value } = report.opens':
+    labels:
+      - source: '{ value } = report.opens'
+        style: primary
+        start: 6
+        end: 30
+      - source: value
+        style: secondary
+        start: 8
+        end: 13
+      - source: '{ value }'
+        style: secondary
+        start: 6
+        end: 15
+      - source: opens
+        style: secondary
+        start: 25
+        end: 30
+      - source: report.opens
+        style: secondary
+        start: 18
+        end: 30
+  'const { value: count } = report.opens':
+    labels:
+      - source: '{ value: count } = report.opens'
+        style: primary
+        start: 6
+        end: 37
+      - source: value
+        style: secondary
+        start: 8
+        end: 13
+      - source: 'value: count'
+        style: secondary
+        start: 8
+        end: 20
+      - source: '{ value: count }'
+        style: secondary
+        start: 6
+        end: 22
+      - source: opens
+        style: secondary
+        start: 32
+        end: 37
+      - source: report.opens
+        style: secondary
+        start: 25
+        end: 37
+  'function read() { const metric = report.opens; return metric["value"] }':
+    labels:
+      - source: metric["value"]
+        style: primary
+        start: 54
+        end: 69
+      - source: metric
+        style: secondary
+        start: 24
+        end: 30
+      - source: opens
+        style: secondary
+        start: 40
+        end: 45
+      - source: report.opens
+        style: secondary
+        start: 33
+        end: 45
+      - source: metric = report.opens
+        style: secondary
+        start: 24
+        end: 45
+      - source: '{ const metric = report.opens; return metric["value"] }'
+        style: secondary
+        start: 16
+        end: 71
+      - source: metric
+        style: secondary
+        start: 54
+        end: 60
+      - source: '"value"'
+        style: secondary
+        start: 61
+        end: 68
+  'function read() { const { opens: metric } = report; return metric.value }':
+    labels:
+      - source: metric.value
+        style: primary
+        start: 59
+        end: 71
+      - source: opens
+        style: secondary
+        start: 26
+        end: 31
+      - source: metric
+        style: secondary
+        start: 33
+        end: 39
+      - source: 'opens: metric'
+        style: secondary
+        start: 26
+        end: 39
+      - source: '{ const { opens: metric } = report; return metric.value }'
+        style: secondary
+        start: 16
+        end: 73
+      - source: metric
+        style: secondary
+        start: 59
+        end: 65
+      - source: value
+        style: secondary
+        start: 66
+        end: 71
   openRate.value:
     labels:
       - source: openRate.value
@@ -68,6 +202,68 @@ snapshots:
         style: secondary
         start: 13
         end: 18
+  "report.opens['value']":
+    labels:
+      - source: report.opens['value']
+        style: primary
+        start: 0
+        end: 21
+      - source: opens
+        style: secondary
+        start: 7
+        end: 12
+      - source: report.opens
+        style: secondary
+        start: 0
+        end: 12
+      - source: "'value'"
+        style: secondary
+        start: 13
+        end: 20
+  "report['machineOpenedCount']?.value":
+    labels:
+      - source: report['machineOpenedCount']?.value
+        style: primary
+        start: 0
+        end: 35
+      - source: machineOpenedCount
+        style: secondary
+        start: 8
+        end: 26
+      - source: "'machineOpenedCount'"
+        style: secondary
+        start: 7
+        end: 27
+      - source: report['machineOpenedCount']
+        style: secondary
+        start: 0
+        end: 28
+      - source: value
+        style: secondary
+        start: 30
+        end: 35
+  "report['openRate']['value']":
+    labels:
+      - source: report['openRate']['value']
+        style: primary
+        start: 0
+        end: 27
+      - source: openRate
+        style: secondary
+        start: 8
+        end: 16
+      - source: "'openRate'"
+        style: secondary
+        start: 7
+        end: 17
+      - source: report['openRate']
+        style: secondary
+        start: 0
+        end: 18
+      - source: "'value'"
+        style: secondary
+        start: 19
+        end: 26
   stats.openRate.value:
     labels:
       - source: stats.openRate.value

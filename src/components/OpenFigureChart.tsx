@@ -2,26 +2,34 @@ import { AreaChart, MatrixChart } from '@mantine/charts'
 import type { MatrixChartCell } from '@mantine/charts'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type {
-  FigureConfidence,
-  SiteAnalyticsOpensByHour,
-  SiteAnalyticsPoint,
-} from '../generated/site/types.gen.ts'
+import type { FigureConfidence, SiteAnalyticsPoint } from '../generated/site/types.gen.ts'
 import { zWeekday } from '../generated/site/zod.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
-import { useOpenFigureConfidence } from '../hooks/useOpenFigureConfidence.ts'
 import { weekdayName } from '../utils/datetime.ts'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
-import { OpenFigure } from './OpenFigure.tsx'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour))
 
-export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour }) {
+export interface ChartOpen {
+  confidence: FigureConfidence
+  quantity: number
+  confidenceLabel: string
+}
+
+export function HourChart({
+  total,
+  empty,
+  cells,
+}: {
+  total: ReactNode
+  empty: boolean
+  cells: { hour: number; weekday: number; count: ChartOpen }[]
+}) {
   const { t, i18n } = useTranslation()
-  const confidenceLabel = useOpenFigureConfidence()
-  if (report.opens.value === 0) {
+  if (empty) {
     return (
       <CenteredEmptyState icon={<IconChartBar />} title={t(($) => $.analytics.opensByHour.empty)} />
     )
@@ -31,19 +39,19 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
   // A cell of the report as the chart takes it: the hour is the column, the weekday the row. An
   // hour without opens is an empty cell, drawn in the theme's empty gray rather than the palest blue.
   const labels = new Map<MatrixChartCell, string>()
-  const data = report.cells.map((cell) => {
+  const data = cells.map((cell) => {
     const point = {
       x: String(cell.hour),
       y: days[cell.weekday - 1] ?? '',
-      value: cell.opens.value || null,
+      value: cell.count.quantity || null,
     }
     labels.set(
       point,
       t(($) => $.analytics.opensByHour.cell, {
         day: point.y,
         hour: point.x.padStart(2, '0'),
-        count: cell.opens.value,
-        confidence: confidenceLabel(cell.opens.confidence),
+        count: cell.count.quantity,
+        confidence: cell.count.confidenceLabel,
       }),
     )
     return point
@@ -52,7 +60,7 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
   return (
     <Stack gap="xs">
       <Text size="sm">
-        {t(($) => $.analytics.opensByHour.total)} <OpenFigure figure={report.opens} />
+        {t(($) => $.analytics.opensByHour.total)} {total}
       </Text>
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.opensByHour.note)}
@@ -80,17 +88,18 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
   )
 }
 
-export function EmailEngagementChart({
+export function EngagementChart({
   points,
-  confidence,
 }: {
-  points: SiteAnalyticsPoint[]
-  confidence: FigureConfidence
+  points: (Omit<SiteAnalyticsPoint, 'opened'> & { count: ChartOpen })[]
 }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
-  const confidenceLabel = useOpenFigureConfidence()
-  const data = points.map((point) => ({ ...point, opened: point.opened.value }))
+  const marks = new Map(points.map(({ count }) => [count.confidence, count.confidenceLabel]))
+  const data = points.map(({ count, ...point }) => ({
+    ...point,
+    [count.confidence]: count.quantity,
+  }))
   return (
     <AreaChart
       h={260}
@@ -102,11 +111,11 @@ export function EmailEngagementChart({
       curveType="monotone"
       series={[
         { name: 'sent', label: t(($) => $.analytics.series.sent), color: 'blue.6' },
-        {
-          name: 'opened',
-          label: t(($) => $.analytics.series.opened, { confidence: confidenceLabel(confidence) }),
+        ...[...marks].map(([name, mark]) => ({
+          name,
+          label: t(($) => $.analytics.series.opened, { confidence: mark }),
           color: 'teal.6',
-        },
+        })),
         {
           name: 'clicked',
           label: t(($) => $.analytics.series.clicked),

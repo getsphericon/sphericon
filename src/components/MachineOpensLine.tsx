@@ -12,10 +12,14 @@ export function MachineOpensLine({
   eventsRetentionDays: number
 }) {
   const { t } = useTranslation()
+  const unavailable =
+    eventsRetentionDays === 0
+      ? t(($) => $.openFigure.historicalTrackingUnavailable)
+      : t(($) => $.openFigure.unavailable)
   return (
     <Text size="xs" c="dimmed">
       <span>{t(($) => $.openFigure.machineOpens)}</span>{' '}
-      {figure === null ? t(($) => $.openFigure.unavailable) : <OpenFigure figure={figure} />}{' '}
+      {figure === null ? unavailable : <OpenFigure figure={figure} />}{' '}
       <span>
         {eventsRetentionDays === 0
           ? t(($) => $.openFigure.retainedForever)

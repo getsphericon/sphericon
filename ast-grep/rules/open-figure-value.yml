@@ -2,25 +2,79 @@ id: open-figure-value
 language: Tsx
 severity: error
 message: Display an open figure through OpenFigure so the reader sees its confidence.
-rule:
-  kind: member_expression
-  has:
-    field: property
-    regex: ^value$
-  all:
-    - has:
-        field: object
-        any:
+utils:
+  open-name:
+    regex: '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
+  figure:
+    any:
+      - kind: identifier
+        matches: open-name
+      - all:
           - kind: identifier
-            regex: &openName '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
-          - kind: member_expression
-            has:
-              field: property
-              regex: *openName
+          - pattern: $ALIAS
+          - inside:
+              stopBy:
+                kind: statement_block
+              any:
+                - kind: statement_block
+                - kind: program
+              has:
+                stopBy:
+                  kind: statement_block
+                any:
+                  - kind: variable_declarator
+                    all:
+                      - has: { field: name, pattern: $ALIAS }
+                      - has: { field: value, matches: named-figure }
+                  - kind: pair_pattern
+                    all:
+                      - has: { field: key, matches: open-name }
+                      - has: { field: value, pattern: $ALIAS }
+      - matches: named-figure
+  named-figure:
+    any:
+      - kind: member_expression
+        has:
+          field: property
+          matches: open-name
+      - kind: subscript_expression
+        has:
+          field: index
+          kind: string
+          has:
+            kind: string_fragment
+            matches: open-name
+  value-pattern:
+    kind: object_pattern
+    has:
+      any:
+        - kind: shorthand_property_identifier_pattern
+          regex: ^value$
+        - kind: pair_pattern
+          has:
+            field: key
+            regex: ^['"]?value['"]?$
+rule:
+  any:
+    - kind: member_expression
+      all:
+        - has: { field: object, matches: figure }
+        - has: { field: property, regex: ^value$ }
+    - kind: subscript_expression
+      all:
+        - has: { field: object, matches: figure }
+        - has: { field: index, kind: string, regex: '^[''"]value[''"]$' }
+    - kind: variable_declarator
+      all:
+        - has: { field: name, matches: value-pattern }
+        - has: { field: value, matches: figure }
+    - kind: pair_pattern
+      all:
+        - has: { field: key, matches: open-name }
+        - has: { field: value, matches: value-pattern }
 files:
   - src/**/*.ts
   - src/**/*.tsx
 ignores:
   - src/generated/**
   - src/components/OpenFigure.tsx
-  - src/components/OpenFigureChart.tsx

@@ -1934,6 +1934,7 @@ export default interface Resources {
     },
     "openFigure": {
       "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
+      "historicalTrackingUnavailable": "Historical tracking information is unavailable.",
       "low": "Low confidence",
       "machineOpens": "Machine opens",
       "retainedDays": "Events retained for {{count}} day." | "Events retained for {{count}} days.",

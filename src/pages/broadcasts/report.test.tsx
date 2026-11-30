@@ -374,3 +374,20 @@ test('explains the unavailable machine count past Event retention', async () => 
   await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
   await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })
+
+test('explains missing historical tracking when Events are retained indefinitely', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        stats: { ...STATS, machineOpenedCount: null, eventsRetentionDays: 0 },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  await expect
+    .element(screen.getByText(/Historical tracking information is unavailable/))
+    .toBeVisible()
+  await expect.element(screen.getByText('Events retained indefinitely.')).toBeVisible()
+})

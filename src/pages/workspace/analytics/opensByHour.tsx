@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
-import { OpensByHourChart } from '../../../components/OpenFigureChart.tsx'
+import { OpensByHourChart } from '../../../components/OpenFigure.tsx'
 import {
   siteAnalyticsOpensByHourOptions,
   siteAnalyticsOpensByHourQueryKey,

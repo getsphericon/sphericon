@@ -1218,10 +1218,6 @@ func init() {
 	eventDescMachine := eventFields[11].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
-	// eventDescBroadcastTrackingExcluded is the schema descriptor for broadcast_tracking_excluded field.
-	eventDescBroadcastTrackingExcluded := eventFields[12].Descriptor()
-	// event.DefaultBroadcastTrackingExcluded holds the default value on creation for the broadcast_tracking_excluded field.
-	event.DefaultBroadcastTrackingExcluded = eventDescBroadcastTrackingExcluded.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
 	eventDescCaptured := eventFields[13].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.

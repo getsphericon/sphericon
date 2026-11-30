@@ -50,8 +50,8 @@ type Event struct {
 	EmailRunAt *time.Time `json:"email_run_at,omitempty"`
 	// Machine holds the value of the "machine" field.
 	Machine bool `json:"machine,omitempty"`
-	// BroadcastTrackingExcluded holds the value of the "broadcast_tracking_excluded" field.
-	BroadcastTrackingExcluded bool `json:"broadcast_tracking_excluded,omitempty"`
+	// PrunedMessageTracking holds the value of the "pruned_message_tracking" field.
+	PrunedMessageTracking *event.PrunedMessageTracking `json:"pruned_message_tracking,omitempty"`
 	// Captured holds the value of the "captured" field.
 	Captured bool `json:"captured,omitempty"`
 	// BroadcastID holds the value of the "broadcast_id" field.
@@ -136,11 +136,11 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case event.FieldProperties:
 			values[i] = new([]byte)
-		case event.FieldMachine, event.FieldBroadcastTrackingExcluded, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
+		case event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
 			values[i] = new(sql.NullBool)
 		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID:
 			values[i] = new(sql.NullInt64)
-		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldURL:
+		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldURL:
 			values[i] = new(sql.NullString)
 		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
@@ -257,11 +257,12 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Machine = value.Bool
 			}
-		case event.FieldBroadcastTrackingExcluded:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field broadcast_tracking_excluded", values[i])
+		case event.FieldPrunedMessageTracking:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pruned_message_tracking", values[i])
 			} else if value.Valid {
-				_m.BroadcastTrackingExcluded = value.Bool
+				_m.PrunedMessageTracking = new(event.PrunedMessageTracking)
+				*_m.PrunedMessageTracking = event.PrunedMessageTracking(value.String)
 			}
 		case event.FieldCaptured:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -412,8 +413,10 @@ func (_m *Event) String() string {
 	builder.WriteString("machine=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Machine))
 	builder.WriteString(", ")
-	builder.WriteString("broadcast_tracking_excluded=")
-	builder.WriteString(fmt.Sprintf("%v", _m.BroadcastTrackingExcluded))
+	if v := _m.PrunedMessageTracking; v != nil {
+		builder.WriteString("pruned_message_tracking=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("captured=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Captured))

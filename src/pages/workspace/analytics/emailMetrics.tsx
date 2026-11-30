@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { MachineOpensLine } from '../../../components/MachineOpensLine.tsx'
-import { EmailEngagementChart } from '../../../components/OpenFigureChart.tsx'
+import { EmailEngagementChart } from '../../../components/OpenFigure.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import {
   siteAnalyticsOverviewOptions,
@@ -73,10 +73,7 @@ function EmailMetricsReport() {
               title={t(($) => $.analytics.email.empty)}
             />
           ) : (
-            <EmailEngagementChart
-              points={overview.timeseries}
-              confidence={email.openedCount.confidence}
-            />
+            <EmailEngagementChart points={overview.timeseries} />
           )}
         </Stack>
 

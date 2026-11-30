@@ -2308,7 +2308,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetEmailRunAt(*src.EmailRunAt)
 				}
 				b.SetMachine(src.Machine)
-				b.SetBroadcastTrackingExcluded(src.BroadcastTrackingExcluded)
+				if src.PrunedMessageTracking != nil {
+					b.SetPrunedMessageTracking(*src.PrunedMessageTracking)
+				}
 				b.SetCaptured(src.Captured)
 				if src.BroadcastID != nil {
 					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))

@@ -2040,7 +2040,7 @@ var (
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
-		{Name: "broadcast_tracking_excluded", Type: field.TypeBool, Default: false},
+		{Name: "pruned_message_tracking", Type: field.TypeEnum, Nullable: true, Enums: []string{"tracked", "untracked"}},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "url", Type: field.TypeString, Nullable: true},
 		{Name: "backfill", Type: field.TypeBool, Default: false},
@@ -5298,7 +5298,8 @@ func init() {
 		Table: "events",
 	}
 	EventsTable.Annotation.Checks = map[string]string{
-		"events_email_lower": "email = lower(email)",
+		"events_email_lower":                   "email = lower(email)",
+		"events_pruned_message_tracking_check": "pruned_message_tracking IN ('tracked', 'untracked')",
 	}
 	EventJournalEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EventJournalEntriesTable.Annotation = &entsql.Annotation{
