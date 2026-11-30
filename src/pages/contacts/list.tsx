@@ -1,6 +1,15 @@
-import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import {
+  Button,
+  CloseButton,
+  Divider,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconSearch } from '@tabler/icons-react'
+import { IconCirclePlusFilled, IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -185,14 +194,30 @@ export function ContactsListPage() {
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
+          inlineActions: true,
           actions: (
-            <Group gap="xs">
-              {can(workspace, 'contacts:import') ? (
-                <Button variant="default" onClick={() => showImport('new')}>
-                  {t(($) => $.contacts.importContacts)}
-                </Button>
-              ) : null}
-              <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
+            <Group gap="xs" wrap="nowrap">
+              <Divider orientation="vertical" my={4} />
+              <Menu position="bottom-start">
+                <Menu.Target>
+                  <Button
+                    variant="subtle"
+                    color="var(--mantine-color-text)"
+                    fw={500}
+                    leftSection={<IconCirclePlusFilled size={16} />}
+                  >
+                    {t(($) => $.actions.create)}
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addContact)}</Menu.Item>
+                  {can(workspace, 'contacts:import') && (
+                    <Menu.Item onClick={() => showImport('new')}>
+                      {t(($) => $.contacts.importContacts)}
+                    </Menu.Item>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
             </Group>
           ),
           tableActions: can(workspace, 'contacts:export') && (

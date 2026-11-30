@@ -40,6 +40,7 @@ export default interface Resources {
       "back": "Back",
       "cancel": "Cancel",
       "continue": "Continue",
+      "create": "Create",
       "delete": "Delete",
       "edit": "Edit",
       "more": "More actions",
