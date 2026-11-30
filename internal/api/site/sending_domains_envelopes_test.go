@@ -2,13 +2,16 @@ package site_test
 
 import (
 	"errors"
+	"net"
 	"testing"
 
+	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -64,6 +67,13 @@ func TestSiteSendingDomainShowsSESOwnMailFromWithoutACustomOne(t *testing.T) {
 	ses := envelopeOf(t, res, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateProviderDefault, ses.State)
 	assert.True(t, ses.MailFrom.Null)
+	require.Len(t, ses.Records, 2)
+	assert.Equal(t, "mailfrom.news.acme.com", ses.Records[0].Host)
+	assert.Equal(t, siteapi.MailFromRecordTypeMX, ses.Records[0].Type)
+	assert.Equal(t, "10 feedback-smtp.eu-west-1.amazonses.com", ses.Records[0].Value)
+	assert.Equal(t, "mailfrom.news.acme.com", ses.Records[1].Host)
+	assert.Equal(t, siteapi.MailFromRecordTypeTXT, ses.Records[1].Type)
+	assert.Equal(t, "v=spf1 include:amazonses.com ~all", ses.Records[1].Value)
 	assert.True(t, ses.PermissionNeeded.Null)
 }
 
@@ -109,4 +119,31 @@ func TestSiteSendingDomainShowsOneEnvelopePerEmailIntegration(t *testing.T) {
 	assert.True(t, ids[siteapi.EntityId(fixtures.IntegrationAcmeSesID)])
 	assert.True(t, ids[siteapi.EntityId(fixtures.IntegrationAcmeDefaultID)])
 	assert.False(t, ids[siteapi.EntityId(fixtures.IntegrationAcmeArchivedID)], "a deleted Integration has none")
+}
+
+func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		zone    mockdns.Zone
+		mx, spf bool
+	}{
+		{name: "both found", zone: mockdns.Zone{MX: []net.MX{{Pref: 20, Host: "Feedback-SMTP.eu-west-1.amazonses.com."}}, TXT: []string{"ownership=proof", "v=spf1 ip4:192.0.2.1 +include:AmazonSES.com ~all"}}, mx: true, spf: true},
+		{name: "unreachable include", zone: mockdns.Zone{TXT: []string{"v=spf1 -all include:amazonses.com"}}},
+		{name: "malformed policy", zone: mockdns.Zone{TXT: []string{"v=spf1 include:amazonses.com ip4:oops -all"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := dnstest.Resolver(t, map[string]mockdns.Zone{"bounce.news.acme.com.": tc.zone, "news.acme.com.": {TXT: []string{"v=spf1 include:amazonses.com -all"}}})
+			env := testhelper.Setup(t, testhelper.WithTXTLookup(r.LookupTXT), testhelper.WithMXLookup(r.LookupMX))
+			env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureFallBack})
+			view := verifyNews(t, env)
+			e := envelopeOf(t, view, fixtures.IntegrationAcmeSesID)
+			require.Len(t, e.Records, 2)
+			assert.Equal(t, "bounce.news.acme.com", e.Records[0].Host)
+			assert.Equal(t, "bounce.news.acme.com", e.Records[1].Host)
+			assert.False(t, e.Records[0].Found.Null)
+			assert.False(t, e.Records[1].Found.Null)
+			assert.Equal(t, tc.mx, e.Records[0].Found.Value)
+			assert.Equal(t, tc.spf, e.Records[1].Found.Value)
+		})
+	}
 }

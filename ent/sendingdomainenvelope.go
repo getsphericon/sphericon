@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -39,6 +40,14 @@ type SendingDomainEnvelope struct {
 	MailFromStatus *providers.MailFromStatus `json:"mail_from_status,omitempty"`
 	// MailFromOnMxFailure holds the value of the "mail_from_on_mx_failure" field.
 	MailFromOnMxFailure *providers.MXFailureBehavior `json:"mail_from_on_mx_failure,omitempty"`
+	// RecordHost holds the value of the "record_host" field.
+	RecordHost *string `json:"record_host,omitempty"`
+	// MxExchanger holds the value of the "mx_exchanger" field.
+	MxExchanger *string `json:"mx_exchanger,omitempty"`
+	// MailFromMxStatus holds the value of the "mail_from_mx_status" field.
+	MailFromMxStatus domainname.RecordStatus `json:"mail_from_mx_status,omitempty"`
+	// MailFromSpfStatus holds the value of the "mail_from_spf_status" field.
+	MailFromSpfStatus domainname.RecordStatus `json:"mail_from_spf_status,omitempty"`
 	// CheckedAt holds the value of the "checked_at" field.
 	CheckedAt time.Time `json:"checked_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -100,7 +109,7 @@ func (*SendingDomainEnvelope) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case sendingdomainenvelope.FieldID, sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID:
 			values[i] = new(sql.NullInt64)
-		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure:
+		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure, sendingdomainenvelope.FieldRecordHost, sendingdomainenvelope.FieldMxExchanger, sendingdomainenvelope.FieldMailFromMxStatus, sendingdomainenvelope.FieldMailFromSpfStatus:
 			values[i] = new(sql.NullString)
 		case sendingdomainenvelope.FieldCreatedAt, sendingdomainenvelope.FieldUpdatedAt, sendingdomainenvelope.FieldCheckedAt:
 			values[i] = new(sql.NullTime)
@@ -181,6 +190,32 @@ func (_m *SendingDomainEnvelope) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.MailFromOnMxFailure = new(providers.MXFailureBehavior)
 				*_m.MailFromOnMxFailure = providers.MXFailureBehavior(value.String)
+			}
+		case sendingdomainenvelope.FieldRecordHost:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field record_host", values[i])
+			} else if value.Valid {
+				_m.RecordHost = new(string)
+				*_m.RecordHost = value.String
+			}
+		case sendingdomainenvelope.FieldMxExchanger:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field mx_exchanger", values[i])
+			} else if value.Valid {
+				_m.MxExchanger = new(string)
+				*_m.MxExchanger = value.String
+			}
+		case sendingdomainenvelope.FieldMailFromMxStatus:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field mail_from_mx_status", values[i])
+			} else if value.Valid {
+				_m.MailFromMxStatus = domainname.RecordStatus(value.String)
+			}
+		case sendingdomainenvelope.FieldMailFromSpfStatus:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field mail_from_spf_status", values[i])
+			} else if value.Valid {
+				_m.MailFromSpfStatus = domainname.RecordStatus(value.String)
 			}
 		case sendingdomainenvelope.FieldCheckedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -271,6 +306,22 @@ func (_m *SendingDomainEnvelope) String() string {
 		builder.WriteString("mail_from_on_mx_failure=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	if v := _m.RecordHost; v != nil {
+		builder.WriteString("record_host=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MxExchanger; v != nil {
+		builder.WriteString("mx_exchanger=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("mail_from_mx_status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MailFromMxStatus))
+	builder.WriteString(", ")
+	builder.WriteString("mail_from_spf_status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MailFromSpfStatus))
 	builder.WriteString(", ")
 	builder.WriteString("checked_at=")
 	builder.WriteString(_m.CheckedAt.Format(time.ANSIC))

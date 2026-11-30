@@ -4554,7 +4554,7 @@ const (
 	// TrackingDomainGlobexID is from fixtures/tracking_domains.
 	TrackingDomainGlobexID = 3
 	// TrackingDomainGlobexReplacementHost is from fixtures/tracking_domains.
-	TrackingDomainGlobexReplacementHost = "go.globex.test"
+	TrackingDomainGlobexReplacementHost = "mailfrom.mail.globex.test"
 	// TrackingDomainGlobexReplacementID is from fixtures/tracking_domains.
 	TrackingDomainGlobexReplacementID = 2
 	// TrackingDomainReplacementHost is from fixtures/tracking_domains.

@@ -248,7 +248,7 @@ func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFro
 	}
 	attrs := out.MailFromAttributes
 	if attrs == nil || aws.ToString(attrs.MailFromDomain) == "" {
-		return messaging.MailFrom{}, nil
+		return messaging.MailFrom{Region: s.cfg.Region}, nil
 	}
 	status, ok := mailFromStatuses[attrs.MailFromDomainStatus]
 	if !ok {
@@ -258,7 +258,7 @@ func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFro
 	if !ok {
 		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: unknown MX failure behaviour %q", attrs.BehaviorOnMxFailure)
 	}
-	return messaging.MailFrom{Domain: aws.ToString(attrs.MailFromDomain), Status: status, OnMXFailure: behavior}, nil
+	return messaging.MailFrom{Region: s.cfg.Region, Domain: aws.ToString(attrs.MailFromDomain), Status: status, OnMXFailure: behavior}, nil
 }
 
 // mailFromStatuses maps SES's MailFromDomainStatus.

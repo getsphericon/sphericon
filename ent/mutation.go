@@ -124,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -86054,6 +86055,10 @@ type SendingDomainEnvelopeMutation struct {
 	mail_from_domain        *string
 	mail_from_status        *providers.MailFromStatus
 	mail_from_on_mx_failure *providers.MXFailureBehavior
+	record_host             *string
+	mx_exchanger            *string
+	mail_from_mx_status     *domainname.RecordStatus
+	mail_from_spf_status    *domainname.RecordStatus
 	checked_at              *time.Time
 	clearedFields           map[string]struct{}
 	workspace               *int64
@@ -86534,6 +86539,176 @@ func (m *SendingDomainEnvelopeMutation) ResetMailFromOnMxFailure() {
 	delete(m.clearedFields, sendingdomainenvelope.FieldMailFromOnMxFailure)
 }
 
+// SetRecordHost sets the "record_host" field.
+func (m *SendingDomainEnvelopeMutation) SetRecordHost(s string) {
+	m.record_host = &s
+}
+
+// RecordHost returns the value of the "record_host" field in the mutation.
+func (m *SendingDomainEnvelopeMutation) RecordHost() (r string, exists bool) {
+	v := m.record_host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordHost returns the old "record_host" field's value of the SendingDomainEnvelope entity.
+// If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendingDomainEnvelopeMutation) OldRecordHost(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordHost: %w", err)
+	}
+	return oldValue.RecordHost, nil
+}
+
+// ClearRecordHost clears the value of the "record_host" field.
+func (m *SendingDomainEnvelopeMutation) ClearRecordHost() {
+	m.record_host = nil
+	m.clearedFields[sendingdomainenvelope.FieldRecordHost] = struct{}{}
+}
+
+// RecordHostCleared returns if the "record_host" field was cleared in this mutation.
+func (m *SendingDomainEnvelopeMutation) RecordHostCleared() bool {
+	_, ok := m.clearedFields[sendingdomainenvelope.FieldRecordHost]
+	return ok
+}
+
+// ResetRecordHost resets all changes to the "record_host" field.
+func (m *SendingDomainEnvelopeMutation) ResetRecordHost() {
+	m.record_host = nil
+	delete(m.clearedFields, sendingdomainenvelope.FieldRecordHost)
+}
+
+// SetMxExchanger sets the "mx_exchanger" field.
+func (m *SendingDomainEnvelopeMutation) SetMxExchanger(s string) {
+	m.mx_exchanger = &s
+}
+
+// MxExchanger returns the value of the "mx_exchanger" field in the mutation.
+func (m *SendingDomainEnvelopeMutation) MxExchanger() (r string, exists bool) {
+	v := m.mx_exchanger
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMxExchanger returns the old "mx_exchanger" field's value of the SendingDomainEnvelope entity.
+// If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendingDomainEnvelopeMutation) OldMxExchanger(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMxExchanger is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMxExchanger requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMxExchanger: %w", err)
+	}
+	return oldValue.MxExchanger, nil
+}
+
+// ClearMxExchanger clears the value of the "mx_exchanger" field.
+func (m *SendingDomainEnvelopeMutation) ClearMxExchanger() {
+	m.mx_exchanger = nil
+	m.clearedFields[sendingdomainenvelope.FieldMxExchanger] = struct{}{}
+}
+
+// MxExchangerCleared returns if the "mx_exchanger" field was cleared in this mutation.
+func (m *SendingDomainEnvelopeMutation) MxExchangerCleared() bool {
+	_, ok := m.clearedFields[sendingdomainenvelope.FieldMxExchanger]
+	return ok
+}
+
+// ResetMxExchanger resets all changes to the "mx_exchanger" field.
+func (m *SendingDomainEnvelopeMutation) ResetMxExchanger() {
+	m.mx_exchanger = nil
+	delete(m.clearedFields, sendingdomainenvelope.FieldMxExchanger)
+}
+
+// SetMailFromMxStatus sets the "mail_from_mx_status" field.
+func (m *SendingDomainEnvelopeMutation) SetMailFromMxStatus(ds domainname.RecordStatus) {
+	m.mail_from_mx_status = &ds
+}
+
+// MailFromMxStatus returns the value of the "mail_from_mx_status" field in the mutation.
+func (m *SendingDomainEnvelopeMutation) MailFromMxStatus() (r domainname.RecordStatus, exists bool) {
+	v := m.mail_from_mx_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMailFromMxStatus returns the old "mail_from_mx_status" field's value of the SendingDomainEnvelope entity.
+// If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendingDomainEnvelopeMutation) OldMailFromMxStatus(ctx context.Context) (v domainname.RecordStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMailFromMxStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMailFromMxStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMailFromMxStatus: %w", err)
+	}
+	return oldValue.MailFromMxStatus, nil
+}
+
+// ResetMailFromMxStatus resets all changes to the "mail_from_mx_status" field.
+func (m *SendingDomainEnvelopeMutation) ResetMailFromMxStatus() {
+	m.mail_from_mx_status = nil
+}
+
+// SetMailFromSpfStatus sets the "mail_from_spf_status" field.
+func (m *SendingDomainEnvelopeMutation) SetMailFromSpfStatus(ds domainname.RecordStatus) {
+	m.mail_from_spf_status = &ds
+}
+
+// MailFromSpfStatus returns the value of the "mail_from_spf_status" field in the mutation.
+func (m *SendingDomainEnvelopeMutation) MailFromSpfStatus() (r domainname.RecordStatus, exists bool) {
+	v := m.mail_from_spf_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMailFromSpfStatus returns the old "mail_from_spf_status" field's value of the SendingDomainEnvelope entity.
+// If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendingDomainEnvelopeMutation) OldMailFromSpfStatus(ctx context.Context) (v domainname.RecordStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMailFromSpfStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMailFromSpfStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMailFromSpfStatus: %w", err)
+	}
+	return oldValue.MailFromSpfStatus, nil
+}
+
+// ResetMailFromSpfStatus resets all changes to the "mail_from_spf_status" field.
+func (m *SendingDomainEnvelopeMutation) ResetMailFromSpfStatus() {
+	m.mail_from_spf_status = nil
+}
+
 // SetCheckedAt sets the "checked_at" field.
 func (m *SendingDomainEnvelopeMutation) SetCheckedAt(t time.Time) {
 	m.checked_at = &t
@@ -86685,7 +86860,7 @@ func (m *SendingDomainEnvelopeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SendingDomainEnvelopeMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, sendingdomainenvelope.FieldCreatedAt)
 	}
@@ -86712,6 +86887,18 @@ func (m *SendingDomainEnvelopeMutation) Fields() []string {
 	}
 	if m.mail_from_on_mx_failure != nil {
 		fields = append(fields, sendingdomainenvelope.FieldMailFromOnMxFailure)
+	}
+	if m.record_host != nil {
+		fields = append(fields, sendingdomainenvelope.FieldRecordHost)
+	}
+	if m.mx_exchanger != nil {
+		fields = append(fields, sendingdomainenvelope.FieldMxExchanger)
+	}
+	if m.mail_from_mx_status != nil {
+		fields = append(fields, sendingdomainenvelope.FieldMailFromMxStatus)
+	}
+	if m.mail_from_spf_status != nil {
+		fields = append(fields, sendingdomainenvelope.FieldMailFromSpfStatus)
 	}
 	if m.checked_at != nil {
 		fields = append(fields, sendingdomainenvelope.FieldCheckedAt)
@@ -86742,6 +86929,14 @@ func (m *SendingDomainEnvelopeMutation) Field(name string) (ent.Value, bool) {
 		return m.MailFromStatus()
 	case sendingdomainenvelope.FieldMailFromOnMxFailure:
 		return m.MailFromOnMxFailure()
+	case sendingdomainenvelope.FieldRecordHost:
+		return m.RecordHost()
+	case sendingdomainenvelope.FieldMxExchanger:
+		return m.MxExchanger()
+	case sendingdomainenvelope.FieldMailFromMxStatus:
+		return m.MailFromMxStatus()
+	case sendingdomainenvelope.FieldMailFromSpfStatus:
+		return m.MailFromSpfStatus()
 	case sendingdomainenvelope.FieldCheckedAt:
 		return m.CheckedAt()
 	}
@@ -86771,6 +86966,14 @@ func (m *SendingDomainEnvelopeMutation) OldField(ctx context.Context, name strin
 		return m.OldMailFromStatus(ctx)
 	case sendingdomainenvelope.FieldMailFromOnMxFailure:
 		return m.OldMailFromOnMxFailure(ctx)
+	case sendingdomainenvelope.FieldRecordHost:
+		return m.OldRecordHost(ctx)
+	case sendingdomainenvelope.FieldMxExchanger:
+		return m.OldMxExchanger(ctx)
+	case sendingdomainenvelope.FieldMailFromMxStatus:
+		return m.OldMailFromMxStatus(ctx)
+	case sendingdomainenvelope.FieldMailFromSpfStatus:
+		return m.OldMailFromSpfStatus(ctx)
 	case sendingdomainenvelope.FieldCheckedAt:
 		return m.OldCheckedAt(ctx)
 	}
@@ -86845,6 +87048,34 @@ func (m *SendingDomainEnvelopeMutation) SetField(name string, value ent.Value) e
 		}
 		m.SetMailFromOnMxFailure(v)
 		return nil
+	case sendingdomainenvelope.FieldRecordHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordHost(v)
+		return nil
+	case sendingdomainenvelope.FieldMxExchanger:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMxExchanger(v)
+		return nil
+	case sendingdomainenvelope.FieldMailFromMxStatus:
+		v, ok := value.(domainname.RecordStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMailFromMxStatus(v)
+		return nil
+	case sendingdomainenvelope.FieldMailFromSpfStatus:
+		v, ok := value.(domainname.RecordStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMailFromSpfStatus(v)
+		return nil
 	case sendingdomainenvelope.FieldCheckedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -86894,6 +87125,12 @@ func (m *SendingDomainEnvelopeMutation) ClearedFields() []string {
 	if m.FieldCleared(sendingdomainenvelope.FieldMailFromOnMxFailure) {
 		fields = append(fields, sendingdomainenvelope.FieldMailFromOnMxFailure)
 	}
+	if m.FieldCleared(sendingdomainenvelope.FieldRecordHost) {
+		fields = append(fields, sendingdomainenvelope.FieldRecordHost)
+	}
+	if m.FieldCleared(sendingdomainenvelope.FieldMxExchanger) {
+		fields = append(fields, sendingdomainenvelope.FieldMxExchanger)
+	}
 	return fields
 }
 
@@ -86916,6 +87153,12 @@ func (m *SendingDomainEnvelopeMutation) ClearField(name string) error {
 		return nil
 	case sendingdomainenvelope.FieldMailFromOnMxFailure:
 		m.ClearMailFromOnMxFailure()
+		return nil
+	case sendingdomainenvelope.FieldRecordHost:
+		m.ClearRecordHost()
+		return nil
+	case sendingdomainenvelope.FieldMxExchanger:
+		m.ClearMxExchanger()
 		return nil
 	}
 	return fmt.Errorf("unknown SendingDomainEnvelope nullable field %s", name)
@@ -86951,6 +87194,18 @@ func (m *SendingDomainEnvelopeMutation) ResetField(name string) error {
 		return nil
 	case sendingdomainenvelope.FieldMailFromOnMxFailure:
 		m.ResetMailFromOnMxFailure()
+		return nil
+	case sendingdomainenvelope.FieldRecordHost:
+		m.ResetRecordHost()
+		return nil
+	case sendingdomainenvelope.FieldMxExchanger:
+		m.ResetMxExchanger()
+		return nil
+	case sendingdomainenvelope.FieldMailFromMxStatus:
+		m.ResetMailFromMxStatus()
+		return nil
+	case sendingdomainenvelope.FieldMailFromSpfStatus:
+		m.ResetMailFromSpfStatus()
 		return nil
 	case sendingdomainenvelope.FieldCheckedAt:
 		m.ResetCheckedAt()

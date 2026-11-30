@@ -19354,6 +19354,31 @@
         "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
         "description": "A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)"
       },
+      "MailFromRecord": {
+        "type": "object",
+        "required": ["type", "host", "value", "found"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["MX", "TXT"],
+            "description": "The MX or SPF TXT record"
+          },
+          "host": {
+            "type": "string",
+            "description": "The custom MAIL FROM subdomain, configured or recommended"
+          },
+          "value": {
+            "type": "string",
+            "description": "The value to publish, including the priority for an MX record"
+          },
+          "found": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether DNS has this record; null when the lookup could not answer"
+          }
+        },
+        "description": "A DNS record to publish for a custom MAIL FROM, and the result of its last lookup"
+      },
       "MailFromStatus": {
         "type": "string",
         "enum": ["pending", "success", "failed", "temporary_failure"],
@@ -21029,6 +21054,7 @@
           "provider",
           "state",
           "mailFrom",
+          "records",
           "permissionNeeded",
           "checkedAt"
         ],
@@ -21070,6 +21096,13 @@
             ],
             "nullable": true,
             "description": "The custom MAIL FROM; null unless `state` is `custom`"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFromRecord"
+            },
+            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider"
           },
           "permissionNeeded": {
             "type": "string",
@@ -22489,6 +22522,7 @@
         "type": "string",
         "enum": [
           "sendingDomainVerificationLost",
+          "sendingDomainEnvelopeBroken",
           "integrationProviderStopped",
           "integrationProviderRefused",
           "broadcastHeld",
@@ -22535,7 +22569,7 @@
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "Its id: a Sending domain, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`"
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`"
           },
           "name": {
             "type": "string",

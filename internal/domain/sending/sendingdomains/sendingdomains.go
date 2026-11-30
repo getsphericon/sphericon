@@ -69,7 +69,8 @@ type Module struct {
 	bus    *events.Bus
 	cipher *secrets.Cipher
 	// dns resolves the DNS records a check reads.
-	dns *DNS
+	dns      *DNS
+	lookupMX domainname.MXLookup
 	// integrations are the Workspace's email Integrations, whose envelopes a check reads.
 	integrations *integrations.Module
 	// now is the Instance clock a check and a lost verification are stamped by.
@@ -80,8 +81,8 @@ type Module struct {
 // stored and its loss published in one, which tells the Owners, ADR 0105), lookup resolves the
 // DNS records a check reads, integs are the Workspace's email Integrations whose envelopes
 // a check reads (ADR 0184), and now is the Instance clock.
-func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, integs *integrations.Module, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, cipher: cipher, dns: NewDNS(lookup), integrations: integs, now: now}
+func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.Module, now func() time.Time) *Module {
+	return &Module{client: client, bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
 }
 
 // CreateInput is a new Sending domain. An empty Selector means DefaultSelector.
