@@ -22351,6 +22351,8 @@
         "required": [
           "sentCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "openRate",
@@ -22370,6 +22372,21 @@
               }
             ],
             "description": "Tracked messages sent in the range that were opened"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Event retention in whole days, 0 when Events are kept forever"
           },
           "clickedCount": {
             "type": "integer",

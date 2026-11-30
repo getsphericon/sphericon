@@ -34523,6 +34523,11 @@ type SiteAnalyticsEmail struct {
 	SentCount int32 `json:"sentCount"`
 	// Tracked messages sent in the range that were opened.
 	OpenedCount OpenCount `json:"openedCount"`
+	// Tracked messages sent in the range with a machine open, or null when the first Report day predates
+	// Event retention. Machine opens enter no rate.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// Event retention in whole days, 0 when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Tracked messages sent in the range that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose
@@ -34544,6 +34549,16 @@ func (s *SiteAnalyticsEmail) GetSentCount() int32 {
 // GetOpenedCount returns the value of OpenedCount.
 func (s *SiteAnalyticsEmail) GetOpenedCount() OpenCount {
 	return s.OpenedCount
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *SiteAnalyticsEmail) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmail) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClickedCount returns the value of ClickedCount.
@@ -34579,6 +34594,16 @@ func (s *SiteAnalyticsEmail) SetSentCount(val int32) {
 // SetOpenedCount sets the value of OpenedCount.
 func (s *SiteAnalyticsEmail) SetOpenedCount(val OpenCount) {
 	s.OpenedCount = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *SiteAnalyticsEmail) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmail) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClickedCount sets the value of ClickedCount.

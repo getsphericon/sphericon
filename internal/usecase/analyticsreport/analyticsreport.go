@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -33,8 +34,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
@@ -87,6 +90,9 @@ type Sending struct {
 // Email is the send cohort's counts and Engagement rates: Sent, Opened and Clicked are the tracked
 // messages', Untracked the Broadcast and Automation messages sent in the window that are not tracked.
 type Email struct {
+	// MachineOpened is unknown when the period began before the Event retention cutoff.
+	MachineOpened                        *int
+	EventsRetentionDays                  int
 	Sent, Opened, Clicked, Untracked     int
 	OpenRate, ClickRate, ClickToOpenRate float32
 }
@@ -118,11 +124,15 @@ func New(clicks *linkclick.Module, now func() time.Time, retention time.Duration
 
 // RetentionDays is the Event retention in whole days, which a report over history states next
 // to its figures.
-func (m *UseCase) RetentionDays() int { return int(m.retention / (24 * time.Hour)) }
+func (m *UseCase) RetentionDays() int { return events.RetentionDays(m.retention) }
 
 // days is the trailing Report-day window of w days for the Workspace behind s, read in its
 // time zone; every report of the use case cuts its window here.
 func (m *UseCase) days(ctx context.Context, s *ent.Scoped, w Window) (reportday.Window, error) {
+	return daysAt(ctx, s, w, m.now())
+}
+
+func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
@@ -131,12 +141,13 @@ func (m *UseCase) days(ctx context.Context, s *ent.Scoped, w Window) (reportday.
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	return reportday.Trailing(m.now(), loc, int(w)), nil
+	return reportday.Trailing(now, loc, int(w)), nil
 }
 
 // Overview computes the dashboard for the Workspace behind s over the window.
 func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overview, error) {
-	days, err := m.days(ctx, s, w)
+	now := m.now()
+	days, err := daysAt(ctx, s, w, now)
 	if err != nil {
 		return nil, err
 	}
@@ -148,12 +159,12 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	current, err := periodOf(ctx, s, days)
+	current, err := m.periodOf(ctx, s, days, now)
 	if err != nil {
 		return nil, err
 	}
 	prev := days.Previous()
-	previous, err := periodOf(ctx, s, prev)
+	previous, err := m.periodOf(ctx, s, prev, now)
 	if err != nil {
 		return nil, err
 	}
@@ -169,10 +180,18 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 }
 
 // periodOf reads the figures of the period of Report days w.
-func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, error) {
+func (m *UseCase) periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window, now time.Time) (Period, error) {
 	sending, email, err := sendCounts(ctx, s, w.Since, w.Until)
 	if err != nil {
 		return Period{}, err
+	}
+	email.EventsRetentionDays = m.RetentionDays()
+	if m.retention <= 0 || !w.Since.Before(now.Add(-m.retention)) {
+		n, err := machineOpenedCount(ctx, s, w)
+		if err != nil {
+			return Period{}, err
+		}
+		email.MachineOpened = &n
 	}
 	newContacts, err := s.Contact().Query().Where(contact.CreatedAtGTE(w.Since), contact.CreatedAtLT(w.Until)).Count(ctx)
 	if err != nil {
@@ -210,6 +229,20 @@ func marketingSent(since, until time.Time) predicate.OutboundMessage {
 // included: a withdrawal by the Workspace's default keeps them.
 func engagementCohort(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(marketingSent(since, until), outboundmessages.TrackedMessages())
+}
+
+// machineOpenedCount counts each tracked message in the send cohort once, however many machine
+// opens it has. An open can arrive after the period in which the message was sent.
+func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) (int, error) {
+	log := sql.Table(event.Table)
+	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
+		sql.EQ(log.C(event.FieldWorkspaceID), s.WorkspaceID()),
+		sql.EQ(log.C(event.FieldAction), systemevent.EmailOpened),
+		sql.EQ(log.C(event.FieldMachine), true),
+	))
+	return s.OutboundMessage().Query().Where(engagementCohort(w.Since, w.Until), func(sel *sql.Selector) {
+		sel.Where(sql.In(sel.C(outboundmessage.FieldID), opened))
+	}).Count(ctx)
 }
 
 // untrackedBeside matches the marketing messages sent in [since, until) that are not tracked: the

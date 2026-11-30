@@ -7225,6 +7225,14 @@ export type SiteAnalyticsEmail = {
    */
   openedCount: OpenCount;
   /**
+   * Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate.
+   */
+  machineOpenedCount: OpenCount | null;
+  /**
+   * Event retention in whole days, 0 when Events are kept forever
+   */
+  eventsRetentionDays: number;
+  /**
    * Tracked messages sent in the range that were clicked
    */
   clickedCount: number;

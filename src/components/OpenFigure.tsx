@@ -5,7 +5,7 @@ import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useOpenFigureConfidence } from '../hooks/useOpenFigureConfidence.ts'
 
-// A comparison displays the earlier rate and its change in percentage points under the same mark.
+// A comparison shows the earlier figure and the change since, in percentage points for rates.
 export function OpenFigure({
   figure,
   percent = false,
@@ -13,21 +13,22 @@ export function OpenFigure({
 }: {
   figure: OpenCount | OpenRate
   percent?: boolean
-  changeTo?: OpenRate | undefined
+  changeTo?: OpenCount | OpenRate | undefined
 }) {
   const { t } = useTranslation()
-  const { formatNumber, formatPercent, formatPointChange } = useFormat()
+  const { formatNumber, formatPercent, formatPointChange, formatChange } = useFormat()
   const { confidence, value } = figure
+  let change: string | null = null
+  if (changeTo) {
+    change = percent
+      ? t(($) => $.overview.pointChange, { change: formatPointChange(changeTo.value, value) })
+      : formatChange(changeTo.value, value)
+  }
   const confidenceLabel = useOpenFigureConfidence()
   return (
     <>
       <span>{percent ? formatPercent(value) : formatNumber(value)}</span>
-      {changeTo && (
-        <>
-          {' '}
-          ({t(($) => $.overview.pointChange, { change: formatPointChange(changeTo.value, value) })})
-        </>
-      )}{' '}
+      {change === null ? null : ` (${change})`}{' '}
       <Tooltip
         label={t(($) => $.openFigure.explanation)}
         events={{ hover: true, focus: true, touch: true }}
