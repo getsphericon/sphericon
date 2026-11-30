@@ -104,7 +104,7 @@ falling back to the browser's zone (ADR 0068).
 - A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
   param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
-  title and the create button is at its right. The row under it holds view controls, search and refresh. The grid pagination shows the range and total.
+  title and the create button is at its right. The row under it holds view controls, search and the Actions menu. The grid pagination shows the range and total.
 - When a click on the row opens the resource, the first column names it and is a link to it
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
@@ -127,8 +127,8 @@ falling back to the browser's zone (ADR 0068).
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside refresh and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
-- `PagedTable` has a refresh icon above the table. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh. No list adds its own refresh.
+- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside Actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
+- `PagedTable` puts commands for the displayed collection in its Actions menu, including Refresh, Export CSV, and bulk deletion where available. Creation and import belong at the right of the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh. No list adds its own refresh.
 
 `automations/list.tsx` is the reference list: a new list, or one brought in line, follows it.
 

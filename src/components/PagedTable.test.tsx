@@ -67,7 +67,8 @@ test('the refresh button fetches the current page again and the rows stay on scr
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
-  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
 
   await expect.element(screen.getByText('row-2')).toBeInTheDocument()
   expect(list.calls()).toBe(2)
@@ -101,7 +102,8 @@ test('a failed refresh leaves the previous time in place', async () => {
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
   list.fail(true)
-  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
+  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
   await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
 
   expect(screen.getByRole('time').element().getAttribute('datetime')).toBe(before)

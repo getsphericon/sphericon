@@ -1,15 +1,15 @@
 import {
-  ActionIcon,
+  Button,
   Box,
   EmptyState,
   Group,
   Stack,
   Text,
   Title,
-  Tooltip,
+  Menu,
   VisuallyHidden,
 } from '@mantine/core'
-import { IconRefresh } from '@tabler/icons-react'
+import { IconChevronDown, IconRefresh } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -59,7 +59,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `actions` (the create button) at its right, so the
-  // table does not repeat the title. The view and search share the refresh toolbar.
+  // table does not repeat the title. The view and search share the table toolbar.
   pageHeader?: PageHeader
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
@@ -75,6 +75,7 @@ interface Sort {
 
 interface PageHeader {
   actions?: ReactNode
+  tableActions?: ReactNode
   draft?: string
   onClearDraft?: () => void
   search?: ReactNode
@@ -174,7 +175,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows above the table. A full-page list puts its page header first, the collection's name as
-// the title and the actions at its right, then its toolbar beside the refresh. Embedded lists
+// the title and the actions at its right, then its toolbar beside the Actions menu. Embedded lists
 // name the collection where the toolbar goes.
 function PagedTableHeader({
   collection,
@@ -216,17 +217,23 @@ function PagedTableHeader({
             ) : null}
           </VisuallyHidden>
           <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
-          <Tooltip label={refreshLabel} withArrow>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label={refreshLabel}
-              loading={fetching}
-              onClick={onRefresh}
-            >
-              <IconRefresh size={16} />
-            </ActionIcon>
-          </Tooltip>
+          <Menu position="bottom-end" withArrow>
+            <Menu.Target>
+              <Button variant="default" size="xs" rightSection={<IconChevronDown size={14} />}>
+                {t(($) => $.table.actions)}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconRefresh size={16} />}
+                disabled={fetching}
+                onClick={onRefresh}
+              >
+                {refreshLabel}
+              </Menu.Item>
+              {pageHeader?.tableActions}
+            </Menu.Dropdown>
+          </Menu>
         </Group>
       </Group>
     </>

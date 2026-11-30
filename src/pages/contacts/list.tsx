@@ -1,6 +1,6 @@
-import { Button, CloseButton, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Button, CloseButton, Group, Menu, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import { IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -165,12 +165,6 @@ export function ContactsListPage() {
         pageHeader={{
           actions: (
             <Group gap="xs">
-              {/* The bulk export is offered only with contacts:export, which the server checks too. */}
-              {can(workspace, 'contacts:export') ? (
-                <Button variant="default" onClick={openExport}>
-                  {t(($) => $.contactCsvExport.action)}
-                </Button>
-              ) : null}
               {can(workspace, 'contacts:import') ? (
                 <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
                   {t(($) => $.contacts.importContacts)}
@@ -178,6 +172,11 @@ export function ContactsListPage() {
               ) : null}
               <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
             </Group>
+          ),
+          tableActions: can(workspace, 'contacts:export') && (
+            <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>
+              {t(($) => $.contactCsvExport.action)}
+            </Menu.Item>
           ),
           search: (
             <Group gap="xs" wrap="nowrap">
