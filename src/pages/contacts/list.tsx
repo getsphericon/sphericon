@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -138,42 +138,11 @@ export function ContactsListPage() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.nav.contacts)}</Title>
-        <Group gap="xs">
-          {/* The bulk export is offered only with contacts:export, which the server checks too. */}
-          {can(workspace, 'contacts:export') ? (
-            <Button variant="default" onClick={openExport}>
-              {t(($) => $.contactCsvExport.action)}
-            </Button>
-          ) : null}
-          {can(workspace, 'contacts:import') ? (
-            <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
-              {t(($) => $.contacts.importContacts)}
-            </ButtonLink>
-          ) : null}
-          <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
-        </Group>
-      </Group>
-
-      <TextInput
-        value={search}
-        onChange={(event) => {
-          setSearch(event.currentTarget.value)
-          applySearch(event.currentTarget.value)
-        }}
-        placeholder={t(($) => $.contacts.searchPlaceholder)}
-        aria-label={t(($) => $.contacts.searchPlaceholder)}
-        leftSection={<IconSearch size={16} />}
-      />
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        // A new search or filter starts again from the first page.
-        key={[email, tag, country].join('\u0000')}
         options={(query) =>
           siteContactsListOptions({
             path: { workspaceId },
@@ -187,6 +156,36 @@ export function ContactsListPage() {
         }
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
+        pageHeader={{
+          actions: (
+            <Group gap="xs">
+              {/* The bulk export is offered only with contacts:export, which the server checks too. */}
+              {can(workspace, 'contacts:export') ? (
+                <Button variant="default" onClick={openExport}>
+                  {t(($) => $.contactCsvExport.action)}
+                </Button>
+              ) : null}
+              {can(workspace, 'contacts:import') ? (
+                <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
+                  {t(($) => $.contacts.importContacts)}
+                </ButtonLink>
+              ) : null}
+              <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
+            </Group>
+          ),
+          toolbar: (
+            <TextInput
+              value={search}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value)
+                applySearch(event.currentTarget.value)
+              }}
+              placeholder={t(($) => $.contacts.searchPlaceholder)}
+              aria-label={t(($) => $.contacts.searchPlaceholder)}
+              leftSection={<IconSearch size={16} />}
+            />
+          ),
+        }}
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
         // filter, not to create the first contact.
         empty={

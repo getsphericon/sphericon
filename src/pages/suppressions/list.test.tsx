@@ -244,7 +244,9 @@ test('an empty list shows its heading, the count and the one action', async () =
   worker.use(list([]))
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Suppression list (0)')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Suppression list' }))
+    .toBeInTheDocument()
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
   // The empty state's action has the label of the header's create button.
   await expect.element(screen.getByRole('button', { name: 'Suppress' }).nth(1)).toBeInTheDocument()

@@ -53,6 +53,7 @@ test('renders the event feed with a live toggle and action filter', async () => 
     .toHaveStyle({ cursor: 'pointer' })
   // Live mode is on by default.
   await expect.element(screen.getByLabelText('Live')).toBeChecked()
+  await screen.getByRole('button', { name: 'Filter by action' }).click()
   await expect.element(screen.getByPlaceholder('Filter by action')).toBeInTheDocument()
 })
 

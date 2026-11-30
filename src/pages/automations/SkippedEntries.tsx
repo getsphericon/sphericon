@@ -97,7 +97,6 @@ export function SkippedEntriesPage() {
               {t(($) => $.actions.back)}
             </ButtonLink>
           ),
-          count: (total) => t(($) => $.automations.skippedEntriesCount, { count: total }),
           toolbar: (
             <TextInput
               w={240}

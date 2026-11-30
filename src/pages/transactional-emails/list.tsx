@@ -1,4 +1,4 @@
-import { Badge, Group, Stack, Title } from '@mantine/core'
+import { Badge, Group, Stack } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
@@ -35,8 +35,6 @@ export function TransactionalEmailsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.transactionalEmails.title)}</Title>
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -54,6 +52,7 @@ export function TransactionalEmailsListPage() {
         }}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
+        pageHeader={{}}
         empty={{ title: t(($) => $.transactionalEmails.noRecords) }}
         columns={[
           {

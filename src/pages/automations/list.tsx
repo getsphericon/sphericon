@@ -260,7 +260,6 @@ export function AutomationsListPage() {
         collection={t(($) => $.nav.automations)}
         pageHeader={{
           actions: <Button onClick={openCreate}>{t(($) => $.automations.addAutomation)}</Button>,
-          count: (total) => t(($) => $.automations.count, { count: total }),
           toolbar: (
             <>
               <ArchiveViewControl
@@ -277,25 +276,6 @@ export function AutomationsListPage() {
                 placeholder={t(($) => $.automations.searchPlaceholder)}
                 aria-label={t(($) => $.automations.searchPlaceholder)}
                 leftSection={<IconSearch size={16} />}
-              />
-              <Select
-                w={180}
-                clearable
-                aria-label={t(($) => $.automations.stateFilter)}
-                placeholder={t(($) => $.automations.stateAll)}
-                data={zSiteAutomationState.options.map((value) => ({
-                  value,
-                  label: t(($) => $.automations.state[value]),
-                }))}
-                value={state ?? null}
-                onChange={(next) =>
-                  changeSearch({
-                    state: zSiteAutomationState
-                      .optional()
-                      .catch(undefined)
-                      .parse(next ?? undefined),
-                  })
-                }
               />
             </>
           ),
@@ -337,6 +317,30 @@ export function AutomationsListPage() {
           {
             accessor: 'status',
             title: t(($) => $.automations.statusLabel),
+            filter: (
+              <Select
+                comboboxProps={{ withinPortal: false }}
+                w={180}
+                clearable
+                aria-label={t(($) => $.automations.stateFilter)}
+                placeholder={t(($) => $.automations.stateAll)}
+                data={zSiteAutomationState.options.map((value) => ({
+                  value,
+                  label: t(($) => $.automations.state[value]),
+                }))}
+                value={state ?? null}
+                onChange={(next) =>
+                  changeSearch({
+                    state: zSiteAutomationState
+                      .optional()
+                      .catch(undefined)
+                      .parse(next ?? undefined),
+                  })
+                }
+              />
+            ),
+            filtering: Boolean(state),
+            filterButtonLabel: t(($) => $.automations.stateFilter),
             render: (record) => <AutomationStatusBadge automation={record} withDraftDetails />,
           },
           {

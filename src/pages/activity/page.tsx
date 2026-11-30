@@ -1,4 +1,14 @@
-import { EmptyState, Badge, Group, Stack, Select, Switch, Title, Tooltip } from '@mantine/core'
+import {
+  Button,
+  EmptyState,
+  Badge,
+  Group,
+  Stack,
+  Select,
+  Switch,
+  Title,
+  Tooltip,
+} from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -71,30 +81,17 @@ export function ActivityPage() {
     refetchInterval: live ? LIVE_REFETCH_MS : false,
   })
 
-  const records = eventsQuery.data?.items ?? []
-  const totalItems = eventsQuery.data?.totalItems ?? 0
+  const { items: records, totalItems } = eventsQuery.data ?? { items: [], totalItems: 0 }
 
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.activity.title)}</Title>
-        <Group gap="md">
-          <Select
-            placeholder={t(($) => $.activity.filterActionPlaceholder)}
-            searchable
-            clearable
-            data={actionOptions}
-            renderOption={({ option }) => <EventActionOption action={option.value} />}
-            filter={actionFilter}
-            value={action || null}
-            onChange={applyAction}
-          />
-          <Switch
-            label={t(($) => $.activity.live)}
-            checked={live}
-            onChange={(event) => setLive(event.currentTarget.checked)}
-          />
-        </Group>
+      <Title order={1}>{t(($) => $.activity.title)}</Title>
+      <Group gap="md">
+        <Switch
+          label={t(($) => $.activity.live)}
+          checked={live}
+          onChange={(event) => setLive(event.currentTarget.checked)}
+        />
       </Group>
 
       {eventsQuery.isError ? (
@@ -104,7 +101,7 @@ export function ActivityPage() {
       {eventsQuery.isLoading ? <TableSkeleton /> : null}
 
       {/* No event at all shows its empty state in place of the table, centered in the page. */}
-      {eventsQuery.data !== undefined && totalItems === 0 ? (
+      {eventsQuery.data?.totalItems === 0 && !action ? (
         <CenteredEmptyState title={t(($) => $.activity.noRecords)} />
       ) : (
         <DataTable
@@ -122,6 +119,21 @@ export function ActivityPage() {
             {
               accessor: 'action',
               title: t(($) => $.activity.action),
+              filter: (
+                <Select
+                  comboboxProps={{ withinPortal: false }}
+                  placeholder={t(($) => $.activity.filterActionPlaceholder)}
+                  searchable
+                  clearable
+                  data={actionOptions}
+                  renderOption={({ option }) => <EventActionOption action={option.value} />}
+                  filter={actionFilter}
+                  value={action || null}
+                  onChange={applyAction}
+                />
+              ),
+              filtering: Boolean(action),
+              filterButtonLabel: t(($) => $.activity.filterActionPlaceholder),
               render: (record) => (
                 <Group gap="xs">
                   <EventSummary workspaceId={workspaceId} event={record} />
@@ -167,7 +179,19 @@ export function ActivityPage() {
           page={page}
           onPageChange={setPage}
           fetching={eventsQuery.isFetching}
-          emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
+          emptyState={
+            action ? (
+              <EmptyState title={t(($) => $.activity.noMatches)}>
+                <EmptyState.Actions>
+                  <Button variant="default" onClick={() => applyAction(null)}>
+                    {t(($) => $.table.clearFilter)}
+                  </Button>
+                </EmptyState.Actions>
+              </EmptyState>
+            ) : (
+              <EmptyState title={t(($) => $.activity.noRecords)} />
+            )
+          }
         />
       )}
     </Stack>

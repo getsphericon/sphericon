@@ -118,9 +118,6 @@ function SuppressionsTable({
   return (
     // It grows into the page's free height, so an empty list's state sits in the page's middle.
     <Stack gap="xs" flex={1}>
-      <Text fw={600}>
-        {t(($) => $.table.collection, { name: t(($) => $.suppressions.title), total: totalItems })}
-      </Text>
       {/* No suppression at all (the total, not the page) shows its empty state in place of the
           table, centered in the page. */}
       {totalItems === 0 ? (

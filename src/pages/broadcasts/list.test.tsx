@@ -225,6 +225,7 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByRole('cell', { name: 'Email' })).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Channel', exact: true }).click()
   await screen.getByRole('combobox', { name: 'Channel' }).click()
   await screen.getByRole('option', { name: 'Email' }).click()
 
@@ -268,6 +269,7 @@ test('the list filters by status through the URL', async () => {
     withSearch(LIST_ROUTE, { status: 'sending' }),
   )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Status', exact: true }).click()
   await screen.getByRole('combobox', { name: 'Status' }).click()
   await screen.getByRole('option', { name: 'Cancelled' }).click()
 
