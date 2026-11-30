@@ -117,6 +117,23 @@ func withMigration(name, src string) fstest.MapFS {
 	return files
 }
 
+func TestMigrateFSAppliesMissingOlderMigrationsOnce(t *testing.T) {
+	sqlDB := openEmpty(t)
+	_, err := db.MigrateFS(t.Context(), sqlDB, tableMigration)
+	require.NoError(t, err)
+
+	files := withMigration("20191231000001_older.sql", "-- +goose Up\nCREATE TABLE older (id int);\n")
+	files["20191231000002_column.sql"] = &fstest.MapFile{Data: []byte("-- +goose Up\nALTER TABLE older ADD COLUMN note text;\n")}
+	applied, err := db.MigrateFS(t.Context(), sqlDB, files)
+	require.NoError(t, err)
+	assert.Equal(t, 2, applied)
+	assert.Equal(t, 1, testhelper.ColumnsOf(t, sqlDB, "older", "note"))
+
+	applied, err = db.MigrateFS(t.Context(), sqlDB, files)
+	require.NoError(t, err)
+	assert.Zero(t, applied)
+}
+
 // A migration that waits behind a long transaction for its table's lock gives up after a short
 // wait and is retried, so the table's queries are not queued behind it until the transaction
 // ends, and it applies once the transaction does.
