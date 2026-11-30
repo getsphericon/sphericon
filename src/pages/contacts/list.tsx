@@ -196,8 +196,8 @@ export function ContactsListPage() {
         pageHeader={{
           inlineActions: true,
           actions: (
-            <Group gap="xs" wrap="nowrap">
-              <Divider orientation="vertical" my={4} />
+            <>
+              <Divider orientation="vertical" />
               <Menu position="bottom-start">
                 <Menu.Target>
                   <Button
@@ -220,7 +220,7 @@ export function ContactsListPage() {
                   )}
                 </Menu.Dropdown>
               </Menu>
-            </Group>
+            </>
           ),
           tableActions: can(workspace, 'contacts:export') && (
             <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>
