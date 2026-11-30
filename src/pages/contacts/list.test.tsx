@@ -68,7 +68,14 @@ test('lists the workspace contacts with their country flag and tags', async () =
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Alice Smith', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('img', { name: 'United Kingdom' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'United Kingdom', exact: true }).getByRole('img'))
+    .toBeVisible()
+  const countryHeader = screen
+    .getByRole('button', { name: 'Filter by country' })
+    .element()
+    .closest('th')
+  expect(countryHeader?.textContent).toContain('Country')
   await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
 })
@@ -273,7 +280,25 @@ test('the tag and the country in the URL search filter the request and fill the 
   await expect.element(screen.getByRole('combobox', { name: 'Tag' })).toHaveValue('vip')
 })
 
-test('the country filter on the Contact column shows the country of the URL search', async () => {
+test('removing one active filter keeps the other filters and resets the page, even with no matches', async () => {
+  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { email: 'bob', country: 'GB', tag: 'vip', page: '2' }),
+  )
+  await expect.element(screen.getByText('Country: United Kingdom')).toBeVisible()
+  await screen.getByRole('button', { name: 'Remove Country: United Kingdom' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'bob', tag: 'vip' })
+  await screen.getByRole('button', { name: 'Remove Tag: vip' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'bob' })
+  await expect
+    .element(screen.getByRole('button', { name: 'Clear filters', exact: true }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Clear email search' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({})
+})
+
+test('the country filter on the Country column shows the country of the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
 
   const { screen } = await renderWithRouter(
@@ -319,7 +344,7 @@ test('a filter that matches nothing offers to clear it, not to create the first 
   await expect.element(screen.getByText('No contacts match')).toBeInTheDocument()
   await expect.element(screen.getByText('No contacts yet')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Add contact' }).elements()).toHaveLength(1)
-  await expect.element(screen.getByRole('button', { name: 'Clear filter' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument()
 })
 
 test('Clear filter in the zero-results state takes every filter out of the URL search', async () => {
@@ -327,9 +352,9 @@ test('Clear filter in the zero-results state takes every filter out of the URL s
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
-    withSearch(LIST_ROUTE, { tag: 'vip', country: 'DE', page: '2' }),
+    withSearch(LIST_ROUTE, { email: 'bob', tag: 'vip', country: 'DE', page: '2' }),
   )
-  await screen.getByRole('button', { name: 'Clear filter' }).click()
+  await screen.getByRole('button', { name: 'Clear filters' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({})
 })

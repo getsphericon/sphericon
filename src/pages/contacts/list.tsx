@@ -1,4 +1,14 @@
-import { Badge, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import {
+  Badge,
+  Button,
+  CloseButton,
+  Group,
+  Pill,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -70,7 +80,7 @@ function TagFilter({
   )
 }
 
-// The country to filter by. It sits on the Contact column, where a Contact's flag is.
+// The country picker in the Country column header.
 function CountryFilter({
   value,
   onChange,
@@ -92,6 +102,52 @@ function CountryFilter({
       // Inside the filter popover: a portalled dropdown would count as a click outside.
       comboboxProps={{ withinPortal: false }}
     />
+  )
+}
+
+function ActiveContactFilters({
+  country,
+  tag,
+  onRemove,
+  onClear,
+}: {
+  country: string | undefined
+  tag: string | undefined
+  onRemove: (field: 'country' | 'tag') => void
+  onClear: () => void
+}) {
+  const { t } = useTranslation()
+  const filters = [
+    {
+      field: 'country',
+      label: t(($) => $.contacts.countryFilter),
+      value: countryOptions.find((option) => option.value === country)?.label ?? country,
+    },
+    { field: 'tag', label: t(($) => $.contacts.tagFilter), value: tag },
+  ] as const
+  return (
+    <Group gap="xs">
+      {filters.map(
+        ({ field, label, value }) =>
+          value && (
+            <Pill
+              key={field}
+              withRemoveButton
+              onRemove={() => onRemove(field)}
+              removeButtonProps={{
+                tabIndex: 0,
+                'aria-hidden': false,
+                'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
+              }}
+            >
+              {t(($) => $.contacts.activeFilter, { label, value })}
+            </Pill>
+          ),
+      )}
+      <Button variant="subtle" size="compact-sm" onClick={onClear}>
+        {t(($) => $.contacts.clearFilters)}
+      </Button>
+    </Group>
   )
 }
 
@@ -126,6 +182,7 @@ export function ContactsListPage() {
   }, 300)
   const filtered = Boolean(email || tag || country)
   const clearFilters = () => {
+    applySearch.cancel()
     setSearch('')
     setFilter({ email: undefined, tag: undefined, country: undefined })
   }
@@ -183,6 +240,27 @@ export function ContactsListPage() {
               placeholder={t(($) => $.contacts.searchPlaceholder)}
               aria-label={t(($) => $.contacts.searchPlaceholder)}
               leftSection={<IconSearch size={16} />}
+              rightSection={
+                search && (
+                  <CloseButton
+                    size="sm"
+                    aria-label={t(($) => $.contacts.clearEmailSearch)}
+                    onClick={() => {
+                      applySearch.cancel()
+                      setSearch('')
+                      setFilter({ email: undefined })
+                    }}
+                  />
+                )
+              }
+            />
+          ),
+          activeFilters: (country || tag) && (
+            <ActiveContactFilters
+              country={country}
+              tag={tag}
+              onRemove={(field) => setFilter({ [field]: undefined })}
+              onClear={clearFilters}
             />
           ),
         }}
@@ -192,7 +270,7 @@ export function ContactsListPage() {
           filtered
             ? {
                 title: t(($) => $.contacts.noMatches),
-                action: (
+                action: !country && !tag && (
                   <Button variant="default" onClick={clearFilters}>
                     {t(($) => $.table.clearFilter)}
                   </Button>
@@ -219,12 +297,6 @@ export function ContactsListPage() {
             // without a name shows its first identifier alone.
             accessor: 'email',
             title: t(($) => $.table.contact),
-            // The country filter sits on this column, where a Contact's flag is.
-            filter: (
-              <CountryFilter value={country} onChange={(next) => setFilter({ country: next })} />
-            ),
-            filterButtonLabel: t(($) => $.table.filterByCountry),
-            filtering: Boolean(country),
             render: (record) => {
               const fullName = contactFullName(record)
               const identifier = contactIdentifier(record)
@@ -232,14 +304,11 @@ export function ContactsListPage() {
                 <Group gap="sm" wrap="nowrap">
                   <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                   <Stack gap={0}>
-                    <Group gap={6} wrap="nowrap">
-                      <Text size="sm" fw={500}>
-                        <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                          {fullName || identifier || record.id}
-                        </ContactProfileLink>
-                      </Text>
-                      {record.country ? <CountryFlag code={record.country} /> : null}
-                    </Group>
+                    <Text size="sm" fw={500}>
+                      <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
+                        {fullName || identifier || record.id}
+                      </ContactProfileLink>
+                    </Text>
                     {fullName && identifier ? (
                       <Text size="xs" c="dimmed">
                         {identifier}
@@ -249,6 +318,16 @@ export function ContactsListPage() {
                 </Group>
               )
             },
+          },
+          {
+            accessor: 'country',
+            title: t(($) => $.table.country),
+            filter: (
+              <CountryFilter value={country} onChange={(next) => setFilter({ country: next })} />
+            ),
+            filterButtonLabel: t(($) => $.table.filterByCountry),
+            filtering: Boolean(country),
+            render: (record) => (record.country ? <CountryFlag code={record.country} /> : '-'),
           },
           {
             accessor: 'tags',

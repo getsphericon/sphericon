@@ -74,6 +74,7 @@ interface Sort {
 interface PageHeader {
   actions?: ReactNode
   toolbar?: ReactNode
+  activeFilters?: ReactNode
 }
 
 // A server-paged mantine-datatable over a generated list query: owns the page, the load
@@ -222,6 +223,7 @@ function PagedTableHeader({
           </Tooltip>
         </Group>
       </Group>
+      {pageHeader?.activeFilters}
     </>
   )
 }

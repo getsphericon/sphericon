@@ -1482,8 +1482,11 @@ export default interface Resources {
       "writesColumn": "What {{column}} imports as"
     },
     "contacts": {
+      "activeFilter": "{{label}}: {{value}}",
       "addContact": "Add contact",
       "channelsTitle": "Channels",
+      "clearEmailSearch": "Clear email search",
+      "clearFilters": "Clear filters",
       "confirmationRequest": "Send confirmation request",
       "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to an address that is already confirmed.",
       "confirmationRequestConfirmTitle": "Send a confirmation email?",
@@ -1501,6 +1504,7 @@ export default interface Resources {
       "importContacts": "Import contacts",
       "noMatches": "No contacts match",
       "noRecords": "No contacts yet",
+      "removeActiveFilter": "Remove {{label}}: {{value}}",
       "searchPlaceholder": "Search by email",
       "showMachineEvents": "Show machine events",
       "smsBrand": "Brand",
