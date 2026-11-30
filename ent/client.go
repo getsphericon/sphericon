@@ -112,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -319,6 +320,8 @@ type Client struct {
 	UserTombstone *UserTombstoneClient
 	// Visitor is the client for interacting with the Visitor builders.
 	Visitor *VisitorClient
+	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
+	WebhookAttempt *WebhookAttemptClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
@@ -435,6 +438,7 @@ func (c *Client) init() {
 	c.UserIdentity = NewUserIdentityClient(c.config)
 	c.UserTombstone = NewUserTombstoneClient(c.config)
 	c.Visitor = NewVisitorClient(c.config)
+	c.WebhookAttempt = NewWebhookAttemptClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
@@ -628,6 +632,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserIdentity:                  NewUserIdentityClient(cfg),
 		UserTombstone:                 NewUserTombstoneClient(cfg),
 		Visitor:                       NewVisitorClient(cfg),
+		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -748,6 +753,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserIdentity:                  NewUserIdentityClient(cfg),
 		UserTombstone:                 NewUserTombstoneClient(cfg),
 		Visitor:                       NewVisitorClient(cfg),
+		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -804,8 +810,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
 		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.Workspace, c.WorkspaceStanding,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -838,8 +844,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
 		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.Workspace, c.WorkspaceStanding,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1042,6 +1048,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserTombstone.mutate(ctx, m)
 	case *VisitorMutation:
 		return c.Visitor.mutate(ctx, m)
+	case *WebhookAttemptMutation:
+		return c.WebhookAttempt.mutate(ctx, m)
 	case *WebhookEndpointMutation:
 		return c.WebhookEndpoint.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
@@ -17626,6 +17634,171 @@ func (c *VisitorClient) mutate(ctx context.Context, m *VisitorMutation) (Value, 
 	}
 }
 
+// WebhookAttemptClient is a client for the WebhookAttempt schema.
+type WebhookAttemptClient struct {
+	config
+}
+
+// NewWebhookAttemptClient returns a client for the WebhookAttempt from the given config.
+func NewWebhookAttemptClient(c config) *WebhookAttemptClient {
+	return &WebhookAttemptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `webhookattempt.Hooks(f(g(h())))`.
+func (c *WebhookAttemptClient) Use(hooks ...Hook) {
+	c.hooks.WebhookAttempt = append(c.hooks.WebhookAttempt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `webhookattempt.Intercept(f(g(h())))`.
+func (c *WebhookAttemptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WebhookAttempt = append(c.inters.WebhookAttempt, interceptors...)
+}
+
+// Create returns a builder for creating a WebhookAttempt entity.
+func (c *WebhookAttemptClient) Create() *WebhookAttemptCreate {
+	mutation := newWebhookAttemptMutation(c.config, OpCreate)
+	return &WebhookAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WebhookAttempt entities.
+func (c *WebhookAttemptClient) CreateBulk(builders ...*WebhookAttemptCreate) *WebhookAttemptCreateBulk {
+	return &WebhookAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WebhookAttemptClient) MapCreateBulk(slice any, setFunc func(*WebhookAttemptCreate, int)) *WebhookAttemptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WebhookAttemptCreateBulk{err: fmt.Errorf("calling to WebhookAttemptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WebhookAttemptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WebhookAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WebhookAttempt.
+func (c *WebhookAttemptClient) Update() *WebhookAttemptUpdate {
+	mutation := newWebhookAttemptMutation(c.config, OpUpdate)
+	return &WebhookAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WebhookAttemptClient) UpdateOne(_m *WebhookAttempt) *WebhookAttemptUpdateOne {
+	mutation := newWebhookAttemptMutation(c.config, OpUpdateOne, withWebhookAttempt(_m))
+	return &WebhookAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WebhookAttemptClient) UpdateOneID(id int64) *WebhookAttemptUpdateOne {
+	mutation := newWebhookAttemptMutation(c.config, OpUpdateOne, withWebhookAttemptID(id))
+	return &WebhookAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WebhookAttempt.
+func (c *WebhookAttemptClient) Delete() *WebhookAttemptDelete {
+	mutation := newWebhookAttemptMutation(c.config, OpDelete)
+	return &WebhookAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WebhookAttemptClient) DeleteOne(_m *WebhookAttempt) *WebhookAttemptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WebhookAttemptClient) DeleteOneID(id int64) *WebhookAttemptDeleteOne {
+	builder := c.Delete().Where(webhookattempt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WebhookAttemptDeleteOne{builder}
+}
+
+// Query returns a query builder for WebhookAttempt.
+func (c *WebhookAttemptClient) Query() *WebhookAttemptQuery {
+	return &WebhookAttemptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWebhookAttempt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WebhookAttempt entity by its id.
+func (c *WebhookAttemptClient) Get(ctx context.Context, id int64) (*WebhookAttempt, error) {
+	return c.Query().Where(webhookattempt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WebhookAttemptClient) GetX(ctx context.Context, id int64) *WebhookAttempt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WebhookAttempt.
+func (c *WebhookAttemptClient) QueryWorkspace(_m *WebhookAttempt) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookattempt.Table, webhookattempt.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, webhookattempt.WorkspaceTable, webhookattempt.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWebhookEndpoint queries the webhook_endpoint edge of a WebhookAttempt.
+func (c *WebhookAttemptClient) QueryWebhookEndpoint(_m *WebhookAttempt) *WebhookEndpointQuery {
+	query := (&WebhookEndpointClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookattempt.Table, webhookattempt.FieldID, id),
+			sqlgraph.To(webhookendpoint.Table, webhookendpoint.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, webhookattempt.WebhookEndpointTable, webhookattempt.WebhookEndpointColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WebhookAttemptClient) Hooks() []Hook {
+	return c.hooks.WebhookAttempt
+}
+
+// Interceptors returns the client interceptors.
+func (c *WebhookAttemptClient) Interceptors() []Interceptor {
+	return c.inters.WebhookAttempt
+}
+
+func (c *WebhookAttemptClient) mutate(ctx context.Context, m *WebhookAttemptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WebhookAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WebhookAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WebhookAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WebhookAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WebhookAttempt mutation op: %q", m.Op())
+	}
+}
+
 // WebhookEndpointClient is a client for the WebhookEndpoint schema.
 type WebhookEndpointClient struct {
 	config
@@ -17743,6 +17916,22 @@ func (c *WebhookEndpointClient) QueryWorkspace(_m *WebhookEndpoint) *WorkspaceQu
 			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, webhookendpoint.WorkspaceTable, webhookendpoint.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAttempts queries the attempts edge of a WebhookEndpoint.
+func (c *WebhookEndpointClient) QueryAttempts(_m *WebhookEndpoint) *WebhookAttemptQuery {
+	query := (&WebhookAttemptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
+			sqlgraph.To(webhookattempt.Table, webhookattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, webhookendpoint.AttemptsTable, webhookendpoint.AttemptsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -19216,6 +19405,22 @@ func (c *WorkspaceClient) QuerySendingDomainEnvelopes(_m *Workspace) *SendingDom
 	return query
 }
 
+// QueryWebhookAttempts queries the webhook_attempts edge of a Workspace.
+func (c *WorkspaceClient) QueryWebhookAttempts(_m *Workspace) *WebhookAttemptQuery {
+	query := (&WebhookAttemptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(webhookattempt.Table, webhookattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookAttemptsTable, workspace.WebhookAttemptsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryWebhookEndpointHealths queries the webhook_endpoint_healths edge of a Workspace.
 func (c *WorkspaceClient) QueryWebhookEndpointHealths(_m *Workspace) *WebhookEndpointHealthQuery {
 	query := (&WebhookEndpointHealthClient{config: c.config}).Query()
@@ -19445,8 +19650,8 @@ type (
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
 		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationAuthor,
@@ -19469,8 +19674,9 @@ type (
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
 		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
 		TestSendReceipt, TrackedLink, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

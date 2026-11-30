@@ -409,6 +409,11 @@ func WorkspacesWorkspaceIdSettingsWebhooks(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/webhooks").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsWebhooksWebhookId is the link of the app's page /workspaces/$workspaceId/settings/webhooks/$webhookId.
+func WorkspacesWorkspaceIdSettingsWebhooksWebhookId(workspaceId, webhookId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/webhooks/{webhookId}").Link(workspaceId, webhookId)
+}
+
 // WorkspacesWorkspaceIdSuppressions is the link of the app's page /workspaces/$workspaceId/suppressions.
 func WorkspacesWorkspaceIdSuppressions(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/suppressions").Link(workspaceId)

@@ -50,11 +50,13 @@ type WebhookEndpoint struct {
 type WebhookEndpointEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Attempts holds the value of the attempts edge.
+	Attempts []*WebhookAttempt `json:"attempts,omitempty"`
 	// Health holds the value of the health edge.
 	Health *WebhookEndpointHealth `json:"health,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -68,12 +70,21 @@ func (e WebhookEndpointEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// AttemptsOrErr returns the Attempts value or an error if the edge
+// was not loaded in eager-loading.
+func (e WebhookEndpointEdges) AttemptsOrErr() ([]*WebhookAttempt, error) {
+	if e.loadedTypes[1] {
+		return e.Attempts, nil
+	}
+	return nil, &NotLoadedError{edge: "attempts"}
+}
+
 // HealthOrErr returns the Health value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e WebhookEndpointEdges) HealthOrErr() (*WebhookEndpointHealth, error) {
 	if e.Health != nil {
 		return e.Health, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: webhookendpointhealth.Label}
 	}
 	return nil, &NotLoadedError{edge: "health"}
@@ -194,6 +205,11 @@ func (_m *WebhookEndpoint) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the WebhookEndpoint entity.
 func (_m *WebhookEndpoint) QueryWorkspace() *WorkspaceQuery {
 	return NewWebhookEndpointClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryAttempts queries the "attempts" edge of the WebhookEndpoint entity.
+func (_m *WebhookEndpoint) QueryAttempts() *WebhookAttemptQuery {
+	return NewWebhookEndpointClient(_m.config).QueryAttempts(_m)
 }
 
 // QueryHealth queries the "health" edge of the WebhookEndpoint entity.

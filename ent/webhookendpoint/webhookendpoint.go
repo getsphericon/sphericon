@@ -37,6 +37,8 @@ const (
 	FieldDisabledReason = "disabled_reason"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeAttempts holds the string denoting the attempts edge name in mutations.
+	EdgeAttempts = "attempts"
 	// EdgeHealth holds the string denoting the health edge name in mutations.
 	EdgeHealth = "health"
 	// Table holds the table name of the webhookendpoint in the database.
@@ -48,6 +50,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// AttemptsTable is the table that holds the attempts relation/edge.
+	AttemptsTable = "webhook_attempt"
+	// AttemptsInverseTable is the table name for the WebhookAttempt entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookattempt" package.
+	AttemptsInverseTable = "webhook_attempt"
+	// AttemptsColumn is the table column denoting the attempts relation/edge.
+	AttemptsColumn = "webhook_endpoint_id"
 	// HealthTable is the table that holds the health relation/edge.
 	HealthTable = "webhook_endpoint_health"
 	// HealthInverseTable is the table name for the WebhookEndpointHealth entity.
@@ -183,6 +192,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByAttemptsCount orders the results by attempts count.
+func ByAttemptsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAttemptsStep(), opts...)
+	}
+}
+
+// ByAttempts orders the results by attempts terms.
+func ByAttempts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAttemptsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByHealthField orders the results by health field.
 func ByHealthField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -194,6 +217,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WorkspaceInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+	)
+}
+func newAttemptsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AttemptsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AttemptsTable, AttemptsColumn),
 	)
 }
 func newHealthStep() *sqlgraph.Step {
@@ -210,6 +240,10 @@ const (
 	ReadsOf_HasWorkspace     = ""
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasAttempts      = "WebhookAttempt"
+	ReadsOf_HasAttemptsWith  = "WebhookAttempt"
+	ReadsOf_ByAttemptsCount  = "WebhookAttempt"
+	ReadsOf_ByAttempts       = "WebhookAttempt"
 	ReadsOf_HasHealth        = "WebhookEndpointHealth"
 	ReadsOf_HasHealthWith    = "WebhookEndpointHealth"
 	ReadsOf_ByHealthField    = "WebhookEndpointHealth"

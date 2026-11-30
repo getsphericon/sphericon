@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -127,7 +128,7 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 
 // TestSend delivers a sample event of the given type to the endpoint, signed as a real
 // delivery, and returns what the receiver answered. It is synchronous, works on a
-// disabled endpoint and never touches the failure state. It writes no row, so it is
+// disabled endpoint and never touches the failure state. Its delivery is also
 // recorded as an explicit Audit entry (webhook_endpoint.test).
 func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string) (TestResult, error) {
 	eventType = strings.TrimSpace(eventType)
@@ -150,25 +151,44 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventTyp
 	if err != nil {
 		return TestResult{}, err
 	}
-	rec := &statusRecorder{Doer: m.client}
-	sendErr := webhook.Send(ctx, rec, e.WebhookEndpoint.URL, e.Secret, eventType, deliveryID, body, m.now())
-	var res TestResult
-	delivery, delivered := errors.AsType[*webhook.DeliveryError](sendErr)
-	switch {
-	case sendErr == nil:
-		res = TestResult{Delivered: true, Status: rec.status}
-	case delivered:
-		res = TestResult{Kind: delivery.Kind, Status: delivery.Status}
-	default:
-		return TestResult{}, sendErr // an unusable secret, not a delivery outcome
-	}
-	if err := m.recordTest(ctx, s, e, eventType, res); err != nil {
+	res, err := m.send(ctx, e.WebhookEndpoint.URL, e.Secret, eventType, deliveryID, body)
+	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
-	return res, nil
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		if err := m.saveAttempt(ctx, ts, id, deliveryID, eventType, res); err != nil {
+			return err
+		}
+		return m.recordTest(ctx, ts, pub, e, eventType, res)
+	})
+	return res, err
 }
 
-func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, e Endpoint, eventType string, res TestResult) error {
+func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliveryID, eventType string, res TestResult) error {
+	create := s.WebhookAttempt().Create().SetWebhookEndpointID(id).SetDeliveryID(deliveryID).
+		SetEventType(eventType).SetCreatedAt(m.now())
+	if res.Status != 0 {
+		create.SetHTTPStatus(res.Status)
+	}
+	if res.Kind != "" {
+		create.SetErrorKind(res.Kind)
+	}
+	return create.Exec(ctx)
+}
+
+func (m *Module) send(ctx context.Context, destination, secret, eventType, deliveryID string, body []byte) (TestResult, error) {
+	rec := &statusRecorder{Doer: m.client}
+	err := webhook.Send(ctx, rec, destination, secret, eventType, deliveryID, body, m.now())
+	if err == nil {
+		return TestResult{Delivered: true, Status: rec.status}, nil
+	}
+	if delivery, ok := errors.AsType[*webhook.DeliveryError](err); ok {
+		return TestResult{Kind: delivery.Kind, Status: delivery.Status}, err
+	}
+	return TestResult{}, err
+}
+
+func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Endpoint, eventType string, res TestResult) error {
 	if k := s.Actor().Kind; k == "" || k == events.ActorIngest {
 		return nil
 	}
@@ -179,16 +199,14 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, e Endpoint, even
 	if res.Kind != "" {
 		diff["kind"] = string(res.Kind)
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(),
-			Actor:       s.Actor(),
-			Action:      events.ActionWebhookEndpointTest,
-			TargetType:  webhookendpoint.Label,
-			TargetID:    publicid.Encode(e.WebhookEndpoint.ID),
-			TargetName:  urlName(e.WebhookEndpoint.URL),
-			Diff:        diff,
-		})
+	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		WorkspaceID: s.WorkspaceID(),
+		Actor:       s.Actor(),
+		Action:      events.ActionWebhookEndpointTest,
+		TargetType:  webhookendpoint.Label,
+		TargetID:    publicid.Encode(e.WebhookEndpoint.ID),
+		TargetName:  urlName(e.WebhookEndpoint.URL),
+		Diff:        diff,
 	})
 }
 
@@ -344,4 +362,16 @@ func generateSecret() string {
 func validURL(raw string) bool {
 	u, err := url.Parse(raw)
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
+// GetWithRecentAttempts opens one endpoint with its latest requests in reverse insertion order.
+func (m *Module) GetWithRecentAttempts(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, error) {
+	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).WithHealth().
+		WithAttempts(func(q *ent.WebhookAttemptQuery) {
+			q.Order(ent.Desc(webhookattempt.FieldID)).Limit(100)
+		}).Only(ctx)
+	if err != nil {
+		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
+	}
+	return m.open(ctx, s, e)
 }

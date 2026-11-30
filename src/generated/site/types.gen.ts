@@ -11010,6 +11010,18 @@ export type SiteVerifyEmailResult = {
 };
 
 /**
+ * The outcome of one request, including a repeated or test delivery.
+ */
+export type SiteWebhookAttempt = {
+  id: EntityId;
+  deliveryId: string;
+  eventType: string;
+  createdAt: Timestamp;
+  httpStatus?: number;
+  errorKind?: WebhookErrorKind;
+};
+
+/**
  * Webhook endpoint resource used by the site UI
  */
 export type SiteWebhookEndpointResource = {
@@ -11049,6 +11061,10 @@ export type SiteWebhookEndpointResource = {
    * The revision of the state this answer shows (ADR 0119): an update names it
    */
   revision: Revision;
+  /**
+   * The latest 100 requests, newest first. Only included by the detail operation.
+   */
+  recentAttempts?: Array<SiteWebhookAttempt>;
   /**
    * Creation timestamp
    */

@@ -65,6 +65,16 @@ test('lists endpoints, showing all events and the enabled state', async () => {
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeInTheDocument()
 })
 
+test('opens the webhook detail from the row and offers a native link', async () => {
+  const record = endpoint()
+  worker.use(list([record]))
+  const { router, screen } = await renderWithRouter(<WebhooksSection workspaceId={WORKSPACE_ID} />)
+  const path = `/workspaces/${WORKSPACE_ID}/settings/webhooks/${record.id}`
+  await expect.element(screen.getByRole('link', { name: record.url })).toHaveAttribute('href', path)
+  await screen.getByText('All events', { exact: true }).click()
+  await expect.poll(() => router.state.location.pathname).toBe(path)
+})
+
 test('lists a failing endpoint with its last error', async () => {
   worker.use(
     list([

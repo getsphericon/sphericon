@@ -4089,6 +4089,26 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 	}
 	return siteapiWaitUntilTimeOfDay
 }
+func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) site.SiteWebhookAttempt {
+	var siteapiSiteWebhookAttempt site.SiteWebhookAttempt
+	if source != nil {
+		siteapiSiteWebhookAttempt.ID = site.EntityId((*source).ID)
+		siteapiSiteWebhookAttempt.DeliveryId = (*source).DeliveryID
+		siteapiSiteWebhookAttempt.EventType = (*source).EventType
+		siteapiSiteWebhookAttempt.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteWebhookAttempt.HttpStatus = optInt32((*source).HTTPStatus)
+		siteapiSiteWebhookAttempt.ErrorKind = optWebhookErrorKind(c, (*source).ErrorKind)
+	}
+	return siteapiSiteWebhookAttempt
+}
+func (c *ConverterImpl) WebhookAttemptsToResources(source []*ent.WebhookAttempt) []site.SiteWebhookAttempt {
+	var siteapiSiteWebhookAttemptList []site.SiteWebhookAttempt
+	siteapiSiteWebhookAttemptList = make([]site.SiteWebhookAttempt, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteWebhookAttemptList[i] = c.WebhookAttemptToResource(source[i])
+	}
+	return siteapiSiteWebhookAttemptList
+}
 func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) site.WebhookDisabledReason {
 	var siteapiWebhookDisabledReason site.WebhookDisabledReason
 	switch source {
@@ -4118,6 +4138,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source *ent.WebhookEndpoint) s
 		siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, (*source))
 		siteapiSiteWebhookEndpointResource.Revision = revision((*source).Revision)
+		// siteapiSiteWebhookEndpointResource.RecentAttempts: ignore
 		siteapiSiteWebhookEndpointResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteWebhookEndpointResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}

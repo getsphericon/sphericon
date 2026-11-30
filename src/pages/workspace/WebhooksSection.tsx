@@ -18,6 +18,7 @@ import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -48,6 +50,7 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
 import {
   AUDIT_ENTRY_EVENT,
@@ -57,7 +60,6 @@ import {
   SMS_ACTIONS,
   TELEGRAM_ACTIONS,
 } from '../../utils/systemEvents.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 
 // The domain events an endpoint can subscribe to. An empty selection means all customer
@@ -94,7 +96,7 @@ function useFailureSummary() {
 
 // WebhookStatus is the one status of an endpoint: Disabled wins over Failing, and the reason,
 // the time it was turned off and the failing deliveries open in the badge's popover.
-function WebhookStatus({ record }: { record: SiteWebhookEndpointResource }) {
+export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const failureSummary = useFailureSummary()
@@ -234,18 +236,37 @@ function WebhooksTable({
 }) {
   const { t } = useTranslation()
   const records = useSuspenseQuery(siteWebhooksListOptions({ path: { workspaceId } })).data.items
+  const navigate = useNavigate()
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
 
   return (
     <DataTable
       minHeight={records.length === 0 ? 200 : 0}
       withTableBorder
+      highlightOnHover
+      onRowClick={({ record, event }) => {
+        const target = event.target
+        if (
+          !(target instanceof Element) ||
+          !event.currentTarget.contains(target) ||
+          target.closest('a,button,[role="menuitem"],[role="dialog"]')
+        ) {
+          return
+        }
+        void navigate({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
+      }}
       records={records}
       idAccessor="id"
       columns={[
-        { accessor: 'url', title: t(($) => $.settings.webhooks.urlColumn) } satisfies FieldColumn<
-          (typeof records)[number]
-        >,
+        {
+          accessor: 'url',
+          title: t(($) => $.settings.webhooks.urlColumn),
+          render: (record) => (
+            <AnchorLink to={webhookRoute.to} params={{ workspaceId, webhookId: record.id }}>
+              {record.url}
+            </AnchorLink>
+          ),
+        },
         {
           accessor: 'eventTypes',
           title: t(($) => $.settings.webhooks.eventsLabel),

@@ -75,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 )
@@ -4368,6 +4369,52 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:         Kinds["WebhookAttempt"],
+			Name:         "WebhookAttempt",
+			Wrapper:      reflect.TypeFor[*WebhookAttemptScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WebhookAttempt.Query().Where(webhookattempt.WorkspaceID(ws)).Order(Asc(webhookattempt.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WebhookAttempt().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WebhookAttempt().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WebhookAttempt().Update().Where(webhookattempt.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WebhookAttempt().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WebhookAttempt().Delete().Where(webhookattempt.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.WebhookAttempt.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WebhookAttempt().Create()
+				b.SetWebhookEndpointID(remap("WebhookEndpoint", src.WebhookEndpointID))
+				b.SetDeliveryID(src.DeliveryID)
+				b.SetEventType(src.EventType)
+				if src.HTTPStatus != nil {
+					b.SetHTTPStatus(*src.HTTPStatus)
+				}
+				if src.ErrorKind != nil {
+					b.SetErrorKind(*src.ErrorKind)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:         Kinds["WebhookEndpoint"],
 			Name:         "WebhookEndpoint",
 			Wrapper:      reflect.TypeFor[*WebhookEndpointScoped](),
@@ -4418,6 +4465,12 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{
+				{
+					Name: "attempts", Target: "WebhookAttempt",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WebhookEndpoint().UpdateOneID(id).AddAttemptIDs(target).Exec(ctx)
+					},
+				},
 				{
 					Name: "health", Target: "WebhookEndpointHealth",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {

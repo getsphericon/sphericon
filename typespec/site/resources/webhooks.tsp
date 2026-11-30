@@ -5,6 +5,16 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** The outcome of one request, including a repeated or test delivery. */
+model SiteWebhookAttempt {
+  id: EntityId;
+  deliveryId: string;
+  eventType: string;
+  createdAt: Timestamp;
+  httpStatus?: int32;
+  errorKind?: WebhookErrorKind;
+}
+
 /** Webhook endpoint resource used by the site UI */
 @resource("webhooks")
 @segment("webhooks")
@@ -37,6 +47,9 @@ model SiteWebhookEndpointResource {
 
   /** The revision of the state this answer shows (ADR 0119): an update names it */
   revision: Revision;
+
+  /** The latest 100 requests, newest first. Only included by the detail operation. */
+  recentAttempts?: SiteWebhookAttempt[];
 
   /** Creation timestamp */
   createdAt: Timestamp;

@@ -5931,6 +5931,18 @@ export const zWebhookErrorKind = z.enum([
 ]);
 
 /**
+ * The outcome of one request, including a repeated or test delivery.
+ */
+export const zSiteWebhookAttempt = z.object({
+  id: zEntityId,
+  deliveryId: z.string(),
+  eventType: z.string(),
+  createdAt: zTimestamp,
+  httpStatus: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  errorKind: zWebhookErrorKind.exactOptional()
+});
+
+/**
  * The failure state of an endpoint that is currently failing; absent while it is healthy.
  */
 export const zWebhookFailure = z.object({
@@ -5954,6 +5966,7 @@ export const zSiteWebhookEndpointResource = z.object({
   disabledReason: zWebhookDisabledReason.exactOptional(),
   failure: zWebhookFailure.exactOptional(),
   revision: zRevision,
+  recentAttempts: z.array(zSiteWebhookAttempt).exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });

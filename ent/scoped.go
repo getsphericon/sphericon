@@ -84,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -89690,6 +89691,717 @@ const (
 	RoleOf_VisitorScopedUpdate_Exec   = RoleStep
 )
 
+// WebhookAttemptScoped reaches WebhookAttempt entities of one Workspace.
+type WebhookAttemptScoped struct{ s *Scoped }
+
+// WebhookAttempt returns the WebhookAttempt entities of the Workspace.
+func (s *Scoped) WebhookAttempt() *WebhookAttemptScoped { return &WebhookAttemptScoped{s: s} }
+
+const (
+	TypeOf_WebhookAttemptScoped             = TypeWrapper
+	EntityOf_WebhookAttemptScoped           = "WebhookAttempt"
+	RoleOf_Scoped_WebhookAttempt            = RoleNone
+	RoleOf_WebhookAttemptScoped_Query       = RoleRead
+	RoleOf_WebhookAttemptScoped_Get         = RoleRead
+	RoleOf_WebhookAttemptScoped_DeleteOneID = RoleStart
+	RoleOf_WebhookAttemptScoped_UpdateOneID = RoleStart
+	RoleOf_WebhookAttemptScoped_Delete      = RoleStart
+	RoleOf_WebhookAttemptScoped_Create      = RoleStart
+	RoleOf_WebhookAttemptScoped_CreateBulk  = RoleStart
+	RoleOf_WebhookAttemptScoped_Update      = RoleStart
+)
+
+// inWebhookAttempt confines predicates of WebhookAttempt rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWebhookAttempt(ps ...predicate.WebhookAttempt) []predicate.WebhookAttempt {
+	return append([]predicate.WebhookAttempt{webhookattempt.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WebhookAttempt query already confined to the Workspace.
+func (t *WebhookAttemptScoped) Query() *WebhookAttemptQuery {
+	return t.s.c.WebhookAttempt.Query().Where(t.s.inWebhookAttempt()...)
+}
+
+// Get returns the WebhookAttempt with the id; a row of another Workspace is not found.
+func (t *WebhookAttemptScoped) Get(ctx context.Context, id int64) (*WebhookAttempt, error) {
+	return t.Query().Where(webhookattempt.ID(id)).Only(ctx)
+}
+
+// writeWebhookAttempt runs a write of WebhookAttempt rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWebhookAttempt(ctx context.Context, verb string, where []predicate.WebhookAttempt, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookAttempt], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkWebhookAttempt verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkWebhookAttempt(ctx context.Context, ms ...*WebhookAttemptMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "webhook_endpoint", entity: "WebhookEndpoint", table: "webhook_endpoints", ids: refIDs(ms, (*WebhookAttemptMutation).WebhookEndpointIDs)},
+	)
+}
+
+// WebhookAttemptScopedDeleteOne deletes one WebhookAttempt: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WebhookAttemptScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WebhookAttempt
+}
+
+// DeleteOneID deletes the WebhookAttempt with the id; a row of another Workspace is not found.
+func (t *WebhookAttemptScoped) DeleteOneID(id int64) *WebhookAttemptScopedDeleteOne {
+	return &WebhookAttemptScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WebhookAttemptScopedDeleteOne) Where(ps ...predicate.WebhookAttempt) *WebhookAttemptScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookAttemptScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WebhookAttemptScopedDeleteOne     = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedDeleteOne_Where = RoleStep
+	RoleOf_WebhookAttemptScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WebhookAttemptScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWebhookAttempt(x.where...)
+	return x.s.writeWebhookAttempt(ctx, "delete", append([]predicate.WebhookAttempt{webhookattempt.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		return wrote[WebhookAttempt]{gone: true}, s.c.WebhookAttempt.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WebhookAttemptScopedDelete deletes the WebhookAttempt rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WebhookAttemptScopedDelete struct {
+	s     *Scoped
+	where []predicate.WebhookAttempt
+}
+
+// Delete deletes the WebhookAttempt entities of the Workspace that match the predicates.
+func (t *WebhookAttemptScoped) Delete() *WebhookAttemptScopedDelete {
+	return &WebhookAttemptScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookAttemptScopedDelete) Where(ps ...predicate.WebhookAttempt) *WebhookAttemptScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookAttemptScopedDelete       = TypeScopedDelete
+	EntityOf_WebhookAttemptScopedDelete     = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedDelete_Where = RoleStep
+	RoleOf_WebhookAttemptScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WebhookAttemptScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWebhookAttempt(x.where...)
+	var n int
+	err := x.s.writeWebhookAttempt(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		var err error
+		n, err = s.c.WebhookAttempt.Delete().Where(where...).Exec(ctx)
+		return wrote[WebhookAttempt]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WebhookAttemptScopedCreate creates a WebhookAttempt of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WebhookAttemptScopedCreate struct {
+	s   *Scoped
+	set []func(*WebhookAttemptCreate)
+}
+
+// Create starts a WebhookAttempt in the Workspace.
+func (t *WebhookAttemptScoped) Create() *WebhookAttemptScopedCreate {
+	return &WebhookAttemptScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *WebhookAttemptScopedCreate) raw(s *Scoped) *WebhookAttemptCreate {
+	b := s.c.WebhookAttempt.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *WebhookAttemptScopedCreate) build(ctx context.Context, s *Scoped) (*WebhookAttemptCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkWebhookAttempt(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WebhookAttemptScopedCreate) SetCreatedAt(v time.Time) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WebhookAttemptScopedCreate) SetNillableCreatedAt(v *time.Time) *WebhookAttemptScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookAttemptScopedCreate) SetUpdatedAt(v time.Time) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WebhookAttemptScopedCreate) SetNillableUpdatedAt(v *time.Time) *WebhookAttemptScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetWebhookEndpointID sets the "webhook_endpoint_id" field.
+func (x *WebhookAttemptScopedCreate) SetWebhookEndpointID(v int64) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetWebhookEndpointID(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetWebhookEndpointID = RoleStep
+
+// SetDeliveryID sets the "delivery_id" field.
+func (x *WebhookAttemptScopedCreate) SetDeliveryID(v string) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetDeliveryID(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetDeliveryID = RoleStep
+
+// SetEventType sets the "event_type" field.
+func (x *WebhookAttemptScopedCreate) SetEventType(v string) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetEventType(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetEventType = RoleStep
+
+// SetHTTPStatus sets the "http_status" field.
+func (x *WebhookAttemptScopedCreate) SetHTTPStatus(v int) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetHTTPStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetHTTPStatus = RoleStep
+
+// SetNillableHTTPStatus sets the "http_status" field if the given value is not nil.
+func (x *WebhookAttemptScopedCreate) SetNillableHTTPStatus(v *int) *WebhookAttemptScopedCreate {
+	if v != nil {
+		x.SetHTTPStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetNillableHTTPStatus = RoleStep
+
+// SetErrorKind sets the "error_kind" field.
+func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhook.ErrorKind) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetErrorKind(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetErrorKind = RoleStep
+
+// SetNillableErrorKind sets the "error_kind" field if the given value is not nil.
+func (x *WebhookAttemptScopedCreate) SetNillableErrorKind(v *webhook.ErrorKind) *WebhookAttemptScopedCreate {
+	if v != nil {
+		x.SetErrorKind(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetNillableErrorKind = RoleStep
+
+// SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
+func (x *WebhookAttemptScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetWebhookEndpoint(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetWebhookEndpoint = RoleStep
+
+const (
+	TypeOf_WebhookAttemptScopedCreate                        = TypeScopedCreate
+	EntityOf_WebhookAttemptScopedCreate                      = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedCreate_Save                   = RoleStep
+	RoleOf_WebhookAttemptScopedCreate_Exec                   = RoleStep
+	RoleOf_WebhookAttemptScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WebhookAttemptScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the WebhookAttempt.
+func (x *WebhookAttemptScopedCreate) Save(ctx context.Context) (*WebhookAttempt, error) {
+	var created *WebhookAttempt
+	err := x.s.writeWebhookAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		return wrote[WebhookAttempt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookAttemptScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WebhookAttemptScopedCreateBulk creates several WebhookAttempt entities of one Workspace at once.
+type WebhookAttemptScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WebhookAttemptScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WebhookAttemptScoped) CreateBulk(xs ...*WebhookAttemptScopedCreate) *WebhookAttemptScopedCreateBulk {
+	return &WebhookAttemptScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WebhookAttemptScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WebhookAttempt: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *WebhookAttemptScopedCreateBulk) build(ctx context.Context, s *Scoped) (*WebhookAttemptCreateBulk, error) {
+	builders := make([]*WebhookAttemptCreate, len(b.xs))
+	ms := make([]*WebhookAttemptMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkWebhookAttempt(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.WebhookAttempt.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the WebhookAttempt entities.
+func (b *WebhookAttemptScopedCreateBulk) Save(ctx context.Context) ([]*WebhookAttempt, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WebhookAttempt
+	err := b.s.writeWebhookAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		return wrote[WebhookAttempt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WebhookAttemptScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookAttemptScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WebhookAttemptScopedCreateBulk                 = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedCreateBulk_Save              = RoleStep
+	RoleOf_WebhookAttemptScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WebhookAttemptScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WebhookAttemptScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type WebhookAttemptScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WebhookAttemptScopedUpsert   = TypeScopedUpsert
+	EntityOf_WebhookAttemptScopedUpsert = "WebhookAttempt"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WebhookAttemptScopedUpsert) SetUpdatedAt(v time.Time) *WebhookAttemptScopedUpsert {
+	u.u.Set(webhookattempt.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WebhookAttemptScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WebhookAttemptScopedUpsert) UpdateUpdatedAt() *WebhookAttemptScopedUpsert {
+	u.u.SetExcluded(webhookattempt.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WebhookAttemptScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// WebhookAttemptScopedUpsertOne is the "upsert" of one WebhookAttempt: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WebhookAttemptScopedUpsertOne struct {
+	x        *WebhookAttemptScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WebhookAttemptUpsertOne)
+}
+
+const (
+	TypeOf_WebhookAttemptScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WebhookAttemptScopedUpsertOne               = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertOne_Update          = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WebhookAttemptScopedCreate) OnConflictColumns(columns ...string) *WebhookAttemptScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WebhookAttemptScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookAttemptScopedUpsertOne {
+	return &WebhookAttemptScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookAttemptScopedUpsertOne) UpdateNewValues() *WebhookAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookAttemptScopedUpsertOne) Ignore() *WebhookAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookAttemptScopedUpsertOne) DoNothing() *WebhookAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookAttemptScopedUpsertOne) Update(set func(*WebhookAttemptScopedUpsert)) *WebhookAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertOne) {
+		r.Update(func(s *WebhookAttemptUpsert) { set(&WebhookAttemptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *WebhookAttemptScopedUpsertOne) build(ctx context.Context, s *Scoped) (*WebhookAttemptUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *WebhookAttemptScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WebhookAttemptScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWebhookAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		return wrote[WebhookAttempt]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WebhookAttemptScopedUpsertBulk is the "upsert" of several WebhookAttempt entities.
+type WebhookAttemptScopedUpsertBulk struct {
+	b        *WebhookAttemptScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WebhookAttemptUpsertBulk)
+}
+
+const (
+	TypeOf_WebhookAttemptScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WebhookAttemptScopedUpsertBulk               = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WebhookAttemptScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WebhookAttemptScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookAttemptScopedUpsertBulk {
+	return &WebhookAttemptScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookAttemptScopedUpsertBulk) UpdateNewValues() *WebhookAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookAttemptScopedUpsertBulk) Ignore() *WebhookAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookAttemptScopedUpsertBulk) DoNothing() *WebhookAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookAttemptScopedUpsertBulk) Update(set func(*WebhookAttemptScopedUpsert)) *WebhookAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookAttemptUpsertBulk) {
+		r.Update(func(s *WebhookAttemptUpsert) { set(&WebhookAttemptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *WebhookAttemptScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWebhookAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WebhookAttempt]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WebhookAttemptScopedUpdateOne updates one WebhookAttempt. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WebhookAttemptScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WebhookAttempt
+	set   []func(*WebhookAttemptUpdateOne)
+}
+
+// UpdateOneID updates the WebhookAttempt with the id; a row of another Workspace is not found.
+func (t *WebhookAttemptScoped) UpdateOneID(id int64) *WebhookAttemptScopedUpdateOne {
+	return &WebhookAttemptScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WebhookAttemptScopedUpdateOne) Where(ps ...predicate.WebhookAttempt) *WebhookAttemptScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookAttemptScopedUpdateOne) SetUpdatedAt(v time.Time) *WebhookAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookAttemptUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the WebhookAttempt.
+func (x *WebhookAttemptScopedUpdateOne) Save(ctx context.Context) (*WebhookAttempt, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WebhookAttemptScopedUpdateOne) build(ctx context.Context, s *Scoped) (*WebhookAttemptUpdateOne, error) {
+	b := s.c.WebhookAttempt.UpdateOneID(x.id).Where(s.inWebhookAttempt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWebhookAttempt(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WebhookAttemptScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WebhookAttempt, error) {
+	where := x.s.inWebhookAttempt(x.where...)
+	var updated *WebhookAttempt
+	err := x.s.writeWebhookAttempt(ctx, verb, append([]predicate.WebhookAttempt{webhookattempt.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[WebhookAttempt]{rows: []*WebhookAttempt{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookAttemptScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookAttemptScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WebhookAttemptScopedUpdateOne     = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedUpdateOne_Where = RoleStep
+	RoleOf_WebhookAttemptScopedUpdateOne_Save  = RoleStep
+	RoleOf_WebhookAttemptScopedUpdateOne_Exec  = RoleStep
+)
+
+// WebhookAttemptScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WebhookAttemptScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WebhookAttempt
+	set   []func(*WebhookAttemptUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WebhookAttempt entities of the Workspace that match the predicates.
+func (t *WebhookAttemptScoped) Update() *WebhookAttemptScopedUpdate {
+	return &WebhookAttemptScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookAttemptScopedUpdate) Where(ps ...predicate.WebhookAttempt) *WebhookAttemptScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WebhookAttemptScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WebhookAttemptScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(webhookattempt.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WebhookAttemptUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookAttemptScopedUpdate) SetUpdatedAt(v time.Time) *WebhookAttemptScopedUpdate {
+	x.set = append(x.set, func(b *WebhookAttemptUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WebhookAttemptScopedUpdate) build(ctx context.Context, s *Scoped) (*WebhookAttemptUpdate, error) {
+	b := s.c.WebhookAttempt.Update().Where(s.inWebhookAttempt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWebhookAttempt(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *WebhookAttemptScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWebhookAttempt(x.where...)
+	var n int
+	err := x.s.writeWebhookAttempt(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WebhookAttempt]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[WebhookAttempt]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WebhookAttemptScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookAttemptScopedUpdate        = TypeScopedUpdate
+	EntityOf_WebhookAttemptScopedUpdate      = "WebhookAttempt"
+	RoleOf_WebhookAttemptScopedUpdate_Where  = RoleStep
+	RoleOf_WebhookAttemptScopedUpdate_Modify = RoleStep
+	RoleOf_WebhookAttemptScopedUpdate_Save   = RoleStep
+	RoleOf_WebhookAttemptScopedUpdate_Exec   = RoleStep
+)
+
 // WebhookEndpointScoped reaches WebhookEndpoint entities of one Workspace.
 type WebhookEndpointScoped struct{ s *Scoped }
 
@@ -89795,6 +90507,7 @@ func (s *Scoped) writeWebhookEndpoint(ctx context.Context, verb string, where []
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkWebhookEndpoint(ctx context.Context, ms ...*WebhookEndpointMutation) error {
 	return s.verifyRefs(ctx,
+		scopedRef{name: "attempts", entity: "WebhookAttempt", table: "webhook_attempt", ids: refIDs(ms, (*WebhookEndpointMutation).AttemptsIDs)},
 		scopedRef{name: "health", entity: "WebhookEndpointHealth", table: "webhook_endpoint_health", ids: refIDs(ms, (*WebhookEndpointMutation).HealthIDs)},
 	)
 }
@@ -90032,6 +90745,22 @@ func (x *WebhookEndpointScopedCreate) SetNillableDisabledReason(v *webhookendpoi
 }
 
 const RoleOf_WebhookEndpointScopedCreate_SetNillableDisabledReason = RoleStep
+
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (x *WebhookEndpointScopedCreate) AddAttemptIDs(ids ...int64) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.AddAttemptIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_AddAttemptIDs = RoleStep
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (x *WebhookEndpointScopedCreate) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.AddAttempts(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_AddAttempts = RoleStep
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedCreate) SetHealthID(id int64) *WebhookEndpointScopedCreate {
@@ -90804,6 +91533,46 @@ func (x *WebhookEndpointScopedUpdateOne) ClearDisabledReason() *WebhookEndpointS
 
 const RoleOf_WebhookEndpointScopedUpdateOne_ClearDisabledReason = RoleStep
 
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (x *WebhookEndpointScopedUpdateOne) AddAttemptIDs(ids ...int64) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.AddAttemptIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_AddAttemptIDs = RoleStep
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (x *WebhookEndpointScopedUpdateOne) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.AddAttempts(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_AddAttempts = RoleStep
+
+// ClearAttempts clears the "attempts" edges to the WebhookAttempt entity.
+func (x *WebhookEndpointScopedUpdateOne) ClearAttempts() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearAttempts() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearAttempts = RoleStep
+
+// RemoveAttemptIDs removes the "attempts" edge to WebhookAttempt entities by IDs.
+func (x *WebhookEndpointScopedUpdateOne) RemoveAttemptIDs(ids ...int64) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.RemoveAttemptIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_RemoveAttemptIDs = RoleStep
+
+// RemoveAttempts removes "attempts" edges to WebhookAttempt entities.
+func (x *WebhookEndpointScopedUpdateOne) RemoveAttempts(v ...*WebhookAttempt) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.RemoveAttempts(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_RemoveAttempts = RoleStep
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedUpdateOne) SetHealthID(id int64) *WebhookEndpointScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetHealthID(id) })
@@ -91089,6 +91858,46 @@ func (x *WebhookEndpointScopedUpdate) ClearDisabledReason() *WebhookEndpointScop
 }
 
 const RoleOf_WebhookEndpointScopedUpdate_ClearDisabledReason = RoleStep
+
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by IDs.
+func (x *WebhookEndpointScopedUpdate) AddAttemptIDs(ids ...int64) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.AddAttemptIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_AddAttemptIDs = RoleStep
+
+// AddAttempts adds the "attempts" edges to the WebhookAttempt entity.
+func (x *WebhookEndpointScopedUpdate) AddAttempts(v ...*WebhookAttempt) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.AddAttempts(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_AddAttempts = RoleStep
+
+// ClearAttempts clears the "attempts" edges to the WebhookAttempt entity.
+func (x *WebhookEndpointScopedUpdate) ClearAttempts() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearAttempts() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearAttempts = RoleStep
+
+// RemoveAttemptIDs removes the "attempts" edge to WebhookAttempt entities by IDs.
+func (x *WebhookEndpointScopedUpdate) RemoveAttemptIDs(ids ...int64) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.RemoveAttemptIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_RemoveAttemptIDs = RoleStep
+
+// RemoveAttempts removes "attempts" edges to WebhookAttempt entities.
+func (x *WebhookEndpointScopedUpdate) RemoveAttempts(v ...*WebhookAttempt) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.RemoveAttempts(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_RemoveAttempts = RoleStep
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedUpdate) SetHealthID(id int64) *WebhookEndpointScopedUpdate {
