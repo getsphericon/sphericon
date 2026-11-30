@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -2392,6 +2393,25 @@ func init() {
 	trackedlinkDescURL := trackedlinkFields[3].Descriptor()
 	// trackedlink.URLValidator is a validator for the "url" field. It is called by the builders before save.
 	trackedlink.URLValidator = trackedlinkDescURL.Validators[0].(func(string) error)
+	trackingattemptMixin := schema.TrackingAttempt{}.Mixin()
+	trackingattemptMixinFields0 := trackingattemptMixin[0].Fields()
+	_ = trackingattemptMixinFields0
+	trackingattemptFields := schema.TrackingAttempt{}.Fields()
+	_ = trackingattemptFields
+	// trackingattemptDescCreatedAt is the schema descriptor for created_at field.
+	trackingattemptDescCreatedAt := trackingattemptMixinFields0[0].Descriptor()
+	// trackingattempt.DefaultCreatedAt holds the default value on creation for the created_at field.
+	trackingattempt.DefaultCreatedAt = trackingattemptDescCreatedAt.Default.(func() time.Time)
+	// trackingattemptDescUpdatedAt is the schema descriptor for updated_at field.
+	trackingattemptDescUpdatedAt := trackingattemptMixinFields0[1].Descriptor()
+	// trackingattempt.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	trackingattempt.DefaultUpdatedAt = trackingattemptDescUpdatedAt.Default.(func() time.Time)
+	// trackingattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	trackingattempt.UpdateDefaultUpdatedAt = trackingattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// trackingattemptDescIdentityTokenPresent is the schema descriptor for identity_token_present field.
+	trackingattemptDescIdentityTokenPresent := trackingattemptFields[13].Descriptor()
+	// trackingattempt.DefaultIdentityTokenPresent holds the default value on creation for the identity_token_present field.
+	trackingattempt.DefaultIdentityTokenPresent = trackingattemptDescIdentityTokenPresent.Default.(bool)
 	trackingdomainMixin := schema.TrackingDomain{}.Mixin()
 	trackingdomainMixinFields0 := trackingdomainMixin[0].Fields()
 	_ = trackingdomainMixinFields0

@@ -28,8 +28,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -38,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations/confirmationsunchecked"
@@ -66,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -329,7 +329,7 @@ func (u *UseCase) steps() []step {
 		// anonymizes its system Events in place.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
 			return u.events.EraseSubject(ctx, s, eventsunchecked.Subject{
-				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.Destinations, VisitorIDs: t.VisitorIDs,
+				ContactID: t.ContactID, SubjectID: t.SubjectID, Phone: t.Phone, Addresses: t.Destinations, VisitorIDs: t.VisitorIDs,
 			})
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
@@ -442,11 +442,17 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 		if !known && err == nil {
 			known, err = s.TestSendReceipt().Query().Where(testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), id.Email))).Exist(ctx)
 		}
+		if !known && err == nil {
+			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)
+		}
 	case id.VisitorID != "":
 		t = &Target{VisitorIDs: []string{id.VisitorID}, SubjectID: id.VisitorID}
 		known, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID)).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.Event().Query().Where(event.VisitorID(id.VisitorID)).Exist(ctx)
+		}
+		if !known && err == nil {
+			known, err = s.TrackingAttempt().Query().Where(trackingattempt.VisitorID(id.VisitorID)).Exist(ctx)
 		}
 	}
 	if err != nil {

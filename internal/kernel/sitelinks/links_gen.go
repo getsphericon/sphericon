@@ -37,6 +37,11 @@ func AnalyticsOverview(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/overview").Link(workspaceId)
 }
 
+// AnalyticsRecentActivity is the link of GET /site/workspaces/{workspaceId}/analytics/recent-activity (SiteAnalytics_recentActivity).
+func AnalyticsRecentActivity(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/recent-activity").Link(workspaceId)
+}
+
 // AnalyticsRevenue is the link of GET /site/workspaces/{workspaceId}/analytics/revenue (SiteAnalytics_revenue).
 func AnalyticsRevenue(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/revenue").Link(workspaceId)
@@ -280,6 +285,11 @@ func LegalDocumentsGet(key string) applink.Link {
 // LegalDocumentsSignupItems is the link of GET /site/signup-items (SiteLegalDocuments_signupItems).
 func LegalDocumentsSignupItems() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/signup-items").Link()
+}
+
+// LiveEventsList is the link of GET /site/workspaces/{workspaceId}/live-events (SiteLiveEvents_list).
+func LiveEventsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/live-events").Link(workspaceId)
 }
 
 // MembershipsList is the link of GET /site/workspaces/{workspaceId}/memberships (SiteMemberships_list).

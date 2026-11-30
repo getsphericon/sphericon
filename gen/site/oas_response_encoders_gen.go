@@ -93,6 +93,19 @@ func encodeSiteAnalyticsOverviewResponse(response *SiteAnalyticsOverview, w http
 	return nil
 }
 
+func encodeSiteAnalyticsRecentActivityResponse(response *SiteRecentActivity, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAnalyticsRevenueResponse(response *SiteAnalyticsRevenue, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1778,6 +1791,19 @@ func encodeSiteLegalDocumentsGetResponse(response *SiteLegalDocument, w http.Res
 }
 
 func encodeSiteLegalDocumentsSignupItemsResponse(response *SiteSignupItemList, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteLiveEventsListResponse(response *SiteLiveEventsListOK, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

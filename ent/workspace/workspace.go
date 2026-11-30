@@ -105,6 +105,8 @@ const (
 	EdgeSegmentAuthors = "segment_authors"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
+	// EdgeTrackingAttempts holds the string denoting the tracking_attempts edge name in mutations.
+	EdgeTrackingAttempts = "tracking_attempts"
 	// EdgeEventJournalEntries holds the string denoting the event_journal_entries edge name in mutations.
 	EdgeEventJournalEntries = "event_journal_entries"
 	// EdgeOrders holds the string denoting the orders edge name in mutations.
@@ -297,6 +299,13 @@ const (
 	EventsInverseTable = "events"
 	// EventsColumn is the table column denoting the events relation/edge.
 	EventsColumn = "workspace_id"
+	// TrackingAttemptsTable is the table that holds the tracking_attempts relation/edge.
+	TrackingAttemptsTable = "tracking_attempts"
+	// TrackingAttemptsInverseTable is the table name for the TrackingAttempt entity.
+	// It exists in this package in order to avoid circular dependency with the "trackingattempt" package.
+	TrackingAttemptsInverseTable = "tracking_attempts"
+	// TrackingAttemptsColumn is the table column denoting the tracking_attempts relation/edge.
+	TrackingAttemptsColumn = "workspace_id"
 	// EventJournalEntriesTable is the table that holds the event_journal_entries relation/edge.
 	EventJournalEntriesTable = "event_journal_entries"
 	// EventJournalEntriesInverseTable is the table name for the EventJournalEntry entity.
@@ -1230,6 +1239,20 @@ func ByEventsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTrackingAttemptsCount orders the results by tracking_attempts count.
+func ByTrackingAttemptsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTrackingAttemptsStep(), opts...)
+	}
+}
+
+// ByTrackingAttempts orders the results by tracking_attempts terms.
+func ByTrackingAttempts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTrackingAttemptsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2219,6 +2242,13 @@ func newEventsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, EventsTable, EventsColumn),
 	)
 }
+func newTrackingAttemptsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TrackingAttemptsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TrackingAttemptsTable, TrackingAttemptsColumn),
+	)
+}
 func newEventJournalEntriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2724,6 +2754,10 @@ const (
 	ReadsOf_HasEventsWith                         = "Event"
 	ReadsOf_ByEventsCount                         = "Event"
 	ReadsOf_ByEvents                              = "Event"
+	ReadsOf_HasTrackingAttempts                   = "TrackingAttempt"
+	ReadsOf_HasTrackingAttemptsWith               = "TrackingAttempt"
+	ReadsOf_ByTrackingAttemptsCount               = "TrackingAttempt"
+	ReadsOf_ByTrackingAttempts                    = "TrackingAttempt"
 	ReadsOf_HasEventJournalEntries                = "EventJournalEntry"
 	ReadsOf_HasEventJournalEntriesWith            = "EventJournalEntry"
 	ReadsOf_ByEventJournalEntriesCount            = "EventJournalEntry"

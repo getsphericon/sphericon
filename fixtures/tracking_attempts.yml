@@ -1,0 +1,18 @@
+# A browser retry in Globex for scoped reads and Workspace erasure.
+- id: 901
+  workspace_id: 2
+  request_id: fixture-browser-retry
+  source: browser
+  action: page.view
+  outcome: duplicate
+  client_event_id: fixture-page-view
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1
+  workspace_id: 1
+  request_id: fixture-server-delivery
+  source: server
+  action: Order Completed
+  outcome: accepted
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

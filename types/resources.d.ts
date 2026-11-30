@@ -1762,6 +1762,19 @@ export default interface Resources {
     "lintWarnings": {
       "title": "{{count, number}} content warning" | "{{count, number}} content warnings"
     },
+    "liveEvents": {
+      "absent": "Absent",
+      "empty": "No tracking attempts in the last 24 hours",
+      "error": "Could not load tracking attempts",
+      "identifier": "Visitor, subject or client event ID",
+      "outcome": "Outcome",
+      "payload": "Submitted JSON",
+      "reason": "Reason",
+      "request": "Request ID",
+      "source": "Source",
+      "title": "Live Events",
+      "token": "Identity token"
+    },
     "login": {
       "codeLabel": "Authentication code",
       "emailLabel": "Email",
@@ -2133,6 +2146,12 @@ export default interface Resources {
       "nameLabel": "Property name",
       "open": "Insert event property",
       "sourceLabel": "Event"
+    },
+    "recentActivity": {
+      "contact": "Contact",
+      "day": "Report day",
+      "empty": "No contacts acted on this day",
+      "title": "Recent activity"
     },
     "remoteImages": {
       "hidden": "Images are hidden, so that opening this message tells no server it was read.",
@@ -2929,7 +2948,7 @@ export default interface Resources {
         "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
         "windowsTitle": "Sending windows"
       },
-      "testEventDescription": "Send a test event from your terminal, then watch it appear in the activity feed.",
+      "testEventDescription": "Send a test event from your terminal, then watch it appear in Live Events.",
       "testEventTitle": "Send a test event",
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
       "timezoneLabel": "Time zone",
@@ -2997,7 +3016,7 @@ export default interface Resources {
         "verifyError": "Could not check the host"
       },
       "trackingTitle": "Embed snippet",
-      "viewActivity": "Open activity feed",
+      "viewActivity": "Open Live Events",
       "webhooks": {
         "allEvents": "All events",
         "copySecret": "Copy secret",

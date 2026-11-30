@@ -2370,6 +2370,18 @@ func (c *ConverterImpl) LintFindingsToResource(source []emailrender.Finding) []s
 	}
 	return siteapiLintFindingList
 }
+func (c *ConverterImpl) LiveEventsListPage(source pagination.Page[*ent.TrackingAttempt]) *site.SiteLiveEventsListOK {
+	var siteapiSiteLiveEventsListOK site.SiteLiveEventsListOK
+	siteapiSiteLiveEventsListOK.Items = make([]site.SiteTrackingAttempt, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteLiveEventsListOK.Items[i] = c.TrackingAttempt(source.Items[i])
+	}
+	siteapiSiteLiveEventsListOK.Page = count(source.Page)
+	siteapiSiteLiveEventsListOK.PageSize = count(source.PageSize)
+	siteapiSiteLiveEventsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteLiveEventsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteLiveEventsListOK
+}
 func (c *ConverterImpl) MailFromRecordToResource(source sendingdomains.MailFromRecord) site.MailFromRecord {
 	var siteapiMailFromRecord site.MailFromRecord
 	siteapiMailFromRecord.Type = site.MailFromRecordType(source.Type)
@@ -2998,6 +3010,14 @@ func (c *ConverterImpl) PublicBrandToResource(source brandkits.Kit) site.SitePub
 	siteapiSitePublicBrand.ButtonRadius = count(source.ButtonRadius)
 	siteapiSitePublicBrand.LogoUrl = source.LogoURL
 	return siteapiSitePublicBrand
+}
+func (c *ConverterImpl) RecentActivityItems(source []analyticsreport.RecentActivityItem) []site.SiteRecentActivityItem {
+	var siteapiSiteRecentActivityItemList []site.SiteRecentActivityItem
+	siteapiSiteRecentActivityItemList = make([]site.SiteRecentActivityItem, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteRecentActivityItemList[i] = c.analyticsreportRecentActivityItemToSiteapiSiteRecentActivityItem(source[i])
+	}
+	return siteapiSiteRecentActivityItemList
 }
 func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) site.RemoveTagStep {
 	var siteapiRemoveTagStep site.RemoveTagStep
@@ -3942,6 +3962,22 @@ func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteApi
 	}
 	return siteapiSiteApiTokenResourceList
 }
+func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTrackingAttempt {
+	var siteapiSiteTrackingAttempt site.SiteTrackingAttempt
+	if source != nil {
+		siteapiSiteTrackingAttempt.ID = site.EntityId((*source).ID)
+		siteapiSiteTrackingAttempt.RequestId = (*source).RequestID
+		siteapiSiteTrackingAttempt.ReceivedAt = timestamp((*source).CreatedAt)
+		siteapiSiteTrackingAttempt.Source = site.SiteTrackingSource((*source).Source)
+		siteapiSiteTrackingAttempt.Action = (*source).Action
+		siteapiSiteTrackingAttempt.Outcome = site.SiteTrackingOutcome((*source).Outcome)
+		siteapiSiteTrackingAttempt.Reason = (*source).Reason
+		siteapiSiteTrackingAttempt.Payload = jsonObject((*source).Payload)
+		siteapiSiteTrackingAttempt.IdentityTokenPresent = (*source).IdentityTokenPresent
+		siteapiSiteTrackingAttempt.IdentityVerification = (*source).IdentityVerification
+	}
+	return siteapiSiteTrackingAttempt
+}
 func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role) site.TrackingDomainRole {
 	var siteapiTrackingDomainRole site.TrackingDomainRole
 	switch source {
@@ -4361,6 +4397,14 @@ func (c *ConverterImpl) analyticsreportPointToSiteapiSiteAnalyticsPoint(source a
 	siteapiSiteAnalyticsPoint.Clicked = count(source.Clicked)
 	siteapiSiteAnalyticsPoint.Untracked = count(source.Untracked)
 	return siteapiSiteAnalyticsPoint
+}
+func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActivityItem(source analyticsreport.RecentActivityItem) site.SiteRecentActivityItem {
+	var siteapiSiteRecentActivityItem site.SiteRecentActivityItem
+	siteapiSiteRecentActivityItem.ContactId = site.EntityId(source.ContactID)
+	siteapiSiteRecentActivityItem.ContactLabel = source.ContactLabel
+	siteapiSiteRecentActivityItem.Action = source.Action
+	siteapiSiteRecentActivityItem.OccurredAt = timestamp(source.OccurredAt)
+	return siteapiSiteRecentActivityItem
 }
 func (c *ConverterImpl) analyticsreportSendingToSiteapiSiteAnalyticsSending(source analyticsreport.Sending) site.SiteAnalyticsSending {
 	var siteapiSiteAnalyticsSending site.SiteAnalyticsSending
