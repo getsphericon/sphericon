@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -147,6 +149,48 @@ func init() {
 	apitokenDescScopes := apitokenFields[4].Descriptor()
 	// apitoken.DefaultScopes holds the default value on creation for the scopes field.
 	apitoken.DefaultScopes = apitokenDescScopes.Default.([]string)
+	attentionbaselineMixin := schema.AttentionBaseline{}.Mixin()
+	attentionbaselineMixinFields0 := attentionbaselineMixin[0].Fields()
+	_ = attentionbaselineMixinFields0
+	attentionbaselineFields := schema.AttentionBaseline{}.Fields()
+	_ = attentionbaselineFields
+	// attentionbaselineDescCreatedAt is the schema descriptor for created_at field.
+	attentionbaselineDescCreatedAt := attentionbaselineMixinFields0[0].Descriptor()
+	// attentionbaseline.DefaultCreatedAt holds the default value on creation for the created_at field.
+	attentionbaseline.DefaultCreatedAt = attentionbaselineDescCreatedAt.Default.(func() time.Time)
+	// attentionbaselineDescUpdatedAt is the schema descriptor for updated_at field.
+	attentionbaselineDescUpdatedAt := attentionbaselineMixinFields0[1].Descriptor()
+	// attentionbaseline.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	attentionbaseline.DefaultUpdatedAt = attentionbaselineDescUpdatedAt.Default.(func() time.Time)
+	// attentionbaseline.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	attentionbaseline.UpdateDefaultUpdatedAt = attentionbaselineDescUpdatedAt.UpdateDefault.(func() time.Time)
+	attentionitemMixin := schema.AttentionItem{}.Mixin()
+	attentionitemMixinFields0 := attentionitemMixin[0].Fields()
+	_ = attentionitemMixinFields0
+	attentionitemFields := schema.AttentionItem{}.Fields()
+	_ = attentionitemFields
+	// attentionitemDescCreatedAt is the schema descriptor for created_at field.
+	attentionitemDescCreatedAt := attentionitemMixinFields0[0].Descriptor()
+	// attentionitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	attentionitem.DefaultCreatedAt = attentionitemDescCreatedAt.Default.(func() time.Time)
+	// attentionitemDescUpdatedAt is the schema descriptor for updated_at field.
+	attentionitemDescUpdatedAt := attentionitemMixinFields0[1].Descriptor()
+	// attentionitem.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	attentionitem.DefaultUpdatedAt = attentionitemDescUpdatedAt.Default.(func() time.Time)
+	// attentionitem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	attentionitem.UpdateDefaultUpdatedAt = attentionitemDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// attentionitemDescKind is the schema descriptor for kind field.
+	attentionitemDescKind := attentionitemFields[1].Descriptor()
+	// attentionitem.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	attentionitem.KindValidator = attentionitemDescKind.Validators[0].(func(string) error)
+	// attentionitemDescObjectType is the schema descriptor for object_type field.
+	attentionitemDescObjectType := attentionitemFields[2].Descriptor()
+	// attentionitem.ObjectTypeValidator is a validator for the "object_type" field. It is called by the builders before save.
+	attentionitem.ObjectTypeValidator = attentionitemDescObjectType.Validators[0].(func(string) error)
+	// attentionitemDescObjectID is the schema descriptor for object_id field.
+	attentionitemDescObjectID := attentionitemFields[3].Descriptor()
+	// attentionitem.ObjectIDValidator is a validator for the "object_id" field. It is called by the builders before save.
+	attentionitem.ObjectIDValidator = attentionitemDescObjectID.Validators[0].(func(string) error)
 	auditentryMixin := schema.AuditEntry{}.Mixin()
 	auditentryMixinFields0 := auditentryMixin[0].Fields()
 	_ = auditentryMixinFields0

@@ -1,0 +1,143 @@
+package webhookendpoints_test
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
+	r := newRecording(t)
+	ctx := t.Context()
+	e := r.endpoint()
+	for _, step := range []struct {
+		filter  []string
+		enabled bool
+		wants   bool
+	}{
+		{nil, true, false},
+		{[]string{"needs_attention.opened"}, true, true},
+		{[]string{"needs_attention.resolved"}, true, true},
+		{[]string{"needs_attention.resolved"}, false, false},
+		{[]string{"contact.created"}, true, false},
+	} {
+		updated, err := r.mod.Update(ctx, r.scope(), e.ID, webhookendpoints.UpdateInput{
+			Revision: e.Revision, Enabled: patch.Set(step.enabled), EventTypes: patch.Set(step.filter),
+		})
+		require.NoError(t, err)
+		e = updated.WebhookEndpoint
+		subscribed, err := r.mod.SubscribesToAttention(ctx, r.scope())
+		require.NoError(t, err)
+		assert.Equal(t, step.wants, subscribed)
+	}
+}
+
+// startAttention records the fixture's lost Sending domain as the silent first observation.
+func (r *recording) startAttention() {
+	r.t.Helper()
+	e := r.endpoint()
+	_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
+		Revision: e.Revision, EventTypes: patch.Set([]string{}),
+	})
+	require.NoError(r.t, err)
+	e = r.endpoint()
+	_, err = r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
+		Revision: e.Revision, EventTypes: patch.Set([]string{"needs_attention.resolved"}),
+	})
+	require.NoError(r.t, err)
+	r.observeAttention(events.AttentionChange{
+		WorkspaceID: fixtures.AcmeID, Kind: "sendingDomainVerificationLost", ObjectType: "sendingDomain", ObjectID: publicid.Encode(fixtures.SendingDomainLostID),
+	})
+}
+
+func (r *recording) subscribeToAttention() {
+	r.t.Helper()
+	_, err := r.mod.Create(r.t.Context(), r.scope(), webhookendpoints.CreateInput{
+		URL: "https://hooks.example.com/attention", EventTypes: []string{"needs_attention.resolved"},
+	})
+	require.NoError(r.t, err)
+}
+
+func (r *recording) observeAttention(blocked ...events.AttentionChange) {
+	r.t.Helper()
+	ctx := r.t.Context()
+	require.NoError(r.t, r.env.Bus.WithinWorkspaceLockTx(ctx, r.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		return r.mod.RecordAttention(ctx, l, blocked)
+	}))
+}
+
+// Lose and restore a subscription between ticks. Only an uninterrupted subscription should
+// report the resolution of a previously observed blocked item.
+func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lose func(*recording) error
+	}{
+		{"filter replaced", func(r *recording) error {
+			e := r.endpoint()
+			_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
+				Revision: e.Revision, EventTypes: patch.Set([]string{"contact.created"}),
+			})
+			return err
+		}},
+		{"disabled by owner", func(r *recording) error {
+			e := r.endpoint()
+			_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
+				Revision: e.Revision, Enabled: patch.Set(false),
+			})
+			return err
+		}},
+		{"disabled after HTTP 410", func(r *recording) error {
+			return r.mod.RecordDelivery(r.t.Context(), r.scope(), r.endpoint(), status(http.StatusGone))
+		}},
+		{"last endpoint deleted", func(r *recording) error {
+			return r.mod.Delete(r.t.Context(), r.scope(), r.endpoint().ID)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := newRecording(t)
+			r.startAttention()
+			require.NoError(t, tc.lose(r))
+			r.subscribeToAttention()
+			r.observeAttention()
+			assert.Empty(t, testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved))
+		})
+	}
+}
+
+func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
+	r := newRecording(t)
+	r.startAttention()
+	r.subscribeToAttention()
+	require.NoError(t, r.mod.Delete(t.Context(), r.scope(), r.endpoint().ID))
+	r.observeAttention()
+	changes := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
+	require.Len(t, changes, 1)
+	assert.Equal(t, publicid.Encode(fixtures.SendingDomainLostID), changes[0].ObjectID)
+}
+
+func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	mod := testhelper.Module[*webhookendpoints.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	e, err := mod.Get(t.Context(), s, fixtures.WebhookCodebasicsID)
+	require.NoError(t, err)
+	e, err = mod.Update(t.Context(), s, e.WebhookEndpoint.ID, webhookendpoints.UpdateInput{
+		Revision: e.WebhookEndpoint.Revision, EventTypes: patch.Set([]string{"needs_attention.opened"}),
+	})
+	require.NoError(t, err)
+	require.NoError(t, env.RunBesideKey(t, postgres.WorkspaceKey("workspace", fixtures.AcmeID), func() error {
+		return mod.RecordDelivery(t.Context(), s, e.WebhookEndpoint, nil)
+	}))
+}

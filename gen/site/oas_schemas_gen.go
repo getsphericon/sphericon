@@ -13439,7 +13439,8 @@ func (s *CreateTemplateInput) SetDoc(val OptEditorDocument) {
 type CreateWebhookInput struct {
 	// Destination URL (absolute http or https).
 	URL string `json:"url"`
-	// Event names to receive; empty or absent means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
@@ -46142,7 +46143,8 @@ type SiteWebhookEndpointResource struct {
 	// HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature
 	// headers, the Standard Webhooks scheme).
 	Secret string `json:"secret"`
-	// Event names this endpoint receives; empty means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
@@ -51722,7 +51724,8 @@ type UpdateWebhookInput struct {
 	Revision Revision `json:"revision"`
 	// Destination URL (absolute http or https).
 	URL OptString `json:"url"`
-	// Event names to receive; empty means all events.
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries.
 	Enabled OptBool `json:"enabled"`

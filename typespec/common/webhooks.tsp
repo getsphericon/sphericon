@@ -7,7 +7,8 @@ model CreateWebhookInput {
   /** Destination URL (absolute http or https) */
   url: string;
 
-  /** Event names to receive; empty or absent means all events */
+  /** Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
   eventTypes?: string[];
 
   /** Whether the endpoint receives deliveries (default true) */
@@ -22,7 +23,8 @@ model UpdateWebhookInput {
   /** Destination URL (absolute http or https) */
   url?: string;
 
-  /** Event names to receive; empty means all events */
+  /** Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
   eventTypes?: string[];
 
   /** Whether the endpoint receives deliveries */

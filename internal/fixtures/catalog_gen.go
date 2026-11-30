@@ -4887,6 +4887,10 @@ const (
 	WebhookCodebasicsID = 100
 	// WebhookCodebasicsURL is from fixtures/webhook_endpoints.
 	WebhookCodebasicsURL = "https://codebasics.dev/webhooks/sphericon"
+	// WebhookGlobexAttentionID is from fixtures/webhook_endpoints.
+	WebhookGlobexAttentionID = 901
+	// WebhookGlobexAttentionURL is from fixtures/webhook_endpoints.
+	WebhookGlobexAttentionURL = "https://globex.example/attention"
 	// WebhookGlobexID is from fixtures/webhook_endpoints.
 	WebhookGlobexID = 900
 	// WebhookGlobexURL is from fixtures/webhook_endpoints.

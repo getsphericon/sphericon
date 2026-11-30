@@ -2948,6 +2948,52 @@ func HasRuleFiringsWith(preds ...predicate.RuleFiring) predicate.Workspace {
 	})
 }
 
+// HasAttentionItems applies the HasEdge predicate on the "attention_items" edge.
+func HasAttentionItems() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AttentionItemsTable, AttentionItemsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAttentionItemsWith applies the HasEdge predicate on the "attention_items" edge with a given conditions (other predicates).
+func HasAttentionItemsWith(preds ...predicate.AttentionItem) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAttentionItemsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAttentionBaselines applies the HasEdge predicate on the "attention_baselines" edge.
+func HasAttentionBaselines() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AttentionBaselinesTable, AttentionBaselinesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAttentionBaselinesWith applies the HasEdge predicate on the "attention_baselines" edge with a given conditions (other predicates).
+func HasAttentionBaselinesWith(preds ...predicate.AttentionBaseline) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAttentionBaselinesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasWebhookEndpoints applies the HasEdge predicate on the "webhook_endpoints" edge.
 func HasWebhookEndpoints() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

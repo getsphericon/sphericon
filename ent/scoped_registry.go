@@ -7,6 +7,8 @@ import (
 	"reflect"
 
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
@@ -183,6 +185,84 @@ func ScopedEntities() []*ScopedEntity {
 				if src.OauthClientID != nil {
 					b.SetOauthClientID(*src.OauthClientID)
 				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["AttentionBaseline"],
+			Name:         "AttentionBaseline",
+			Wrapper:      reflect.TypeFor[*AttentionBaselineScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AttentionBaseline.Query().Where(attentionbaseline.WorkspaceID(ws)).Order(Asc(attentionbaseline.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AttentionBaseline().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AttentionBaseline().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AttentionBaseline().Update().Where(attentionbaseline.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AttentionBaseline().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AttentionBaseline().Delete().Where(attentionbaseline.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				_, err := s.c.AttentionBaseline.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AttentionBaseline().Create()
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["AttentionItem"],
+			Name:         "AttentionItem",
+			Wrapper:      reflect.TypeFor[*AttentionItemScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AttentionItem.Query().Where(attentionitem.WorkspaceID(ws)).Order(Asc(attentionitem.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AttentionItem().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AttentionItem().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AttentionItem().Update().Where(attentionitem.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AttentionItem().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AttentionItem().Delete().Where(attentionitem.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.AttentionItem.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AttentionItem().Create()
+				b.SetKind(src.Kind)
+				b.SetObjectType(src.ObjectType)
+				b.SetObjectID(src.ObjectID)
+				b.SetStartedAt(src.StartedAt)
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

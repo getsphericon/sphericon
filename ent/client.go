@@ -16,6 +16,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -128,6 +130,10 @@ type Client struct {
 	Schema *migrate.Schema
 	// ApiToken is the client for interacting with the ApiToken builders.
 	ApiToken *ApiTokenClient
+	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
+	AttentionBaseline *AttentionBaselineClient
+	// AttentionItem is the client for interacting with the AttentionItem builders.
+	AttentionItem *AttentionItemClient
 	// AuditEntry is the client for interacting with the AuditEntry builders.
 	AuditEntry *AuditEntryClient
 	// AuthAttempt is the client for interacting with the AuthAttempt builders.
@@ -342,6 +348,8 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.ApiToken = NewApiTokenClient(c.config)
+	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
+	c.AttentionItem = NewAttentionItemClient(c.config)
 	c.AuditEntry = NewAuditEntryClient(c.config)
 	c.AuthAttempt = NewAuthAttemptClient(c.config)
 	c.Automation = NewAutomationClient(c.config)
@@ -536,6 +544,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                           ctx,
 		config:                        cfg,
 		ApiToken:                      NewApiTokenClient(cfg),
+		AttentionBaseline:             NewAttentionBaselineClient(cfg),
+		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
 		AuthAttempt:                   NewAuthAttemptClient(cfg),
 		Automation:                    NewAutomationClient(cfg),
@@ -657,6 +667,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                           ctx,
 		config:                        cfg,
 		ApiToken:                      NewApiTokenClient(cfg),
+		AttentionBaseline:             NewAttentionBaselineClient(cfg),
+		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
 		AuthAttempt:                   NewAuthAttemptClient(cfg),
 		Automation:                    NewAutomationClient(cfg),
@@ -787,15 +799,15 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.ApiToken, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
-		c.AutomationFigure, c.AutomationOccurrenceCursor, c.AutomationRun,
-		c.AutomationSkippedEntry, c.AutomationStepRecord, c.AutomationVersion,
-		c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure,
-		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.Automation, c.AutomationAuthor, c.AutomationFigure,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastRecipient,
+		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
@@ -821,15 +833,15 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.ApiToken, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
-		c.AutomationFigure, c.AutomationOccurrenceCursor, c.AutomationRun,
-		c.AutomationSkippedEntry, c.AutomationStepRecord, c.AutomationVersion,
-		c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure,
-		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.Automation, c.AutomationAuthor, c.AutomationFigure,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastRecipient,
+		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
@@ -856,6 +868,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *ApiTokenMutation:
 		return c.ApiToken.mutate(ctx, m)
+	case *AttentionBaselineMutation:
+		return c.AttentionBaseline.mutate(ctx, m)
+	case *AttentionItemMutation:
+		return c.AttentionItem.mutate(ctx, m)
 	case *AuditEntryMutation:
 		return c.AuditEntry.mutate(ctx, m)
 	case *AuthAttemptMutation:
@@ -1241,6 +1257,304 @@ func (c *ApiTokenClient) mutate(ctx context.Context, m *ApiTokenMutation) (Value
 		return (&ApiTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ApiToken mutation op: %q", m.Op())
+	}
+}
+
+// AttentionBaselineClient is a client for the AttentionBaseline schema.
+type AttentionBaselineClient struct {
+	config
+}
+
+// NewAttentionBaselineClient returns a client for the AttentionBaseline from the given config.
+func NewAttentionBaselineClient(c config) *AttentionBaselineClient {
+	return &AttentionBaselineClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `attentionbaseline.Hooks(f(g(h())))`.
+func (c *AttentionBaselineClient) Use(hooks ...Hook) {
+	c.hooks.AttentionBaseline = append(c.hooks.AttentionBaseline, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `attentionbaseline.Intercept(f(g(h())))`.
+func (c *AttentionBaselineClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AttentionBaseline = append(c.inters.AttentionBaseline, interceptors...)
+}
+
+// Create returns a builder for creating a AttentionBaseline entity.
+func (c *AttentionBaselineClient) Create() *AttentionBaselineCreate {
+	mutation := newAttentionBaselineMutation(c.config, OpCreate)
+	return &AttentionBaselineCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AttentionBaseline entities.
+func (c *AttentionBaselineClient) CreateBulk(builders ...*AttentionBaselineCreate) *AttentionBaselineCreateBulk {
+	return &AttentionBaselineCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AttentionBaselineClient) MapCreateBulk(slice any, setFunc func(*AttentionBaselineCreate, int)) *AttentionBaselineCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AttentionBaselineCreateBulk{err: fmt.Errorf("calling to AttentionBaselineClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AttentionBaselineCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AttentionBaselineCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AttentionBaseline.
+func (c *AttentionBaselineClient) Update() *AttentionBaselineUpdate {
+	mutation := newAttentionBaselineMutation(c.config, OpUpdate)
+	return &AttentionBaselineUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AttentionBaselineClient) UpdateOne(_m *AttentionBaseline) *AttentionBaselineUpdateOne {
+	mutation := newAttentionBaselineMutation(c.config, OpUpdateOne, withAttentionBaseline(_m))
+	return &AttentionBaselineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AttentionBaselineClient) UpdateOneID(id int64) *AttentionBaselineUpdateOne {
+	mutation := newAttentionBaselineMutation(c.config, OpUpdateOne, withAttentionBaselineID(id))
+	return &AttentionBaselineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AttentionBaseline.
+func (c *AttentionBaselineClient) Delete() *AttentionBaselineDelete {
+	mutation := newAttentionBaselineMutation(c.config, OpDelete)
+	return &AttentionBaselineDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AttentionBaselineClient) DeleteOne(_m *AttentionBaseline) *AttentionBaselineDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AttentionBaselineClient) DeleteOneID(id int64) *AttentionBaselineDeleteOne {
+	builder := c.Delete().Where(attentionbaseline.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AttentionBaselineDeleteOne{builder}
+}
+
+// Query returns a query builder for AttentionBaseline.
+func (c *AttentionBaselineClient) Query() *AttentionBaselineQuery {
+	return &AttentionBaselineQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAttentionBaseline},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AttentionBaseline entity by its id.
+func (c *AttentionBaselineClient) Get(ctx context.Context, id int64) (*AttentionBaseline, error) {
+	return c.Query().Where(attentionbaseline.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AttentionBaselineClient) GetX(ctx context.Context, id int64) *AttentionBaseline {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AttentionBaseline.
+func (c *AttentionBaselineClient) QueryWorkspace(_m *AttentionBaseline) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(attentionbaseline.Table, attentionbaseline.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, attentionbaseline.WorkspaceTable, attentionbaseline.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AttentionBaselineClient) Hooks() []Hook {
+	return c.hooks.AttentionBaseline
+}
+
+// Interceptors returns the client interceptors.
+func (c *AttentionBaselineClient) Interceptors() []Interceptor {
+	return c.inters.AttentionBaseline
+}
+
+func (c *AttentionBaselineClient) mutate(ctx context.Context, m *AttentionBaselineMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AttentionBaselineCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AttentionBaselineUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AttentionBaselineUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AttentionBaselineDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AttentionBaseline mutation op: %q", m.Op())
+	}
+}
+
+// AttentionItemClient is a client for the AttentionItem schema.
+type AttentionItemClient struct {
+	config
+}
+
+// NewAttentionItemClient returns a client for the AttentionItem from the given config.
+func NewAttentionItemClient(c config) *AttentionItemClient {
+	return &AttentionItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `attentionitem.Hooks(f(g(h())))`.
+func (c *AttentionItemClient) Use(hooks ...Hook) {
+	c.hooks.AttentionItem = append(c.hooks.AttentionItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `attentionitem.Intercept(f(g(h())))`.
+func (c *AttentionItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AttentionItem = append(c.inters.AttentionItem, interceptors...)
+}
+
+// Create returns a builder for creating a AttentionItem entity.
+func (c *AttentionItemClient) Create() *AttentionItemCreate {
+	mutation := newAttentionItemMutation(c.config, OpCreate)
+	return &AttentionItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AttentionItem entities.
+func (c *AttentionItemClient) CreateBulk(builders ...*AttentionItemCreate) *AttentionItemCreateBulk {
+	return &AttentionItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AttentionItemClient) MapCreateBulk(slice any, setFunc func(*AttentionItemCreate, int)) *AttentionItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AttentionItemCreateBulk{err: fmt.Errorf("calling to AttentionItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AttentionItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AttentionItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AttentionItem.
+func (c *AttentionItemClient) Update() *AttentionItemUpdate {
+	mutation := newAttentionItemMutation(c.config, OpUpdate)
+	return &AttentionItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AttentionItemClient) UpdateOne(_m *AttentionItem) *AttentionItemUpdateOne {
+	mutation := newAttentionItemMutation(c.config, OpUpdateOne, withAttentionItem(_m))
+	return &AttentionItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AttentionItemClient) UpdateOneID(id int64) *AttentionItemUpdateOne {
+	mutation := newAttentionItemMutation(c.config, OpUpdateOne, withAttentionItemID(id))
+	return &AttentionItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AttentionItem.
+func (c *AttentionItemClient) Delete() *AttentionItemDelete {
+	mutation := newAttentionItemMutation(c.config, OpDelete)
+	return &AttentionItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AttentionItemClient) DeleteOne(_m *AttentionItem) *AttentionItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AttentionItemClient) DeleteOneID(id int64) *AttentionItemDeleteOne {
+	builder := c.Delete().Where(attentionitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AttentionItemDeleteOne{builder}
+}
+
+// Query returns a query builder for AttentionItem.
+func (c *AttentionItemClient) Query() *AttentionItemQuery {
+	return &AttentionItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAttentionItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AttentionItem entity by its id.
+func (c *AttentionItemClient) Get(ctx context.Context, id int64) (*AttentionItem, error) {
+	return c.Query().Where(attentionitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AttentionItemClient) GetX(ctx context.Context, id int64) *AttentionItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AttentionItem.
+func (c *AttentionItemClient) QueryWorkspace(_m *AttentionItem) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(attentionitem.Table, attentionitem.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, attentionitem.WorkspaceTable, attentionitem.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AttentionItemClient) Hooks() []Hook {
+	return c.hooks.AttentionItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *AttentionItemClient) Interceptors() []Interceptor {
+	return c.inters.AttentionItem
+}
+
+func (c *AttentionItemClient) mutate(ctx context.Context, m *AttentionItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AttentionItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AttentionItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AttentionItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AttentionItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AttentionItem mutation op: %q", m.Op())
 	}
 }
 
@@ -19149,6 +19463,38 @@ func (c *WorkspaceClient) QueryRuleFirings(_m *Workspace) *RuleFiringQuery {
 	return query
 }
 
+// QueryAttentionItems queries the attention_items edge of a Workspace.
+func (c *WorkspaceClient) QueryAttentionItems(_m *Workspace) *AttentionItemQuery {
+	query := (&AttentionItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(attentionitem.Table, attentionitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AttentionItemsTable, workspace.AttentionItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAttentionBaselines queries the attention_baselines edge of a Workspace.
+func (c *WorkspaceClient) QueryAttentionBaselines(_m *Workspace) *AttentionBaselineQuery {
+	query := (&AttentionBaselineClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(attentionbaseline.Table, attentionbaseline.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AttentionBaselinesTable, workspace.AttentionBaselinesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryWebhookEndpoints queries the webhook_endpoints edge of a Workspace.
 func (c *WorkspaceClient) QueryWebhookEndpoints(_m *Workspace) *WebhookEndpointQuery {
 	query := (&WebhookEndpointClient{config: c.config}).Query()
@@ -19630,8 +19976,8 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationAuthor,
-		AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
+		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		AutomationAuthor, AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastFigure, BroadcastRecipient,
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
@@ -19654,8 +20000,8 @@ type (
 		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		ApiToken, AuditEntry, AuthAttempt, Automation, AutomationAuthor,
-		AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
+		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		AutomationAuthor, AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastFigure, BroadcastRecipient,
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,

@@ -78,7 +78,9 @@ the lock does not compile:
   default (`integrations.clearDefault`), which moves every send that names no Integration.
 
 `integrations.Create` takes the lock for a new default; `integrations.Update` always does, since a
-new config may change the From its sends go out with. A Tracking domain's moves take the lock to
+new config may change the From its sends go out with. Needs attention observations and changes to Webhook endpoint subscriptions hold the lock so losing
+the last subscriber clears the baseline atomically (ADR 0187). A delivery takes it only when its
+outcome can disable the endpoint. A Tracking domain's moves take the lock to
 run one at a time; they hold no use. The Secret re-encryption's write of a Rule's or an
 Automation's version tries the lock on the raw client (`events.TryLockWorkspace`, ADR 0169): an
 edit holds it from its read of the version to its write and writes back the secrets it read, so the

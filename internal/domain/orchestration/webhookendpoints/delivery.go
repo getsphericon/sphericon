@@ -67,6 +67,9 @@ func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 	return m.recordDelivery(ctx, s, e, sendErr, nil)
 }
 
+// A retiring run must take the Workspace lock before its first write, so it restarts in a locked transaction.
+var errDisableNeedsLock = errors.New("webhook disable needs the workspace lock")
+
 func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error, saveAttempt func(*ent.Scoped) error) error {
 	change := HealthChange{Trigger: Succeed, At: m.now()}
 	if sendErr != nil {
@@ -80,25 +83,44 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 			change.Trigger = RateLimit
 		}
 	}
-	return retryHealth(ctx, func() error {
-		return m.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *ent.Scoped, pub events.Publisher) error {
-			before, err := withHealth(ctx, ts, e.ID)
-			if ent.IsNotFound(err) {
-				return nil
+	record := func(ts *ent.Scoped, pub events.Publisher, locked bool) error {
+		before, err := withHealth(ctx, ts, e.ID)
+		if ent.IsNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		stale := generation(before) != generation(e) || before.DisabledAt != nil
+		if !locked && !stale && change.Trigger == Fail {
+			if _, disables := disableReason(before, change.Failure, change.At); disables {
+				return errDisableNeedsLock
 			}
-			if err != nil {
+		}
+		if saveAttempt != nil {
+			if err := saveAttempt(ts); err != nil {
 				return err
 			}
-			if saveAttempt != nil {
-				if err := saveAttempt(ts); err != nil {
-					return err
-				}
+		}
+		if stale {
+			return nil
+		}
+		machine := HealthMachine(before, change, m.deliveryStorage(ts, pub, before, change))
+		return machine.FireCtx(ctx, change.Trigger)
+	}
+	s = events.Unaudited(s)
+	return retryHealth(ctx, func() error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+			return record(ts, pub, false)
+		})
+		if !errors.Is(err, errDisableNeedsLock) {
+			return err
+		}
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+			if err := record(l.Scope(), pub, true); err != nil {
+				return err
 			}
-			if generation(before) != generation(e) || before.DisabledAt != nil {
-				return nil
-			}
-			machine := HealthMachine(before, change, m.deliveryStorage(ts, pub, before, change))
-			return machine.FireCtx(ctx, change.Trigger)
+			return m.forgetUnsubscribed(ctx, l)
 		})
 	})
 }

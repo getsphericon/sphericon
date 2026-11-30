@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/attentionbaseline"
+	"github.com/getsphericon/sphericon/ent/attentionitem"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -143,6 +145,8 @@ const (
 
 	// Node types.
 	TypeApiToken                      = "ApiToken"
+	TypeAttentionBaseline             = "AttentionBaseline"
+	TypeAttentionItem                 = "AttentionItem"
 	TypeAuditEntry                    = "AuditEntry"
 	TypeAuthAttempt                   = "AuthAttempt"
 	TypeAutomation                    = "Automation"
@@ -1433,6 +1437,1216 @@ func (m *ApiTokenMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ApiToken edge %s", name)
+}
+
+// AttentionBaselineMutation represents an operation that mutates the AttentionBaseline nodes in the graph.
+type AttentionBaselineMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	done             bool
+	oldValue         func(context.Context) (*AttentionBaseline, error)
+	predicates       []predicate.AttentionBaseline
+}
+
+var _ ent.Mutation = (*AttentionBaselineMutation)(nil)
+
+// attentionbaselineOption allows management of the mutation configuration using functional options.
+type attentionbaselineOption func(*AttentionBaselineMutation)
+
+// newAttentionBaselineMutation creates new mutation for the AttentionBaseline entity.
+func newAttentionBaselineMutation(c config, op Op, opts ...attentionbaselineOption) *AttentionBaselineMutation {
+	m := &AttentionBaselineMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAttentionBaseline,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAttentionBaselineID sets the ID field of the mutation.
+func withAttentionBaselineID(id int64) attentionbaselineOption {
+	return func(m *AttentionBaselineMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AttentionBaseline
+		)
+		m.oldValue = func(ctx context.Context) (*AttentionBaseline, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AttentionBaseline.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAttentionBaseline sets the old AttentionBaseline of the mutation.
+func withAttentionBaseline(node *AttentionBaseline) attentionbaselineOption {
+	return func(m *AttentionBaselineMutation) {
+		m.oldValue = func(context.Context) (*AttentionBaseline, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AttentionBaselineMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AttentionBaselineMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AttentionBaseline entities.
+func (m *AttentionBaselineMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AttentionBaselineMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AttentionBaselineMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AttentionBaseline.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AttentionBaselineMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AttentionBaselineMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AttentionBaseline entity.
+// If the AttentionBaseline object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionBaselineMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AttentionBaselineMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AttentionBaselineMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AttentionBaselineMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AttentionBaseline entity.
+// If the AttentionBaseline object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionBaselineMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AttentionBaselineMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *AttentionBaselineMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *AttentionBaselineMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AttentionBaseline entity.
+// If the AttentionBaseline object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionBaselineMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *AttentionBaselineMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *AttentionBaselineMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[attentionbaseline.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *AttentionBaselineMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *AttentionBaselineMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *AttentionBaselineMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the AttentionBaselineMutation builder.
+func (m *AttentionBaselineMutation) Where(ps ...predicate.AttentionBaseline) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AttentionBaselineMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AttentionBaselineMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AttentionBaseline, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AttentionBaselineMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AttentionBaselineMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AttentionBaseline).
+func (m *AttentionBaselineMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AttentionBaselineMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.created_at != nil {
+		fields = append(fields, attentionbaseline.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, attentionbaseline.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, attentionbaseline.FieldWorkspaceID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AttentionBaselineMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case attentionbaseline.FieldCreatedAt:
+		return m.CreatedAt()
+	case attentionbaseline.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case attentionbaseline.FieldWorkspaceID:
+		return m.WorkspaceID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AttentionBaselineMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case attentionbaseline.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case attentionbaseline.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case attentionbaseline.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	}
+	return nil, fmt.Errorf("unknown AttentionBaseline field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AttentionBaselineMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case attentionbaseline.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case attentionbaseline.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case attentionbaseline.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionBaseline field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AttentionBaselineMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AttentionBaselineMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AttentionBaselineMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AttentionBaseline numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AttentionBaselineMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AttentionBaselineMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AttentionBaselineMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AttentionBaseline nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AttentionBaselineMutation) ResetField(name string) error {
+	switch name {
+	case attentionbaseline.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case attentionbaseline.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case attentionbaseline.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionBaseline field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AttentionBaselineMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, attentionbaseline.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AttentionBaselineMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case attentionbaseline.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AttentionBaselineMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AttentionBaselineMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AttentionBaselineMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, attentionbaseline.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AttentionBaselineMutation) EdgeCleared(name string) bool {
+	switch name {
+	case attentionbaseline.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AttentionBaselineMutation) ClearEdge(name string) error {
+	switch name {
+	case attentionbaseline.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionBaseline unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AttentionBaselineMutation) ResetEdge(name string) error {
+	switch name {
+	case attentionbaseline.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionBaseline edge %s", name)
+}
+
+// AttentionItemMutation represents an operation that mutates the AttentionItem nodes in the graph.
+type AttentionItemMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	kind             *string
+	object_type      *string
+	object_id        *string
+	started_at       *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	done             bool
+	oldValue         func(context.Context) (*AttentionItem, error)
+	predicates       []predicate.AttentionItem
+}
+
+var _ ent.Mutation = (*AttentionItemMutation)(nil)
+
+// attentionitemOption allows management of the mutation configuration using functional options.
+type attentionitemOption func(*AttentionItemMutation)
+
+// newAttentionItemMutation creates new mutation for the AttentionItem entity.
+func newAttentionItemMutation(c config, op Op, opts ...attentionitemOption) *AttentionItemMutation {
+	m := &AttentionItemMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAttentionItem,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAttentionItemID sets the ID field of the mutation.
+func withAttentionItemID(id int64) attentionitemOption {
+	return func(m *AttentionItemMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AttentionItem
+		)
+		m.oldValue = func(ctx context.Context) (*AttentionItem, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AttentionItem.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAttentionItem sets the old AttentionItem of the mutation.
+func withAttentionItem(node *AttentionItem) attentionitemOption {
+	return func(m *AttentionItemMutation) {
+		m.oldValue = func(context.Context) (*AttentionItem, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AttentionItemMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AttentionItemMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AttentionItem entities.
+func (m *AttentionItemMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AttentionItemMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AttentionItemMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AttentionItem.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AttentionItemMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AttentionItemMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AttentionItemMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AttentionItemMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AttentionItemMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AttentionItemMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *AttentionItemMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *AttentionItemMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *AttentionItemMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *AttentionItemMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *AttentionItemMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *AttentionItemMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetObjectType sets the "object_type" field.
+func (m *AttentionItemMutation) SetObjectType(s string) {
+	m.object_type = &s
+}
+
+// ObjectType returns the value of the "object_type" field in the mutation.
+func (m *AttentionItemMutation) ObjectType() (r string, exists bool) {
+	v := m.object_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldObjectType returns the old "object_type" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldObjectType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldObjectType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldObjectType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObjectType: %w", err)
+	}
+	return oldValue.ObjectType, nil
+}
+
+// ResetObjectType resets all changes to the "object_type" field.
+func (m *AttentionItemMutation) ResetObjectType() {
+	m.object_type = nil
+}
+
+// SetObjectID sets the "object_id" field.
+func (m *AttentionItemMutation) SetObjectID(s string) {
+	m.object_id = &s
+}
+
+// ObjectID returns the value of the "object_id" field in the mutation.
+func (m *AttentionItemMutation) ObjectID() (r string, exists bool) {
+	v := m.object_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldObjectID returns the old "object_id" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldObjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldObjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldObjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObjectID: %w", err)
+	}
+	return oldValue.ObjectID, nil
+}
+
+// ResetObjectID resets all changes to the "object_id" field.
+func (m *AttentionItemMutation) ResetObjectID() {
+	m.object_id = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *AttentionItemMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *AttentionItemMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the AttentionItem entity.
+// If the AttentionItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AttentionItemMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *AttentionItemMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *AttentionItemMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[attentionitem.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *AttentionItemMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *AttentionItemMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *AttentionItemMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the AttentionItemMutation builder.
+func (m *AttentionItemMutation) Where(ps ...predicate.AttentionItem) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AttentionItemMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AttentionItemMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AttentionItem, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AttentionItemMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AttentionItemMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AttentionItem).
+func (m *AttentionItemMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AttentionItemMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, attentionitem.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, attentionitem.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, attentionitem.FieldWorkspaceID)
+	}
+	if m.kind != nil {
+		fields = append(fields, attentionitem.FieldKind)
+	}
+	if m.object_type != nil {
+		fields = append(fields, attentionitem.FieldObjectType)
+	}
+	if m.object_id != nil {
+		fields = append(fields, attentionitem.FieldObjectID)
+	}
+	if m.started_at != nil {
+		fields = append(fields, attentionitem.FieldStartedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AttentionItemMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case attentionitem.FieldCreatedAt:
+		return m.CreatedAt()
+	case attentionitem.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case attentionitem.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case attentionitem.FieldKind:
+		return m.Kind()
+	case attentionitem.FieldObjectType:
+		return m.ObjectType()
+	case attentionitem.FieldObjectID:
+		return m.ObjectID()
+	case attentionitem.FieldStartedAt:
+		return m.StartedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AttentionItemMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case attentionitem.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case attentionitem.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case attentionitem.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case attentionitem.FieldKind:
+		return m.OldKind(ctx)
+	case attentionitem.FieldObjectType:
+		return m.OldObjectType(ctx)
+	case attentionitem.FieldObjectID:
+		return m.OldObjectID(ctx)
+	case attentionitem.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AttentionItem field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AttentionItemMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case attentionitem.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case attentionitem.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case attentionitem.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case attentionitem.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case attentionitem.FieldObjectType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetObjectType(v)
+		return nil
+	case attentionitem.FieldObjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetObjectID(v)
+		return nil
+	case attentionitem.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionItem field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AttentionItemMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AttentionItemMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AttentionItemMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AttentionItem numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AttentionItemMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AttentionItemMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AttentionItemMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AttentionItem nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AttentionItemMutation) ResetField(name string) error {
+	switch name {
+	case attentionitem.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case attentionitem.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case attentionitem.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case attentionitem.FieldKind:
+		m.ResetKind()
+		return nil
+	case attentionitem.FieldObjectType:
+		m.ResetObjectType()
+		return nil
+	case attentionitem.FieldObjectID:
+		m.ResetObjectID()
+		return nil
+	case attentionitem.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionItem field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AttentionItemMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, attentionitem.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AttentionItemMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case attentionitem.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AttentionItemMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AttentionItemMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AttentionItemMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, attentionitem.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AttentionItemMutation) EdgeCleared(name string) bool {
+	switch name {
+	case attentionitem.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AttentionItemMutation) ClearEdge(name string) error {
+	switch name {
+	case attentionitem.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionItem unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AttentionItemMutation) ResetEdge(name string) error {
+	switch name {
+	case attentionitem.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown AttentionItem edge %s", name)
 }
 
 // AuditEntryMutation represents an operation that mutates the AuditEntry nodes in the graph.
@@ -107535,6 +108749,12 @@ type WorkspaceMutation struct {
 	rule_firings                             map[int64]struct{}
 	removedrule_firings                      map[int64]struct{}
 	clearedrule_firings                      bool
+	attention_items                          map[int64]struct{}
+	removedattention_items                   map[int64]struct{}
+	clearedattention_items                   bool
+	attention_baselines                      map[int64]struct{}
+	removedattention_baselines               map[int64]struct{}
+	clearedattention_baselines               bool
 	webhook_endpoints                        map[int64]struct{}
 	removedwebhook_endpoints                 map[int64]struct{}
 	clearedwebhook_endpoints                 bool
@@ -112068,6 +113288,114 @@ func (m *WorkspaceMutation) ResetRuleFirings() {
 	m.removedrule_firings = nil
 }
 
+// AddAttentionItemIDs adds the "attention_items" edge to the AttentionItem entity by ids.
+func (m *WorkspaceMutation) AddAttentionItemIDs(ids ...int64) {
+	if m.attention_items == nil {
+		m.attention_items = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.attention_items[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAttentionItems clears the "attention_items" edge to the AttentionItem entity.
+func (m *WorkspaceMutation) ClearAttentionItems() {
+	m.clearedattention_items = true
+}
+
+// AttentionItemsCleared reports if the "attention_items" edge to the AttentionItem entity was cleared.
+func (m *WorkspaceMutation) AttentionItemsCleared() bool {
+	return m.clearedattention_items
+}
+
+// RemoveAttentionItemIDs removes the "attention_items" edge to the AttentionItem entity by IDs.
+func (m *WorkspaceMutation) RemoveAttentionItemIDs(ids ...int64) {
+	if m.removedattention_items == nil {
+		m.removedattention_items = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.attention_items, ids[i])
+		m.removedattention_items[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAttentionItems returns the removed IDs of the "attention_items" edge to the AttentionItem entity.
+func (m *WorkspaceMutation) RemovedAttentionItemsIDs() (ids []int64) {
+	for id := range m.removedattention_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AttentionItemsIDs returns the "attention_items" edge IDs in the mutation.
+func (m *WorkspaceMutation) AttentionItemsIDs() (ids []int64) {
+	for id := range m.attention_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAttentionItems resets all changes to the "attention_items" edge.
+func (m *WorkspaceMutation) ResetAttentionItems() {
+	m.attention_items = nil
+	m.clearedattention_items = false
+	m.removedattention_items = nil
+}
+
+// AddAttentionBaselineIDs adds the "attention_baselines" edge to the AttentionBaseline entity by ids.
+func (m *WorkspaceMutation) AddAttentionBaselineIDs(ids ...int64) {
+	if m.attention_baselines == nil {
+		m.attention_baselines = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.attention_baselines[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAttentionBaselines clears the "attention_baselines" edge to the AttentionBaseline entity.
+func (m *WorkspaceMutation) ClearAttentionBaselines() {
+	m.clearedattention_baselines = true
+}
+
+// AttentionBaselinesCleared reports if the "attention_baselines" edge to the AttentionBaseline entity was cleared.
+func (m *WorkspaceMutation) AttentionBaselinesCleared() bool {
+	return m.clearedattention_baselines
+}
+
+// RemoveAttentionBaselineIDs removes the "attention_baselines" edge to the AttentionBaseline entity by IDs.
+func (m *WorkspaceMutation) RemoveAttentionBaselineIDs(ids ...int64) {
+	if m.removedattention_baselines == nil {
+		m.removedattention_baselines = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.attention_baselines, ids[i])
+		m.removedattention_baselines[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAttentionBaselines returns the removed IDs of the "attention_baselines" edge to the AttentionBaseline entity.
+func (m *WorkspaceMutation) RemovedAttentionBaselinesIDs() (ids []int64) {
+	for id := range m.removedattention_baselines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AttentionBaselinesIDs returns the "attention_baselines" edge IDs in the mutation.
+func (m *WorkspaceMutation) AttentionBaselinesIDs() (ids []int64) {
+	for id := range m.attention_baselines {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAttentionBaselines resets all changes to the "attention_baselines" edge.
+func (m *WorkspaceMutation) ResetAttentionBaselines() {
+	m.attention_baselines = nil
+	m.clearedattention_baselines = false
+	m.removedattention_baselines = nil
+}
+
 // AddWebhookEndpointIDs adds the "webhook_endpoints" edge to the WebhookEndpoint entity by ids.
 func (m *WorkspaceMutation) AddWebhookEndpointIDs(ids ...int64) {
 	if m.webhook_endpoints == nil {
@@ -113861,7 +115189,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 76)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -114026,6 +115354,12 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.rule_firings != nil {
 		edges = append(edges, workspace.EdgeRuleFirings)
+	}
+	if m.attention_items != nil {
+		edges = append(edges, workspace.EdgeAttentionItems)
+	}
+	if m.attention_baselines != nil {
+		edges = append(edges, workspace.EdgeAttentionBaselines)
 	}
 	if m.webhook_endpoints != nil {
 		edges = append(edges, workspace.EdgeWebhookEndpoints)
@@ -114421,6 +115755,18 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeAttentionItems:
+		ids := make([]ent.Value, 0, len(m.attention_items))
+		for id := range m.attention_items {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeAttentionBaselines:
+		ids := make([]ent.Value, 0, len(m.attention_baselines))
+		for id := range m.attention_baselines {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeWebhookEndpoints:
 		ids := make([]ent.Value, 0, len(m.webhook_endpoints))
 		for id := range m.webhook_endpoints {
@@ -114539,7 +115885,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 76)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -114704,6 +116050,12 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedrule_firings != nil {
 		edges = append(edges, workspace.EdgeRuleFirings)
+	}
+	if m.removedattention_items != nil {
+		edges = append(edges, workspace.EdgeAttentionItems)
+	}
+	if m.removedattention_baselines != nil {
+		edges = append(edges, workspace.EdgeAttentionBaselines)
 	}
 	if m.removedwebhook_endpoints != nil {
 		edges = append(edges, workspace.EdgeWebhookEndpoints)
@@ -115096,6 +116448,18 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeAttentionItems:
+		ids := make([]ent.Value, 0, len(m.removedattention_items))
+		for id := range m.removedattention_items {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeAttentionBaselines:
+		ids := make([]ent.Value, 0, len(m.removedattention_baselines))
+		for id := range m.removedattention_baselines {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeWebhookEndpoints:
 		ids := make([]ent.Value, 0, len(m.removedwebhook_endpoints))
 		for id := range m.removedwebhook_endpoints {
@@ -115210,7 +116574,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 76)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -115375,6 +116739,12 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedrule_firings {
 		edges = append(edges, workspace.EdgeRuleFirings)
+	}
+	if m.clearedattention_items {
+		edges = append(edges, workspace.EdgeAttentionItems)
+	}
+	if m.clearedattention_baselines {
+		edges = append(edges, workspace.EdgeAttentionBaselines)
 	}
 	if m.clearedwebhook_endpoints {
 		edges = append(edges, workspace.EdgeWebhookEndpoints)
@@ -115550,6 +116920,10 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedrule_version_triggers
 	case workspace.EdgeRuleFirings:
 		return m.clearedrule_firings
+	case workspace.EdgeAttentionItems:
+		return m.clearedattention_items
+	case workspace.EdgeAttentionBaselines:
+		return m.clearedattention_baselines
 	case workspace.EdgeWebhookEndpoints:
 		return m.clearedwebhook_endpoints
 	case workspace.EdgeSuppressions:
@@ -115771,6 +117145,12 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeRuleFirings:
 		m.ResetRuleFirings()
+		return nil
+	case workspace.EdgeAttentionItems:
+		m.ResetAttentionItems()
+		return nil
+	case workspace.EdgeAttentionBaselines:
+		m.ResetAttentionBaselines()
 		return nil
 	case workspace.EdgeWebhookEndpoints:
 		m.ResetWebhookEndpoints()

@@ -2,7 +2,9 @@ package jobs_test
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,11 +18,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Every live Event and every Audit entry is handed to the webhooks consumer, which finds the
+// Every live Event and every explicitly subscribable change is handed to the webhooks consumer, which finds the
 // endpoints that want it; loaded history is not, and neither is an event of the Instance or a
 // change told only to a Workspace's people (an Invitation carries its link's token), which no
 // endpoint may receive.
-func TestEveryLiveEventAndAuditEntryIsHandedToTheWebhooksConsumer(t *testing.T) {
+func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
 	webhooks, ok := lo.Find(jobs.EventConsumers(), func(c events.Consumer) bool {
 		return c.Job(events.Envelope{}, &events.CollectedEvent{}).Kind() == jobs.WebhookEventArgs{}.Kind()
 	})
@@ -30,9 +32,9 @@ func TestEveryLiveEventAndAuditEntryIsHandedToTheWebhooksConsumer(t *testing.T) 
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
 		ev, err := events.Decode(env)
 		require.NoError(t, err, name)
-		reachesEndpoints := !events.IsUnprojected(name) || name == events.NameAuditEntry
+		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, events.NameAttentionOpened, events.NameAttentionResolved}, name)
 		handed := webhooks.Wants(env, ev)
-		assert.Equal(t, reachesEndpoints, handed, "%s: only an Event or an Audit entry leaves through an endpoint", name)
+		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}
 	history := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, Action: "purchase"}
 	historyWanted := webhooks.Wants(events.Envelope{Name: events.NameCollected, Cause: events.Backfill()}, history)
@@ -158,4 +160,48 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	body := string(d.Body)
 	assert.NotContains(t, body, "op-42")
 	assert.NotContains(t, body, "Jane Staff")
+}
+
+// A receiver deduplicates a repeated opening and can distinguish the resolution from it.
+// Only the opted-in endpoint receives either change.
+func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookInitechAuditID).
+		SetEventTypes([]string{"needs_attention.opened", "needs_attention.resolved"}).ExecX(t.Context())
+	start := env.FixturesNow().UTC().Truncate(time.Second)
+	resolved := start.Add(time.Minute)
+	change := events.AttentionChange{
+		WorkspaceID: fixtures.InitechID, Kind: "workspaceSuspended", ObjectType: "workspace",
+		ObjectID: string(fixtures.InitechPublicID), StartedAt: start,
+	}
+	publishEvent(t, env, &change)
+	publishEvent(t, env, &change)
+	change.ResolvedAt = &resolved
+	publishEvent(t, env, &change)
+	reopened := resolved.Add(time.Minute)
+	change.StartedAt, change.ResolvedAt = reopened, nil
+	publishEvent(t, env, &change)
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+
+	queued := env.QueuedDeliveries(t)
+	require.Len(t, queued, 3)
+	assert.Len(t, lo.UniqBy(queued, func(d jobs.DeliverWebhookArgs) string { return d.DeliveryID }), 3)
+	byName := make(map[string][]any)
+	object := map[string]any{"type": "workspace", "id": string(fixtures.InitechPublicID)}
+	for _, d := range queued {
+		assert.EqualValues(t, fixtures.WebhookInitechAuditID, d.EndpointID)
+		body := bodyOf(t, d)
+		assert.Equal(t, d.DeliveryID, body["id"])
+		assert.Equal(t, d.EventName, body["type"])
+		assert.Equal(t, string(fixtures.InitechPublicID), body["workspaceId"])
+		byName[d.EventName] = append(byName[d.EventName], body["data"])
+	}
+	assert.Equal(t, []any{map[string]any{
+		"kind": "workspaceSuspended", "object": object,
+		"startedAt": start.Format(time.RFC3339), "resolvedAt": resolved.Format(time.RFC3339),
+	}}, byName["needs_attention.resolved"])
+	assert.ElementsMatch(t, []any{
+		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": start.Format(time.RFC3339)},
+		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": reopened.Format(time.RFC3339)},
+	}, byName["needs_attention.opened"])
 }

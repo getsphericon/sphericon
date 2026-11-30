@@ -96,7 +96,7 @@ func ScopedEntities() []*ScopedEntity {
 				return s.{{ $N }}().{{ $Del }}().Where({{ $P }}.ID(id)).Exec(ctx)
 			},
 			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
-				src, err := s.c.{{ $N }}.Get(ctx, id)
+				{{ if replantFields $n }}src{{ else }}_{{ end }}, err := s.c.{{ $N }}.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}

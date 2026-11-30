@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -67,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 
 	// The pgx driver behind database/sql.
@@ -801,6 +803,8 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewRunContactImportWorker(client, do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, ws, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), client))
 	add(tb, p, sqlDB, ws, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), client))
+	add(tb, p, sqlDB, ws, jobs.NewAttentionTickWorker(client, do.MustInvoke[*webhookendpoints.Module](injector)))
+	add(tb, p, sqlDB, ws, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
 	retention := do.MustInvoke[*messageretention.UseCase](injector)
 	add(tb, p, sqlDB, ws, jobs.NewPruneMessagesWorker(retention))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorkspaceMessagesWorker(retention))

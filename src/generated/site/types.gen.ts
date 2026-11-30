@@ -3417,7 +3417,8 @@ export type CreateWebhookInput = {
    */
   url: string;
   /**
-   * Event names to receive; empty or absent means all events
+   * Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
    */
   eventTypes?: Array<string>;
   /**
@@ -11068,7 +11069,8 @@ export type SiteWebhookEndpointResource = {
    */
   secret: string;
   /**
-   * Event names this endpoint receives; empty means all events
+   * Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
    */
   eventTypes: Array<string>;
   /**
@@ -12691,7 +12693,8 @@ export type UpdateWebhookInput = {
    */
   url?: string;
   /**
-   * Event names to receive; empty means all events
+   * Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
    */
   eventTypes?: Array<string>;
   /**

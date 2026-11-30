@@ -19,7 +19,8 @@ func (m *Module) updateHealth(ctx context.Context, s *ent.Scoped, id int64, in U
 	}
 	var saved *ent.WebhookEndpoint
 	err := retryHealth(ctx, func() error {
-		return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+			ts := l.Scope()
 			before, err := withHealth(ctx, ts, id)
 			if err != nil {
 				return err
@@ -52,7 +53,10 @@ func (m *Module) updateHealth(ctx context.Context, s *ent.Scoped, id int64, in U
 				}
 				return true, nil
 			}})
-			return machine.FireCtx(ctx, change.Trigger)
+			if err := machine.FireCtx(ctx, change.Trigger); err != nil {
+				return err
+			}
+			return m.forgetUnsubscribed(ctx, l)
 		})
 	})
 	if err != nil {
