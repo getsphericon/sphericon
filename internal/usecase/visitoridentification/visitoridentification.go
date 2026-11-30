@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -111,6 +112,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 	proven := input.IdentityToken != ""
 	if proven {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
+		trackingintake.Verified(ctx, err == nil)
 		if err != nil {
 			return err
 		}
@@ -145,6 +147,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 			return err
 		}
 		c := res.Contact
+		trackingintake.Attribute(trackingintake.At(ctx, 0), c.ID)
 
 		if !proven {
 			return u.bindClaimed(ctx, ts, visitorID, c.ID)

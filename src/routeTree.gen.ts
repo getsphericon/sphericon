@@ -46,6 +46,7 @@ import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspa
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './routes/workspaces/$workspaceId/brand-kit.tsx'
+import { Route as WorkspacesWorkspaceIdLiveEventsRouteImport } from './routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './routes/workspaces/$workspaceId/settings/route.tsx'
 import { Route as ConsoleAuthedSignupItemsIndexRouteImport } from './routes/console/_authed/signup-items.index.tsx'
 import { Route as ConsoleAuthedSignupItemsItemIdRouteImport } from './routes/console/_authed/signup-items.$itemId.tsx'
@@ -56,6 +57,7 @@ import { Route as WorkspacesWorkspaceIdAnalyticsEmailMetricsRouteImport } from '
 import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './routes/workspaces/$workspaceId/analytics/events.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsNewPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsOpensByHourRouteImport } from './routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from './routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsIndexRouteImport } from './routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsIndexRouteImport } from './routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -363,6 +365,16 @@ const WorkspacesWorkspaceIdBrandKitRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdLiveEventsRoute =
+  WorkspacesWorkspaceIdLiveEventsRouteImport.update({
+    id: '/live-events',
+    path: '/live-events',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/live-events.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsRouteRoute =
   WorkspacesWorkspaceIdSettingsRouteRouteImport.update({
     id: '/settings',
@@ -452,6 +464,16 @@ const WorkspacesWorkspaceIdAnalyticsOpensByHourRoute =
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/analytics/opens-by-hour.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAnalyticsRecentActivityRoute =
+  WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport.update({
+    id: '/recent-activity',
+    path: '/recent-activity',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/analytics/recent-activity.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -988,6 +1010,7 @@ export interface FileRoutesByFullPath {
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/console/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
@@ -998,6 +1021,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
+  '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
@@ -1080,6 +1104,7 @@ export interface FileRoutesByTo {
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdIndexRoute
   '/console/signup-items/$itemId': typeof ConsoleAuthedSignupItemsItemIdRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
@@ -1088,6 +1113,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
+  '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
@@ -1177,6 +1203,7 @@ export interface FileRoutesById {
   '/console/_authed/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
+  '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/console/_authed/': typeof ConsoleAuthedIndexRoute
   '/workspaces/$workspaceId/': typeof WorkspacesWorkspaceIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
@@ -1187,6 +1214,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
+  '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
@@ -1275,6 +1303,7 @@ export interface FileRouteTypes {
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/live-events'
     | '/console/'
     | '/workspaces/$workspaceId/'
     | '/workspaces/$workspaceId/contacts/$contactId'
@@ -1285,6 +1314,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
+    | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
@@ -1367,6 +1397,7 @@ export interface FileRouteTypes {
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/live-events'
     | '/workspaces/$workspaceId'
     | '/console/signup-items/$itemId'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
@@ -1375,6 +1406,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
+    | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
@@ -1463,6 +1495,7 @@ export interface FileRouteTypes {
     | '/console/_authed/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/brand-kit'
+    | '/workspaces/$workspaceId/live-events'
     | '/console/_authed/'
     | '/workspaces/$workspaceId/'
     | '/workspaces/$workspaceId/contacts/$contactId'
@@ -1473,6 +1506,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
+    | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
@@ -1808,6 +1842,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdBrandKitRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/live-events': {
+      id: '/workspaces/$workspaceId/live-events'
+      path: '/live-events'
+      fullPath: '/workspaces/$workspaceId/live-events'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdLiveEventsRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/settings': {
       id: '/workspaces/$workspaceId/settings'
       path: '/settings'
@@ -1876,6 +1917,13 @@ declare module '@tanstack/react-router' {
       path: '/opens-by-hour'
       fullPath: '/workspaces/$workspaceId/analytics/opens-by-hour'
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
+    }
+    '/workspaces/$workspaceId/analytics/recent-activity': {
+      id: '/workspaces/$workspaceId/analytics/recent-activity'
+      path: '/recent-activity'
+      fullPath: '/workspaces/$workspaceId/analytics/recent-activity'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
     }
     '/workspaces/$workspaceId/analytics/subscribed-people': {
@@ -2304,6 +2352,7 @@ interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsEventsRoute: typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   WorkspacesWorkspaceIdAnalyticsNewPeopleRoute: typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   WorkspacesWorkspaceIdAnalyticsOpensByHourRoute: typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
+  WorkspacesWorkspaceIdAnalyticsRecentActivityRoute: typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute: typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   WorkspacesWorkspaceIdAnalyticsIndexRoute: typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
 }
@@ -2322,6 +2371,8 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteChildren: WorkspacesWorkspaceIdAna
       WorkspacesWorkspaceIdAnalyticsNewPeopleRoute,
     WorkspacesWorkspaceIdAnalyticsOpensByHourRoute:
       WorkspacesWorkspaceIdAnalyticsOpensByHourRoute,
+    WorkspacesWorkspaceIdAnalyticsRecentActivityRoute:
+      WorkspacesWorkspaceIdAnalyticsRecentActivityRoute,
     WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute:
       WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute,
     WorkspacesWorkspaceIdAnalyticsIndexRoute:
@@ -2416,6 +2467,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsRouteRoute: typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   WorkspacesWorkspaceIdActivityRoute: typeof WorkspacesWorkspaceIdActivityRoute
   WorkspacesWorkspaceIdBrandKitRoute: typeof WorkspacesWorkspaceIdBrandKitRoute
+  WorkspacesWorkspaceIdLiveEventsRoute: typeof WorkspacesWorkspaceIdLiveEventsRoute
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
   WorkspacesWorkspaceIdContactsContactIdRouteRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
   WorkspacesWorkspaceIdBroadcastsNewRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRoute
@@ -2456,6 +2508,7 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdSettingsRouteRouteWithChildren,
     WorkspacesWorkspaceIdActivityRoute: WorkspacesWorkspaceIdActivityRoute,
     WorkspacesWorkspaceIdBrandKitRoute: WorkspacesWorkspaceIdBrandKitRoute,
+    WorkspacesWorkspaceIdLiveEventsRoute: WorkspacesWorkspaceIdLiveEventsRoute,
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,
     WorkspacesWorkspaceIdContactsContactIdRouteRoute:
       WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren,

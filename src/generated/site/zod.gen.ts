@@ -3367,6 +3367,19 @@ export const zSiteTestSendBroadcastResult = z.object({
   captured: z.boolean()
 });
 
+export const zSiteTrackingOutcome = z.enum([
+  'pending',
+  'accepted',
+  'duplicate',
+  'rejected'
+]);
+
+export const zSiteTrackingSource = z.enum([
+  'browser',
+  'server',
+  'backfill'
+]);
+
 /**
  * The channel a transactional send went out on (email today; sms reserved)
  */
@@ -5326,6 +5339,21 @@ export const zSiteCreatePersonalTokenResponse = z.object({
 });
 
 /**
+ * The last qualifying action of one identified Contact on the chosen Report day.
+ */
+export const zSiteRecentActivityItem = z.object({
+  contactId: zEntityId,
+  contactLabel: z.string(),
+  action: z.string(),
+  occurredAt: zTimestamp
+});
+
+export const zSiteRecentActivity = z.object({
+  day: z.string(),
+  items: z.array(zSiteRecentActivityItem)
+});
+
+/**
  * A page of the contacts a segment matches
  */
 export const zSiteSegmentContactList = z.object({
@@ -5363,6 +5391,22 @@ export const zSiteTagResource = z.object({
   id: zEntityId,
   name: z.string(),
   createdAt: zTimestamp
+});
+
+/**
+ * A tracking item as received, including unsuccessful submissions (ADR 0199).
+ */
+export const zSiteTrackingAttempt = z.object({
+  id: zEntityId,
+  requestId: z.string(),
+  receivedAt: zTimestamp,
+  source: zSiteTrackingSource,
+  action: z.string(),
+  outcome: zSiteTrackingOutcome,
+  reason: z.string(),
+  payload: zJsonObject.nullable(),
+  identityTokenPresent: z.boolean(),
+  identityVerification: z.string()
 });
 
 /**
@@ -8299,6 +8343,19 @@ export const zSiteAnalyticsOverviewQuery = z.object({
  */
 export const zSiteAnalyticsOverviewResponse = zSiteAnalyticsOverview;
 
+export const zSiteAnalyticsRecentActivityPath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+export const zSiteAnalyticsRecentActivityQuery = z.object({
+  day: z.string().exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAnalyticsRecentActivityResponse = zSiteRecentActivity;
+
 export const zSiteAnalyticsRevenuePath = z.object({
   workspaceId: zWorkspaceId
 });
@@ -9446,6 +9503,30 @@ export const zSiteWorkspacesSetLinkIdentityPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesSetLinkIdentityResponse = zSiteWorkspaceResource;
+
+export const zSiteLiveEventsListPath = z.object({
+  workspaceId: zWorkspaceId
+});
+
+export const zSiteLiveEventsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  source: zSiteTrackingSource.exactOptional(),
+  action: z.string().exactOptional(),
+  outcome: zSiteTrackingOutcome.exactOptional(),
+  identifier: z.string().exactOptional()
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteLiveEventsListResponse = z.object({
+  items: z.array(zSiteTrackingAttempt),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
 
 export const zSiteMembershipsListPath = z.object({
   workspaceId: zWorkspaceId

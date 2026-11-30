@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
@@ -16,8 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/samber/lo"
 )
 
 // Module resolves Visitors and collects their Events. The bus opens the transaction each collected
@@ -101,7 +103,8 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			return err
 		}
 	}
-	for _, evt := range evts {
+	for i, evt := range evts {
+		itemCtx := trackingintake.At(ctx, i)
 		visitorID := strings.TrimSpace(evt.VisitorID)
 		dedupID := ""
 		if evt.ClientEventID != "" {
@@ -114,6 +117,8 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				return err
 			}
 			if seen {
+				trackingintake.Duplicate(itemCtx)
+				trackingintake.Committed(itemCtx)
 				continue
 			}
 		}
@@ -129,7 +134,8 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			if evt.OccurredAt != nil {
 				occurred = *evt.OccurredAt
 			}
-			return pub.Publish(ctx, &events.CollectedEvent{
+			trackingintake.Attribute(itemCtx, res.contactID)
+			return pub.Publish(itemCtx, &events.CollectedEvent{
 				WorkspaceID: ts.WorkspaceID(),
 				ContactID:   res.contactID,
 				VisitorID:   visitorID,
@@ -144,6 +150,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 		}); err != nil {
 			return err
 		}
+		trackingintake.Committed(itemCtx)
 	}
 	return nil
 }

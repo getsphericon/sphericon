@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -85691,6 +85692,1737 @@ const (
 	RoleOf_TrackedLinkScopedUpdate_Modify = RoleStep
 	RoleOf_TrackedLinkScopedUpdate_Save   = RoleStep
 	RoleOf_TrackedLinkScopedUpdate_Exec   = RoleStep
+)
+
+// TrackingAttemptScoped reaches TrackingAttempt entities of one Workspace.
+type TrackingAttemptScoped struct{ s *Scoped }
+
+// TrackingAttempt returns the TrackingAttempt entities of the Workspace.
+func (s *Scoped) TrackingAttempt() *TrackingAttemptScoped { return &TrackingAttemptScoped{s: s} }
+
+const (
+	TypeOf_TrackingAttemptScoped             = TypeWrapper
+	EntityOf_TrackingAttemptScoped           = "TrackingAttempt"
+	RoleOf_Scoped_TrackingAttempt            = RoleNone
+	RoleOf_TrackingAttemptScoped_Query       = RoleRead
+	RoleOf_TrackingAttemptScoped_Get         = RoleRead
+	RoleOf_TrackingAttemptScoped_DeleteOneID = RoleStart
+	RoleOf_TrackingAttemptScoped_UpdateOneID = RoleStart
+	RoleOf_TrackingAttemptScoped_Delete      = RoleStart
+	RoleOf_TrackingAttemptScoped_Create      = RoleStart
+	RoleOf_TrackingAttemptScoped_CreateBulk  = RoleStart
+	RoleOf_TrackingAttemptScoped_Update      = RoleStart
+)
+
+// inTrackingAttempt confines predicates of TrackingAttempt rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inTrackingAttempt(ps ...predicate.TrackingAttempt) []predicate.TrackingAttempt {
+	return append([]predicate.TrackingAttempt{trackingattempt.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a TrackingAttempt query already confined to the Workspace.
+func (t *TrackingAttemptScoped) Query() *TrackingAttemptQuery {
+	return t.s.c.TrackingAttempt.Query().Where(t.s.inTrackingAttempt()...)
+}
+
+// Get returns the TrackingAttempt with the id; a row of another Workspace is not found.
+func (t *TrackingAttemptScoped) Get(ctx context.Context, id int64) (*TrackingAttempt, error) {
+	return t.Query().Where(trackingattempt.ID(id)).Only(ctx)
+}
+
+// writeTrackingAttempt runs a write of TrackingAttempt rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeTrackingAttempt(ctx context.Context, verb string, where []predicate.TrackingAttempt, unchanged unchangedRows, run func(s *Scoped) (wrote[TrackingAttempt], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkTrackingAttempt verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkTrackingAttempt(ctx context.Context, ms ...*TrackingAttemptMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*TrackingAttemptMutation).ContactIDs)},
+	)
+}
+
+// TrackingAttemptScopedDeleteOne deletes one TrackingAttempt: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type TrackingAttemptScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TrackingAttempt
+}
+
+// DeleteOneID deletes the TrackingAttempt with the id; a row of another Workspace is not found.
+func (t *TrackingAttemptScoped) DeleteOneID(id int64) *TrackingAttemptScopedDeleteOne {
+	return &TrackingAttemptScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TrackingAttemptScopedDeleteOne) Where(ps ...predicate.TrackingAttempt) *TrackingAttemptScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TrackingAttemptScopedDeleteOne       = TypeScopedDelete
+	EntityOf_TrackingAttemptScopedDeleteOne     = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedDeleteOne_Where = RoleStep
+	RoleOf_TrackingAttemptScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *TrackingAttemptScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inTrackingAttempt(x.where...)
+	return x.s.writeTrackingAttempt(ctx, "delete", append([]predicate.TrackingAttempt{trackingattempt.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		return wrote[TrackingAttempt]{gone: true}, s.c.TrackingAttempt.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// TrackingAttemptScopedDelete deletes the TrackingAttempt rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type TrackingAttemptScopedDelete struct {
+	s     *Scoped
+	where []predicate.TrackingAttempt
+}
+
+// Delete deletes the TrackingAttempt entities of the Workspace that match the predicates.
+func (t *TrackingAttemptScoped) Delete() *TrackingAttemptScopedDelete {
+	return &TrackingAttemptScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TrackingAttemptScopedDelete) Where(ps ...predicate.TrackingAttempt) *TrackingAttemptScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TrackingAttemptScopedDelete       = TypeScopedDelete
+	EntityOf_TrackingAttemptScopedDelete     = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedDelete_Where = RoleStep
+	RoleOf_TrackingAttemptScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *TrackingAttemptScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inTrackingAttempt(x.where...)
+	var n int
+	err := x.s.writeTrackingAttempt(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		var err error
+		n, err = s.c.TrackingAttempt.Delete().Where(where...).Exec(ctx)
+		return wrote[TrackingAttempt]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// TrackingAttemptScopedCreate creates a TrackingAttempt of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type TrackingAttemptScopedCreate struct {
+	s   *Scoped
+	set []func(*TrackingAttemptCreate)
+}
+
+// Create starts a TrackingAttempt in the Workspace.
+func (t *TrackingAttemptScoped) Create() *TrackingAttemptScopedCreate {
+	return &TrackingAttemptScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *TrackingAttemptScopedCreate) raw(s *Scoped) *TrackingAttemptCreate {
+	b := s.c.TrackingAttempt.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *TrackingAttemptScopedCreate) build(ctx context.Context, s *Scoped) (*TrackingAttemptCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkTrackingAttempt(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *TrackingAttemptScopedCreate) SetCreatedAt(v time.Time) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableCreatedAt(v *time.Time) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TrackingAttemptScopedCreate) SetUpdatedAt(v time.Time) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableUpdatedAt(v *time.Time) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *TrackingAttemptScopedCreate) SetContactID(v int64) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableContactID(v *int64) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableContactID = RoleStep
+
+// SetRequestID sets the "request_id" field.
+func (x *TrackingAttemptScopedCreate) SetRequestID(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetRequestID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetRequestID = RoleStep
+
+// SetSource sets the "source" field.
+func (x *TrackingAttemptScopedCreate) SetSource(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetSource(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetSource = RoleStep
+
+// SetAction sets the "action" field.
+func (x *TrackingAttemptScopedCreate) SetAction(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetAction(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetAction = RoleStep
+
+// SetNillableAction sets the "action" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableAction(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetAction(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableAction = RoleStep
+
+// SetOutcome sets the "outcome" field.
+func (x *TrackingAttemptScopedCreate) SetOutcome(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetOutcome(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetOutcome = RoleStep
+
+// SetReason sets the "reason" field.
+func (x *TrackingAttemptScopedCreate) SetReason(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetReason(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetReason = RoleStep
+
+// SetNillableReason sets the "reason" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableReason(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetReason(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableReason = RoleStep
+
+// SetVisitorID sets the "visitor_id" field.
+func (x *TrackingAttemptScopedCreate) SetVisitorID(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetVisitorID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetVisitorID = RoleStep
+
+// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableVisitorID(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetVisitorID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableVisitorID = RoleStep
+
+// SetSubjectID sets the "subject_id" field.
+func (x *TrackingAttemptScopedCreate) SetSubjectID(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetSubjectID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetSubjectID = RoleStep
+
+// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableSubjectID(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetSubjectID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableSubjectID = RoleStep
+
+// SetClientEventID sets the "client_event_id" field.
+func (x *TrackingAttemptScopedCreate) SetClientEventID(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetClientEventID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetClientEventID = RoleStep
+
+// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableClientEventID(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetClientEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableClientEventID = RoleStep
+
+// SetEmail sets the "email" field.
+func (x *TrackingAttemptScopedCreate) SetEmail(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetEmail(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetEmail = RoleStep
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableEmail(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableEmail = RoleStep
+
+// SetPhone sets the "phone" field.
+func (x *TrackingAttemptScopedCreate) SetPhone(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetPhone(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetPhone = RoleStep
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillablePhone(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetPhone(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillablePhone = RoleStep
+
+// SetPayload sets the "payload" field.
+func (x *TrackingAttemptScopedCreate) SetPayload(v map[string]interface{}) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetPayload(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetPayload = RoleStep
+
+// SetIdentityTokenPresent sets the "identity_token_present" field.
+func (x *TrackingAttemptScopedCreate) SetIdentityTokenPresent(v bool) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetIdentityTokenPresent(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetIdentityTokenPresent = RoleStep
+
+// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetIdentityTokenPresent(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableIdentityTokenPresent = RoleStep
+
+// SetIdentityVerification sets the "identity_verification" field.
+func (x *TrackingAttemptScopedCreate) SetIdentityVerification(v string) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetIdentityVerification(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetIdentityVerification = RoleStep
+
+// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableIdentityVerification(v *string) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetIdentityVerification(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableIdentityVerification = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *TrackingAttemptScopedCreate) SetContact(v *Contact) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetContact = RoleStep
+
+const (
+	TypeOf_TrackingAttemptScopedCreate                        = TypeScopedCreate
+	EntityOf_TrackingAttemptScopedCreate                      = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedCreate_Save                   = RoleStep
+	RoleOf_TrackingAttemptScopedCreate_Exec                   = RoleStep
+	RoleOf_TrackingAttemptScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_TrackingAttemptScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the TrackingAttempt.
+func (x *TrackingAttemptScopedCreate) Save(ctx context.Context) (*TrackingAttempt, error) {
+	var created *TrackingAttempt
+	err := x.s.writeTrackingAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		return wrote[TrackingAttempt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TrackingAttemptScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// TrackingAttemptScopedCreateBulk creates several TrackingAttempt entities of one Workspace at once.
+type TrackingAttemptScopedCreateBulk struct {
+	s  *Scoped
+	xs []*TrackingAttemptScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *TrackingAttemptScoped) CreateBulk(xs ...*TrackingAttemptScopedCreate) *TrackingAttemptScopedCreateBulk {
+	return &TrackingAttemptScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *TrackingAttemptScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("TrackingAttempt: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *TrackingAttemptScopedCreateBulk) build(ctx context.Context, s *Scoped) (*TrackingAttemptCreateBulk, error) {
+	builders := make([]*TrackingAttemptCreate, len(b.xs))
+	ms := make([]*TrackingAttemptMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkTrackingAttempt(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.TrackingAttempt.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the TrackingAttempt entities.
+func (b *TrackingAttemptScopedCreateBulk) Save(ctx context.Context) ([]*TrackingAttempt, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*TrackingAttempt
+	err := b.s.writeTrackingAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		return wrote[TrackingAttempt]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *TrackingAttemptScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TrackingAttemptScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_TrackingAttemptScopedCreateBulk                 = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedCreateBulk_Save              = RoleStep
+	RoleOf_TrackingAttemptScopedCreateBulk_Exec              = RoleStep
+	RoleOf_TrackingAttemptScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// TrackingAttemptScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type TrackingAttemptScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_TrackingAttemptScopedUpsert   = TypeScopedUpsert
+	EntityOf_TrackingAttemptScopedUpsert = "TrackingAttempt"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TrackingAttemptScopedUpsert) SetUpdatedAt(v time.Time) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateUpdatedAt() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateContactID() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldContactID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *TrackingAttemptScopedUpsert) ClearContactID() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldContactID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearContactID = RoleStep
+
+// SetAction sets the "action" field.
+func (u *TrackingAttemptScopedUpsert) SetAction(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldAction, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetAction = RoleStep
+
+// UpdateAction sets the "action" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateAction() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldAction)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateAction = RoleStep
+
+// ClearAction clears the value of the "action" field.
+func (u *TrackingAttemptScopedUpsert) ClearAction() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldAction)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearAction = RoleStep
+
+// SetOutcome sets the "outcome" field.
+func (u *TrackingAttemptScopedUpsert) SetOutcome(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldOutcome, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetOutcome = RoleStep
+
+// UpdateOutcome sets the "outcome" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateOutcome() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldOutcome)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateOutcome = RoleStep
+
+// SetReason sets the "reason" field.
+func (u *TrackingAttemptScopedUpsert) SetReason(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldReason, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetReason = RoleStep
+
+// UpdateReason sets the "reason" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateReason() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldReason)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateReason = RoleStep
+
+// ClearReason clears the value of the "reason" field.
+func (u *TrackingAttemptScopedUpsert) ClearReason() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldReason)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearReason = RoleStep
+
+// SetVisitorID sets the "visitor_id" field.
+func (u *TrackingAttemptScopedUpsert) SetVisitorID(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldVisitorID, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetVisitorID = RoleStep
+
+// UpdateVisitorID sets the "visitor_id" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateVisitorID() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldVisitorID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateVisitorID = RoleStep
+
+// ClearVisitorID clears the value of the "visitor_id" field.
+func (u *TrackingAttemptScopedUpsert) ClearVisitorID() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldVisitorID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearVisitorID = RoleStep
+
+// SetSubjectID sets the "subject_id" field.
+func (u *TrackingAttemptScopedUpsert) SetSubjectID(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldSubjectID, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetSubjectID = RoleStep
+
+// UpdateSubjectID sets the "subject_id" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateSubjectID() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldSubjectID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateSubjectID = RoleStep
+
+// ClearSubjectID clears the value of the "subject_id" field.
+func (u *TrackingAttemptScopedUpsert) ClearSubjectID() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldSubjectID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearSubjectID = RoleStep
+
+// SetClientEventID sets the "client_event_id" field.
+func (u *TrackingAttemptScopedUpsert) SetClientEventID(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldClientEventID, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetClientEventID = RoleStep
+
+// UpdateClientEventID sets the "client_event_id" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateClientEventID() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldClientEventID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateClientEventID = RoleStep
+
+// ClearClientEventID clears the value of the "client_event_id" field.
+func (u *TrackingAttemptScopedUpsert) ClearClientEventID() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldClientEventID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearClientEventID = RoleStep
+
+// SetEmail sets the "email" field.
+func (u *TrackingAttemptScopedUpsert) SetEmail(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldEmail, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetEmail = RoleStep
+
+// UpdateEmail sets the "email" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateEmail() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldEmail)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateEmail = RoleStep
+
+// ClearEmail clears the value of the "email" field.
+func (u *TrackingAttemptScopedUpsert) ClearEmail() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldEmail)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearEmail = RoleStep
+
+// SetPhone sets the "phone" field.
+func (u *TrackingAttemptScopedUpsert) SetPhone(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldPhone, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetPhone = RoleStep
+
+// UpdatePhone sets the "phone" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdatePhone() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldPhone)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdatePhone = RoleStep
+
+// ClearPhone clears the value of the "phone" field.
+func (u *TrackingAttemptScopedUpsert) ClearPhone() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldPhone)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearPhone = RoleStep
+
+// SetPayload sets the "payload" field.
+func (u *TrackingAttemptScopedUpsert) SetPayload(v map[string]interface{}) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldPayload, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetPayload = RoleStep
+
+// UpdatePayload sets the "payload" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdatePayload() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldPayload)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdatePayload = RoleStep
+
+// ClearPayload clears the value of the "payload" field.
+func (u *TrackingAttemptScopedUpsert) ClearPayload() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldPayload)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearPayload = RoleStep
+
+// SetIdentityTokenPresent sets the "identity_token_present" field.
+func (u *TrackingAttemptScopedUpsert) SetIdentityTokenPresent(v bool) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldIdentityTokenPresent, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetIdentityTokenPresent = RoleStep
+
+// UpdateIdentityTokenPresent sets the "identity_token_present" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateIdentityTokenPresent() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldIdentityTokenPresent)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateIdentityTokenPresent = RoleStep
+
+// SetIdentityVerification sets the "identity_verification" field.
+func (u *TrackingAttemptScopedUpsert) SetIdentityVerification(v string) *TrackingAttemptScopedUpsert {
+	u.u.Set(trackingattempt.FieldIdentityVerification, v)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_SetIdentityVerification = RoleStep
+
+// UpdateIdentityVerification sets the "identity_verification" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateIdentityVerification() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldIdentityVerification)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateIdentityVerification = RoleStep
+
+// ClearIdentityVerification clears the value of the "identity_verification" field.
+func (u *TrackingAttemptScopedUpsert) ClearIdentityVerification() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldIdentityVerification)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearIdentityVerification = RoleStep
+
+// TrackingAttemptScopedUpsertOne is the "upsert" of one TrackingAttempt: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type TrackingAttemptScopedUpsertOne struct {
+	x        *TrackingAttemptScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*TrackingAttemptUpsertOne)
+}
+
+const (
+	TypeOf_TrackingAttemptScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_TrackingAttemptScopedUpsertOne               = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertOne_Update          = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertOne_Exec            = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *TrackingAttemptScopedCreate) OnConflictColumns(columns ...string) *TrackingAttemptScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *TrackingAttemptScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TrackingAttemptScopedUpsertOne {
+	return &TrackingAttemptScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TrackingAttemptScopedUpsertOne) UpdateNewValues() *TrackingAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TrackingAttemptScopedUpsertOne) Ignore() *TrackingAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TrackingAttemptScopedUpsertOne) DoNothing() *TrackingAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TrackingAttemptScopedUpsertOne) Update(set func(*TrackingAttemptScopedUpsert)) *TrackingAttemptScopedUpsertOne {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertOne) {
+		r.Update(func(s *TrackingAttemptUpsert) { set(&TrackingAttemptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *TrackingAttemptScopedUpsertOne) build(ctx context.Context, s *Scoped) (*TrackingAttemptUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *TrackingAttemptScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *TrackingAttemptScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeTrackingAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		return wrote[TrackingAttempt]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// TrackingAttemptScopedUpsertBulk is the "upsert" of several TrackingAttempt entities.
+type TrackingAttemptScopedUpsertBulk struct {
+	b        *TrackingAttemptScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TrackingAttemptUpsertBulk)
+}
+
+const (
+	TypeOf_TrackingAttemptScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_TrackingAttemptScopedUpsertBulk               = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertBulk_Update          = RoleStep
+	RoleOf_TrackingAttemptScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *TrackingAttemptScopedCreateBulk) OnConflictColumns(columns ...string) *TrackingAttemptScopedUpsertBulk {
+	return &TrackingAttemptScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TrackingAttemptScopedUpsertBulk) UpdateNewValues() *TrackingAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TrackingAttemptScopedUpsertBulk) Ignore() *TrackingAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TrackingAttemptScopedUpsertBulk) DoNothing() *TrackingAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TrackingAttemptScopedUpsertBulk) Update(set func(*TrackingAttemptScopedUpsert)) *TrackingAttemptScopedUpsertBulk {
+	u.set = append(u.set, func(r *TrackingAttemptUpsertBulk) {
+		r.Update(func(s *TrackingAttemptUpsert) { set(&TrackingAttemptScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *TrackingAttemptScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeTrackingAttempt(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[TrackingAttempt]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// TrackingAttemptScopedUpdateOne updates one TrackingAttempt. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type TrackingAttemptScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TrackingAttempt
+	set   []func(*TrackingAttemptUpdateOne)
+}
+
+// UpdateOneID updates the TrackingAttempt with the id; a row of another Workspace is not found.
+func (t *TrackingAttemptScoped) UpdateOneID(id int64) *TrackingAttemptScopedUpdateOne {
+	return &TrackingAttemptScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TrackingAttemptScopedUpdateOne) Where(ps ...predicate.TrackingAttempt) *TrackingAttemptScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TrackingAttemptScopedUpdateOne) SetUpdatedAt(v time.Time) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *TrackingAttemptScopedUpdateOne) SetContactID(v int64) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableContactID(v *int64) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearContactID() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearContactID = RoleStep
+
+// SetAction sets the "action" field.
+func (x *TrackingAttemptScopedUpdateOne) SetAction(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetAction(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetAction = RoleStep
+
+// SetNillableAction sets the "action" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableAction(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetAction(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableAction = RoleStep
+
+// ClearAction clears the value of the "action" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearAction() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearAction() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearAction = RoleStep
+
+// SetOutcome sets the "outcome" field.
+func (x *TrackingAttemptScopedUpdateOne) SetOutcome(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetOutcome(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetOutcome = RoleStep
+
+// SetNillableOutcome sets the "outcome" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableOutcome(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetOutcome(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableOutcome = RoleStep
+
+// SetReason sets the "reason" field.
+func (x *TrackingAttemptScopedUpdateOne) SetReason(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetReason(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetReason = RoleStep
+
+// SetNillableReason sets the "reason" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableReason(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetReason(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableReason = RoleStep
+
+// ClearReason clears the value of the "reason" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearReason() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearReason() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearReason = RoleStep
+
+// SetVisitorID sets the "visitor_id" field.
+func (x *TrackingAttemptScopedUpdateOne) SetVisitorID(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetVisitorID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetVisitorID = RoleStep
+
+// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableVisitorID(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetVisitorID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableVisitorID = RoleStep
+
+// ClearVisitorID clears the value of the "visitor_id" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearVisitorID() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearVisitorID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearVisitorID = RoleStep
+
+// SetSubjectID sets the "subject_id" field.
+func (x *TrackingAttemptScopedUpdateOne) SetSubjectID(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetSubjectID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetSubjectID = RoleStep
+
+// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableSubjectID(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetSubjectID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableSubjectID = RoleStep
+
+// ClearSubjectID clears the value of the "subject_id" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearSubjectID() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearSubjectID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearSubjectID = RoleStep
+
+// SetClientEventID sets the "client_event_id" field.
+func (x *TrackingAttemptScopedUpdateOne) SetClientEventID(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetClientEventID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetClientEventID = RoleStep
+
+// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableClientEventID(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetClientEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableClientEventID = RoleStep
+
+// ClearClientEventID clears the value of the "client_event_id" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearClientEventID() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearClientEventID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearClientEventID = RoleStep
+
+// SetEmail sets the "email" field.
+func (x *TrackingAttemptScopedUpdateOne) SetEmail(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetEmail(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetEmail = RoleStep
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableEmail(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableEmail = RoleStep
+
+// ClearEmail clears the value of the "email" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearEmail() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearEmail() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearEmail = RoleStep
+
+// SetPhone sets the "phone" field.
+func (x *TrackingAttemptScopedUpdateOne) SetPhone(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetPhone(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetPhone = RoleStep
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillablePhone(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetPhone(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillablePhone = RoleStep
+
+// ClearPhone clears the value of the "phone" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearPhone() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearPhone() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearPhone = RoleStep
+
+// SetPayload sets the "payload" field.
+func (x *TrackingAttemptScopedUpdateOne) SetPayload(v map[string]interface{}) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetPayload(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetPayload = RoleStep
+
+// ClearPayload clears the value of the "payload" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearPayload() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearPayload() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearPayload = RoleStep
+
+// SetIdentityTokenPresent sets the "identity_token_present" field.
+func (x *TrackingAttemptScopedUpdateOne) SetIdentityTokenPresent(v bool) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetIdentityTokenPresent(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetIdentityTokenPresent = RoleStep
+
+// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetIdentityTokenPresent(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableIdentityTokenPresent = RoleStep
+
+// SetIdentityVerification sets the "identity_verification" field.
+func (x *TrackingAttemptScopedUpdateOne) SetIdentityVerification(v string) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetIdentityVerification(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetIdentityVerification = RoleStep
+
+// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableIdentityVerification(v *string) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetIdentityVerification(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableIdentityVerification = RoleStep
+
+// ClearIdentityVerification clears the value of the "identity_verification" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearIdentityVerification() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearIdentityVerification() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearIdentityVerification = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *TrackingAttemptScopedUpdateOne) SetContact(v *Contact) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *TrackingAttemptScopedUpdateOne) ClearContact() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearContact = RoleStep
+
+// Save verifies the references against the Workspace, then updates the TrackingAttempt.
+func (x *TrackingAttemptScopedUpdateOne) Save(ctx context.Context) (*TrackingAttempt, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *TrackingAttemptScopedUpdateOne) build(ctx context.Context, s *Scoped) (*TrackingAttemptUpdateOne, error) {
+	b := s.c.TrackingAttempt.UpdateOneID(x.id).Where(s.inTrackingAttempt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkTrackingAttempt(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *TrackingAttemptScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TrackingAttempt, error) {
+	where := x.s.inTrackingAttempt(x.where...)
+	var updated *TrackingAttempt
+	err := x.s.writeTrackingAttempt(ctx, verb, append([]predicate.TrackingAttempt{trackingattempt.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[TrackingAttempt]{rows: []*TrackingAttempt{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TrackingAttemptScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TrackingAttemptScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_TrackingAttemptScopedUpdateOne     = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedUpdateOne_Where = RoleStep
+	RoleOf_TrackingAttemptScopedUpdateOne_Save  = RoleStep
+	RoleOf_TrackingAttemptScopedUpdateOne_Exec  = RoleStep
+)
+
+// TrackingAttemptScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type TrackingAttemptScopedUpdate struct {
+	s     *Scoped
+	where []predicate.TrackingAttempt
+	set   []func(*TrackingAttemptUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the TrackingAttempt entities of the Workspace that match the predicates.
+func (t *TrackingAttemptScoped) Update() *TrackingAttemptScopedUpdate {
+	return &TrackingAttemptScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TrackingAttemptScopedUpdate) Where(ps ...predicate.TrackingAttempt) *TrackingAttemptScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *TrackingAttemptScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *TrackingAttemptScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(trackingattempt.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *TrackingAttemptUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TrackingAttemptScopedUpdate) SetUpdatedAt(v time.Time) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *TrackingAttemptScopedUpdate) SetContactID(v int64) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableContactID(v *int64) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *TrackingAttemptScopedUpdate) ClearContactID() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearContactID = RoleStep
+
+// SetAction sets the "action" field.
+func (x *TrackingAttemptScopedUpdate) SetAction(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetAction(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetAction = RoleStep
+
+// SetNillableAction sets the "action" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableAction(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetAction(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableAction = RoleStep
+
+// ClearAction clears the value of the "action" field.
+func (x *TrackingAttemptScopedUpdate) ClearAction() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearAction() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearAction = RoleStep
+
+// SetOutcome sets the "outcome" field.
+func (x *TrackingAttemptScopedUpdate) SetOutcome(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetOutcome(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetOutcome = RoleStep
+
+// SetNillableOutcome sets the "outcome" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableOutcome(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetOutcome(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableOutcome = RoleStep
+
+// SetReason sets the "reason" field.
+func (x *TrackingAttemptScopedUpdate) SetReason(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetReason(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetReason = RoleStep
+
+// SetNillableReason sets the "reason" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableReason(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetReason(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableReason = RoleStep
+
+// ClearReason clears the value of the "reason" field.
+func (x *TrackingAttemptScopedUpdate) ClearReason() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearReason() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearReason = RoleStep
+
+// SetVisitorID sets the "visitor_id" field.
+func (x *TrackingAttemptScopedUpdate) SetVisitorID(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetVisitorID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetVisitorID = RoleStep
+
+// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableVisitorID(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetVisitorID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableVisitorID = RoleStep
+
+// ClearVisitorID clears the value of the "visitor_id" field.
+func (x *TrackingAttemptScopedUpdate) ClearVisitorID() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearVisitorID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearVisitorID = RoleStep
+
+// SetSubjectID sets the "subject_id" field.
+func (x *TrackingAttemptScopedUpdate) SetSubjectID(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetSubjectID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetSubjectID = RoleStep
+
+// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableSubjectID(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetSubjectID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableSubjectID = RoleStep
+
+// ClearSubjectID clears the value of the "subject_id" field.
+func (x *TrackingAttemptScopedUpdate) ClearSubjectID() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearSubjectID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearSubjectID = RoleStep
+
+// SetClientEventID sets the "client_event_id" field.
+func (x *TrackingAttemptScopedUpdate) SetClientEventID(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetClientEventID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetClientEventID = RoleStep
+
+// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableClientEventID(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetClientEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableClientEventID = RoleStep
+
+// ClearClientEventID clears the value of the "client_event_id" field.
+func (x *TrackingAttemptScopedUpdate) ClearClientEventID() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearClientEventID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearClientEventID = RoleStep
+
+// SetEmail sets the "email" field.
+func (x *TrackingAttemptScopedUpdate) SetEmail(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetEmail(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetEmail = RoleStep
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableEmail(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableEmail = RoleStep
+
+// ClearEmail clears the value of the "email" field.
+func (x *TrackingAttemptScopedUpdate) ClearEmail() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearEmail() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearEmail = RoleStep
+
+// SetPhone sets the "phone" field.
+func (x *TrackingAttemptScopedUpdate) SetPhone(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetPhone(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetPhone = RoleStep
+
+// SetNillablePhone sets the "phone" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillablePhone(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetPhone(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillablePhone = RoleStep
+
+// ClearPhone clears the value of the "phone" field.
+func (x *TrackingAttemptScopedUpdate) ClearPhone() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearPhone() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearPhone = RoleStep
+
+// SetPayload sets the "payload" field.
+func (x *TrackingAttemptScopedUpdate) SetPayload(v map[string]interface{}) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetPayload(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetPayload = RoleStep
+
+// ClearPayload clears the value of the "payload" field.
+func (x *TrackingAttemptScopedUpdate) ClearPayload() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearPayload() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearPayload = RoleStep
+
+// SetIdentityTokenPresent sets the "identity_token_present" field.
+func (x *TrackingAttemptScopedUpdate) SetIdentityTokenPresent(v bool) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetIdentityTokenPresent(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetIdentityTokenPresent = RoleStep
+
+// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetIdentityTokenPresent(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableIdentityTokenPresent = RoleStep
+
+// SetIdentityVerification sets the "identity_verification" field.
+func (x *TrackingAttemptScopedUpdate) SetIdentityVerification(v string) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetIdentityVerification(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetIdentityVerification = RoleStep
+
+// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableIdentityVerification(v *string) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetIdentityVerification(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableIdentityVerification = RoleStep
+
+// ClearIdentityVerification clears the value of the "identity_verification" field.
+func (x *TrackingAttemptScopedUpdate) ClearIdentityVerification() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearIdentityVerification() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearIdentityVerification = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *TrackingAttemptScopedUpdate) SetContact(v *Contact) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *TrackingAttemptScopedUpdate) ClearContact() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearContact = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *TrackingAttemptScopedUpdate) build(ctx context.Context, s *Scoped) (*TrackingAttemptUpdate, error) {
+	b := s.c.TrackingAttempt.Update().Where(s.inTrackingAttempt(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkTrackingAttempt(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *TrackingAttemptScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inTrackingAttempt(x.where...)
+	var n int
+	err := x.s.writeTrackingAttempt(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TrackingAttempt], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[TrackingAttempt]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[TrackingAttempt]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *TrackingAttemptScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TrackingAttemptScopedUpdate        = TypeScopedUpdate
+	EntityOf_TrackingAttemptScopedUpdate      = "TrackingAttempt"
+	RoleOf_TrackingAttemptScopedUpdate_Where  = RoleStep
+	RoleOf_TrackingAttemptScopedUpdate_Modify = RoleStep
+	RoleOf_TrackingAttemptScopedUpdate_Save   = RoleStep
+	RoleOf_TrackingAttemptScopedUpdate_Exec   = RoleStep
 )
 
 // TrackingDomainScoped reaches TrackingDomain entities of one Workspace.

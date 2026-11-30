@@ -9891,6 +9891,21 @@ export type SitePublicBrand = {
   logoUrl: string;
 };
 
+export type SiteRecentActivity = {
+  day: string;
+  items: Array<SiteRecentActivityItem>;
+};
+
+/**
+ * The last qualifying action of one identified Contact on the chosen Report day.
+ */
+export type SiteRecentActivityItem = {
+  contactId: EntityId;
+  contactLabel: string;
+  action: string;
+  occurredAt: Timestamp;
+};
+
 /**
  * An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`
  */
@@ -10684,6 +10699,39 @@ export type SiteTestSendBroadcastResult = {
    */
   captured: boolean;
 };
+
+/**
+ * A tracking item as received, including unsuccessful submissions (ADR 0199).
+ */
+export type SiteTrackingAttempt = {
+  id: EntityId;
+  requestId: string;
+  receivedAt: Timestamp;
+  source: SiteTrackingSource;
+  action: string;
+  outcome: SiteTrackingOutcome;
+  reason: string;
+  payload: JsonObject | null;
+  identityTokenPresent: boolean;
+  identityVerification: string;
+};
+
+export const SiteTrackingOutcome = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  DUPLICATE: 'duplicate',
+  REJECTED: 'rejected'
+} as const;
+
+export type SiteTrackingOutcome = typeof SiteTrackingOutcome[keyof typeof SiteTrackingOutcome];
+
+export const SiteTrackingSource = {
+  BROWSER: 'browser',
+  SERVER: 'server',
+  BACKFILL: 'backfill'
+} as const;
+
+export type SiteTrackingSource = typeof SiteTrackingSource[keyof typeof SiteTrackingSource];
 
 /**
  * The channel a transactional send went out on (email today; sms reserved)
@@ -15935,6 +15983,40 @@ export type SiteAnalyticsOverviewResponses = {
 
 export type SiteAnalyticsOverviewResponse = SiteAnalyticsOverviewResponses[keyof SiteAnalyticsOverviewResponses];
 
+export type SiteAnalyticsRecentActivityData = {
+  body?: never;
+  path: {
+    workspaceId: WorkspaceId;
+  };
+  query?: {
+    day?: string;
+  };
+  url: '/workspaces/{workspaceId}/analytics/recent-activity';
+};
+
+export type SiteAnalyticsRecentActivityErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAnalyticsRecentActivityError = SiteAnalyticsRecentActivityErrors[keyof SiteAnalyticsRecentActivityErrors];
+
+export type SiteAnalyticsRecentActivityResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteRecentActivity;
+};
+
+export type SiteAnalyticsRecentActivityResponse = SiteAnalyticsRecentActivityResponses[keyof SiteAnalyticsRecentActivityResponses];
+
 export type SiteAnalyticsRevenueData = {
   body?: never;
   path: {
@@ -20253,6 +20335,72 @@ export type SiteWorkspacesSetLinkIdentityResponses = {
 };
 
 export type SiteWorkspacesSetLinkIdentityResponse = SiteWorkspacesSetLinkIdentityResponses[keyof SiteWorkspacesSetLinkIdentityResponses];
+
+export type SiteLiveEventsListData = {
+  body?: never;
+  path: {
+    workspaceId: WorkspaceId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+    source?: SiteTrackingSource;
+    action?: string;
+    outcome?: SiteTrackingOutcome;
+    identifier?: string;
+  };
+  url: '/workspaces/{workspaceId}/live-events';
+};
+
+export type SiteLiveEventsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteLiveEventsListError = SiteLiveEventsListErrors[keyof SiteLiveEventsListErrors];
+
+export type SiteLiveEventsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SiteTrackingAttempt>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteLiveEventsListResponse = SiteLiveEventsListResponses[keyof SiteLiveEventsListResponses];
 
 export type SiteMembershipsListData = {
   body?: never;

@@ -368,6 +368,7 @@ var (
 	ErrorsPresetUnknown                                   = ID{key: "errors.preset_unknown"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
+	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}
 	ErrorsRuleInvalid                                     = ID{key: "errors.rule_invalid"}
 	ErrorsRuleNotFound                                    = ID{key: "errors.rule_not_found"}

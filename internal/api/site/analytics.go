@@ -110,3 +110,11 @@ func (h *Handlers) SiteAnalyticsRevenue(ctx context.Context, params siteapi.Site
 	r := mapper.RevenueToResource(report)
 	return &r, nil
 }
+
+func (h *Handlers) SiteAnalyticsRecentActivity(ctx context.Context, params siteapi.SiteAnalyticsRecentActivityParams) (*siteapi.SiteRecentActivity, error) {
+	report, err := h.analytics.RecentActivity(ctx, workspaceScope(ctx), params.Day.Or(""))
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteRecentActivity{Day: report.Day, Items: mapper.RecentActivityItems(report.Items)}, nil
+}

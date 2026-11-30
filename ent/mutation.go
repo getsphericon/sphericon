@@ -103,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -231,6 +232,7 @@ const (
 	TypeTag                           = "Tag"
 	TypeTestSendReceipt               = "TestSendReceipt"
 	TypeTrackedLink                   = "TrackedLink"
+	TypeTrackingAttempt               = "TrackingAttempt"
 	TypeTrackingDomain                = "TrackingDomain"
 	TypeTrackingHostChange            = "TrackingHostChange"
 	TypeUnsubscribe                   = "Unsubscribe"
@@ -97073,6 +97075,1498 @@ func (m *TrackedLinkMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown TrackedLink edge %s", name)
 }
 
+// TrackingAttemptMutation represents an operation that mutates the TrackingAttempt nodes in the graph.
+type TrackingAttemptMutation struct {
+	config
+	op                     Op
+	typ                    string
+	id                     *int64
+	created_at             *time.Time
+	updated_at             *time.Time
+	request_id             *string
+	source                 *string
+	action                 *string
+	outcome                *string
+	reason                 *string
+	visitor_id             *string
+	subject_id             *string
+	client_event_id        *string
+	email                  *string
+	phone                  *string
+	payload                *map[string]interface{}
+	identity_token_present *bool
+	identity_verification  *string
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	contact                *int64
+	clearedcontact         bool
+	done                   bool
+	oldValue               func(context.Context) (*TrackingAttempt, error)
+	predicates             []predicate.TrackingAttempt
+}
+
+var _ ent.Mutation = (*TrackingAttemptMutation)(nil)
+
+// trackingattemptOption allows management of the mutation configuration using functional options.
+type trackingattemptOption func(*TrackingAttemptMutation)
+
+// newTrackingAttemptMutation creates new mutation for the TrackingAttempt entity.
+func newTrackingAttemptMutation(c config, op Op, opts ...trackingattemptOption) *TrackingAttemptMutation {
+	m := &TrackingAttemptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTrackingAttempt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTrackingAttemptID sets the ID field of the mutation.
+func withTrackingAttemptID(id int64) trackingattemptOption {
+	return func(m *TrackingAttemptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TrackingAttempt
+		)
+		m.oldValue = func(ctx context.Context) (*TrackingAttempt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TrackingAttempt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTrackingAttempt sets the old TrackingAttempt of the mutation.
+func withTrackingAttempt(node *TrackingAttempt) trackingattemptOption {
+	return func(m *TrackingAttemptMutation) {
+		m.oldValue = func(context.Context) (*TrackingAttempt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TrackingAttemptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TrackingAttemptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TrackingAttempt entities.
+func (m *TrackingAttemptMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TrackingAttemptMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TrackingAttemptMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TrackingAttempt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *TrackingAttemptMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *TrackingAttemptMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *TrackingAttemptMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TrackingAttemptMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TrackingAttemptMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TrackingAttemptMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *TrackingAttemptMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *TrackingAttemptMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *TrackingAttemptMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetContactID sets the "contact_id" field.
+func (m *TrackingAttemptMutation) SetContactID(i int64) {
+	m.contact = &i
+}
+
+// ContactID returns the value of the "contact_id" field in the mutation.
+func (m *TrackingAttemptMutation) ContactID() (r int64, exists bool) {
+	v := m.contact
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContactID returns the old "contact_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldContactID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (m *TrackingAttemptMutation) ClearContactID() {
+	m.contact = nil
+	m.clearedFields[trackingattempt.FieldContactID] = struct{}{}
+}
+
+// ContactIDCleared returns if the "contact_id" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) ContactIDCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldContactID]
+	return ok
+}
+
+// ResetContactID resets all changes to the "contact_id" field.
+func (m *TrackingAttemptMutation) ResetContactID() {
+	m.contact = nil
+	delete(m.clearedFields, trackingattempt.FieldContactID)
+}
+
+// SetRequestID sets the "request_id" field.
+func (m *TrackingAttemptMutation) SetRequestID(s string) {
+	m.request_id = &s
+}
+
+// RequestID returns the value of the "request_id" field in the mutation.
+func (m *TrackingAttemptMutation) RequestID() (r string, exists bool) {
+	v := m.request_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestID returns the old "request_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldRequestID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestID: %w", err)
+	}
+	return oldValue.RequestID, nil
+}
+
+// ResetRequestID resets all changes to the "request_id" field.
+func (m *TrackingAttemptMutation) ResetRequestID() {
+	m.request_id = nil
+}
+
+// SetSource sets the "source" field.
+func (m *TrackingAttemptMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *TrackingAttemptMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *TrackingAttemptMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetAction sets the "action" field.
+func (m *TrackingAttemptMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *TrackingAttemptMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ClearAction clears the value of the "action" field.
+func (m *TrackingAttemptMutation) ClearAction() {
+	m.action = nil
+	m.clearedFields[trackingattempt.FieldAction] = struct{}{}
+}
+
+// ActionCleared returns if the "action" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) ActionCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldAction]
+	return ok
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *TrackingAttemptMutation) ResetAction() {
+	m.action = nil
+	delete(m.clearedFields, trackingattempt.FieldAction)
+}
+
+// SetOutcome sets the "outcome" field.
+func (m *TrackingAttemptMutation) SetOutcome(s string) {
+	m.outcome = &s
+}
+
+// Outcome returns the value of the "outcome" field in the mutation.
+func (m *TrackingAttemptMutation) Outcome() (r string, exists bool) {
+	v := m.outcome
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutcome returns the old "outcome" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldOutcome(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutcome is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutcome requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutcome: %w", err)
+	}
+	return oldValue.Outcome, nil
+}
+
+// ResetOutcome resets all changes to the "outcome" field.
+func (m *TrackingAttemptMutation) ResetOutcome() {
+	m.outcome = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *TrackingAttemptMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *TrackingAttemptMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ClearReason clears the value of the "reason" field.
+func (m *TrackingAttemptMutation) ClearReason() {
+	m.reason = nil
+	m.clearedFields[trackingattempt.FieldReason] = struct{}{}
+}
+
+// ReasonCleared returns if the "reason" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) ReasonCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldReason]
+	return ok
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *TrackingAttemptMutation) ResetReason() {
+	m.reason = nil
+	delete(m.clearedFields, trackingattempt.FieldReason)
+}
+
+// SetVisitorID sets the "visitor_id" field.
+func (m *TrackingAttemptMutation) SetVisitorID(s string) {
+	m.visitor_id = &s
+}
+
+// VisitorID returns the value of the "visitor_id" field in the mutation.
+func (m *TrackingAttemptMutation) VisitorID() (r string, exists bool) {
+	v := m.visitor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisitorID returns the old "visitor_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldVisitorID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisitorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisitorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisitorID: %w", err)
+	}
+	return oldValue.VisitorID, nil
+}
+
+// ClearVisitorID clears the value of the "visitor_id" field.
+func (m *TrackingAttemptMutation) ClearVisitorID() {
+	m.visitor_id = nil
+	m.clearedFields[trackingattempt.FieldVisitorID] = struct{}{}
+}
+
+// VisitorIDCleared returns if the "visitor_id" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) VisitorIDCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldVisitorID]
+	return ok
+}
+
+// ResetVisitorID resets all changes to the "visitor_id" field.
+func (m *TrackingAttemptMutation) ResetVisitorID() {
+	m.visitor_id = nil
+	delete(m.clearedFields, trackingattempt.FieldVisitorID)
+}
+
+// SetSubjectID sets the "subject_id" field.
+func (m *TrackingAttemptMutation) SetSubjectID(s string) {
+	m.subject_id = &s
+}
+
+// SubjectID returns the value of the "subject_id" field in the mutation.
+func (m *TrackingAttemptMutation) SubjectID() (r string, exists bool) {
+	v := m.subject_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubjectID returns the old "subject_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldSubjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjectID: %w", err)
+	}
+	return oldValue.SubjectID, nil
+}
+
+// ClearSubjectID clears the value of the "subject_id" field.
+func (m *TrackingAttemptMutation) ClearSubjectID() {
+	m.subject_id = nil
+	m.clearedFields[trackingattempt.FieldSubjectID] = struct{}{}
+}
+
+// SubjectIDCleared returns if the "subject_id" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) SubjectIDCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldSubjectID]
+	return ok
+}
+
+// ResetSubjectID resets all changes to the "subject_id" field.
+func (m *TrackingAttemptMutation) ResetSubjectID() {
+	m.subject_id = nil
+	delete(m.clearedFields, trackingattempt.FieldSubjectID)
+}
+
+// SetClientEventID sets the "client_event_id" field.
+func (m *TrackingAttemptMutation) SetClientEventID(s string) {
+	m.client_event_id = &s
+}
+
+// ClientEventID returns the value of the "client_event_id" field in the mutation.
+func (m *TrackingAttemptMutation) ClientEventID() (r string, exists bool) {
+	v := m.client_event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientEventID returns the old "client_event_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldClientEventID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientEventID: %w", err)
+	}
+	return oldValue.ClientEventID, nil
+}
+
+// ClearClientEventID clears the value of the "client_event_id" field.
+func (m *TrackingAttemptMutation) ClearClientEventID() {
+	m.client_event_id = nil
+	m.clearedFields[trackingattempt.FieldClientEventID] = struct{}{}
+}
+
+// ClientEventIDCleared returns if the "client_event_id" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) ClientEventIDCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldClientEventID]
+	return ok
+}
+
+// ResetClientEventID resets all changes to the "client_event_id" field.
+func (m *TrackingAttemptMutation) ResetClientEventID() {
+	m.client_event_id = nil
+	delete(m.clearedFields, trackingattempt.FieldClientEventID)
+}
+
+// SetEmail sets the "email" field.
+func (m *TrackingAttemptMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *TrackingAttemptMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ClearEmail clears the value of the "email" field.
+func (m *TrackingAttemptMutation) ClearEmail() {
+	m.email = nil
+	m.clearedFields[trackingattempt.FieldEmail] = struct{}{}
+}
+
+// EmailCleared returns if the "email" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) EmailCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldEmail]
+	return ok
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *TrackingAttemptMutation) ResetEmail() {
+	m.email = nil
+	delete(m.clearedFields, trackingattempt.FieldEmail)
+}
+
+// SetPhone sets the "phone" field.
+func (m *TrackingAttemptMutation) SetPhone(s string) {
+	m.phone = &s
+}
+
+// Phone returns the value of the "phone" field in the mutation.
+func (m *TrackingAttemptMutation) Phone() (r string, exists bool) {
+	v := m.phone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPhone returns the old "phone" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldPhone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPhone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPhone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPhone: %w", err)
+	}
+	return oldValue.Phone, nil
+}
+
+// ClearPhone clears the value of the "phone" field.
+func (m *TrackingAttemptMutation) ClearPhone() {
+	m.phone = nil
+	m.clearedFields[trackingattempt.FieldPhone] = struct{}{}
+}
+
+// PhoneCleared returns if the "phone" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) PhoneCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldPhone]
+	return ok
+}
+
+// ResetPhone resets all changes to the "phone" field.
+func (m *TrackingAttemptMutation) ResetPhone() {
+	m.phone = nil
+	delete(m.clearedFields, trackingattempt.FieldPhone)
+}
+
+// SetPayload sets the "payload" field.
+func (m *TrackingAttemptMutation) SetPayload(value map[string]interface{}) {
+	m.payload = &value
+}
+
+// Payload returns the value of the "payload" field in the mutation.
+func (m *TrackingAttemptMutation) Payload() (r map[string]interface{}, exists bool) {
+	v := m.payload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayload returns the old "payload" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldPayload(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayload: %w", err)
+	}
+	return oldValue.Payload, nil
+}
+
+// ClearPayload clears the value of the "payload" field.
+func (m *TrackingAttemptMutation) ClearPayload() {
+	m.payload = nil
+	m.clearedFields[trackingattempt.FieldPayload] = struct{}{}
+}
+
+// PayloadCleared returns if the "payload" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) PayloadCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldPayload]
+	return ok
+}
+
+// ResetPayload resets all changes to the "payload" field.
+func (m *TrackingAttemptMutation) ResetPayload() {
+	m.payload = nil
+	delete(m.clearedFields, trackingattempt.FieldPayload)
+}
+
+// SetIdentityTokenPresent sets the "identity_token_present" field.
+func (m *TrackingAttemptMutation) SetIdentityTokenPresent(b bool) {
+	m.identity_token_present = &b
+}
+
+// IdentityTokenPresent returns the value of the "identity_token_present" field in the mutation.
+func (m *TrackingAttemptMutation) IdentityTokenPresent() (r bool, exists bool) {
+	v := m.identity_token_present
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdentityTokenPresent returns the old "identity_token_present" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldIdentityTokenPresent(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdentityTokenPresent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdentityTokenPresent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdentityTokenPresent: %w", err)
+	}
+	return oldValue.IdentityTokenPresent, nil
+}
+
+// ResetIdentityTokenPresent resets all changes to the "identity_token_present" field.
+func (m *TrackingAttemptMutation) ResetIdentityTokenPresent() {
+	m.identity_token_present = nil
+}
+
+// SetIdentityVerification sets the "identity_verification" field.
+func (m *TrackingAttemptMutation) SetIdentityVerification(s string) {
+	m.identity_verification = &s
+}
+
+// IdentityVerification returns the value of the "identity_verification" field in the mutation.
+func (m *TrackingAttemptMutation) IdentityVerification() (r string, exists bool) {
+	v := m.identity_verification
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdentityVerification returns the old "identity_verification" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldIdentityVerification(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdentityVerification is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdentityVerification requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdentityVerification: %w", err)
+	}
+	return oldValue.IdentityVerification, nil
+}
+
+// ClearIdentityVerification clears the value of the "identity_verification" field.
+func (m *TrackingAttemptMutation) ClearIdentityVerification() {
+	m.identity_verification = nil
+	m.clearedFields[trackingattempt.FieldIdentityVerification] = struct{}{}
+}
+
+// IdentityVerificationCleared returns if the "identity_verification" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) IdentityVerificationCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldIdentityVerification]
+	return ok
+}
+
+// ResetIdentityVerification resets all changes to the "identity_verification" field.
+func (m *TrackingAttemptMutation) ResetIdentityVerification() {
+	m.identity_verification = nil
+	delete(m.clearedFields, trackingattempt.FieldIdentityVerification)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *TrackingAttemptMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[trackingattempt.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *TrackingAttemptMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *TrackingAttemptMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *TrackingAttemptMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (m *TrackingAttemptMutation) ClearContact() {
+	m.clearedcontact = true
+	m.clearedFields[trackingattempt.FieldContactID] = struct{}{}
+}
+
+// ContactCleared reports if the "contact" edge to the Contact entity was cleared.
+func (m *TrackingAttemptMutation) ContactCleared() bool {
+	return m.ContactIDCleared() || m.clearedcontact
+}
+
+// ContactIDs returns the "contact" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ContactID instead. It exists only for internal usage by the builders.
+func (m *TrackingAttemptMutation) ContactIDs() (ids []int64) {
+	if id := m.contact; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetContact resets all changes to the "contact" edge.
+func (m *TrackingAttemptMutation) ResetContact() {
+	m.contact = nil
+	m.clearedcontact = false
+}
+
+// Where appends a list predicates to the TrackingAttemptMutation builder.
+func (m *TrackingAttemptMutation) Where(ps ...predicate.TrackingAttempt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TrackingAttemptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TrackingAttemptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TrackingAttempt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TrackingAttemptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TrackingAttemptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TrackingAttempt).
+func (m *TrackingAttemptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TrackingAttemptMutation) Fields() []string {
+	fields := make([]string, 0, 17)
+	if m.created_at != nil {
+		fields = append(fields, trackingattempt.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, trackingattempt.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, trackingattempt.FieldWorkspaceID)
+	}
+	if m.contact != nil {
+		fields = append(fields, trackingattempt.FieldContactID)
+	}
+	if m.request_id != nil {
+		fields = append(fields, trackingattempt.FieldRequestID)
+	}
+	if m.source != nil {
+		fields = append(fields, trackingattempt.FieldSource)
+	}
+	if m.action != nil {
+		fields = append(fields, trackingattempt.FieldAction)
+	}
+	if m.outcome != nil {
+		fields = append(fields, trackingattempt.FieldOutcome)
+	}
+	if m.reason != nil {
+		fields = append(fields, trackingattempt.FieldReason)
+	}
+	if m.visitor_id != nil {
+		fields = append(fields, trackingattempt.FieldVisitorID)
+	}
+	if m.subject_id != nil {
+		fields = append(fields, trackingattempt.FieldSubjectID)
+	}
+	if m.client_event_id != nil {
+		fields = append(fields, trackingattempt.FieldClientEventID)
+	}
+	if m.email != nil {
+		fields = append(fields, trackingattempt.FieldEmail)
+	}
+	if m.phone != nil {
+		fields = append(fields, trackingattempt.FieldPhone)
+	}
+	if m.payload != nil {
+		fields = append(fields, trackingattempt.FieldPayload)
+	}
+	if m.identity_token_present != nil {
+		fields = append(fields, trackingattempt.FieldIdentityTokenPresent)
+	}
+	if m.identity_verification != nil {
+		fields = append(fields, trackingattempt.FieldIdentityVerification)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TrackingAttemptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case trackingattempt.FieldCreatedAt:
+		return m.CreatedAt()
+	case trackingattempt.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case trackingattempt.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case trackingattempt.FieldContactID:
+		return m.ContactID()
+	case trackingattempt.FieldRequestID:
+		return m.RequestID()
+	case trackingattempt.FieldSource:
+		return m.Source()
+	case trackingattempt.FieldAction:
+		return m.Action()
+	case trackingattempt.FieldOutcome:
+		return m.Outcome()
+	case trackingattempt.FieldReason:
+		return m.Reason()
+	case trackingattempt.FieldVisitorID:
+		return m.VisitorID()
+	case trackingattempt.FieldSubjectID:
+		return m.SubjectID()
+	case trackingattempt.FieldClientEventID:
+		return m.ClientEventID()
+	case trackingattempt.FieldEmail:
+		return m.Email()
+	case trackingattempt.FieldPhone:
+		return m.Phone()
+	case trackingattempt.FieldPayload:
+		return m.Payload()
+	case trackingattempt.FieldIdentityTokenPresent:
+		return m.IdentityTokenPresent()
+	case trackingattempt.FieldIdentityVerification:
+		return m.IdentityVerification()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TrackingAttemptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case trackingattempt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case trackingattempt.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case trackingattempt.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case trackingattempt.FieldContactID:
+		return m.OldContactID(ctx)
+	case trackingattempt.FieldRequestID:
+		return m.OldRequestID(ctx)
+	case trackingattempt.FieldSource:
+		return m.OldSource(ctx)
+	case trackingattempt.FieldAction:
+		return m.OldAction(ctx)
+	case trackingattempt.FieldOutcome:
+		return m.OldOutcome(ctx)
+	case trackingattempt.FieldReason:
+		return m.OldReason(ctx)
+	case trackingattempt.FieldVisitorID:
+		return m.OldVisitorID(ctx)
+	case trackingattempt.FieldSubjectID:
+		return m.OldSubjectID(ctx)
+	case trackingattempt.FieldClientEventID:
+		return m.OldClientEventID(ctx)
+	case trackingattempt.FieldEmail:
+		return m.OldEmail(ctx)
+	case trackingattempt.FieldPhone:
+		return m.OldPhone(ctx)
+	case trackingattempt.FieldPayload:
+		return m.OldPayload(ctx)
+	case trackingattempt.FieldIdentityTokenPresent:
+		return m.OldIdentityTokenPresent(ctx)
+	case trackingattempt.FieldIdentityVerification:
+		return m.OldIdentityVerification(ctx)
+	}
+	return nil, fmt.Errorf("unknown TrackingAttempt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrackingAttemptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case trackingattempt.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case trackingattempt.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case trackingattempt.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case trackingattempt.FieldContactID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContactID(v)
+		return nil
+	case trackingattempt.FieldRequestID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestID(v)
+		return nil
+	case trackingattempt.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case trackingattempt.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case trackingattempt.FieldOutcome:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutcome(v)
+		return nil
+	case trackingattempt.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case trackingattempt.FieldVisitorID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisitorID(v)
+		return nil
+	case trackingattempt.FieldSubjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubjectID(v)
+		return nil
+	case trackingattempt.FieldClientEventID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientEventID(v)
+		return nil
+	case trackingattempt.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case trackingattempt.FieldPhone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPhone(v)
+		return nil
+	case trackingattempt.FieldPayload:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayload(v)
+		return nil
+	case trackingattempt.FieldIdentityTokenPresent:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdentityTokenPresent(v)
+		return nil
+	case trackingattempt.FieldIdentityVerification:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdentityVerification(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TrackingAttempt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TrackingAttemptMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TrackingAttemptMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrackingAttemptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown TrackingAttempt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TrackingAttemptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(trackingattempt.FieldContactID) {
+		fields = append(fields, trackingattempt.FieldContactID)
+	}
+	if m.FieldCleared(trackingattempt.FieldAction) {
+		fields = append(fields, trackingattempt.FieldAction)
+	}
+	if m.FieldCleared(trackingattempt.FieldReason) {
+		fields = append(fields, trackingattempt.FieldReason)
+	}
+	if m.FieldCleared(trackingattempt.FieldVisitorID) {
+		fields = append(fields, trackingattempt.FieldVisitorID)
+	}
+	if m.FieldCleared(trackingattempt.FieldSubjectID) {
+		fields = append(fields, trackingattempt.FieldSubjectID)
+	}
+	if m.FieldCleared(trackingattempt.FieldClientEventID) {
+		fields = append(fields, trackingattempt.FieldClientEventID)
+	}
+	if m.FieldCleared(trackingattempt.FieldEmail) {
+		fields = append(fields, trackingattempt.FieldEmail)
+	}
+	if m.FieldCleared(trackingattempt.FieldPhone) {
+		fields = append(fields, trackingattempt.FieldPhone)
+	}
+	if m.FieldCleared(trackingattempt.FieldPayload) {
+		fields = append(fields, trackingattempt.FieldPayload)
+	}
+	if m.FieldCleared(trackingattempt.FieldIdentityVerification) {
+		fields = append(fields, trackingattempt.FieldIdentityVerification)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TrackingAttemptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TrackingAttemptMutation) ClearField(name string) error {
+	switch name {
+	case trackingattempt.FieldContactID:
+		m.ClearContactID()
+		return nil
+	case trackingattempt.FieldAction:
+		m.ClearAction()
+		return nil
+	case trackingattempt.FieldReason:
+		m.ClearReason()
+		return nil
+	case trackingattempt.FieldVisitorID:
+		m.ClearVisitorID()
+		return nil
+	case trackingattempt.FieldSubjectID:
+		m.ClearSubjectID()
+		return nil
+	case trackingattempt.FieldClientEventID:
+		m.ClearClientEventID()
+		return nil
+	case trackingattempt.FieldEmail:
+		m.ClearEmail()
+		return nil
+	case trackingattempt.FieldPhone:
+		m.ClearPhone()
+		return nil
+	case trackingattempt.FieldPayload:
+		m.ClearPayload()
+		return nil
+	case trackingattempt.FieldIdentityVerification:
+		m.ClearIdentityVerification()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackingAttempt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TrackingAttemptMutation) ResetField(name string) error {
+	switch name {
+	case trackingattempt.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case trackingattempt.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case trackingattempt.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case trackingattempt.FieldContactID:
+		m.ResetContactID()
+		return nil
+	case trackingattempt.FieldRequestID:
+		m.ResetRequestID()
+		return nil
+	case trackingattempt.FieldSource:
+		m.ResetSource()
+		return nil
+	case trackingattempt.FieldAction:
+		m.ResetAction()
+		return nil
+	case trackingattempt.FieldOutcome:
+		m.ResetOutcome()
+		return nil
+	case trackingattempt.FieldReason:
+		m.ResetReason()
+		return nil
+	case trackingattempt.FieldVisitorID:
+		m.ResetVisitorID()
+		return nil
+	case trackingattempt.FieldSubjectID:
+		m.ResetSubjectID()
+		return nil
+	case trackingattempt.FieldClientEventID:
+		m.ResetClientEventID()
+		return nil
+	case trackingattempt.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case trackingattempt.FieldPhone:
+		m.ResetPhone()
+		return nil
+	case trackingattempt.FieldPayload:
+		m.ResetPayload()
+		return nil
+	case trackingattempt.FieldIdentityTokenPresent:
+		m.ResetIdentityTokenPresent()
+		return nil
+	case trackingattempt.FieldIdentityVerification:
+		m.ResetIdentityVerification()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackingAttempt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TrackingAttemptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, trackingattempt.EdgeWorkspace)
+	}
+	if m.contact != nil {
+		edges = append(edges, trackingattempt.EdgeContact)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TrackingAttemptMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case trackingattempt.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case trackingattempt.EdgeContact:
+		if id := m.contact; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TrackingAttemptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TrackingAttemptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TrackingAttemptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, trackingattempt.EdgeWorkspace)
+	}
+	if m.clearedcontact {
+		edges = append(edges, trackingattempt.EdgeContact)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TrackingAttemptMutation) EdgeCleared(name string) bool {
+	switch name {
+	case trackingattempt.EdgeWorkspace:
+		return m.clearedworkspace
+	case trackingattempt.EdgeContact:
+		return m.clearedcontact
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TrackingAttemptMutation) ClearEdge(name string) error {
+	switch name {
+	case trackingattempt.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case trackingattempt.EdgeContact:
+		m.ClearContact()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackingAttempt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TrackingAttemptMutation) ResetEdge(name string) error {
+	switch name {
+	case trackingattempt.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case trackingattempt.EdgeContact:
+		m.ResetContact()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackingAttempt edge %s", name)
+}
+
 // TrackingDomainMutation represents an operation that mutates the TrackingDomain nodes in the graph.
 type TrackingDomainMutation struct {
 	config
@@ -107391,6 +108885,9 @@ type WorkspaceMutation struct {
 	events                                   map[int64]struct{}
 	removedevents                            map[int64]struct{}
 	clearedevents                            bool
+	tracking_attempts                        map[int64]struct{}
+	removedtracking_attempts                 map[int64]struct{}
+	clearedtracking_attempts                 bool
 	event_journal_entries                    map[int64]struct{}
 	removedevent_journal_entries             map[int64]struct{}
 	clearedevent_journal_entries             bool
@@ -109474,6 +110971,60 @@ func (m *WorkspaceMutation) ResetEvents() {
 	m.events = nil
 	m.clearedevents = false
 	m.removedevents = nil
+}
+
+// AddTrackingAttemptIDs adds the "tracking_attempts" edge to the TrackingAttempt entity by ids.
+func (m *WorkspaceMutation) AddTrackingAttemptIDs(ids ...int64) {
+	if m.tracking_attempts == nil {
+		m.tracking_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.tracking_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTrackingAttempts clears the "tracking_attempts" edge to the TrackingAttempt entity.
+func (m *WorkspaceMutation) ClearTrackingAttempts() {
+	m.clearedtracking_attempts = true
+}
+
+// TrackingAttemptsCleared reports if the "tracking_attempts" edge to the TrackingAttempt entity was cleared.
+func (m *WorkspaceMutation) TrackingAttemptsCleared() bool {
+	return m.clearedtracking_attempts
+}
+
+// RemoveTrackingAttemptIDs removes the "tracking_attempts" edge to the TrackingAttempt entity by IDs.
+func (m *WorkspaceMutation) RemoveTrackingAttemptIDs(ids ...int64) {
+	if m.removedtracking_attempts == nil {
+		m.removedtracking_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.tracking_attempts, ids[i])
+		m.removedtracking_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTrackingAttempts returns the removed IDs of the "tracking_attempts" edge to the TrackingAttempt entity.
+func (m *WorkspaceMutation) RemovedTrackingAttemptsIDs() (ids []int64) {
+	for id := range m.removedtracking_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TrackingAttemptsIDs returns the "tracking_attempts" edge IDs in the mutation.
+func (m *WorkspaceMutation) TrackingAttemptsIDs() (ids []int64) {
+	for id := range m.tracking_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTrackingAttempts resets all changes to the "tracking_attempts" edge.
+func (m *WorkspaceMutation) ResetTrackingAttempts() {
+	m.tracking_attempts = nil
+	m.clearedtracking_attempts = false
+	m.removedtracking_attempts = nil
 }
 
 // AddEventJournalEntryIDs adds the "event_journal_entries" edge to the EventJournalEntry entity by ids.
@@ -113861,7 +115412,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 75)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -113882,6 +115433,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.events != nil {
 		edges = append(edges, workspace.EdgeEvents)
+	}
+	if m.tracking_attempts != nil {
+		edges = append(edges, workspace.EdgeTrackingAttempts)
 	}
 	if m.event_journal_entries != nil {
 		edges = append(edges, workspace.EdgeEventJournalEntries)
@@ -114130,6 +115684,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 	case workspace.EdgeEvents:
 		ids := make([]ent.Value, 0, len(m.events))
 		for id := range m.events {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeTrackingAttempts:
+		ids := make([]ent.Value, 0, len(m.tracking_attempts))
+		for id := range m.tracking_attempts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -114539,7 +116099,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 75)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -114560,6 +116120,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedevents != nil {
 		edges = append(edges, workspace.EdgeEvents)
+	}
+	if m.removedtracking_attempts != nil {
+		edges = append(edges, workspace.EdgeTrackingAttempts)
 	}
 	if m.removedevent_journal_entries != nil {
 		edges = append(edges, workspace.EdgeEventJournalEntries)
@@ -114805,6 +116368,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 	case workspace.EdgeEvents:
 		ids := make([]ent.Value, 0, len(m.removedevents))
 		for id := range m.removedevents {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeTrackingAttempts:
+		ids := make([]ent.Value, 0, len(m.removedtracking_attempts))
+		for id := range m.removedtracking_attempts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -115210,7 +116779,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 74)
+	edges := make([]string, 0, 75)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -115231,6 +116800,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedevents {
 		edges = append(edges, workspace.EdgeEvents)
+	}
+	if m.clearedtracking_attempts {
+		edges = append(edges, workspace.EdgeTrackingAttempts)
 	}
 	if m.clearedevent_journal_entries {
 		edges = append(edges, workspace.EdgeEventJournalEntries)
@@ -115454,6 +117026,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedsegment_authors
 	case workspace.EdgeEvents:
 		return m.clearedevents
+	case workspace.EdgeTrackingAttempts:
+		return m.clearedtracking_attempts
 	case workspace.EdgeEventJournalEntries:
 		return m.clearedevent_journal_entries
 	case workspace.EdgeOrders:
@@ -115627,6 +117201,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeEvents:
 		m.ResetEvents()
+		return nil
+	case workspace.EdgeTrackingAttempts:
+		m.ResetTrackingAttempts()
 		return nil
 	case workspace.EdgeEventJournalEntries:
 		m.ResetEventJournalEntries()

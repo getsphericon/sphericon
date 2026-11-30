@@ -71,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
@@ -4164,6 +4165,84 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["TrackingAttempt"],
+			Name:         "TrackingAttempt",
+			Wrapper:      reflect.TypeFor[*TrackingAttemptScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.TrackingAttempt.Query().Where(trackingattempt.WorkspaceID(ws)).Order(Asc(trackingattempt.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.TrackingAttempt().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TrackingAttempt().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TrackingAttempt().Update().Where(trackingattempt.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TrackingAttempt().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TrackingAttempt().Delete().Where(trackingattempt.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.TrackingAttempt.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.TrackingAttempt().Create()
+				if src.ContactID != nil {
+					b.SetContactID(remap("Contact", *src.ContactID))
+				}
+				b.SetRequestID(src.RequestID)
+				b.SetSource(src.Source)
+				if !reflect.ValueOf(src.Action).IsZero() {
+					b.SetAction(src.Action)
+				}
+				b.SetOutcome(src.Outcome)
+				if !reflect.ValueOf(src.Reason).IsZero() {
+					b.SetReason(src.Reason)
+				}
+				if !reflect.ValueOf(src.VisitorID).IsZero() {
+					b.SetVisitorID(src.VisitorID)
+				}
+				if !reflect.ValueOf(src.SubjectID).IsZero() {
+					b.SetSubjectID(src.SubjectID)
+				}
+				if !reflect.ValueOf(src.ClientEventID).IsZero() {
+					b.SetClientEventID(src.ClientEventID)
+				}
+				if !reflect.ValueOf(src.Email).IsZero() {
+					b.SetEmail(src.Email)
+				}
+				if !reflect.ValueOf(src.Phone).IsZero() {
+					b.SetPhone(src.Phone)
+				}
+				if !reflect.ValueOf(src.Payload).IsZero() {
+					b.SetPayload(src.Payload)
+				}
+				b.SetIdentityTokenPresent(src.IdentityTokenPresent)
+				if !reflect.ValueOf(src.IdentityVerification).IsZero() {
+					b.SetIdentityVerification(src.IdentityVerification)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.TrackingAttempt().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:         Kinds["TrackingDomain"],
