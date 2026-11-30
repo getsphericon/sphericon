@@ -101,13 +101,24 @@ func (env *TestEnv) QueuedMessages(t *testing.T, names ...string) []QueuedMessag
 	return out
 }
 
-// QueuedCount counts the queued events named name whose payload has every key/value of match
-// (values compare by their printed form: 42 matches "42").
-func (env *TestEnv) QueuedCount(t *testing.T, name string, match map[string]any) int {
+// QueuedMatching are the queued events named name whose payload has every key/value of match
+// (values compare by their printed form: 42 matches "42"), in the order they were published.
+func (env *TestEnv) QueuedMatching(t *testing.T, name string, match map[string]any) []QueuedMessage {
 	t.Helper()
-	return lo.CountBy(env.QueuedMessages(t, name), func(m QueuedMessage) bool {
+	return lo.Filter(env.QueuedMessages(t, name), func(m QueuedMessage, _ int) bool {
 		return lo.EveryBy(lo.Keys(match), func(k string) bool { return fmt.Sprint(m.Data[k]) == fmt.Sprint(match[k]) })
 	})
+}
+
+// QueuedOne is the one queued event named name whose payload has every key/value of match, as
+// ent's Only is the one row of a query: the test fails when none or more than one matches.
+func (env *TestEnv) QueuedOne(t *testing.T, name string, match map[string]any) QueuedMessage {
+	t.Helper()
+	matching := env.QueuedMatching(t, name, match)
+	require.NotEmptyf(t, matching, "a queued %s matches %v", name, match)
+	ids := lo.Map(matching, func(m QueuedMessage, _ int) string { return m.Envelope.ID })
+	require.Equalf(t, []string{matching[0].Envelope.ID}, ids, "only one queued %s matches %v", name, match)
+	return matching[0]
 }
 
 // FieldChanges is the key and value of each queued contact.field_changed, in the order they were

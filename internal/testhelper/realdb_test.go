@@ -14,11 +14,13 @@ import (
 // worker to another process: that one loads its fixtures into it and drops the clones of the
 // baseline, mid-run.
 func TestBaselineWorkerStaysLeasedAfterGarbageCollection(t *testing.T) {
-	require.True(t, testhelper.BaselineLeaseHeld(t), "the lease is held once the baseline is open")
+	held := testhelper.BaselineLeaseHeld(t)
+	require.True(t, held, "the lease is held once the baseline is open")
 
 	for range 3 {
 		runtime.GC()
 	}
 
-	require.True(t, testhelper.BaselineLeaseHeld(t), "the lease was dropped with its session")
+	stillHeld := testhelper.BaselineLeaseHeld(t)
+	require.True(t, stillHeld, "the lease was dropped with its session")
 }
