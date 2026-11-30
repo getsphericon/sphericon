@@ -37,10 +37,10 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	items := attentionOf(t, john, fixtures.AcmePublicID)
 	item, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.SiteAttentionKindSendingDomainEnvelopeBroken && strings.Contains(i.Subject.Value.Name, fixtures.IntegrationAcmeSesName)
+		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken && strings.Contains(i.Subject.Value.Name, fixtures.IntegrationAcmeSesName)
 	})
 	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteAttentionSeverityBlocked, item.Severity)
+	assert.Equal(t, siteapi.AttentionSeverityBlocked, item.Severity)
 
 	err = s.Broadcast().UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).SetFromEmail("hello@" + domain.Domain).Exec(ctx)
 	require.NoError(t, err)

@@ -63,6 +63,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	jx "github.com/go-faster/jx"
 )
 
@@ -101,6 +102,104 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) exter
 	externalapiApplyTagStep.Type = applyTagStepType(source.Type)
 	externalapiApplyTagStep.Tag = source.Tag
 	return externalapiApplyTagStep
+}
+func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) external.AttentionItem {
+	var externalapiAttentionItem external.AttentionItem
+	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
+	externalapiAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
+	externalapiAttentionItem.Object = nilAttentionObject(c, source.Subject)
+	externalapiAttentionItem.Since = nilTimestamp(source.Since)
+	return externalapiAttentionItem
+}
+func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []external.AttentionItem {
+	var externalapiAttentionItemList []external.AttentionItem
+	externalapiAttentionItemList = make([]external.AttentionItem, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAttentionItemList[i] = c.AttentionItemToResource(source[i])
+	}
+	return externalapiAttentionItemList
+}
+func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind) external.AttentionKind {
+	var externalapiAttentionKind external.AttentionKind
+	switch source {
+	case needsattentionreport.KindAutomationCannotSend:
+		externalapiAttentionKind = external.AttentionKindAutomationCannotSend
+	case needsattentionreport.KindBroadcastFailed:
+		externalapiAttentionKind = external.AttentionKindBroadcastFailed
+	case needsattentionreport.KindBroadcastHeld:
+		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindDeliverabilityWarning:
+		externalapiAttentionKind = external.AttentionKindDeliverabilityWarning
+	case needsattentionreport.KindEnrollmentsFailed:
+		externalapiAttentionKind = external.AttentionKindEnrollmentsFailed
+	case needsattentionreport.KindIntegrationProviderProbation:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderProbation
+	case needsattentionreport.KindIntegrationProviderRefused:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderRefused
+	case needsattentionreport.KindIntegrationProviderSandbox:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
+	case needsattentionreport.KindIntegrationProviderStopped:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindPostalAddressMissing:
+		externalapiAttentionKind = external.AttentionKindPostalAddressMissing
+	case needsattentionreport.KindProviderLimitSpent:
+		externalapiAttentionKind = external.AttentionKindProviderLimitSpent
+	case needsattentionreport.KindScheduledBroadcastOverSendCap:
+		externalapiAttentionKind = external.AttentionKindScheduledBroadcastOverSendCap
+	case needsattentionreport.KindSendCapSpent:
+		externalapiAttentionKind = external.AttentionKindSendCapSpent
+	case needsattentionreport.KindSendingDomainEnvelopeBroken:
+		externalapiAttentionKind = external.AttentionKindSendingDomainEnvelopeBroken
+	case needsattentionreport.KindSendingDomainNotBulkReady:
+		externalapiAttentionKind = external.AttentionKindSendingDomainNotBulkReady
+	case needsattentionreport.KindSendingDomainVerificationLost:
+		externalapiAttentionKind = external.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWebhookDisabled:
+		externalapiAttentionKind = external.AttentionKindWebhookDisabled
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAttentionKind
+}
+func (c *ConverterImpl) AttentionObjectToResource(source needsattentionreport.Subject) external.AttentionObject {
+	var externalapiAttentionObject external.AttentionObject
+	externalapiAttentionObject.Type = c.AttentionObjectTypeToResource(source.Type)
+	externalapiAttentionObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionObject
+}
+func (c *ConverterImpl) AttentionObjectTypeToResource(source needsattentionreport.ObjectType) external.AttentionObjectType {
+	var externalapiAttentionObjectType external.AttentionObjectType
+	switch source {
+	case needsattentionreport.ObjectAutomation:
+		externalapiAttentionObjectType = external.AttentionObjectTypeAutomation
+	case needsattentionreport.ObjectBroadcast:
+		externalapiAttentionObjectType = external.AttentionObjectTypeBroadcast
+	case needsattentionreport.ObjectIntegration:
+		externalapiAttentionObjectType = external.AttentionObjectTypeIntegration
+	case needsattentionreport.ObjectSendingDomain:
+		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomain
+	case needsattentionreport.ObjectSendingDomainEnvelope:
+		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomainEnvelope
+	case needsattentionreport.ObjectWebhookEndpoint:
+		externalapiAttentionObjectType = external.AttentionObjectTypeWebhookEndpoint
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAttentionObjectType
+}
+func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) external.AttentionSeverity {
+	var externalapiAttentionSeverity external.AttentionSeverity
+	switch source {
+	case needsattentionreport.SeverityBlocked:
+		externalapiAttentionSeverity = external.AttentionSeverityBlocked
+	case needsattentionreport.SeverityDegraded:
+		externalapiAttentionSeverity = external.AttentionSeverityDegraded
+	case needsattentionreport.SeverityNotice:
+		externalapiAttentionSeverity = external.AttentionSeverityNotice
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAttentionSeverity
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.AuditActor {
 	var externalapiAuditActor external.AuditActor

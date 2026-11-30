@@ -1310,6 +1310,7 @@ func linksSurface(i do.Injector) http.Handler {
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
+		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 		Clock:                do.MustInvoke[Clock](i),
 		Bus:                  do.MustInvoke[*events.Bus](i),
 		Audit:                do.MustInvoke[*auditlog.Log](i),
@@ -1378,7 +1379,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Instance:        do.MustInvoke[*instancestates.Module](i),
 		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
 		AccountLink:     accountLink,
-		Attention:       do.MustInvoke[*needsattentionreport.UseCase](i),
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,
 		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},

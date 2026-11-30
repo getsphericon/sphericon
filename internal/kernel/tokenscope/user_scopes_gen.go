@@ -7,6 +7,7 @@ type GrantableScope string
 
 // The values of the contract's GrantableScope enum, in its order.
 const (
+	GrantableScopeAttentionRead       GrantableScope = "attention:read"
 	GrantableScopeContactsRead        GrantableScope = "contacts:read"
 	GrantableScopeContactsWrite       GrantableScope = "contacts:write"
 	GrantableScopeContactsExport      GrantableScope = "contacts:export"
@@ -34,6 +35,7 @@ const (
 
 // GrantableScopes is every GrantableScope, in the contract's order.
 var GrantableScopes = []GrantableScope{
+	GrantableScopeAttentionRead,
 	GrantableScopeContactsRead,
 	GrantableScopeContactsWrite,
 	GrantableScopeContactsExport,
@@ -106,6 +108,7 @@ type PersonalScope string
 
 // The values of the contract's PersonalScope enum, in its order.
 const (
+	PersonalScopeAttentionRead        PersonalScope = "attention:read"
 	PersonalScopeContactsRead         PersonalScope = "contacts:read"
 	PersonalScopeContactsWrite        PersonalScope = "contacts:write"
 	PersonalScopeContactsExport       PersonalScope = "contacts:export"
@@ -142,6 +145,7 @@ const (
 
 // PersonalScopes is every PersonalScope, in the contract's order.
 var PersonalScopes = []PersonalScope{
+	PersonalScopeAttentionRead,
 	PersonalScopeContactsRead,
 	PersonalScopeContactsWrite,
 	PersonalScopeContactsExport,

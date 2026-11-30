@@ -992,9 +992,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	AbuseMetricToResource(source abusewarning.Metric) siteapi.AbuseMetric
 	// goverter:enum:transform value
-	AttentionKindToResource(source needsattentionreport.Kind) siteapi.SiteAttentionKind
+	AttentionKindToResource(source needsattentionreport.Kind) siteapi.AttentionKind
 	// goverter:enum:transform value
-	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.SiteAttentionSeverity
+	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
 	// goverter:enum:transform value
 	AnalyticsOwnerKindToResource(source linkclick.OwnerKind) siteapi.SiteAnalyticsOwnerKind
 	// goverter:enum:transform value

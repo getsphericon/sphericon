@@ -132,6 +132,7 @@ func (s *ApiKeyAuth) SetRoles(val []string) {
 type ApiTokenScope string
 
 const (
+	ApiTokenScopeAttentionRead         ApiTokenScope = "attention:read"
 	ApiTokenScopeContactsRead          ApiTokenScope = "contacts:read"
 	ApiTokenScopeContactsWrite         ApiTokenScope = "contacts:write"
 	ApiTokenScopeContactsExport        ApiTokenScope = "contacts:export"
@@ -176,6 +177,7 @@ const (
 // AllValues returns all ApiTokenScope values.
 func (ApiTokenScope) AllValues() []ApiTokenScope {
 	return []ApiTokenScope{
+		ApiTokenScopeAttentionRead,
 		ApiTokenScopeContactsRead,
 		ApiTokenScopeContactsWrite,
 		ApiTokenScopeContactsExport,
@@ -221,6 +223,8 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case ApiTokenScopeAttentionRead:
+		return []byte(s), nil
 	case ApiTokenScopeContactsRead:
 		return []byte(s), nil
 	case ApiTokenScopeContactsWrite:
@@ -307,6 +311,9 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 	switch ApiTokenScope(data) {
+	case ApiTokenScopeAttentionRead:
+		*s = ApiTokenScopeAttentionRead
+		return nil
 	case ApiTokenScopeContactsRead:
 		*s = ApiTokenScopeContactsRead
 		return nil
@@ -588,6 +595,204 @@ func (s *ApplyTagStepType) UnmarshalText(data []byte) error {
 	switch ApplyTagStepType(data) {
 	case ApplyTagStepTypeApplyTag:
 		*s = ApplyTagStepTypeApplyTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a Needs attention item is about.
+// Ref: #/components/schemas/AttentionKind
+type AttentionKind string
+
+const (
+	AttentionKindSendingDomainVerificationLost AttentionKind = "sendingDomainVerificationLost"
+	AttentionKindSendingDomainEnvelopeBroken   AttentionKind = "sendingDomainEnvelopeBroken"
+	AttentionKindIntegrationProviderStopped    AttentionKind = "integrationProviderStopped"
+	AttentionKindIntegrationProviderRefused    AttentionKind = "integrationProviderRefused"
+	AttentionKindBroadcastHeld                 AttentionKind = "broadcastHeld"
+	AttentionKindAutomationCannotSend          AttentionKind = "automationCannotSend"
+	AttentionKindDeliverabilityWarning         AttentionKind = "deliverabilityWarning"
+	AttentionKindSendCapSpent                  AttentionKind = "sendCapSpent"
+	AttentionKindProviderLimitSpent            AttentionKind = "providerLimitSpent"
+	AttentionKindScheduledBroadcastOverSendCap AttentionKind = "scheduledBroadcastOverSendCap"
+	AttentionKindIntegrationProviderProbation  AttentionKind = "integrationProviderProbation"
+	AttentionKindIntegrationProviderSandbox    AttentionKind = "integrationProviderSandbox"
+	AttentionKindEnrollmentsFailed             AttentionKind = "enrollmentsFailed"
+	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
+	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
+	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
+)
+
+// AllValues returns all AttentionKind values.
+func (AttentionKind) AllValues() []AttentionKind {
+	return []AttentionKind{
+		AttentionKindSendingDomainVerificationLost,
+		AttentionKindSendingDomainEnvelopeBroken,
+		AttentionKindIntegrationProviderStopped,
+		AttentionKindIntegrationProviderRefused,
+		AttentionKindBroadcastHeld,
+		AttentionKindAutomationCannotSend,
+		AttentionKindDeliverabilityWarning,
+		AttentionKindSendCapSpent,
+		AttentionKindProviderLimitSpent,
+		AttentionKindScheduledBroadcastOverSendCap,
+		AttentionKindIntegrationProviderProbation,
+		AttentionKindIntegrationProviderSandbox,
+		AttentionKindEnrollmentsFailed,
+		AttentionKindBroadcastFailed,
+		AttentionKindWebhookDisabled,
+		AttentionKindSendingDomainNotBulkReady,
+		AttentionKindPostalAddressMissing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionKindSendingDomainVerificationLost:
+		return []byte(s), nil
+	case AttentionKindSendingDomainEnvelopeBroken:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderStopped:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderRefused:
+		return []byte(s), nil
+	case AttentionKindBroadcastHeld:
+		return []byte(s), nil
+	case AttentionKindAutomationCannotSend:
+		return []byte(s), nil
+	case AttentionKindDeliverabilityWarning:
+		return []byte(s), nil
+	case AttentionKindSendCapSpent:
+		return []byte(s), nil
+	case AttentionKindProviderLimitSpent:
+		return []byte(s), nil
+	case AttentionKindScheduledBroadcastOverSendCap:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderProbation:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderSandbox:
+		return []byte(s), nil
+	case AttentionKindEnrollmentsFailed:
+		return []byte(s), nil
+	case AttentionKindBroadcastFailed:
+		return []byte(s), nil
+	case AttentionKindWebhookDisabled:
+		return []byte(s), nil
+	case AttentionKindSendingDomainNotBulkReady:
+		return []byte(s), nil
+	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionKind) UnmarshalText(data []byte) error {
+	switch AttentionKind(data) {
+	case AttentionKindSendingDomainVerificationLost:
+		*s = AttentionKindSendingDomainVerificationLost
+		return nil
+	case AttentionKindSendingDomainEnvelopeBroken:
+		*s = AttentionKindSendingDomainEnvelopeBroken
+		return nil
+	case AttentionKindIntegrationProviderStopped:
+		*s = AttentionKindIntegrationProviderStopped
+		return nil
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
+		return nil
+	case AttentionKindBroadcastHeld:
+		*s = AttentionKindBroadcastHeld
+		return nil
+	case AttentionKindAutomationCannotSend:
+		*s = AttentionKindAutomationCannotSend
+		return nil
+	case AttentionKindDeliverabilityWarning:
+		*s = AttentionKindDeliverabilityWarning
+		return nil
+	case AttentionKindSendCapSpent:
+		*s = AttentionKindSendCapSpent
+		return nil
+	case AttentionKindProviderLimitSpent:
+		*s = AttentionKindProviderLimitSpent
+		return nil
+	case AttentionKindScheduledBroadcastOverSendCap:
+		*s = AttentionKindScheduledBroadcastOverSendCap
+		return nil
+	case AttentionKindIntegrationProviderProbation:
+		*s = AttentionKindIntegrationProviderProbation
+		return nil
+	case AttentionKindIntegrationProviderSandbox:
+		*s = AttentionKindIntegrationProviderSandbox
+		return nil
+	case AttentionKindEnrollmentsFailed:
+		*s = AttentionKindEnrollmentsFailed
+		return nil
+	case AttentionKindBroadcastFailed:
+		*s = AttentionKindBroadcastFailed
+		return nil
+	case AttentionKindWebhookDisabled:
+		*s = AttentionKindWebhookDisabled
+		return nil
+	case AttentionKindSendingDomainNotBulkReady:
+		*s = AttentionKindSendingDomainNotBulkReady
+		return nil
+	case AttentionKindPostalAddressMissing:
+		*s = AttentionKindPostalAddressMissing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How urgent an item is.
+// Ref: #/components/schemas/AttentionSeverity
+type AttentionSeverity string
+
+const (
+	AttentionSeverityBlocked  AttentionSeverity = "blocked"
+	AttentionSeverityDegraded AttentionSeverity = "degraded"
+	AttentionSeverityNotice   AttentionSeverity = "notice"
+)
+
+// AllValues returns all AttentionSeverity values.
+func (AttentionSeverity) AllValues() []AttentionSeverity {
+	return []AttentionSeverity{
+		AttentionSeverityBlocked,
+		AttentionSeverityDegraded,
+		AttentionSeverityNotice,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionSeverity) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionSeverityBlocked:
+		return []byte(s), nil
+	case AttentionSeverityDegraded:
+		return []byte(s), nil
+	case AttentionSeverityNotice:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionSeverity) UnmarshalText(data []byte) error {
+	switch AttentionSeverity(data) {
+	case AttentionSeverityBlocked:
+		*s = AttentionSeverityBlocked
+		return nil
+	case AttentionSeverityDegraded:
+		*s = AttentionSeverityDegraded
+		return nil
+	case AttentionSeverityNotice:
+		*s = AttentionSeverityNotice
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -18087,6 +18292,7 @@ type FrequencyCapPeriodMinutes int32
 type GrantableScope string
 
 const (
+	GrantableScopeAttentionRead       GrantableScope = "attention:read"
 	GrantableScopeContactsRead        GrantableScope = "contacts:read"
 	GrantableScopeContactsWrite       GrantableScope = "contacts:write"
 	GrantableScopeContactsExport      GrantableScope = "contacts:export"
@@ -18115,6 +18321,7 @@ const (
 // AllValues returns all GrantableScope values.
 func (GrantableScope) AllValues() []GrantableScope {
 	return []GrantableScope{
+		GrantableScopeAttentionRead,
 		GrantableScopeContactsRead,
 		GrantableScopeContactsWrite,
 		GrantableScopeContactsExport,
@@ -18144,6 +18351,8 @@ func (GrantableScope) AllValues() []GrantableScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s GrantableScope) MarshalText() ([]byte, error) {
 	switch s {
+	case GrantableScopeAttentionRead:
+		return []byte(s), nil
 	case GrantableScopeContactsRead:
 		return []byte(s), nil
 	case GrantableScopeContactsWrite:
@@ -18198,6 +18407,9 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *GrantableScope) UnmarshalText(data []byte) error {
 	switch GrantableScope(data) {
+	case GrantableScopeAttentionRead:
+		*s = GrantableScopeAttentionRead
+		return nil
 	case GrantableScopeContactsRead:
 		*s = GrantableScopeContactsRead
 		return nil
@@ -27526,6 +27738,7 @@ func (s *Permission) UnmarshalText(data []byte) error {
 type PersonalScope string
 
 const (
+	PersonalScopeAttentionRead        PersonalScope = "attention:read"
 	PersonalScopeContactsRead         PersonalScope = "contacts:read"
 	PersonalScopeContactsWrite        PersonalScope = "contacts:write"
 	PersonalScopeContactsExport       PersonalScope = "contacts:export"
@@ -27563,6 +27776,7 @@ const (
 // AllValues returns all PersonalScope values.
 func (PersonalScope) AllValues() []PersonalScope {
 	return []PersonalScope{
+		PersonalScopeAttentionRead,
 		PersonalScopeContactsRead,
 		PersonalScopeContactsWrite,
 		PersonalScopeContactsExport,
@@ -27601,6 +27815,8 @@ func (PersonalScope) AllValues() []PersonalScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s PersonalScope) MarshalText() ([]byte, error) {
 	switch s {
+	case PersonalScopeAttentionRead:
+		return []byte(s), nil
 	case PersonalScopeContactsRead:
 		return []byte(s), nil
 	case PersonalScopeContactsWrite:
@@ -27673,6 +27889,9 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *PersonalScope) UnmarshalText(data []byte) error {
 	switch PersonalScope(data) {
+	case PersonalScopeAttentionRead:
+		*s = PersonalScopeAttentionRead
+		return nil
 	case PersonalScopeContactsRead:
 		*s = PersonalScopeContactsRead
 		return nil
@@ -34583,8 +34802,8 @@ func (s *SiteApiTokenResource) SetCreatedAt(val Timestamp) {
 // One thing in the Workspace that needs a member's action now.
 // Ref: #/components/schemas/SiteAttentionItem
 type SiteAttentionItem struct {
-	Kind     SiteAttentionKind     `json:"kind"`
-	Severity SiteAttentionSeverity `json:"severity"`
+	Kind     AttentionKind     `json:"kind"`
+	Severity AttentionSeverity `json:"severity"`
 	// The object the item is about; null for the Workspace's own Send cap, a deliverability warning and a
 	// missing postal address.
 	Subject NilSiteAttentionSubject `json:"subject"`
@@ -34606,12 +34825,12 @@ type SiteAttentionItem struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *SiteAttentionItem) GetKind() SiteAttentionKind {
+func (s *SiteAttentionItem) GetKind() AttentionKind {
 	return s.Kind
 }
 
 // GetSeverity returns the value of Severity.
-func (s *SiteAttentionItem) GetSeverity() SiteAttentionSeverity {
+func (s *SiteAttentionItem) GetSeverity() AttentionSeverity {
 	return s.Severity
 }
 
@@ -34646,12 +34865,12 @@ func (s *SiteAttentionItem) GetEstimatedCompletionAt() NilTimestamp {
 }
 
 // SetKind sets the value of Kind.
-func (s *SiteAttentionItem) SetKind(val SiteAttentionKind) {
+func (s *SiteAttentionItem) SetKind(val AttentionKind) {
 	s.Kind = val
 }
 
 // SetSeverity sets the value of Severity.
-func (s *SiteAttentionItem) SetSeverity(val SiteAttentionSeverity) {
+func (s *SiteAttentionItem) SetSeverity(val AttentionSeverity) {
 	s.Severity = val
 }
 
@@ -34685,154 +34904,6 @@ func (s *SiteAttentionItem) SetEstimatedCompletionAt(val NilTimestamp) {
 	s.EstimatedCompletionAt = val
 }
 
-// What a Needs attention item is about.
-// Ref: #/components/schemas/SiteAttentionKind
-type SiteAttentionKind string
-
-const (
-	SiteAttentionKindSendingDomainVerificationLost SiteAttentionKind = "sendingDomainVerificationLost"
-	SiteAttentionKindSendingDomainEnvelopeBroken   SiteAttentionKind = "sendingDomainEnvelopeBroken"
-	SiteAttentionKindIntegrationProviderStopped    SiteAttentionKind = "integrationProviderStopped"
-	SiteAttentionKindIntegrationProviderRefused    SiteAttentionKind = "integrationProviderRefused"
-	SiteAttentionKindBroadcastHeld                 SiteAttentionKind = "broadcastHeld"
-	SiteAttentionKindAutomationCannotSend          SiteAttentionKind = "automationCannotSend"
-	SiteAttentionKindDeliverabilityWarning         SiteAttentionKind = "deliverabilityWarning"
-	SiteAttentionKindSendCapSpent                  SiteAttentionKind = "sendCapSpent"
-	SiteAttentionKindProviderLimitSpent            SiteAttentionKind = "providerLimitSpent"
-	SiteAttentionKindScheduledBroadcastOverSendCap SiteAttentionKind = "scheduledBroadcastOverSendCap"
-	SiteAttentionKindIntegrationProviderProbation  SiteAttentionKind = "integrationProviderProbation"
-	SiteAttentionKindIntegrationProviderSandbox    SiteAttentionKind = "integrationProviderSandbox"
-	SiteAttentionKindEnrollmentsFailed             SiteAttentionKind = "enrollmentsFailed"
-	SiteAttentionKindBroadcastFailed               SiteAttentionKind = "broadcastFailed"
-	SiteAttentionKindWebhookDisabled               SiteAttentionKind = "webhookDisabled"
-	SiteAttentionKindSendingDomainNotBulkReady     SiteAttentionKind = "sendingDomainNotBulkReady"
-	SiteAttentionKindPostalAddressMissing          SiteAttentionKind = "postalAddressMissing"
-)
-
-// AllValues returns all SiteAttentionKind values.
-func (SiteAttentionKind) AllValues() []SiteAttentionKind {
-	return []SiteAttentionKind{
-		SiteAttentionKindSendingDomainVerificationLost,
-		SiteAttentionKindSendingDomainEnvelopeBroken,
-		SiteAttentionKindIntegrationProviderStopped,
-		SiteAttentionKindIntegrationProviderRefused,
-		SiteAttentionKindBroadcastHeld,
-		SiteAttentionKindAutomationCannotSend,
-		SiteAttentionKindDeliverabilityWarning,
-		SiteAttentionKindSendCapSpent,
-		SiteAttentionKindProviderLimitSpent,
-		SiteAttentionKindScheduledBroadcastOverSendCap,
-		SiteAttentionKindIntegrationProviderProbation,
-		SiteAttentionKindIntegrationProviderSandbox,
-		SiteAttentionKindEnrollmentsFailed,
-		SiteAttentionKindBroadcastFailed,
-		SiteAttentionKindWebhookDisabled,
-		SiteAttentionKindSendingDomainNotBulkReady,
-		SiteAttentionKindPostalAddressMissing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteAttentionKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteAttentionKindSendingDomainVerificationLost:
-		return []byte(s), nil
-	case SiteAttentionKindSendingDomainEnvelopeBroken:
-		return []byte(s), nil
-	case SiteAttentionKindIntegrationProviderStopped:
-		return []byte(s), nil
-	case SiteAttentionKindIntegrationProviderRefused:
-		return []byte(s), nil
-	case SiteAttentionKindBroadcastHeld:
-		return []byte(s), nil
-	case SiteAttentionKindAutomationCannotSend:
-		return []byte(s), nil
-	case SiteAttentionKindDeliverabilityWarning:
-		return []byte(s), nil
-	case SiteAttentionKindSendCapSpent:
-		return []byte(s), nil
-	case SiteAttentionKindProviderLimitSpent:
-		return []byte(s), nil
-	case SiteAttentionKindScheduledBroadcastOverSendCap:
-		return []byte(s), nil
-	case SiteAttentionKindIntegrationProviderProbation:
-		return []byte(s), nil
-	case SiteAttentionKindIntegrationProviderSandbox:
-		return []byte(s), nil
-	case SiteAttentionKindEnrollmentsFailed:
-		return []byte(s), nil
-	case SiteAttentionKindBroadcastFailed:
-		return []byte(s), nil
-	case SiteAttentionKindWebhookDisabled:
-		return []byte(s), nil
-	case SiteAttentionKindSendingDomainNotBulkReady:
-		return []byte(s), nil
-	case SiteAttentionKindPostalAddressMissing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteAttentionKind) UnmarshalText(data []byte) error {
-	switch SiteAttentionKind(data) {
-	case SiteAttentionKindSendingDomainVerificationLost:
-		*s = SiteAttentionKindSendingDomainVerificationLost
-		return nil
-	case SiteAttentionKindSendingDomainEnvelopeBroken:
-		*s = SiteAttentionKindSendingDomainEnvelopeBroken
-		return nil
-	case SiteAttentionKindIntegrationProviderStopped:
-		*s = SiteAttentionKindIntegrationProviderStopped
-		return nil
-	case SiteAttentionKindIntegrationProviderRefused:
-		*s = SiteAttentionKindIntegrationProviderRefused
-		return nil
-	case SiteAttentionKindBroadcastHeld:
-		*s = SiteAttentionKindBroadcastHeld
-		return nil
-	case SiteAttentionKindAutomationCannotSend:
-		*s = SiteAttentionKindAutomationCannotSend
-		return nil
-	case SiteAttentionKindDeliverabilityWarning:
-		*s = SiteAttentionKindDeliverabilityWarning
-		return nil
-	case SiteAttentionKindSendCapSpent:
-		*s = SiteAttentionKindSendCapSpent
-		return nil
-	case SiteAttentionKindProviderLimitSpent:
-		*s = SiteAttentionKindProviderLimitSpent
-		return nil
-	case SiteAttentionKindScheduledBroadcastOverSendCap:
-		*s = SiteAttentionKindScheduledBroadcastOverSendCap
-		return nil
-	case SiteAttentionKindIntegrationProviderProbation:
-		*s = SiteAttentionKindIntegrationProviderProbation
-		return nil
-	case SiteAttentionKindIntegrationProviderSandbox:
-		*s = SiteAttentionKindIntegrationProviderSandbox
-		return nil
-	case SiteAttentionKindEnrollmentsFailed:
-		*s = SiteAttentionKindEnrollmentsFailed
-		return nil
-	case SiteAttentionKindBroadcastFailed:
-		*s = SiteAttentionKindBroadcastFailed
-		return nil
-	case SiteAttentionKindWebhookDisabled:
-		*s = SiteAttentionKindWebhookDisabled
-		return nil
-	case SiteAttentionKindSendingDomainNotBulkReady:
-		*s = SiteAttentionKindSendingDomainNotBulkReady
-		return nil
-	case SiteAttentionKindPostalAddressMissing:
-		*s = SiteAttentionKindPostalAddressMissing
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // What in the Workspace needs a member's action now, most urgent first and, within a severity, the
 // oldest first. Every item is true at the moment it is read; a Workspace suspension and a Staff hold
 // are not items, the Workspace itself carries them.
@@ -34849,56 +34920,6 @@ func (s *SiteAttentionList) GetItems() []SiteAttentionItem {
 // SetItems sets the value of Items.
 func (s *SiteAttentionList) SetItems(val []SiteAttentionItem) {
 	s.Items = val
-}
-
-// How urgent an item is.
-// Ref: #/components/schemas/SiteAttentionSeverity
-type SiteAttentionSeverity string
-
-const (
-	SiteAttentionSeverityBlocked  SiteAttentionSeverity = "blocked"
-	SiteAttentionSeverityDegraded SiteAttentionSeverity = "degraded"
-	SiteAttentionSeverityNotice   SiteAttentionSeverity = "notice"
-)
-
-// AllValues returns all SiteAttentionSeverity values.
-func (SiteAttentionSeverity) AllValues() []SiteAttentionSeverity {
-	return []SiteAttentionSeverity{
-		SiteAttentionSeverityBlocked,
-		SiteAttentionSeverityDegraded,
-		SiteAttentionSeverityNotice,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteAttentionSeverity) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteAttentionSeverityBlocked:
-		return []byte(s), nil
-	case SiteAttentionSeverityDegraded:
-		return []byte(s), nil
-	case SiteAttentionSeverityNotice:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteAttentionSeverity) UnmarshalText(data []byte) error {
-	switch SiteAttentionSeverity(data) {
-	case SiteAttentionSeverityBlocked:
-		*s = SiteAttentionSeverityBlocked
-		return nil
-	case SiteAttentionSeverityDegraded:
-		*s = SiteAttentionSeverityDegraded
-		return nil
-	case SiteAttentionSeverityNotice:
-		*s = SiteAttentionSeverityNotice
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // The object a Needs attention item is about.

@@ -37,7 +37,7 @@ func TestAnActiveAutomationWithAStepWhoseIntegrationIsArchivedCannotSend(t *test
 	held, ok := cannotSendOf(items, fixtures.AutomationJobsEmailsThenTagID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, held.Severity)
-	assert.Equal(t, &needsattentionreport.Subject{ID: fixtures.AutomationJobsEmailsThenTagID, Name: fixtures.AutomationJobsEmailsThenTagName}, held.Subject)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectAutomation, ID: fixtures.AutomationJobsEmailsThenTagID, Name: fixtures.AutomationJobsEmailsThenTagName}, held.Subject)
 	assert.Equal(t, new(holdreason.NoIntegration), held.HoldReason)
 	assert.Nil(t, held.Since, "no moment is stored for when a route started holding")
 	_, welcome := cannotSendOf(items, fixtures.AutomationWelcomeSeriesID)

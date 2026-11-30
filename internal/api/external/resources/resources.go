@@ -76,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
 // automationVersionOrNull is a version of the Automation, or null when it has none.
@@ -336,6 +337,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend nilLocale
 // goverter:extend nilImageURL
 // goverter:extend nilDate
+// goverter:extend nilAttentionObject
 // goverter:extend nilTimestamp
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
@@ -399,6 +401,18 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend telegramContentChannel
 // goverter:extend smsContentChannel
 type Converter interface {
+	// goverter:useEmptyOnNil:slice
+	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
+	// goverter:map Subject Object
+	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
+	AttentionObjectToResource(source needsattentionreport.Subject) externalapi.AttentionObject
+	// goverter:enum:transform value
+	AttentionObjectTypeToResource(source needsattentionreport.ObjectType) externalapi.AttentionObjectType
+	// goverter:enum:transform value
+	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
+	// goverter:enum:transform value
+	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
+
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
@@ -1629,4 +1643,8 @@ func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author
 // templateAuthors are the loaded authors of a Template, earliest first.
 func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+func nilAttentionObject(c Converter, v *needsattentionreport.Subject) externalapi.NilAttentionObject {
+	return convert.NilVia[externalapi.NilAttentionObject](v, c.AttentionObjectToResource)
 }

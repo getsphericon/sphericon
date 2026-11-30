@@ -254,61 +254,61 @@ func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.
 	}
 	return siteapiSiteAttentionItemList
 }
-func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind) site.SiteAttentionKind {
-	var siteapiSiteAttentionKind site.SiteAttentionKind
+func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind) site.AttentionKind {
+	var siteapiAttentionKind site.AttentionKind
 	switch source {
 	case needsattentionreport.KindAutomationCannotSend:
-		siteapiSiteAttentionKind = site.SiteAttentionKindAutomationCannotSend
+		siteapiAttentionKind = site.AttentionKindAutomationCannotSend
 	case needsattentionreport.KindBroadcastFailed:
-		siteapiSiteAttentionKind = site.SiteAttentionKindBroadcastFailed
+		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
-		siteapiSiteAttentionKind = site.SiteAttentionKindBroadcastHeld
+		siteapiAttentionKind = site.AttentionKindBroadcastHeld
 	case needsattentionreport.KindDeliverabilityWarning:
-		siteapiSiteAttentionKind = site.SiteAttentionKindDeliverabilityWarning
+		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
-		siteapiSiteAttentionKind = site.SiteAttentionKindEnrollmentsFailed
+		siteapiAttentionKind = site.AttentionKindEnrollmentsFailed
 	case needsattentionreport.KindIntegrationProviderProbation:
-		siteapiSiteAttentionKind = site.SiteAttentionKindIntegrationProviderProbation
+		siteapiAttentionKind = site.AttentionKindIntegrationProviderProbation
 	case needsattentionreport.KindIntegrationProviderRefused:
-		siteapiSiteAttentionKind = site.SiteAttentionKindIntegrationProviderRefused
+		siteapiAttentionKind = site.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationProviderSandbox:
-		siteapiSiteAttentionKind = site.SiteAttentionKindIntegrationProviderSandbox
+		siteapiAttentionKind = site.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
-		siteapiSiteAttentionKind = site.SiteAttentionKindIntegrationProviderStopped
+		siteapiAttentionKind = site.AttentionKindIntegrationProviderStopped
 	case needsattentionreport.KindPostalAddressMissing:
-		siteapiSiteAttentionKind = site.SiteAttentionKindPostalAddressMissing
+		siteapiAttentionKind = site.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
-		siteapiSiteAttentionKind = site.SiteAttentionKindProviderLimitSpent
+		siteapiAttentionKind = site.AttentionKindProviderLimitSpent
 	case needsattentionreport.KindScheduledBroadcastOverSendCap:
-		siteapiSiteAttentionKind = site.SiteAttentionKindScheduledBroadcastOverSendCap
+		siteapiAttentionKind = site.AttentionKindScheduledBroadcastOverSendCap
 	case needsattentionreport.KindSendCapSpent:
-		siteapiSiteAttentionKind = site.SiteAttentionKindSendCapSpent
+		siteapiAttentionKind = site.AttentionKindSendCapSpent
 	case needsattentionreport.KindSendingDomainEnvelopeBroken:
-		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainEnvelopeBroken
+		siteapiAttentionKind = site.AttentionKindSendingDomainEnvelopeBroken
 	case needsattentionreport.KindSendingDomainNotBulkReady:
-		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainNotBulkReady
+		siteapiAttentionKind = site.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
-		siteapiSiteAttentionKind = site.SiteAttentionKindSendingDomainVerificationLost
+		siteapiAttentionKind = site.AttentionKindSendingDomainVerificationLost
 	case needsattentionreport.KindWebhookDisabled:
-		siteapiSiteAttentionKind = site.SiteAttentionKindWebhookDisabled
+		siteapiAttentionKind = site.AttentionKindWebhookDisabled
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiSiteAttentionKind
+	return siteapiAttentionKind
 }
-func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) site.SiteAttentionSeverity {
-	var siteapiSiteAttentionSeverity site.SiteAttentionSeverity
+func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) site.AttentionSeverity {
+	var siteapiAttentionSeverity site.AttentionSeverity
 	switch source {
 	case needsattentionreport.SeverityBlocked:
-		siteapiSiteAttentionSeverity = site.SiteAttentionSeverityBlocked
+		siteapiAttentionSeverity = site.AttentionSeverityBlocked
 	case needsattentionreport.SeverityDegraded:
-		siteapiSiteAttentionSeverity = site.SiteAttentionSeverityDegraded
+		siteapiAttentionSeverity = site.AttentionSeverityDegraded
 	case needsattentionreport.SeverityNotice:
-		siteapiSiteAttentionSeverity = site.SiteAttentionSeverityNotice
+		siteapiAttentionSeverity = site.AttentionSeverityNotice
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiSiteAttentionSeverity
+	return siteapiAttentionSeverity
 }
 func (c *ConverterImpl) AttentionSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSubject {
 	var siteapiSiteAttentionSubject site.SiteAttentionSubject
@@ -2764,6 +2764,8 @@ func (c *ConverterImpl) PermissionsToResources(source []memberships.Permission) 
 func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope) site.PersonalScope {
 	var siteapiPersonalScope site.PersonalScope
 	switch source {
+	case tokenscope.PersonalScopeAttentionRead:
+		siteapiPersonalScope = site.PersonalScopeAttentionRead
 	case tokenscope.PersonalScopeAutomationsPublish:
 		siteapiPersonalScope = site.PersonalScopeAutomationsPublish
 	case tokenscope.PersonalScopeAutomationsRead:

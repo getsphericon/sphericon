@@ -24,6 +24,7 @@ export type ApiTokenListResponse = {
  * Every API token scope: the one vocabulary of the external API
  */
 export const ApiTokenScope = {
+  ATTENTION_READ: 'attention:read',
   CONTACTS_READ: 'contacts:read',
   CONTACTS_WRITE: 'contacts:write',
   CONTACTS_EXPORT: 'contacts:export',
@@ -109,6 +110,93 @@ export type ApplyTagStepInput = {
    */
   tag: string;
 };
+
+/**
+ * One current item in the Workspace's Needs attention report.
+ */
+export type AttentionItem = {
+  kind: AttentionKind;
+  severity: AttentionSeverity;
+  /**
+   * The affected object, null when the console's item has no individual object.
+   */
+  object: AttentionObject | null;
+  /**
+   * When the problem began, when known.
+   */
+  since: Timestamp | null;
+};
+
+/**
+ * What a Needs attention item is about
+ */
+export const AttentionKind = {
+  SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
+  SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
+  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
+  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  BROADCAST_HELD: 'broadcastHeld',
+  AUTOMATION_CANNOT_SEND: 'automationCannotSend',
+  DELIVERABILITY_WARNING: 'deliverabilityWarning',
+  SEND_CAP_SPENT: 'sendCapSpent',
+  PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
+  SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
+  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
+  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  ENROLLMENTS_FAILED: 'enrollmentsFailed',
+  BROADCAST_FAILED: 'broadcastFailed',
+  WEBHOOK_DISABLED: 'webhookDisabled',
+  SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
+  POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
+} as const;
+
+/**
+ * What a Needs attention item is about
+ */
+export type AttentionKind = typeof AttentionKind[keyof typeof AttentionKind];
+
+export type AttentionList = {
+  items: Array<AttentionItem>;
+};
+
+/**
+ * The object that needs attention.
+ */
+export type AttentionObject = {
+  type: AttentionObjectType;
+  id: EntityId;
+};
+
+/**
+ * The type of object a Needs attention item identifies.
+ */
+export const AttentionObjectType = {
+  SENDING_DOMAIN: 'sendingDomain',
+  SENDING_DOMAIN_ENVELOPE: 'sendingDomainEnvelope',
+  INTEGRATION: 'integration',
+  BROADCAST: 'broadcast',
+  AUTOMATION: 'automation',
+  WEBHOOK_ENDPOINT: 'webhookEndpoint'
+} as const;
+
+/**
+ * The type of object a Needs attention item identifies.
+ */
+export type AttentionObjectType = typeof AttentionObjectType[keyof typeof AttentionObjectType];
+
+/**
+ * How urgent an item is
+ */
+export const AttentionSeverity = {
+  BLOCKED: 'blocked',
+  DEGRADED: 'degraded',
+  NOTICE: 'notice'
+} as const;
+
+/**
+ * How urgent an item is
+ */
+export type AttentionSeverity = typeof AttentionSeverity[keyof typeof AttentionSeverity];
 
 /**
  * A test of a Contact's text attribute
@@ -5053,6 +5141,7 @@ export type FrequencyCapPeriodMinutes = number;
  * so a connector can never mint further credentials.
  */
 export const GrantableScope = {
+  ATTENTION_READ: 'attention:read',
   CONTACTS_READ: 'contacts:read',
   CONTACTS_WRITE: 'contacts:write',
   CONTACTS_EXPORT: 'contacts:export',
@@ -9933,6 +10022,36 @@ export type TemplateResourceKey = EntityId;
  * Unique identifier
  */
 export type WebhookResourceKey = EntityId;
+
+export type AttentionGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/attention';
+};
+
+export type AttentionGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type AttentionGetError = AttentionGetErrors[keyof AttentionGetErrors];
+
+export type AttentionGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: AttentionList;
+};
+
+export type AttentionGetResponse = AttentionGetResponses[keyof AttentionGetResponses];
 
 export type AuditEntriesListData = {
   body?: never;

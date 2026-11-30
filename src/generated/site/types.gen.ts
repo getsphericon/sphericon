@@ -39,6 +39,7 @@ export type AbuseWarning = {
  * Every API token scope: the one vocabulary of the external API
  */
 export const ApiTokenScope = {
+  ATTENTION_READ: 'attention:read',
   CONTACTS_READ: 'contacts:read',
   CONTACTS_WRITE: 'contacts:write',
   CONTACTS_EXPORT: 'contacts:export',
@@ -124,6 +125,48 @@ export type ApplyTagStepInput = {
    */
   tag: string;
 };
+
+/**
+ * What a Needs attention item is about
+ */
+export const AttentionKind = {
+  SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
+  SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
+  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
+  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  BROADCAST_HELD: 'broadcastHeld',
+  AUTOMATION_CANNOT_SEND: 'automationCannotSend',
+  DELIVERABILITY_WARNING: 'deliverabilityWarning',
+  SEND_CAP_SPENT: 'sendCapSpent',
+  PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
+  SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
+  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
+  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  ENROLLMENTS_FAILED: 'enrollmentsFailed',
+  BROADCAST_FAILED: 'broadcastFailed',
+  WEBHOOK_DISABLED: 'webhookDisabled',
+  SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
+  POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
+} as const;
+
+/**
+ * What a Needs attention item is about
+ */
+export type AttentionKind = typeof AttentionKind[keyof typeof AttentionKind];
+
+/**
+ * How urgent an item is
+ */
+export const AttentionSeverity = {
+  BLOCKED: 'blocked',
+  DEGRADED: 'degraded',
+  NOTICE: 'notice'
+} as const;
+
+/**
+ * How urgent an item is
+ */
+export type AttentionSeverity = typeof AttentionSeverity[keyof typeof AttentionSeverity];
 
 /**
  * A test of a Contact's text attribute
@@ -4680,6 +4723,7 @@ export type FrequencyCapPeriodMinutes = number;
  * so a connector can never mint further credentials.
  */
 export const GrantableScope = {
+  ATTENTION_READ: 'attention:read',
   CONTACTS_READ: 'contacts:read',
   CONTACTS_WRITE: 'contacts:write',
   CONTACTS_EXPORT: 'contacts:export',
@@ -5430,6 +5474,7 @@ export type Permission = typeof Permission[keyof typeof Permission];
  * so it is declared here and not with the external vocabulary.
  */
 export const PersonalScope = {
+  ATTENTION_READ: 'attention:read',
   CONTACTS_READ: 'contacts:read',
   CONTACTS_WRITE: 'contacts:write',
   CONTACTS_EXPORT: 'contacts:export',
@@ -7403,8 +7448,8 @@ export type SiteApiTokenResource = {
  * One thing in the Workspace that needs a member's action now
  */
 export type SiteAttentionItem = {
-  kind: SiteAttentionKind;
-  severity: SiteAttentionSeverity;
+  kind: AttentionKind;
+  severity: AttentionSeverity;
   /**
    * The object the item is about; null for the Workspace's own Send cap, a deliverability
    * warning and a missing postal address
@@ -7438,34 +7483,6 @@ export type SiteAttentionItem = {
 };
 
 /**
- * What a Needs attention item is about
- */
-export const SiteAttentionKind = {
-  SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
-  SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
-  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
-  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
-  BROADCAST_HELD: 'broadcastHeld',
-  AUTOMATION_CANNOT_SEND: 'automationCannotSend',
-  DELIVERABILITY_WARNING: 'deliverabilityWarning',
-  SEND_CAP_SPENT: 'sendCapSpent',
-  PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
-  SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
-  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
-  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
-  ENROLLMENTS_FAILED: 'enrollmentsFailed',
-  BROADCAST_FAILED: 'broadcastFailed',
-  WEBHOOK_DISABLED: 'webhookDisabled',
-  SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
-  POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
-} as const;
-
-/**
- * What a Needs attention item is about
- */
-export type SiteAttentionKind = typeof SiteAttentionKind[keyof typeof SiteAttentionKind];
-
-/**
  * What in the Workspace needs a member's action now, most urgent first and, within a severity,
  * the oldest first. Every item is true at the moment it is read; a Workspace suspension and a
  * Staff hold are not items, the Workspace itself carries them.
@@ -7473,20 +7490,6 @@ export type SiteAttentionKind = typeof SiteAttentionKind[keyof typeof SiteAttent
 export type SiteAttentionList = {
   items: Array<SiteAttentionItem>;
 };
-
-/**
- * How urgent an item is
- */
-export const SiteAttentionSeverity = {
-  BLOCKED: 'blocked',
-  DEGRADED: 'degraded',
-  NOTICE: 'notice'
-} as const;
-
-/**
- * How urgent an item is
- */
-export type SiteAttentionSeverity = typeof SiteAttentionSeverity[keyof typeof SiteAttentionSeverity];
 
 /**
  * The object a Needs attention item is about

@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
@@ -42,6 +43,8 @@ import (
 // Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
+	// Attention reads the current Needs attention report.
+	Attention *needsattentionreport.UseCase
 	// Clock is the Instance clock (app.Clock) the handlers read: on /site the session's expiry and a
 	// Two-factor requirement's grace among others (ADR 0020). Required; tests inject one to move
 	// past a session's lifetime or a grace period.

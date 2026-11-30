@@ -13,6 +13,15 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AttentionGet implements Attention_get operation.
+//
+// Read what needs attention in the Workspace, most urgent first.
+//
+// GET /attention
+func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuditEntriesList implements AuditEntries_list operation.
 //
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).

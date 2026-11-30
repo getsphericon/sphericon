@@ -4,6 +4,7 @@ import "@typespec/openapi";
 import "@typespec/versioning";
 
 import "../common/scalars.tsp";
+import "../common/attention.tsp";
 import "../common/audit.tsp";
 import "../common/system-events.tsp";
 import "../common/money.tsp";
@@ -70,6 +71,7 @@ import "./resources/brand-kit.tsp";
 import "./resources/webhooks.tsp";
 import "./resources/auth.tsp";
 import "./resources/workspace.tsp";
+import "./resources/attention.tsp";
 import "./resources/audit.tsp";
 import "./resources/export.tsp";
 import "./resources/export-contacts.tsp";

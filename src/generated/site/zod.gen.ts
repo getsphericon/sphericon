@@ -23,6 +23,7 @@ export const zAbuseWarning = z.object({
  * Every API token scope: the one vocabulary of the external API
  */
 export const zApiTokenScope = z.enum([
+  'attention:read',
   'contacts:read',
   'contacts:write',
   'contacts:export',
@@ -62,6 +63,38 @@ export const zApiTokenScope = z.enum([
   'tokens:write',
   'audit:read',
   'export:read'
+]);
+
+/**
+ * What a Needs attention item is about
+ */
+export const zAttentionKind = z.enum([
+  'sendingDomainVerificationLost',
+  'sendingDomainEnvelopeBroken',
+  'integrationProviderStopped',
+  'integrationProviderRefused',
+  'broadcastHeld',
+  'automationCannotSend',
+  'deliverabilityWarning',
+  'sendCapSpent',
+  'providerLimitSpent',
+  'scheduledBroadcastOverSendCap',
+  'integrationProviderProbation',
+  'integrationProviderSandbox',
+  'enrollmentsFailed',
+  'broadcastFailed',
+  'webhookDisabled',
+  'sendingDomainNotBulkReady',
+  'postalAddressMissing'
+]);
+
+/**
+ * How urgent an item is
+ */
+export const zAttentionSeverity = z.enum([
+  'blocked',
+  'degraded',
+  'notice'
 ]);
 
 /**
@@ -1193,6 +1226,7 @@ export const zFrequencyCapInput = z.strictObject({
  * so a connector can never mint further credentials.
  */
 export const zGrantableScope = z.enum([
+  'attention:read',
   'contacts:read',
   'contacts:write',
   'contacts:export',
@@ -1742,6 +1776,7 @@ export const zPermission = z.enum([
  * so it is declared here and not with the external vocabulary.
  */
 export const zPersonalScope = z.enum([
+  'attention:read',
   'contacts:read',
   'contacts:write',
   'contacts:export',
@@ -2382,38 +2417,6 @@ export const zSiteAnalyticsSubscribedPeople = z.object({
   current: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   series: z.array(zSiteAnalyticsSubscribedPoint)
 });
-
-/**
- * What a Needs attention item is about
- */
-export const zSiteAttentionKind = z.enum([
-  'sendingDomainVerificationLost',
-  'sendingDomainEnvelopeBroken',
-  'integrationProviderStopped',
-  'integrationProviderRefused',
-  'broadcastHeld',
-  'automationCannotSend',
-  'deliverabilityWarning',
-  'sendCapSpent',
-  'providerLimitSpent',
-  'scheduledBroadcastOverSendCap',
-  'integrationProviderProbation',
-  'integrationProviderSandbox',
-  'enrollmentsFailed',
-  'broadcastFailed',
-  'webhookDisabled',
-  'sendingDomainNotBulkReady',
-  'postalAddressMissing'
-]);
-
-/**
- * How urgent an item is
- */
-export const zSiteAttentionSeverity = z.enum([
-  'blocked',
-  'degraded',
-  'notice'
-]);
 
 /**
  * The object a Needs attention item is about
@@ -4896,8 +4899,8 @@ export const zSiteApiTokenResource = z.object({
  * One thing in the Workspace that needs a member's action now
  */
 export const zSiteAttentionItem = z.object({
-  kind: zSiteAttentionKind,
-  severity: zSiteAttentionSeverity,
+  kind: zAttentionKind,
+  severity: zAttentionSeverity,
   subject: zSiteAttentionSubject.nullable(),
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   since: zTimestamp.nullable(),

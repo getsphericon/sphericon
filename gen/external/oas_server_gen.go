@@ -8,6 +8,12 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AttentionGet implements Attention_get operation.
+	//
+	// Read what needs attention in the Workspace, most urgent first.
+	//
+	// GET /attention
+	AttentionGet(ctx context.Context) (*AttentionList, error)
 	// AuditEntriesList implements AuditEntries_list operation.
 	//
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).

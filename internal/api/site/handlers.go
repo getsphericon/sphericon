@@ -218,8 +218,6 @@ type Deps struct {
 	JoinDomains     *joindomains.Module
 	Tracker         *messagetoken.Tracker
 	AppURL          origin.Origin
-	// Attention reads what in a Workspace needs a member's action now.
-	Attention *needsattentionreport.UseCase
 	// SetupChecklist reads the Setup checklist and stamps its first completion.
 	SetupChecklist *setupchecklist.Module
 	// SupportEmail is where a suspended Workspace's owner appeals (SPHERICON_SUPPORT_EMAIL).

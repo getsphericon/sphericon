@@ -39,7 +39,7 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 }
 
 // AttentionItemAbout is the item of the Needs attention report of that kind about the subject id.
-func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.SiteAttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
+func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.AttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
 	return lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
 		return i.Kind == kind && i.Subject.Value.ID == siteapi.EntityId(id)
 	})
