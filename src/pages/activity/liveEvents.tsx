@@ -1,4 +1,4 @@
-import { Button, Code, Group, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core'
+import { Button, Code, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { siteLiveEventsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
@@ -33,28 +34,29 @@ export function LiveEventsPage() {
   return (
     <Stack flex={1}>
       <Title order={1}>{t(($) => $.liveEvents.title)}</Title>
-      <Group align="end">
-        <Select
-          label={t(($) => $.liveEvents.source)}
+      <Group gap="xs">
+        <FilterSelect
+          placeholder={t(($) => $.liveEvents.source)}
           clearable
           data={zSiteTrackingSource.options}
           value={filters.source ?? null}
           onChange={(v) => update({ source: zSiteTrackingSource.safeParse(v).data })}
         />
-        <Select
-          label={t(($) => $.liveEvents.outcome)}
+        <FilterSelect
+          placeholder={t(($) => $.liveEvents.outcome)}
           clearable
           data={zSiteTrackingOutcome.options}
           value={filters.outcome ?? null}
           onChange={(v) => update({ outcome: zSiteTrackingOutcome.safeParse(v).data })}
         />
-        <TextInput
-          label={t(($) => $.activity.action)}
+        <FilterTextInput
+          placeholder={t(($) => $.activity.action)}
           value={filters.action ?? ''}
           onChange={(e) => update({ action: e.currentTarget.value || undefined })}
         />
-        <TextInput
-          label={t(($) => $.liveEvents.identifier)}
+        <FilterTextInput
+          w={200}
+          placeholder={t(($) => $.liveEvents.identifier)}
           value={filters.identifier ?? ''}
           onChange={(e) => update({ identifier: e.currentTarget.value || undefined })}
         />

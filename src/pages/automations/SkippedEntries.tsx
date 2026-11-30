@@ -1,10 +1,11 @@
-import { Button, Stack, TextInput } from '@mantine/core'
+import { Button, Stack } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { siteSkippedEntriesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -102,16 +103,13 @@ export function SkippedEntriesPage() {
           draft: search,
           onClearDraft: clearDraft,
           search: (
-            <TextInput
-              size="xs"
-              w={168}
+            <FilterTextInput
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value)
                 applySearch(event.currentTarget.value)
               }}
               placeholder={t(($) => $.automations.skippedEntriesContactFilter)}
-              aria-label={t(($) => $.automations.skippedEntriesContactFilter)}
             />
           ),
         }}

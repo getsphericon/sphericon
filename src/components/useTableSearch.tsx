@@ -1,8 +1,10 @@
-import { Button, TextInput } from '@mantine/core'
+import { Button } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { FilterTextInput } from './FilterInputs.tsx'
 
 export function useTableSearch(
   value: string | undefined,
@@ -24,12 +26,9 @@ export function useTableSearch(
     setDraft('')
   }
   const search = (
-    <TextInput
-      size="xs"
-      w={168}
+    <FilterTextInput
       leftSection={<IconSearch size={16} />}
       placeholder={label}
-      aria-label={label}
       value={draft}
       onChange={(event) => {
         setDraft(event.currentTarget.value)

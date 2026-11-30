@@ -1,9 +1,10 @@
-import { Button, Group, Menu, Select, Stack, Text } from '@mantine/core'
+import { Button, Group, Menu, Stack, Text } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { OpenFigure } from '../../components/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -157,11 +158,11 @@ export function BroadcastsListPage() {
             accessor: 'channel',
             title: t(($) => $.broadcasts.channelLabel),
             filter: (
-              <Select
+              <FilterSelect
                 comboboxProps={{ withinPortal: false }}
                 w={200}
                 clearable
-                label={t(($) => $.broadcasts.channelFilter)}
+                aria-label={t(($) => $.broadcasts.channelFilter)}
                 placeholder={t(($) => $.broadcasts.channelAll)}
                 data={zBroadcastChannel.options.map((value) => ({
                   value,
@@ -186,11 +187,11 @@ export function BroadcastsListPage() {
             accessor: 'status',
             title: t(($) => $.broadcasts.statusLabel),
             filter: (
-              <Select
+              <FilterSelect
                 comboboxProps={{ withinPortal: false }}
                 w={200}
                 clearable
-                label={t(($) => $.broadcasts.statusFilter)}
+                aria-label={t(($) => $.broadcasts.statusFilter)}
                 placeholder={t(($) => $.broadcasts.statusAll)}
                 data={zBroadcastStatus.options.map((value) => ({
                   value,

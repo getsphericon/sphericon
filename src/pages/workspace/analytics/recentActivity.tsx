@@ -1,10 +1,11 @@
-import { Stack, TextInput } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
+import { FilterTextInput } from '../../../components/FilterInputs.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
@@ -37,11 +38,10 @@ function RecentActivity() {
   )
   return (
     <Stack flex={1}>
-      <TextInput
+      <FilterTextInput
         type="date"
-        size="xs"
         w="fit-content"
-        label={t(($) => $.recentActivity.day)}
+        placeholder={t(($) => $.recentActivity.day)}
         value={data.day}
         onChange={(e) => {
           const value = e.currentTarget.value
