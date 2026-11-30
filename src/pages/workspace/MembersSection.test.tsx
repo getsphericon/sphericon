@@ -83,9 +83,23 @@ test('switches between members and pending invitations on the team page', async 
   await expect.element(screen.getByText(member.email)).toBeVisible()
   await screen.getByRole('tab', { name: 'Pending invitations' }).click()
   await expect.element(screen.getByText(invitation.email)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Invite' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Invite' }))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Members' }).click()
   await expect.element(screen.getByText(member.email)).toBeVisible()
+})
+
+test('hides the invite action without permission to manage members', async () => {
+  worker.use(handleSiteWorkspacesList({ body: [workspaceWith([])] }), ...members())
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+  await expect.element(screen.getByText(member.email)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Invite' })).not.toBeInTheDocument()
 })
 
 test('labels how a member got in', async () => {
@@ -107,7 +121,7 @@ test('invites a member and reveals the invite link', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...members(),
-    invites([]),
+    handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteInvitationsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return HttpResponse.json(
@@ -116,7 +130,10 @@ test('invites a member and reveals the invite link', async () => {
       )
     }),
   )
-  const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
 
   await screen.getByRole('button', { name: 'Invite' }).click()
   const dialog = screen.getByRole('dialog')

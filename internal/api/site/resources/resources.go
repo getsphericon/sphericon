@@ -886,6 +886,15 @@ type Converter interface {
 	// The signing secret is decrypted by the webhooks module, which the mapper cannot see:
 	// the handler attaches it. The failure state is derived from the failure columns, and an
 	// endpoint with no event filter shows an empty list, never null.
+	// goverter:map DeliveryID DeliveryId
+	// goverter:map HTTPStatus HttpStatus
+	// goverter:map ErrorKind ErrorKind | optWebhookErrorKind
+	WebhookAttemptToResource(source *ent.WebhookAttempt) siteapi.SiteWebhookAttempt
+
+	// goverter:useEmptyOnNil:slice
+	WebhookAttemptsToResources(source []*ent.WebhookAttempt) []siteapi.SiteWebhookAttempt
+
+	// goverter:ignore RecentAttempts
 	// goverter:ignore Secret
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
@@ -1844,6 +1853,10 @@ func webhookFailure(c Converter, e ent.WebhookEndpoint) siteapi.OptWebhookFailur
 		Kind:                c.WebhookErrorKindToResource(*h.LastErrorKind),
 		Status:              optInt32(h.LastErrorStatus),
 	})
+}
+
+func optWebhookErrorKind(c Converter, v *webhook.ErrorKind) siteapi.OptWebhookErrorKind {
+	return convert.OptVia[siteapi.OptWebhookErrorKind](v, c.WebhookErrorKindToResource)
 }
 
 // optWebhookDisabledReason is why the endpoint turned itself off; absent otherwise.

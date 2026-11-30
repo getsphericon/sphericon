@@ -1,9 +1,10 @@
-import { Stack, Tabs } from '@mantine/core'
+import { Button, Stack, Tabs } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { Route as teamRoute } from '../../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { InvitationsSection } from '../InvitationsSection.tsx'
+import { InviteMemberModal, InvitationsSection } from '../InvitationsSection.tsx'
 import { JoinDomainsSection } from '../JoinDomainsSection.tsx'
 import { MembersSection } from '../MembersSection.tsx'
 import { SecondFactorRequirementSection } from '../SecondFactorRequirementSection.tsx'
@@ -11,12 +12,24 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function TeamPage() {
   const { t } = useTranslation()
+  const [inviting, { open, close }] = useDisclosure(false)
   const { workspaceId } = teamRoute.useParams()
 
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.team)}>
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={t(($) => $.settings.nav.team)}
+      renderActions={(workspace) =>
+        can(workspace, 'members:manage') ? (
+          <Button onClick={open}>{t(($) => $.settings.members.invite)}</Button>
+        ) : null
+      }
+    >
       {(workspace) => (
         <Stack gap="xl">
+          {inviting && can(workspace, 'members:manage') ? (
+            <InviteMemberModal workspaceId={workspace.id} onClose={close} />
+          ) : null}
           <Tabs defaultValue="members" keepMounted={false}>
             <Tabs.List aria-label={t(($) => $.settings.nav.team)}>
               <Tabs.Tab value="members">{t(($) => $.settings.members.title)}</Tabs.Tab>

@@ -161,7 +161,7 @@
   channel: 'email'
   destination: 'liam.chen@adatum.example'
   reason: 'manual'
-  contact_id: 20045
+  contact_id: 21001
   workspace_id: 20
   created_at: '{{hoursAgo 200}}'
   updated_at: '{{hoursAgo 200}}'

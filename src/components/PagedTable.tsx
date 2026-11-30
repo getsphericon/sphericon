@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Box,
   EmptyState,
   Group,
   Stack,
@@ -73,6 +74,7 @@ interface Sort {
 
 interface PageHeader {
   actions?: ReactNode
+  search?: ReactNode
   toolbar?: ReactNode
 }
 
@@ -195,8 +197,9 @@ function PagedTableHeader({
           {pageHeader.actions}
         </Group>
       ) : null}
-      <Group justify="space-between" gap="xs">
-        <Group gap="md">
+      <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
+        {pageHeader?.search && <Box w={{ base: '100%', sm: 'auto' }}>{pageHeader.search}</Box>}
+        <Group gap="md" flex={1} miw={0}>
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>
         <Group gap="xs">

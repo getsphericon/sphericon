@@ -4523,6 +4523,45 @@ var (
 			},
 		},
 	}
+	// WebhookAttemptColumns holds the columns for the "webhook_attempt" table.
+	WebhookAttemptColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "delivery_id", Type: field.TypeString},
+		{Name: "event_type", Type: field.TypeString},
+		{Name: "http_status", Type: field.TypeInt, Nullable: true},
+		{Name: "error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "network"}},
+		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WebhookAttemptTable holds the schema information for the "webhook_attempt" table.
+	WebhookAttemptTable = &schema.Table{
+		Name:       "webhook_attempt",
+		Columns:    WebhookAttemptColumns,
+		PrimaryKey: []*schema.Column{WebhookAttemptColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "webhook_attempt_webhook_endpoints_attempts",
+				Columns:    []*schema.Column{WebhookAttemptColumns[7]},
+				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_attempt_workspaces_webhook_attempts",
+				Columns:    []*schema.Column{WebhookAttemptColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhookattempt_workspace_id_webhook_endpoint_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookAttemptColumns[8], WebhookAttemptColumns[7], WebhookAttemptColumns[0]},
+			},
+		},
+	}
 	// WebhookEndpointsColumns holds the columns for the "webhook_endpoints" table.
 	WebhookEndpointsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4769,6 +4808,7 @@ var (
 		UserIdentitiesTable,
 		UserTombstonesTable,
 		VisitorsTable,
+		WebhookAttemptTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
 		WorkspacesTable,
@@ -5537,6 +5577,14 @@ func init() {
 	VisitorsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	VisitorsTable.Annotation = &entsql.Annotation{
 		Table: "visitors",
+	}
+	WebhookAttemptTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
+	WebhookAttemptTable.ForeignKeys[1].RefTable = WorkspacesTable
+	WebhookAttemptTable.Annotation = &entsql.Annotation{
+		Table: "webhook_attempt",
+	}
+	WebhookAttemptTable.Annotation.Checks = map[string]string{
+		"webhook_attempt_error_kind_check": "error_kind IN ('timeout', 'blocked_address', 'http_status', 'network')",
 	}
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{

@@ -171,6 +171,7 @@ var owners = map[string]string{
 	"UserTombstone":                 "internal/domain/identity/usertombstones",
 	"Visitor":                       "internal/domain/contacts/visitors",
 	"WebhookEndpoint":               "internal/domain/orchestration/webhookendpoints",
+	"WebhookAttempt":                "internal/domain/orchestration/webhookendpoints",
 	"WebhookEndpointHealth":         "internal/domain/orchestration/webhookendpoints",
 	"Workspace":                     workspacesPath,
 	"WorkspaceStanding":             workspacesPath,

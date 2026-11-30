@@ -240,7 +240,7 @@ in, in more than one state:
 
 | Area            | What is seeded                                                                                                                                                                                            |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| People          | 48 contacts: free, pro and team, with 0 to 7 completed courses, three sources, tags and custom fields of every type (string, number, bool, datetime); three visitors bound to a contact and two anonymous |
+| People          | 49 contacts: free, pro and team, with 0 to 7 completed courses, three sources, tags and custom fields of every type (string, number, bool, datetime); three visitors bound to a contact and two anonymous |
 | Segments        | six, from a plain filter to nested and event-based conditions                                                                                                                                             |
 | Analytics       | about 400 events over three months (viewed pricing, sign-ups, purchases, lessons and courses started or completed, email opens and clicks) behind every chart                                             |
 | Broadcasts      | draft, scheduled, sent (six, with recipients and engagement) and failed                                                                                                                                   |

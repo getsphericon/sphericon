@@ -103,6 +103,7 @@ import { Route as WorkspacesWorkspaceIdSettingsChannelsIndexRouteImport } from '
 import { Route as WorkspacesWorkspaceIdSettingsChannelsEmailRouteImport } from './routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsChannelsSmsRouteImport } from './routes/workspaces/$workspaceId/settings/channels/sms.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsChannelsTelegramRouteImport } from './routes/workspaces/$workspaceId/settings/channels/telegram.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRouteImport } from './routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 
@@ -920,6 +921,16 @@ const WorkspacesWorkspaceIdSettingsChannelsTelegramRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute =
+  WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport.update({
+    id: '/webhooks_/$webhookId',
+    path: '/webhooks/$webhookId',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute =
   WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport.update({
     id: '/templates/$templateId/edit',
@@ -1028,6 +1039,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/channels/email': typeof WorkspacesWorkspaceIdSettingsChannelsEmailRoute
   '/workspaces/$workspaceId/settings/channels/sms': typeof WorkspacesWorkspaceIdSettingsChannelsSmsRoute
   '/workspaces/$workspaceId/settings/channels/telegram': typeof WorkspacesWorkspaceIdSettingsChannelsTelegramRoute
+  '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/': typeof WorkspacesWorkspaceIdAutomationsAutomationIdIndexRoute
@@ -1117,6 +1129,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/channels/email': typeof WorkspacesWorkspaceIdSettingsChannelsEmailRoute
   '/workspaces/$workspaceId/settings/channels/sms': typeof WorkspacesWorkspaceIdSettingsChannelsSmsRoute
   '/workspaces/$workspaceId/settings/channels/telegram': typeof WorkspacesWorkspaceIdSettingsChannelsTelegramRoute
+  '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/workspaces': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdIndexRoute
@@ -1215,6 +1228,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/channels/email': typeof WorkspacesWorkspaceIdSettingsChannelsEmailRoute
   '/workspaces/$workspaceId/settings/channels/sms': typeof WorkspacesWorkspaceIdSettingsChannelsSmsRoute
   '/workspaces/$workspaceId/settings/channels/telegram': typeof WorkspacesWorkspaceIdSettingsChannelsTelegramRoute
+  '/workspaces/$workspaceId/settings/webhooks_/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/_authed/_enterprise/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/': typeof WorkspacesWorkspaceIdAutomationsAutomationIdIndexRoute
@@ -1312,6 +1326,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/channels/email'
     | '/workspaces/$workspaceId/settings/channels/sms'
     | '/workspaces/$workspaceId/settings/channels/telegram'
+    | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/workspaces/'
     | '/workspaces/$workspaceId/automations/$automationId/'
@@ -1401,6 +1416,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/channels/email'
     | '/workspaces/$workspaceId/settings/channels/sms'
     | '/workspaces/$workspaceId/settings/channels/telegram'
+    | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/workspaces'
     | '/workspaces/$workspaceId/automations/$automationId'
@@ -1498,6 +1514,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/channels/email'
     | '/workspaces/$workspaceId/settings/channels/sms'
     | '/workspaces/$workspaceId/settings/channels/telegram'
+    | '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/_authed/_enterprise/workspaces/'
     | '/workspaces/$workspaceId/automations/$automationId/'
@@ -2190,6 +2207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsChannelsTelegramRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/webhooks_/$webhookId': {
+      id: '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
+      path: '/webhooks/$webhookId'
+      fullPath: '/workspaces/$workspaceId/settings/webhooks/$webhookId'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/templates/$templateId/edit': {
       id: '/workspaces/$workspaceId/templates/$templateId/edit'
       path: '/templates/$templateId/edit'
@@ -2321,6 +2345,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsChannelsEmailRoute: typeof WorkspacesWorkspaceIdSettingsChannelsEmailRoute
   WorkspacesWorkspaceIdSettingsChannelsSmsRoute: typeof WorkspacesWorkspaceIdSettingsChannelsSmsRoute
   WorkspacesWorkspaceIdSettingsChannelsTelegramRoute: typeof WorkspacesWorkspaceIdSettingsChannelsTelegramRoute
+  WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   WorkspacesWorkspaceIdSettingsChannelsIndexRoute: typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
   WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute: typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -2349,6 +2374,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsChannelsSmsRoute,
     WorkspacesWorkspaceIdSettingsChannelsTelegramRoute:
       WorkspacesWorkspaceIdSettingsChannelsTelegramRoute,
+    WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute:
+      WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute,
     WorkspacesWorkspaceIdSettingsChannelsIndexRoute:
       WorkspacesWorkspaceIdSettingsChannelsIndexRoute,
     WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute:

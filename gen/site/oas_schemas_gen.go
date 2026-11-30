@@ -46040,6 +46040,77 @@ func (s *SiteVerifyEmailResultHeaders) SetResponse(val SiteVerifyEmailResult) {
 	s.Response = val
 }
 
+// The outcome of one request, including a repeated or test delivery.
+// Ref: #/components/schemas/SiteWebhookAttempt
+type SiteWebhookAttempt struct {
+	ID         EntityId            `json:"id"`
+	DeliveryId string              `json:"deliveryId"`
+	EventType  string              `json:"eventType"`
+	CreatedAt  Timestamp           `json:"createdAt"`
+	HttpStatus OptInt32            `json:"httpStatus"`
+	ErrorKind  OptWebhookErrorKind `json:"errorKind"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWebhookAttempt) GetID() EntityId {
+	return s.ID
+}
+
+// GetDeliveryId returns the value of DeliveryId.
+func (s *SiteWebhookAttempt) GetDeliveryId() string {
+	return s.DeliveryId
+}
+
+// GetEventType returns the value of EventType.
+func (s *SiteWebhookAttempt) GetEventType() string {
+	return s.EventType
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteWebhookAttempt) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetHttpStatus returns the value of HttpStatus.
+func (s *SiteWebhookAttempt) GetHttpStatus() OptInt32 {
+	return s.HttpStatus
+}
+
+// GetErrorKind returns the value of ErrorKind.
+func (s *SiteWebhookAttempt) GetErrorKind() OptWebhookErrorKind {
+	return s.ErrorKind
+}
+
+// SetID sets the value of ID.
+func (s *SiteWebhookAttempt) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetDeliveryId sets the value of DeliveryId.
+func (s *SiteWebhookAttempt) SetDeliveryId(val string) {
+	s.DeliveryId = val
+}
+
+// SetEventType sets the value of EventType.
+func (s *SiteWebhookAttempt) SetEventType(val string) {
+	s.EventType = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteWebhookAttempt) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetHttpStatus sets the value of HttpStatus.
+func (s *SiteWebhookAttempt) SetHttpStatus(val OptInt32) {
+	s.HttpStatus = val
+}
+
+// SetErrorKind sets the value of ErrorKind.
+func (s *SiteWebhookAttempt) SetErrorKind(val OptWebhookErrorKind) {
+	s.ErrorKind = val
+}
+
 // Webhook endpoint resource used by the site UI.
 // Ref: #/components/schemas/SiteWebhookEndpointResource
 type SiteWebhookEndpointResource struct {
@@ -46062,6 +46133,8 @@ type SiteWebhookEndpointResource struct {
 	Failure OptWebhookFailure `json:"failure"`
 	// The revision of the state this answer shows (ADR 0119): an update names it.
 	Revision Revision `json:"revision"`
+	// The latest 100 requests, newest first. Only included by the detail operation.
+	RecentAttempts []SiteWebhookAttempt `json:"recentAttempts"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -46111,6 +46184,11 @@ func (s *SiteWebhookEndpointResource) GetFailure() OptWebhookFailure {
 // GetRevision returns the value of Revision.
 func (s *SiteWebhookEndpointResource) GetRevision() Revision {
 	return s.Revision
+}
+
+// GetRecentAttempts returns the value of RecentAttempts.
+func (s *SiteWebhookEndpointResource) GetRecentAttempts() []SiteWebhookAttempt {
+	return s.RecentAttempts
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -46166,6 +46244,11 @@ func (s *SiteWebhookEndpointResource) SetFailure(val OptWebhookFailure) {
 // SetRevision sets the value of Revision.
 func (s *SiteWebhookEndpointResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// SetRecentAttempts sets the value of RecentAttempts.
+func (s *SiteWebhookEndpointResource) SetRecentAttempts(val []SiteWebhookAttempt) {
+	s.RecentAttempts = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

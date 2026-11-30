@@ -51,7 +51,7 @@ func newRoot() *cli.Command {
 			},
 			{
 				Name:      "issues",
-				Usage:     "the named issues, or every open ready-for-agent issue, build on built ADRs, carry a native edge for each `Blocked by` issue, and are sliced when a spec",
+				Usage:     "the named issues, or every open ready-for-agent issue, build on built ADRs, carry a native edge for each `Blocked by` issue, are sliced when a spec, and name the implementing sub-issue in hand-offs to sliced specs",
 				ArgsUsage: "[<number>...]",
 				Flags: []cli.Flag{&cli.BoolFlag{
 					Name:  flagApply,
@@ -102,11 +102,11 @@ func checkIssues(ctx context.Context, args []string, apply bool) error {
 		return err
 	}
 	tracker := ticketcheck.Tracker{}
-	tickets, err := tracker.Tickets(ctx, adrs)
+	issues, err := selectIssues(ctx, tracker, args, apply)
 	if err != nil {
 		return err
 	}
-	issues, err := selectIssues(ctx, tracker, args, apply)
+	tickets, err := tracker.Tickets(ctx, adrs, issues)
 	if err != nil {
 		return err
 	}
@@ -130,7 +130,7 @@ func checkIssues(ctx context.Context, args []string, apply bool) error {
 	if failed > 0 && !apply {
 		return fmt.Errorf("%d ticket(s) not ready for an agent: wait for a ticket that builds each unbuilt ADR "+
 			"(a native edge) or add a line `Without ADR <NNNN>: <why>`, give each `Blocked by` issue a native edge, "+
-			"and slice a spec with `/to-tickets`", failed)
+			"slice a spec with `/to-tickets`, and name its implementing sub-issue in hand-offs", failed)
 	}
 	return nil
 }

@@ -89,6 +89,7 @@ func decisions(t *testing.T) []ticketcheck.ADR {
 type tracked struct {
 	open   []int
 	slices map[int][]int
+	bodies map[int]string
 }
 
 func (t tracked) State(n int) ticketcheck.TicketState {
@@ -103,6 +104,8 @@ func (t tracked) State(n int) ticketcheck.TicketState {
 }
 
 func (t tracked) SubIssues(n int) []int { return t.slices[n] }
+
+func (t tracked) Body(n int) string { return t.bodies[n] }
 
 func openTickets(numbers ...int) tracked { return tracked{open: numbers} }
 
@@ -326,4 +329,29 @@ func TestCommentNamesEveryFindingAndTheWayOut(t *testing.T) {
 	gapsOnly := ticketcheck.Comment(ticketcheck.Report{Gaps: []ticketcheck.Gap{{ADR: "0136"}}})
 	require.NotContains(t, gapsOnly, "`/to-tickets`")
 	require.NotContains(t, gapsOnly, "native blocking edge for each issue")
+}
+
+func TestReviewHandOffNamesTheTicketThatBuildsThePart(t *testing.T) {
+	const spec = "## User Stories\n\n## Implementation Decisions"
+	tickets := tracked{bodies: map[int]string{10: spec, 20: spec}, slices: map[int][]int{10: {11}, 30: {31}}}
+	for _, tc := range []struct {
+		body  string
+		fails bool
+	}{
+		{"Whichever lands second: this ticket or #10.", true},
+		{"Whichever of these options the team chooses, #10 lands second.", false},
+		{"Whichever lands second: this ticket or #11.", false},
+		{"Whichever lands second: this ticket or #20.", false},
+		{"Whichever lands second: this ticket or #30.", false},
+		{"Whichever lands second: this ticket or #30.\nSee also #10.", false},
+	} {
+		t.Run(tc.body, func(t *testing.T) {
+			report := ticketcheck.Review(ticketcheck.Issue{Body: tc.body}, nil, tickets)
+			failed := report.Failed()
+			require.Equal(t, tc.fails, failed)
+		})
+	}
+	report := ticketcheck.Review(ticketcheck.Issue{Body: "Whichever lands second: #10 or #11."}, nil, tickets)
+	lines := report.Lines()
+	require.Equal(t, []string{"the hand-off names sliced spec #10: name the sub-issue that builds the part"}, lines)
 }

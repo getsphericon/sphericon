@@ -1,5 +1,7 @@
+import { Box } from '@mantine/core'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteContactsList,
@@ -56,7 +58,7 @@ const BOB = {
   ...TIMESTAMPS,
 }
 
-test('lists the workspace contacts with their country flag and tags', async () => {
+test('lists the workspace contacts with their country flag and without inline tags', async () => {
   worker.use(
     handleSiteContactsList({
       body: page([{ ...ALICE, country: 'GB', tags: ['vip', 'beta'] }, BOB]),
@@ -68,9 +70,16 @@ test('lists the workspace contacts with their country flag and tags', async () =
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Alice Smith', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('img', { name: 'United Kingdom' })).toBeInTheDocument()
-  await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'United Kingdom', exact: true }).getByRole('img'))
+    .toBeVisible()
+  const countryHeader = screen
+    .getByRole('button', { name: 'Filter by country' })
+    .element()
+    .closest('th')
+  expect(countryHeader?.textContent).toContain('Country')
+  await expect.element(screen.getByText('vip', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('beta', { exact: true })).not.toBeInTheDocument()
 })
 
 const PHOTO = 'https://pixel.test/alice.gif'
@@ -269,11 +278,71 @@ test('the tag and the country in the URL search filter the request and fill the 
 
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   expect(requested).toEqual([{ tag: 'vip', country: 'GB' }])
-  await openFilter(screen, 'Filter by tag')
-  await expect.element(screen.getByRole('combobox', { name: 'Tag' })).toHaveValue('vip')
+  await expect.element(screen.getByRole('combobox', { name: 'Filter by tag' })).toHaveValue('vip')
 })
 
-test('the country filter on the Contact column shows the country of the URL search', async () => {
+test('removing one active filter keeps the other filters and resets the page, even with no matches', async () => {
+  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { email: 'bob', country: 'GB', tag: 'vip', page: '2' }),
+  )
+  await expect.element(screen.getByText('Country: United Kingdom')).toBeVisible()
+  await screen.getByRole('button', { name: 'Remove Country: United Kingdom' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ email: 'bob', tag: 'vip' })
+  await expect.element(screen.getByText('Tag: vip')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Filter by tag' })).toHaveValue('vip')
+  await expect
+    .element(screen.getByRole('button', { name: 'Clear filters', exact: true }))
+    .not.toBeInTheDocument()
+})
+
+test('the contact search moves above the filter and refresh on narrow screens', async () => {
+  const { innerWidth, innerHeight } = window
+  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { tag: 'vip', country: 'GB' }),
+  )
+  await expect.element(screen.getByText('bob@example.com')).toBeVisible()
+  const search = screen.getByRole('textbox', { name: 'Search by email' }).element()
+  const filter = screen.getByRole('button', { name: 'Clear filters' }).element()
+  const refresh = screen.getByRole('button', { name: 'Refresh' }).element()
+  try {
+    await browserPage.viewport(390, 800)
+    await expect
+      .poll(() => search.getBoundingClientRect().bottom <= filter.getBoundingClientRect().top)
+      .toBe(true)
+    expect(filter.getBoundingClientRect().top).toEqual(refresh.getBoundingClientRect().top)
+    await browserPage.viewport(1280, 800)
+    await expect
+      .poll(() => search.getBoundingClientRect().bottom > filter.getBoundingClientRect().top)
+      .toBe(true)
+  } finally {
+    await browserPage.viewport(innerWidth, innerHeight)
+  }
+})
+
+test('overflowing active filters scroll while the clear action stays available', async () => {
+  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  const { screen, router } = await renderWithRouter(
+    <Box w={220}>
+      <ContactsListPage />
+    </Box>,
+    withSearch(LIST_ROUTE, { country: 'GS', tag: 'vip' }),
+  )
+  const clear = screen.getByRole('button', { name: 'Clear filters' })
+  const before = clear.element().getBoundingClientRect().left
+  await screen.getByRole('button', { name: 'Scroll right' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Scroll left' }))
+    .toHaveAttribute('tabindex', '0')
+  expect(clear.element().getBoundingClientRect().left).toBe(before)
+  await clear.click()
+  await expect.poll(() => router.state.location.search).toEqual({ tag: 'vip' })
+})
+
+test('the country filter on the Country column shows the country of the URL search', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
 
   const { screen } = await renderWithRouter(
@@ -301,8 +370,7 @@ test('picking a tag puts it in the URL search and keeps the email search', async
     withSearch(LIST_ROUTE, { email: 'ali', page: '2' }),
   )
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
-  await openFilter(screen, 'Filter by tag')
-  await screen.getByRole('combobox', { name: 'Tag' }).click()
+  await screen.getByRole('combobox', { name: 'Filter by tag' }).click()
   await screen.getByRole('option', { name: 'vip' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ email: 'ali', tag: 'vip' })
@@ -319,7 +387,9 @@ test('a filter that matches nothing offers to clear it, not to create the first 
   await expect.element(screen.getByText('No contacts match')).toBeInTheDocument()
   await expect.element(screen.getByText('No contacts yet')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Add contact' }).elements()).toHaveLength(1)
-  await expect.element(screen.getByRole('button', { name: 'Clear filter' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Clear filter', exact: true }))
+    .toBeInTheDocument()
 })
 
 test('Clear filter in the zero-results state takes every filter out of the URL search', async () => {
@@ -327,9 +397,9 @@ test('Clear filter in the zero-results state takes every filter out of the URL s
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
-    withSearch(LIST_ROUTE, { tag: 'vip', country: 'DE', page: '2' }),
+    withSearch(LIST_ROUTE, { email: 'bob', tag: 'vip', country: 'DE', page: '2' }),
   )
-  await screen.getByRole('button', { name: 'Clear filter' }).click()
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({})
 })

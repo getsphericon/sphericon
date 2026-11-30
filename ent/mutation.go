@@ -111,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -238,6 +239,7 @@ const (
 	TypeUserIdentity                  = "UserIdentity"
 	TypeUserTombstone                 = "UserTombstone"
 	TypeVisitor                       = "Visitor"
+	TypeWebhookAttempt                = "WebhookAttempt"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
 	TypeWorkspace                     = "Workspace"
@@ -104223,6 +104225,894 @@ func (m *VisitorMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Visitor edge %s", name)
 }
 
+// WebhookAttemptMutation represents an operation that mutates the WebhookAttempt nodes in the graph.
+type WebhookAttemptMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	delivery_id             *string
+	event_type              *string
+	http_status             *int
+	addhttp_status          *int
+	error_kind              *webhook.ErrorKind
+	clearedFields           map[string]struct{}
+	workspace               *int64
+	clearedworkspace        bool
+	webhook_endpoint        *int64
+	clearedwebhook_endpoint bool
+	done                    bool
+	oldValue                func(context.Context) (*WebhookAttempt, error)
+	predicates              []predicate.WebhookAttempt
+}
+
+var _ ent.Mutation = (*WebhookAttemptMutation)(nil)
+
+// webhookattemptOption allows management of the mutation configuration using functional options.
+type webhookattemptOption func(*WebhookAttemptMutation)
+
+// newWebhookAttemptMutation creates new mutation for the WebhookAttempt entity.
+func newWebhookAttemptMutation(c config, op Op, opts ...webhookattemptOption) *WebhookAttemptMutation {
+	m := &WebhookAttemptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWebhookAttempt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWebhookAttemptID sets the ID field of the mutation.
+func withWebhookAttemptID(id int64) webhookattemptOption {
+	return func(m *WebhookAttemptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WebhookAttempt
+		)
+		m.oldValue = func(ctx context.Context) (*WebhookAttempt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WebhookAttempt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWebhookAttempt sets the old WebhookAttempt of the mutation.
+func withWebhookAttempt(node *WebhookAttempt) webhookattemptOption {
+	return func(m *WebhookAttemptMutation) {
+		m.oldValue = func(context.Context) (*WebhookAttempt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WebhookAttemptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WebhookAttemptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WebhookAttempt entities.
+func (m *WebhookAttemptMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WebhookAttemptMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WebhookAttemptMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WebhookAttempt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *WebhookAttemptMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *WebhookAttemptMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *WebhookAttemptMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *WebhookAttemptMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *WebhookAttemptMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *WebhookAttemptMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *WebhookAttemptMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *WebhookAttemptMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *WebhookAttemptMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetWebhookEndpointID sets the "webhook_endpoint_id" field.
+func (m *WebhookAttemptMutation) SetWebhookEndpointID(i int64) {
+	m.webhook_endpoint = &i
+}
+
+// WebhookEndpointID returns the value of the "webhook_endpoint_id" field in the mutation.
+func (m *WebhookAttemptMutation) WebhookEndpointID() (r int64, exists bool) {
+	v := m.webhook_endpoint
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebhookEndpointID returns the old "webhook_endpoint_id" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldWebhookEndpointID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebhookEndpointID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebhookEndpointID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebhookEndpointID: %w", err)
+	}
+	return oldValue.WebhookEndpointID, nil
+}
+
+// ResetWebhookEndpointID resets all changes to the "webhook_endpoint_id" field.
+func (m *WebhookAttemptMutation) ResetWebhookEndpointID() {
+	m.webhook_endpoint = nil
+}
+
+// SetDeliveryID sets the "delivery_id" field.
+func (m *WebhookAttemptMutation) SetDeliveryID(s string) {
+	m.delivery_id = &s
+}
+
+// DeliveryID returns the value of the "delivery_id" field in the mutation.
+func (m *WebhookAttemptMutation) DeliveryID() (r string, exists bool) {
+	v := m.delivery_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryID returns the old "delivery_id" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldDeliveryID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryID: %w", err)
+	}
+	return oldValue.DeliveryID, nil
+}
+
+// ResetDeliveryID resets all changes to the "delivery_id" field.
+func (m *WebhookAttemptMutation) ResetDeliveryID() {
+	m.delivery_id = nil
+}
+
+// SetEventType sets the "event_type" field.
+func (m *WebhookAttemptMutation) SetEventType(s string) {
+	m.event_type = &s
+}
+
+// EventType returns the value of the "event_type" field in the mutation.
+func (m *WebhookAttemptMutation) EventType() (r string, exists bool) {
+	v := m.event_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventType returns the old "event_type" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldEventType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventType: %w", err)
+	}
+	return oldValue.EventType, nil
+}
+
+// ResetEventType resets all changes to the "event_type" field.
+func (m *WebhookAttemptMutation) ResetEventType() {
+	m.event_type = nil
+}
+
+// SetHTTPStatus sets the "http_status" field.
+func (m *WebhookAttemptMutation) SetHTTPStatus(i int) {
+	m.http_status = &i
+	m.addhttp_status = nil
+}
+
+// HTTPStatus returns the value of the "http_status" field in the mutation.
+func (m *WebhookAttemptMutation) HTTPStatus() (r int, exists bool) {
+	v := m.http_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHTTPStatus returns the old "http_status" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldHTTPStatus(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHTTPStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHTTPStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHTTPStatus: %w", err)
+	}
+	return oldValue.HTTPStatus, nil
+}
+
+// AddHTTPStatus adds i to the "http_status" field.
+func (m *WebhookAttemptMutation) AddHTTPStatus(i int) {
+	if m.addhttp_status != nil {
+		*m.addhttp_status += i
+	} else {
+		m.addhttp_status = &i
+	}
+}
+
+// AddedHTTPStatus returns the value that was added to the "http_status" field in this mutation.
+func (m *WebhookAttemptMutation) AddedHTTPStatus() (r int, exists bool) {
+	v := m.addhttp_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearHTTPStatus clears the value of the "http_status" field.
+func (m *WebhookAttemptMutation) ClearHTTPStatus() {
+	m.http_status = nil
+	m.addhttp_status = nil
+	m.clearedFields[webhookattempt.FieldHTTPStatus] = struct{}{}
+}
+
+// HTTPStatusCleared returns if the "http_status" field was cleared in this mutation.
+func (m *WebhookAttemptMutation) HTTPStatusCleared() bool {
+	_, ok := m.clearedFields[webhookattempt.FieldHTTPStatus]
+	return ok
+}
+
+// ResetHTTPStatus resets all changes to the "http_status" field.
+func (m *WebhookAttemptMutation) ResetHTTPStatus() {
+	m.http_status = nil
+	m.addhttp_status = nil
+	delete(m.clearedFields, webhookattempt.FieldHTTPStatus)
+}
+
+// SetErrorKind sets the "error_kind" field.
+func (m *WebhookAttemptMutation) SetErrorKind(wk webhook.ErrorKind) {
+	m.error_kind = &wk
+}
+
+// ErrorKind returns the value of the "error_kind" field in the mutation.
+func (m *WebhookAttemptMutation) ErrorKind() (r webhook.ErrorKind, exists bool) {
+	v := m.error_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldErrorKind returns the old "error_kind" field's value of the WebhookAttempt entity.
+// If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookAttemptMutation) OldErrorKind(ctx context.Context) (v *webhook.ErrorKind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldErrorKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldErrorKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrorKind: %w", err)
+	}
+	return oldValue.ErrorKind, nil
+}
+
+// ClearErrorKind clears the value of the "error_kind" field.
+func (m *WebhookAttemptMutation) ClearErrorKind() {
+	m.error_kind = nil
+	m.clearedFields[webhookattempt.FieldErrorKind] = struct{}{}
+}
+
+// ErrorKindCleared returns if the "error_kind" field was cleared in this mutation.
+func (m *WebhookAttemptMutation) ErrorKindCleared() bool {
+	_, ok := m.clearedFields[webhookattempt.FieldErrorKind]
+	return ok
+}
+
+// ResetErrorKind resets all changes to the "error_kind" field.
+func (m *WebhookAttemptMutation) ResetErrorKind() {
+	m.error_kind = nil
+	delete(m.clearedFields, webhookattempt.FieldErrorKind)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *WebhookAttemptMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[webhookattempt.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *WebhookAttemptMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *WebhookAttemptMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *WebhookAttemptMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearWebhookEndpoint clears the "webhook_endpoint" edge to the WebhookEndpoint entity.
+func (m *WebhookAttemptMutation) ClearWebhookEndpoint() {
+	m.clearedwebhook_endpoint = true
+	m.clearedFields[webhookattempt.FieldWebhookEndpointID] = struct{}{}
+}
+
+// WebhookEndpointCleared reports if the "webhook_endpoint" edge to the WebhookEndpoint entity was cleared.
+func (m *WebhookAttemptMutation) WebhookEndpointCleared() bool {
+	return m.clearedwebhook_endpoint
+}
+
+// WebhookEndpointIDs returns the "webhook_endpoint" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WebhookEndpointID instead. It exists only for internal usage by the builders.
+func (m *WebhookAttemptMutation) WebhookEndpointIDs() (ids []int64) {
+	if id := m.webhook_endpoint; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWebhookEndpoint resets all changes to the "webhook_endpoint" edge.
+func (m *WebhookAttemptMutation) ResetWebhookEndpoint() {
+	m.webhook_endpoint = nil
+	m.clearedwebhook_endpoint = false
+}
+
+// Where appends a list predicates to the WebhookAttemptMutation builder.
+func (m *WebhookAttemptMutation) Where(ps ...predicate.WebhookAttempt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WebhookAttemptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WebhookAttemptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WebhookAttempt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WebhookAttemptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WebhookAttemptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WebhookAttempt).
+func (m *WebhookAttemptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WebhookAttemptMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, webhookattempt.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, webhookattempt.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, webhookattempt.FieldWorkspaceID)
+	}
+	if m.webhook_endpoint != nil {
+		fields = append(fields, webhookattempt.FieldWebhookEndpointID)
+	}
+	if m.delivery_id != nil {
+		fields = append(fields, webhookattempt.FieldDeliveryID)
+	}
+	if m.event_type != nil {
+		fields = append(fields, webhookattempt.FieldEventType)
+	}
+	if m.http_status != nil {
+		fields = append(fields, webhookattempt.FieldHTTPStatus)
+	}
+	if m.error_kind != nil {
+		fields = append(fields, webhookattempt.FieldErrorKind)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WebhookAttemptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case webhookattempt.FieldCreatedAt:
+		return m.CreatedAt()
+	case webhookattempt.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case webhookattempt.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case webhookattempt.FieldWebhookEndpointID:
+		return m.WebhookEndpointID()
+	case webhookattempt.FieldDeliveryID:
+		return m.DeliveryID()
+	case webhookattempt.FieldEventType:
+		return m.EventType()
+	case webhookattempt.FieldHTTPStatus:
+		return m.HTTPStatus()
+	case webhookattempt.FieldErrorKind:
+		return m.ErrorKind()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WebhookAttemptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case webhookattempt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case webhookattempt.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case webhookattempt.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case webhookattempt.FieldWebhookEndpointID:
+		return m.OldWebhookEndpointID(ctx)
+	case webhookattempt.FieldDeliveryID:
+		return m.OldDeliveryID(ctx)
+	case webhookattempt.FieldEventType:
+		return m.OldEventType(ctx)
+	case webhookattempt.FieldHTTPStatus:
+		return m.OldHTTPStatus(ctx)
+	case webhookattempt.FieldErrorKind:
+		return m.OldErrorKind(ctx)
+	}
+	return nil, fmt.Errorf("unknown WebhookAttempt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WebhookAttemptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case webhookattempt.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case webhookattempt.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case webhookattempt.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case webhookattempt.FieldWebhookEndpointID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebhookEndpointID(v)
+		return nil
+	case webhookattempt.FieldDeliveryID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryID(v)
+		return nil
+	case webhookattempt.FieldEventType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventType(v)
+		return nil
+	case webhookattempt.FieldHTTPStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHTTPStatus(v)
+		return nil
+	case webhookattempt.FieldErrorKind:
+		v, ok := value.(webhook.ErrorKind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErrorKind(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WebhookAttemptMutation) AddedFields() []string {
+	var fields []string
+	if m.addhttp_status != nil {
+		fields = append(fields, webhookattempt.FieldHTTPStatus)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WebhookAttemptMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case webhookattempt.FieldHTTPStatus:
+		return m.AddedHTTPStatus()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WebhookAttemptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case webhookattempt.FieldHTTPStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHTTPStatus(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WebhookAttemptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(webhookattempt.FieldHTTPStatus) {
+		fields = append(fields, webhookattempt.FieldHTTPStatus)
+	}
+	if m.FieldCleared(webhookattempt.FieldErrorKind) {
+		fields = append(fields, webhookattempt.FieldErrorKind)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WebhookAttemptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WebhookAttemptMutation) ClearField(name string) error {
+	switch name {
+	case webhookattempt.FieldHTTPStatus:
+		m.ClearHTTPStatus()
+		return nil
+	case webhookattempt.FieldErrorKind:
+		m.ClearErrorKind()
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WebhookAttemptMutation) ResetField(name string) error {
+	switch name {
+	case webhookattempt.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case webhookattempt.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case webhookattempt.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case webhookattempt.FieldWebhookEndpointID:
+		m.ResetWebhookEndpointID()
+		return nil
+	case webhookattempt.FieldDeliveryID:
+		m.ResetDeliveryID()
+		return nil
+	case webhookattempt.FieldEventType:
+		m.ResetEventType()
+		return nil
+	case webhookattempt.FieldHTTPStatus:
+		m.ResetHTTPStatus()
+		return nil
+	case webhookattempt.FieldErrorKind:
+		m.ResetErrorKind()
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WebhookAttemptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, webhookattempt.EdgeWorkspace)
+	}
+	if m.webhook_endpoint != nil {
+		edges = append(edges, webhookattempt.EdgeWebhookEndpoint)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WebhookAttemptMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case webhookattempt.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case webhookattempt.EdgeWebhookEndpoint:
+		if id := m.webhook_endpoint; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WebhookAttemptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WebhookAttemptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WebhookAttemptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, webhookattempt.EdgeWorkspace)
+	}
+	if m.clearedwebhook_endpoint {
+		edges = append(edges, webhookattempt.EdgeWebhookEndpoint)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WebhookAttemptMutation) EdgeCleared(name string) bool {
+	switch name {
+	case webhookattempt.EdgeWorkspace:
+		return m.clearedworkspace
+	case webhookattempt.EdgeWebhookEndpoint:
+		return m.clearedwebhook_endpoint
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WebhookAttemptMutation) ClearEdge(name string) error {
+	switch name {
+	case webhookattempt.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case webhookattempt.EdgeWebhookEndpoint:
+		m.ClearWebhookEndpoint()
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WebhookAttemptMutation) ResetEdge(name string) error {
+	switch name {
+	case webhookattempt.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case webhookattempt.EdgeWebhookEndpoint:
+		m.ResetWebhookEndpoint()
+		return nil
+	}
+	return fmt.Errorf("unknown WebhookAttempt edge %s", name)
+}
+
 // WebhookEndpointMutation represents an operation that mutates the WebhookEndpoint nodes in the graph.
 type WebhookEndpointMutation struct {
 	config
@@ -104244,6 +105134,9 @@ type WebhookEndpointMutation struct {
 	clearedFields        map[string]struct{}
 	workspace            *int64
 	clearedworkspace     bool
+	attempts             map[int64]struct{}
+	removedattempts      map[int64]struct{}
+	clearedattempts      bool
 	health               *int64
 	clearedhealth        bool
 	done                 bool
@@ -104851,6 +105744,60 @@ func (m *WebhookEndpointMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddAttemptIDs adds the "attempts" edge to the WebhookAttempt entity by ids.
+func (m *WebhookEndpointMutation) AddAttemptIDs(ids ...int64) {
+	if m.attempts == nil {
+		m.attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.attempts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAttempts clears the "attempts" edge to the WebhookAttempt entity.
+func (m *WebhookEndpointMutation) ClearAttempts() {
+	m.clearedattempts = true
+}
+
+// AttemptsCleared reports if the "attempts" edge to the WebhookAttempt entity was cleared.
+func (m *WebhookEndpointMutation) AttemptsCleared() bool {
+	return m.clearedattempts
+}
+
+// RemoveAttemptIDs removes the "attempts" edge to the WebhookAttempt entity by IDs.
+func (m *WebhookEndpointMutation) RemoveAttemptIDs(ids ...int64) {
+	if m.removedattempts == nil {
+		m.removedattempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.attempts, ids[i])
+		m.removedattempts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAttempts returns the removed IDs of the "attempts" edge to the WebhookAttempt entity.
+func (m *WebhookEndpointMutation) RemovedAttemptsIDs() (ids []int64) {
+	for id := range m.removedattempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AttemptsIDs returns the "attempts" edge IDs in the mutation.
+func (m *WebhookEndpointMutation) AttemptsIDs() (ids []int64) {
+	for id := range m.attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAttempts resets all changes to the "attempts" edge.
+func (m *WebhookEndpointMutation) ResetAttempts() {
+	m.attempts = nil
+	m.clearedattempts = false
+	m.removedattempts = nil
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by id.
 func (m *WebhookEndpointMutation) SetHealthID(id int64) {
 	m.health = &id
@@ -105230,9 +106177,12 @@ func (m *WebhookEndpointMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WebhookEndpointMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, webhookendpoint.EdgeWorkspace)
+	}
+	if m.attempts != nil {
+		edges = append(edges, webhookendpoint.EdgeAttempts)
 	}
 	if m.health != nil {
 		edges = append(edges, webhookendpoint.EdgeHealth)
@@ -105248,6 +106198,12 @@ func (m *WebhookEndpointMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case webhookendpoint.EdgeAttempts:
+		ids := make([]ent.Value, 0, len(m.attempts))
+		for id := range m.attempts {
+			ids = append(ids, id)
+		}
+		return ids
 	case webhookendpoint.EdgeHealth:
 		if id := m.health; id != nil {
 			return []ent.Value{*id}
@@ -105258,21 +106214,35 @@ func (m *WebhookEndpointMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WebhookEndpointMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedattempts != nil {
+		edges = append(edges, webhookendpoint.EdgeAttempts)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *WebhookEndpointMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case webhookendpoint.EdgeAttempts:
+		ids := make([]ent.Value, 0, len(m.removedattempts))
+		for id := range m.removedattempts {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WebhookEndpointMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, webhookendpoint.EdgeWorkspace)
+	}
+	if m.clearedattempts {
+		edges = append(edges, webhookendpoint.EdgeAttempts)
 	}
 	if m.clearedhealth {
 		edges = append(edges, webhookendpoint.EdgeHealth)
@@ -105286,6 +106256,8 @@ func (m *WebhookEndpointMutation) EdgeCleared(name string) bool {
 	switch name {
 	case webhookendpoint.EdgeWorkspace:
 		return m.clearedworkspace
+	case webhookendpoint.EdgeAttempts:
+		return m.clearedattempts
 	case webhookendpoint.EdgeHealth:
 		return m.clearedhealth
 	}
@@ -105312,6 +106284,9 @@ func (m *WebhookEndpointMutation) ResetEdge(name string) error {
 	switch name {
 	case webhookendpoint.EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case webhookendpoint.EdgeAttempts:
+		m.ResetAttempts()
 		return nil
 	case webhookendpoint.EdgeHealth:
 		m.ResetHealth()
@@ -106608,6 +107583,9 @@ type WorkspaceMutation struct {
 	sending_domain_envelopes                 map[int64]struct{}
 	removedsending_domain_envelopes          map[int64]struct{}
 	clearedsending_domain_envelopes          bool
+	webhook_attempts                         map[int64]struct{}
+	removedwebhook_attempts                  map[int64]struct{}
+	clearedwebhook_attempts                  bool
 	webhook_endpoint_healths                 map[int64]struct{}
 	removedwebhook_endpoint_healths          map[int64]struct{}
 	clearedwebhook_endpoint_healths          bool
@@ -111954,6 +112932,60 @@ func (m *WorkspaceMutation) ResetSendingDomainEnvelopes() {
 	m.removedsending_domain_envelopes = nil
 }
 
+// AddWebhookAttemptIDs adds the "webhook_attempts" edge to the WebhookAttempt entity by ids.
+func (m *WorkspaceMutation) AddWebhookAttemptIDs(ids ...int64) {
+	if m.webhook_attempts == nil {
+		m.webhook_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.webhook_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWebhookAttempts clears the "webhook_attempts" edge to the WebhookAttempt entity.
+func (m *WorkspaceMutation) ClearWebhookAttempts() {
+	m.clearedwebhook_attempts = true
+}
+
+// WebhookAttemptsCleared reports if the "webhook_attempts" edge to the WebhookAttempt entity was cleared.
+func (m *WorkspaceMutation) WebhookAttemptsCleared() bool {
+	return m.clearedwebhook_attempts
+}
+
+// RemoveWebhookAttemptIDs removes the "webhook_attempts" edge to the WebhookAttempt entity by IDs.
+func (m *WorkspaceMutation) RemoveWebhookAttemptIDs(ids ...int64) {
+	if m.removedwebhook_attempts == nil {
+		m.removedwebhook_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.webhook_attempts, ids[i])
+		m.removedwebhook_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWebhookAttempts returns the removed IDs of the "webhook_attempts" edge to the WebhookAttempt entity.
+func (m *WorkspaceMutation) RemovedWebhookAttemptsIDs() (ids []int64) {
+	for id := range m.removedwebhook_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WebhookAttemptsIDs returns the "webhook_attempts" edge IDs in the mutation.
+func (m *WorkspaceMutation) WebhookAttemptsIDs() (ids []int64) {
+	for id := range m.webhook_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWebhookAttempts resets all changes to the "webhook_attempts" edge.
+func (m *WorkspaceMutation) ResetWebhookAttempts() {
+	m.webhook_attempts = nil
+	m.clearedwebhook_attempts = false
+	m.removedwebhook_attempts = nil
+}
+
 // AddWebhookEndpointHealthIDs adds the "webhook_endpoint_healths" edge to the WebhookEndpointHealth entity by ids.
 func (m *WorkspaceMutation) AddWebhookEndpointHealthIDs(ids ...int64) {
 	if m.webhook_endpoint_healths == nil {
@@ -112829,7 +113861,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 73)
+	edges := make([]string, 0, 74)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -113042,6 +114074,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.sending_domain_envelopes != nil {
 		edges = append(edges, workspace.EdgeSendingDomainEnvelopes)
+	}
+	if m.webhook_attempts != nil {
+		edges = append(edges, workspace.EdgeWebhookAttempts)
 	}
 	if m.webhook_endpoint_healths != nil {
 		edges = append(edges, workspace.EdgeWebhookEndpointHealths)
@@ -113482,6 +114517,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeWebhookAttempts:
+		ids := make([]ent.Value, 0, len(m.webhook_attempts))
+		for id := range m.webhook_attempts {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeWebhookEndpointHealths:
 		ids := make([]ent.Value, 0, len(m.webhook_endpoint_healths))
 		for id := range m.webhook_endpoint_healths {
@@ -113498,7 +114539,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 73)
+	edges := make([]string, 0, 74)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -113711,6 +114752,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedsending_domain_envelopes != nil {
 		edges = append(edges, workspace.EdgeSendingDomainEnvelopes)
+	}
+	if m.removedwebhook_attempts != nil {
+		edges = append(edges, workspace.EdgeWebhookAttempts)
 	}
 	if m.removedwebhook_endpoint_healths != nil {
 		edges = append(edges, workspace.EdgeWebhookEndpointHealths)
@@ -114148,6 +115192,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeWebhookAttempts:
+		ids := make([]ent.Value, 0, len(m.removedwebhook_attempts))
+		for id := range m.removedwebhook_attempts {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeWebhookEndpointHealths:
 		ids := make([]ent.Value, 0, len(m.removedwebhook_endpoint_healths))
 		for id := range m.removedwebhook_endpoint_healths {
@@ -114160,7 +115210,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 73)
+	edges := make([]string, 0, 74)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -114374,6 +115424,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	if m.clearedsending_domain_envelopes {
 		edges = append(edges, workspace.EdgeSendingDomainEnvelopes)
 	}
+	if m.clearedwebhook_attempts {
+		edges = append(edges, workspace.EdgeWebhookAttempts)
+	}
 	if m.clearedwebhook_endpoint_healths {
 		edges = append(edges, workspace.EdgeWebhookEndpointHealths)
 	}
@@ -114529,6 +115582,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedintegration_provider_states
 	case workspace.EdgeSendingDomainEnvelopes:
 		return m.clearedsending_domain_envelopes
+	case workspace.EdgeWebhookAttempts:
+		return m.clearedwebhook_attempts
 	case workspace.EdgeWebhookEndpointHealths:
 		return m.clearedwebhook_endpoint_healths
 	case workspace.EdgeStanding:
@@ -114764,6 +115819,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeSendingDomainEnvelopes:
 		m.ResetSendingDomainEnvelopes()
+		return nil
+	case workspace.EdgeWebhookAttempts:
+		m.ResetWebhookAttempts()
 		return nil
 	case workspace.EdgeWebhookEndpointHealths:
 		m.ResetWebhookEndpointHealths()

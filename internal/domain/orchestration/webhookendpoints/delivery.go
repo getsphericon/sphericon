@@ -37,8 +37,10 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpo
 	if err != nil || !ok {
 		return httpcall.Execution{}, err
 	}
-	sendErr := webhook.Send(ctx, m.client, to.URL, to.Secret, in.EventName, in.DeliveryID, in.Body, m.now())
-	if err := m.RecordDelivery(ctx, s, e, sendErr); err != nil {
+	res, sendErr := m.send(ctx, to.URL, to.Secret, in.EventName, in.DeliveryID, in.Body)
+	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
+		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, res)
+	}); err != nil {
 		return httpcall.Execution{}, err
 	}
 	if sendErr == nil {
@@ -62,6 +64,10 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpo
 // and its revision, as they were; automatic disabling writes the row. Health writes, automatic
 // disabling, its audit and notification event commit together.
 func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error) error {
+	return m.recordDelivery(ctx, s, e, sendErr, nil)
+}
+
+func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error, saveAttempt func(*ent.Scoped) error) error {
 	change := HealthChange{Trigger: Succeed, At: m.now()}
 	if sendErr != nil {
 		failure, ok := errors.AsType[*webhook.DeliveryError](sendErr)
@@ -82,6 +88,11 @@ func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 			}
 			if err != nil {
 				return err
+			}
+			if saveAttempt != nil {
+				if err := saveAttempt(ts); err != nil {
+					return err
+				}
 			}
 			if generation(before) != generation(e) || before.DisabledAt != nil {
 				return nil

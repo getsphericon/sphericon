@@ -27961,6 +27961,32 @@
         },
         "description": "Where a User who proved their address goes next"
       },
+      "SiteWebhookAttempt": {
+        "type": "object",
+        "required": ["id", "deliveryId", "eventType", "createdAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "deliveryId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "httpStatus": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorKind": {
+            "$ref": "#/components/schemas/WebhookErrorKind"
+          }
+        },
+        "description": "The outcome of one request, including a repeated or test delivery."
+      },
       "SiteWebhookEndpointResource": {
         "type": "object",
         "required": [
@@ -28032,6 +28058,13 @@
               }
             ],
             "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+          },
+          "recentAttempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWebhookAttempt"
+            },
+            "description": "The latest 100 requests, newest first. Only included by the detail operation."
           },
           "createdAt": {
             "allOf": [

@@ -297,6 +297,9 @@ type UserTombstone func(*sql.Selector)
 // Visitor is the predicate function for visitor builders.
 type Visitor func(*sql.Selector)
 
+// WebhookAttempt is the predicate function for webhookattempt builders.
+type WebhookAttempt func(*sql.Selector)
+
 // WebhookEndpoint is the predicate function for webhookendpoint builders.
 type WebhookEndpoint func(*sql.Selector)
 

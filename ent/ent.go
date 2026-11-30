@@ -109,6 +109,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -270,6 +271,7 @@ func checkColumn(t, c string) error {
 			useridentity.Table:                  useridentity.ValidColumn,
 			usertombstone.Table:                 usertombstone.ValidColumn,
 			visitor.Table:                       visitor.ValidColumn,
+			webhookattempt.Table:                webhookattempt.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,

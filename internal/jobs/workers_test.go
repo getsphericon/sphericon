@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -424,6 +425,15 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	assert.Nil(t, e.Edges.Health.LastErrorKind)
 	assert.Nil(t, e.Edges.Health.LastErrorStatus)
 	assert.Nil(t, e.Edges.Health.LastFailureAt)
+
+	attempts, err := ws.WebhookAttempt().Query().Where(webhookattempt.DeliveryID("msg_1")).
+		Order(ent.Desc(webhookattempt.FieldID)).All(ctx)
+	require.NoError(t, err)
+	require.Len(t, attempts, 5)
+	assert.Equal(t, new(http.StatusOK), attempts[0].HTTPStatus)
+	assert.Equal(t, new(webhook.KindTimeout), attempts[1].ErrorKind)
+	assert.Equal(t, new(webhook.KindBlockedAddress), attempts[2].ErrorKind)
+	assert.Equal(t, new(http.StatusServiceUnavailable), attempts[3].HTTPStatus)
 }
 
 // disableHarness delivers to the WebhookCodebasics endpoint pointed at a receiver the test

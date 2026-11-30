@@ -41,11 +41,12 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	scoped := workspaceScope(ctx)
 
 	id := int64(params.ID)
-	e, err := h.webhooks.Get(ctx, scoped, id)
+	e, err := h.webhooks.GetWithRecentAttempts(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}
 	res := webhookResource(e)
+	res.RecentAttempts = mapper.WebhookAttemptsToResources(e.WebhookEndpoint.Edges.Attempts)
 	return &res, nil
 }
 

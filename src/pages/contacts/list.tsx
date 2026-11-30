@@ -1,6 +1,18 @@
-import { Badge, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import {
+  ActionIcon,
+  Button,
+  CloseButton,
+  Group,
+  Pill,
+  Scroller,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  Tooltip,
+} from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import { IconFilterOff, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -56,21 +68,22 @@ function TagFilter({
   const data = value && !names.includes(value) ? [value, ...names] : names
   return (
     <Select
-      w={240}
+      size="xs"
+      w={140}
+      miw={0}
       searchable
       clearable
       data={data}
       value={value ?? null}
       onChange={(next) => onChange(next ?? undefined)}
       onDropdownOpen={() => setOpened(true)}
-      label={t(($) => $.contacts.tagFilter)}
-      // Inside the filter popover: a portalled dropdown would count as a click outside.
-      comboboxProps={{ withinPortal: false }}
+      placeholder={t(($) => $.table.filterByTag)}
+      aria-label={t(($) => $.table.filterByTag)}
     />
   )
 }
 
-// The country to filter by. It sits on the Contact column, where a Contact's flag is.
+// The country picker in the Country column header.
 function CountryFilter({
   value,
   onChange,
@@ -92,6 +105,35 @@ function CountryFilter({
       // Inside the filter popover: a portalled dropdown would count as a click outside.
       comboboxProps={{ withinPortal: false }}
     />
+  )
+}
+
+function ActiveContactFilters({ country, onClear }: { country: string; onClear: () => void }) {
+  const { t } = useTranslation()
+  const clearLabel = t(($) => $.contacts.clearFilters)
+  const label = t(($) => $.contacts.countryFilter)
+  const value = countryOptions.find((option) => option.value === country)?.label ?? country
+  return (
+    <Group gap="xs" wrap="nowrap" flex="1 1 8rem" miw={0}>
+      <Scroller flex={1} miw={0} controlSize={20}>
+        <Pill
+          withRemoveButton
+          onRemove={onClear}
+          removeButtonProps={{
+            tabIndex: 0,
+            'aria-hidden': false,
+            'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
+          }}
+        >
+          {t(($) => $.contacts.activeFilter, { label, value })}
+        </Pill>
+      </Scroller>
+      <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
+        <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
+          <IconFilterOff size={16} />
+        </ActionIcon>
+      </Tooltip>
+    </Group>
   )
 }
 
@@ -126,6 +168,7 @@ export function ContactsListPage() {
   }, 300)
   const filtered = Boolean(email || tag || country)
   const clearFilters = () => {
+    applySearch.cancel()
     setSearch('')
     setFilter({ email: undefined, tag: undefined, country: undefined })
   }
@@ -173,16 +216,45 @@ export function ContactsListPage() {
               <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
             </Group>
           ),
-          toolbar: (
-            <TextInput
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                applySearch(event.currentTarget.value)
-              }}
-              placeholder={t(($) => $.contacts.searchPlaceholder)}
-              aria-label={t(($) => $.contacts.searchPlaceholder)}
-              leftSection={<IconSearch size={16} />}
+          search: (
+            <Group gap="xs" wrap="nowrap">
+              <TextInput
+                size="xs"
+                w={168}
+                miw={0}
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.currentTarget.value)
+                  applySearch(event.currentTarget.value)
+                }}
+                placeholder={t(($) => $.contacts.searchPlaceholder)}
+                aria-label={t(($) => $.contacts.searchPlaceholder)}
+                leftSection={<IconSearch size={14} />}
+                rightSection={
+                  search && (
+                    <CloseButton
+                      size="sm"
+                      aria-label={t(($) => $.contacts.clearEmailSearch)}
+                      onClick={() => {
+                        applySearch.cancel()
+                        setSearch('')
+                        setFilter({ email: undefined })
+                      }}
+                    />
+                  )
+                }
+              />
+              <TagFilter
+                workspaceId={workspaceId}
+                value={tag}
+                onChange={(next) => setFilter({ tag: next })}
+              />
+            </Group>
+          ),
+          toolbar: country && (
+            <ActiveContactFilters
+              country={country}
+              onClear={() => setFilter({ country: undefined })}
             />
           ),
         }}
@@ -219,12 +291,6 @@ export function ContactsListPage() {
             // without a name shows its first identifier alone.
             accessor: 'email',
             title: t(($) => $.table.contact),
-            // The country filter sits on this column, where a Contact's flag is.
-            filter: (
-              <CountryFilter value={country} onChange={(next) => setFilter({ country: next })} />
-            ),
-            filterButtonLabel: t(($) => $.table.filterByCountry),
-            filtering: Boolean(country),
             render: (record) => {
               const fullName = contactFullName(record)
               const identifier = contactIdentifier(record)
@@ -232,14 +298,11 @@ export function ContactsListPage() {
                 <Group gap="sm" wrap="nowrap">
                   <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                   <Stack gap={0}>
-                    <Group gap={6} wrap="nowrap">
-                      <Text size="sm" fw={500}>
-                        <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                          {fullName || identifier || record.id}
-                        </ContactProfileLink>
-                      </Text>
-                      {record.country ? <CountryFlag code={record.country} /> : null}
-                    </Group>
+                    <Text size="sm" fw={500}>
+                      <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
+                        {fullName || identifier || record.id}
+                      </ContactProfileLink>
+                    </Text>
                     {fullName && identifier ? (
                       <Text size="xs" c="dimmed">
                         {identifier}
@@ -251,26 +314,14 @@ export function ContactsListPage() {
             },
           },
           {
-            accessor: 'tags',
-            title: t(($) => $.table.tags),
+            accessor: 'country',
+            title: t(($) => $.table.country),
             filter: (
-              <TagFilter
-                workspaceId={workspaceId}
-                value={tag}
-                onChange={(next) => setFilter({ tag: next })}
-              />
+              <CountryFilter value={country} onChange={(next) => setFilter({ country: next })} />
             ),
-            filterButtonLabel: t(($) => $.table.filterByTag),
-            filtering: Boolean(tag),
-            render: (record) => (
-              <Group gap={4}>
-                {record.tags.map((name) => (
-                  <Badge key={name} variant="light" size="sm">
-                    {name}
-                  </Badge>
-                ))}
-              </Group>
-            ),
+            filterButtonLabel: t(($) => $.table.filterByCountry),
+            filtering: Boolean(country),
+            render: (record) => (record.country ? <CountryFlag code={record.country} /> : '-'),
           },
           {
             accessor: 'createdAt',

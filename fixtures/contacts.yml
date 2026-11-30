@@ -1091,6 +1091,15 @@
   workspace_id: 20
   created_at: '{{hoursAgo 2304}}'
   updated_at: '{{hoursAgo 2184}}'
+- id: 21001
+  revision: 1
+  email: 'liam.chen@adatum.example'
+  first_name: 'Liam'
+  last_name: 'Chen'
+  source: 'manual'
+  workspace_id: 20
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
 # Eligibility matrix (#555): one Contact per opt-out state, in a Workspace with the confirmation gate on (Lumon) and one with it off (Tyrell).
 # The clean, unsubscribed-from-everything and confirmed ones also have a phone, for the same states on
 # sms (#1037): no Confirmation, a Confirmation with an opt-out of everything, a Confirmation.
