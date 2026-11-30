@@ -342,10 +342,10 @@ test('a chip removes its filter, and reset clears every filter', async () => {
     />,
   )
 
-  await screen.getByRole('button', { name: `Remove the filter Target #${testId(5)}` }).click()
+  await screen.getByRole('button', { name: `Remove Target #${testId(5)}` }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ targetType: 'integration' })
 
-  await screen.getByRole('button', { name: 'Reset filters' }).click()
+  await screen.getByRole('button', { name: 'Clear filters' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({})
 })
 

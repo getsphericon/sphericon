@@ -1,18 +1,6 @@
-import {
-  ActionIcon,
-  Button,
-  CloseButton,
-  Group,
-  Pill,
-  Scroller,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core'
+import { Button, CloseButton, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconFilterOff, IconSearch } from '@tabler/icons-react'
+import { IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -26,6 +14,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteContactsListOptions,
   siteTagsListOptions,
@@ -108,35 +97,6 @@ function CountryFilter({
   )
 }
 
-function ActiveContactFilters({ country, onClear }: { country: string; onClear: () => void }) {
-  const { t } = useTranslation()
-  const clearLabel = t(($) => $.contacts.clearFilters)
-  const label = t(($) => $.contacts.countryFilter)
-  const value = countryOptions.find((option) => option.value === country)?.label ?? country
-  return (
-    <Group gap="xs" wrap="nowrap" flex="1 1 8rem" miw={0}>
-      <Scroller flex={1} miw={0} controlSize={20}>
-        <Pill
-          withRemoveButton
-          onRemove={onClear}
-          removeButtonProps={{
-            tabIndex: 0,
-            'aria-hidden': false,
-            'aria-label': t(($) => $.contacts.removeActiveFilter, { label, value }),
-          }}
-        >
-          {t(($) => $.contacts.activeFilter, { label, value })}
-        </Pill>
-      </Scroller>
-      <Tooltip label={clearLabel} withArrow events={{ hover: true, focus: true, touch: false }}>
-        <ActionIcon variant="subtle" color="gray" aria-label={clearLabel} onClick={onClear}>
-          <IconFilterOff size={16} />
-        </ActionIcon>
-      </Tooltip>
-    </Group>
-  )
-}
-
 export function ContactsListPage() {
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
@@ -167,10 +127,13 @@ export function ContactsListPage() {
     setFilter({ email: value.trim() || undefined })
   }, 300)
   const filtered = Boolean(email || tag || country)
-  const clearFilters = () => {
+  const clearDraft = () => {
     applySearch.cancel()
     setSearch('')
-    setFilter({ email: undefined, tag: undefined, country: undefined })
+  }
+  const clearFilters = () => {
+    clearDraft()
+    void pageNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
   return (
@@ -251,10 +214,21 @@ export function ContactsListPage() {
               />
             </Group>
           ),
+          draft: search,
+          onClearDraft: clearDraft,
           toolbar: country && (
-            <ActiveContactFilters
-              country={country}
-              onClear={() => setFilter({ country: undefined })}
+            <ActiveTableFilters
+              filters={[
+                {
+                  key: 'country',
+                  label: t(($) => $.table.activeFilter, {
+                    label: t(($) => $.contacts.countryFilter),
+                    value:
+                      countryOptions.find((option) => option.value === country)?.label ?? country,
+                  }),
+                  onRemove: () => setFilter({ country: undefined }),
+                },
+              ]}
             />
           ),
         }}

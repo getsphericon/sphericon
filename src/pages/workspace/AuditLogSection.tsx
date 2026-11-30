@@ -5,7 +5,6 @@ import {
   ActionIcon,
   Badge,
   Button,
-  CloseButton,
   Code,
   Group,
   Select,
@@ -26,6 +25,7 @@ import {
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import { saveAs } from 'file-saver'
 import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -38,6 +38,7 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import {
   siteAuditExportOptions,
   siteAuditFacetsOptions,
@@ -429,20 +430,21 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// PeriodInput picks the days the log is narrowed to. A range picked by half stays here until
-// its second day is picked; it remounts when the filter's period changes.
-function PeriodInput({ filter, onFilterChange }: FilterProps) {
+function PeriodInput({
+  range,
+  onChange,
+}: {
+  range: DatesRangeValue<string>
+  onChange: (next: DatesRangeValue<string>) => void
+}) {
   const { t } = useTranslation()
-  const [range, setRange] = useState<DatesRangeValue<string>>([
-    filter.from ?? null,
-    filter.to ?? null,
-  ])
   const timeZone = useTimeZone()
   // The User's today (ADR 0068), whose days the period is read in.
   const [today] = useState(() => dayOf(Date.now(), timeZone))
 
   return (
     <DatePickerInput
+      size="xs"
       type="range"
       clearable
       valueFormat="L"
@@ -454,13 +456,7 @@ function PeriodInput({ filter, onFilterChange }: FilterProps) {
         { value: [daysBefore(today, 29), today], label: t(($) => $.settings.auditLog.last30Days) },
       ]}
       value={range}
-      onChange={(next) => {
-        setRange(next)
-        const period = withPeriod(filter, next)
-        if (period) {
-          onFilterChange(period)
-        }
-      }}
+      onChange={onChange}
     />
   )
 }
@@ -472,13 +468,10 @@ function withCurrent<T extends string>(values: T[], current: T | undefined) {
 }
 
 // FilterChips shows the single-value filters no select offers (set by a link or by clicking a
-// value in an entry), each removable, and clears the whole filter.
+// value in an entry), each removable.
 function FilterChips({ filter, onFilterChange }: FilterProps) {
   const { t } = useTranslation()
   const chips = filterChips(filter)
-  if (Object.keys(auditQuery(filter)).length === 0) {
-    return null
-  }
   const labels: Record<AuditChipField, (value: string) => string> = {
     actorId: (value) => t(($) => $.settings.auditLog.chipActor, { value }),
     targetId: (value) => t(($) => $.settings.auditLog.chipTarget, { value }),
@@ -487,31 +480,13 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
   }
 
   return (
-    <Group gap="xs">
-      {chips.map(({ field, value }) => {
-        const label = labels[field](value)
-        return (
-          <Badge
-            key={field}
-            variant="light"
-            color="gray"
-            tt="none"
-            rightSection={
-              <CloseButton
-                size="xs"
-                aria-label={t(($) => $.settings.auditLog.removeFilter, { filter: label })}
-                onClick={() => onFilterChange(withValue(filter, field, null))}
-              />
-            }
-          >
-            {label}
-          </Badge>
-        )
-      })}
-      <Button size="compact-sm" variant="subtle" onClick={() => onFilterChange({})}>
-        {t(($) => $.settings.auditLog.reset)}
-      </Button>
-    </Group>
+    <ActiveTableFilters
+      filters={chips.map(({ field, value }) => ({
+        key: field,
+        label: labels[field](value),
+        onRemove: () => onFilterChange(withValue(filter, field, null)),
+      }))}
+    />
   )
 }
 
@@ -520,6 +495,11 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
 // single owner of the filter.
 function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
+  const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
+  const [range, setRange] = useState<DatesRangeValue<string>>([
+    filter.from ?? null,
+    filter.to ?? null,
+  ])
   const actorLabel = useActorLabel()
   const actionLabel = useAuditActionLabel()
   const facets = useSuspenseQuery(siteAuditFacetsOptions({ path: { workspaceId } })).data
@@ -542,14 +522,20 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
   })
 
   return (
-    <Stack gap="xs">
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
+    <Group gap="xs" align="flex-end">
+      <SimpleGrid flex="1 1 40rem" cols={{ base: 1, sm: 2, lg: 4 }}>
         <PeriodInput
-          key={`${filter.from ?? ''}~${filter.to ?? ''}`}
-          filter={filter}
-          onFilterChange={onFilterChange}
+          range={range}
+          onChange={(next) => {
+            setRange(next)
+            const period = withPeriod(filter, next)
+            if (period) {
+              onFilterChange(period)
+            }
+          }}
         />
         <Select
+          size="xs"
           searchable
           clearable
           label={t(($) => $.settings.auditLog.actor)}
@@ -559,6 +545,7 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
           onChange={(value) => onFilterChange(withActor(filter, value))}
         />
         <Select
+          size="xs"
           searchable
           clearable
           label={t(($) => $.settings.auditLog.action)}
@@ -573,6 +560,7 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
           onChange={(value) => onFilterChange(withAction(filter, value))}
         />
         <Select
+          size="xs"
           searchable
           clearable
           label={t(($) => $.settings.auditLog.targetType)}
@@ -582,8 +570,17 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
           onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
         />
       </SimpleGrid>
-      <FilterChips filter={filter} onFilterChange={onFilterChange} />
-    </Stack>
+      <Group gap="xs" flex="1 1 auto" miw={0} wrap="nowrap" justify="flex-end">
+        <FilterChips filter={filter} onFilterChange={onFilterChange} />
+        <ResetFiltersButton
+          active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
+          onClear={() => {
+            setRange([null, null])
+            onFilterChange({})
+          }}
+        />
+      </Group>
+    </Group>
   )
 }
 
@@ -639,7 +636,12 @@ export function AuditLogSection({
           errorTitle={t(($) => $.settings.auditLog.loadError)}
           renderError={(error) => (isHidden(error) ? null : undefined)}
         >
-          <FilterBar workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
+          <FilterBar
+            key={JSON.stringify([filter.from, filter.to])}
+            workspaceId={workspaceId}
+            filter={filter}
+            onFilterChange={onFilterChange}
+          />
         </QueryBoundary>
         {/* It starts over when the filter changes, so a filter that failed does not stay on screen. */}
         <QueryBoundary

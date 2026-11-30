@@ -25,6 +25,7 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
+import { RouteFilterReset } from './TableFilters.tsx'
 
 interface Page {
   items: object[]
@@ -74,6 +75,8 @@ interface Sort {
 
 interface PageHeader {
   actions?: ReactNode
+  draft?: string
+  onClearDraft?: () => void
   search?: ReactNode
   toolbar?: ReactNode
 }
@@ -199,7 +202,7 @@ function PagedTableHeader({
       ) : null}
       <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
         {pageHeader?.search && <Box w={{ base: '100%', sm: 'auto' }}>{pageHeader.search}</Box>}
-        <Group gap="md" flex={1} miw={0}>
+        <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>
         <Group gap="xs">
@@ -212,6 +215,7 @@ function PagedTableHeader({
               </>
             ) : null}
           </VisuallyHidden>
+          <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
           <Tooltip label={refreshLabel} withArrow>
             <ActionIcon
               variant="subtle"

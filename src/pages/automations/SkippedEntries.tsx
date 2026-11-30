@@ -65,9 +65,13 @@ export function SkippedEntriesPage() {
   const applySearch = useDebouncedCallback((value: string) => {
     setContact(value.trim() || undefined)
   }, 300)
-  const clearFilter = () => {
+  const clearDraft = () => {
+    applySearch.cancel()
     setSearch('')
-    setContact(undefined)
+  }
+  const clearFilter = () => {
+    clearDraft()
+    void pageNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
   return (
@@ -77,8 +81,6 @@ export function SkippedEntriesPage() {
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        // A new filter starts again from the first page.
-        key={contactId ?? ''}
         options={(query) =>
           siteSkippedEntriesListOptions({
             path: { workspaceId, automationId },
@@ -97,9 +99,12 @@ export function SkippedEntriesPage() {
               {t(($) => $.actions.back)}
             </ButtonLink>
           ),
-          toolbar: (
+          draft: search,
+          onClearDraft: clearDraft,
+          search: (
             <TextInput
-              w={240}
+              size="xs"
+              w={168}
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value)

@@ -14,6 +14,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteContactsDeleteMutation,
   siteContactsGetOptions,
@@ -196,18 +197,21 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
     <>
       <Group justify="space-between">
         <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
-        <Switch
-          label={t(($) => $.contacts.showMachineEvents)}
-          checked={showMachine}
-          onChange={(e) =>
-            // Another set of events: back to its first page.
-            void navigate({
-              search: { machine: e.currentTarget.checked || undefined },
-              replace: true,
-              viewTransition: false,
-            })
-          }
-        />
+        <Group gap="xs">
+          <Switch
+            label={t(($) => $.contacts.showMachineEvents)}
+            checked={showMachine}
+            onChange={(e) =>
+              // Another set of events: back to its first page.
+              void navigate({
+                search: { machine: e.currentTarget.checked || undefined },
+                replace: true,
+                viewTransition: false,
+              })
+            }
+          />
+          <RouteFilterReset />
+        </Group>
       </Group>
 
       <ContactTimeline
