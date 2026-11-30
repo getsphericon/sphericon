@@ -200,6 +200,15 @@ list it, filter it and name its distinct actions. Append-only like the Events it
 Not the **Audit log**, which records changes to the Workspace.
 _Avoid_: Event stream, activity feed
 
+**Live Events**:
+A Workspace's live view of recent incoming customer Events and Identify calls, used to debug tracking.
+It includes attempts the Workspace received before the view was opened and shows why an attempt was rejected.
+
+**Recent activity**:
+A report of each Contact's most recent recognized human action on the selected Report day,
+with the action and the time it occurred. Identify attributes earlier anonymous actions
+to the Contact on the days they occurred.
+
 **Event recording**:
 A customer's Events entering the **Event log** through the API: each is attached to an existing
 Contact by stable identity, an order Event's properties are checked, and the batch is recorded in
