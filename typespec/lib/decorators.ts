@@ -15,6 +15,7 @@ import {
   getSourceLocation,
   getSummary,
   isArrayModelType,
+  isNullType,
   navigateProgram,
   paramMessage,
   serializeValueAsJson,
@@ -26,6 +27,7 @@ import type {
   EnumMember,
   EnumValue,
   Model,
+  ModelProperty,
   Namespace,
   Operation,
   Program,
@@ -39,6 +41,12 @@ import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 export const $lib = createTypeSpecLibrary({
   name: 'sphericon',
   diagnostics: {
+    'revenue-per-recipient': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The per-recipient figure ${'name'} must be a RevenuePerRecipient, optionally with null (ADR 0191)`,
+      },
+    },
     'raw-extension': {
       severity: 'error',
       messages: {
@@ -870,10 +878,71 @@ function closeModel(program: Program, model: Model) {
   writeClosed(program, model)
 }
 
+/**
+ * A property name holding the given lower-case camel-case words in order, among others:
+ * `camelWords('per', 'recipient')` matches `revenuePerRecipient` and `perRecipient`, not
+ * `hyperRecipient` or `perRecipients`.
+ */
+function camelWords(first: string, ...rest: string[]): RegExp {
+  const following = rest.map((word) => capital(word)).join('')
+  return new RegExp(`(?:^${first}|${capital(first)})${following}(?:$|[A-Z])`)
+}
+
+/** The word as it stands inside a camel-case name: `recipient` is `Recipient`. */
+function capital(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
+
+/**
+ * Calls `check` on every model property whose name matches `name`, with the variants of its type,
+ * null left out: the walker of the contract's figures that are named by their words.
+ */
+function visitNamedProperties(
+  program: Program,
+  name: RegExp,
+  check: (property: ModelProperty, types: Type[]) => void,
+) {
+  visitDeclarations(program, (type) => {
+    if (type.kind !== 'ModelProperty' || !name.test(type.name)) {
+      return
+    }
+    const variants =
+      type.type.kind === 'Union'
+        ? [...type.type.variants.values()].map((variant) => variant.type)
+        : [type.type]
+    check(
+      type,
+      variants.filter((variant) => !isNullType(variant)),
+    )
+  })
+}
+
+// The words of a per-recipient figure, as in the console's revenue-per-recipient-value rule.
+export const perRecipientName = camelWords('per', 'recipient')
+
+/**
+ * Refuses a per-recipient figure that is not the RevenuePerRecipient model (ADR 0191): it carries
+ * its revenue and its tracked messages beside its value, so no surface ships a bare number.
+ */
+function checkRevenuePerRecipient(program: Program) {
+  const [model] = program.resolveTypeReference('Sphericon.RevenuePerRecipient')
+  visitNamedProperties(program, perRecipientName, (property, types) => {
+    if (model !== undefined && types.length === 1 && types[0] === model) {
+      return
+    }
+    report(program, {
+      code: 'revenue-per-recipient',
+      target: property,
+      format: { name: property.name },
+    })
+  })
+}
+
 export function $onValidate(program: Program) {
   checkGrantedWith(program)
   checkRawExtensions(program)
   checkDescriptions(program)
+  checkRevenuePerRecipient(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
   if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {
     return

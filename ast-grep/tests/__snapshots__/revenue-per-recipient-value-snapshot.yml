@@ -1,0 +1,200 @@
+id: revenue-per-recipient-value
+snapshots:
+  'const { revenuePerRecipient: { value: perMessage } } = stats':
+    labels:
+      - source: 'revenuePerRecipient: { value: perMessage }'
+        style: primary
+        start: 8
+        end: 50
+      - source: revenuePerRecipient
+        style: secondary
+        start: 8
+        end: 27
+      - source: value
+        style: secondary
+        start: 31
+        end: 36
+      - source: 'value: perMessage'
+        style: secondary
+        start: 31
+        end: 48
+      - source: '{ value: perMessage }'
+        style: secondary
+        start: 29
+        end: 50
+  'const { value } = stats.revenuePerRecipient':
+    labels:
+      - source: '{ value } = stats.revenuePerRecipient'
+        style: primary
+        start: 6
+        end: 43
+      - source: value
+        style: secondary
+        start: 8
+        end: 13
+      - source: '{ value }'
+        style: secondary
+        start: 6
+        end: 15
+      - source: revenuePerRecipient
+        style: secondary
+        start: 24
+        end: 43
+      - source: stats.revenuePerRecipient
+        style: secondary
+        start: 18
+        end: 43
+  'function read() { const figure = stats.revenuePerRecipient; return figure.value }':
+    labels:
+      - source: figure.value
+        style: primary
+        start: 67
+        end: 79
+      - source: figure
+        style: secondary
+        start: 24
+        end: 30
+      - source: revenuePerRecipient
+        style: secondary
+        start: 39
+        end: 58
+      - source: stats.revenuePerRecipient
+        style: secondary
+        start: 33
+        end: 58
+      - source: figure = stats.revenuePerRecipient
+        style: secondary
+        start: 24
+        end: 58
+      - source: '{ const figure = stats.revenuePerRecipient; return figure.value }'
+        style: secondary
+        start: 16
+        end: 81
+      - source: figure
+        style: secondary
+        start: 67
+        end: 73
+      - source: value
+        style: secondary
+        start: 74
+        end: 79
+  'function read() { const { revenuePerRecipient: figure } = stats; return figure["value"] }':
+    labels:
+      - source: figure["value"]
+        style: primary
+        start: 72
+        end: 87
+      - source: revenuePerRecipient
+        style: secondary
+        start: 26
+        end: 45
+      - source: figure
+        style: secondary
+        start: 47
+        end: 53
+      - source: 'revenuePerRecipient: figure'
+        style: secondary
+        start: 26
+        end: 53
+      - source: '{ const { revenuePerRecipient: figure } = stats; return figure["value"] }'
+        style: secondary
+        start: 16
+        end: 89
+      - source: figure
+        style: secondary
+        start: 72
+        end: 78
+      - source: '"value"'
+        style: secondary
+        start: 79
+        end: 86
+  record.stats.revenuePerRecipient?.value:
+    labels:
+      - source: record.stats.revenuePerRecipient?.value
+        style: primary
+        start: 0
+        end: 39
+      - source: revenuePerRecipient
+        style: secondary
+        start: 13
+        end: 32
+      - source: record.stats.revenuePerRecipient
+        style: secondary
+        start: 0
+        end: 32
+      - source: value
+        style: secondary
+        start: 34
+        end: 39
+  stats.revenuePerRecipient.value:
+    labels:
+      - source: stats.revenuePerRecipient.value
+        style: primary
+        start: 0
+        end: 31
+      - source: revenuePerRecipient
+        style: secondary
+        start: 6
+        end: 25
+      - source: stats.revenuePerRecipient
+        style: secondary
+        start: 0
+        end: 25
+      - source: value
+        style: secondary
+        start: 26
+        end: 31
+  "stats.revenuePerRecipient['value']":
+    labels:
+      - source: stats.revenuePerRecipient['value']
+        style: primary
+        start: 0
+        end: 34
+      - source: revenuePerRecipient
+        style: secondary
+        start: 6
+        end: 25
+      - source: stats.revenuePerRecipient
+        style: secondary
+        start: 0
+        end: 25
+      - source: "'value'"
+        style: secondary
+        start: 26
+        end: 33
+  "stats['revenuePerRecipient'].value":
+    labels:
+      - source: stats['revenuePerRecipient'].value
+        style: primary
+        start: 0
+        end: 34
+      - source: revenuePerRecipient
+        style: secondary
+        start: 7
+        end: 26
+      - source: "'revenuePerRecipient'"
+        style: secondary
+        start: 6
+        end: 27
+      - source: stats['revenuePerRecipient']
+        style: secondary
+        start: 0
+        end: 28
+      - source: value
+        style: secondary
+        start: 29
+        end: 34
+  stepRevenuePerRecipient.value:
+    labels:
+      - source: stepRevenuePerRecipient.value
+        style: primary
+        start: 0
+        end: 29
+      - source: stepRevenuePerRecipient
+        style: secondary
+        start: 0
+        end: 23
+      - source: value
+        style: secondary
+        start: 24
+        end: 29

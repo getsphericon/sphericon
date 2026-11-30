@@ -1,0 +1,18 @@
+id: revenue-per-recipient-value
+valid:
+  - <RevenuePerRecipientFigure figure={stats.revenuePerRecipient} />
+  - stats.revenuePerRecipient.amount
+  - stats.revenuePerRecipient.trackedMessages
+  - stats.revenue.amount
+  - stats.hyperRecipient.value
+  - t(($) => $.review.perRecipient)
+invalid:
+  - stats.revenuePerRecipient.value
+  - record.stats.revenuePerRecipient?.value
+  - stepRevenuePerRecipient.value
+  - "stats['revenuePerRecipient'].value"
+  - "stats.revenuePerRecipient['value']"
+  - const { value } = stats.revenuePerRecipient
+  - 'const { revenuePerRecipient: { value: perMessage } } = stats'
+  - 'function read() { const figure = stats.revenuePerRecipient; return figure.value }'
+  - 'function read() { const { revenuePerRecipient: figure } = stats; return figure["value"] }'

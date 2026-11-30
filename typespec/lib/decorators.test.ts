@@ -12,6 +12,8 @@ import type { Program } from '@typespec/compiler'
 import { getExtensions } from '@typespec/openapi'
 import { getOpenAPI3 } from '@typespec/openapi3'
 
+import { perRecipientName } from './decorators.ts'
+
 const testdata = join(import.meta.dirname, 'testdata')
 
 interface Expected {
@@ -164,4 +166,16 @@ await test('an operation declares its effect consistently with its method and sc
   assert.equal(preview, 'read')
   const publish = extension(program, 'Fixture.publish', 'x-effect')
   assert.equal(publish, 'send')
+})
+
+await test('a per-recipient figure is the RevenuePerRecipient model, or the model or null', async () => {
+  await assertDiagnostics('revenue-per-recipient.tsp')
+})
+
+await test('the console and the contract read the same per-recipient names', () => {
+  const rule = readFileSync(
+    new URL('../../ast-grep/rules/revenue-per-recipient-value.yml', import.meta.url),
+    'utf8',
+  )
+  assert.equal(/per-recipient-name:\s*regex: '([^']+)'/.exec(rule)?.[1], perRecipientName.source)
 })
