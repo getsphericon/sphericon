@@ -7,6 +7,7 @@ import { CredentialNote } from '../components/CredentialNote.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { TableActions } from '../components/TableActions.tsx'
 import {
   staffWorkspaceAuditListInfiniteOptions,
   staffWorkspaceAuditListQueryKey,
@@ -40,23 +41,31 @@ function targetLabel({ target }: StaffAuditEntryResource) {
 function AuditRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const options = { path: { workspaceId }, query: { limit: PAGE_SIZE } }
+  const listOptions = suspenseInfinite(
+    staffWorkspaceAuditListInfiniteOptions(options),
+    staffWorkspaceAuditListQueryKey(options),
+  )
   const query = useSuspenseInfiniteQuery({
-    ...suspenseInfinite(
-      staffWorkspaceAuditListInfiniteOptions(options),
-      staffWorkspaceAuditListQueryKey(options),
-    ),
+    ...listOptions,
     // The empty cursor is the log's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   })
   const items = query.data.pages.flatMap((page) => page.items)
 
+  const actions = <TableActions queryKey={listOptions.queryKey} />
   if (items.length === 0) {
-    return <EmptyState title={t(($) => $.console.workspace.auditLog.empty)} />
+    return (
+      <>
+        {actions}
+        <EmptyState title={t(($) => $.console.workspace.auditLog.empty)} />
+      </>
+    )
   }
 
   return (
     <>
+      {actions}
       <Table.ScrollContainer minWidth={560}>
         <Table withTableBorder>
           <Table.Thead>

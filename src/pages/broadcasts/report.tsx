@@ -8,6 +8,7 @@ import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteBroadcastsGetOptions,
@@ -145,8 +146,14 @@ function BroadcastLinks({
   workspaceId: string
   broadcastId: string
 }) {
-  const linksQuery = useQuery(siteBroadcastLinksListOptions({ path: { workspaceId, broadcastId } }))
-  return <LinkClickTable links={linksQuery.data?.items ?? []} />
+  const options = siteBroadcastLinksListOptions({ path: { workspaceId, broadcastId } })
+  const linksQuery = useQuery(options)
+  return (
+    <>
+      <TableActions queryKey={options.queryKey} />
+      <LinkClickTable links={linksQuery.data?.items ?? []} />
+    </>
+  )
 }
 
 export function BroadcastReportPage() {

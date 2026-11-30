@@ -3032,8 +3032,7 @@ export default interface Resources {
         "testFailed": "Not delivered: {{reason}}",
         "urlColumn": "URL",
         "urlLabel": "Endpoint URL"
-      },
-      "webhooksTitle": "Webhooks"
+      }
     },
     "setupChecklist": {
       "description": "Your path to your first email. Each turns done by itself when the thing exists, in any order.",

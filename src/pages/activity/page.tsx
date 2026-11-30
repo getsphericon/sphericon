@@ -23,6 +23,7 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteEventsActionsOptions,
@@ -70,15 +71,16 @@ export function ActivityPage() {
       viewTransition: false,
     })
 
+  const listOptions = siteEventsListOptions({
+    path: { workspaceId },
+    query: {
+      page,
+      pageSize: PAGE_SIZE,
+      ...(action ? { action } : {}),
+    },
+  })
   const eventsQuery = useQuery({
-    ...siteEventsListOptions({
-      path: { workspaceId },
-      query: {
-        page,
-        pageSize: PAGE_SIZE,
-        ...(action ? { action } : {}),
-      },
-    }),
+    ...listOptions,
     refetchInterval: live ? LIVE_REFETCH_MS : false,
   })
 
@@ -109,6 +111,7 @@ export function ActivityPage() {
         )}
         <Group ml="auto">
           <RouteFilterReset />
+          <TableActions queryKey={listOptions.queryKey} />
         </Group>
       </Group>
 

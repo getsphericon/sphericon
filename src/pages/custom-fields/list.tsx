@@ -8,6 +8,7 @@ import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
@@ -30,6 +31,7 @@ export function CustomFieldsListPage() {
       <Title order={1}>{t(($) => $.nav.customFields)}</Title>
       <Text c="dimmed">{t(($) => $.customFields.hint)}</Text>
 
+      <TableActions queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.alerts.customFieldLoadErrorTitle)}

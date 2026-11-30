@@ -118,3 +118,22 @@ test('says so when no contact matches', async () => {
 
   await expect.element(screen.getByText('No contacts match this segment')).toBeInTheDocument()
 })
+
+test('the grid menu refreshes the matching contacts and opens the segment export', async () => {
+  let reads = 0
+  worker.use(
+    SEGMENT,
+    handleSiteSegmentContactsList(() =>
+      HttpResponse.json({ nextCursor: null, items: [contact(7, `vip-${++reads}@example.com`)] }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await expect.element(screen.getByText('vip-1@example.com')).toBeVisible()
+  const actions = screen.getByRole('button', { name: 'Actions', exact: true })
+  await actions.click()
+  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
+  await expect.element(screen.getByText('vip-2@example.com')).toBeVisible()
+  await actions.click()
+  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+})
