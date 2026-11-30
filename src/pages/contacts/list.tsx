@@ -197,7 +197,7 @@ export function ContactsListPage() {
           inlineActions: true,
           actions: (
             <>
-              <Divider orientation="vertical" />
+              <Divider orientation="vertical" my={2} />
               <Menu position="bottom-start">
                 <Menu.Target>
                   <Button
