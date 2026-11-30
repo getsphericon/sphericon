@@ -90,6 +90,7 @@ export function resourceEditorAdapter<
 >({
   id,
   schema,
+  updateSchema,
   editedValues,
   valuesOf,
   update,
@@ -97,6 +98,9 @@ export function resourceEditorAdapter<
 }: {
   id: string
   schema: ResourceFormSchema<TPayload, TValues>
+  updateSchema?:
+    | ((stored: TResource) => ResourceFormSchema<TPayload, TValues>['update'])
+    | undefined
   // The edited values of a resource whose fields are not at its top level.
   editedValues?: ((resource: TResource) => ResourceValues<TPayload>) | undefined
   // The form's values of a resource whose form is not its payload's fields (an Integration's
@@ -121,8 +125,8 @@ export function resourceEditorAdapter<
     // Its content is the form's values, made from the resource alone.
     reopen: values,
     fingerprint: valuesFingerprint,
-    submit: (current) => {
-      const parsed = schema.update.safeParse(current)
+    submit: (current, stored) => {
+      const parsed = (updateSchema?.(stored) ?? schema.update).safeParse(current)
       return parsed.success ? { body: parsed.data, fingerprint: valuesFingerprint(current) } : null
     },
     revision: revisionOf,
@@ -133,9 +137,9 @@ export function resourceEditorAdapter<
         throwOnError: true,
         ...(revision !== undefined && { revision }),
       })
-      subject.onWarnings?.(
-        warnings && Object.keys(warnings).length > 0 ? { data, warnings } : undefined,
-      )
+      if (warnings) {
+        subject.onWarnings?.(Object.keys(warnings).length > 0 ? { data, warnings } : undefined)
+      }
       return data
     },
     acknowledge: (submission, resource) => ({ resource, fingerprint: submission.fingerprint }),

@@ -5609,7 +5609,7 @@ func init() {
 		"workspaces_engagement_tracking_default_check": "engagement_tracking_default IN ('track', 'dont_track')",
 		"workspaces_link_identity_check":               "NOT link_identity_enabled OR jsonb_array_length(link_identity_hosts) > 0",
 		"workspaces_link_identity_hosts_check":         "jsonb_typeof(link_identity_hosts) = 'array' AND NOT (link_identity_hosts @? '$[*] ? (@.type() != \"string\" || !(@ like_regex \"^[a-z0-9-]+(\\\\.[a-z0-9-]+)+$\"))')",
-		"workspaces_postal_address_check":              "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL) OR (postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)",
+		"workspaces_postal_address_check":              "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL AND postal_line1 ~ '[^[:space:]]') OR (postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)",
 		"workspaces_public_id_max_length_check":        "char_length(public_id) <= 8",
 		"workspaces_public_id_min_length_check":        "char_length(public_id) >= 8",
 		"workspaces_reporting_currency_format":         "reporting_currency ~ '^[A-Z]{3}$'",

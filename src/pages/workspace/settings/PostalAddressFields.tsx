@@ -74,7 +74,9 @@ function CountryFields({
           data={data.regions.map(({ code, name }) => ({ value: code, label: name }))}
           searchable
           allowDeselect={!props.required}
-          onChange={(region) => form.setFieldValue(path, region ?? '')}
+          onChange={(region) => {
+            props.onChange(region ?? '')
+          }}
         />
       )
     }
@@ -93,7 +95,7 @@ function CountryFields({
           inputWrapperOrder={['label', 'input', 'description', 'error']}
           onChange={(event) => {
             clearWarnings?.()
-            form.setFieldValue(path, event.currentTarget.value)
+            props.onChange(event)
           }}
         />
       )

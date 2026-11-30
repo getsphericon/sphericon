@@ -288,7 +288,7 @@ func (Workspace) Edges() []ent.Edge {
 // only a Staff member.
 func workspaceTable() entsql.Annotation {
 	a := TableWithEnumChecks("workspaces", Workspace{}.Fields())
-	a.Checks["workspaces_postal_address_check"] = "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL) OR " +
+	a.Checks["workspaces_postal_address_check"] = "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL AND postal_line1 ~ '[^[:space:]]') OR " +
 		"(postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)"
 	a.Checks["workspaces_suspension_check"] = "(suspended_at IS NULL) = (suspended_by_kind IS NULL)" +
 		" AND (suspended_at IS NULL) = (suspension_reason IS NULL)" +

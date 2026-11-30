@@ -168,31 +168,7 @@ model SiteAccountLinkResource {
 }
 
 /** A replacement postal address. Its country determines the required fields. */
-model PostalAddressInput {
-  /** ISO 3166-1 alpha-2 country code */
-  country?: string;
-
-  /** First address line */
-  line1?: string;
-
-  /** Second address line */
-  line2?: string;
-
-  /** Third address line */
-  line3?: string;
-
-  /** District or neighborhood */
-  sublocality?: string;
-
-  /** City or town */
-  locality?: string;
-
-  /** Region code where the country lists regions, otherwise its name */
-  region?: string;
-
-  /** Postal code */
-  postalCode?: string;
-}
+model PostalAddressInput is OptionalProperties<PostalAddress>;
 
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
 model SiteUpdateWorkspaceInput {

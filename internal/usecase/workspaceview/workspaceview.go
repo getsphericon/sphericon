@@ -215,13 +215,20 @@ func (u *UseCase) One(ctx context.Context, s *ent.Scoped, c Caller) (View, error
 	return u.view(ctx, s, c, ws)
 }
 
+// UpdateResult includes advice about the address submitted in this update.
+type UpdateResult struct {
+	View
+
+	PostalCodeWarning bool
+}
+
 // Update renames the Workspace of s and sets its postal address (workspacesunchecked.Module.EditIn) and
 // answers its View for the caller. Clearing an address the Workspace has is refused with the
 // Removal check's *liveuse.Error naming them while marketing email is armed (ADR 0156); saving an
 // empty address over none, as a rename does, is not checked. The check and the edit run in one
 // transaction under the Workspace lock, which Schedule, Send and Publish take too, so none of them
 // arms an email between the check and the write.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in UpdateInput) (View, error) {
+func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in UpdateInput) (UpdateResult, error) {
 	var ws *ent.Workspace
 	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		edit, err := u.unchecked.EditIn(ctx, wl, workspacesunchecked.EditInput{
@@ -239,9 +246,17 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in Update
 		return err
 	})
 	if err != nil {
-		return View{}, err
+		return UpdateResult{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	view, err := u.view(ctx, s, c, ws)
+	if err != nil {
+		return UpdateResult{}, err
+	}
+	result := UpdateResult{View: view}
+	if _, set := in.PostalAddress.Get(); set {
+		result.PostalCodeWarning = workspaces.PostalAddress(ws).HasPostalCodeWarning()
+	}
+	return result, nil
 }
 
 // SetTimezone sets the time zone of the Workspace of s (workspaces.Module.SetTimezone, ADR 0057)

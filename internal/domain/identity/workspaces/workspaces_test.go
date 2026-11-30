@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,4 +38,13 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	next, err := a.OldestLiveID(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, next)
+}
+
+// Even a write outside the settings cannot store a country with a whitespace-only first line.
+func TestTheDatabaseRefusesABlankPostalAddressLine(t *testing.T) {
+	env := testhelper.Setup(t)
+	// test writes: the CHECK on the stored address is the operation under test.
+	err := env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetPostalLine1(" \t\n").Exec(t.Context())
+	require.Error(t, err)
+	assert.True(t, ent.IsConstraintError(err), "a constraint refuses it: %v", err)
 }

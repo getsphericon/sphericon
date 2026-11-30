@@ -6,6 +6,7 @@ import (
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
 
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -46,13 +47,13 @@ type Format struct {
 }
 
 var fieldNames = map[address.Field]string{
-	address.FieldLine1:       "line1",
-	address.FieldLine2:       "line2",
-	address.FieldLine3:       "line3",
-	address.FieldSublocality: "sublocality",
-	address.FieldLocality:    "locality",
-	address.FieldRegion:      "region",
-	address.FieldPostalCode:  "postalCode",
+	address.FieldLine1:       fieldname.Line1,
+	address.FieldLine2:       fieldname.Line2,
+	address.FieldLine3:       fieldname.Line3,
+	address.FieldSublocality: fieldname.Sublocality,
+	address.FieldLocality:    fieldname.Locality,
+	address.FieldRegion:      fieldname.Region,
+	address.FieldPostalCode:  fieldname.PostalCode,
 }
 
 var ErrUnknownCountry = validation.NotFound("postaladdress: unknown country", i18n.ErrorsPostalAddressUnknownCountry)

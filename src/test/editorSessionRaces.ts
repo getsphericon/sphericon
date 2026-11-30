@@ -154,7 +154,7 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
 
   // The submission Save sends for the form's values; the fixtures are valid ones.
   function capture(content: TValues) {
-    const submission = adapter.submit(content)
+    const submission = adapter.submit(content, initial)
     if (!submission) {
       throw new Error('Fixture is not valid for the form')
     }

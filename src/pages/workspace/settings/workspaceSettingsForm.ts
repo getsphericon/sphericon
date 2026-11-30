@@ -1,6 +1,10 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { isEqual } from 'es-toolkit'
 import { createContext } from 'react'
 import * as z from 'zod'
 
+import { sitePostalAddressFormatsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import {
   zRetentionDays,
   zSiteSetLinkIdentityInput,
@@ -72,6 +76,34 @@ const timezoneBlank: TimezoneValues = { timezone: '' }
 const revenueBlank: RevenueValues = { reportingCurrency: null, attributionWindowDays: 5 }
 
 export const generalSchema = resourceFormSchema(generalBody, generalBlank)
+
+// Validate only a replacement. A rename keeps even an address a newer country format would refuse.
+export function generalUpdateSchema(stored: SiteWorkspaceResource, client: QueryClient) {
+  return generalSchema.update
+    .transform(({ name, postalAddress }) =>
+      postalAddress === undefined || isEqual(postalAddress, stored.postalAddress)
+        ? { name }
+        : { name, postalAddress },
+    )
+    .superRefine(({ postalAddress }, ctx) => {
+      if (!postalAddress?.country) {
+        return
+      }
+      const format = client.getQueryData(
+        sitePostalAddressFormatsGetOptions({ path: { country: postalAddress.country } }).queryKey,
+      )
+      for (const field of format?.required ?? []) {
+        if (!postalAddress[field]?.trim()) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['postalAddress', field],
+            input: '',
+          })
+        }
+      }
+    })
+}
+
 export const timezoneSchema = resourceFormSchema(timezoneBody, timezoneBlank)
 export const revenueSchema = resourceFormSchema(revenueBody, revenueBlank)
 export const confirmationEmailSchema = resourceFormSchema(confirmationEmailBody, {

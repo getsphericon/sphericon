@@ -152,11 +152,9 @@ func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUp
 	if err != nil {
 		return nil, err
 	}
-	result := &siteapi.SiteWorkspaceUpdateResult{Workspace: h.workspaceResource(v), Warnings: map[string]string{}}
-	if _, supplied := req.PostalAddress.Get(); supplied {
-		if saved := workspaces.PostalAddress(v.Summary.Workspace); saved != nil && saved.HasPostalCodeWarning() {
-			result.Warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
-		}
+	result := &siteapi.SiteWorkspaceUpdateResult{Workspace: h.workspaceResource(v.View), Warnings: map[string]string{}}
+	if v.PostalCodeWarning {
+		result.Warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
 	}
 	return result, nil
 }

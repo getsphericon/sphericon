@@ -66,7 +66,7 @@ export function GeneralFields({
 }: ResourceFormProps<GeneralPayload, GeneralValues, SiteWorkspaceResource>) {
   const { t } = useTranslation()
   return (
-    <form onSubmit={form.onSubmit(onSubmit)}>
+    <form noValidate onSubmit={form.onSubmit(onSubmit)}>
       <Stack maw={420}>
         <TextInput
           label={t(($) => $.settings.nameLabel)}
