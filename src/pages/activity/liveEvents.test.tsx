@@ -55,7 +55,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   await screen.getByText('Invalid identity token').click()
   await expect.element(screen.getByText('request-one', { exact: false })).toBeVisible()
   const live = screen.getByRole('switch')
-  live.element<HTMLInputElement>().focus()
+  live.element().focus()
   await userEvent.keyboard(' ')
   await expect.element(live).not.toBeChecked()
   await expect.element(screen.getByText('"visitorId"', { exact: false })).toBeVisible()
