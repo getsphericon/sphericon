@@ -1442,7 +1442,7 @@
     "/broadcasts/{id}/report": {
       "get": {
         "operationId": "Broadcasts_report",
-        "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts",
+        "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient",
         "parameters": [
           {
             "$ref": "#/components/parameters/BroadcastResourceKey"
@@ -8628,7 +8628,9 @@
           "complainedCount",
           "capturedCount",
           "openRate",
-          "clickRate"
+          "clickRate",
+          "revenue",
+          "revenuePerRecipient"
         ],
         "properties": {
           "status": {
@@ -8759,6 +8761,22 @@
             "type": "number",
             "format": "float",
             "description": "Unique clicks ÷ tracked messages sent (0-1)"
+          },
+          "revenue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageRevenue"
+              }
+            ],
+            "description": "Orders credited to the broadcast and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
           }
         },
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered."
@@ -15504,6 +15522,49 @@
         },
         "description": "A Step that removes a Tag, as a request writes it",
         "additionalProperties": false
+      },
+      "RevenuePerRecipient": {
+        "type": "object",
+        "required": ["reportingCurrency", "amount", "trackedMessages", "value", "creditClosesAt"],
+        "properties": {
+          "reportingCurrency": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ],
+            "nullable": true,
+            "description": "The Reporting currency, null until the first order or an owner or admin sets it"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of the Reporting currency"
+          },
+          "trackedMessages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages that went out tracked and whose tracking was not withdrawn since, the denominator"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "`amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message"
+          },
+          "creditClosesAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked."
+          }
+        },
+        "description": "Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked\nmessages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn\nsince, counts on neither side, and an Order in another currency in no sum. It is revenue per\ntracked message, not per Contact: a Contact who received two messages counts twice."
       },
       "ReviewHost": {
         "type": "object",

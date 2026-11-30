@@ -17,6 +17,27 @@ model MessageRevenue {
   amount: int64;
 }
 
+/** Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+ * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+ * since, counts on neither side, and an Order in another currency in no sum. It is revenue per
+ * tracked message, not per Contact: a Contact who received two messages counts twice. */
+model RevenuePerRecipient {
+  /** The Reporting currency, null until the first order or an owner or admin sets it */
+  reportingCurrency: CurrencyCode | null;
+
+  /** Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of the Reporting currency */
+  amount: int64;
+
+  /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
+  trackedMessages: int32;
+
+  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+  value: float64 | null;
+
+  /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
+  creditClosesAt: Timestamp | null;
+}
+
 /** How often one link of a broadcast's or an automation's emails was clicked */
 model LinkClicks {
   /** The link's destination URL */

@@ -257,7 +257,8 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 
 // BroadcastsReport implements Broadcasts_report operation.
 //
-// Read the delivery report: sent, skipped, failed, opened and clicked counts.
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{id}/report
 func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReport, _ error) {

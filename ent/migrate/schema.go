@@ -1055,6 +1055,7 @@ var (
 		{Name: "clicked", Type: field.TypeInt},
 		{Name: "captured", Type: field.TypeInt},
 		{Name: "untracked", Type: field.TypeInt, Default: 0},
+		{Name: "last_tracked_sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
 		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
@@ -1077,13 +1078,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_figures_broadcasts_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[29]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[30]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_figures_workspaces_broadcast_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[30]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[31]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1092,7 +1093,7 @@ var (
 			{
 				Name:    "broadcast_figures_workspace_id_broadcast_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastFiguresColumns[30], BroadcastFiguresColumns[29]},
+				Columns: []*schema.Column{BroadcastFiguresColumns[31], BroadcastFiguresColumns[30]},
 			},
 		},
 	}

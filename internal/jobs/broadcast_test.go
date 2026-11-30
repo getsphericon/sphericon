@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -390,7 +391,16 @@ func figuresOf(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadca
 	b := env.DB.Broadcast.GetX(ctx, broadcastID)
 	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(b.WorkspaceID), broadcastID)
 	require.NoError(t, err)
-	return got[broadcastID]
+	return counts(got[broadcastID])
+}
+
+// counts is the Stats without when the last tracked message went out and the Revenue per recipient
+// read from it, which depend on the clock of the send: the tests of the figure read them through the
+// reports (internal/api/site).
+func counts(st broadcasts.Stats) broadcasts.Stats {
+	st.LastTrackedSentAt = nil
+	st.RevenuePerRecipient = orders.PerRecipient{}
+	return st
 }
 
 // stillPending reports whether the recipient's send has not ended (see broadcasts.Pending).

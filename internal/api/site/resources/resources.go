@@ -393,6 +393,10 @@ type Converter interface {
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) siteapi.MessageRevenue
+	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in minor
+	// units, unrounded, and null with no Reporting currency or no tracked message.
+	// goverter:map Currency ReportingCurrency
+	RevenuePerRecipientToResource(source orders.PerRecipient) siteapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds

@@ -162,6 +162,20 @@ func (_c *BroadcastFigureCreate) SetNillableUntracked(v *int) *BroadcastFigureCr
 	return _c
 }
 
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (_c *BroadcastFigureCreate) SetLastTrackedSentAt(v time.Time) *BroadcastFigureCreate {
+	_c.mutation.SetLastTrackedSentAt(v)
+	return _c
+}
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (_c *BroadcastFigureCreate) SetNillableLastTrackedSentAt(v *time.Time) *BroadcastFigureCreate {
+	if v != nil {
+		_c.SetLastTrackedSentAt(*v)
+	}
+	return _c
+}
+
 // SetSkippedSuppressed sets the "skipped_suppressed" field.
 func (_c *BroadcastFigureCreate) SetSkippedSuppressed(v int) *BroadcastFigureCreate {
 	_c.mutation.SetSkippedSuppressed(v)
@@ -742,6 +756,10 @@ func (_c *BroadcastFigureCreate) createSpec() (*BroadcastFigure, *sqlgraph.Creat
 		_spec.SetField(broadcastfigure.FieldUntracked, field.TypeInt, value)
 		_node.Untracked = value
 	}
+	if value, ok := _c.mutation.LastTrackedSentAt(); ok {
+		_spec.SetField(broadcastfigure.FieldLastTrackedSentAt, field.TypeTime, value)
+		_node.LastTrackedSentAt = &value
+	}
 	if value, ok := _c.mutation.SkippedSuppressed(); ok {
 		_spec.SetField(broadcastfigure.FieldSkippedSuppressed, field.TypeInt, value)
 		_node.SkippedSuppressed = value
@@ -981,6 +999,9 @@ func (u *BroadcastFigureUpsertOne) UpdateNewValues() *BroadcastFigureUpsertOne {
 		}
 		if _, exists := u.create.mutation.Untracked(); exists {
 			s.SetIgnore(broadcastfigure.FieldUntracked)
+		}
+		if _, exists := u.create.mutation.LastTrackedSentAt(); exists {
+			s.SetIgnore(broadcastfigure.FieldLastTrackedSentAt)
 		}
 		if _, exists := u.create.mutation.SkippedSuppressed(); exists {
 			s.SetIgnore(broadcastfigure.FieldSkippedSuppressed)
@@ -1324,6 +1345,9 @@ func (u *BroadcastFigureUpsertBulk) UpdateNewValues() *BroadcastFigureUpsertBulk
 			}
 			if _, exists := b.mutation.Untracked(); exists {
 				s.SetIgnore(broadcastfigure.FieldUntracked)
+			}
+			if _, exists := b.mutation.LastTrackedSentAt(); exists {
+				s.SetIgnore(broadcastfigure.FieldLastTrackedSentAt)
 			}
 			if _, exists := b.mutation.SkippedSuppressed(); exists {
 				s.SetIgnore(broadcastfigure.FieldSkippedSuppressed)

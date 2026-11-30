@@ -45,6 +45,13 @@ const STATS = {
   unsubscribeRate: 0.015,
   failureRate: 0.05,
   revenue: { reportingCurrency: 'USD', orders: 11, amount: 4550 },
+  revenuePerRecipient: {
+    reportingCurrency: 'USD',
+    amount: 4550,
+    trackedMessages: 4,
+    value: 1137.5,
+    creditClosesAt: '2026-01-06T00:00:00Z',
+  },
 }
 
 const BROADCAST = {
@@ -209,7 +216,7 @@ test('shows how far a sending broadcast has got', async () => {
   await expect.element(screen.getByText('Sent 120 of 200')).toBeInTheDocument()
 })
 
-test('shows the orders and the net revenue credited to the broadcast', async () => {
+test('shows the orders, the net revenue and the revenue per recipient credited to the broadcast', async () => {
   worker.use(
     handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
@@ -221,6 +228,8 @@ test('shows the orders and the net revenue credited to the broadcast', async () 
   await expect.element(screen.getByText('11', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Revenue', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$45.50')).toBeInTheDocument()
+  await expect.element(screen.getByText('Revenue per recipient')).toBeInTheDocument()
+  await expect.element(screen.getByText('$11.38')).toBeInTheDocument()
 })
 
 test('shows no orders or revenue until the first order sets the reporting currency', async () => {

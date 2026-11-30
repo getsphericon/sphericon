@@ -5070,7 +5070,8 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 
 // handleBroadcastsReportRequest handles Broadcasts_report operation.
 //
-// Read the delivery report: sent, skipped, failed, opened and clicked counts.
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{id}/report
 func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

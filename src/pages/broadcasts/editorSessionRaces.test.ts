@@ -11,7 +11,7 @@ import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { zUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
 import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
-import { TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { NO_REVENUE_PER_RECIPIENT, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
@@ -74,6 +74,7 @@ const RESOURCE: SiteBroadcastResource = {
     unsubscribeRate: 0,
     failureRate: 0,
     revenue: { reportingCurrency: null, orders: 0, amount: 0 },
+    revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   },
   revision: 1,
   ...TIMESTAMPS,

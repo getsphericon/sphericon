@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -240,6 +241,13 @@ export function BroadcastsListPage() {
             accessor: 'revenue',
             title: t(($) => $.messageRevenue.revenue),
             render: (record) => messageRevenueCells(record.stats.revenue, locale).revenue,
+          },
+          {
+            accessor: 'revenuePerRecipient',
+            title: t(($) => $.messageRevenue.perRecipient),
+            render: (record) => (
+              <RevenuePerRecipientFigure figure={record.stats.revenuePerRecipient} />
+            ),
           },
           {
             accessor: 'actions',

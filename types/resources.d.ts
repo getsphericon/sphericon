@@ -1822,7 +1822,9 @@ export default interface Resources {
     },
     "messageRevenue": {
       "orders": "Orders",
-      "revenue": "Revenue"
+      "perRecipient": "Revenue per recipient",
+      "revenue": "Revenue",
+      "stillAccruing": "Still accruing until {{date}}"
     },
     "nav": {
       "activity": "Activity",

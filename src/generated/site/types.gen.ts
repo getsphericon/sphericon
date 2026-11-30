@@ -5968,6 +5968,35 @@ export type RemoveTagStepInput = {
 export type RetentionDays = number;
 
 /**
+ * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+ * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+ * since, counts on neither side, and an Order in another currency in no sum. It is revenue per
+ * tracked message, not per Contact: a Contact who received two messages counts twice.
+ */
+export type RevenuePerRecipient = {
+  /**
+   * The Reporting currency, null until the first order or an owner or admin sets it
+   */
+  reportingCurrency: CurrencyCode | null;
+  /**
+   * Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of the Reporting currency
+   */
+  amount: number;
+  /**
+   * The messages that went out tracked and whose tracking was not withdrawn since, the denominator
+   */
+  trackedMessages: number;
+  /**
+   * `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
+   */
+  value: number | null;
+  /**
+   * When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
+   */
+  creditClosesAt: Timestamp | null;
+};
+
+/**
  * A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)
  */
 export type ReviewHost = {
@@ -8077,6 +8106,10 @@ export type SiteBroadcastStats = {
    * Orders credited to the Broadcast and their net revenue (ADR 0064)
    */
   revenue: MessageRevenue;
+  /**
+   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**

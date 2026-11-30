@@ -177,7 +177,8 @@ type Handler interface {
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error)
 	// BroadcastsReport implements Broadcasts_report operation.
 	//
-	// Read the delivery report: sent, skipped, failed, opened and clicked counts.
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
 	//
 	// GET /broadcasts/{id}/report
 	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)

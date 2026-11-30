@@ -21,6 +21,13 @@ const STATS = {
   recipientsTotal: 120,
   openedCount: 45,
   revenue: { reportingCurrency: 'USD', orders: 7, amount: 123456 },
+  revenuePerRecipient: {
+    reportingCurrency: 'USD',
+    amount: 123456,
+    trackedMessages: 100,
+    value: 1234.56,
+    creditClosesAt: '2026-01-06T00:00:00Z',
+  },
 }
 const DRAFT = {
   id: testId(1),
@@ -51,6 +58,7 @@ test('lists broadcasts with status, hold badge and counters', async () => {
   await expect.element(screen.getByText('On hold')).toBeInTheDocument()
   await expect.element(screen.getByText('45').first()).toBeInTheDocument()
   await expect.element(screen.getByText('$1,234.56').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('$12.35').first()).toBeInTheDocument()
   await expect.element(screen.getByText('7', { exact: true }).first()).toBeInTheDocument()
 })
 

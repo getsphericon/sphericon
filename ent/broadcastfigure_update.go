@@ -154,6 +154,9 @@ func (_u *BroadcastFigureUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastfigure.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.LastTrackedSentAtCleared() {
+		_spec.ClearField(broadcastfigure.FieldLastTrackedSentAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.PrunedAt(); ok {
 		_spec.SetField(broadcastfigure.FieldPrunedAt, field.TypeTime, value)
 	}
@@ -364,6 +367,9 @@ func (_u *BroadcastFigureUpdateOne) sqlSave(ctx context.Context) (_node *Broadca
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastfigure.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastTrackedSentAtCleared() {
+		_spec.ClearField(broadcastfigure.FieldLastTrackedSentAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.PrunedAt(); ok {
 		_spec.SetField(broadcastfigure.FieldPrunedAt, field.TypeTime, value)

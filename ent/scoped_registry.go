@@ -1271,6 +1271,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetClicked(src.Clicked)
 				b.SetCaptured(src.Captured)
 				b.SetUntracked(src.Untracked)
+				if src.LastTrackedSentAt != nil {
+					b.SetLastTrackedSentAt(*src.LastTrackedSentAt)
+				}
 				b.SetSkippedSuppressed(src.SkippedSuppressed)
 				b.SetSkippedUnsubscribedEverything(src.SkippedUnsubscribedEverything)
 				b.SetSkippedUnsubscribedSource(src.SkippedUnsubscribedSource)

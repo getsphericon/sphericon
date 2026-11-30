@@ -922,6 +922,7 @@ func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site
 	siteapiSiteBroadcastStats.UnsubscribeRate = source.UnsubscribeRate
 	siteapiSiteBroadcastStats.FailureRate = source.FailureRate
 	siteapiSiteBroadcastStats.Revenue = c.MessageRevenueToResource(source.Revenue)
+	siteapiSiteBroadcastStats.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiSiteBroadcastStats
 }
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.BroadcastStatus {
@@ -3035,6 +3036,15 @@ func (c *ConverterImpl) RequiredPermissionsToResource(source map[string]membersh
 		siteapiSiteOAuthAuthorizationRequestRequiredPermissions[key] = c.PermissionToResource(value)
 	}
 	return siteapiSiteOAuthAuthorizationRequestRequiredPermissions
+}
+func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) site.RevenuePerRecipient {
+	var siteapiRevenuePerRecipient site.RevenuePerRecipient
+	siteapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
+	siteapiRevenuePerRecipient.Amount = source.Amount
+	siteapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
+	siteapiRevenuePerRecipient.Value = nilFloat64(source.Value)
+	siteapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)
+	return siteapiRevenuePerRecipient
 }
 func (c *ConverterImpl) RevenuePeriodToResource(source orders.RevenuePeriod) site.SiteAnalyticsRevenuePeriod {
 	var siteapiSiteAnalyticsRevenuePeriod site.SiteAnalyticsRevenuePeriod

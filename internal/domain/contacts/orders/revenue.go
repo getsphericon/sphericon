@@ -34,7 +34,10 @@ type Credited struct {
 // chooses it; every figure is then zero.
 type Figures struct {
 	Currency *string
-	ByID     map[int64]Credited
+	// AttributionWindowDays is the Workspace's Attribution window in force now, which tells how long
+	// a message can still earn a credit (PerRecipient).
+	AttributionWindowDays int
+	ByID                  map[int64]Credited
 }
 
 // Revenue is what one Broadcast or Automation earned, with the Reporting currency it is in: nil,
@@ -80,7 +83,7 @@ func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, of
 	if err != nil {
 		return Figures{}, err
 	}
-	out := Figures{Currency: ws.ReportingCurrency, ByID: make(map[int64]Credited, len(ids))}
+	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(ids))}
 	for _, id := range ids {
 		out.ByID[id] = Credited{}
 	}

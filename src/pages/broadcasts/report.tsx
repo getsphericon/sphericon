@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RevenuePerRecipientCard } from '../../components/RevenuePerRecipientFigure.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
@@ -200,6 +201,7 @@ function BroadcastReport() {
         {statEntries(t, broadcast, locale).map((entry) => (
           <StatCard key={entry.label} label={entry.label} value={entry.value} />
         ))}
+        <RevenuePerRecipientCard figure={broadcast.stats.revenuePerRecipient} />
       </SimpleGrid>
 
       <SimpleGrid cols={{ base: 2, sm: 3 }}>

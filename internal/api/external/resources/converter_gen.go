@@ -649,6 +649,8 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
 	externalapiBroadcastReport.OpenRate = nilFloat32(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
+	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Figures.Revenue)
+	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Figures.RevenuePerRecipient)
 	return externalapiBroadcastReport
 }
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
@@ -1920,6 +1922,15 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Type = removeTagStepType(source.Type)
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
+}
+func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) external.RevenuePerRecipient {
+	var externalapiRevenuePerRecipient external.RevenuePerRecipient
+	externalapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
+	externalapiRevenuePerRecipient.Amount = source.Amount
+	externalapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
+	externalapiRevenuePerRecipient.Value = nilFloat64(source.Value)
+	externalapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)
+	return externalapiRevenuePerRecipient
 }
 func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) external.ReviewHost {
 	var externalapiReviewHost external.ReviewHost

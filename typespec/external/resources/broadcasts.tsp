@@ -137,6 +137,12 @@ model BroadcastReport {
 
   /** Unique clicks ÷ tracked messages sent (0-1) */
   clickRate: float32;
+
+  /** Orders credited to the broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+
+  /** The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /** Filter of the broadcast list */
@@ -214,7 +220,7 @@ interface Broadcasts
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   review(...ResourceParameters<BroadcastResource>): BroadcastReview | Problem;
 
-  /** Read the delivery report: sent, skipped, failed, opened and clicked counts */
+  /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
   @action("report")
   @get
   @autoRoute

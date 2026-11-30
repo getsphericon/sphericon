@@ -29829,6 +29829,77 @@ func (s *RemoveTagStepType) UnmarshalText(data []byte) error {
 
 type RetentionDays int32
 
+// Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+// messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+// since, counts on neither side, and an Order in another currency in no sum. It is revenue per tracked
+// message, not per Contact: a Contact who received two messages counts twice.
+// Ref: #/components/schemas/RevenuePerRecipient
+type RevenuePerRecipient struct {
+	// The Reporting currency, null until the first order or an owner or admin sets it.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of
+	// the Reporting currency.
+	Amount int64 `json:"amount"`
+	// The messages that went out tracked and whose tracking was not withdrawn since, the denominator.
+	TrackedMessages int32 `json:"trackedMessages"`
+	// `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with
+	// no Reporting currency or no tracked message.
+	Value NilFloat64 `json:"value"`
+	// When the Attribution window of the last tracked message closes, with the window in force now: until
+	// then an Order can still be credited and the figure still accrues. Null when no message is tracked.
+	CreditClosesAt NilTimestamp `json:"creditClosesAt"`
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *RevenuePerRecipient) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetAmount returns the value of Amount.
+func (s *RevenuePerRecipient) GetAmount() int64 {
+	return s.Amount
+}
+
+// GetTrackedMessages returns the value of TrackedMessages.
+func (s *RevenuePerRecipient) GetTrackedMessages() int32 {
+	return s.TrackedMessages
+}
+
+// GetValue returns the value of Value.
+func (s *RevenuePerRecipient) GetValue() NilFloat64 {
+	return s.Value
+}
+
+// GetCreditClosesAt returns the value of CreditClosesAt.
+func (s *RevenuePerRecipient) GetCreditClosesAt() NilTimestamp {
+	return s.CreditClosesAt
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *RevenuePerRecipient) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *RevenuePerRecipient) SetAmount(val int64) {
+	s.Amount = val
+}
+
+// SetTrackedMessages sets the value of TrackedMessages.
+func (s *RevenuePerRecipient) SetTrackedMessages(val int32) {
+	s.TrackedMessages = val
+}
+
+// SetValue sets the value of Value.
+func (s *RevenuePerRecipient) SetValue(val NilFloat64) {
+	s.Value = val
+}
+
+// SetCreditClosesAt sets the value of CreditClosesAt.
+func (s *RevenuePerRecipient) SetCreditClosesAt(val NilTimestamp) {
+	s.CreditClosesAt = val
+}
+
 // A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient
 // (ADR 0132).
 // Ref: #/components/schemas/ReviewHost
@@ -36827,6 +36898,9 @@ type SiteBroadcastStats struct {
 	FailureRate float32 `json:"failureRate"`
 	// Orders credited to the Broadcast and their net revenue (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -36954,6 +37028,11 @@ func (s *SiteBroadcastStats) GetRevenue() MessageRevenue {
 	return s.Revenue
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteBroadcastStats) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetRecipientsTotal sets the value of RecipientsTotal.
 func (s *SiteBroadcastStats) SetRecipientsTotal(val int32) {
 	s.RecipientsTotal = val
@@ -37077,6 +37156,11 @@ func (s *SiteBroadcastStats) SetFailureRate(val float32) {
 // SetRevenue sets the value of Revenue.
 func (s *SiteBroadcastStats) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteBroadcastStats) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // Paginated response.

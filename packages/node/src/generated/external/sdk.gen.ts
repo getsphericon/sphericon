@@ -308,7 +308,7 @@ export const broadcastsCancel = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Read the delivery report: sent, skipped, failed, opened and clicked counts
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
  */
 export const broadcastsReport = <ThrowOnError extends boolean = false>(options: Options<BroadcastsReportData, ThrowOnError>): RequestResult<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

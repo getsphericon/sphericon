@@ -23995,6 +23995,24 @@ func (x *BroadcastFigureScopedCreate) SetNillableUntracked(v *int) *BroadcastFig
 
 const RoleOf_BroadcastFigureScopedCreate_SetNillableUntracked = RoleStep
 
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *BroadcastFigureScopedCreate) SetLastTrackedSentAt(v time.Time) *BroadcastFigureScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *BroadcastFigureScopedCreate) SetNillableLastTrackedSentAt(v *time.Time) *BroadcastFigureScopedCreate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetNillableLastTrackedSentAt = RoleStep
+
 // SetSkippedSuppressed sets the "skipped_suppressed" field.
 func (x *BroadcastFigureScopedCreate) SetSkippedSuppressed(v int) *BroadcastFigureScopedCreate {
 	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedSuppressed(v) })

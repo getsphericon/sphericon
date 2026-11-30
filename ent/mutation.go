@@ -23368,6 +23368,7 @@ type BroadcastFigureMutation struct {
 	addcaptured                        *int
 	untracked                          *int
 	adduntracked                       *int
+	last_tracked_sent_at               *time.Time
 	skipped_suppressed                 *int
 	addskipped_suppressed              *int
 	skipped_unsubscribed_everything    *int
@@ -24487,6 +24488,55 @@ func (m *BroadcastFigureMutation) ResetUntracked() {
 	m.adduntracked = nil
 }
 
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) SetLastTrackedSentAt(t time.Time) {
+	m.last_tracked_sent_at = &t
+}
+
+// LastTrackedSentAt returns the value of the "last_tracked_sent_at" field in the mutation.
+func (m *BroadcastFigureMutation) LastTrackedSentAt() (r time.Time, exists bool) {
+	v := m.last_tracked_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTrackedSentAt returns the old "last_tracked_sent_at" field's value of the BroadcastFigure entity.
+// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureMutation) OldLastTrackedSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTrackedSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTrackedSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTrackedSentAt: %w", err)
+	}
+	return oldValue.LastTrackedSentAt, nil
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) ClearLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	m.clearedFields[broadcastfigure.FieldLastTrackedSentAt] = struct{}{}
+}
+
+// LastTrackedSentAtCleared returns if the "last_tracked_sent_at" field was cleared in this mutation.
+func (m *BroadcastFigureMutation) LastTrackedSentAtCleared() bool {
+	_, ok := m.clearedFields[broadcastfigure.FieldLastTrackedSentAt]
+	return ok
+}
+
+// ResetLastTrackedSentAt resets all changes to the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) ResetLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	delete(m.clearedFields, broadcastfigure.FieldLastTrackedSentAt)
+}
+
 // SetSkippedSuppressed sets the "skipped_suppressed" field.
 func (m *BroadcastFigureMutation) SetSkippedSuppressed(i int) {
 	m.skipped_suppressed = &i
@@ -25184,7 +25234,7 @@ func (m *BroadcastFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastFigureMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 31)
 	if m.created_at != nil {
 		fields = append(fields, broadcastfigure.FieldCreatedAt)
 	}
@@ -25241,6 +25291,9 @@ func (m *BroadcastFigureMutation) Fields() []string {
 	}
 	if m.untracked != nil {
 		fields = append(fields, broadcastfigure.FieldUntracked)
+	}
+	if m.last_tracked_sent_at != nil {
+		fields = append(fields, broadcastfigure.FieldLastTrackedSentAt)
 	}
 	if m.skipped_suppressed != nil {
 		fields = append(fields, broadcastfigure.FieldSkippedSuppressed)
@@ -25321,6 +25374,8 @@ func (m *BroadcastFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Captured()
 	case broadcastfigure.FieldUntracked:
 		return m.Untracked()
+	case broadcastfigure.FieldLastTrackedSentAt:
+		return m.LastTrackedSentAt()
 	case broadcastfigure.FieldSkippedSuppressed:
 		return m.SkippedSuppressed()
 	case broadcastfigure.FieldSkippedUnsubscribedEverything:
@@ -25390,6 +25445,8 @@ func (m *BroadcastFigureMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCaptured(ctx)
 	case broadcastfigure.FieldUntracked:
 		return m.OldUntracked(ctx)
+	case broadcastfigure.FieldLastTrackedSentAt:
+		return m.OldLastTrackedSentAt(ctx)
 	case broadcastfigure.FieldSkippedSuppressed:
 		return m.OldSkippedSuppressed(ctx)
 	case broadcastfigure.FieldSkippedUnsubscribedEverything:
@@ -25553,6 +25610,13 @@ func (m *BroadcastFigureMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUntracked(v)
+		return nil
+	case broadcastfigure.FieldLastTrackedSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTrackedSentAt(v)
 		return nil
 	case broadcastfigure.FieldSkippedSuppressed:
 		v, ok := value.(int)
@@ -25964,6 +26028,9 @@ func (m *BroadcastFigureMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *BroadcastFigureMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(broadcastfigure.FieldLastTrackedSentAt) {
+		fields = append(fields, broadcastfigure.FieldLastTrackedSentAt)
+	}
 	if m.FieldCleared(broadcastfigure.FieldPrunedAt) {
 		fields = append(fields, broadcastfigure.FieldPrunedAt)
 	}
@@ -25981,6 +26048,9 @@ func (m *BroadcastFigureMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *BroadcastFigureMutation) ClearField(name string) error {
 	switch name {
+	case broadcastfigure.FieldLastTrackedSentAt:
+		m.ClearLastTrackedSentAt()
+		return nil
 	case broadcastfigure.FieldPrunedAt:
 		m.ClearPrunedAt()
 		return nil
@@ -26048,6 +26118,9 @@ func (m *BroadcastFigureMutation) ResetField(name string) error {
 		return nil
 	case broadcastfigure.FieldUntracked:
 		m.ResetUntracked()
+		return nil
+	case broadcastfigure.FieldLastTrackedSentAt:
+		m.ResetLastTrackedSentAt()
 		return nil
 	case broadcastfigure.FieldSkippedSuppressed:
 		m.ResetSkippedSuppressed()

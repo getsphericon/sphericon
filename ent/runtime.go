@@ -680,61 +680,61 @@ func init() {
 	// broadcastfigure.UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
 	broadcastfigure.UntrackedValidator = broadcastfigureDescUntracked.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedSuppressed is the schema descriptor for skipped_suppressed field.
-	broadcastfigureDescSkippedSuppressed := broadcastfigureFields[17].Descriptor()
+	broadcastfigureDescSkippedSuppressed := broadcastfigureFields[18].Descriptor()
 	// broadcastfigure.DefaultSkippedSuppressed holds the default value on creation for the skipped_suppressed field.
 	broadcastfigure.DefaultSkippedSuppressed = broadcastfigureDescSkippedSuppressed.Default.(int)
 	// broadcastfigure.SkippedSuppressedValidator is a validator for the "skipped_suppressed" field. It is called by the builders before save.
 	broadcastfigure.SkippedSuppressedValidator = broadcastfigureDescSkippedSuppressed.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedUnsubscribedEverything is the schema descriptor for skipped_unsubscribed_everything field.
-	broadcastfigureDescSkippedUnsubscribedEverything := broadcastfigureFields[18].Descriptor()
+	broadcastfigureDescSkippedUnsubscribedEverything := broadcastfigureFields[19].Descriptor()
 	// broadcastfigure.DefaultSkippedUnsubscribedEverything holds the default value on creation for the skipped_unsubscribed_everything field.
 	broadcastfigure.DefaultSkippedUnsubscribedEverything = broadcastfigureDescSkippedUnsubscribedEverything.Default.(int)
 	// broadcastfigure.SkippedUnsubscribedEverythingValidator is a validator for the "skipped_unsubscribed_everything" field. It is called by the builders before save.
 	broadcastfigure.SkippedUnsubscribedEverythingValidator = broadcastfigureDescSkippedUnsubscribedEverything.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedUnsubscribedSource is the schema descriptor for skipped_unsubscribed_source field.
-	broadcastfigureDescSkippedUnsubscribedSource := broadcastfigureFields[19].Descriptor()
+	broadcastfigureDescSkippedUnsubscribedSource := broadcastfigureFields[20].Descriptor()
 	// broadcastfigure.DefaultSkippedUnsubscribedSource holds the default value on creation for the skipped_unsubscribed_source field.
 	broadcastfigure.DefaultSkippedUnsubscribedSource = broadcastfigureDescSkippedUnsubscribedSource.Default.(int)
 	// broadcastfigure.SkippedUnsubscribedSourceValidator is a validator for the "skipped_unsubscribed_source" field. It is called by the builders before save.
 	broadcastfigure.SkippedUnsubscribedSourceValidator = broadcastfigureDescSkippedUnsubscribedSource.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedControlGroup is the schema descriptor for skipped_control_group field.
-	broadcastfigureDescSkippedControlGroup := broadcastfigureFields[20].Descriptor()
+	broadcastfigureDescSkippedControlGroup := broadcastfigureFields[21].Descriptor()
 	// broadcastfigure.DefaultSkippedControlGroup holds the default value on creation for the skipped_control_group field.
 	broadcastfigure.DefaultSkippedControlGroup = broadcastfigureDescSkippedControlGroup.Default.(int)
 	// broadcastfigure.SkippedControlGroupValidator is a validator for the "skipped_control_group" field. It is called by the builders before save.
 	broadcastfigure.SkippedControlGroupValidator = broadcastfigureDescSkippedControlGroup.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedUnconfirmed is the schema descriptor for skipped_unconfirmed field.
-	broadcastfigureDescSkippedUnconfirmed := broadcastfigureFields[21].Descriptor()
+	broadcastfigureDescSkippedUnconfirmed := broadcastfigureFields[22].Descriptor()
 	// broadcastfigure.DefaultSkippedUnconfirmed holds the default value on creation for the skipped_unconfirmed field.
 	broadcastfigure.DefaultSkippedUnconfirmed = broadcastfigureDescSkippedUnconfirmed.Default.(int)
 	// broadcastfigure.SkippedUnconfirmedValidator is a validator for the "skipped_unconfirmed" field. It is called by the builders before save.
 	broadcastfigure.SkippedUnconfirmedValidator = broadcastfigureDescSkippedUnconfirmed.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedNoDestination is the schema descriptor for skipped_no_destination field.
-	broadcastfigureDescSkippedNoDestination := broadcastfigureFields[22].Descriptor()
+	broadcastfigureDescSkippedNoDestination := broadcastfigureFields[23].Descriptor()
 	// broadcastfigure.DefaultSkippedNoDestination holds the default value on creation for the skipped_no_destination field.
 	broadcastfigure.DefaultSkippedNoDestination = broadcastfigureDescSkippedNoDestination.Default.(int)
 	// broadcastfigure.SkippedNoDestinationValidator is a validator for the "skipped_no_destination" field. It is called by the builders before save.
 	broadcastfigure.SkippedNoDestinationValidator = broadcastfigureDescSkippedNoDestination.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedContactErased is the schema descriptor for skipped_contact_erased field.
-	broadcastfigureDescSkippedContactErased := broadcastfigureFields[23].Descriptor()
+	broadcastfigureDescSkippedContactErased := broadcastfigureFields[24].Descriptor()
 	// broadcastfigure.DefaultSkippedContactErased holds the default value on creation for the skipped_contact_erased field.
 	broadcastfigure.DefaultSkippedContactErased = broadcastfigureDescSkippedContactErased.Default.(int)
 	// broadcastfigure.SkippedContactErasedValidator is a validator for the "skipped_contact_erased" field. It is called by the builders before save.
 	broadcastfigure.SkippedContactErasedValidator = broadcastfigureDescSkippedContactErased.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedNoLocalTime is the schema descriptor for skipped_no_local_time field.
-	broadcastfigureDescSkippedNoLocalTime := broadcastfigureFields[24].Descriptor()
+	broadcastfigureDescSkippedNoLocalTime := broadcastfigureFields[25].Descriptor()
 	// broadcastfigure.DefaultSkippedNoLocalTime holds the default value on creation for the skipped_no_local_time field.
 	broadcastfigure.DefaultSkippedNoLocalTime = broadcastfigureDescSkippedNoLocalTime.Default.(int)
 	// broadcastfigure.SkippedNoLocalTimeValidator is a validator for the "skipped_no_local_time" field. It is called by the builders before save.
 	broadcastfigure.SkippedNoLocalTimeValidator = broadcastfigureDescSkippedNoLocalTime.Validators[0].(func(int) error)
 	// broadcastfigureDescSkippedFrequencyCap is the schema descriptor for skipped_frequency_cap field.
-	broadcastfigureDescSkippedFrequencyCap := broadcastfigureFields[25].Descriptor()
+	broadcastfigureDescSkippedFrequencyCap := broadcastfigureFields[26].Descriptor()
 	// broadcastfigure.DefaultSkippedFrequencyCap holds the default value on creation for the skipped_frequency_cap field.
 	broadcastfigure.DefaultSkippedFrequencyCap = broadcastfigureDescSkippedFrequencyCap.Default.(int)
 	// broadcastfigure.SkippedFrequencyCapValidator is a validator for the "skipped_frequency_cap" field. It is called by the builders before save.
 	broadcastfigure.SkippedFrequencyCapValidator = broadcastfigureDescSkippedFrequencyCap.Validators[0].(func(int) error)
 	// broadcastfigureDescSingleZone is the schema descriptor for single_zone field.
-	broadcastfigureDescSingleZone := broadcastfigureFields[26].Descriptor()
+	broadcastfigureDescSingleZone := broadcastfigureFields[27].Descriptor()
 	// broadcastfigure.DefaultSingleZone holds the default value on creation for the single_zone field.
 	broadcastfigure.DefaultSingleZone = broadcastfigureDescSingleZone.Default.(int)
 	// broadcastfigure.SingleZoneValidator is a validator for the "single_zone" field. It is called by the builders before save.

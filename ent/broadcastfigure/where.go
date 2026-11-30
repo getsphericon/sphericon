@@ -150,6 +150,11 @@ func Untracked(v int) predicate.BroadcastFigure {
 	return predicate.BroadcastFigure(sql.FieldEQ(FieldUntracked, v))
 }
 
+// LastTrackedSentAt applies equality check predicate on the "last_tracked_sent_at" field. It's identical to LastTrackedSentAtEQ.
+func LastTrackedSentAt(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldEQ(FieldLastTrackedSentAt, v))
+}
+
 // SkippedSuppressed applies equality check predicate on the "skipped_suppressed" field. It's identical to SkippedSuppressedEQ.
 func SkippedSuppressed(v int) predicate.BroadcastFigure {
 	return predicate.BroadcastFigure(sql.FieldEQ(FieldSkippedSuppressed, v))
@@ -923,6 +928,56 @@ func UntrackedLT(v int) predicate.BroadcastFigure {
 // UntrackedLTE applies the LTE predicate on the "untracked" field.
 func UntrackedLTE(v int) predicate.BroadcastFigure {
 	return predicate.BroadcastFigure(sql.FieldLTE(FieldUntracked, v))
+}
+
+// LastTrackedSentAtEQ applies the EQ predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtEQ(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldEQ(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtNEQ applies the NEQ predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNEQ(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldNEQ(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtIn applies the In predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtIn(vs ...time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldIn(FieldLastTrackedSentAt, vs...))
+}
+
+// LastTrackedSentAtNotIn applies the NotIn predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNotIn(vs ...time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldNotIn(FieldLastTrackedSentAt, vs...))
+}
+
+// LastTrackedSentAtGT applies the GT predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtGT(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldGT(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtGTE applies the GTE predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtGTE(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldGTE(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtLT applies the LT predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtLT(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldLT(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtLTE applies the LTE predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtLTE(v time.Time) predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldLTE(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtIsNil applies the IsNil predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtIsNil() predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldIsNull(FieldLastTrackedSentAt))
+}
+
+// LastTrackedSentAtNotNil applies the NotNil predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNotNil() predicate.BroadcastFigure {
+	return predicate.BroadcastFigure(sql.FieldNotNull(FieldLastTrackedSentAt))
 }
 
 // SkippedSuppressedEQ applies the EQ predicate on the "skipped_suppressed" field.
