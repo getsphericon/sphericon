@@ -399,11 +399,6 @@ func WorkspacesWorkspaceIdSettingsTeam(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsTeamInvitations is the link of the app's page /workspaces/$workspaceId/settings/team/invitations.
-func WorkspacesWorkspaceIdSettingsTeamInvitations(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team/invitations").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdSettingsTracking is the link of the app's page /workspaces/$workspaceId/settings/tracking.
 func WorkspacesWorkspaceIdSettingsTracking(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/tracking").Link(workspaceId)
