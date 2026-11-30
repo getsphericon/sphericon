@@ -157,7 +157,8 @@ test('the template picker is hidden when the workspace has no templates', async 
   const screen = await openEmailEditor()
 
   await expect.element(screen.getByLabelText(/^Subject/)).toBeInTheDocument()
-  expect(screen.getByText('Start from template').elements()).toHaveLength(0)
+  const startFromTemplateMessage = screen.getByText('Start from template').elements()
+  expect(startFromTemplateMessage).toEqual([])
 })
 
 // No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
@@ -170,7 +171,8 @@ test('without a Send cap nothing is warned about and the audience is not counted
   await expect
     .element(screen.getByRole('combobox', { name: /^Audience/ }))
     .toHaveValue('All contacts')
-  expect(screen.getByText(/Send cap/).elements()).toHaveLength(0)
+  const sendCapMessage = screen.getByText(/Send cap/).elements()
+  expect(sendCapMessage).toEqual([])
 })
 
 // Nothing is counted before an audience is chosen; all contacts are counted with no condition, and
@@ -208,7 +210,11 @@ test('the Send cap warning does not stop the Broadcast from being saved', async 
   await screen.getByLabelText(/^Name/).fill('Launch')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toHaveLength(1)
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { name: 'Launch', segmentId: null, content: expect.objectContaining({ channel: 'email' }) },
+    ])
 })
 
 const TELEGRAM_INTEGRATION = {
@@ -362,7 +368,8 @@ test('SMS is not offered without an SMS integration', async () => {
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
 
   await expect.element(screen.getByRole('radio', { name: 'Telegram' })).toBeInTheDocument()
-  expect(screen.getByRole('radio', { name: 'SMS' }).elements()).toHaveLength(0)
+  const smsRadio = screen.getByRole('radio', { name: 'SMS' }).elements()
+  expect(smsRadio).toEqual([])
 })
 
 test('an SMS broadcast is written as a plain text and saved under its Channel', async () => {

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
+import { useState } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -37,6 +38,11 @@ function ListProbe() {
   return null
 }
 
+function CreateContact() {
+  const [opened, setOpened] = useState(true)
+  return <ContactCreateModal opened={opened} onClose={() => setOpened(false)} />
+}
+
 test('creating a contact sends the filled keys and its tags, refreshes the list and closes the modal', async () => {
   const bodies: unknown[] = []
   let listFetches = 0
@@ -54,11 +60,10 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     }),
   )
 
-  const onClose = vi.fn<() => void>()
   const { screen } = await renderWithRouter(
     <>
       <ListProbe />
-      <ContactCreateModal opened onClose={onClose} />
+      <CreateContact />
     </>,
     CREATE_ROUTE,
   )
@@ -74,7 +79,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     .toEqual([{ email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => onClose).toHaveBeenCalledOnce()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 test('picking a country sends its code', async () => {

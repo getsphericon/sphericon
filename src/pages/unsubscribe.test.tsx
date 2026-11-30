@@ -36,7 +36,8 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
     .toBeInTheDocument()
   expect(router.state.location.pathname).toBe(doneRoute.to)
   expect(router.state.location.search).toEqual({ all: 'https://app.example/e/u/everything' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   expect(calls).toEqual(['performed tok-1'])
 })
 

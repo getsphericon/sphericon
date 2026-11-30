@@ -91,9 +91,8 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies.length).toBe(1)
   // A new segment starts as the empty rule group, which matches every contact.
-  expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
   await expect.poll(() => listFetches).toBe(2)
   await expect
@@ -338,7 +337,8 @@ test('an archived segment opens its page instead of the form', async () => {
       routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
         .initialPath,
     )
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

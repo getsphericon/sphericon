@@ -70,7 +70,8 @@ test('picking a System event by its name puts its action in the URL, on the firs
     .poll(() => router.state.location.search)
     .toEqual({ range: '30d', action: 'email.opened' })
   expect(router.state.location.pathname).toBe(mount.initialPath)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('the page in the URL is the page of the feed requested', async () => {

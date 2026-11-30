@@ -19,7 +19,8 @@ test('loading the saved version over unsaved edits asks first, in the leave dial
   await expect.element(screen.getByText('Your changes are not saved.')).toBeInTheDocument()
   expect(onLoad).not.toHaveBeenCalled()
   await screen.getByRole('dialog').getByRole('button', { name: 'Load the saved version' }).click()
-  expect(onLoad).toHaveBeenCalledOnce()
+  const calls = onLoad.mock.calls
+  expect(calls).toEqual([[]])
 })
 
 test('loading the saved version with nothing unsaved asks nothing', async () => {
@@ -35,5 +36,6 @@ test('loading the saved version with nothing unsaved asks nothing', async () => 
 
   await screen.getByRole('button', { name: 'Load the saved version' }).click()
 
-  expect(onLoad).toHaveBeenCalledOnce()
+  const calls = onLoad.mock.calls
+  expect(calls).toEqual([[]])
 })

@@ -41,7 +41,6 @@ test('leaves config to the _omq queue when the script has no key', async () => {
   await runIife(document.createElement('script'))
   await runIife(null)
 
-  expect(initTracking).toHaveBeenCalledTimes(2)
-  expect(initTracking).toHaveBeenNthCalledWith(1, undefined)
-  expect(initTracking).toHaveBeenNthCalledWith(2, undefined)
+  const calls = initTracking.mock.calls
+  expect(calls).toEqual([[undefined], [undefined]])
 })

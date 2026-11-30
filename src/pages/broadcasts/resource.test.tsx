@@ -497,7 +497,8 @@ test('the Integration a broadcast sends through is chosen among the email ones a
   const picker = screen.getByRole('combobox', { name: 'Send through' })
   await expect.element(picker).toHaveValue('Workspace default')
   await picker.click()
-  expect(screen.getByRole('option', { name: 'SMS gateway' }).elements()).toHaveLength(0)
+  const smsGatewayOption = screen.getByRole('option', { name: 'SMS gateway' }).elements()
+  expect(smsGatewayOption).toEqual([])
   await screen.getByRole('option', { name: 'Postmark' }).click()
   await screen.getByRole('combobox', { name: /^Audience/ }).click()
   await screen.getByRole('option', { name: 'All contacts' }).click()
@@ -574,7 +575,8 @@ test('an archived broadcast opens its report instead of the form', async () => {
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 
@@ -673,7 +675,9 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   expect(previews).toEqual([{ channel: 'email' }])
   expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toHaveLength(1)
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
 })
 
 // A Broadcast to a Segment through a chosen Integration is counted by the Segment's Condition as it
@@ -873,8 +877,10 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
-  expect(screen.getByLabelText('Send a test to').elements()).toHaveLength(0)
-  expect(screen.getByRole('button', { name: 'Send test' }).elements()).toHaveLength(0)
+  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
+  expect(sendATestToControl).toEqual([])
+  const sendTestButton = screen.getByRole('button', { name: 'Send test' }).elements()
+  expect(sendTestButton).toEqual([])
 })
 
 // An SMS Broadcast is tested on a phone number the author types (ADR 0080), then scheduled.
@@ -895,7 +901,8 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
 
   await expect.element(screen.getByText('Test text sent')).toBeInTheDocument()
   expect(bodies).toEqual([{ phone: '+1 415 555 0100' }])
-  expect(screen.getByLabelText('Send a test to').elements()).toHaveLength(0)
+  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
+  expect(sendATestToControl).toEqual([])
   await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
 
   await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
@@ -958,7 +965,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toHaveLength(1)
+  expect(bodies).toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
@@ -1046,7 +1053,9 @@ test('scheduling shows the review beside the count, a new host marked, and still
   expect(bodies).toEqual([])
 
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toHaveLength(1)
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
 })
 
 // A Connection whose client declared no host says so, and a link whose host a merge tag decides

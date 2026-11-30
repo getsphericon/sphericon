@@ -104,7 +104,8 @@ test('the archived control opens the archived view through the URL', async () =>
   await screen.getByText('Archived', { exact: true }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ archived: true })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 // An archived segment is read-only until it is restored: its menu offers no Edit.

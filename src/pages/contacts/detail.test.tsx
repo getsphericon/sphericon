@@ -234,7 +234,6 @@ test('the machine events switch puts the choice in the URL', async () => {
 
   await expect.poll(() => router.state.location.search).toEqual({ machine: true })
   expect(router.state.location.pathname).toBe(EVENTS_ROUTE.initialPath)
-  expect(router.history.length).toBe(2)
   router.history.back()
   await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
   router.history.forward()

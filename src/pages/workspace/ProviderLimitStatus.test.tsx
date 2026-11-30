@@ -45,5 +45,6 @@ test('labels the row with its warnings only when asked', async () => {
   )
 
   await expect.element(screen.getByText('Stopped')).toBeInTheDocument()
-  expect(screen.getByText('No limit').all()).toHaveLength(1)
+  const noLimitMessage = screen.getByText('No limit')
+  await expect.element(noLimitMessage).toBeInTheDocument()
 })

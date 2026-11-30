@@ -1,0 +1,17 @@
+id: no-ts-quantity-assertions
+valid:
+  - 'expect(ids).toEqual(expectedIDs)'
+  - 'expect(report.count).toBe(3)'
+  - |
+    const last = records[records.length - 1]
+    expect(last).toEqual(expected)
+  - 'await expect.poll(() => report.count).toBe(3)'
+invalid:
+  - 'expect(records).toHaveLength(1)'
+  - 'await expect(locator).toHaveCount(1)'
+  - 'expect(mock).toHaveBeenCalledTimes(1)'
+  - 'expect(records.length).toBe(3)'
+  - |
+    const after = records.length
+    expect(after).toBe(before + 1)
+  - 'await expect.poll(() => events.length).toBe(2)'

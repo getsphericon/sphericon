@@ -29,6 +29,7 @@ test('choosing a window keeps the report and puts the window in the URL', async 
 
   await expect.poll(() => router.state.location.search).toEqual({ range: '90d' })
   expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
-  // One entry pushed on top of the one the layout was opened on.
-  expect(router.history.length).toBe(2)
+  router.history.back()
+  await expect.poll(() => router.state.location.search).toEqual({ range: '30d' })
+  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
 })

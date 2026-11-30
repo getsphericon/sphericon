@@ -63,16 +63,19 @@ test('editing an http action keeps its id and sends no URL or header value it wa
   await screen.getByLabelText('Request body').fill('{"text":"edited"}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    actions: [
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
       {
-        type: 'http',
-        id: '01J00000000000000000000001',
-        body: '{"text":"edited"}',
-        headers: [{ name: 'Authorization' }],
+        actions: [
+          {
+            type: 'http',
+            id: '01J00000000000000000000001',
+            body: '{"text":"edited"}',
+            headers: [{ name: 'Authorization' }],
+          },
+        ],
       },
-    ],
-  })
+    ])
   expect(JSON.stringify(bodies[0])).not.toMatch(/"(url|secret)":"[^"]/)
 })

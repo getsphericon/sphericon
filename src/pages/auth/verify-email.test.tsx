@@ -38,7 +38,8 @@ test('sends the token alone, once under StrictMode too, and opens the workspace 
   )
 
   await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   expect(bodies).toEqual([{ token: 'tok-v' }])
   await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
 })
@@ -60,7 +61,8 @@ test('asks for a password when the link is not in the Sign-up browser and resend
   await fillAndSubmit(screen, 's3cret-pass')
 
   await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v', password: 's3cret-pass' }])
 })
 
@@ -124,6 +126,7 @@ test('offers a retry that sends the token again after a server failure', async (
   await screen.getByRole('button', { name: 'Try again' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   expect(calls).toBe(2)
 })

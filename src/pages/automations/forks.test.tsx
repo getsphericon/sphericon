@@ -187,9 +187,15 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   await expect.element(screen.getByText('Total: 80%')).toBeVisible()
   await save(screen)
 
-  await expect.element(screen.getByText('The weights sum to 80%, not 100%').first()).toBeVisible()
   // On the Split's node, and in its panel.
-  expect(screen.getByText('The weights sum to 80%, not 100%').elements()).toHaveLength(2)
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 80%, not 100%'))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('region', { name: 'Split' }).getByText('The weights sum to 80%, not 100%'),
+    )
+    .toBeVisible()
   await screen.getByRole('textbox', { name: 'Path 2 weight' }).fill('70')
   await save(screen)
   await expect.poll(saved).toEqual([
@@ -290,8 +296,26 @@ test('"Save mine over it" does not send a Split whose weights miss 100, opening 
   await screen.getByRole('button', { name: 'Save mine over it' }).click()
 
   await expect.element(screen.getByRole('region', { name: 'Split' })).toBeVisible()
-  expect(screen.getByText('The weights sum to 90%, not 100%').elements()).toHaveLength(2)
-  expect(sent()).toHaveLength(1)
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 90%, not 100%'))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('region', { name: 'Split' }).getByText('The weights sum to 90%, not 100%'),
+    )
+    .toBeVisible()
+  const requests = sent()
+  expect(requests).toEqual([
+    [
+      {
+        ...split,
+        paths: [
+          { id: stepId(21), weight: 40, steps: [] },
+          { id: stepId(22), weight: 60, steps: [] },
+        ],
+      },
+    ],
+  ])
 })
 
 test('an open test added to a Condition adds the unknown path', async () => {

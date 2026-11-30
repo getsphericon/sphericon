@@ -26,5 +26,6 @@ test('shows the title alone when the error says nothing and there is no fallback
   )
 
   await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
-  expect(screen.getByText('Failed to load activity').elements()).toHaveLength(1)
+  const failedToLoadActivityMessage = screen.getByText('Failed to load activity')
+  await expect.element(failedToLoadActivityMessage).toBeInTheDocument()
 })

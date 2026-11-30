@@ -231,7 +231,8 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
 
   // The Channel replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => channels).toEqual([null, 'email'])
 })
 
@@ -275,7 +276,8 @@ test('the list filters by status through the URL', async () => {
 
   // The status replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => statuses).toEqual([['sending'], ['cancelled']])
 })
 

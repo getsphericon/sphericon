@@ -133,17 +133,20 @@ test('switching an action to a URL call shows its fields and saves the headers k
   await screen.getByLabelText('Request body').fill('{"a":1}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    actions: [
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
       {
-        type: 'http',
-        url: 'https://hooks.example.com/a',
-        headers: [{ name: 'X-One', value: '1' }],
-        body: '{"a":1}',
+        actions: [
+          {
+            type: 'http',
+            url: 'https://hooks.example.com/a',
+            headers: [{ name: 'X-One', value: '1' }],
+            body: '{"a":1}',
+          },
+        ],
       },
-    ],
-  })
+    ])
 })
 
 test('the add header button disappears at the limit of five headers', async () => {

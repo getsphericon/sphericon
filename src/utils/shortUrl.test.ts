@@ -16,9 +16,7 @@ test('a long link is cut with an ellipsis to the length given', () => {
     'https://hexlet.io/courses/python/lessons/loops-and-conditions?utm=mail',
     30,
   )
-  expect(short).toHaveLength(30)
-  expect(short.endsWith('…')).toBe(true)
-  expect(short.startsWith('hexlet.io/courses/python')).toBe(true)
+  expect(short).toBe('hexlet.io/courses/python/less…')
 })
 
 test('a link that fits is not cut', () => {

@@ -1,0 +1,55 @@
+id: no-ts-quantity-assertions
+language: Tsx
+severity: error
+message: Select the expected entities or calls and assert their identity, contents or arguments.
+files:
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - '**/*.spec.ts'
+  - '**/*.spec.tsx'
+utils:
+  quantity:
+    any:
+      - pattern: $ITEMS.length
+      - pattern: $ITEMS.size
+      - pattern: $LOCATOR.count()
+rule:
+  any:
+    - kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: '^(toHaveLength|toHaveCount|toHaveBeenCalledTimes|toBeCalledTimes|toHaveBeenCalledOnce)$'
+    - matches: quantity
+      inside:
+        stopBy:
+          any:
+            - kind: subscript_expression
+            - kind: arrow_function
+            - kind: call_expression
+        pattern: expect($$$ARGS)
+    - pattern: expect.poll(() => $VALUE)
+      has:
+        stopBy: end
+        kind: arrow_function
+        has:
+          field: body
+          matches: quantity
+    - all:
+        - kind: lexical_declaration
+          has:
+            kind: variable_declarator
+            all:
+              - has:
+                  field: name
+                  pattern: $N
+              - has:
+                  field: value
+                  matches: quantity
+        - precedes:
+            stopBy: end
+            has:
+              stopBy: end
+              pattern: expect($N)

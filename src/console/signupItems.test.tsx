@@ -161,7 +161,15 @@ test('an item is checked against the contract before it is sent', async () => {
   await screen.getByLabelText('Title').fill('   ')
   await userEvent.keyboard('{Enter}')
 
-  await expect.poll(() => screen.getByText('This field is required').elements().length).toBe(3)
+  await Promise.all(
+    [
+      screen.getByRole('textbox', { name: 'Key' }),
+      screen.getByRole('textbox', { name: 'Title' }),
+      screen.getByRole('combobox', { name: 'Kind' }),
+    ].map(async (field) => {
+      await expect.element(field).toHaveAccessibleDescription(/This field is required/)
+    }),
+  )
   await screen.getByLabelText('Key').fill('Not A Key')
   await userEvent.keyboard('{Enter}')
   await expect.element(screen.getByText(/match pattern/)).toBeInTheDocument()
