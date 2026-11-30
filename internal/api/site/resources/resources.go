@@ -422,6 +422,15 @@ type Converter interface {
 	// goverter:ignore Unsent
 	// goverter:map . Content | broadcastContent
 	BroadcastToResource(source *ent.Broadcast) siteapi.SiteBroadcastResource
+	// The detail carries Get's progress and draft warnings. Only the corresponding
+	// write answers Recipients or Unsent.
+	// goverter:ignore Stats Progress Warnings Recipients Unsent
+	// goverter:map . Content | broadcastContent
+	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
+	// goverter:ignore MachineOpenedCount EventsRetentionDays
+	// goverter:skipCopySameType
+	BroadcastDetailStatsToResource(source siteapi.SiteBroadcastStats) siteapi.SiteBroadcastDetailStats
+	MachineOpenedCount(source *int) siteapi.NilOpenCount
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.

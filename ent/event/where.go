@@ -120,6 +120,11 @@ func Machine(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldMachine, v))
 }
 
+// BroadcastTrackingExcluded applies equality check predicate on the "broadcast_tracking_excluded" field. It's identical to BroadcastTrackingExcludedEQ.
+func BroadcastTrackingExcluded(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldBroadcastTrackingExcluded, v))
+}
+
 // Captured applies equality check predicate on the "captured" field. It's identical to CapturedEQ.
 func Captured(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCaptured, v))
@@ -828,6 +833,16 @@ func MachineEQ(v bool) predicate.Event {
 // MachineNEQ applies the NEQ predicate on the "machine" field.
 func MachineNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldMachine, v))
+}
+
+// BroadcastTrackingExcludedEQ applies the EQ predicate on the "broadcast_tracking_excluded" field.
+func BroadcastTrackingExcludedEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldBroadcastTrackingExcluded, v))
+}
+
+// BroadcastTrackingExcludedNEQ applies the NEQ predicate on the "broadcast_tracking_excluded" field.
+func BroadcastTrackingExcludedNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldBroadcastTrackingExcluded, v))
 }
 
 // CapturedEQ applies the EQ predicate on the "captured" field.

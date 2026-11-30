@@ -198,6 +198,20 @@ func (_c *EventCreate) SetNillableMachine(v *bool) *EventCreate {
 	return _c
 }
 
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (_c *EventCreate) SetBroadcastTrackingExcluded(v bool) *EventCreate {
+	_c.mutation.SetBroadcastTrackingExcluded(v)
+	return _c
+}
+
+// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
+func (_c *EventCreate) SetNillableBroadcastTrackingExcluded(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetBroadcastTrackingExcluded(*v)
+	}
+	return _c
+}
+
 // SetCaptured sets the "captured" field.
 func (_c *EventCreate) SetCaptured(v bool) *EventCreate {
 	_c.mutation.SetCaptured(v)
@@ -359,6 +373,10 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultMachine
 		_c.mutation.SetMachine(v)
 	}
+	if _, ok := _c.mutation.BroadcastTrackingExcluded(); !ok {
+		v := event.DefaultBroadcastTrackingExcluded
+		_c.mutation.SetBroadcastTrackingExcluded(v)
+	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		v := event.DefaultCaptured
 		_c.mutation.SetCaptured(v)
@@ -397,6 +415,9 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.Machine(); !ok {
 		return &ValidationError{Name: "machine", err: errors.New(`ent: missing required field "Event.machine"`)}
+	}
+	if _, ok := _c.mutation.BroadcastTrackingExcluded(); !ok {
+		return &ValidationError{Name: "broadcast_tracking_excluded", err: errors.New(`ent: missing required field "Event.broadcast_tracking_excluded"`)}
 	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		return &ValidationError{Name: "captured", err: errors.New(`ent: missing required field "Event.captured"`)}
@@ -490,6 +511,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Machine(); ok {
 		_spec.SetField(event.FieldMachine, field.TypeBool, value)
 		_node.Machine = value
+	}
+	if value, ok := _c.mutation.BroadcastTrackingExcluded(); ok {
+		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
+		_node.BroadcastTrackingExcluded = value
 	}
 	if value, ok := _c.mutation.Captured(); ok {
 		_spec.SetField(event.FieldCaptured, field.TypeBool, value)
@@ -774,6 +799,18 @@ func (u *EventUpsert) UpdateProperties() *EventUpsert {
 // ClearProperties clears the value of the "properties" field.
 func (u *EventUpsert) ClearProperties() *EventUpsert {
 	u.SetNull(event.FieldProperties)
+	return u
+}
+
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (u *EventUpsert) SetBroadcastTrackingExcluded(v bool) *EventUpsert {
+	u.Set(event.FieldBroadcastTrackingExcluded, v)
+	return u
+}
+
+// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
+func (u *EventUpsert) UpdateBroadcastTrackingExcluded() *EventUpsert {
+	u.SetExcluded(event.FieldBroadcastTrackingExcluded)
 	return u
 }
 
@@ -1075,6 +1112,20 @@ func (u *EventUpsertOne) UpdateProperties() *EventUpsertOne {
 func (u *EventUpsertOne) ClearProperties() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearProperties()
+	})
+}
+
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (u *EventUpsertOne) SetBroadcastTrackingExcluded(v bool) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetBroadcastTrackingExcluded(v)
+	})
+}
+
+// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateBroadcastTrackingExcluded() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateBroadcastTrackingExcluded()
 	})
 }
 
@@ -1551,6 +1602,20 @@ func (u *EventUpsertBulk) UpdateProperties() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearProperties() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearProperties()
+	})
+}
+
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (u *EventUpsertBulk) SetBroadcastTrackingExcluded(v bool) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetBroadcastTrackingExcluded(v)
+	})
+}
+
+// UpdateBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateBroadcastTrackingExcluded() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateBroadcastTrackingExcluded()
 	})
 }
 

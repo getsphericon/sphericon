@@ -95,11 +95,13 @@ func (Event) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// An open or click made by software (ADR 0053, GLOSSARY: Machine engagement): in the log,
-		// in no count.
+		// counted only in machine open figures.
 		field.Bool("machine").
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// An untracked message whose machine opens stay outside its Broadcast report after message retention.
+		field.Bool("broadcast_tracking_excluded").Annotations(Attribute(reasonFact)).Default(false),
 		// About a send through a sender that delivers nowhere outside (a Test inbox): captured,
 		// not delivered, so it moves no deliverability rate.
 		field.Bool("captured").

@@ -41,6 +41,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	assert.Equal(t, "Edited", testhelper.ExternalTelegramOf(read).Text)
 	figures := report
 	assert.True(t, figures.OpenedCount.Null)
+	assert.True(t, figures.MachineOpenedCount.Null)
 	assert.True(t, figures.DeliveredCount.Null)
 	assert.True(t, figures.OpenRate.Null)
 	assert.Zero(t, figures.PendingCount)

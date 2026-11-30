@@ -42,6 +42,8 @@ const (
 	FieldEmailRunAt = "email_run_at"
 	// FieldMachine holds the string denoting the machine field in the database.
 	FieldMachine = "machine"
+	// FieldBroadcastTrackingExcluded holds the string denoting the broadcast_tracking_excluded field in the database.
+	FieldBroadcastTrackingExcluded = "broadcast_tracking_excluded"
 	// FieldCaptured holds the string denoting the captured field in the database.
 	FieldCaptured = "captured"
 	// FieldBroadcastID holds the string denoting the broadcast_id field in the database.
@@ -111,6 +113,7 @@ var Columns = []string{
 	FieldOccurredAt,
 	FieldEmailRunAt,
 	FieldMachine,
+	FieldBroadcastTrackingExcluded,
 	FieldCaptured,
 	FieldBroadcastID,
 	FieldAutomationID,
@@ -142,6 +145,8 @@ var (
 	DefaultOccurredAt func() time.Time
 	// DefaultMachine holds the default value on creation for the "machine" field.
 	DefaultMachine bool
+	// DefaultBroadcastTrackingExcluded holds the default value on creation for the "broadcast_tracking_excluded" field.
+	DefaultBroadcastTrackingExcluded bool
 	// DefaultCaptured holds the default value on creation for the "captured" field.
 	DefaultCaptured bool
 	// DefaultBackfill holds the default value on creation for the "backfill" field.
@@ -221,6 +226,11 @@ func ByEmailRunAt(opts ...sql.OrderTermOption) OrderOption {
 // ByMachine orders the results by the machine field.
 func ByMachine(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMachine, opts...).ToFunc()
+}
+
+// ByBroadcastTrackingExcluded orders the results by the broadcast_tracking_excluded field.
+func ByBroadcastTrackingExcluded(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBroadcastTrackingExcluded, opts...).ToFunc()
 }
 
 // ByCaptured orders the results by the captured field.

@@ -112,7 +112,7 @@ export interface ResourceDescription<
   // { path: { workspaceId } } (create) or { path: { workspaceId, id } } (get, update).
   getOptions: (options: {
     path: { workspaceId: string; id: string }
-  }) => UseSuspenseQueryOptions<TResource, TError, TResource, TGetKey>
+  }) => Pick<UseSuspenseQueryOptions<TResource, TError, TResource, TGetKey>, 'queryKey' | 'queryFn'>
   createMutation: () => UseMutationOptions<
     TCreated,
     TError,

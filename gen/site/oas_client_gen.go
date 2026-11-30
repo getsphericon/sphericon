@@ -438,7 +438,7 @@ type Invoker interface {
 	// Get a resource by ID for the site UI.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastDetail, error)
 	// SiteBroadcastsList invokes SiteBroadcasts_list operation.
 	//
 	// List resources for the site UI.
@@ -9355,12 +9355,12 @@ func (c *Client) sendSiteBroadcastsCreate(ctx context.Context, request *CreateBr
 // Get a resource by ID for the site UI.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}
-func (c *Client) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastResource, error) {
+func (c *Client) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastDetail, error) {
 	res, err := c.sendSiteBroadcastsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (res *SiteBroadcastResource, err error) {
+func (c *Client) sendSiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (res *SiteBroadcastDetail, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),

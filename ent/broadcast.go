@@ -73,6 +73,8 @@ type Broadcast struct {
 	Status broadcast.Status `json:"status,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+	// SendingStartedAt holds the value of the "sending_started_at" field.
+	SendingStartedAt *time.Time `json:"sending_started_at,omitempty"`
 	// SentAt holds the value of the "sent_at" field.
 	SentAt *time.Time `json:"sent_at,omitempty"`
 	// FailedAt holds the value of the "failed_at" field.
@@ -170,7 +172,7 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldEditorVersion, broadcast.FieldStatus, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -354,6 +356,13 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ScheduledAt = new(time.Time)
 				*_m.ScheduledAt = value.Time
+			}
+		case broadcast.FieldSendingStartedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field sending_started_at", values[i])
+			} else if value.Valid {
+				_m.SendingStartedAt = new(time.Time)
+				*_m.SendingStartedAt = value.Time
 			}
 		case broadcast.FieldSentAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -544,6 +553,11 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.ScheduledAt; v != nil {
 		builder.WriteString("scheduled_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SendingStartedAt; v != nil {
+		builder.WriteString("sending_started_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

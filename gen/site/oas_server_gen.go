@@ -416,7 +416,7 @@ type Handler interface {
 	// Get a resource by ID for the site UI.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastDetail, error)
 	// SiteBroadcastsList implements SiteBroadcasts_list operation.
 	//
 	// List resources for the site UI.

@@ -139,6 +139,10 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its status by its machine")).
 			Optional().
 			Nillable(),
+		field.Time("sending_started_at").
+			Annotations(Attribute(reasonWithStatus)).
+			Optional().
+			Nillable(),
 		field.Time("sent_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().

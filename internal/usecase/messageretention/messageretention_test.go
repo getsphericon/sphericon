@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
@@ -16,10 +17,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -288,4 +291,35 @@ func TestAFrozenBroadcastKeepsItsUntrackedCount(t *testing.T) {
 	assert.Equal(t, 2, mix.Untracked)
 	assert.Equal(t, 1, mix.Opened)
 	assert.Equal(t, 1, mix.Clicked)
+}
+
+func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testing.T) {
+	const retention = 4 * time.Hour
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	ctx := t.Context()
+	b := testhelper.Module[*broadcasts.Module](env)
+	scope := env.DB.Scoped(fixtures.UmbrellaID)
+	for _, id := range []int64{fixtures.OutboundMessageUmbrellaTrackedID, fixtures.OutboundMessageUmbrellaWithdrawnID, fixtures.OutboundMessageUmbrellaUntrackedID} {
+		require.NoError(t, env.Bus.Publish(ctx, &events.EmailEngagement{Action: systemevent.EmailOpened, Machine: true, WorkspaceID: fixtures.UmbrellaID, BroadcastID: fixtures.BroadcastUmbrellaTrackingMixID, OutboundMessageID: id}))
+	}
+	start := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageUmbrellaTrackedID).CreatedAt
+	read := func() broadcasts.Report {
+		t.Helper()
+		r, err := b.Report(ctx, scope, fixtures.BroadcastUmbrellaTrackingMixID)
+		require.NoError(t, err)
+		return r
+	}
+	clock.Set(start.Add(retention))
+	assert.Equal(t, new(1), read().MachineOpenedCount)
+	clock.Advance(time.Second)
+	assert.Nil(t, read().MachineOpenedCount, "past the horizon while the message rows still exist")
+	clock.Set(start.Add(retention))
+	_, err := retentionAt(env, time.Hour, 1, clock.Now()).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
+	require.NoError(t, err)
+	r := read()
+	assert.Equal(t, new(1), r.MachineOpenedCount, "pruning keeps withdrawn and untracked messages outside the count")
+	assert.Equal(t, 2, r.Untracked)
+	clock.Advance(time.Second)
+	assert.Nil(t, read().MachineOpenedCount, "the frozen Broadcast keeps its original horizon")
 }

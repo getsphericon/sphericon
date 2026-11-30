@@ -29,6 +29,8 @@ const STATS = {
   pendingCount: 0,
   cancelledCount: 0,
   openedCount: openFigure(80),
+  machineOpenedCount: openFigure(17),
+  eventsRetentionDays: 15,
   clickedCount: 20,
   untrackedCount: 12,
   unsubscribedCount: 3,
@@ -65,6 +67,8 @@ test('renders the broadcast header, counters and rates', async () => {
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText('Read this')).toBeInTheDocument()
   await expect.element(screen.getByText('Sent', { exact: true }).first()).toBeInTheDocument()
@@ -357,4 +361,16 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
   for (const absent of ['Opened', 'Bounced', 'Complained', 'Open rate', 'Delivery rate']) {
     expect(screen.getByText(absent, { exact: true }).elements()).toHaveLength(0)
   }
+})
+
+test('explains the unavailable machine count past Event retention', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({ ...BROADCAST, stats: { ...STATS, machineOpenedCount: null } }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })

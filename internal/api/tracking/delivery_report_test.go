@@ -26,7 +26,7 @@ func pruneAllAnalytical(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 }
 
-func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastStats {
+func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastDetailStats {
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{

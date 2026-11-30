@@ -23,13 +23,13 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := int64(fixtures.BroadcastSendingID)
-	getOf := func(id int64) siteapi.SiteBroadcastResource {
+	getOf := func(id int64) siteapi.SiteBroadcastDetail {
 		got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 		require.NoError(t, err)
 		res := got
 		return *res
 	}
-	get := func() siteapi.SiteBroadcastResource { return getOf(id) }
+	get := func() siteapi.SiteBroadcastDetail { return getOf(id) }
 
 	assert.True(t, getOf(fixtures.BroadcastDraftID).Progress.IsNull(), "a draft has no progress")
 

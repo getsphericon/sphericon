@@ -8622,6 +8622,8 @@
           "pendingCount",
           "cancelledCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "unsubscribedCount",
@@ -8710,6 +8712,21 @@
             ],
             "nullable": true,
             "description": "Tracked messages that were opened; null on a Channel that cannot tell"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens or Events from the start of sending may have expired."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
           },
           "clickedCount": {
             "type": "integer",

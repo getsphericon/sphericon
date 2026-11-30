@@ -22,12 +22,13 @@ import (
 // the Broadcast would take at that moment (ADR 0149), and the one Cancel returns the Recipients it
 // left unsent (ADR 0150).
 type View struct {
-	Broadcast  *ent.Broadcast
-	Stats      Stats
-	Progress   *Progress
-	Warnings   []emailrender.Finding
-	Recipients *int
-	Unsent     *int
+	MachineOpens MachineOpens
+	Broadcast    *ent.Broadcast
+	Stats        Stats
+	Progress     *Progress
+	Warnings     []emailrender.Finding
+	Recipients   *int
+	Unsent       *int
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -50,6 +51,10 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 		return View{}, err
 	}
 	view, err := v.detailed(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
 	if err != nil || b.Status != broadcast.StatusDraft {
 		return view, err
 	}

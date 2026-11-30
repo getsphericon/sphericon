@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -110,7 +111,10 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	})
 	require.NoError(t, err)
 	page := res
-	assert.Len(t, page.Items, 2)
+	require.Len(t, page.Items, 2)
+	stats, err := json.Marshal(page.Items[0].Stats)
+	require.NoError(t, err)
+	assert.NotContains(t, string(stats), "machineOpenedCount")
 	assert.EqualValues(t, 2, page.Page)
 	assert.Greater(t, page.TotalItems, int32(4))
 	assert.Greater(t, page.TotalPages, int32(2))

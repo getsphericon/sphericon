@@ -26,8 +26,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 )
 
 // Batch is the rows one transaction removes: few enough that a large backlog never holds a long
@@ -212,7 +214,7 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			if ids, err = r.unchecked.RecipientsOf(ctx, ts, id, r.batch); err != nil || len(ids) == 0 {
 				return err
 			}
-			if deleted, err = r.messages.DeleteOfRecipients(ctx, ts, ids); err != nil {
+			if deleted, err = r.pruneBroadcastMessages(ctx, ts, id, ids, 0); err != nil {
 				return err
 			}
 			return r.unchecked.DeleteRecipients(ctx, ts, ids)
@@ -229,7 +231,12 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 		if !r.spend() {
 			return total, nil
 		}
-		n, err := r.messages.DeleteOfBroadcast(ctx, r.s, id, r.batch)
+		var n int
+		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
+			var err error
+			n, err = r.pruneBroadcastMessages(ctx, ts, id, nil, r.batch)
+			return err
+		})
 		total += n
 		if err != nil {
 			return total, err
@@ -288,4 +295,18 @@ func (r *run) testReceipts(ctx context.Context) (int, error) {
 			return total, nil
 		}
 	}
+}
+
+func (r *run) pruneBroadcastMessages(ctx context.Context, ts *ent.Scoped, broadcastID int64, recipients []int64, limit int) (int, error) {
+	msgs, err := r.messages.TakeOfBroadcast(ctx, ts, broadcastID, recipients, limit)
+	if err != nil {
+		return 0, err
+	}
+	var excluded []int64
+	for _, msg := range msgs {
+		if !outboundmessages.IsTracked(msg) {
+			excluded = append(excluded, msg.ID)
+		}
+	}
+	return len(msgs), eventsunchecked.New().ExcludeBroadcastMachineOpens(ctx, ts, broadcastID, excluded)
 }

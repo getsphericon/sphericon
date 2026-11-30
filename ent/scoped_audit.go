@@ -373,6 +373,7 @@ func (e *Broadcast) auditFields() map[string]any {
 		"integration_id":     auditKeyPtr(e.IntegrationID),
 		"status":             e.Status,
 		"scheduled_at":       derefAudit(e.ScheduledAt),
+		"sending_started_at": derefAudit(e.SendingStartedAt),
 		"sent_at":            derefAudit(e.SentAt),
 		"failed_at":          derefAudit(e.FailedAt),
 		"cancelled_at":       derefAudit(e.CancelledAt),

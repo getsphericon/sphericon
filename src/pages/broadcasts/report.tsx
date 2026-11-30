@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
+import { MachineOpensLine } from '../../components/MachineOpensLine.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -206,7 +207,14 @@ function BroadcastReport() {
 
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
         {statEntries(t, broadcast, locale).map((entry) => (
-          <StatCard key={entry.label} label={entry.label} value={entry.value} />
+          <StatCard key={entry.label} label={entry.label} value={entry.value}>
+            {typeof entry.value === 'object' && (
+              <MachineOpensLine
+                figure={broadcast.stats.machineOpenedCount}
+                eventsRetentionDays={broadcast.stats.eventsRetentionDays}
+              />
+            )}
+          </StatCard>
         ))}
       </SimpleGrid>
 

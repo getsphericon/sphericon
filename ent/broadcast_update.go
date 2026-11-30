@@ -424,6 +424,26 @@ func (_u *BroadcastUpdate) ClearScheduledAt() *BroadcastUpdate {
 	return _u
 }
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (_u *BroadcastUpdate) SetSendingStartedAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetSendingStartedAt(v)
+	return _u
+}
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableSendingStartedAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetSendingStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (_u *BroadcastUpdate) ClearSendingStartedAt() *BroadcastUpdate {
+	_u.mutation.ClearSendingStartedAt()
+	return _u
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_u *BroadcastUpdate) SetSentAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetSentAt(v)
@@ -824,6 +844,12 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SendingStartedAt(); ok {
+		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SendingStartedAtCleared() {
+		_spec.ClearField(broadcast.FieldSendingStartedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(broadcast.FieldSentAt, field.TypeTime, value)
@@ -1439,6 +1465,26 @@ func (_u *BroadcastUpdateOne) ClearScheduledAt() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (_u *BroadcastUpdateOne) SetSendingStartedAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetSendingStartedAt(v)
+	return _u
+}
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableSendingStartedAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetSendingStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (_u *BroadcastUpdateOne) ClearSendingStartedAt() *BroadcastUpdateOne {
+	_u.mutation.ClearSendingStartedAt()
+	return _u
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_u *BroadcastUpdateOne) SetSentAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetSentAt(v)
@@ -1869,6 +1915,12 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.ScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SendingStartedAt(); ok {
+		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SendingStartedAtCleared() {
+		_spec.ClearField(broadcast.FieldSendingStartedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(broadcast.FieldSentAt, field.TypeTime, value)

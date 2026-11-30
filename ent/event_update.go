@@ -185,6 +185,20 @@ func (_u *EventUpdate) ClearProperties() *EventUpdate {
 	return _u
 }
 
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (_u *EventUpdate) SetBroadcastTrackingExcluded(v bool) *EventUpdate {
+	_u.mutation.SetBroadcastTrackingExcluded(v)
+	return _u
+}
+
+// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableBroadcastTrackingExcluded(v *bool) *EventUpdate {
+	if v != nil {
+		_u.SetBroadcastTrackingExcluded(*v)
+	}
+	return _u
+}
+
 // SetBroadcastID sets the "broadcast_id" field.
 func (_u *EventUpdate) SetBroadcastID(v int64) *EventUpdate {
 	_u.mutation.SetBroadcastID(v)
@@ -397,6 +411,9 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BroadcastTrackingExcluded(); ok {
+		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
@@ -694,6 +711,20 @@ func (_u *EventUpdateOne) ClearProperties() *EventUpdateOne {
 	return _u
 }
 
+// SetBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field.
+func (_u *EventUpdateOne) SetBroadcastTrackingExcluded(v bool) *EventUpdateOne {
+	_u.mutation.SetBroadcastTrackingExcluded(v)
+	return _u
+}
+
+// SetNillableBroadcastTrackingExcluded sets the "broadcast_tracking_excluded" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableBroadcastTrackingExcluded(v *bool) *EventUpdateOne {
+	if v != nil {
+		_u.SetBroadcastTrackingExcluded(*v)
+	}
+	return _u
+}
+
 // SetBroadcastID sets the "broadcast_id" field.
 func (_u *EventUpdateOne) SetBroadcastID(v int64) *EventUpdateOne {
 	_u.mutation.SetBroadcastID(v)
@@ -936,6 +967,9 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BroadcastTrackingExcluded(); ok {
+		_spec.SetField(event.FieldBroadcastTrackingExcluded, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)

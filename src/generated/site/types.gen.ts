@@ -7823,6 +7823,208 @@ export type SiteBindingResource = {
 };
 
 /**
+ * The Broadcast on its single read.
+ */
+export type SiteBroadcastDetail = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Internal broadcast name
+   */
+  name: string;
+  /**
+   * The Channel the broadcast sends on, fixed when it was created
+   */
+  channel: BroadcastChannel;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: BroadcastContent;
+  /**
+   * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
+   */
+  warnings?: Array<LintFinding>;
+  /**
+   * Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration; null means the workspace default
+   */
+  integrationId: EntityId | null;
+  /**
+   * Lifecycle status
+   */
+  status: BroadcastStatus;
+  /**
+   * Why sending is currently held, when it is
+   */
+  holdReason: HoldReason | null;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+   */
+  recipients?: number;
+  /**
+   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
+   */
+  unsent?: number;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * Delivery counters
+   */
+  stats: SiteBroadcastDetailStats;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list
+   */
+  progress: SiteBroadcastProgress | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
+
+/**
+ * Delivery figures on the single Broadcast read, including opens counted over retained Events.
+ */
+export type SiteBroadcastDetailStats = {
+  /**
+   * Number of recipients the broadcast targets
+   */
+  recipientsTotal: number;
+  /**
+   * Messages successfully handed to the provider
+   */
+  sentCount: number;
+  /**
+   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
+   */
+  skippedCount: number;
+  /**
+   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
+   */
+  skippedByReason: Array<SkippedReasonCount>;
+  /**
+   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
+   */
+  waitingByCause: Array<DeferralCauseCount>;
+  /**
+   * Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
+   */
+  singleZoneCount: number | null;
+  /**
+   * Messages that failed to send
+   */
+  failedCount: number;
+  /**
+   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
+   */
+  pendingCount: number;
+  /**
+   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
+   */
+  cancelledCount: number;
+  /**
+   * Tracked messages that were opened; null on a Channel that cannot tell
+   */
+  openedCount: OpenCount | null;
+  /**
+   * Tracked messages that were clicked
+   */
+  clickedCount: number;
+  /**
+   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no open or click figure, and the tracked messages are the sent count less these.
+   */
+  untrackedCount: number;
+  /**
+   * Recipients that unsubscribed via this broadcast
+   */
+  unsubscribedCount: number;
+  /**
+   * Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
+   */
+  deliveredCount: number | null;
+  /**
+   * Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
+   */
+  undeliveredCount: number | null;
+  /**
+   * Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
+   */
+  bouncedCount: number | null;
+  /**
+   * Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
+   */
+  complainedCount: number | null;
+  /**
+   * Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
+   */
+  capturedCount: number | null;
+  /**
+   * Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no delivery
+   */
+  deliveryRate: number | null;
+  /**
+   * Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens
+   */
+  openRate: OpenRate | null;
+  /**
+   * Unique clicks ÷ tracked messages sent (0–1)
+   */
+  clickRate: number;
+  /**
+   * Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens
+   */
+  clickToOpenRate: OpenRate | null;
+  /**
+   * Unsubscribes ÷ messages sent (0–1)
+   */
+  unsubscribeRate: number;
+  /**
+   * Send failures ÷ recipients targeted (0–1)
+   */
+  failureRate: number;
+  /**
+   * Orders credited to the Broadcast and their net revenue (ADR 0064)
+   */
+  revenue: MessageRevenue;
+  /**
+   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens or Events from the start of sending may have expired.
+   */
+  machineOpenedCount: OpenCount | null;
+  /**
+   * How long Events are kept, in whole days. Zero means they are kept forever.
+   */
+  eventsRetentionDays: number;
+};
+
+/**
  * What slows a sending broadcast
  */
 export const SiteBroadcastLimit = { SEND_CAP: 'sendCap', PROVIDER_LIMIT: 'providerLimit' } as const;
@@ -17650,7 +17852,7 @@ export type SiteBroadcastsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastDetail;
 };
 
 export type SiteBroadcastsGetResponse = SiteBroadcastsGetResponses[keyof SiteBroadcastsGetResponses];
