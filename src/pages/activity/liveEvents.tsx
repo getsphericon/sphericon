@@ -1,4 +1,15 @@
-import { Button, Code, Group, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core'
+import {
+  Button,
+  Center,
+  Code,
+  Group,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -58,11 +69,13 @@ export function LiveEventsPage() {
           value={filters.identifier ?? ''}
           onChange={(e) => update({ identifier: e.currentTarget.value || undefined })}
         />
-        <Switch
-          label={t(($) => $.activity.live)}
-          checked={live}
-          onChange={(e) => setLive(e.currentTarget.checked)}
-        />
+        <Center h={36}>
+          <Switch
+            label={t(($) => $.activity.live)}
+            checked={live}
+            onChange={(e) => setLive(e.currentTarget.checked)}
+          />
+        </Center>
       </Group>
       {result.isError && (
         <ApiErrorAlert title={t(($) => $.liveEvents.error)} error={result.error} />
