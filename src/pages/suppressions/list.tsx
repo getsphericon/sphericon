@@ -13,11 +13,11 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useCounter, useDisclosure } from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { DataTable } from 'mantine-datatable'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
@@ -25,6 +25,7 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteSuppressionsCreateMutation,
   siteSuppressionsDeleteMutation,
@@ -40,6 +41,7 @@ import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { withPage } from '../../searchSchemas.ts'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -218,8 +220,9 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const [page, pageHandlers] = useCounter(1, { min: 1 })
-  const [lifted, setLifted] = useState(false)
+  const { page = 1, lifted = false } = suppressionsRoute.useSearch()
+  const navigate = suppressionsRoute.useNavigate()
+  const setPage = (next: number) => void navigate({ search: withPage(next), viewTransition: false })
   // The table reads deferred copies, so while another page or the lifted list loads the table
   // it replaces stays up under its loader instead of falling back to the skeleton, and the
   // pager and the switch answer at once.
@@ -239,7 +242,7 @@ export function SuppressionsListPage() {
     onDone: () => {
       form.reset()
       closeCreate()
-      pageHandlers.set(1) // newest is first (id desc), so jump to page 1 to show it
+      setPage(1) // newest is first (id desc), so jump to page 1 to show it
     },
   })
 
@@ -270,15 +273,20 @@ export function SuppressionsListPage() {
         ) : null}
       </Group>
 
-      <Switch
-        mb="sm"
-        label={t(($) => $.suppressions.showLifted)}
-        checked={lifted}
-        onChange={(event) => {
-          setLifted(event.currentTarget.checked)
-          pageHandlers.set(1)
-        }}
-      />
+      <Group justify="space-between">
+        <Switch
+          mb="sm"
+          label={t(($) => $.suppressions.showLifted)}
+          checked={lifted}
+          onChange={(event) => {
+            void navigate({
+              search: { lifted: event.currentTarget.checked || undefined },
+              replace: true,
+            })
+          }}
+        />
+        <RouteFilterReset />
+      </Group>
 
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.suppressions.loadError)}>
         <SuppressionsTable
@@ -287,7 +295,7 @@ export function SuppressionsListPage() {
           lifted={shownLifted}
           canManage={canManage}
           fetching={page !== shownPage || lifted !== shownLifted}
-          onPageChange={pageHandlers.set}
+          onPageChange={setPage}
           onLift={onLift}
           onCreate={openCreate}
         />

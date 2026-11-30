@@ -302,3 +302,31 @@ test('a cancelled broadcast shows how many it left unsent', async () => {
   await expect.element(table.getByText('Cancelled', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('12 not sent')).toBeInTheDocument()
 })
+
+test('one chip clears its column and the reset restores the current list with a clean URL', async () => {
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))))
+  const { screen, router } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, {
+      channel: 'email',
+      status: 'draft',
+      archived: 'true',
+      page: '2',
+      extra: 'retained',
+    }),
+  )
+  const pathname = router.state.location.pathname
+  await screen.getByRole('button', { name: 'Remove Status: Draft' }).click()
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ channel: 'email', archived: true, extra: 'retained' })
+  const clear = screen.getByRole('button', { name: 'Clear filters', exact: true })
+  await clear.click()
+  await expect.poll(() => router.state.location.searchStr).toBe('')
+  expect(router.state.location.pathname).toBe(pathname)
+  await expect.element(clear).toHaveAttribute('aria-disabled', 'true')
+  // Clicking the reset left the pointer on it. Leave first so hovering enters the button.
+  await screen.getByRole('heading', { level: 1 }).hover()
+  await clear.hover()
+  await expect.element(screen.getByRole('tooltip')).toHaveTextContent('No filters to clear')
+})

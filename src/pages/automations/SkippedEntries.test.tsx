@@ -89,7 +89,7 @@ test('Clear filter empties the field and drops the contact from the URL search',
     <SkippedEntriesPage />,
     withSearch(ROUTE, { contactId: testId(9), page: '2' }),
   )
-  await screen.getByRole('button', { name: 'Clear filter' }).click()
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
 
   await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue('')
   await expect.poll(() => router.state.location.search).toEqual({})

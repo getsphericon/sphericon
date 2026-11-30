@@ -7,6 +7,7 @@ import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteBroadcastsArchiveMutation,
   siteBroadcastsListOptions,
@@ -47,10 +48,32 @@ export function BroadcastsListPage() {
   const { archived = false, channel, status, page } = broadcastsRoute.useSearch()
   const routeNavigate = broadcastsRoute.useNavigate()
   // The filters a change keeps; a change starts again from the first page.
-  const filters = {
-    archived: archived || undefined,
-    ...(channel && { channel }),
-    ...(status && { status }),
+  const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
+    void routeNavigate({
+      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      replace: true,
+      viewTransition: false,
+    })
+  const activeFilters = []
+  if (channel) {
+    activeFilters.push({
+      key: 'channel',
+      label: t(($) => $.table.activeFilter, {
+        label: t(($) => $.broadcasts.channelLabel),
+        value: t(($) => $.broadcasts.channels[channel]),
+      }),
+      onRemove: () => changeFilter({ channel: undefined }),
+    })
+  }
+  if (status) {
+    activeFilters.push({
+      key: 'status',
+      label: t(($) => $.table.activeFilter, {
+        label: t(($) => $.broadcasts.statusLabel),
+        value: t(($) => $.broadcasts.status[status]),
+      }),
+      onRemove: () => changeFilter({ status: undefined }),
+    })
   }
 
   let empty: { title: string; action?: ReactNode } = {
@@ -69,7 +92,7 @@ export function BroadcastsListPage() {
           variant="default"
           onClick={() =>
             void routeNavigate({
-              search: { archived: archived || undefined },
+              search: {},
               replace: true,
               viewTransition: false,
             })
@@ -110,16 +133,13 @@ export function BroadcastsListPage() {
             </ButtonLink>
           ),
           toolbar: (
-            <ArchiveViewControl
-              archived={archived}
-              onChange={(next) =>
-                void routeNavigate({
-                  search: { ...filters, archived: next || undefined },
-                  replace: true,
-                  viewTransition: false,
-                })
-              }
-            />
+            <>
+              <ArchiveViewControl
+                archived={archived}
+                onChange={(next) => changeFilter({ archived: next || undefined })}
+              />
+              <ActiveTableFilters filters={activeFilters} />
+            </>
           ),
         }}
         empty={empty}
@@ -150,17 +170,11 @@ export function BroadcastsListPage() {
                 }))}
                 value={channel ?? null}
                 onChange={(next) =>
-                  void routeNavigate({
-                    // A new filter starts again from the first page.
-                    search: {
-                      ...filters,
-                      channel: zBroadcastChannel
-                        .optional()
-                        .catch(undefined)
-                        .parse(next ?? undefined),
-                    },
-                    replace: true,
-                    viewTransition: false,
+                  changeFilter({
+                    channel: zBroadcastChannel
+                      .optional()
+                      .catch(undefined)
+                      .parse(next ?? undefined),
                   })
                 }
               />
@@ -185,16 +199,11 @@ export function BroadcastsListPage() {
                 }))}
                 value={status ?? null}
                 onChange={(next) =>
-                  void routeNavigate({
-                    search: {
-                      ...filters,
-                      status: zBroadcastStatus
-                        .optional()
-                        .catch(undefined)
-                        .parse(next ?? undefined),
-                    },
-                    replace: true,
-                    viewTransition: false,
+                  changeFilter({
+                    status: zBroadcastStatus
+                      .optional()
+                      .catch(undefined)
+                      .parse(next ?? undefined),
                   })
                 }
               />

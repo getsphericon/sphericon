@@ -23,6 +23,7 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { ActiveTableFilters, RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteEventsActionsOptions,
   siteEventsListOptions,
@@ -86,12 +87,29 @@ export function ActivityPage() {
   return (
     <Stack flex={1}>
       <Title order={1}>{t(($) => $.activity.title)}</Title>
-      <Group gap="md">
+      <Group gap="xs" wrap="nowrap">
         <Switch
           label={t(($) => $.activity.live)}
           checked={live}
           onChange={(event) => setLive(event.currentTarget.checked)}
         />
+        {action && (
+          <ActiveTableFilters
+            filters={[
+              {
+                key: 'action',
+                label: t(($) => $.table.activeFilter, {
+                  label: t(($) => $.activity.action),
+                  value: labelOf(action),
+                }),
+                onRemove: () => applyAction(null),
+              },
+            ]}
+          />
+        )}
+        <Group ml="auto">
+          <RouteFilterReset />
+        </Group>
       </Group>
 
       {eventsQuery.isError ? (
@@ -183,7 +201,10 @@ export function ActivityPage() {
             action ? (
               <EmptyState title={t(($) => $.activity.noMatches)}>
                 <EmptyState.Actions>
-                  <Button variant="default" onClick={() => applyAction(null)}>
+                  <Button
+                    variant="default"
+                    onClick={() => void navigate({ search: {}, replace: true })}
+                  >
                     {t(($) => $.table.clearFilter)}
                   </Button>
                 </EmptyState.Actions>

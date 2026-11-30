@@ -1,7 +1,8 @@
-import { SegmentedControl, Stack, Title } from '@mantine/core'
+import { Group, SegmentedControl, Stack, Title } from '@mantine/core'
 import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { RouteFilterReset } from '../components/TableFilters.tsx'
 import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../hooks/useAnalyticsRange.ts'
@@ -22,19 +23,22 @@ export function AnalyticsLayout() {
   return (
     <Stack flex={1}>
       <Title order={1}>{title}</Title>
-      <SegmentedControl<SiteAnalyticsRange>
-        w={{ base: '100%', sm: 'fit-content' }}
-        value={range}
-        onChange={(next) =>
-          // The report being viewed stays. Resolved against the section itself, the target would
-          // be its index, which redirects to the first report.
-          void navigate({
-            to: '.',
-            search: (prev) => ({ ...prev, range: next }),
-          })
-        }
-        data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
-      />
+      <Group wrap="nowrap" justify="space-between">
+        <SegmentedControl<SiteAnalyticsRange>
+          w={{ base: '100%', sm: 'fit-content' }}
+          value={range}
+          onChange={(next) =>
+            // The report being viewed stays. Resolved against the section itself, the target would
+            // be its index, which redirects to the first report.
+            void navigate({
+              to: '.',
+              search: (prev) => ({ ...prev, range: next }),
+            })
+          }
+          data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
+        />
+        <RouteFilterReset />
+      </Group>
       <Outlet />
     </Stack>
   )
