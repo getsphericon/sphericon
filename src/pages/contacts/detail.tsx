@@ -1,6 +1,17 @@
-import { EmptyState, Button, Badge, Group, Stack, Switch, Table, Text, Title } from '@mantine/core'
+import {
+  EmptyState,
+  Button,
+  Badge,
+  Group,
+  Stack,
+  Switch,
+  Table,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +23,7 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
@@ -297,7 +308,7 @@ export function ContactDetailPage() {
   const params = contactsDetailRoute.useParams()
   const { t } = useTranslation()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={contactsDetailRoute.to}>
       {(contact) => (
         <Stack>
           <ContactDetails contact={contact} />
@@ -323,7 +334,7 @@ export function ContactDetailPage() {
 export function ContactEventsPage() {
   const params = eventsRoute.useParams()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={eventsRoute.to}>
       {() => (
         <Stack>
           <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />
@@ -337,7 +348,7 @@ export function ContactChannelsPage() {
   const params = channelsRoute.useParams()
   const { t } = useTranslation()
   return (
-    <ContactFrame {...params}>
+    <ContactFrame {...params} activeTab={channelsRoute.to}>
       {(contact) => (
         <Stack>
           <AttributeTable
@@ -361,6 +372,7 @@ export function ContactChannelsPage() {
 }
 
 interface ContactFrameProps {
+  activeTab: typeof contactsDetailRoute.to | typeof eventsRoute.to | typeof channelsRoute.to
   workspaceId: string
   contactId: string
   children: (contact: SiteContactResource) => ReactNode
@@ -377,7 +389,7 @@ function ContactFrame(props: ContactFrameProps) {
   )
 }
 
-function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) {
+function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactFrameProps) {
   const { t } = useTranslation()
   const { data: contact } = useSuspenseQuery(
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
@@ -401,33 +413,36 @@ function ContactDetail({ workspaceId, contactId, children }: ContactFrameProps) 
         />
       </Group>
 
-      <Group component="nav">
-        <AnchorLink
-          to={contactsDetailRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.detailsTitle)}
-        </AnchorLink>
-        <AnchorLink
-          to={eventsRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.eventsTitle)}
-        </AnchorLink>
-        <AnchorLink
-          to={channelsRoute.to}
-          params={{ workspaceId, contactId }}
-          activeOptions={{ exact: true }}
-          activeProps={{ fw: 700 }}
-        >
-          {t(($) => $.contacts.channelsTitle)}
-        </AnchorLink>
-      </Group>
-      {children(contact)}
+      <Tabs value={activeTab}>
+        <Tabs.List aria-label={contactName(contact)}>
+          {(
+            [
+              [contactsDetailRoute.to, t(($) => $.contacts.detailsTitle)],
+              [eventsRoute.to, t(($) => $.contacts.eventsTitle)],
+              [channelsRoute.to, t(($) => $.contacts.channelsTitle)],
+            ] as const
+          ).map(([to, label]) => (
+            <Tabs.Tab
+              key={to}
+              value={to}
+              renderRoot={(props) => (
+                <Link
+                  {...props}
+                  to={to}
+                  params={{ workspaceId, contactId }}
+                  preload="intent"
+                  activeOptions={{ exact: true }}
+                />
+              )}
+            >
+              {label}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+        <Tabs.Panel value={activeTab} pt="md">
+          {children(contact)}
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }
