@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -25,16 +26,17 @@ import (
 // OrderQuery is the builder for querying Order entities.
 type OrderQuery struct {
 	config
-	ctx            *QueryContext
-	order          []order.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.Order
-	withWorkspace  *WorkspaceQuery
-	withContact    *ContactQuery
-	withBroadcast  *BroadcastQuery
-	withAutomation *AutomationQuery
-	withMovements  *OrderMovementQuery
-	modifiers      []func(*sql.Selector)
+	ctx                 *QueryContext
+	order               []order.OrderOption
+	inters              []Interceptor
+	predicates          []predicate.Order
+	withWorkspace       *WorkspaceQuery
+	withContact         *ContactQuery
+	withBroadcast       *BroadcastQuery
+	withAutomation      *AutomationQuery
+	withCreditedVersion *AutomationVersionQuery
+	withMovements       *OrderMovementQuery
+	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -152,6 +154,28 @@ func (_q *OrderQuery) QueryAutomation() *AutomationQuery {
 			sqlgraph.From(order.Table, order.FieldID, selector),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, order.AutomationTable, order.AutomationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryCreditedVersion chains the current query on the "credited_version" edge.
+func (_q *OrderQuery) QueryCreditedVersion() *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(order.Table, order.FieldID, selector),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, order.CreditedVersionTable, order.CreditedVersionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -368,16 +392,17 @@ func (_q *OrderQuery) Clone() *OrderQuery {
 		return nil
 	}
 	return &OrderQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]order.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.Order{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withContact:    _q.withContact.Clone(),
-		withBroadcast:  _q.withBroadcast.Clone(),
-		withAutomation: _q.withAutomation.Clone(),
-		withMovements:  _q.withMovements.Clone(),
+		config:              _q.config,
+		ctx:                 _q.ctx.Clone(),
+		order:               append([]order.OrderOption{}, _q.order...),
+		inters:              append([]Interceptor{}, _q.inters...),
+		predicates:          append([]predicate.Order{}, _q.predicates...),
+		withWorkspace:       _q.withWorkspace.Clone(),
+		withContact:         _q.withContact.Clone(),
+		withBroadcast:       _q.withBroadcast.Clone(),
+		withAutomation:      _q.withAutomation.Clone(),
+		withCreditedVersion: _q.withCreditedVersion.Clone(),
+		withMovements:       _q.withMovements.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -426,6 +451,17 @@ func (_q *OrderQuery) WithAutomation(opts ...func(*AutomationQuery)) *OrderQuery
 		opt(query)
 	}
 	_q.withAutomation = query
+	return _q
+}
+
+// WithCreditedVersion tells the query-builder to eager-load the nodes that are connected to
+// the "credited_version" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrderQuery) WithCreditedVersion(opts ...func(*AutomationVersionQuery)) *OrderQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCreditedVersion = query
 	return _q
 }
 
@@ -518,11 +554,12 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 	var (
 		nodes       = []*Order{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
 			_q.withBroadcast != nil,
 			_q.withAutomation != nil,
+			_q.withCreditedVersion != nil,
 			_q.withMovements != nil,
 		}
 	)
@@ -568,6 +605,12 @@ func (_q *OrderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Order,
 	if query := _q.withAutomation; query != nil {
 		if err := _q.loadAutomation(ctx, query, nodes, nil,
 			func(n *Order, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCreditedVersion; query != nil {
+		if err := _q.loadCreditedVersion(ctx, query, nodes, nil,
+			func(n *Order, e *AutomationVersion) { n.Edges.CreditedVersion = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -706,6 +749,38 @@ func (_q *OrderQuery) loadAutomation(ctx context.Context, query *AutomationQuery
 	}
 	return nil
 }
+func (_q *OrderQuery) loadCreditedVersion(ctx context.Context, query *AutomationVersionQuery, nodes []*Order, init func(*Order), assign func(*Order, *AutomationVersion)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Order)
+	for i := range nodes {
+		if nodes[i].CreditedVersionID == nil {
+			continue
+		}
+		fk := *nodes[i].CreditedVersionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(automationversion.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "credited_version_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *OrderQuery) loadMovements(ctx context.Context, query *OrderMovementQuery, nodes []*Order, init func(*Order), assign func(*Order, *OrderMovement)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Order)
@@ -776,6 +851,9 @@ func (_q *OrderQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomation != nil {
 			_spec.Node.AddColumnOnce(order.FieldAutomationID)
+		}
+		if _q.withCreditedVersion != nil {
+			_spec.Node.AddColumnOnce(order.FieldCreditedVersionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

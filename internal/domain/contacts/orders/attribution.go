@@ -7,13 +7,19 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
-// Credit records the human click that earned an Order its attribution (ADR 0064).
+// Credit records the human click that earned an Order its attribution (ADR 0064). VersionID and
+// StepID are the clicked Automation message's version and Step (ADR 0122), so a Step's revenue
+// outlives the message (ADR 0191): zero for a Broadcast message, and for a message already gone
+// when the click was read.
 type Credit struct {
 	BroadcastID  int64
 	AutomationID int64
 	MessageID    int64
+	VersionID    int64
+	StepID       automationstep.ID
 	At           time.Time
 }
 
@@ -26,6 +32,9 @@ func (c *Credit) apply(create *ent.OrderScopedCreate) {
 		create.SetBroadcastID(c.BroadcastID)
 	case c.AutomationID != 0:
 		create.SetAutomationID(c.AutomationID)
+		if c.VersionID != 0 && c.StepID != "" {
+			create.SetCreditedVersionID(c.VersionID).SetCreditedStepID(c.StepID)
+		}
 	default:
 		return
 	}
@@ -43,8 +52,8 @@ func (m *Module) WindowStart(ctx context.Context, s *ent.Scoped, orderedAt time.
 
 // ClearCredits takes the credit from every Order credited through a click of one of the Outbound
 // messages messageIDs names: a refusal of tracking by their Destination leaves no credit its clicks
-// earned (ADR 0120). The Broadcast or Automation, the click's time and its message are cleared
-// together, as the credit's check requires, and the Order is not credited again: the credit is
+// earned (ADR 0120). The Broadcast or Automation, the click's time, its message and the message's
+// version and Step are cleared together, as the credit's checks require, and the Order is not credited again: the credit is
 // looked for once. Run it in the transaction that holds the messages' rows, so a credit found
 // meanwhile waits for it and finds the message withdrawn.
 func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []int64) error {
@@ -57,6 +66,8 @@ func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []i
 		ClearAutomationID().
 		ClearCreditedClickAt().
 		ClearCreditedMessageID().
+		ClearCreditedVersionID().
+		ClearCreditedStepID().
 		Save(ctx)
 	if err != nil {
 		return fmt.Errorf("clear the credits of withdrawn messages: %w", err)

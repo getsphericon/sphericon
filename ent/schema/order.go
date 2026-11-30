@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, order_id).
@@ -16,13 +18,16 @@ type Order struct {
 }
 
 // Annotations checks the credit (at most one of the Broadcast and the Automation, and the click time
-// and the clicked message exactly when one is set) and the currency's form.
+// and the clicked message exactly when one is set; the clicked message's version and Step id
+// together, and only on an Automation's credit) and the currency's form.
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		WithFormatCheck(entsql.Annotation{Table: "orders", Checks: map[string]string{
 			"orders_credit_check": "(broadcast_id IS NULL OR automation_id IS NULL) AND " +
 				"(credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND " +
 				"(credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
+			"orders_credited_step_check": "(credited_version_id IS NULL) = (credited_step_id IS NULL) AND " +
+				"(credited_version_id IS NULL OR automation_id IS NOT NULL)",
 		}}, "currency", currencyPattern),
 	}
 }
@@ -52,10 +57,11 @@ func (Order) Fields() []ent.Field {
 			Immutable(),
 		// The credit (ADR 0064, ADR 0083): the Broadcast or Automation whose message the Contact
 		// last clicked inside the Attribution window, the time of that click and the Outbound
-		// message it was on. Found once when the Order is created and never looked for again; all
-		// four are null for an unattributed Order, and at most one of the two references is set.
-		// A refusal of tracking by the message's Destination clears all four together (ADR 0120),
-		// the one change the credit takes.
+		// message it was on, and for an Automation message the version and the Step that sent it.
+		// Found once when the Order is created and never looked for again; all of it is null for an
+		// unattributed Order, and at most one of the two references is set. A refusal of tracking by
+		// the message's Destination clears all of it together (ADR 0120), the one change the credit
+		// takes.
 		field.Int64("broadcast_id").
 			Optional().
 			Nillable(),
@@ -78,6 +84,17 @@ func (Order) Fields() []ent.Field {
 					"the message while the credit stays (ADR 0143), and a Backfilled Order is credited by a click " +
 					"still kept whose message may already be gone (ADR 0064)",
 			}),
+		// The version and the Step id of the clicked Automation message (ADR 0122), copied from it
+		// when the credit is set, so a Step's revenue outlives the message's retention (ADR 0191).
+		// Null on a Broadcast's credit, and on an Automation's whose message was already gone when
+		// the credit was set (a Backfilled Order credited by a kept click).
+		field.Int64("credited_version_id").
+			Optional().
+			Nillable(),
+		field.String("credited_step_id").
+			GoType(automationstep.ID("")).
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -97,6 +114,12 @@ func (Order) Edges() []ent.Edge {
 			Field("automation_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		// A version that sent a message is never deleted (only a draft is), so the credit's version
+		// always resolves; RESTRICT, like an Automation figure's.
+		edge.To("credited_version", AutomationVersion.Type).
+			Field("credited_version_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("movements", OrderMovement.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
@@ -114,6 +137,8 @@ func (Order) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id"),
 		// The Orders a message's click credited, which a refusal of tracking clears (ADR 0120).
 		index.Fields("workspace_id", "credited_message_id"),
+		// The credited version's foreign key's index, and the revenue of one Step of a version.
+		index.Fields("workspace_id", "credited_version_id", "credited_step_id"),
 	}
 }
 

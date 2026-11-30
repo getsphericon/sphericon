@@ -11501,6 +11501,22 @@ func (c *OrderClient) QueryAutomation(_m *Order) *AutomationQuery {
 	return query
 }
 
+// QueryCreditedVersion queries the credited_version edge of a Order.
+func (c *OrderClient) QueryCreditedVersion(_m *Order) *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(order.Table, order.FieldID, id),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, order.CreditedVersionTable, order.CreditedVersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryMovements queries the movements edge of a Order.
 func (c *OrderClient) QueryMovements(_m *Order) *OrderMovementQuery {
 	query := (&OrderMovementClient{config: c.config}).Query()

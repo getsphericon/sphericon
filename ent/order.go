@@ -10,10 +10,12 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // Order is the model entity for the Order schema.
@@ -41,6 +43,10 @@ type Order struct {
 	CreditedClickAt *time.Time `json:"credited_click_at,omitempty"`
 	// CreditedMessageID holds the value of the "credited_message_id" field.
 	CreditedMessageID *int64 `json:"credited_message_id,omitempty"`
+	// CreditedVersionID holds the value of the "credited_version_id" field.
+	CreditedVersionID *int64 `json:"credited_version_id,omitempty"`
+	// CreditedStepID holds the value of the "credited_step_id" field.
+	CreditedStepID *automationstep.ID `json:"credited_step_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OrderQuery when eager-loading is set.
 	Edges        OrderEdges `json:"edges"`
@@ -57,11 +63,13 @@ type OrderEdges struct {
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// CreditedVersion holds the value of the credited_version edge.
+	CreditedVersion *AutomationVersion `json:"credited_version,omitempty"`
 	// Movements holds the value of the movements edge.
 	Movements []*OrderMovement `json:"movements,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -108,10 +116,21 @@ func (e OrderEdges) AutomationOrErr() (*Automation, error) {
 	return nil, &NotLoadedError{edge: "automation"}
 }
 
+// CreditedVersionOrErr returns the CreditedVersion value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OrderEdges) CreditedVersionOrErr() (*AutomationVersion, error) {
+	if e.CreditedVersion != nil {
+		return e.CreditedVersion, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: automationversion.Label}
+	}
+	return nil, &NotLoadedError{edge: "credited_version"}
+}
+
 // MovementsOrErr returns the Movements value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrderEdges) MovementsOrErr() ([]*OrderMovement, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.Movements, nil
 	}
 	return nil, &NotLoadedError{edge: "movements"}
@@ -122,9 +141,9 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID:
+		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
-		case order.FieldOrderID, order.FieldCurrency:
+		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedStepID:
 			values[i] = new(sql.NullString)
 		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt:
 			values[i] = new(sql.NullTime)
@@ -214,6 +233,20 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 				_m.CreditedMessageID = new(int64)
 				*_m.CreditedMessageID = value.Int64
 			}
+		case order.FieldCreditedVersionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field credited_version_id", values[i])
+			} else if value.Valid {
+				_m.CreditedVersionID = new(int64)
+				*_m.CreditedVersionID = value.Int64
+			}
+		case order.FieldCreditedStepID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credited_step_id", values[i])
+			} else if value.Valid {
+				_m.CreditedStepID = new(automationstep.ID)
+				*_m.CreditedStepID = automationstep.ID(value.String)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -245,6 +278,11 @@ func (_m *Order) QueryBroadcast() *BroadcastQuery {
 // QueryAutomation queries the "automation" edge of the Order entity.
 func (_m *Order) QueryAutomation() *AutomationQuery {
 	return NewOrderClient(_m.config).QueryAutomation(_m)
+}
+
+// QueryCreditedVersion queries the "credited_version" edge of the Order entity.
+func (_m *Order) QueryCreditedVersion() *AutomationVersionQuery {
+	return NewOrderClient(_m.config).QueryCreditedVersion(_m)
 }
 
 // QueryMovements queries the "movements" edge of the Order entity.
@@ -312,6 +350,16 @@ func (_m *Order) String() string {
 	builder.WriteString(", ")
 	if v := _m.CreditedMessageID; v != nil {
 		builder.WriteString("credited_message_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CreditedVersionID; v != nil {
+		builder.WriteString("credited_version_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CreditedStepID; v != nil {
+		builder.WriteString("credited_step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteByte(')')

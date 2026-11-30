@@ -2877,9 +2877,11 @@ var (
 		{Name: "currency", Type: field.TypeString},
 		{Name: "credited_click_at", Type: field.TypeTime, Nullable: true},
 		{Name: "credited_message_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "credited_step_id", Type: field.TypeString, Nullable: true},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "credited_version_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// OrdersTable holds the schema information for the "orders" table.
@@ -2890,25 +2892,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "orders_contacts_orders",
-				Columns:    []*schema.Column{OrdersColumns[7]},
+				Columns:    []*schema.Column{OrdersColumns[8]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "orders_broadcasts_broadcast",
-				Columns:    []*schema.Column{OrdersColumns[8]},
+				Columns:    []*schema.Column{OrdersColumns[9]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automations_automation",
-				Columns:    []*schema.Column{OrdersColumns[9]},
+				Columns:    []*schema.Column{OrdersColumns[10]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
+				Symbol:     "orders_automation_versions_credited_version",
+				Columns:    []*schema.Column{OrdersColumns[11]},
+				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
 				Symbol:     "orders_workspaces_orders",
-				Columns:    []*schema.Column{OrdersColumns[10]},
+				Columns:    []*schema.Column{OrdersColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2917,27 +2925,32 @@ var (
 			{
 				Name:    "order_workspace_id_order_id",
 				Unique:  true,
-				Columns: []*schema.Column{OrdersColumns[10], OrdersColumns[3]},
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[3]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[10], OrdersColumns[7]},
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[8]},
 			},
 			{
 				Name:    "order_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[10], OrdersColumns[8]},
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[9]},
 			},
 			{
 				Name:    "order_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[10], OrdersColumns[9]},
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[10]},
 			},
 			{
 				Name:    "order_workspace_id_credited_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[10], OrdersColumns[6]},
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[6]},
+			},
+			{
+				Name:    "order_workspace_id_credited_version_id_credited_step_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[12], OrdersColumns[11], OrdersColumns[7]},
 			},
 		},
 	}
@@ -5425,13 +5438,15 @@ func init() {
 	OrdersTable.ForeignKeys[0].RefTable = ContactsTable
 	OrdersTable.ForeignKeys[1].RefTable = BroadcastsTable
 	OrdersTable.ForeignKeys[2].RefTable = AutomationsTable
-	OrdersTable.ForeignKeys[3].RefTable = WorkspacesTable
+	OrdersTable.ForeignKeys[3].RefTable = AutomationVersionsTable
+	OrdersTable.ForeignKeys[4].RefTable = WorkspacesTable
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",
 	}
 	OrdersTable.Annotation.Checks = map[string]string{
-		"orders_credit_check":    "(broadcast_id IS NULL OR automation_id IS NULL) AND (credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND (credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-		"orders_currency_format": "currency ~ '^[A-Z]{3}$'",
+		"orders_credit_check":        "(broadcast_id IS NULL OR automation_id IS NULL) AND (credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND (credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
+		"orders_credited_step_check": "(credited_version_id IS NULL) = (credited_step_id IS NULL) AND (credited_version_id IS NULL OR automation_id IS NOT NULL)",
+		"orders_currency_format":     "currency ~ '^[A-Z]{3}$'",
 	}
 	OrderMovementsTable.ForeignKeys[0].RefTable = OrdersTable
 	OrderMovementsTable.ForeignKeys[1].RefTable = WorkspacesTable

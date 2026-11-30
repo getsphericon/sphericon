@@ -27,10 +27,13 @@ type LastClickInput struct {
 // click flagged `machine` (ADR 0053), a click of neither (a Transactional send) and a click of no
 // message are passed over; equal times go to the click Event stored last.
 //
-// The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its tracking
+// The credit carries the clicked message's version and Step id (an Automation message's, ADR 0191),
+// copied from the message as it is read. The clicked message is read FOR SHARE in the Order's
+// transaction, so a withdrawal of its tracking
 // (which takes the message's row for its update) either commits first, and the click is passed over
 // for the one before it, or waits for the Order and then clears its credit. A message that is gone
-// (message retention, ADR 0143) was not withdrawn: its kept click still credits.
+// (message retention, ADR 0143) was not withdrawn: its kept click still credits, with no version or
+// Step to copy.
 func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*orders.Credit, error) {
 	var withdrawn []int64
 	for {
@@ -57,29 +60,38 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if !ok {
 			return nil, nil // a key with no id of a message, which the recorder never writes: nothing to credit
 		}
-		gone, err := isWithdrawn(ctx, s, messageID)
+		msg, err := clickedMessage(ctx, s, messageID)
 		if err != nil {
 			return nil, err
 		}
-		if !gone {
-			return &orders.Credit{BroadcastID: lo.FromPtr(e.BroadcastID), AutomationID: lo.FromPtr(e.AutomationID), MessageID: messageID, At: e.OccurredAt}, nil
+		if msg != nil && !IsTracked(msg) {
+			withdrawn = append(withdrawn, messageID)
+			continue
 		}
-		withdrawn = append(withdrawn, messageID)
+		credit := &orders.Credit{BroadcastID: lo.FromPtr(e.BroadcastID), AutomationID: lo.FromPtr(e.AutomationID), MessageID: messageID, At: e.OccurredAt}
+		if msg != nil {
+			credit.VersionID, credit.StepID = lo.FromPtr(msg.AutomationVersionID), lo.FromPtr(msg.AutomationStepID)
+		}
+		return credit, nil
 	}
 }
 
-// isWithdrawn reads whether the Outbound message id is no longer tracked (IsTracked,
-// the one definition): a click recorded of it was of a tracked message, so its tracking was
-// withdrawn since. Its row is held FOR SHARE until the Order's transaction ends; a message that is
-// gone was not withdrawn.
-func isWithdrawn(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+// clickedMessage reads the clicked Outbound message id: whether it is still tracked (IsTracked, the
+// one definition; a click recorded of it was of a tracked message, so one no longer tracked was
+// withdrawn since) and its version and Step. Its row is held FOR SHARE until the Order's transaction
+// ends; nil for a message that is gone, which was not withdrawn.
+func clickedMessage(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
 	msgs, err := s.OutboundMessage().Query().
 		Where(outboundmessage.ID(id)).
-		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt).
+		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt,
+			outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID).
 		ForShare().
 		All(ctx)
 	if err != nil {
-		return false, fmt.Errorf("read the clicked message: %w", err)
+		return nil, fmt.Errorf("read the clicked message: %w", err)
 	}
-	return len(msgs) == 1 && !IsTracked(msgs[0]), nil
+	if len(msgs) == 0 {
+		return nil, nil
+	}
+	return msgs[0], nil
 }

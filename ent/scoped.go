@@ -60377,6 +60377,7 @@ func (s *Scoped) checkOrder(ctx context.Context, ms ...*OrderMutation) error {
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OrderMutation).ContactIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OrderMutation).BroadcastIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OrderMutation).AutomationIDs)},
+		scopedRef{name: "credited_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*OrderMutation).CreditedVersionIDs)},
 		scopedRef{name: "movements", entity: "OrderMovement", table: "order_movements", ids: refIDs(ms, (*OrderMutation).MovementsIDs)},
 	)
 }
@@ -60625,6 +60626,42 @@ func (x *OrderScopedCreate) SetNillableCreditedMessageID(v *int64) *OrderScopedC
 
 const RoleOf_OrderScopedCreate_SetNillableCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedCreate) SetCreditedVersionID(v int64) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedVersionID(v *int64) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedCreate) SetCreditedStepID(v automationstep.ID) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedStepID = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedCreate) SetContact(v *Contact) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetContact(v) })
@@ -60648,6 +60685,14 @@ func (x *OrderScopedCreate) SetAutomation(v *Automation) *OrderScopedCreate {
 }
 
 const RoleOf_OrderScopedCreate_SetAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedCreate) SetCreditedVersion(v *AutomationVersion) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedCreate) AddMovementIDs(ids ...int64) *OrderScopedCreate {
@@ -60897,6 +60942,46 @@ func (u *OrderScopedUpsert) ClearCreditedMessageID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearCreditedMessageID = RoleStep
+
+// UpdateCreditedVersionID sets the "credited_version_id" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedVersionID() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedVersionID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (u *OrderScopedUpsert) ClearCreditedVersionID() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedVersionID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (u *OrderScopedUpsert) SetCreditedStepID(v automationstep.ID) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedStepID, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedStepID = RoleStep
+
+// UpdateCreditedStepID sets the "credited_step_id" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedStepID() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedStepID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (u *OrderScopedUpsert) ClearCreditedStepID() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedStepID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedStepID = RoleStep
 
 // OrderScopedUpsertOne is the "upsert" of one Order: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -61226,6 +61311,58 @@ func (x *OrderScopedUpdateOne) ClearCreditedMessageID() *OrderScopedUpdateOne {
 
 const RoleOf_OrderScopedUpdateOne_ClearCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedUpdateOne) SetCreditedVersionID(v int64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedVersionID(v *int64) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (x *OrderScopedUpdateOne) ClearCreditedVersionID() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedVersionID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedUpdateOne) SetCreditedStepID(v automationstep.ID) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (x *OrderScopedUpdateOne) ClearCreditedStepID() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedStepID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedStepID = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdateOne) SetContact(v *Contact) *OrderScopedUpdateOne {
 	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetContact(v) })
@@ -61273,6 +61410,22 @@ func (x *OrderScopedUpdateOne) ClearAutomation() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdateOne) SetCreditedVersion(v *AutomationVersion) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedVersion = RoleStep
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdateOne) ClearCreditedVersion() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedVersion() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedUpdateOne) AddMovementIDs(ids ...int64) *OrderScopedUpdateOne {
@@ -61543,6 +61696,58 @@ func (x *OrderScopedUpdate) ClearCreditedMessageID() *OrderScopedUpdate {
 
 const RoleOf_OrderScopedUpdate_ClearCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedUpdate) SetCreditedVersionID(v int64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedVersionID(v *int64) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (x *OrderScopedUpdate) ClearCreditedVersionID() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedVersionID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedUpdate) SetCreditedStepID(v automationstep.ID) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (x *OrderScopedUpdate) ClearCreditedStepID() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedStepID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedStepID = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdate) SetContact(v *Contact) *OrderScopedUpdate {
 	x.set = append(x.set, func(b *OrderUpdate) { b.SetContact(v) })
@@ -61590,6 +61795,22 @@ func (x *OrderScopedUpdate) ClearAutomation() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdate) SetCreditedVersion(v *AutomationVersion) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedVersion = RoleStep
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdate) ClearCreditedVersion() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedVersion() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedUpdate) AddMovementIDs(ids ...int64) *OrderScopedUpdate {

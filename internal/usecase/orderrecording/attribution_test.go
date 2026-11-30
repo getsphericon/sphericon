@@ -4,18 +4,24 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 )
 
 // Attribution (ADR 0064): an Order is credited, once, to the Broadcast or Automation whose email
@@ -98,6 +104,75 @@ func TestAnOrderIsCreditedToTheAutomationTheContactClicked(t *testing.T) {
 	assert.Zero(t, b)
 	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
 	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o))
+}
+
+// emporiumClicksStep is the Step of the Emporium clicks version that sent the clicked Automation
+// email (fixtures/outbound_messages.yml, OutboundEmporiumAutomationClick).
+const emporiumClicksStep = automationstep.ID("0245f8a8-d748-5892-a036-75c8761fefa4")
+
+// creditedStep is the version and the Step id of the Automation message whose click earned the
+// credit (ADR 0191), zero for none.
+func creditedStep(o *ent.Order) (version int64, step automationstep.ID) {
+	return lo.FromPtr(o.CreditedVersionID), lo.FromPtr(o.CreditedStepID)
+}
+
+// No surface shows a credit's Step yet (the per-Step figures read it), so the Order is read where
+// the credit is kept.
+func TestAnOrderCreditedByAnAutomationClickCarriesTheMessagesVersionAndStep(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+
+	version, step := creditedStep(o)
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
+	assert.Equal(t, emporiumClicksStep, step)
+}
+
+func TestAnOrderCreditedByABroadcastClickCarriesNoVersionOrStep(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	o := placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
+
+	version, step := creditedStep(o)
+	assert.Zero(t, version)
+	assert.Zero(t, step)
+}
+
+// Message retention deletes the clicked message (ADR 0143); the credit, fixed when it was set
+// (ADR 0064), keeps its version and Step.
+func TestACreditKeepsItsVersionAndStepAfterTheMessageIsPruned(t *testing.T) {
+	env := testhelper.Setup(t)
+	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
+		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
+
+	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
+	require.NoError(t, err)
+	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
+	require.False(t, pruned.More, "every message past the window is gone")
+
+	kept := orderOf(t, env, "C-1")
+	version, step := creditedStep(kept)
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
+	assert.Equal(t, emporiumClicksStep, step)
+}
+
+// A refusal of tracking by the clicked message's Destination takes the whole credit, its version
+// and Step with it (ADR 0120).
+func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {
+	env := testhelper.Setup(t)
+	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.OutboundEmporiumAutomationClickDestination})
+	require.NoError(t, err)
+
+	cleared := orderOf(t, env, "C-1")
+	_, a := creditedTo(cleared)
+	version, step := creditedStep(cleared)
+	assert.Zero(t, a)
+	assert.Zero(t, version)
+	assert.Zero(t, step)
 }
 
 // The first batch of the default change withdraws the later Broadcast message. Its click

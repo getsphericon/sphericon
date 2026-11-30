@@ -12,12 +12,14 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // OrderUpdate is the builder for updating Order entities.
@@ -161,6 +163,46 @@ func (_u *OrderUpdate) ClearCreditedMessageID() *OrderUpdate {
 	return _u
 }
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (_u *OrderUpdate) SetCreditedVersionID(v int64) *OrderUpdate {
+	_u.mutation.SetCreditedVersionID(v)
+	return _u
+}
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (_u *OrderUpdate) SetNillableCreditedVersionID(v *int64) *OrderUpdate {
+	if v != nil {
+		_u.SetCreditedVersionID(*v)
+	}
+	return _u
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (_u *OrderUpdate) ClearCreditedVersionID() *OrderUpdate {
+	_u.mutation.ClearCreditedVersionID()
+	return _u
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (_u *OrderUpdate) SetCreditedStepID(v automationstep.ID) *OrderUpdate {
+	_u.mutation.SetCreditedStepID(v)
+	return _u
+}
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (_u *OrderUpdate) SetNillableCreditedStepID(v *automationstep.ID) *OrderUpdate {
+	if v != nil {
+		_u.SetCreditedStepID(*v)
+	}
+	return _u
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (_u *OrderUpdate) ClearCreditedStepID() *OrderUpdate {
+	_u.mutation.ClearCreditedStepID()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *OrderUpdate) SetWorkspace(v *Workspace) *OrderUpdate {
 	return _u.SetWorkspaceID(v.ID)
@@ -179,6 +221,11 @@ func (_u *OrderUpdate) SetBroadcast(v *Broadcast) *OrderUpdate {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_u *OrderUpdate) SetAutomation(v *Automation) *OrderUpdate {
 	return _u.SetAutomationID(v.ID)
+}
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (_u *OrderUpdate) SetCreditedVersion(v *AutomationVersion) *OrderUpdate {
+	return _u.SetCreditedVersionID(v.ID)
 }
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
@@ -222,6 +269,12 @@ func (_u *OrderUpdate) ClearBroadcast() *OrderUpdate {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *OrderUpdate) ClearAutomation() *OrderUpdate {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (_u *OrderUpdate) ClearCreditedVersion() *OrderUpdate {
+	_u.mutation.ClearCreditedVersion()
 	return _u
 }
 
@@ -325,6 +378,12 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CreditedMessageIDCleared() {
 		_spec.ClearField(order.FieldCreditedMessageID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.CreditedStepID(); ok {
+		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+	}
+	if _u.mutation.CreditedStepIDCleared() {
+		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -435,6 +494,35 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CreditedVersionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   order.CreditedVersionTable,
+			Columns: []string{order.CreditedVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreditedVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   order.CreditedVersionTable,
+			Columns: []string{order.CreditedVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -636,6 +724,46 @@ func (_u *OrderUpdateOne) ClearCreditedMessageID() *OrderUpdateOne {
 	return _u
 }
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (_u *OrderUpdateOne) SetCreditedVersionID(v int64) *OrderUpdateOne {
+	_u.mutation.SetCreditedVersionID(v)
+	return _u
+}
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (_u *OrderUpdateOne) SetNillableCreditedVersionID(v *int64) *OrderUpdateOne {
+	if v != nil {
+		_u.SetCreditedVersionID(*v)
+	}
+	return _u
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (_u *OrderUpdateOne) ClearCreditedVersionID() *OrderUpdateOne {
+	_u.mutation.ClearCreditedVersionID()
+	return _u
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (_u *OrderUpdateOne) SetCreditedStepID(v automationstep.ID) *OrderUpdateOne {
+	_u.mutation.SetCreditedStepID(v)
+	return _u
+}
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (_u *OrderUpdateOne) SetNillableCreditedStepID(v *automationstep.ID) *OrderUpdateOne {
+	if v != nil {
+		_u.SetCreditedStepID(*v)
+	}
+	return _u
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (_u *OrderUpdateOne) ClearCreditedStepID() *OrderUpdateOne {
+	_u.mutation.ClearCreditedStepID()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *OrderUpdateOne) SetWorkspace(v *Workspace) *OrderUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
@@ -654,6 +782,11 @@ func (_u *OrderUpdateOne) SetBroadcast(v *Broadcast) *OrderUpdateOne {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_u *OrderUpdateOne) SetAutomation(v *Automation) *OrderUpdateOne {
 	return _u.SetAutomationID(v.ID)
+}
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (_u *OrderUpdateOne) SetCreditedVersion(v *AutomationVersion) *OrderUpdateOne {
+	return _u.SetCreditedVersionID(v.ID)
 }
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
@@ -697,6 +830,12 @@ func (_u *OrderUpdateOne) ClearBroadcast() *OrderUpdateOne {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *OrderUpdateOne) ClearAutomation() *OrderUpdateOne {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (_u *OrderUpdateOne) ClearCreditedVersion() *OrderUpdateOne {
+	_u.mutation.ClearCreditedVersion()
 	return _u
 }
 
@@ -831,6 +970,12 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	if _u.mutation.CreditedMessageIDCleared() {
 		_spec.ClearField(order.FieldCreditedMessageID, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.CreditedStepID(); ok {
+		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+	}
+	if _u.mutation.CreditedStepIDCleared() {
+		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
+	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -940,6 +1085,35 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CreditedVersionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   order.CreditedVersionTable,
+			Columns: []string{order.CreditedVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreditedVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   order.CreditedVersionTable,
+			Columns: []string{order.CreditedVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
